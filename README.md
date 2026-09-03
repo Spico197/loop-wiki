@@ -36,6 +36,8 @@ npx quartz plugin install --from-config
 npx quartz build --serve
 ```
 
+发布工作流会在 Quartz 构建后运行 `scripts/make-pretty-urls.py`，为 GitHub Pages 生成目录式 URL 别名，确保论文和综述页面可直接访问、刷新和分享。
+
 ## 流水线续跑
 
 - 仅下载并解析，不调用 DeepSeek：`.venv/bin/python -m llmwiki prepare --all --workers 3`

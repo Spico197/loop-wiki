@@ -45,6 +45,9 @@ jobs:
         working-directory: site
         run: npx quartz build
 
+      - name: Add GitHub Pages clean-URL aliases
+        run: python3 scripts/make-pretty-urls.py
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
