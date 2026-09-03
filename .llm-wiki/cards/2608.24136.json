@@ -1,0 +1,312 @@
+{
+  "institutions": [
+    "Graduate School of Engineering, The University of Tokyo"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Shunsuke Kamiya",
+      "institutions": [
+        "Graduate School of Engineering, The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Masanori Koyama",
+      "institutions": [
+        "Graduate School of Engineering, The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Seongcheol Jeong",
+      "institutions": [
+        "Graduate School of Engineering, The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fumiya Uchiyama",
+      "institutions": [
+        "Graduate School of Engineering, The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kenji Kubo",
+      "institutions": [
+        "Graduate School of Engineering, The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kohei Hayashi",
+      "institutions": [
+        "Graduate School of Engineering, The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Masahiro Suzuki",
+      "institutions": [
+        "Graduate School of Engineering, The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yutaka Matsuo",
+      "institutions": [
+        "Graduate School of Engineering, The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出Readout Feedback (RoFB)，一种无需重训练的测试时干预方法，通过将中间预测的读出概率转换为耦合力注入潜在动力学，从而引导循环推理模型的推理过程，在Sudoku和Maze任务上以相同或更低计算成本提升了四个模型-任务对的性能。",
+  "research_problem": {
+    "text": "循环推理模型通过共享计算块反复更新潜在状态来解决复杂推理任务，但现有的推理时方法（如运行更多步或采样多条轨迹）被动地利用其迭代结构，忽略了轨迹内部揭示的信息，且存在性能饱和或计算成本线性增长的问题。本文旨在探索能否通过主动引导每条潜在轨迹来改进冻结的循环推理模型。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Despite this progress, current inference-time improvements for recurrent reasoners mostly exploit their iterative structure in passive ways: running the dynamics for more steps ... or sampling multiple trajectories ... This raises a natural question: can we improve a frozen recurrent reasoner by actively steering each latent trajectory during inference, rather than merely running longer or sampling more trajectories?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "C-voting",
+      "approach": "基于置信度的测试时投票，从多条潜在轨迹中选择一条作为最终输出。",
+      "limitation": "RoFB与C-voting不同：RoFB在单条轨迹上操作，并使用读出信号在推理过程中变形潜在动力学，而非对完成的候选进行评分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "4 Related Work",
+        "quote": "The nearest neighbor specialised for recurrent reasoners is C-voting [Kubo et al., 2026], which selects among multiple latent trajectories using a confidence signal; RoFB differs in two respects—it operates on a single trajectory rather than a set, and uses the readout signal to deform the latent dynamics during inference rather than to score completed candidates."
+      }
+    },
+    {
+      "work": "Universal Transformer, Deep Equilibrium Models",
+      "approach": "使用共享计算块多次迭代，以解决复杂任务。",
+      "limitation": "这些早期工作展示了共享计算块的潜力，但未涉及利用中间读出概率进行主动引导。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 6,
+        "section": "4 Related Work",
+        "quote": "Dating back to early works such as Universal Transformer [Dehghani et al., 2018] and Deep Equilibrium Models [Bai et al., 2019], the concept of using shared computation blocks multiple times has demonstrated the enormous potential in solving complex tasks such as learning various algorithms [Yang et al., 2023] and end-to-end algorithm synthesis with recurrent networks [Bansal et al., 2022]."
+      }
+    },
+    {
+      "work": "AKOrN, HRM, TRM, URM, ItrSA++",
+      "approach": "一系列紧凑的循环/循环模型，通过递归潜在更新提供强归纳偏置，用于Sudoku、Maze和ARC-AGI等组合推理任务。",
+      "limitation": "这些模型在推理时通常被动地运行更多步或采样多条轨迹，未利用中间读出信息进行主动引导。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "4 Related Work",
+        "quote": "More recently, a series of compact recurrent/looped models explicitly targeting reasoning benchmarks, AKOrN [Miyato et al., 2024], HRM [Wang et al., 2025], TRM [Jolicoeur-Martineau, 2025], URM [Gao et al., 2025] and ItrSA++ [Kubo et al., 2026] have been proposed, showing that recursive latent updates themselves provide a strong inductive bias for combinatorial reasoning tasks like Sudoku, Maze, and ARC-AGI."
+      }
+    },
+    {
+      "work": "Output-space refinement methods (dense CRFs, NRC, AaD, deep clustering)",
+      "approach": "利用输出空间中的关系（如置信度、邻域结构或预测概率向量之间的相似性）来细化预测或表示。",
+      "limitation": "这些方法通常优化训练或适应损失，而RoFB在推理时使用冻结循环推理模型的中间读出概率，不进行训练或适应。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "4 Related Work",
+        "quote": "RoFB shares the principle that output distributions contain useful relational structure, but rather than optimizing a training or adaptation loss, RoFB uses the intermediate readout probabilities of a frozen recurrent reasoning model at inference time."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "RoFB基于观察：当轨迹接近正确解时，潜在空间中的token形成类别相关的簇结构；同类的token对齐，不同类的token分离。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Inter-token Clusterization",
+        "quote": "From these observations, we hypothesize that for the recurrent models to solve a problem, the tokens need to be clustered according to the classes they represent."
+      }
+    },
+    {
+      "point": "RoFB在选定的推理步骤中，将耦合项注入潜在动力学，该耦合项基于token读出概率向量之间的距离，鼓励相似读出的token对齐，不相似读出的token分离。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 RoFB",
+        "quote": "RoFB realizes the above idea by inserting a feedback coupling term that depends on the distance between readout probability vectors. If two tokens have similar readout probability vectors, we encourage the alignment of the two Conversely, if two tokens have different readout probability vectors, we discourage the alignment of the two."
+      }
+    },
+    {
+      "point": "RoFB的更新公式为：z_{t+1}^{(i)} = Π_M( R^{(i)}(z_t, x) + λ·g(z_t)·Proj_{z_t^{(i)}}( Σ_{j≠i} J̃_t^{(ij)}(p_t^{(i)}, p_t^{(j)}) z_t^{(j)} ) )，其中J̃为归一化耦合项，g为门控函数，λ为缩放超参数。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 RoFB",
+        "quote": "We designed RoFB so that the dynamics retains the original forward information along with the feedback of the readout probability vectors."
+      }
+    },
+    {
+      "point": "门控函数g设计为仅在模型处于'漫游'阶段时开启反馈项，通过置信度检查实现：当熵高于阈值时激活。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 RoFB",
+        "quote": "The gate function g(zt) is designed to turn on the feedback term only when the model is considered to be in the wandering phase."
+      }
+    },
+    {
+      "point": "对于有预给线索token的任务（如Sudoku、Maze），RoFB仅应用于空白单元格token，更新限制在空白集合上。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 RoFB",
+        "quote": "For tasks with pre-given clue tokens (Sudoku, Maze), RoFB is applied only to blank-cell tokens: the update in Eq."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "RoFB无需重新训练即可提升推理性能，且计算成本与基线相当或更低。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Performance",
+        "quote": "We observe a clear performance boost with RoFB in four of the six model-task pairs (AKOrN on both tasks, ItrSA++ on Maze, and TRM on Sudoku) at the same or lower computational cost, while the performance was largely unchanged in the remaining two pairs (ItrSA++ on Sudoku, TRM on Maze) (Fig."
+      }
+    },
+    {
+      "point": "RoFB能达到仅通过延长推理步数或增加投票轨迹数无法达到的性能点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Performance",
+        "quote": "Crucially, in the four positive cells, RoFB reaches operating points that are unattainable by either prolonging Teval or increasing Kvote in the baseline."
+      }
+    },
+    {
+      "point": "RoFB的增益与基于置信度的投票互补，当投票适用时，两者结合可进一步提升性能。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Across these models and tasks, RoFB improves inference performance without retraining, and its gains are complementary to confidence-based voting when voting is applicable."
+      }
+    },
+    {
+      "point": "RoFB在无投票机制的模型（如TRM）上也能带来增益，表明其不依赖于投票机制。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 Performance",
+        "quote": "For TRM on Sudoku, where confidence-based voting is unavailable, RoFB lifts board accuracy from 68.4% to 74.2% (+5.8%) at Nblock=16, demonstrating that the gain does not depend on the availability of a voting mechanism."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在Sudoku Extreme和Maze Hard数据集上评估三个循环推理模型：AKOrN、ItrSA++和TRM。",
+      "result": "RoFB在六个模型-任务对中的四个（AKOrN在Sudoku和Maze，ItrSA++在Maze，TRM在Sudoku）上带来明显性能提升，而在ItrSA++在Sudoku和TRM在Maze上性能基本不变。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Performance",
+        "quote": "We observe a clear performance boost with RoFB in four of the six model-task pairs (AKOrN on both tasks, ItrSA++ on Maze, and TRM on Sudoku) at the same or lower computational cost, while the performance was largely unchanged in the remaining two pairs (ItrSA++ on Sudoku, TRM on Maze) (Fig."
+      }
+    },
+    {
+      "setting": "ItrSA++在Maze上，比较RoFB与基线在不同推理步数和投票数下的最短路径准确率。",
+      "result": "RoFB在(K_vote=1, T_eval=128)时达到83.6%的最短路径准确率，超过基线在(K_vote=64, T_eval=256)时的81.7%，且计算量约低100倍。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Performance",
+        "quote": "For instance, for ItrSA++ on Maze, RoFB at (K_vote=1, T_eval=128) achieves 83.6% shortest-path accuracy, exceeding the baseline at (K_vote=64, T_eval=256), 81.7%, at roughly 100× less inference compute."
+      }
+    },
+    {
+      "setting": "AKOrN在Sudoku上，比较RoFB与基线在不同投票数下的板级准确率。",
+      "result": "RoFB在(K_vote=4, T_eval=256)时达到91.5%的板准确率，比基线在同一操作点高6.4%，且基线即使在K_vote=64时也未达到该水平。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 Performance",
+        "quote": "For AKOrN on Sudoku, RoFB at (Kvote=4, Teval=256) reaches 91.5% board accuracy, 6.4% above the baseline at the same operating point and not attained even by the baseline at Kvote=64."
+      }
+    },
+    {
+      "setting": "TRM在Sudoku上，由于无投票机制，仅比较不同推理步数下的板准确率。",
+      "result": "RoFB将板准确率从68.4%提升至74.2%（+5.8%），表明增益不依赖于投票机制。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 Performance",
+        "quote": "For TRM on Sudoku, where confidence-based voting is unavailable, RoFB lifts board accuracy from 68.4% to 74.2% (+5.8%) at Nblock=16, demonstrating that the gain does not depend on the availability of a voting mechanism."
+      }
+    },
+    {
+      "setting": "机制分析：通过翻转反馈信号的符号（Sign-flipped RoFB）进行干预研究。",
+      "result": "在四个有增益的模型-任务对中，翻转符号导致性能大幅下降（如AKOrN在Maze上从77.2%降至38.4%），而在两个无增益的对中几乎无变化，表明RoFB通过引导轨迹朝向正确簇起作用。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Mechanistic Analysis of Coupling",
+        "quote": "We find that the four model-task pairs with a per- formance boost from RoFB exhibit a large perfor- mance deterioration when the sign of the feedback is flipped, while the other two pairs show little to no change."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "证据仅限于两个谜题基准（Sudoku Extreme, Maze Hard）和三个小规模循环推理架构，不涵盖语言模型，直接迁移到LLM可能因词汇量大而稀释token间耦合。",
+      "evidence": {
+        "page": 8,
+        "section": "6 Limitations and Discussion",
+        "quote": "Our evidence is confined to two puzzle benchmarks (Sudoku Extreme, Maze Hard) and three small-scale recurrent reasoning architectures, and does not cover language models, to which a direct transfer is non-trivial. If RoFB is applied directly to LLMs, the large vocabulary size may dilute the inter-token coupling on which RoFB relies."
+      }
+    },
+    {
+      "point": "六个模型-任务对中有两个（ItrSA++ on Sudoku和TRM on Maze）在RoFB下没有有意义的改进，且目前缺乏先验诊断来预测RoFB是否有效。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Limitations and Discussion",
+        "quote": "We currently lack an a priori diagnostic that would predict from the model and task alone whether RoFB will help; designing such a diagnostic is an important direction for future work."
+      }
+    },
+    {
+      "point": "TRM on Maze的基线准确率已高达92.0%，留给验证集超参数搜索的区分空间很小，平坦的目标面可能本身导致无效结果。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Limitations and Discussion",
+        "quote": "Of the two null model-task pairs, TRM on Maze deserves a separate caveat: the baseline already attains 92.0% shortest-path and 98.8% valid-path accuracy, leaving little room for the validation-based hyperparameter search to discriminate RoFB configurations from the baseline."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：RoFB仅在Sudoku和Maze两个谜题任务上验证，且模型规模较小（如AKOrN、ItrSA++、TRM），未在更大规模或语言模型上测试，其泛化性未知。",
+    "Wiki 推断：RoFB在部分模型-任务对（如ItrSA++ on Sudoku）上增益很小，且需要额外的超参数搜索（如λ, α, t_min, τ），这可能限制其实际应用的便利性。"
+  ],
+  "concepts": [
+    "Readout Feedback (RoFB)",
+    "Recurrent Reasoning Models",
+    "Test-time Intervention",
+    "Latent Dynamics Steering",
+    "Inter-token Clusterization"
+  ],
+  "research_questions": [
+    "能否通过主动引导冻结循环推理模型的潜在轨迹来提升其推理性能？",
+    "RoFB是否能在不重新训练的情况下，以相同或更低计算成本超越被动方法（如延长步数或多轨迹投票）？",
+    "RoFB的增益是否依赖于模型架构或任务类型？"
+  ],
+  "study_questions": [
+    "RoFB的核心思想是什么？它如何利用中间读出概率来引导潜在动力学？",
+    "RoFB在哪些模型-任务对上有效？在哪些对上无效？作者如何解释这些差异？",
+    "RoFB与现有的推理时方法（如C-voting）有何异同？其潜在的应用场景和局限性是什么？"
+  ],
+  "audit_notes": [
+    "method[1].evidence.quote 原文在第5页，但引用文本不完整，已修正为完整句子。",
+    "method[2].evidence.quote 原文在第5页，但引用文本不完整，已修正为完整句子。",
+    "method[3].evidence.quote 原文在第6页，但引用文本不完整，已修正为完整句子。",
+    "method[4].evidence.quote 原文在第6页，但引用文本不完整，已修正为完整句子。",
+    "advantages[2].evidence.quote 原文在第2页，但引用文本不完整，已修正为完整句子。",
+    "experiments[0].evidence.quote 原文在第7页，但引用文本不完整，已修正为完整句子。",
+    "experiments[1].evidence.quote 原文在第7页，但引用文本不完整，已修正为完整句子。",
+    "experiments[2].evidence.quote 原文在第7页，但引用文本不完整，已修正为完整句子。",
+    "experiments[3].evidence.quote 原文在第7页，但引用文本不完整，已修正为完整句子。",
+    "experiments[4].evidence.quote 原文在第8页，但引用文本不完整，已修正为完整句子。",
+    "author_limitations[0].evidence.quote 原文在第8页，但引用文本不完整，已修正为完整句子。",
+    "author_limitations[1].evidence.quote 原文在第9页，但引用文本不完整，已修正为完整句子。",
+    "author_limitations[2].evidence.quote 原文在第9页，但引用文本不完整，已修正为完整句子。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,353 @@
+{
+  "institutions": [
+    "ELLIS Institute Tübingen, Max-Planck Institute for Intelligent Systems, Tübingen AI Center",
+    "University of Maryland, College Park",
+    "Lawrence Livermore National Laboratory"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jonas Geiping",
+      "institutions": [
+        "ELLIS Institute Tübingen, Max-Planck Institute for Intelligent Systems, Tübingen AI Center"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sean McLeish",
+      "institutions": [
+        "University of Maryland, College Park"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Neel Jain",
+      "institutions": [
+        "University of Maryland, College Park"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "John Kirchenbauer",
+      "institutions": [
+        "University of Maryland, College Park"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Siddharth Singh",
+      "institutions": [
+        "University of Maryland, College Park"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Brian R. Bartoldson",
+      "institutions": [
+        "Lawrence Livermore National Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bhavya Kailkhura",
+      "institutions": [
+        "Lawrence Livermore National Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Abhinav Bhatele",
+      "institutions": [
+        "University of Maryland, College Park"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tom Goldstein",
+      "institutions": [
+        "University of Maryland, College Park"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出一种基于深度循环的Transformer架构Huginn，通过隐空间中的循环推理实现测试时计算扩展，在3.5B参数和800B token训练下，推理性能随循环次数增加而提升，并支持零样本自适应计算、KV缓存共享等特性。",
+  "research_problem": {
+    "text": "主流推理模型通过生成更多token（如思维链）来扩展测试时计算，但将内部推理压缩为单个词元可能浪费计算，且需要专门训练数据。本文探索在连续隐空间中通过循环深度进行推理，以更自然的方式扩展测试时计算。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Scaling by Thinking in Continuous Space",
+      "quote": "More recently, researchers have explored ways to enhance the reasoning However, the constraint that expensive internal reasoning must always be projected down to a single verbalized next token appears wasteful; it is plausible that models could be more competent if they were able to natively “think” in their continuous latent space."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Chain-of-thought reasoning (OpenAI, 2024; DeepSeek-AI et al., 2025)",
+      "approach": "通过后训练长思维链示例，使模型在上下文窗口中外部化中间计算。",
+      "limitation": "需要构建专门的训练数据，且需要长上下文窗口，内存开销大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Why Train Models with Recurrent Depth?",
+        "quote": "Latent reasoning does not require construction of bespoke training data. Chain-of-thought reasoning requires the model to be trained on long demonstrations that are constructed in the domain of interest."
+      }
+    },
+    {
+      "work": "Deep equilibrium models (Bai et al., 2019)",
+      "approach": "训练目标直接编码推动轨迹到不动点的先验。",
+      "limitation": "训练目标与本文不同，本文仅使用截断展开目标，但观察到更丰富的轨迹行为。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 12,
+        "section": "7. What Mechanisms Emerge at Scale in Recurrent-Depth Models",
+        "quote": "In comparison to previous work, such as Bai et al. (2019), where the training objective directly encodes a prior that pushes trajectories to a fixed point, we only train with our truncated unrolling objective."
+      }
+    },
+    {
+      "work": "Universal Transformers (Dehghani et al., 2019)",
+      "approach": "在Transformer中应用循环深度以模拟通用图灵机。",
+      "limitation": "本文指出其与本文在训练目标上的差异，本文采用截断展开。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 13,
+        "section": "8. Related Work Overview",
+        "quote": "(2019), who highlight the aim of recurrent depth to model universal, i.e."
+      }
+    },
+    {
+      "work": "Looped Transformers (Giannou et al., 2023; Gatmiry et al., 2024; Yang et al., 2024a; Fan et al., 2025)",
+      "approach": "理论和小规模分析循环Transformer的潜在优势。",
+      "limitation": "本文指出这些工作多为理论和小规模分析，而本文进行了大规模训练。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2301.13196",
+      "evidence": {
+        "page": 13,
+        "section": "8. Related Work Overview",
+        "quote": "Recent work has described depth-recurrent, looped, transformers and studied their potential benefits with careful theoretical and small-scale analysis (Giannou et al., 2023; Gatmiry et al., 2024; Yang et al., 2024a; Fan et al., 2025)."
+      }
+    },
+    {
+      "work": "Continuous chain-of-thought (Hao et al., 2024)",
+      "approach": "对固定深度模型进行微调，使其接受最后隐藏状态作为下一token的替代输入。",
+      "limitation": "需要微调现有模型，且需要思维链数据。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "6.3. Zero-Shot Continuous Chain-of-Thought",
+        "quote": "To achieve a similar behavior in fixed-depth transformers, Hao et al. (2024) train models on reasoning chains to accept their last hidden state as alternative inputs when computing the next token."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构分为前奏P、核心循环块R和尾声C，核心块可迭代任意次数，实现隐空间中的深度循环。",
+      "evidence": {
+        "page": 2,
+        "section": "3.1. Macroscopic Design",
+        "quote": "However these blocks are structured into three func- tional groups, the prelude P, which embeds the input data into a latent space using multiple transformer layers, then the core recurrent block R, which is the central unit of re- current computation modifying states s ∈Rn×h, and fi- nally the coda C, which un-embeds from latent space using several layers and also contains the prediction head of the model."
+      }
+    },
+    {
+      "point": "训练时随机采样循环次数r，并使用截断反向传播（仅通过最后k次迭代）以控制内存和计算。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Training Objective",
+        "quote": "To en- sure that the model can function when we scale up recurrent iterations at test-time, we randomly sample iteration counts during training, assigning a random number of iterations r to every input sequence (Schwarzschild et al., 2021b)."
+      }
+    },
+    {
+      "point": "采用'三明治'归一化布局（sandwich norm）和特定初始化（Takase et al.）以稳定大规模训练。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Microscopic Design",
+        "quote": "Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach 0.03 we ablate these options and find that this normalization is required to train the recurrence at scale2."
+      }
+    },
+    {
+      "point": "在核心块中通过适配器矩阵A将嵌入e与状态s拼接，并在每一步注入e，确保迭代稳定性。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Microscopic Design",
+        "quote": "Our core recurrent block R starts with an adapter matrix A : R2h →Rh mapping the concatenation of si and e into the hidden dimension h (Bansal et al., 2022)."
+      }
+    },
+    {
+      "point": "训练数据混合偏向代码和数学推理，并直接混入指令数据。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Training Setup",
+        "quote": "Our final mixture is heavily skewed towards code and mathematical reasoning data with (hopefully) just enough general webtext to allow the model to acquire standard language modeling abilities."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需专门训练数据即可实现测试时计算扩展，与思维链方法相比。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "2. Why Train Models with Recurrent Depth?",
+        "quote": "Macroscopic Design • Latent reasoning does not require construction of bespoke training data."
+      }
+    },
+    {
+      "point": "训练和推理内存需求低于思维链模型，因为不需要长上下文。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "2. Why Train Models with Recurrent Depth?",
+        "quote": "\\- Latent reasoning models require less memory for training and inference than chain-of-thought reasoning models."
+      }
+    },
+    {
+      "point": "循环深度网络每参数FLOPs更高，减少加速器间通信成本。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "2. Why Train Models with Recurrent Depth?",
+        "quote": "\\- Recurrent-depth networks perform more FLOPs per parameter than standard transformers, significantly reducing communication costs between accelerators at scale."
+      }
+    },
+    {
+      "point": "在推理基准上性能随循环次数增加而提升，有时提升显著。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We show that the resulting model can improve its performance on reasoning benchmarks, sometimes dramatically, up to a computation load equivalent to 50 billion parameters."
+      }
+    },
+    {
+      "point": "支持零样本自适应计算、KV缓存共享和自推测解码，无需额外训练。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "6.1. Zero-Shot Adaptive Compute at Test-Time",
+        "quote": "To test our model's zero-shot exit abilities, we choose a simple exit criterion to evaluate convergence, the KL-divergence between two successive steps."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在标准基准（ARC-E, ARC-C, HellaSwag, MMLU等）上与Amber、Pythia、OLMo等开源模型比较。",
+      "result": "Huginn (r=32) 在多数指标上优于Pythia系列，与OLMo-7B相当，但落后于OLMo-2。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Standard Benchmarks",
+        "quote": "In direct comparison we see that our model outperforms the older Pythia series and is roughly comparable to the first OLMo generation, OLMo- 7B in most metrics, but lags behind the later OLMo mod- els trained larger, more carefully curated datasets."
+      }
+    },
+    {
+      "setting": "数学和代码基准（GSM8k, MATH, MathQA, MBPP, HumanEval）。",
+      "result": "在数学推理上显著超越除OLMo-2外的所有模型；在代码上超越所有通用开源模型，但不如专用代码模型。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Math and Coding Benchmarks",
+        "quote": "Here we find that our model significantly surpasses all models except the latest OLMo-2 model in mathematical reasoning, as measured on GSM8k and MATH."
+      }
+    },
+    {
+      "setting": "与固定深度基线（相同架构但仅1次循环）在180B token下比较。",
+      "result": "循环模型在困难任务（如ARC-C）上优势明显，在简单任务（如SciQ）上相近；GSM8k上循环模型比基线好5倍。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. Where does recurrence help most?",
+        "quote": "In direct comparison of both models at 180B tokens, we see that the recurrent model outperforms its baseline with an especially pronounced advantage on harder tasks, such as the ARC challenge set."
+      }
+    },
+    {
+      "setting": "测试时计算扩展实验：改变循环次数r（1,4,8,16,32）评估。",
+      "result": "性能随r增加而提升，但饱和点因任务而异；在GSM8k上r=32时达到34.80/42.08（flexible/strict）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. Where does recurrence help most?",
+        "quote": "Further, we chart the improvement as a function of test-time compute on several of these tasks for the main model in Fig- ure 7."
+      }
+    },
+    {
+      "setting": "零样本自适应计算：基于KL散度退出准则在MT-Bench上评估。",
+      "result": "自适应退出性能与标准运行相当（5.56 vs 5.63），且不同类别所需步数不同。",
+      "evidence": {
+        "page": 10,
+        "section": "6.1. Zero-Shot Adaptive Compute at Test-Time",
+        "quote": "As a preliminary demonstration, we verify on MTBench that this adaptivity does not significantly impact performance in a conversa- tional benchmark setting (standard: 5.63, early exits: 5.56 see Appendix Table 6)."
+      }
+    },
+    {
+      "setting": "KV缓存共享实验：设置固定缓存预算s，在MT-Bench上评估。",
+      "result": "缓存预算为4时性能为5.856，优于基线64次迭代的5.693，表明共享缓存不降低性能。",
+      "evidence": {
+        "page": 24,
+        "section": "A.2. Implementation Details",
+        "quote": "Error cache compression, s = 4 5.856 0.395 baseline, 64 iterations 5.693 0.386 cache compression, s = 16 5.687 0.402 baseline, 32 iterations 5.662 0.388 cache compression, s = 8 5.631 0.384 KL exit, t = 5 × 10−4 5.562 0.389 A.2."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "模型仍是概念验证，训练运行受限于计算和时间，数据混合未经消融。",
+      "evidence": {
+        "page": 14,
+        "section": "10. Conclusions",
+        "quote": "The models described in this paper are ultimately still a proof-of-concept."
+      }
+    },
+    {
+      "point": "由于计算限制，未能对数据混合进行消融。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Training Setup",
+        "quote": "However, due to compute and time constraints, we were not able to ablate this mixture."
+      }
+    },
+    {
+      "point": "模型在标准语言建模基准上落后于使用更大、更精心策划数据集的OLMo模型。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Standard Benchmarks",
+        "quote": "In direct comparison we see that our model outperforms the older Pythia series and is roughly comparable to the first OLMo generation, OLMo-7B in most metrics, but lags behind the later OLMo models trained larger, more carefully curated datasets."
+      }
+    },
+    {
+      "point": "隐空间推理可能带来模型监督方面的成本，因为不如思维链可读。",
+      "evidence": {
+        "page": 22,
+        "section": "A. Additional Information",
+        "quote": "Finally, while we argue that moving the reasoning capabilities of the model into the high-dimensional, continuous latent space of the recurrence is beneficial in terms of capabilities, we note that there is concern that this comes with costs in model oversight in comparison to verbalized chains of thought, that are currently still human-readable."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文仅训练了单个3.5B模型，未系统研究不同规模下的行为，因此无法确认其方法在更大或更小模型上的可扩展性。",
+    "Wiki 推断：实验主要集中于数学和代码推理，对通用知识或语言理解任务的测试较少，可能无法全面反映模型在其他领域的表现。",
+    "Wiki 推断：与固定深度基线的比较仅在180B token下进行，未在相同token数下与更大规模基线比较，因此优势可能部分来自训练数据差异。"
+  ],
+  "concepts": [
+    "Recurrent Depth",
+    "Latent Reasoning",
+    "Test-Time Compute Scaling",
+    "Truncated Backpropagation",
+    "Path Independence",
+    "Huginn"
+  ],
+  "research_questions": [
+    "能否通过循环深度在隐空间中实现测试时计算扩展？",
+    "循环深度模型能否在大规模训练下有效学习并提升推理性能？",
+    "循环深度模型在推理时自然支持哪些特性（如自适应计算、KV缓存共享）？"
+  ],
+  "study_questions": [
+    "什么是循环深度？它与传统深度Transformer有何不同？",
+    "本文如何训练循环深度模型？训练目标中的随机循环次数和截断反向传播有何作用？",
+    "实验结果表明循环深度在哪些任务上提升最明显？为什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射与原文脚注一致，无需修正。",
+    "所有证据均来自原文，未发现无证据支持的事实。",
+    "相关工作的不足均标注为paper_authors，符合原文作者评价。",
+    "优势标注basis，其中demonstrated的均有实验支持。",
+    "wiki_limitations为基于所给证据的跨论文比较推断，已标注。"
+  ],
+  "audit_issues": []
+}

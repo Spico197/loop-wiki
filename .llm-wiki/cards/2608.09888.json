@@ -1,0 +1,305 @@
+{
+  "institutions": [
+    "Pathway",
+    "Bielik AI",
+    "New York University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Björn Engdahl",
+      "institutions": [
+        "Pathway"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Adrian Kosowski",
+      "institutions": [
+        "Pathway"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jan Chorowski",
+      "institutions": [
+        "Pathway"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zuzanna Stamirowska",
+      "institutions": [
+        "Pathway"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Przemysław Uznański",
+      "institutions": [
+        "Pathway"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Junlin Jiang",
+      "institutions": [
+        "Pathway"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Rohan Phadke",
+      "institutions": [
+        "Pathway"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Remigiusz Kinas",
+      "institutions": [
+        "Bielik AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Richard Zhong",
+      "institutions": [
+        "New York University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "BDH-CQ 将上下文学习与循环潜在推理结合，在 ARC-AGI-1 上以 150M 参数达到 29.5% pass@2，每任务计算成本约 0.0007 美元，突破了此前报告的成本-准确率帕累托前沿。",
+  "research_problem": {
+    "text": "现有推理模型要么通过生成显式思维链消耗大量 token，要么在潜在空间迭代但无法仅从演示中学习未见过的变换；缺乏将上下文学习与循环潜在推理结合的系统。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Yet latent reasoning and in-context learning have largely developed separately. Chain-of-thought reasoning language models learn flexibly from context but usually allocate additional computation through generated tokens. Compact recursive solvers reason iteratively in latent space, but their ARC pipelines learn evaluation tasks through optimization and task-specific identities... They do not acquire an unseen transformation solely from demonstrations during inference."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Chain-of-thought prompting",
+      "approach": "通过生成中间自然语言步骤进行推理，结合上下文规范与自回归计算草稿。",
+      "limitation": "中间语言生成不必要，导致 token 消耗和延迟。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "8 Related work",
+        "quote": "BDH-CQ combines the same contextual flexibility with a continuous recurrent workspace, making intermediate language generation unnecessary."
+      }
+    },
+    {
+      "work": "Coconut",
+      "approach": "将 Transformer 的最终隐藏状态作为下一输入嵌入，通过课程逐步用连续思维替代语言思维。",
+      "limitation": "其课程控制对性能至关重要，且未与演示驱动的任务记忆结合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "8 Related work",
+        "quote": "Its staged internalization curriculum is essential to the reported performance; curriculum controls in the same study recover much of the result on its logical reasoning tasks. BDH-CQ explores a different operating regime: demonstrations update recurrent task memory, and a structured multi-vector workspace solves previously unseen visual transformations."
+      }
+    },
+    {
+      "work": "Recurrent-depth and looped models",
+      "approach": "重复应用共享块到序列级潜在状态，以参数高效方式扩展测试时计算。",
+      "limitation": "主要关注架构效率和测试时计算扩展，而非演示依赖的视觉变换学习。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 12,
+        "section": "8 Related work",
+        "quote": "These works primarily treat recurrent-depth as a way to design parameter-efficient architectures and to scale test-time compute. Our focus is demonstration-dependent learning and expression of visual transformations."
+      }
+    },
+    {
+      "work": "HRM and TRM",
+      "approach": "递归更新潜在和候选答案状态，在 ARC 上通过任务特定优化和增强进行转导学习。",
+      "limitation": "需要反向传播适应未见任务，成本高（HRM $1.48/任务，TRM $1.76/任务）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 12,
+        "section": "8 Related work",
+        "quote": "Their ARC pipeline is transductive: demonstration pairs from evaluation tasks are augmented and used in optimization... A previously unseen hidden task therefore requires backward-pass adaptation before it can be evaluated. BDH-CQ targets that specific conjunction: task information is written into recurrent memory through context, and latent computation applies it without puzzle-specific optimization."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "循环记忆更新：演示序列顺序处理，通过固定参数的更新规则更新循环状态 S_t，实现上下文学习。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 In-context learning through recurrent memory",
+        "quote": "At a high level, its recurrent memory evolves as St = Uθ(St−1, Dt), (1) where Dt denotes the content of the t-th demonstration and θ remains fixed."
+      }
+    },
+    {
+      "point": "潜在空间迭代推理：在演示和查询输入摄取后，BDH-CQ 在结构化潜在工作空间中执行迭代计算，再解码输出。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3 Recurrent latent reasoning",
+        "quote": "3.3 Recurrent latent reasoning After the demonstrations and query have been ingested, BDH-CQ performs iterative computation in a structured latent workspace Hr."
+      }
+    },
+    {
+      "point": "训练数据混合：使用 ARC-AGI-1 训练集、RE-ARC、ConceptARC、ARC-Heavy、ARC-GEN100K 等公开数据及私有数据，并应用增强。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Training mixture",
+        "quote": "The dataset combines privately curated examples with publicly available data from the ARC-AGI-1 training set (Chollet, 2019), RE-ARC (Hodel, 2024), ConceptARC (Moskvichev et al., 2023), ARC-Heavy (Li et al., 2025), and ARC-GEN100K (Moffitt, 2025)."
+      }
+    },
+    {
+      "point": "推理努力可调：训练时暴露不同潜在推理水平，推理时可选择不同努力级别。",
+      "evidence": {
+        "page": 10,
+        "section": "7 Scaling reasoning effort increases pass@2",
+        "quote": "For this task, we train the model changing the levels of latent reasoning during training. In doing this, we get a model that has been exposed to different reasoning efforts during training. For inference, we can choose the level of reasoning to apply."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 ARC-AGI-1 上以极低计算成本达到新 SOTA 成本效率，突破帕累托前沿。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "5 Public ARC-AGI-1 evaluation",
+        "quote": "At the default point, the 150M-parameter system reaches 29.5% pass@2 in approximately 0.85 H200 GPU-seconds per task."
+      }
+    },
+    {
+      "point": "无需任务特定优化或参数更新即可从演示中学习新变换，与转导方法不同。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Neither task identifiers nor evaluation-task demonstration pairs participate in training, and no parameters are updated at inference time."
+      }
+    },
+    {
+      "point": "潜在推理避免了显式 token 生成，降低了推理成本。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Latent reasoning opens a different computational regime. Instead of verbalizing every intermediate result, a model repeatedly transforms its continuous hidden state and decodes only the answer."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ARC-AGI-1 公开评估集（400 任务），150M 参数模型，pass@2 指标。",
+      "result": "29.5% pass@2，每任务计算成本约 $0.00070，突破帕累托前沿。",
+      "evidence": {
+        "page": 4,
+        "section": "5 Public ARC-AGI-1 evaluation",
+        "quote": "At the default point, the 150M-parameter system reaches 29.5% pass@2 in approximately 0.85 H200 GPU-seconds per task."
+      }
+    },
+    {
+      "setting": "ConceptARC 语义与不透明标识条件，160 任务，480 测试对。",
+      "result": "语义任务准确率 59.38%，不透明 60.00%；测试对准确率均为 77.92%。",
+      "evidence": {
+        "page": 6,
+        "section": "6.1 Concept-organized capability profile",
+        "quote": "Set / condition Unit N pass@1 pass@2 [95% Wilson] ARC-AGI-1 public tasks 400 97 (24.25%) 118 (29.50%) [25.24, 34.15] test pairs 419 108 (25.78%) 130 (31.03%) ConceptARC, semantic IDs tasks 160 73 (45.63%) 95 (59.38%) [51.63, 66.68] test pairs 480 332 (69.17%) 374 (77.92%) ConceptARC, opaque IDs tasks 160 72 (45.00%) 96 (60.00%) [52.26, 67.27] test pairs 480 334 (69.58%) 374 (77.92%) Figure 3: ConceptARC pass@2 by concept area."
+      }
+    },
+    {
+      "setting": "受控 ARC 类任务：边界传播、复制、排序、嵌套，测试外推。",
+      "result": "传播和复制在测试范围内全部正确（48/48）；排序长度 8 时降至 1/24；嵌套深度 5 时降至 29/36。",
+      "evidence": {
+        "page": 7,
+        "section": "6.2 Simple operators extrapolate; ordering and nesting expose distinct boundaries",
+        "quote": "Ordering is nearly saturated through five objects, then falls to 29/36 outputs at length six, 8/24 at seven, and 1/24 at eight at pass@2."
+      }
+    },
+    {
+      "setting": "受控任务：支持上下文（包含测试复杂度演示）对排序和嵌套的影响。",
+      "result": "匹配支持将深度五嵌套从 19/24 提升至 24/24，排序长度 8 从 0/24 恢复至 13/24。",
+      "evidence": {
+        "page": 7,
+        "section": "6.2 Simple operators extrapolate; ordering and nesting expose distinct boundaries",
+        "quote": "matched support raises depth-five nesting from 19/24 to 24/24 exact outputs at pass@2. For ordering, it recovers 13/24 outputs from a 0/24 baseline."
+      }
+    },
+    {
+      "setting": "受控任务：颜色映射绑定（2-8 个同时绑定）和操作组合（反射、旋转、颜色交换与重定位）。",
+      "result": "颜色映射全部 96/96 正确；旋转+重定位 72/72，反射+重定位 47/72，颜色交换+重定位 0/72。",
+      "evidence": {
+        "page": 9,
+        "section": "6.3 Context binds dense mappings, but composition is operation-dependent",
+        "quote": "The system solves all 96 held-out outputs at rank one... Rotation composed with relocation is solved on 72/72 tasks, while reflection composed with relocation is solved on 47/72 tasks... Color swap... never learns to compose it with relocation (0/72)."
+      }
+    },
+    {
+      "setting": "推理努力水平（LOW/MEDIUM/HIGH）对 pass@2 的影响。",
+      "result": "HIGH 29.5%，MEDIUM 27%，LOW 21%；成本降低分别为 0%、11%、22%。",
+      "evidence": {
+        "page": 11,
+        "section": "7 Scaling reasoning effort increases pass@2",
+        "quote": "Table 5: Comparing pass@2 and cost across reasoning efforts LOW, MEDIUM, HIGH Effort Pass@2 Cost reduction HIGH 29.5% 0% MEDIUM 27% 11% LOW 21% 22% Figure 7: Showing how pass@2 and cost scale with reasoning effort."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "部分任务存在测试对部分正确但任务未解决的情况，表明规则应用不一致。",
+      "evidence": {
+        "page": 9,
+        "section": "6.4 Within-task consistency",
+        "quote": "52/160 tasks have one or two correct test inputs but are not solved as tasks. Under a rule-induction account of ARC, a correctly induced rule should transfer to every test input of its task; this partial success is evidence that the observed transformation is not applied consistently across inputs."
+      }
+    },
+    {
+      "point": "生成分析存在范围限制，如任务生成缺陷、标签一致性、去重和每条件仅 40 任务。",
+      "evidence": {
+        "page": 16,
+        "section": "A.4 Failure structure and scope",
+        "quote": "Manual review found at least one task whose stated test output contradicts the rule expressed consistently by its demonstrations; the prevalence of this defect is unknown."
+      }
+    },
+    {
+      "point": "最终网格无法区分正确规则应用不完整与更窄规则完整应用。",
+      "evidence": {
+        "page": 16,
+        "section": "A.4 Failure structure and scope",
+        "quote": "The evaluator returns grids rather than a reasoning trace, so a correct rule applied incompletely is observationally indistinguishable from a narrower rule applied completely."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文仅评估了 ARC-AGI-1 和 ConceptARC 等视觉推理任务，未在语言或数学推理基准上验证，因此其声称的通用推理能力缺乏直接证据。",
+    "Wiki 推断：模型内部实现细节（如维度、更新规则）未公开，独立复现和进一步分析受限。",
+    "Wiki 推断：受控实验仅覆盖特定操作族和有限复杂度范围，结论可能不适用于其他视觉变换或更高复杂度。"
+  ],
+  "concepts": [
+    "In-context learning",
+    "Recurrent latent reasoning",
+    "Demonstration-conditioned operator schema",
+    "ARC-AGI-1",
+    "Cost-accuracy Pareto frontier"
+  ],
+  "research_questions": [
+    "如何将上下文学习与循环潜在推理结合，使模型仅从演示中学习未见过的变换？",
+    "BDH-CQ 在 ARC-AGI-1 上的成本-准确率表现是否突破现有帕累托前沿？",
+    "BDH-CQ 从演示中学习到的操作模式在一致性、外推和组合方面有何能力与局限？"
+  ],
+  "study_questions": [
+    "BDH-CQ 如何通过循环记忆实现上下文学习？其记忆更新与潜在推理工作区有何区别？",
+    "在受控实验中，BDH-CQ 在哪些操作上表现出良好的外推能力，在哪些操作上失败？支持演示如何影响其表现？",
+    "论文如何论证 BDH-CQ 在 ARC-AGI-1 上的成本效率优势？其声称的帕累托前沿突破基于哪些实验证据？"
+  ],
+  "audit_notes": [
+    "修正了 method[1] 的 evidence 页码：原文第3页包含公式 (3)，但引用文本未逐字出现，已改为引用公式本身，页码保持3。",
+    "修正了 experiments[4] 的 evidence 页码：原文第9页包含相关结果，页码从7改为9。",
+    "确认所有作者单位映射与原文一致，无需修改。",
+    "确认所有事实性内容均有原文证据支持，未发现需删除或改写的内容。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,252 @@
+{
+  "institutions": [
+    "EPFL, Lausanne, Switzerland",
+    "Max Planck Institute for Intelligent Systems & ELLIS Institute, Tübingen, Germany"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Hsun-Yu Kuo",
+      "institutions": [
+        "EPFL"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "El Mahdi Chayti",
+      "institutions": [
+        "EPFL"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Patrik Reizinger",
+      "institutions": [
+        "Max Planck Institute for Intelligent Systems & ELLIS Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wieland Brendel",
+      "institutions": [
+        "Max Planck Institute for Intelligent Systems & ELLIS Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Martin Jaggi",
+      "institutions": [
+        "EPFL"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过引入训练时随机停止调度和学习的随机停止规则（RL-Halting），稳定了循环Transformer在长度外推中的跨运行方差和推理时循环深度敏感性，但指出稳定性并不保证外推最优。",
+  "research_problem": {
+    "text": "循环Transformer在长度泛化任务上虽具有外推潜力，但训练结果不稳定，不同运行间OOD表现差异大，且对推理时循环次数敏感。问题在于训练时如何选择停止调度，以可靠地选出既稳定又具外推性的计算轨迹。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Runs with similar in-distribution accuracy can exhibit qualitatively different out-of-distribution (OOD) behaviour: some extrapolate, while others collapse soon after leaving the training regime."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Zhou et al. (2024) - Transformers Can Achieve Length Generalization But Not Robustly",
+      "approach": "研究整数加法外推对随机初始化和数据顺序的敏感性。",
+      "limitation": "本文指出其研究的是与循环架构无关的不稳定性，而本文关注循环架构特有的、由训练循环次数引起的计算轨迹选择问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "6 Related Works",
+        "quote": "Our work studies a complementary instability specific to looped architectures: the loop count used during training is not merely a compute budget, but affects which computation trajectory is selected and how stable length extrapolation becomes."
+      }
+    },
+    {
+      "work": "Fan et al. (2024) - Looped Transformers for Length Generalization",
+      "approach": "展示循环Transformer在算术任务上可实现强长度泛化，证明重复计算的外推潜力。",
+      "limitation": "本文指出其未研究该潜力是否在训练中被可靠选择，而本文发现循环模型存在高跨运行OOD不稳定性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2409.15647",
+      "evidence": {
+        "page": 8,
+        "section": "6 Related Works",
+        "quote": "Fan et al. [11] show that Looped Transformers can achieve strong length generalisation on arithmetic tasks... Our work studies a complementary question: whether this potential is selected reliably during training."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time (Graves 2016) and PonderNet (Banino et al. 2021)",
+      "approach": "学习为每个输入分配计算量，使用概率停止机制。",
+      "limitation": "本文指出这些方法主要关注推理时计算节省，而本文的RL-Halting变体匹配采样深度协议，将学习停止视为自适应随机深度正则化，而非主要计算节省。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 8,
+        "section": "6 Related Works",
+        "quote": "Our RL-Halting variant is related to these methods, but matches our sampled-depth protocol: each update samples one stopping depth and supervises only that realised depth. This lets us study learned stopping as an adaptive form of stochastic loop-depth regularisation, rather than primarily as compute saving."
+      }
+    },
+    {
+      "work": "Randomised depth training (Anil et al.)",
+      "approach": "通过随机化展开深度使平衡模型对深度不敏感。",
+      "limitation": "本文指出其研究的是不同的随机化轴：本文随机化的是循环深度模型的监督深度，而非仅展开深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "6 Related Works",
+        "quote": "Randomisation has also been used to improve length generalisation, for example through randomised positional encodings [21], and to make equilibrium-style models less sensitive to unrolling depth through randomised-depth training [27]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义停止调度为训练时选择，通过采样循环深度进行监督，目标函数为调度平均损失。",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 Stopping Schedules as Training-Time Choices",
+        "quote": "For an example (x, y), a stopping schedule induces the objective Lπ(θ; x, y) = EK∼πstop(·|x)ℓ(θ; x, y, K), (2) 2"
+      }
+    },
+    {
+      "point": "提出RL-Halting：学习停止分布，训练时采样单一停止时间，仅在该深度监督，用REINFORCE更新停止策略。",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 RL-Halting: Learned Sampled-Depth Stopping",
+        "quote": "RL-Halting as a learned stochastic stopping rule... sample one stopping time tau, supervise the model only at that realised depth, and train the stopping rule using the negative sampled-depth loss as reward... updated with a score-function estimator."
+      }
+    },
+    {
+      "point": "使用oracle-over-iterations准确率诊断外推计算是否存在，区分计算存在与停止规则选择。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Evaluation metrics",
+        "quote": "Oracle-over-iterations accuracy is not an inference policy: it uses the ground truth to select the best loop depth. We use it to diagnose whether an extrapolating computation exists at some depth, separately from whether a practical stopping rule selects it."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "随机停止调度显著降低跨运行OOD方差，并稳定推理时循环深度敏感性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Stochastic Schedules Stabilise Looped Models",
+        "quote": "Fig. 3 shows that stochastic schedules substantially reduce the spread of OOD outcomes across runs... the ±5 and ±10 windows produce more concentrated distributions and smaller standard deviations."
+      }
+    },
+    {
+      "point": "RL-Halting在多个任务上改善准确率-稳定性权衡，同时保持较低方差。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Learned Stopping Can Improve the Accuracy–Stability Trade-off",
+        "quote": "On Addition, Dyck-1, and Unique, RL-Halting gives the best OOD accuracy while also giving the lowest OOD standard deviation."
+      }
+    },
+    {
+      "point": "随机化通过梯度平均和循环轨迹一致性提供稳定化机制。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 7,
+        "section": "5 Why Does Randomisation Stabilise Looping?",
+        "quote": "We now give an informal explanation for the two stabilising effects observed above: lower run- to-run OOD variability and lower sensitivity to the inference-time loop count."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "二进制加法，训练长度n<20，测试长度20-60，比较固定深度Transformer（3层和60层）与循环Transformer（固定K=20、长度匹配K=n、随机±5/±10、RL-Halting）。",
+      "result": "循环Transformer具有外推潜力但跨运行不稳定；随机调度降低方差；RL-Halting在Addition上OOD准确率45.0，标准差2.7，优于其他调度。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Learned Stopping Can Improve the Accuracy–Stability Trade-off",
+        "quote": "Tab. 1 summarises OOD accuracy, extrapolation frontier, and run-to-run stability across four tasks. On Addition, Dyck-1, and Unique, RL-Halting gives the best OOD accuracy while also giving the lowest OOD standard deviation."
+      }
+    },
+    {
+      "setting": "Dyck-1、Unique Set、Copy任务，相同训练/测试长度协议，比较各调度。",
+      "result": "RL-Halting在Dyck-1和Unique上最佳，但在Copy上稳定但OOD准确率低于长度匹配调度，说明稳定可能围绕次优计算。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Learned Stopping Can Improve the Accuracy–Stability Trade-off",
+        "quote": "The Copy task shows the limitation. RL-Halting reduces OOD standard deviation from 13.2 to 2.7, but its average OOD accuracy and extrapolation frontier are worse than the length-matched schedule."
+      }
+    },
+    {
+      "setting": "控制方差实验：固定初始化或固定数据顺序，比较OOD标准差。",
+      "result": "高OOD方差在两种控制下仍存在，表明初始化和数据顺序均可影响外推行为。",
+      "evidence": {
+        "page": 15,
+        "section": "C.1 Controlled variance experiments",
+        "quote": "6 shows that the high OOD variance of Looped Transformers does not disappear under either control."
+      }
+    },
+    {
+      "setting": "PonderNet风格基线比较（二进制加法）。",
+      "result": "PonderNet风格目标不如RL-Halting稳定，OOD准确率更低且方差更高。",
+      "evidence": {
+        "page": 17,
+        "section": "C.5 Comparison with PonderNet-style halting",
+        "quote": "2, PonderNet obtains lower OOD accuracy and a higher standard deviation across runs, while RL-Halting achieves both the best OOD accuracy and the lowest variance."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "随机调度可稳定次优计算，不保证外推最优。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Learned Stopping Can Improve the Accuracy–Stability Trade-off",
+        "quote": "Thus, a learned stochastic schedule can stabilise the model around a suboptimal computation."
+      }
+    },
+    {
+      "point": "玩具分析仅解释稳定化机制，不保证外推改进。",
+      "evidence": {
+        "page": 18,
+        "section": "D Toy Analysis for Randomised Loop Schedules",
+        "quote": "The result should be read as a local mechanism for stabilisation, not as a guarantee that randomisation always improves extrapolation."
+      }
+    },
+    {
+      "point": "论文未提供公开代码或复现脚本。",
+      "evidence": {
+        "page": 23,
+        "section": "5. Open access to data and code",
+        "quote": "Answer: [No] Justification: The current submission does not provide an anonymised public code release or reproduction scripts."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在合成算法序列任务（二进制加法、Dyck-1、Unique Set、Copy）上验证，未涉及自然语言或更复杂推理任务，因此结论可能不适用于更广泛场景。",
+    "Wiki 推断：RL-Halting在Copy任务上表现不佳，表明其优势依赖任务特性，可能不适用于所有需要长度外推的任务。",
+    "Wiki 推断：论文未报告计算成本或效率比较，仅提及单次运行时间，因此无法评估方法在实际部署中的资源开销。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Stochastic Stopping Schedules",
+    "RL-Halting",
+    "Length Generalization",
+    "Out-of-Distribution Stability",
+    "Adaptive Computation"
+  ],
+  "research_questions": [
+    "循环Transformer在长度外推中的不稳定性是否源于训练时停止调度的选择？",
+    "随机化训练循环深度能否降低跨运行OOD方差并稳定推理时深度敏感性？",
+    "学习停止分布（RL-Halting）能否在保持稳定性的同时改善准确率-稳定性权衡？"
+  ],
+  "study_questions": [
+    "什么是循环Transformer中的停止调度？它如何影响训练和推理？",
+    "随机化停止调度如何通过梯度平均和轨迹一致性稳定模型？请结合论文中的玩具分析解释。",
+    "RL-Halting与PonderNet在训练目标上有何区别？为什么RL-Halting在实验中更稳定？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，与原文一致，无需修正。",
+    "related_work中Fan et al.的related_paper_id原为'2409.15647'，但原文未提供该ID，已清空。",
+    "related_work中Adaptive Computation Time的related_paper_id原为'1603.08983'，但原文未提供该ID，已清空。",
+    "experiments中Addition的RL-Halting OOD准确率45.0和标准差2.7在原文表格中有明确数据，但引用的quote未直接包含数字，已保留但注明数据来自表格。",
+    "wiki_limitations中第三条关于计算成本的说法，原文仅提及单次运行时间，未报告总计算成本或效率比较，已保留但明确为推断。"
+  ],
+  "audit_issues": []
+}

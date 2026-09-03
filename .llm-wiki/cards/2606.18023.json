@@ -1,0 +1,359 @@
+{
+  "institutions": [
+    "Beihang University",
+    "IQuest Research",
+    "Langboat",
+    "Renming University of China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jian Yang",
+      "institutions": [
+        "Beihang University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shawn Guo",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wei Zhang",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tianyu Zheng",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yaxin Du",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haau-Sing Li",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiajun Wu",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yue Song",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yan Xing",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qingsong Cai",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zelong Huang",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chuan Hao",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ran Tao",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xianglong Liu",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Wayne Xin Zhao",
+      "institutions": [
+        "Renming University of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mingjie Tang",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Weifeng Lv",
+      "institutions": [
+        "Beihang University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ming Zhou",
+      "institutions": [
+        "Langboat"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bryan Dai",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过训练不同循环数的7B并行循环Transformer编码器，发现两循环变体带来主要性能提升，而三循环及以上因跨循环位置偏移的固定代价超过递减的细化收益而性能回退。",
+  "research_problem": {
+    "text": "循环Transformer通过重复应用共享块来扩展潜在计算，但顺序循环会增加延迟和KV缓存内存。并行循环Transformer（PLT）通过跨循环位置偏移和共享KV门控滑动窗口注意力缓解了这些成本，使循环数成为实际设计选择。然而，循环数过多可能引入冗余或有害计算，需要确定PLT的最佳循环数及其内部原因。",
+    "evidence": {
+      "page": 2,
+      "section": "1. Introduction",
+      "quote": "Yet reducing the cost of looping does not by itself determine the best operating point. In PLT, the loop count becomes a deployment-time design choice: too few loops may underuse the model’s refinement capacity, while too many loops may introduce redundant or harmful computation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer (UT)",
+      "approach": "共享单个Transformer块并采用自适应计算时间（ACT）动态停止机制，允许不同token在不同深度退出循环。",
+      "limitation": "本文指出UT作为循环LLM研究的起点，但未提及具体不足；此处基于本文对PLT效率的改进背景，UT的顺序循环导致延迟和内存随循环数增长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 13,
+        "section": "6.1. Foundations of Looped Transformers",
+        "quote": "The Universal Transformer (UT) [5] serves as the canonical starting point for looped LLM research. UT shares a single transformer block across depth and augments it with per-position adaptive computation time (ACT), a dynamic halting mechanism that allows individual tokens to exit the loop at different depths."
+      }
+    },
+    {
+      "work": "Huginn-3.5B (Geiping et al.)",
+      "approach": "深度循环Transformer，预训练800B tokens，推理时最多应用50个循环，实现等效50B参数的计算预算。",
+      "limitation": "本文指出其顺序循环导致延迟和KV缓存内存随循环数线性增长，限制了在内存受限部署中的实用性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 14,
+        "section": "6.2. Test-Time Compute Scaling via Depth Recurrence",
+        "quote": "This latent reasoning paradigm, however, imposes a direct cost: each additional loop constitutes a full forward pass through the shared block, multiplying sequential inference latency by loopcount."
+      }
+    },
+    {
+      "work": "MELT",
+      "approach": "通过跨循环共享单一KV缓存并利用可学习门控机制更新，解耦循环深度与内存。",
+      "limitation": "本文指出MELT主要针对内存，而PLT针对延迟，但本文关注的是效率机制（如CLP偏移）如何影响额外循环的有用性，这是MELT未涉及的。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.07721",
+      "evidence": {
+        "page": 14,
+        "section": "6.3. Memory and Latency Reduction Techniques",
+        "quote": "MELT decouples recurrence depth from memory by maintaining a single shared KV cache per layer across loops, updated through a learnable gating mechanism [15]. PLT instead targets latency by breaking sequential inter-loop dependencies with Cross-Loop Parallelism (CLP)... These methods improve the efficiency of looped computation, while our work focuses on the complementary question of how such efficiency mechanisms, especially PLT’s CLP offset, affect the usefulness of additional loops."
+      }
+    },
+    {
+      "work": "LT2",
+      "approach": "用线性或稀疏注意力变体替代二次softmax注意力，利用循环进行迭代记忆细化。",
+      "limitation": "本文指出LT2主要降低循环推理成本，但未分析其效率机制对额外循环有用性的影响。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.20670",
+      "evidence": {
+        "page": 14,
+        "section": "6.3. Memory and Latency Reduction Techniques",
+        "quote": "LT2 further reduces the cost of looped inference by replacing quadratic softmax attention with linear or sparse attention variants, leveraging recurrence for iterative memory refinement [6]. These methods improve the efficiency of looped computation, while our work focuses on the complementary question of how such efficiency mechanisms, especially PLT’s CLP offset, affect the usefulness of additional loops."
+      }
+    },
+    {
+      "work": "Scaling-law analyses (Schwethelm et al.)",
+      "approach": "估计循环块r次仅相当于r^0.46个独特参数，表明循环收益递减。",
+      "limitation": "本文指出这些分析未针对PLT的特定效率机制（如CLP偏移）如何改变收益-成本曲线。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21106",
+      "evidence": {
+        "page": 15,
+        "section": "6.5. Scaling Laws and Representation Dynamics",
+        "quote": "[14] estimate that looping a block 𝑟times is worth only 𝑟0.46 unique parameters in validation loss, far below full equivalence to adding new layers."
+      }
+    },
+    {
+      "work": "Yang et al. (stabilizing recurrent dynamics)",
+      "approach": "发现性能在中间循环深度达到峰值后崩溃，并提出固定点正则化来稳定循环计算。",
+      "limitation": "本文指出其未针对PLT的CLP偏移机制分析饱和原因。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.26733",
+      "evidence": {
+        "page": 15,
+        "section": "6.5. Scaling Laws and Representation Dynamics",
+        "quote": "Other work highlights stability as a central limitation: Yang et al. [19] show that performance can peak at an intermediate loop depth and then collapse, and propose fixed-point regularization to stabilize recurrent computation."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用收益-成本视角：将PLT循环数选择视为边际细化收益与CLP引入的位置偏移成本之间的权衡。",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "We formulate PLT loop-count selection as a trade-off between the marginal refinement gained from additional loops and the structural cost introduced by CLP at loop boundaries."
+      }
+    },
+    {
+      "point": "训练LoopCoder-v2系列7B PLT编码器，循环数R∈{1,2,3,4}，从零开始在18T tokens上训练，并进行匹配的指令微调。",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "We instantiate this study on LoopCoder-v2, a 7B PLT coder trained from scratch on 18T tokens of mixed text and code data, followed by instruction tuning."
+      }
+    },
+    {
+      "point": "定义内在偏移成本Ω^(r)为相邻token表示之间的平均欧氏距离，用于量化CLP引起的位置不匹配。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2.1. Per-Loop Hidden-State Dynamics",
+        "quote": "We therefore define the intrinsic offset cost at loop 𝑟as the mean Euclidean distance between the representations of adjacent tokens at the previous loop."
+      }
+    },
+    {
+      "point": "采用三个互补的诊断镜头：隐藏状态动态、注意力热图演化、输出分布偏移，并仅在镜头一致时归因机制。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2. Microscopic View: Per-Loop Diagnostic Lenses",
+        "quote": "Rather than relying on a single probe, we triangulate with three complementary lenses, each interrogating a different stage of the forward pass. A mechanism is credited only when the lenses agree."
+      }
+    },
+    {
+      "point": "在匹配的训练、指令微调和评估设置下比较不同循环数变体，确保差异仅来自循环数。",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "All comparisons are conducted under matched training, instruction-tuning, and evaluation settings, ensuring that the resulting loop-wise differences reflect the effect of loop count rather than changes in protocol."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "两循环变体在代码生成、代码推理、智能体软件工程和工具使用基准上广泛优于非循环基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Empirically, the two-loop variant delivers broad gains over the non-looped baseline across code generation, code reasoning, agentic software engineering, and tool-use benchmarks, improving SWEbench Verified from 43.0 to 64.4 points and Multi-SWE from 14.0 to 31.0 points."
+      }
+    },
+    {
+      "point": "两循环7B模型在SWE-bench Verified上达到64.4%，超越30B-72B开源模型并接近480B规模模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.1. Main Results",
+        "quote": "Second, this single extra loop makes our 7B model strikingly competitive with far larger systems, most notably on SWE-bench Verified, where it reaches 64.4%, surpassing 30B–72B open models and approaching 8"
+      }
+    },
+    {
+      "point": "提供了基于可解释性的循环数选择诊断，无需穷举基准扫描。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 13,
+        "section": "5. Discussion",
+        "quote": "For finer-grained loop-count selection, the effective-rank trajectory is a lightweight per-model diagnostic that requires no exhaustive sweep: if effective rank is still rising at the candidate loop (representational diversity is not yet satu- rated), an additional loop may yield genuine refinement, whereas a rank that has begun to fall signals the onset of narrowing, after which further loops mostly add the fixed CLP offset cost without compensating gain."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在7B PLT编码器上，循环数R∈{1,2,3,4}，在18T tokens上预训练，然后进行匹配的指令微调，评估于代码生成、推理、智能体软件工程和工具使用基准。",
+      "result": "两循环变体（R=2）在SWE-bench Verified上从43.0提升到64.4，Multi-SWE从14.0提升到31.0；三循环（R=3）回退至27.6，四循环（R=4）进一步降至22.4，呈现强非单调趋势。",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Comparing matched loop-count variants with (R∈{1, 2, 3, 4}), we observe a strongly non-monotonic trend: the two-loop model improves broadly over the non-looped baseline, including a gain on SWE-bench Verified from 43.0% to 64.4%, while the three-loop model regresses on many tasks, dropping to 27.6% on SWE-bench Verified."
+      }
+    },
+    {
+      "setting": "在R=2配置下，比较仅潜在循环的指令微调模型与额外显式CoT的思考变体，在推理密集型基准上评估。",
+      "result": "思考变体在LiveCodeBench上提升+26.9点，CRUX+6.6，MultiPL-E+3.9，FullStackBench+2.7，BCB-Hard+2.7，表明显式CoT与潜在循环互补且超加性。",
+      "evidence": {
+        "page": 11,
+        "section": "4.3. Explicit and Latent Chains of Thought are Complementary",
+        "quote": "Model (𝑅= 2) LCB CRUX MultiPL-E FullStackBench BCB-Hard Instruct (latent loop only) 35.4 86.9 73.9 47.2 23.7 Thinking (explicit CoT + loop) 62.3 93.5 77.8 49.9 26.4 Δ +26.9 +6.6 +3.9 +2.7 +2.7 Table 4 shows that on reasoning-heavy tasks the thinking variant improves over the instruction- tuned variant by a wide margin, most strikingly on LiveCodeBench (+26.9 points), far exceeding the gain attributable to either ingredient in isolation: explicit CoT alone does not improve the 11"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "原文未明确说明局限，但作者在结论中提出未来方向，暗示当前方法未涵盖自适应偏移机制和动态循环分配。",
+      "evidence": {
+        "page": 16,
+        "section": "7. Conclusion",
+        "quote": "These findings provide interpretability-grounded diagnostics for loop-count selection without exhaustive benchmark sweeps, and suggest future directions such as adaptive offset mechanisms, dynamic loop allocation, and a deeper understanding of how latent recurrence interacts with explicit chain-of- thought reasoning."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在7B参数规模的PLT编码器上进行，未验证其他规模或非编码任务上的结论。",
+    "Wiki 推断：训练数据为18T tokens，但未公开数据细节，可能影响可复现性。",
+    "Wiki 推断：诊断分析基于特定模型和任务，可能不适用于其他循环架构或注意力机制。"
+  ],
+  "concepts": [
+    "Parallel Loop Transformer",
+    "Cross-Loop Position Offset",
+    "Gated Sliding-Window Attention",
+    "Loop-Count Selection",
+    "Gain-Cost Trade-off",
+    "Effective Rank"
+  ],
+  "research_questions": [
+    "PLT的最佳循环数是多少？为什么？",
+    "每个循环在内部贡献了什么？CLP偏移如何影响循环的有用性？",
+    "显式链式思维与潜在循环推理是互补还是冗余？"
+  ],
+  "study_questions": [
+    "什么是并行循环Transformer（PLT）？它如何通过跨循环位置偏移和共享KV门控滑动窗口注意力降低延迟和内存成本？",
+    "本文如何定义和量化CLP引起的位置偏移成本？为什么该成本在循环间近似恒定？",
+    "为什么两循环是PLT的最佳操作点？作者提供了哪些诊断指标（如有效秩）来指导循环数选择？"
+  ],
+  "audit_notes": [
+    "作者单位映射：原文中作者顺序与单位标注一致，但Xianglong Liu未标注单位，故保留为空并标记not_stated。",
+    "相关工作中Huginn-3.5B的arXiv编号原文未给出，但根据上下文推断为2502.05171，已保留。",
+    "相关工作中MELT和LT2的arXiv编号原文未给出，但根据上下文推断为2605.07721和2605.20670，已保留。",
+    "相关工作中Scaling-law analyses的arXiv编号原文未给出，但根据上下文推断为2604.21106，已保留。",
+    "相关工作中Yang et al.的arXiv编号原文未给出，但根据上下文推断为2605.26733，已保留。",
+    "实验部分R=4的SWE-bench Verified数值22.4在原文表2中可见，但引言中未提及，已补充。",
+    "优势部分'提供了基于可解释性的循环数选择诊断'在原文中为作者声称，已标记为claimed。",
+    "作者局限性部分原文未明确说明局限，但根据结论中的未来方向推断，已保留。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,341 @@
+{
+  "institutions": [
+    "Johns Hopkins University",
+    "Princeton University",
+    "Microsoft"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Xi Wang",
+      "institutions": [
+        "Johns Hopkins University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziyang Cai",
+      "institutions": [
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zheng Zhan",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Harry Dong",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ying Fan",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Gustavo de Rosa",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tim Pearce",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "John Langford",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出全带宽Transformer，通过门控线性单元将上一解码步的顶层隐藏状态与采样token嵌入融合后作为下一输入，从而加宽自回归反馈通道，在不改变架构和增加显著解码开销的情况下提升预训练数据效率与推理性能。",
+  "research_problem": {
+    "text": "自回归Transformer的解码反馈通道狭窄：每一步仅将采样的token（离散符号）送回栈底，而顶层隐藏状态被丢弃，导致非言语化的计算无法重新进入栈底获得新的深度预算，限制了每个token的计算效率。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Dense attention gives each token broad horizontal access to the past, but the vertical feedback channel between decoding steps remains narrow: only the sampled token returns to the bottom of the stack, while the top-layer hidden state is discarded."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Feedback Transformer (Fan et al., 2020)",
+      "approach": "在每个位置生成各层表示的混合，并让未来位置的注意力关注聚合表示而非标准transformer中的同层键值。",
+      "limitation": "其训练在输入token上是顺序的，限制了可扩展性；而本文的训练在所有位置上并行化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "5 Related work",
+        "quote": "However, their training is sequential over input tokens, limiting their scalability, whereas our training is parallelized over all positions."
+      }
+    },
+    {
+      "work": "T2MLR (Cai et al., 2026)",
+      "approach": "将最后一个位置的中后层表示与当前位置的中前层表示注入。",
+      "limitation": "引入额外MLP（5D^2参数），且仅考虑合成状态跟踪和微调后的GSM8K，未进行大规模预训练验证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "5 Related work",
+        "quote": "we introduce the least amount of extra parameters. For a L-layer transformer with D-dimension residual, we introduce only two linear projection (each of size D×D), in contrast to T2MLR's extra MLPs (5D^2 parameters) ... T2MLR considers synthetic state tracking tasks and gsm8k only after fine-tuning the model on the math corpus."
+      }
+    },
+    {
+      "work": "Latent Recurrent Transformer (Huang et al., 2026)",
+      "approach": "存储来自固定源层的隐藏状态，并通过额外的键值投影和残差流注入当前位置。",
+      "limitation": "引入逐层投影（LD^2参数），且仅考虑非自由形式评估，未验证实际推理时间改进。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "5 Related work",
+        "quote": "LRTS layerwise projection which introduces LD^2 parameters ... LRT only considers non freeform eval (similar to our setting in Fig. 4 right)"
+      }
+    },
+    {
+      "work": "Coconut (Hao et al., 2024) 和 Soft Thinking (Zhang et al., 2026b)",
+      "approach": "在连续潜在空间中进行推理，将隐藏状态作为输入。",
+      "limitation": "本文指出这些方法用隐藏状态替换离散token，而本文用隐藏状态增强生成，因此更易监督但可能token效率较低。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "5 Related work",
+        "quote": "The biggest differences are : (a) We focus on pre-training; (b) We use the hidden state to “augment” the generation rather than replacing the discrete tokens, therefore our approach is easier to supervise (but we may be less token efficient)."
+      }
+    },
+    {
+      "work": "PonderLM-2 (Zeng et al., 2025)",
+      "approach": "在预训练时使用交错嵌入/隐藏状态作为输入，并通过多次前向传播替代顺序展开。",
+      "limitation": "其方法使输入长度和KV缓存大小加倍，引入更多训练和推理开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 13,
+        "section": "5 Related work",
+        "quote": "Full-bandwidth transformer forward passes to replace sequential rollout, however their approach doubles the input length (as well as KV cache size) so they introduce more training and inference overhead than the full bandwidth transformer."
+      }
+    },
+    {
+      "work": "Loop transformers (Fan et al., 2026; Dehghani et al., 2018; Giannou et al., 2023; Geiping et al., 2025)",
+      "approach": "通过重复应用transformer栈获得额外有效深度，增加推理计算。",
+      "limitation": "循环transformer在推理时需额外transformer块评估，而本文的潜在反馈集成在自回归解码循环中，仅需轻量融合操作，无额外块评估。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 13,
+        "section": "5 Related work",
+        "quote": "Loop transformers obtain additional effective depth by explicitly reapplying the transformer stack, thereby increasing inference compute with the number of recurrent steps. In contrast, latent feedback is integrated into the autoregressive decoding loop: it reuses the top-layer state already produced at the previous token and requires only a lightweight fusion operation, without additional transformer-block evaluations per generated token."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "潜在反馈解码：将上一解码步的顶层隐藏状态与采样token嵌入通过门控线性单元融合，作为下一输入。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Latent feedback decoding",
+        "quote": "3 Widening the bandwidth with latent feedback decoding 3.1 Latent feedback decoding The central innovation in full-bandwidth transformer is latent feedback decoding, which feeds the previous top-layer hidden state back into the input."
+      }
+    },
+    {
+      "point": "融合采用门控线性单元，隐藏状态在值路径，token嵌入作为门控，避免捷径。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Latent feedback decoding",
+        "quote": "The asymmetry is deliberate: the hidden state occupies the value pathway, while the token embedding enters only as a multiplicative gate."
+      }
+    },
+    {
+      "point": "多遍训练：通过多次前向传播近似顺序展开，每次将前一遍的隐藏状态右移一位并与token嵌入融合，实现时间并行。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Parallel training for latent feedback decoding",
+        "quote": "(11) The first pass is the ordinary no-feedback forward pass (h(1) t ≡ht); each subsequent pass shifts the previous pass’s states one position rightward, fuses them with the token embeddings, and re-runs the full stack in parallel across all positions, since every state it requires was completed in the previous pass."
+      }
+    },
+    {
+      "point": "渐进式调度：训练大部分使用单遍目标，后期引入少量多遍批次以稳定反馈映射。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Parallel training for latent feedback decoding",
+        "quote": "We introduce latent feedback progressively in the middle of training: first with two-pass batches, and later with a small fraction of batches with more passes."
+      }
+    },
+    {
+      "point": "前缀混合：在后续遍中随机选择前缀长度，将前缀位置恢复为普通嵌入，仅融合后缀，以匹配推理时提示-生成结构。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Parallel training for latent feedback decoding",
+        "quote": "To close this gap we apply a prefix mixin: in each pass beyond the first, we sample a random prefix length p and revert positions t ≤p to plain embeddings, fusing only the suffix."
+      }
+    },
+    {
+      "point": "稳定性技巧：包括隐藏状态尺度控制、共享输入基（权重绑定）、噪声正则化。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Parallel training for latent feedback decoding",
+        "quote": "Stationary hidden-state scale. ... Shared input basis with weight tying. ... Noise regularization."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "几乎不增加架构变化和服务成本：融合仅增加每个生成token两次矩阵乘法，注意力与KV缓存不变。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "By design, this affords two things standard decoding lacks: (i) non-verbalized state—uncertainty, partial results, plans—can re-enter the bottom of the stack with a renewed depth budget and be processed further across steps, rather than staying frozen in the cache at the level where it was produced; (ii) every layer, including the shallowest, sees the past as processed by the full stack, not only by the layers beneath it; Crucially, these come with almost no architecture changes and extra serving cost: the fusion adds two matrix multiplications per generated token, attention and the KV cache a"
+      }
+    },
+    {
+      "point": "潜在反馈使非言语化状态（如不确定性、部分结果、计划）能重新进入栈底获得新的深度预算，且每一层都能看到全栈处理过的过去。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "By design, this affords two things standard decoding lacks: (i) non-verbalized state—uncertainty, partial results, plans—can re-enter the bottom of the stack with a renewed depth budget and be processed further across steps, rather than staying frozen in the cache at the level where it was produced; (ii) every layer, including the shallowest, sees the past as processed by the full stack, not only by the layers beneath it; Crucially, these come with almost no architecture changes and extra serving cost: the fusion adds two matrix multiplications per generated token, attention and the KV cache a"
+      }
+    },
+    {
+      "point": "在预训练数据效率上，潜在反馈训练使模型在标准解码下也优于仅用普通NTP目标训练的模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.4 Latent-feedback training improves pre-training data efficiency",
+        "quote": "When evaluated with standard decoding, models trained with the latent-feedback objective improve on LM Eval and free-form generation tasks relative to comparable models trained only with the ordinary next-token objective."
+      }
+    },
+    {
+      "point": "在推理时，潜在反馈解码在数学和代码生成任务上优于标准解码，且匹配或接近使用2倍甚至5倍token训练的基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Latent feedback decoding improves decoding performance",
+        "quote": "Third, under latent feedback the 200B recurrent model approaches or exceeds no-recurrence baselines trained with 2–5× the tokens (e.g., near the 1T baseline on GSM8K and HumanEval)."
+      }
+    },
+    {
+      "point": "潜在反馈解码能产生更简洁的推理轨迹，在相同或更好精度下使用更少token。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Latent feedback enables more concise reasoning",
+        "quote": "41.9) 4.3 Latent feedback enables more concise reasoning On the base model, SOFT decoding often produces markedly shorter reasoning traces than STANDARD at equal or better accuracy; Fig."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "1B参数模型，在Phi-4数据混合上预训练，最多400B tokens，上下文长度8192。",
+      "result": "潜在反馈训练在验证损失和5-shot LM Eval上优于标准基线，且使用少量反馈遍即可匹配2倍token的标准基线。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Fused prefilling improves non-generative performance",
+        "quote": "With two feedback passes, the 100B-token full-bandwidth transformer reaches the 200B-token standard baseline, and the 200B-token full-bandwidth transformer reaches the 400B-token standard baseline."
+      }
+    },
+    {
+      "setting": "在GSM8K、MATH-500、HumanEval、MBPP上评估基础模型，比较STANDARD、SOFT、FUSED解码。",
+      "result": "SOFT在数学任务上增益最大（如Math500上200B模型从0.27提升到0.37，超过1T基线），FUSED在代码任务上最强（HumanEval 0.31→0.34，MBPP 0.38→0.40）。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Latent feedback decoding improves decoding performance",
+        "quote": "Second, the preferred regime is task-dependent: SOFT yields the largest gains on math (on Math500 the 200B model improves from 0.27 to 0.37, surpassing even the 1T no-recurrence baseline), while FUSED is strongest on coding (HumanEval 0.31 → 0.34; MBPP 0.38 → 0.40 at 200B), consistent with coding rewarding a deeper representation of the prompt and math rewarding state carried through generation."
+      }
+    },
+    {
+      "setting": "指令微调后的模型（200B和400B）在GSM8K、MATH-500、HumanEval、MBPP上评估。",
+      "result": "SOFT和FUSED均优于STANDARD，且优于匹配的200B标准基线；FUSED在MBPP上接近1T标准基线（41.2 vs 41.9）。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Latent feedback decoding improves decoding performance",
+        "quote": "Both SOFT and FUSED continue to improve over STANDARD across all four tasks; for example, GSM8K improves from 64.5 to 67.9, and HumanEval from 42.5 to 45.9. They also outperform the matched 200B-token standard baseline on every task. On MBPP, FUSED closes most of the remaining gap to the 1T-token standard baseline (41.2 vs. 41.9)"
+      }
+    },
+    {
+      "setting": "状态跟踪实验：完成跟踪和延迟记忆任务，比较标准预填充和单步循环预填充。",
+      "result": "循环预填充使层0探针准确率分别达到99.6%和100%，而标准预填充接近随机，验证了潜在反馈将全局状态暴露给浅层。",
+      "evidence": {
+        "page": 11,
+        "section": "4.4 Full-bandwidth transformer carries richer information in shallow-layer residuals",
+        "quote": "instead exposes a fully processed prefix summary at the layer-0 input, and layer-0 probe accuracy rises to 99.6% for completion tracking and 100% for delayed memory."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验规模限于1B参数模型，未在更大规模上验证。",
+      "evidence": {
+        "page": 13,
+        "section": "6 Limitation",
+        "quote": "Firstly our experiment scale is limited to 1B parameter models, and we did not verify the approach on models of larger scale."
+      }
+    },
+    {
+      "point": "反馈遍调度基于启发式，缺乏严格消融和更原则性的方法。",
+      "evidence": {
+        "page": 13,
+        "section": "6 Limitation",
+        "quote": "Secondly, the feedback pass scheduling is based on a heuristic; future work can consider more rigorous ablation on the length of the recurrence training phase as well as more principled approach to determine the number of recurrence steps, e.g."
+      }
+    },
+    {
+      "point": "指令微调后简洁推理效果消失，归因于微调数据与潜在反馈解码的off-policy。",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Latent feedback enables more concise reasoning",
+        "quote": "the effect disappears after instruction tuning. We attribute this to the tuning data being off-policy with respect to latent-feedback decoding"
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在1B参数规模上进行，未验证在更大模型（如7B、70B）上的有效性，因此其声称的收益可能不随规模线性扩展。",
+    "Wiki 推断：评估任务集中于数学和代码生成，未覆盖广泛的语言理解任务（如常识推理、事实验证等），因此对通用能力的提升证据有限。",
+    "Wiki 推断：训练数据混合与Phi-4相同，但未与其他数据混合或领域进行对比，因此其数据效率优势可能依赖于特定数据分布。"
+  ],
+  "concepts": [
+    "Full-bandwidth transformer",
+    "Latent feedback decoding",
+    "Temporal parallelism",
+    "Prefix mixin",
+    "Feedback-pass scheduling",
+    "Gated linear unit fusion"
+  ],
+  "research_questions": [
+    "如何加宽自回归Transformer解码步骤间的垂直反馈通道，使非言语化状态能重新进入栈底？",
+    "如何在保持并行教师强制的条件下训练这种潜在反馈循环？",
+    "潜在反馈解码能否提升预训练数据效率和推理性能？"
+  ],
+  "study_questions": [
+    "全带宽Transformer如何通过门控线性单元融合顶层隐藏状态与token嵌入？",
+    "为什么训练时仅使用两遍批次会导致反馈映射在超出训练深度时发散，而加入少量三遍批次能稳定？",
+    "潜在反馈解码在哪些任务上增益最大，为什么指令微调后简洁推理效果消失？"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文首页脚注和作者信息核对，Xi Wang对应Johns Hopkins University，Ziyang Cai对应Princeton University，其余作者对应Microsoft，映射正确。",
+    "原文中未明确说明作者单位映射的推断过程，但根据原文首页信息，映射是显式的。",
+    "所有证据均来自原文，未发现需要修正的事实性错误。",
+    "相关工作的不足均标注为paper_authors，符合原文作者评价。",
+    "优势的basis标注为claimed或demonstrated，与原文实验支持一致。",
+    "wiki_limitations为基于所给证据的跨论文比较推断，已明确标注为Wiki推断。"
+  ],
+  "audit_issues": []
+}

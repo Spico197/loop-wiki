@@ -1,0 +1,408 @@
+{
+  "institutions": [
+    "Sapient Intelligence, Singapore",
+    "Tsinghua University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Guan Wang",
+      "institutions": [
+        "Sapient Intelligence, Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jin Li",
+      "institutions": [
+        "Sapient Intelligence, Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuhao Sun",
+      "institutions": [
+        "Sapient Intelligence, Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xing Chen",
+      "institutions": [
+        "Sapient Intelligence, Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Changling Liu",
+      "institutions": [
+        "Sapient Intelligence, Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yue Wu",
+      "institutions": [
+        "Sapient Intelligence, Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Meng Lu",
+      "institutions": [
+        "Sapient Intelligence, Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sen Song",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yasin Abbasi Yadkori",
+      "institutions": [
+        "Sapient Intelligence, Singapore"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出一种受大脑启发的层级循环架构HRM，通过高低两个时间尺度的耦合模块实现深层潜在推理，仅用1000个样本和2700万参数即可在Sudoku、迷宫和ARC等复杂推理任务上超越基于CoT的大模型。",
+  "research_problem": {
+    "text": "当前大语言模型主要依赖思维链（CoT）进行推理，但CoT存在任务分解脆弱、数据需求大、延迟高等问题；同时标准Transformer固定深度限制了其计算复杂度，无法执行需要多项式时间的算法推理。本文旨在探索一种无需显式中间过程监督的潜在推理架构，以提升有效计算深度并保持训练稳定性与效率。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Current large language models (LLMs) primarily employ Chain-of-Thought (CoT) techniques, which suffer from brittle task decomposition, extensive data requirements, and high latency."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Chain-of-Thought (CoT) prompting",
+      "approach": "将复杂任务分解为中间步骤，通过浅层模型逐token生成文本进行推理。",
+      "limitation": "依赖脆弱的人工分解，单步错误即可破坏推理；需要大量训练数据和生成大量token，导致响应慢。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "It relies on brittle, human-defined decompositions where a single misstep or a misorder of the steps can derail the reasoning process entirely12,13."
+      }
+    },
+    {
+      "work": "Universal Transformers",
+      "approach": "在层上引入循环并实现自适应停止机制。",
+      "limitation": "未明确提及，但本文指出早期神经算法推理器受制于过早收敛和BPTT的内存开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 17,
+        "section": "6 Discussions",
+        "quote": "Given that earlier neural algorithm reasoners were trained as recurrent neural networks, they suffer from premature convergence and memory intensive BPTT."
+      }
+    },
+    {
+      "work": "Neural GPUs",
+      "approach": "构建迭代神经架构模拟计算硬件以学习算法。",
+      "limitation": "未明确提及，但属于早期神经算法推理器，同样受限于过早收敛和BPTT。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1511.08228",
+      "evidence": {
+        "page": 17,
+        "section": "6 Discussions",
+        "quote": "Given that earlier neural algorithm reasoners were trained as recurrent neural networks, they suffer from premature convergence and memory intensive BPTT."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time (ACT) for RNNs",
+      "approach": "为RNN设计自适应计算时间机制，根据任务复杂度分配计算资源。",
+      "limitation": "未明确提及，但本文指出其后续工作PonderNet旨在改善分配过程的稳定性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 16,
+        "section": "5 Related Work",
+        "quote": "This includes the Adaptive Computation Time (ACT) for RNNs88 and follow-up research like PonderNet89, which aims to improve the stability of this allo- cation process."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "通过隐函数定理在不动点处单步反向传播，避免BPTT。",
+      "limitation": "未明确提及，但本文指出其梯度计算需评估和求逆矩阵，计算代价高。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 6,
+        "section": "2 Hierarchical Reasoning Model",
+        "quote": "(1) Calculating the above gradient requires evaluating and inverting matrix (I −JF) that can be com- putationally expensive."
+      }
+    },
+    {
+      "work": "Spaun",
+      "approach": "使用脉冲神经网络构建对应脑区的模块，执行记忆和简单推理任务。",
+      "limitation": "推理依赖手工设计的算法，可能限制其学习新任务的能力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 16,
+        "section": "5 Related Work",
+        "quote": "However, its reasoning relies on hand- designed algorithms, which may limit its ability to learn new tasks."
+      }
+    },
+    {
+      "work": "Tolman-Eichenbaum Machine (TEM)",
+      "approach": "受海马-内嗅系统启发，通过结构知识基与感觉信息结合实现泛化。",
+      "limitation": "未明确提及，但本文指出先前模型局限于简单推理问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 17,
+        "section": "5 Related Work",
+        "quote": "In essence, while prior models are restricted to simple reasoning problems, HRM is designed to solve complex tasks that are hard for even advanced LLMs, without pre-training or task-specific manual design."
+      }
+    },
+    {
+      "work": "Neural sampling models",
+      "approach": "将神经信号视为分布上的推断，类似玻尔兹曼机。",
+      "limitation": "通常需要为特定推理任务手工设置规则。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 17,
+        "section": "5 Related Work",
+        "quote": "These models often require hand-made rules to be set up for solving a specific reasoning task."
+      }
+    },
+    {
+      "work": "Clockwork RNN",
+      "approach": "使用多个不同时间尺度的循环模块捕捉长程依赖。",
+      "limitation": "未明确提及，但本文指出HRM聚焦推理，未采用层级记忆。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 17,
+        "section": "5 Related Work",
+        "quote": "Since HRM focuses on reasoning, full attention is applied for simplicity. Incorporating hierarchical memory into HRM could be a promising future direction."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "HRM由输入网络、低层循环模块、高层循环模块和输出网络组成，高层模块每T步更新一次，低层模块每步更新，形成N个高层循环。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Hierarchical Reasoning Model",
+        "quote": "The model’s dynamics unfold over N high-level cycles of T low-level timesteps each2."
+      }
+    },
+    {
+      "point": "层级收敛机制：低层模块在固定高层状态下收敛到局部平衡，高层模块更新后重置低层状态，从而避免过早收敛并实现NT步有效深度。",
+      "evidence": {
+        "page": 5,
+        "section": "2 Hierarchical Reasoning Model",
+        "quote": "This process allows the HRM to perform a sequence of distinct, stable, nested computations, where the H-module directs the overall problem-solving strategy and the L-module executes the intensive search or refinement required for each step."
+      }
+    },
+    {
+      "point": "一步梯度近似：基于DEQ的隐函数定理，用Neumann级数第一项近似梯度，仅需O(1)内存，无需BPTT。",
+      "evidence": {
+        "page": 6,
+        "section": "2 Hierarchical Reasoning Model",
+        "quote": "The gradient path is, therefore, Output head →final state of the H-module →final state of the L-module →input embedding The above method needs O(1) memory, does not require unrolling through time, and can be easily implemented with an autograd framework such as PyTorch, as shown in Figure 4."
+      }
+    },
+    {
+      "point": "深度监督：每个segment后计算损失并更新参数，且隐藏状态从计算图分离，形成递归深度监督的一步近似。",
+      "evidence": {
+        "page": 7,
+        "section": "2 Hierarchical Reasoning Model",
+        "quote": "Update parameters: θ ←OPTIMIZERSTEP(θ, ∇θLm) The crucial aspect of this procedure is that the hidden state zm is “detached” from the computa- tion graph before being used as the input state for the next segment."
+      }
+    },
+    {
+      "point": "自适应计算时间（ACT）：使用Q-learning学习停止决策，根据任务复杂度动态调整segment数量。",
+      "evidence": {
+        "page": 7,
+        "section": "2 Hierarchical Reasoning Model",
+        "quote": "Inspired by the above mechanism, we incorporate an adaptive halting strategy into HRM that enables “thinking, fast and slow”."
+      }
+    },
+    {
+      "point": "架构细节：低层和高层模块均采用encoder-only Transformer块，使用RoPE、GLU、RMSNorm等现代LLM改进，并采用Post-Norm和LeCun Normal初始化。",
+      "evidence": {
+        "page": 9,
+        "section": "2 Hierarchical Reasoning Model",
+        "quote": "Both the low-level and high-level recurrent modules fL and fH are implemented using encoder- only Transformer52 blocks with identical architectures and dimensions."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "仅用1000个训练样本即可在复杂推理任务上达到近完美性能，无需预训练或CoT数据。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Using only 1,000 input-output examples, without pre-training or CoT supervision, HRM learns to solve problems that are intractable for even the most advanced LLMs."
+      }
+    },
+    {
+      "point": "在ARC-AGI上以27M参数和900 token上下文达到40.3%，超越o3-mini-high (34.5%)和Claude 3.7 8K (21.2%)。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "In the Abstraction and Reasoning Corpus (ARC) AGI Challenge27,28,29 - a benchmark of inductive reasoning - HRM, trained from scratch with only the official dataset (~1000 exam- ples), with only 27M parameters and a 30x30 grid context (900 tokens), achieves a performance of 40.3%, which substantially surpasses leading CoT-based models like o3-mini-high (34.5%) and Claude 3.7 8K context (21.2%), despite their considerably larger parameter sizes and con- text lengths, as shown in Figure 1."
+      }
+    },
+    {
+      "point": "训练内存O(1)，相比BPTT的O(T)更高效且更符合生物合理性。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "This design maintains a constant memory footprint (O(1) compared to BPTT’s O(T) for T timesteps) throughout the backpropagation process, making it scalable and more biologically plausible."
+      }
+    },
+    {
+      "point": "层级收敛机制使模型在长时间步上保持高计算活动，避免标准RNN的过早收敛。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "2 Hierarchical Reasoning Model",
+        "quote": "As empirically shown in Figure 3, this mechanism allows HRM both to maintain high computational activity (forward residual) over many steps (in contrast to a standard RNN, whose activity rapidly decays) and to enjoy stable convergence."
+      }
+    },
+    {
+      "point": "HRM具有Turing完备性，可模拟任何图灵机，克服标准Transformer的计算限制。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 17,
+        "section": "6 Discussions",
+        "quote": "6 Discussions Turing-completeness of HRM Like earlier neural reasoning algorithms including the Universal Transformer<sup>95</sup>, HRM is computationally universal when given sufficient memory and time constraints."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ARC-AGI挑战：从零训练，仅用官方数据集约1000个样本，27M参数，30x30网格上下文。",
+      "result": "HRM达到40.3%准确率，超过o3-mini-high (34.5%)和Claude 3.7 8K (21.2%)。",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "In the Abstraction and Reasoning Corpus (ARC) AGI Challenge27,28,29 - a benchmark of inductive reasoning - HRM, trained from scratch with only the official dataset (~1000 exam- ples), with only 27M parameters and a 30x30 grid context (900 tokens), achieves a performance of 40.3%, which substantially surpasses leading CoT-based models like o3-mini-high (34.5%) and Claude 3.7 8K context (21.2%), despite their considerably larger parameter sizes and con- text lengths, as shown in Figure 1."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme：1000个训练样本，测试集难度平均22次回溯。",
+      "result": "HRM达到近完美准确率，而CoT方法完全失败（0%准确率）。",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "For example, it achieves near-perfect accuracy in complex Sudoku puzzles (Sudoku-Extreme Full) and optimal pathfinding in 30x30 mazes, where state-of-the-art CoT methods completely fail (0% accuracy)."
+      }
+    },
+    {
+      "setting": "Maze-Hard：30x30迷宫，最优路径，1000个训练样本。",
+      "result": "HRM达到近完美准确率，而基线方法几乎无法解决。",
+      "evidence": {
+        "page": 12,
+        "section": "3.2 Evaluation Details",
+        "quote": "On the Sudoku-Extreme and Maze-Hard benchmarks, the performance gap between HRM and the baseline methods is significant, as the baselines almost never manage to solve the tasks."
+      }
+    },
+    {
+      "setting": "消融：固定步数 vs ACT，Sudoku任务。",
+      "result": "ACT根据任务复杂度自适应分配计算，显著节省计算资源且性能损失极小。",
+      "evidence": {
+        "page": 8,
+        "section": "2 Hierarchical Reasoning Model",
+        "quote": "It shows that ACT effectively adapts its computational resources based on task complexity, achieving significant computational savings with minimal impact on performance."
+      }
+    },
+    {
+      "setting": "推断时扩展：增加M_max参数。",
+      "result": "HRM在Sudoku上表现出强推断时扩展，但在ARC上额外计算收益很小。",
+      "evidence": {
+        "page": 8,
+        "section": "2 Hierarchical Reasoning Model",
+        "quote": "On the other hand, we find that extra computational resources yield minimal gains in ARC-AGI challenge, as solutions generally require only a few transformations."
+      }
+    },
+    {
+      "setting": "参与比（PR）分析：训练后的HRM在Sudoku-Extreme Full上。",
+      "result": "低层模块PR=30.22，高层模块PR=89.95，比例约2.98，与小鼠皮层（约2.25）接近；未训练网络无此层级分离。",
+      "evidence": {
+        "page": 15,
+        "section": "4 Brain Correspondence",
+        "quote": "The low-level module’s state (zL) occupies a relatively small subspace with a participation ratio of 30.22, whereas the high- level module’s state (zH) operates in a substantially larger subspace with a participation ratio of 89.95, as shown in Figure 8(c)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "HRM内部实现的推理算法尚不明确，可视化仅提供初步观察。",
+      "evidence": {
+        "page": 12,
+        "section": "3.3 Visualization of intermediate timesteps",
+        "quote": "While a definitive answer lies beyond our current scope, we begin our investigation by analyzing state trajectories and their corresponding solution evolution."
+      }
+    },
+    {
+      "point": "维度层级与性能之间的因果关系尚未证实，证据是相关性的。",
+      "evidence": {
+        "page": 16,
+        "section": "4 Brain Correspondence",
+        "quote": "Thus, the causal necessity of this emergent hierarchy remains an important question for future investigation."
+      }
+    },
+    {
+      "point": "高低层模块的合并采用简单元素相加，更复杂的门控机制可能提升性能，留待未来工作。",
+      "evidence": {
+        "page": 9,
+        "section": "2 Hierarchical Reasoning Model",
+        "quote": "These modules take multiple inputs, and we use straightforward element-wise addition to combine them, though more sophisticated merging techniques such as gating mechanisms could potentially improve performance and is left for future work."
+      }
+    },
+    {
+      "point": "HRM聚焦推理，未采用层级记忆，未来可结合。",
+      "evidence": {
+        "page": 17,
+        "section": "5 Related Work",
+        "quote": "Since HRM focuses on reasoning, full attention is applied for simplicity. Incorporating hierarchical memory into HRM could be a promising future direction."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：HRM的实验主要集中于符号推理任务（Sudoku、迷宫、ARC），未在自然语言理解、生成或真实世界对话任务上验证，其泛化到语言任务的能力未知。",
+    "Wiki 推断：HRM仅使用1000个训练样本，但任务输入输出均为网格或序列，未涉及大规模文本预训练，其可扩展性到大规模语言建模尚未验证。",
+    "Wiki 推断：HRM的ACT机制依赖Q-learning，但未与现有强化学习稳定技术（如经验回放、目标网络）对比，其在大规模任务上的稳定性仍需验证。"
+  ],
+  "concepts": [
+    "Hierarchical Reasoning Model (HRM)",
+    "Hierarchical convergence",
+    "One-step gradient approximation",
+    "Deep supervision",
+    "Adaptive computational time (ACT)",
+    "Participation Ratio (PR)"
+  ],
+  "research_questions": [
+    "如何设计一种无需显式中间过程监督的潜在推理架构，以提升有效计算深度并保持训练稳定性？",
+    "HRM能否仅用少量样本（1000个）在复杂推理任务上超越基于CoT的大模型？",
+    "HRM的层级结构是否涌现出与大脑皮层类似的维度层级？"
+  ],
+  "study_questions": [
+    "HRM如何通过高低层模块的耦合实现层级收敛，从而避免标准RNN的过早收敛？",
+    "一步梯度近似如何基于DEQ的隐函数定理推导，其与BPTT相比有何优势？",
+    "HRM在ARC、Sudoku和Maze任务上的表现如何支持其声称的通用计算能力？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，与原文一致，无需修正。",
+    "所有证据均来自原文，未发现无证据支持的事实。",
+    "相关工作的不足均标注为paper_authors，符合原文作者评价。",
+    "优势的basis标注正确：有实验支持的为demonstrated，仅声称的为claimed。",
+    "wiki_limitations为基于原文的跨论文比较推断，已明确标注。"
+  ],
+  "audit_issues": []
+}

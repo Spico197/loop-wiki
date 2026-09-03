@@ -1,0 +1,40 @@
+# 主题索引
+
+主题页由论文卡片的目录元数据自动生成。
+
+- [[Topics/adaptive-compute|adaptive-compute]]（20）
+- [[Topics/algorithmic-reasoning|algorithmic-reasoning]]（36）
+- [[Topics/alignment|alignment]]（1）
+- [[Topics/analysis|analysis]]（34）
+- [[Topics/applications|applications]]（20）
+- [[Topics/compositional-reasoning|compositional-reasoning]]（2）
+- [[Topics/designs|designs]]（97）
+- [[Topics/efficiency|efficiency]]（72）
+- [[Topics/electronic-structure|electronic-structure]]（1）
+- [[Topics/flat-loop|flat-loop]]（129）
+- [[Topics/graph-data|graph-data]]（8）
+- [[Topics/hardware-aware|hardware-aware]]（1）
+- [[Topics/hierarchical-loop|hierarchical-loop]]（20）
+- [[Topics/hyperspectral-imaging|hyperspectral-imaging]]（1）
+- [[Topics/implicit-layer|implicit-layer]]（16）
+- [[Topics/language-modeling|language-modeling]]（80）
+- [[Topics/machine-translation|machine-translation]]（2）
+- [[Topics/memory-efficiency|memory-efficiency]]（12）
+- [[Topics/multimodal|multimodal]]（3）
+- [[Topics/neuroscience|neuroscience]]（1）
+- [[Topics/parallel-loop|parallel-loop]]（4）
+- [[Topics/quantum-machine-learning|quantum-machine-learning]]（1）
+- [[Topics/reasoning|reasoning]]（81）
+- [[Topics/recommendation|recommendation]]（2）
+- [[Topics/retrieval|retrieval]]（1）
+- [[Topics/rl-control|rl-control]]（1）
+- [[Topics/robotics-vla|robotics-vla]]（2）
+- [[Topics/scaling|scaling]]（23）
+- [[Topics/scientific-ml|scientific-ml]]（2）
+- [[Topics/sequence-modeling|sequence-modeling]]（6）
+- [[Topics/speech-recognition|speech-recognition]]（1）
+- [[Topics/tabular-data|tabular-data]]（2）
+- [[Topics/theory|theory]]（17）
+- [[Topics/vision|vision]]（13）
+- [[Topics/wireless-communications|wireless-communications]]（2）
+- [[Topics/world-modeling|world-modeling]]（1）

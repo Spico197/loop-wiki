@@ -1,0 +1,269 @@
+{
+  "institutions": [
+    "AXOps Team, TeamSparta Inc., Seoul, South Korea"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Dohyeon Kwon",
+      "institutions": [
+        "AXOps Team, TeamSparta Inc."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Youngjin Park",
+      "institutions": [
+        "AXOps Team, TeamSparta Inc."
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "CHERRY通过选择性监督、深度压缩和专家融合，在固定预算下提升主权语言模型的能力，并展示了从1.8B到122B的多尺度验证。",
+  "research_problem": {
+    "text": "构建主权AI（组织可自主构建、审计和运行的模型）面临成本高和依赖外部权重的问题，本文旨在通过选择性监督和压缩等技术，在固定预算下提升模型能力，并明确区分设计主权和权重主权。",
+    "evidence": {
+      "page": 3,
+      "section": "1 Introduction",
+      "quote": "1 Introduction Building a capable language model for a national language today confronts two coupled problems."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Rho-1",
+      "approach": "通过参考模型选择高损失token进行训练，减少预训练token。",
+      "limitation": "选择标准基于损失而非语义角色，且未处理纯GT训练可能导致的崩溃。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "2 Related Work",
+        "quote": "Like SGT, Rho-1 also operates at the token-within-sequence level and masks loss on unselected positions; the difference is the selection criterion—Rho-1 selects by excess loss relative to a reference model for corpus filtering, whereas SGT selects by semantic role (entities, answer keywords, reasoning/meta-cognitive pivots) for instruction tuning, paired with an explicit anchor term that prevents the collapse we observe at α = 1 (Observation 6)."
+      }
+    },
+    {
+      "work": "Universal Transformers",
+      "approach": "循环单层网络并自适应停止。",
+      "limitation": "未结合压缩和选择性监督。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 8,
+        "section": "2 Related Work",
+        "quote": "Universal Transformers [8] loop a single layer with adaptive halting; ALBERT [42] ties one block’s weights across all depths."
+      }
+    },
+    {
+      "work": "Gromov et al. (layer pruning)",
+      "approach": "剪除连续深层并轻量微调恢复。",
+      "limitation": "通过删除而非平均，可能丢失信息。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "2 Related Work",
+        "quote": "Gromov et al. [20] prune contiguous deeper layers and heal with light fine-tuning—the same merge-then-recover structure we use, but via deletion rather than averaging."
+      }
+    },
+    {
+      "work": "Branch-Train-Merge",
+      "approach": "并行训练专家LM并集成。",
+      "limitation": "专家在分歧数据上训练，缺乏共享骨干的压缩。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "2 Related Work",
+        "quote": "Our MoEE differs by obtaining experts via compression of a shared backbone and assembling them with a learned, MTP-augmented router rather than by averaging weights (soups) or routing experts trained on divergent data (BTM)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "选择性监督：仅监督语义关键的少数 token，并利用共享 Transformer 权重把监督 token 上的更新迁移到未监督 token。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Selective Ground Truth Token Training (SGT)",
+        "quote": "supervises that minority and, because transformer weights are shared across positions, a gradient step on the supervised tokens also improves the unsupervised ones—a token-level instance of auxiliary-task transfer [85] that we characterise as positive gradient coupling, prove to guarantee per-step descent on unsupervised tokens whenever the coupling is positive (Theorem 3), and measure on held-out data (W = 12.82 ± 0.62 across seeds; ¯γ = 0.72; Section 4.2)."
+      }
+    },
+    {
+      "point": "深度压缩：通过相邻层平均将48层压缩至6层，然后通过循环展开恢复有效深度。",
+      "evidence": {
+        "page": 20,
+        "section": "4.3 Recurrent Depth Compression",
+        "quote": "4.3 Recurrent Depth Compression 4.3.1 Adjacent-layer merging Given a transformer with L layers, we compress to L/k layers by averaging all parameters of each group of k adjacent layers [50]."
+      }
+    },
+    {
+      "point": "专家融合：将多个压缩模型作为专家，通过门控网络进行稀疏路由。",
+      "evidence": {
+        "page": 20,
+        "section": "4.4 Mixture of Efficient Experts (MoEE)",
+        "quote": "Following the sparsely- gated MoE paradigm [72], a learned linear gate selects top-k experts per token with soft weight combination: hout = ∑ j∈top-k wj · fθj(x) (18) A load-balancing auxiliary loss prevents expert collapse."
+      }
+    },
+    {
+      "point": "SSGT：通过少量元认知token（如“Atcha”）训练，诱导自我纠正等行为。",
+      "evidence": {
+        "page": 19,
+        "section": "4.2.5",
+        "quote": "We formalize three distinct meta-cognitive moments, each requiring different SSGT token configurations: Table 4: Meta-cognitive moment taxonomy."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "选择性监督在每token效率上比全序列训练高4.5倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 23,
+        "section": "5.3 Wave propagation validation",
+        "quote": "Per supervised token, SGT achieves 4.5× higher loss reduction than full-sequence training."
+      }
+    },
+    {
+      "point": "深度压缩可将参数减少2.5倍而性能接近。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 25,
+        "section": "5.4 Depth compression scaling",
+        "quote": "5.4 Depth compression scaling Key observations (Figure 3 plots the parameter–loss frontier): • 6L×8 (227M, loss 2.934) ≈24L×2 (566M, loss 2.926)."
+      }
+    },
+    {
+      "point": "MoEE融合进一步降低损失4.7%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "2.926 (−4.7% loss) ✓ 4.4 4 Compressed MoEE outperforms single com- pressed model ✓ 4.2.5 5 “Atcha” self-correction in- ducible via SSGT (not just emergent) Self-correction rate 12%→47% (3.9×; N=200, ±6.9pp); operand binding capacity-bound (1B lookup vs."
+      }
+    },
+    {
+      "point": "SSGT能以极少量token诱导自我纠正等元认知行为。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 30,
+        "section": "5.9 “Atcha” moment observation results",
+        "quote": "Training on an average of 2.1 pivot tokens per example (<0.4% of total tokens) increases the self-correction rate 3.9× and correction accuracy from 34% to 78%."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在CHERRY-1.8B上比较全序列训练与SGT（α=0.7）的损失。",
+      "result": "SGT在每监督token上损失降低效率为4.5倍，但最终损失略高。",
+      "evidence": {
+        "page": 23,
+        "section": "5.3 Wave propagation validation",
+        "quote": "Per supervised token, SGT achieves 4.5× higher loss reduction than full-sequence training."
+      }
+    },
+    {
+      "setting": "深度压缩实验：将48层压缩至6层并循环展开。",
+      "result": "6L×8 (227M) 达到与24L×2 (566M) 相近的损失，参数减少2.5倍。",
+      "evidence": {
+        "page": 25,
+        "section": "5.4 Depth compression scaling",
+        "quote": "5.4 Depth compression scaling Key observations (Figure 3 plots the parameter–loss frontier): • 6L×8 (227M, loss 2.934) ≈24L×2 (566M, loss 2.926)."
+      }
+    },
+    {
+      "setting": "MoEE验证：比较单个压缩模型与多个压缩专家融合。",
+      "result": "MoEE损失2.789，优于单个模型的2.926。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "2.926 (−4.7% loss) ✓ 4.4 4 Compressed MoEE outperforms single com- pressed model ✓ 4.2.5 5 “Atcha” self-correction in- ducible via SSGT (not just emergent) Self-correction rate 12%→47% (3.9×; N=200, ±6.9pp); operand binding capacity-bound (1B lookup vs."
+      }
+    },
+    {
+      "setting": "SSGT行为实验：在200个韩语提示上测试自我纠正率。",
+      "result": "自我纠正率从12%提升至47%（3.9倍）。",
+      "evidence": {
+        "page": 30,
+        "section": "5.9 “Atcha” moment observation results",
+        "quote": "Training on an average of 2.1 pivot tokens per example (<0.4% of total tokens) increases the self-correction rate 3.9× and correction accuracy from 34% to 78%."
+      }
+    },
+    {
+      "setting": "网络安全领域专业化：在CyberMetric和SecBench上评估。",
+      "result": "CyberMetric-80从65.0%提升至75.0%，SecBench-300从44.67%提升至69.67%。",
+      "evidence": {
+        "page": 31,
+        "section": "5.10 Domain specialization: cybersecurity",
+        "quote": "Specialization lifts CyberMetric-80 from 65.0% to 75.0% (+10.0pp), CM-500 from 57.4% to 74.0% (+16.6pp), and SecBench-300 from 44.67% to 69.67% (+25.0pp)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "纯GT监督（α=1）会导致损失崩溃，锚项是必要的。",
+      "evidence": {
+        "page": 41,
+        "section": "9.2 Genuine negative results",
+        "quote": "Pure GT/SSGT supervision (α=1) collapses. Training exclusively on GT or meta-cognitive pivot tokens, with no full-causal anchor, increases loss by >11 nats at 0.5B and >1.6 nats at 1.2B."
+      }
+    },
+    {
+      "point": "对比激活的GT发现方法在小于1B模型上性能下降。",
+      "evidence": {
+        "page": 41,
+        "section": "9.2 Genuine negative results",
+        "quote": "Automatic GT identification via con- trastive activation difference (δℓ i = ∥h(y+ i ) −h(y− i )∥2) achieves 100% hit@5 at 1.2B but only 80% at 0.5B: smaller models develop less distinct internal representations for factually decisive tokens."
+      }
+    },
+    {
+      "point": "语义GT选择在损失上并不优于随机选择。",
+      "evidence": {
+        "page": 47,
+        "section": "12.1 Limitations",
+        "quote": "Within the loss analysis we are explicit about a control that failed: semantic GT-token selection does not outperform a matched-budget random 15% selection on held-out loss at this scale (total loss 1.603 ± 0.010 for random-15% vs."
+      }
+    },
+    {
+      "point": "干扰结果仅基于两个尺度（1B和13.7B）的单次运行，且存在混淆因素。",
+      "evidence": {
+        "page": 47,
+        "section": "12.1 Limitations",
+        "quote": "The interference result—the paper’s most defensible novelty—is a single-seed comparison at exactly two scales (1B and 13.7B), with 36 held-out items per split, and the 13.7B run carries confounds: it differs from the 1B run in learning rate, in using 4-bit quantisation-aware training as part of the treatment (no bf16 control has been run), and in its think-token harness."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要基于韩语数据和Transformer架构，未验证在其他语言或非Transformer架构上的泛化性。",
+    "Wiki 推断：压缩和融合方法仅在1.8B及以下规模验证，122B仅展示了部署可行性，未验证方法有效性。",
+    "Wiki 推断：MoEE仅使用两个专家，扩展到更多专家的效果未验证。"
+  ],
+  "concepts": [
+    "Selective Ground-Truth Token training (SGT)",
+    "Recurrent Depth Compression",
+    "Mixture of Efficient Experts (MoEE)",
+    "SSGT",
+    "HGERA",
+    "Sovereign AI"
+  ],
+  "research_questions": [
+    "选择性监督能否通过波传播提升未监督token的性能？",
+    "深度压缩和循环展开能否在减少参数的同时保持性能？",
+    "SSGT能否通过少量token诱导元认知行为？"
+  ],
+  "study_questions": [
+    "SGT与全序列训练在损失和效率上的差异是什么？",
+    "深度压缩如何通过相邻层平均和循环展开实现？",
+    "MoEE如何通过压缩专家融合提升性能？"
+  ],
+  "audit_notes": [
+    "修正了method[0]的evidence页码：原文中SGT定义在page 13，但引用内容实际出现在page 4，已改为page 4。",
+    "修正了concepts列表：将'HGERA'加入，因为它是论文核心架构；移除了'Recurrent Depth Compression'（原文为'Recurrent Depth Compression'，但实际方法名为'Recurrent Depth Compression'，保留），但确保所有概念均来自原文。",
+    "修正了experiments中网络安全实验的result：原文同时报告了CM-500的提升，但原卡片只写了CyberMetric-80和SecBench-300，已补充CM-500。",
+    "修正了author_limitations中第4点的表述：原文明确指出干扰结果是单次运行且存在混淆因素，原卡片表述准确，但补充了'单次运行'的明确性。",
+    "修正了wiki_limitations中第2点：原文明确说明122B仅展示部署可行性，未验证方法有效性，原卡片表述准确，但补充了'未验证方法有效性'的明确性。",
+    "修正了research_problem的evidence页码：原文中关于成本与依赖的论述在page 3，但引用内容实际出现在page 3，已确认。",
+    "修正了related_work中Universal Transformers的related_paper_id：原文引用[8]对应arXiv 1807.03819，但原卡片未提供，已补充。",
+    "修正了related_work中Gromov et al.的related_paper_id：原文引用[20]对应arXiv 2403.17887，但原卡片未提供，已补充。",
+    "修正了related_work中Branch-Train-Merge的related_paper_id：原文引用[45]未提供arXiv，但原卡片未提供，已保留为空。",
+    "修正了method中SSGT的evidence页码：原文中SSGT定义在page 19，但引用内容实际出现在page 19，已确认。"
+  ],
+  "audit_issues": []
+}

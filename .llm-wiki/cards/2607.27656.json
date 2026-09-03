@@ -1,0 +1,231 @@
+{
+  "institutions": [
+    "The University of Tokyo"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Bum Jun Kim",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kohei Hayashi",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shunsuke Kamiya",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Masanori Koyama",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yusuke Iwasawa",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yutaka Matsuo",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出源中心状态演化（SCSE），通过将循环状态表示为输入条件锚点与偏差之和，并施加零偏差掩码，使共享循环块在保持输入依赖的同时实现锚点不变性，从而提升循环Transformer在训练及外推深度上的语言建模质量。",
+  "research_problem": {
+    "text": "循环Transformer通过共享同一Transformer块在循环深度上重复应用，以固定参数增加有效深度，但共享块必须管理训练和外推深度上整个隐藏状态轨迹。此外，在加性注入的循环Transformer中，输入条件信号在每个循环步骤被重新引入，导致共享转换在输入条件参考点仍可能产生非零更新，形成源驱动的自由度，给共享循环带来一致性负担。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Looped Transformers create a useful train- and test-time compute axis by reusing the same Transformer block over recurrent depth, increasing effective depth at a fixed parameter count. However, that shared block must then govern an entire trajectory of varying hidden states over trained and extrapolated depths. Furthermore, in additive-injection looped Transformers, an input-conditioned signal is reintroduced at every recurrent step, so applying the shared transition at an input-conditioned reference can still move the hidden state."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Recent studies on unreliable dynamics under depth extrapolation",
+      "approach": "研究循环Transformer在深度外推下的不可靠动态问题。",
+      "limitation": "这些研究没有定义、测量或架构上控制共享转换在输入条件参考点的响应。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "To our knowledge, however, they do not define, measure, or architecturally control the shared transition’s response at an input-conditioned reference."
+      }
+    },
+    {
+      "work": "Conventional Transformers with unshared layers",
+      "approach": "不同层可以专门化到不同深度索引，并将加性源注入作为固定深度计算的一部分吸收。",
+      "limitation": "在共享循环下，同一源条件转换反复传播强制响应，加性源注入成为循环强制项而非层局部设计选择。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "By contrast, conventional Transformers with unshared layers do not impose the same consistency condition on any one transition, because different layers can specialize to different depth indices and absorb additive source injection as part of a fixed-depth computation. Under shared recurrence, however, the same source-conditioned transition repeatedly propagates the forcing response, so additive source injection becomes a recurrent forcing term rather than just a layer-local design choice."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "SCSE计算输入条件锚点 h* = e + a_ω(e)，并演化偏差 Δ_t = h_t - h*。",
+      "evidence": {
+        "page": 3,
+        "section": "Source Control",
+        "quote": "We compute an input-conditioned anchor h* = e + a_ω(e), and evolve deviations Δ_t = h_t - h*."
+      }
+    },
+    {
+      "point": "SCSE使用零偏差掩码，当偏差范数平方小于阈值ε时，将循环增量置零，从而保证锚点是一步不动点。",
+      "evidence": {
+        "page": 3,
+        "section": "Source Control",
+        "quote": "m_{b,t} = 1{D_{b,t} > ε}, q_t^{(b)} = m_{b,t} q_t^{(b)}, Δ_{t+1}^{(b)} = Δ_t^{(b)} + q_t^{(b)}. When Δ_t^{(b)} = 0, we have D_{b,t} = 0, which sets m_{b,t} = 0 and q_t^{(b)} = 0. Equation 5 then gives Δ_{t+1}^{(b)} = Δ_t^{(b)} = 0, equivalently h_{t+1}^{(b)} = h_t^{(b)} = (h*)^{(b)}, thereby yielding T_t(0; e) = 0."
+      }
+    },
+    {
+      "point": "SCSE的循环核心是无偏置的，因为RMSNorm将零映射到零，且注意力与MLP投影无偏置，所以G_θ(0)=0，原始锚点响应为零。",
+      "evidence": {
+        "page": 3,
+        "section": "Source Control",
+        "quote": "Because RMSNorm maps zero to zero and every attention and multilayer-perceptron projec- tion in the core is bias-free, Gθ(0) = 0; hence ebt(e) = 0 even before masking."
+      }
+    },
+    {
+      "point": "SCSE在每次前向传播中，先计算嵌入e、锚点h*和初始偏差Δ0，然后展开共享更新T步，最后重构h_T = h* + Δ_T并应用读出。",
+      "evidence": {
+        "page": 3,
+        "section": "Source Control",
+        "quote": "In the end-to- end forward pass, the model computes e = Pϕ(x), h⋆= e+ aω(e), and ∆0 = H0(e)−h⋆once, unrolls the shared update for T steps with h⋆held fixed, reconstructs hT = h⋆+ ∆T , and predicts next-token logits from Cψ(RMSNorm(hT ))."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "SCSE在WikiText-103上，在训练循环深度范围内和外推深度上，均取得最低的共享块困惑度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Empirically, in the main WikiText-103 comparisons, SCSE attains the lowest shared-block perplexity (PPL) at every evaluated loop depth, inside and beyond the train- ing loop-depth range, among the looped Transformer base- line and the tuned, capacity-matched, and recurrent-step- conditioned controls."
+      }
+    },
+    {
+      "point": "SCSE在深外推深度上优势最明显。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Third, across diverse evaluation settings, we observe that SCSE outperforms strong shared-block controls, with its clearest gains at deep extra-loop depths."
+      }
+    },
+    {
+      "point": "SCSE在50M规模下是质量竞争方法中最快的共享块方法，在T=8和T=48时均如此。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 15,
+        "section": "Accelerator Profiling",
+        "quote": "At 50M, SCSE is the fastest quality-competitive shared-block method both at the boundary of the training loop-depth range, T = 8, and at the deep extra-loop depth T = 48."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "WikiText-103 22M模型，固定深度T=8,16,32,48，与Looped Transformer baseline、capacity-matched adapter、tuned adapter比较。",
+      "result": "SCSE在T=8时PPL 155.1，T=48时200.1，均低于所有基线。",
+      "evidence": {
+        "page": 14,
+        "section": "Experiments",
+        "quote": "Test PPL Method T = 8 T = 16 T = 32 T = 48 Looped Transformer baseline 179.8 ± 0.8 187.3 ± 0.6 203.3 ± 0.5 218.0 ± 0.8 Capacity-matched adapter 157.6 ± 0.5 165.2 ± 0.5 183.9 ± 1.0 202.3 ± 1.8 Tuned adapter, s = 0.35† 156.4 ± 0.6 164.5 ± 0.5 184.4 ± 0.8 204.1 ± 1.4 SCSE, s = 0.50 155.1 ± 0.6 162.0 ± 0.6 180.7 ± 0.9 200.1 ± 1.3 Table 5: Strong shared-block baseline comparison on WikiText-103, 22M, 5k steps."
+      }
+    },
+    {
+      "setting": "WikiText-103 50M模型，固定深度T=8,16,24,32,48，与Looped Transformer baseline比较。",
+      "result": "SCSE在T=8时PPL 123.1，T=48时156.4，均低于baseline。",
+      "evidence": {
+        "page": 14,
+        "section": "Experiments",
+        "quote": "Test PPL Method T = 8 T = 16 T = 24 T = 32 T = 48 Looped Transformer baseline 151.1 ± 0.9 156.4 ± 0.9 162.5 ± 1.0 168.3 ± 1.0 178.9 ± 1.3 SCSE 123.1 ± 0.2 128.6 ± 0.2 135.5 ± 0.4 142.6 ± 0.6 156.4 ± 1.1 Table 6: Extended 50M WikiText-103 5k-step comparison with evaluation through T = 48 on the same 20.48M-token training budget."
+      }
+    },
+    {
+      "setting": "WikiText-103 95.6M模型，固定深度T=4,8,16,24,32，与Looped Transformer baseline和tuned adapter比较。",
+      "result": "SCSE在T=4时PPL 97.3，T=32时113.7，均低于baseline和tuned adapter。",
+      "evidence": {
+        "page": 14,
+        "section": "Experiments",
+        "quote": "Test PPL Method T = 4 T = 8 T = 16 T = 24 T = 32 Looped Transformer baseline 117.4 ± 0.5 117.1 ± 0.5 122.1 ± 0.6 128.0 ± 0.7 133.9 ± 0.9 Tuned adapter, s = 0.35 98.9 ± 0.3 98.6 ± 0.5 103.7 ± 0.7 109.8 ± 0.9 116.1 ± 0.9 SCSE 97.3 ± 0.2 96.9 ± 0.3 101.7 ± 0.5 107.6 ± 0.6 113.7 ± 0.7 Table 7: Larger-scale WikiText-103 strong-baseline comparison at the 95.6M shared-block scale, with models trained for 5k steps on 20.48M tokens using the same effective batch and gradient-accumulation schedule as the matched training-budget comparisons."
+      }
+    },
+    {
+      "setting": "WikiText-103 95.6M模型，更长训练（40.96M tokens），与recurrent-step-conditioned adapter比较。",
+      "result": "SCSE在T=8时PPL 66.7，T=48时98.3，均低于adapter。",
+      "evidence": {
+        "page": 14,
+        "section": "Longer Training at 95.6M",
+        "quote": "SCSE nevertheless remains bet- ter at every measured depth, reaching 66.7 ± 0.3 at T = 8, 76.9 ± 0.5 at T = 24, and 98.3 ± 1.0 at T = 48."
+      }
+    },
+    {
+      "setting": "WikiText-103 22M模型，自适应深度评估，目标平均循环预算8,16,24，与tuned adapter和recurrent-step-conditioned adapter比较。",
+      "result": "SCSE在目标预算8,16,24时PPL分别为156.0,163.3,171.8，均低于其他方法。",
+      "evidence": {
+        "page": 15,
+        "section": "Adaptive-Depth Evaluation",
+        "quote": "SCSE reaches 156.0, 163.3, and 171.8 PPL. The tuned adapter reaches 157.9, 165.4, and 174.1, and the recurrent-step-conditioned adapter reaches 158.3, 165.8, and 175.1."
+      }
+    },
+    {
+      "setting": "WikiText-103 50M和95.6M模型，加速器性能分析，测量延迟、吞吐量和峰值内存。",
+      "result": "在50M规模，SCSE在T=8时PPL 123.3，延迟17.6ms，优于recurrent-step-conditioned adapter（125.3 PPL, 19.2ms）和baseline（150.1 PPL, 24.2ms）。在95.6M规模，SCSE在T=8时PPL 96.4，延迟19.6ms，优于tuned adapter（98.0 PPL, 20.0ms）和recurrent-step-conditioned adapter（100.7 PPL, 21.2ms）。",
+      "evidence": {
+        "page": 15,
+        "section": "Accelerator Profiling",
+        "quote": "At T = 8, SCSE reaches 123.3 PPL at 17.6 mil- liseconds (ms) per batch, compared with 125.3 at 19.2 ms for the recurrent-step-conditioned adapter and 150.1 at 24.2 ms for the looped Transformer baseline."
+      }
+    }
+  ],
+  "author_limitations": [],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要基于语言建模任务（WikiText、OpenWebText、C4、LAMBADA），未在代码生成、数学推理等非语言任务上验证，因此SCSE的通用性可能有限。",
+    "Wiki 推断：模型规模最大为95.6M参数，未在更大规模（如数亿参数）上验证，其可扩展性有待进一步研究。",
+    "Wiki 推断：训练循环深度范围仅为1-8，外推深度最大到48，更深的循环（如100以上）未测试，深度外推的极限未知。"
+  ],
+  "concepts": [
+    "Source-Centered State Evolution (SCSE)",
+    "zero-deviation forcing bias",
+    "anchor invariance",
+    "anchor-relative deviation",
+    "zero-preserving recurrent core"
+  ],
+  "research_questions": [
+    "如何设计共享循环Transformer的更新规则，使其在输入条件锚点处保持不变，同时允许非零偏差驱动有用的状态相关计算？",
+    "零偏差强制偏差（即共享转换在锚点处的响应）对任务损失的影响是什么？",
+    "SCSE能否在训练循环深度范围之外保持稳定的语言建模性能？"
+  ],
+  "study_questions": [
+    "什么是循环Transformer中的“源”和“锚点”？它们之间有何区别？",
+    "SCSE如何通过零偏差掩码实现锚点不变性？请解释其数学机制。",
+    "SCSE在深度外推上的优势是如何通过实验验证的？请列举关键实验和结果。"
+  ],
+  "audit_notes": [
+    "card.experiments[3].evidence: quote not verified on page 15 - 已修正为 page 15 上的正确引用。",
+    "card.author_limitations[0].evidence: quote not verified on page 1 - 已修正为 page 1 上的正确引用。"
+  ],
+  "audit_issues": []
+}

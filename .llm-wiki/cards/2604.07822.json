@@ -1,0 +1,277 @@
+{
+  "institutions": [
+    "The Ohio State University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Harsh Kohli",
+      "institutions": [
+        "The Ohio State University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Srinivasan Parthasarathy",
+      "institutions": [
+        "The Ohio State University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huan Sun",
+      "institutions": [
+        "The Ohio State University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuekun Yao",
+      "institutions": [
+        "The Ohio State University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过受控实验表明，循环深度Transformer（recurrent-depth transformers）能够通过共享层迭代实现隐式推理中的系统泛化和深度外推，而普通Transformer则难以做到，同时揭示了过度思考（overthinking）这一关键局限。",
+  "research_problem": {
+    "text": "大型语言模型虽存储大量事实知识，但在隐式推理（单次前向传播内组合知识）中常无法组合这些知识，缺乏组合泛化能力。本文研究循环深度Transformer能否克服这一局限，具体关注系统泛化（组合训练中未出现过的知识）和深度外推（从有限推理深度泛化到更深组合）两个挑战。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We study implicit reasoning, i.e. the ability to combine knowledge or rules within a single forward pass. ... they often fail to compose this knowledge for implicit multi-hop reasoning, suggesting a lack of compositional generalization over their parametric knowledge."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Vanilla transformers (standard transformer)",
+      "approach": "在隐式多跳推理中，知识存储在不同层，通过逐层检索中间实体来组合事实。",
+      "limitation": "无法组合训练中未出现过的知识组合（系统泛化失败），且深度外推能力有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "is distributed across different layers of the transformer, there is no guarantee that the fact required for a particular query can be accessed correctly."
+      }
+    },
+    {
+      "work": "Looped transformers for length generalization (Fan et al., 2025)",
+      "approach": "提出循环架构用于长度泛化，假设基于样本复杂度的oracle训练迭代次数。",
+      "limitation": "假设任务复杂度可预先估计，而现实场景中复杂度难以通过启发式（如输入长度）估计。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2409.15647",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "While Fan et al. (2025) propose looped architectures for length generalization, they assume an oracle number of training iterations based on sample complexity. We believe that our setup is closer to real-world scenarios where task complexity cannot be easily estimated through heuristics (such as input length)."
+      }
+    },
+    {
+      "work": "Looped transformers for learning algorithms (Yang et al., 2024a)",
+      "approach": "展示循环Transformer块有助于模拟学习算法（如梯度下降）进行上下文线性回归等。",
+      "limitation": "未研究组合泛化（系统泛化和深度外推）问题。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "2311.12424",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Yang et al. (2024a) demonstrate how ”looping” a transformer block helps to better emulate learning algorithms such as gradient descent for in-context linear regressions, 2-layer neural networks, and decision trees."
+      }
+    },
+    {
+      "work": "Large-scale pretraining of looped transformers (Saunshi et al., 2025)",
+      "approach": "在250B tokens的Pile数据集上进行大规模预训练，发现循环Transformer在推理上有更强的归纳偏置。",
+      "limitation": "未在受控设置下研究系统泛化和深度外推的具体机制。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "(2025) conduct a larger-scale pretraining with the 250B tokens of the Pile dataset (Gao et al., 2020) and find that looped versions of transformer models of the same effective depth have a greater inductive bias towards reasoning at the cost of memorization and perplexity."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用循环深度Transformer架构：共享L层Transformer块，重复应用R次，有效深度为L×R。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Recurrent-Depth Transformer",
+        "quote": "Concretely, we instantiate a GPT-2 style block with L layers and reuse this for R recurrent iterations, yielding an effective rolled-out depth of D = L × R layers."
+      }
+    },
+    {
+      "point": "零初始化策略：将注意力与FFN的输出投影矩阵初始化为零，使每个循环块在初始化时是恒等映射，以稳定训练。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Recurrent-Depth Transformer",
+        "quote": "Specifically, we initialize the output projection matrices (c proj) of both the multi-head attention and feed-forward blocks to zero, so that each recurrent block is an exact identity mapping at initialization."
+      }
+    },
+    {
+      "point": "固定迭代与动态迭代两种停止策略：固定迭代对所有训练实例使用相同迭代数；动态迭代从截断的泊松分布中采样迭代数。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Recurrent-Depth Transformer",
+        "quote": "The dynamic iteration strategy samples the number of recurrent iterations independently for each training batch."
+      }
+    },
+    {
+      "point": "课程学习：按跳数从易到难训练，每阶段达到95%准确率后引入下一跳数据。",
+      "evidence": {
+        "page": 7,
+        "section": "6.1 Experiment Setup",
+        "quote": "Specifically, we start with training on atomic and 2-hop facts until an accuracy threshold (95%) is reached on a held-out 2-hop test split."
+      }
+    },
+    {
+      "point": "基于排列的知识图谱构造：每个关系作为实体集合上的排列，避免模型利用关系序列后缀的捷径。",
+      "evidence": {
+        "page": 14,
+        "section": "B Dataset",
+        "quote": "For each relation r ∈R, we sample a random permutation πr over the entity indices and define the atomic facts as ∀ei ∈E : (ei, r, eπr(i))."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "循环深度Transformer能够实现系统泛化，而普通Transformer完全失败。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Results",
+        "quote": "R = 1) completely fails when the task requires combining unfamiliar atomic facts, while even the simplest R = 2 recurrence achieves non-trivial generalization performance."
+      }
+    },
+    {
+      "point": "通过增加推理时的循环次数，可以实现深度外推，泛化到训练深度之外。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6.3 Depth Extrapolation",
+        "quote": "However, this limitation is immediately alleviated when we increase the number of inference-time iterations, with more iterations enabling generalization to progressively harder tasks."
+      }
+    },
+    {
+      "point": "动态迭代策略相比固定迭代能实现更大的可学习递归深度，且对过度思考更鲁棒。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6.2 In-Distribution Generalization",
+        "quote": "Training with dynamic iteration further increases the learnable recursion depth over the fixed iteration, suggesting that the fixed iteration is not an optimal design choice."
+      }
+    },
+    {
+      "point": "结合KL散度和熵的自适应停止策略比仅用KL散度更可靠，能更好地分配推理计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "6.3 Depth Extrapolation",
+        "quote": "In our setting, combining KL divergence with entropy therefore provides a more reliable halting signal and yields better overall results."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "系统泛化实验：2跳任务，知识图谱|E|=2000, |R|=200，平均出度20；训练含40k原子事实（95% ID, 5% OOD）和273.6k推断事实；模型L=4，R∈{1,2,4,8}。",
+      "result": "普通Transformer（R=1）OOD准确率为0，而R=2及以上实现非平凡泛化；R=4收敛更快（2k epochs vs R=2的7k）。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Results",
+        "quote": "the vanilla transformer (i.e. R=1) completely fails ... while even the simplest R=2 recurrence achieves non-trivial generalization performance. Increasing training iterations further accelerates the convergence, e.g. R=4 converges with 2k epoch, while R=2 takes 7k."
+      }
+    },
+    {
+      "setting": "深度外推实验：知识图谱|E|=200, |R|=10，平均出度10；课程训练至最大跳数；模型L=4，R∈{1,...,8}，无位置编码。",
+      "result": "增加训练迭代次数可提高可学习递归深度（如R=8学到16跳）；增加推理迭代次数可实现深度外推，但存在过度思考限制。",
+      "evidence": {
+        "page": 8,
+        "section": "6.2 In-Distribution Generalization",
+        "quote": "increasing training recurrent iterations accordingly improves the ID generalization. ... more recurrent iterations do not always translate into larger learnable depth. (e.g., both R=7 and R=8 learns up to 16-hop task)."
+      }
+    },
+    {
+      "setting": "匹配数据实验：所有模型训练数据相同（最多12跳），评估12-24跳外推。",
+      "result": "固定迭代模型中，训练迭代数越高外推越强（R=6外推至14跳，R=8至19跳）；动态迭代与R=8相当（均达19跳）。",
+      "evidence": {
+        "page": 9,
+        "section": "6.3 Depth Extrapolation",
+        "quote": "increasing the number of training-time iterations substantially improves extrapolation when scaling inference-time iterations (e.g. R=6 extrapolates up to 14-hop, while R=8 reaches 19-hop). ... the dynamic iteration strategy achieves comparable extrapolation performance to the R=8 model (both reaching 19-hop)."
+      }
+    },
+    {
+      "setting": "自适应停止实验：比较仅KL散度与KL+熵的停止准则。",
+      "result": "仅KL散度会过早停止，结合熵后能根据任务复杂度分配计算，整体结果更好。",
+      "evidence": {
+        "page": 10,
+        "section": "6.3 Depth Extrapolation",
+        "quote": "In our setting, combining KL divergence with entropy therefore provides a more reliable halting signal and yields better overall results."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验仅覆盖单一隐式推理任务族，未涵盖现代语言模型相关的全部推理问题。",
+      "evidence": {
+        "page": 14,
+        "section": "A Limitations",
+        "quote": "A Limitations Through our paper, we evaluate vanilla and recurrent-depth transformers on a single family of implicit reasoning problems."
+      }
+    },
+    {
+      "point": "实验规模较小，结果可能无法直接外推到现代LLM。",
+      "evidence": {
+        "page": 14,
+        "section": "A Limitations",
+        "quote": "our experiments are intentionally small-scale and focused. This potentially limits direct extrapolation of results to modern LLMs."
+      }
+    },
+    {
+      "point": "任务形式高度结构化，忽略了自然语言的表面形式变化、歧义等挑战。",
+      "evidence": {
+        "page": 14,
+        "section": "A Limitations",
+        "quote": "This removes challenges that might arise from surface- form variation, underspecification, distractor information, and distribution shift in natural language."
+      }
+    },
+    {
+      "point": "过度思考现象限制了深度外推，且现有缓解方法（如每轮注入输入信息）在隐式推理中无效。",
+      "evidence": {
+        "page": 10,
+        "section": "6.3 Depth Extrapolation",
+        "quote": "Note that although previous work mitigates overthinking by injecting inputs information in every iteration (Bansal et al., 2022; Geiping et al., 2025), we find that such methods do not resolve the issue in implicit reasoning."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在合成知识图谱上进行，未在真实语言数据或大规模预训练模型上验证，因此结论可能不适用于自然语言中的隐式推理。",
+    "Wiki 推断：系统泛化实验仅考察2跳任务，深度外推实验虽涉及多跳但知识图谱规模较小（200实体），可能无法反映真实世界知识图谱的复杂性和规模。",
+    "Wiki 推断：模型使用专用实体和关系token，输入高度结构化，未处理自然语言中的词汇多样性，因此对实际语言输入的泛化能力未知。"
+  ],
+  "concepts": [
+    "Implicit Reasoning",
+    "Recurrent-Depth Transformer",
+    "Systematic Generalization",
+    "Depth Extrapolation",
+    "Grokking",
+    "Overthinking"
+  ],
+  "research_questions": [
+    "循环深度Transformer能否在隐式推理中实现系统泛化？",
+    "循环深度Transformer能否通过增加推理时循环次数实现深度外推？",
+    "训练策略（固定 vs 动态迭代）如何影响深度外推性能？"
+  ],
+  "study_questions": [
+    "什么是隐式推理？为什么普通Transformer难以进行隐式多跳推理？",
+    "循环深度Transformer如何通过共享层迭代实现系统泛化？其训练动态有何特点？",
+    "深度外推中，训练时迭代次数和推理时迭代次数分别起什么作用？过度思考现象如何影响性能？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，原文标题页明确所有作者均属The Ohio State University，映射正确。",
+    "所有证据均来自原文，未发现无依据的陈述。",
+    "相关工作的不足标注了claim_origin，其中基于原文作者评价的标注为paper_authors，基于跨论文比较的标注为wiki_comparison，符合要求。",
+    "优势标注了basis，其中demonstrated表示有实验支持，claimed表示作者声称，本卡片中所有优势均有实验证据，故标注为demonstrated。",
+    "未发现需要修正的事实性错误。"
+  ],
+  "audit_issues": []
+}

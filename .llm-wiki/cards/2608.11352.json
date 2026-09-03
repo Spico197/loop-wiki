@@ -1,0 +1,199 @@
+{
+  "institutions": [
+    "ASELSAN, Ankara, Türkiye",
+    "Department of Computer Engineering, Hacettepe University, Ankara, Türkiye"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Tuğçe Kızıltepe",
+      "institutions": [
+        "ASELSAN, Ankara, Türkiye",
+        "Department of Computer Engineering, Hacettepe University, Ankara, Türkiye"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hacer Yalim Keles",
+      "institutions": [
+        "Department of Computer Engineering, Hacettepe University, Ankara, Türkiye"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出将迭代精炼解码器中的残差更新替换为高阶Runge-Kutta（RK-2/RK-4）数值积分方案，在不增加解码器参数的情况下提升手语翻译性能，并在PHOENIX-14T和CSL-Daily上超越IPSLT基线。",
+  "research_problem": {
+    "text": "手语翻译（SLT）近期进展主要依赖扩大模型容量和预训练组件，但计算成本高，且较少关注表示在层间如何更新。本文提出参数高效替代方案，通过改进迭代精炼解码器的更新动力学（而非增加模型大小）来提升表现力。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We propose a parameter-eficient alternative that improves expressiveness without increasing model size. Rather than scaling capacity, we focus on enhancing the update dynamics of iterative refinement decoders"
+    }
+  },
+  "related_work": [
+    {
+      "work": "IPSLT (Yao et al., 2023)",
+      "approach": "在手语翻译中采用迭代精炼，通过多个步骤逐步改进解码输出，但每步更新仍是残差操作。",
+      "limitation": "这些方法改进精炼的内容或步数，但每步内的更新仍是一阶残差操作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Iterative Refinement",
+        "quote": "These approaches improve what is refined or how many refinement steps are taken, while the update within each step remains a first-order residual operation."
+      }
+    },
+    {
+      "work": "ODE Transformer (Li et al., 2022)",
+      "approach": "将Transformer层视为ODE离散化，引入Runge-Kutta更新用于序列生成。",
+      "limitation": "先前工作主要将ODE视角应用于通用序列生成或常规Transformer层堆叠，未在迭代SLT中研究。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Transformers and Ordinary Diferential Equation (ODE) Techniques",
+        "quote": "Prior work has primarily applied the ODE perspective to general sequence generation or conventional Transformer layer stacks. In contrast, we study this formulation in the context of iterative SLT"
+      }
+    },
+    {
+      "work": "Universal Transformer (Dehghani et al., 2019)",
+      "approach": "通过共享层和自适应计算深度实现迭代计算。",
+      "limitation": "原文未明确说明不足，但本文指出迭代精炼方法通常每步更新仍是一阶残差操作。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Iterative Refinement",
+        "quote": "In Transformer architectures, refinement is commonly realized through recursive or weight-shared designs... Related approaches, such as the Universal Transformer and depth-adaptive variants, further explore iterative computation by reusing shared layers or dynamically adjusting computation depth"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将Transformer解码器层视为ODE离散化，用高阶Runge-Kutta（RK-2和RK-4）替代标准残差更新。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 ODE-Based Transformer Decoder",
+        "quote": "3.4 ODE-Based Transformer Decoder To improve the quality of representation updates, we reinterpret the Transformer decoder as a dynamical system and replace standard residual updates with higher-order numerical integration schemes."
+      }
+    },
+    {
+      "point": "提出两种RK-2公式：直接公式（Method 1）和残差兼容公式（Method 2），并扩展到RK-4。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 ODE-Based Transformer Decoder",
+        "quote": "Direct RK-2 Formulation (Method 1) Following prior work [25], we adopt a direct RK-2 formulation by treating the Transformer decoder layer as the transformation function F(·)."
+      }
+    },
+    {
+      "point": "所有阶段评估（RK-2的F1,F2和RK-4的F1..F4）通过重复应用同一解码器函数f_theta计算，不增加解码器参数。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4 ODE-Based Transformer Decoder",
+        "quote": "Increasing the RK order therefore increases the number of decoder evaluations per refinement step without introducing additional decoder parameters."
+      }
+    },
+    {
+      "point": "训练目标包括交叉熵和迭代蒸馏损失（IDL），IDL为每个中间精炼预测到最终精炼预测的KL散度。",
+      "evidence": {
+        "page": 7,
+        "section": "3.5 Training Objective",
+        "quote": "During refinement, IDL is implemented as a Kullback–Leibler divergence from each intermediate refinement prediction to the final refinement prediction, where the last refinement step acts as the teacher distribution."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在不增加解码器参数的情况下提升翻译性能，提供参数高效路线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Experimental Results",
+        "quote": "These results demonstrate that the proposed RK updates provide distinct quality–eficiency operating points without relying on increased model capacity."
+      }
+    },
+    {
+      "point": "RK-4可用额外每步计算换取更浅解码器和更少精炼步数，实现精度-效率平衡。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Experimental Results",
+        "quote": "This indicates that RK-4 can trade additional per-step computation for reduced decoder depth and fewer refinement steps, yielding a favorable accuracy–eficiency balance."
+      }
+    },
+    {
+      "point": "首次将ODE启发更新动力学应用于手语翻译。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "To the best of our knowledge, this is the first work to introduce an ODE-based perspective into SLT."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "数据集：PHOENIX-14T（德语手语）和CSL-Daily（中文手语）；基线：IPSLT（复现）和非迭代基线；评估：BLEU和ROUGE。",
+      "result": "在PHOENIX-14T上，RK2SLT-M1达到22.96 BLEU-4，优于IPSLT的21.82；在CSL-Daily上，RK2SLT-M2达到19.34 BLEU-4，优于IPSLT的18.48。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Experimental Results",
+        "quote": "layers Params (M) TEST B-1 B-2 B-3 B-4 R GFSLT-VLP [55] – – ∼600 43.71 33.18 26.11 21.44 42.49 SignCL [54] – – ∼600 49.76 36.85 29.97 22.74 49.04 Sign2GPT with PGP [49] – – ∼1700 49.54 35.96 28.83 22.52 48.90 FLa-LLM [12] – – ∼680 46.29 35.33 28.03 23.09 45.27 SignLLM [15] – – ∼7000 45.21 34.78 28.05 23.40 44.49 Baseline 0 3 93.16 43.79 33.92 27.12 22.54 45.43 IPSLT [52]† 3 3 93.16 44.09 33.63 26.48 21.82 46.35 RK2SLT-M1 (Ours) 3 3 93.16 44.35 34.25 27.53 22.96 46.93 RK2SLT-M2 (Ours) 3 1 84.75 44.55 34.21 27.22 22.46 46.81 RK4SLT-M1 (Ours) 3 3 93.16 44.19 34.18 27.48 22.91 47.39 RK4SLT-M2 (Our"
+      }
+    },
+    {
+      "setting": "效率对比：在PHOENIX-14T上，RK2SLT-M2相比IPSLT减少T-P、I-P、FLOPs和延迟。",
+      "result": "RK2SLT-M2在PHOENIX-14T上提高BLEU-4 0.64，同时减少T-P 10.6%、I-P 12.6%、FLOPs 14.1%和延迟11.5%。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Experimental Results",
+        "quote": "On PHOENIX-14T, RK2SLT-M2 improves BLEU-4 over IPSLT by 0.64 while reducing T-P, I-P, FLOPs, and measured latency by 10.6%, 12.6%, 14.1%, and 11.5%, respectively."
+      }
+    },
+    {
+      "setting": "消融研究：在DEV集上对系数、ODE放置、LayerNorm、IDL权重、精炼迭代数和解码器深度进行顺序消融。",
+      "result": "最优ODE解码器设计因方法和数据集而异；PHOENIX-14T通常偏好更多精炼迭代，CSL-Daily偏好更紧凑配置。",
+      "evidence": {
+        "page": 14,
+        "section": "Overall observations",
+        "quote": "Finally, PHOENIX-14T generally favors more refinement iterations, whereas CSL-Daily admits compact configurations with fewer iterations and shallower decoders, supporting the accuracy–efficiency trade-off of ODE-guided refinement."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "作者区分参数效率与计算效率，并报告迭代数和解码器深度以澄清精度-效率权衡，暗示RK方法增加计算成本。",
+      "evidence": {
+        "page": 14,
+        "section": "5 Conclusion",
+        "quote": "Since RK-2 and RK-4 involve multiple function evaluations, we distinguish parameter eficiency from computational eficiency and report iteration counts and decoder depth to clarify the accuracy–eficiency trade-of."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在两个手语翻译数据集（PHOENIX-14T和CSL-Daily）上验证，未在更大规模或开放域数据集（如YouTube-SL25）上测试，因此泛化性有限。",
+    "Wiki 推断：方法依赖预训练的ResNet-18视觉骨干，且未与使用更强视觉编码器（如DINOv2）或大语言模型的方法进行公平对比，因此优势可能受限于特定视觉特征。"
+  ],
+  "concepts": [
+    "ODE-based Transformer Decoder",
+    "Runge-Kutta Methods",
+    "Iterative Refinement",
+    "Sign Language Translation",
+    "Iterative Distillation Loss"
+  ],
+  "research_questions": [
+    "能否通过高阶数值积分改进迭代精炼解码器的更新动力学，从而在不增加参数的情况下提升手语翻译性能？",
+    "RK-2和RK-4更新在不同数据集上如何影响精度与效率的权衡？"
+  ],
+  "study_questions": [
+    "本文如何将Transformer残差连接解释为ODE离散化？",
+    "RK-2和RK-4更新如何在不增加参数的情况下增加计算量？",
+    "在PHOENIX-14T和CSL-Daily上，哪种RK变体表现最佳，其配置有何差异？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，与原文一致。",
+    "所有证据均来自原文，未发现需要修正的事实性错误。",
+    "相关工作的不足均标注了claim_origin，优势标注了basis。",
+    "wiki_limitations中的推断基于原文信息，但明确标注为推断。"
+  ],
+  "audit_issues": []
+}

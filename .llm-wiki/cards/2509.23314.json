@@ -1,0 +1,184 @@
+{
+  "institutions": [
+    "Sapienza University of Rome",
+    "PSTP Technoscience"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Francesco Pappone",
+      "institutions": [
+        "Sapienza University of Rome",
+        "PSTP Technoscience"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Donato Crisostomi",
+      "institutions": [
+        "Sapienza University of Rome"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Emanuele Rodolà",
+      "institutions": [
+        "Sapienza University of Rome"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过两尺度潜在动力学视角分析循环深度Transformer，发现循环内更新逐渐缩小且正交化，并提出基于二阶差分（加速度）的早停准则，在延迟-质量权衡上优于KL散度和一阶梯度的基线。",
+  "research_problem": {
+    "text": "如何高效分配测试时计算（TTC）？在潜在空间迭代内部计算（循环深度）可提升推理能力，但需要理解循环迭代的几何结构并设计有效的早停机制。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "A complementary option is to think in latent space: iterate internal computations before emitting a token so that extra FLOPs improve the representation rather than relying on increasing the sequence length."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Geiping et al. (2025) - Scaling up test-time compute with latent reasoning",
+      "approach": "循环块在测试时迭代，通过步长范数和KL散度进行早停，并观察到2D PCA中的螺旋状迭代行为。",
+      "limitation": "KL散度需要解码logits，计算成本高；步长范数对特征缩放敏感，在螺旋动力学下可能误停。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "Relation to Geiping et al. (2025)",
+        "quote": "Unlike KL-based exits, our criterion has O(d) per-token-step cost and requires no logits decoding; unlike step-norm, it is sensitive to local curvature/rotation and avoids premature halts under stable-speed spirals."
+      }
+    },
+    {
+      "work": "Universal Transformers",
+      "approach": "跨深度共享参数并学习停止（ACT机制）。",
+      "limitation": "原文未明确说明不足，但本文相关工作指出动态深度与早停方法通常基于中间预测的稳定性（如熵/置信度启发式）。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 8,
+        "section": "A Related work",
+        "quote": "Universal Transformers share parameters across depth and learn to halt (often via ACT) [2]; depth-adaptive and early-exit variants similarly modulate per-token compute by stopping when intermediate predictions stabilize (e.g., entropy/confidence heuristics) [3, 14]."
+      }
+    },
+    {
+      "work": "Hierarchical Reasoning Model",
+      "approach": "使用分层控制器组织多阶段计算。",
+      "limitation": "原文未明确说明不足，但本文相关工作指出分层控制器组织多阶段计算，但未涉及循环内部的几何结构。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 8,
+        "section": "A Related work",
+        "quote": "Related ideas explore learned latent trajectories and continuous latent-space reasoning [4, 7], and hierarchical controllers that organize multi-stage computation [15, 9]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出两尺度动力学视角：循环块内更新为小尺度细化，跨块状态变化为大尺度漂移。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We study the geometry of these iterates and argue for a simple, two-scale operational picture: (i) within a looped block, updates act as small-scale refinements; (ii) across consecutive blocks, states undergo a larger- scale drift."
+      }
+    },
+    {
+      "point": "定义步长范数 ||Δ_g^(k)||_2 和连续步余弦 cos∠(Δ_g^(k), Δ_g^(k-1)) 作为循环几何诊断。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Experimental setup",
+        "quote": "(1) We track (i) step size ∥∆(k) g ∥2 and (ii) step orthogonality cos ∠ \u0000 ∆(k) g , ∆(k−1) g \u0001 ."
+      }
+    },
+    {
+      "point": "引入漂移-循环比（DLR）量化跨块漂移与循环内细化的相对大小。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Cross-block drift",
+        "quote": "We introduce a Drift-to-Loop Ratio (DLR) to quantitatively characterize the two-scale dynamics behavior: Drift-to-Loop Ratio (DLR)."
+      }
+    },
+    {
+      "point": "提出基于二阶差分（加速度）的早停准则：当连续两步的更新变化小于阈值时停止。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Geometry-inspired early exit and trade-offs",
+        "quote": "Acceleration (ours): detect when the change of the update becomes small, a(k) := ∆(k) −∆(k−1) 2 , (5) and exit when a(k) < τ for two consecutive steps (requires k ≥2)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "加速度早停准则计算成本低（O(d)），无需解码logits，且对局部曲率/旋转敏感，避免步长范数在稳定螺旋下的误停。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "4 Geometry-inspired early exit and trade-offs",
+        "quote": "Pros: cheap like step-norm (O(d)); directly sensitive to curvature/rotation. Cons: still affected by global rescaling of latents (mitigated by a normalized form)."
+      }
+    },
+    {
+      "point": "在相同质量下，加速度准则在延迟上优于KL散度，且避免了步长范数在激进阈值下的质量悬崖。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "Empirical comparison",
+        "quote": "These tests show that, at same quality, acceleration dominates KL on latency and avoids the step-norm quality cliff."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "GPT-2风格模型（12层，12头，隐藏768），FineWeb预训练，循环组：第4层自循环，第5-6层配对循环，第7层自循环。",
+      "result": "循环步长在5-10步内快速衰减，连续步角度稳定在0.5-0.65，表明非共线细化；跨块DLR远大于1，证实两尺度动力学。",
+      "evidence": {
+        "page": 2,
+        "section": "3 Empirical observations and loop dynamics",
+        "quote": "3 Empirical observations and loop dynamics We observe three consistent patterns across block groups (4, 5–6, 7) and checkpoints: (i) loop- step sizes shrink rapidly (the mean ∥∆(k)∥2 decays quickly with k, typically within 5–10 steps), which is consistent with small, diminishing refinements; (ii) consecutive updates become more orthogonal: cos ∠ \u0000 ∆(k), ∆(k−1)\u0001 rises from noisy/low values and settles at lower levels (≈0.5–0.65 in later checkpoints), indicating complementary rather than collinear pushes; and (iii) this separation strengthens over training, with faster norm decay and steadier an"
+      }
+    },
+    {
+      "setting": "早停准则比较：步长范数、KL散度、加速度（ours），阈值τ∈{1e-5,1e-4,1e-3,1e-2}，指标为延迟（ms/token）和困惑度（PPL）/交叉熵（CE）。",
+      "result": "加速度在τ增大时延迟大幅下降（约580→360 ms/token），KL保持较慢；加速度和KL的PPL/CE基本平坦，步长范数在τ>1e-3时质量下降。",
+      "evidence": {
+        "page": 5,
+        "section": "Empirical comparison",
+        "quote": "Further, (ii–iii) acceleration and KL keep PPL/CE essentially flat across thresholds, while step-norm degrades beyond 10−3 and sharply at 10−2."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "证据是观察性的、基于迭代的，而非机制性的；PCA将几何降至2D；实验仅使用单个GPT-2规模模型和特定循环模式；测量在token上平均。",
+      "evidence": {
+        "page": 5,
+        "section": "5 Conclusions and limitations",
+        "quote": "Our evidence is observational and iteration-based rather than mechanistic; PCA reduces geometry to 2D; experiments use a single GPT-2-scale model and a specific recurrence pattern; and measurements are averaged over tokens."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在GPT-2规模（12层）和FineWeb数据集上进行，未验证在更大模型或不同架构上的泛化性。",
+    "Wiki 推断：循环模式固定为第4、5-6、7层，未探索其他循环配置对两尺度动力学和早停准则的影响。",
+    "Wiki 推断：早停准则的阈值τ需要手动选择，尽管作者声称对阈值变化更鲁棒，但未提供自适应阈值方法。"
+  ],
+  "concepts": [
+    "Two-scale latent dynamics",
+    "Recurrent-depth transformers",
+    "Early exit",
+    "Drift-to-Loop Ratio",
+    "Acceleration criterion"
+  ],
+  "research_questions": [
+    "循环深度Transformer的迭代几何结构如何随训练演化？",
+    "基于几何的早停准则能否在延迟-质量权衡上优于现有方法？"
+  ],
+  "study_questions": [
+    "论文中提出的两尺度动力学具体指什么？如何通过步长范数和角度统计来量化？",
+    "加速度早停准则与步长范数和KL散度相比有哪些优势和劣势？",
+    "作者承认了哪些局限性？这些局限性如何影响结论的普适性？"
+  ],
+  "audit_notes": [],
+  "audit_issues": []
+}

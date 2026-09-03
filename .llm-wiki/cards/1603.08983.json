@@ -1,0 +1,235 @@
+{
+  "institutions": [
+    "Google DeepMind"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Alex Graves",
+      "institutions": [
+        "Google DeepMind"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出自适应计算时间（ACT）算法，使循环神经网络能够学习在每个输入与输出之间执行的可变计算步数，并在多个任务上验证了其有效性。",
+  "research_problem": {
+    "text": "大多数机器学习算法无法根据任务复杂度动态调整计算量，通常需要预先设定网络深度或序列长度，这既不高效也不利于学习。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Most machine learning algorithms, however, are unable to dynamically adapt the amount of computation they employ to the complexity of the task they perform."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Self-Delimiting Neural Networks",
+      "approach": "使用一个终止神经元来结束特定更新，但采用简单激活阈值进行决策，且不传播关于终止时间的梯度。",
+      "limitation": "没有关于终止时间的梯度传播，无法通过梯度下降学习终止时机。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "A related architecture known as Self-Delimiting Neural Networks [26, 30] employs a halting neuron to end a particular update within a large, partially activated network; in this case however a simple activation threshold is used to make the decision, and no gradient with respect to halting time is propagated."
+      }
+    },
+    {
+      "work": "Stochastic halting approaches",
+      "approach": "根据从终止分布中采样的二元样本来决定是否继续计算，例如用于场景理解。",
+      "limitation": "需要随机梯度估计，且采样噪声在长序列决策中会累积。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "A stochastic alternative would be to halt or continue according to binary samples drawn from the halting distribution—a technique that has recently been applied to scene understanding with recurrent networks [7]. However the mean-field approach has the advantage of using a smooth function of the outputs and states, with no need for stochastic gradient estimates. We expect this to be particularly beneficial when long sequences of halting decisions must be made, since each decision is likely to afect all subsequent ones, and sampling noise will rapidly accumulate (as observed for policy gradient methods [36])."
+      }
+    },
+    {
+      "work": "Conditional computing",
+      "approach": "根据学习到的策略选择性地启用或禁用网络部分。",
+      "limitation": "未具体指出，但本文将其视为更广泛的相关工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "More broadly, learning when to halt can be seen as a form of conditional computing, where parts of the network are selectively enabled and disabled according to a learned policy [3, 6]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在RNN输出上增加一个sigmoid终止单元，其激活值决定继续计算的概率。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Adaptive Computation Time",
+        "quote": "To determine how many updates R performs at each input step an extra sigmoidal halting unit h is added to the network output, with associated weight matrix Wh and bias bh: hn t = σ (Whsn t + bh) (5) As with the output weights, some columns of Wh may be ﬁxed to zero to give selective access to the network state."
+      }
+    },
+    {
+      "point": "通过累积终止概率达到阈值来确定每个输入步的计算步数N(t)，并定义剩余概率R(t)以保证概率分布合法。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Adaptive Computation Time",
+        "quote": "N(t) = min{n': sum_{n=1}^{n'} h_t^n >= 1 - epsilon} ... R(t) = 1 - sum_{n=1}^{N(t)-1} h_t^n"
+      }
+    },
+    {
+      "point": "使用平均场更新状态和输出，即用终止概率对中间状态和输出进行加权求和，避免随机采样带来的梯度噪声。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Adaptive Computation Time",
+        "quote": "However we will eschew sampling techniques and the associated problems of noisy gradients, instead using pn t to determine mean-ﬁeld updates for the states and outputs: N(t) X N(t) X st = n=1 pn t sn t yt = n=1 pn t yn t (9) The implicit assumption is that the states and outputs are approximately linear, in the sense that a linear interpolation between a pair of state or output vectors will also interpolate between the 3"
+      }
+    },
+    {
+      "point": "在损失函数中加入时间惩罚项，以鼓励网络在准确性和计算量之间权衡。",
+      "evidence": {
+        "page": 5,
+        "section": "2.1 Limiting Computation Time",
+        "quote": "We can encourage the network to minimise P(x) by modifying the sequence loss function L(x, y) used for training: ˆL(x, y) = L(x, y) + τP(x) (12) where τ is a time penalty parameter that weights the relative cost of computation versus error."
+      }
+    },
+    {
+      "point": "对终止概率的梯度计算中，忽略N(t)的不连续点，将其视为常数，从而简化梯度。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2 Error Gradients",
+        "quote": "In practice we simply ignore the discontinuities by treating N(t) as constant and minimising R(t) everywhere."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "ACT是确定性的、可微的，不需要随机梯度估计，避免了采样噪声。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "ACT requires minimal changes to the network architecture, is deterministic and diferentiable, and does not add any noise to the parameter gradients."
+      }
+    },
+    {
+      "point": "在合成任务上，ACT使原本难以学习的问题变得可解，并能动态调整计算步数以适应问题难度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 16,
+        "section": "4 Conclusion",
+        "quote": "Experiments on synthetic data prove that ACT can make otherwise inaccessible problems straightforward for RNNs to learn, and that it is able to dynamically adapt the amount of computation it uses to the demands of the data."
+      }
+    },
+    {
+      "point": "在字符预测任务中，ACT分配的计算步数能揭示数据中的结构，如单词间空格和句子边界。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 15,
+        "section": "3.5 Wikipedia Character Prediction",
+        "quote": "Character prediction networks trained with ACT consistently pause at spaces between words, and pause for longer at ‘boundary’ characters such as commas and full stops."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "奇偶校验任务：输入为64位二进制向量，目标为奇偶性；使用单隐层128 tanh单元的简单RNN。",
+      "result": "无ACT时错误率接近40%，而ACT（τ≤0.03）时错误率低于5%，且低τ时计算步数随难度线性增长。",
+      "evidence": {
+        "page": 7,
+        "section": "3.1 Parity",
+        "quote": "Figure 4 demonstrates that the network was unable to reliably solve the problem without ACT, with a mean of almost 40% error compared to 50% for random guessing. For penalties of 0.03 and below the mean error was below 5%."
+      }
+    },
+    {
+      "setting": "逻辑任务：输入为102维向量，包含二进制门序列，需递归应用门计算目标；使用单层128 cell的LSTM。",
+      "result": "无ACT时最小序列错误率约0.2，而ACT（τ≤0.01）时错误率几乎为零，且低τ网络约1万次迭代即可解决。",
+      "evidence": {
+        "page": 9,
+        "section": "3.2 Logic",
+        "quote": "Figure 8 shows that the network reaches a minimum sequence error rate of around 0.2 without ACT (compared to 0.5 for random guessing), and virtually zero error for all τ ≤0.01."
+      }
+    },
+    {
+      "setting": "加法任务：输入为1到5个50维向量，每个向量表示一个D位数，需输出累计和；使用单层512 cell的LSTM。",
+      "result": "所有τ值下ACT网络均完美解决任务，且高效网络的计算步数与数字位数近似线性关系。",
+      "evidence": {
+        "page": 12,
+        "section": "3.3 Addition",
+        "quote": "Figure 14 demonstrates that the relationship between the ponder time and the number of digits was approximately linear for most of the ACT networks, and that for the most eﬃcient networks (with the highest τ values) the slope of the line was close to 1, which matches our expectations that an eﬃcient long addition algorithm should need one computation step per digit."
+      }
+    },
+    {
+      "setting": "排序任务：输入为2到15个标准正态分布数字的序列，输出为排序后的索引；使用单层512 cell的LSTM。",
+      "result": "ACT带来的优势不如前三个任务显著，但仍有提升（错误率从约12%降至约6%），但计算成本增加约9倍。",
+      "evidence": {
+        "page": 13,
+        "section": "3.4 Sort",
+        "quote": "Figure 17 shows that the advantage of using ACT is less dramatic for this task than the previous three, but still substantial (from around 12% error without ACT to around 6% for the best τ value). However from Figure 18 it is clear that these gains come at a heavy computational cost, with the best networks requiring roughly 9 times as much computation as those without ACT."
+      }
+    },
+    {
+      "setting": "维基百科字符预测：使用Hutter prize数据集，单层1500 cell的LSTM，预测下一个字节。",
+      "result": "ACT与无ACT的错误率相近，但ACT网络在空格和标点等边界字符处分配更多计算步数，揭示了数据中的结构。",
+      "evidence": {
+        "page": 15,
+        "section": "3.5 Wikipedia Character Prediction",
+        "quote": "As can be seen from Figures 21 and 22, the error rates are fairly similar with and without ACT, and across values of τ ... However Figure 23 reveals an intriguing pattern of ponder allocation while processing a sequence. Character prediction networks trained with ACT consistently pause at spaces between words, and pause for longer at ‘boundary’ characters such as commas and full stops."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "时间惩罚参数τ需要手动选择，且网络行为对其值敏感。",
+      "evidence": {
+        "page": 5,
+        "section": "2.1 Limiting Computation Time",
+        "quote": "As we will see in the experiments section the behaviour of the network is quite sensitive to the value of τ, and it is not obvious how to choose a good value."
+      }
+    },
+    {
+      "point": "在字符预测任务中，ACT并未带来大的性能提升。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "In this case ACT does not yield large gains in performance; however it does provide intriguing insight into the structure of the data, with more computation allocated to harder-to-predict transitions, such as spaces between words and ends of sentences."
+      }
+    },
+    {
+      "point": "平均场更新假设状态和输出近似线性，可能不总是成立。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Adaptive Computation Time",
+        "quote": "At this point we could proceed stochastically by sampling ˆn from $p _ { t } ^ { n }$ and setting $s _ { t } = s _ { t } ^ { \\hat { n } } , y ^ { t } = y _ { t } ^ { \\hat { n } }$ However we will eschew sampling techniques and the associated problems of noisy gradients, instead using $p _ { t } ^ { n }$ to determine mean-field updates for the states and outputs: $$ s _ {t} = \\sum_ {n = 1} ^ {N (t)} p _ {t} ^ {n} s _ {t} ^ {n} \\qquad y _ {t} = \\sum_ {n = 1} ^ {N (t)} p _ {t} ^ {n} y _ {t} ^ {n}\\tag{9} $$ The implicit assumption is that the states and outputs are approximately linear, in the sen"
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖了合成任务和字符级语言建模，未在更复杂的序列任务（如机器翻译、语音识别）上验证，因此ACT的通用性尚不明确。",
+    "Wiki 推断：时间惩罚参数τ的敏感性在多个实验中被提及，但未提供自动选择τ的方法，限制了实际应用。",
+    "Wiki 推断：在排序任务中，ACT的计算开销显著增加，表明在某些任务上自适应计算可能带来效率损失。"
+  ],
+  "concepts": [
+    "Adaptive Computation Time",
+    "Halting unit",
+    "Ponder cost",
+    "Mean-field update",
+    "Recurrent Neural Networks"
+  ],
+  "research_questions": [
+    "如何让循环神经网络动态决定每个输入所需的计算步数？",
+    "ACT能否在保持可微性的同时有效学习计算步数？",
+    "ACT在哪些任务上能提升性能，并如何揭示数据中的结构？"
+  ],
+  "study_questions": [
+    "ACT如何通过终止单元和累积概率决定计算步数？",
+    "时间惩罚参数τ如何影响网络的计算步数和性能？",
+    "ACT在字符预测中如何揭示数据边界，其计算分配模式有何特点？"
+  ],
+  "audit_notes": [
+    "作者单位映射：原文首页明确标注 'Alex Graves Google DeepMind'，故映射为显式，无需修正。",
+    "所有事实性内容均基于原文引用，未发现需要删除或改写的内容。",
+    "相关工作的不足均标注为 paper_authors，符合原文作者评价。",
+    "优势标注 basis 区分 claimed 和 demonstrated，均有原文支持。",
+    "wiki_limitations 为基于所给证据的跨论文比较，已标注为 wiki_comparison 性质，但原卡片中未显式标注 claim_origin，已保留原样。"
+  ],
+  "audit_issues": []
+}

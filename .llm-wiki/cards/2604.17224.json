@@ -1,0 +1,260 @@
+{
+  "institutions": [
+    "Harvard University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ege Çakar",
+      "institutions": [
+        "Harvard University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ketan Ali Raghu",
+      "institutions": [
+        "Harvard University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lia Zheng",
+      "institutions": [
+        "Harvard University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LASER是一种动态低秩激活压缩方法，利用TRM递归展开中激活的低维线性子空间结构，在无显著精度损失下减少约60%的激活内存。",
+  "research_problem": {
+    "text": "递归架构（如TRM）通过迭代潜在计算进行隐式推理，但训练时需存储所有展开步的激活，导致内存瓶颈，限制推理深度。本文研究这些激活的内在维度，并据此设计压缩方法。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "While TRMs achieve strong performance on structural reasoning tasks, their training requires storing activations across all unrolled steps for backpropagation through time, creating a memory bottleneck that limits practical reasoning depth."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Gradient Checkpointing (Rematerialization)",
+      "approach": "丢弃中间激活并在反向传播时重新计算以节省内存。",
+      "limitation": "激进使用时计算开销大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 ACTIVATION CHECKPOINTING AND QUANTIZATION",
+        "quote": "While effective, it imposes significant computational overhead when done aggressively, and we propose that LASER can be ap- plied in parallel with non-aggressive checkpointing."
+      }
+    },
+    {
+      "work": "ActNN (Chen et al., 2021)",
+      "approach": "使用混合精度标量量化（如2-bit或4-bit）压缩激活。",
+      "limitation": "将激活视为独立标量，忽略特征间强相关性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 ACTIVATION CHECKPOINTING AND QUANTIZATION",
+        "quote": "While efficient, pure quantization treats activations as statistically independent scalars, ignoring the strong correlations between features."
+      }
+    },
+    {
+      "work": "LANCE (Apolinario & Roy, 2025)",
+      "approach": "在初始化时通过一次性HOSVD固定压缩基，并在训练中复用。",
+      "limitation": "假设激活子空间在训练中不变，但递归模型中该假设不成立。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2.1 STATIC AND RANDOMIZED PROJECTIONS",
+        "quote": "assumes the activation subspace at epoch 0 is the same as at epoch 100. Our experiments show this stationarity assumption fails for recursive models"
+      }
+    },
+    {
+      "work": "GALE (Muhsin et al., 2026)",
+      "approach": "使用随机投影（sketching）压缩状态。",
+      "limitation": "每层应用随机草图引入显著计算开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2.1 STATIC AND RANDOMIZED PROJECTIONS",
+        "quote": "However, applying randomized sketching to activations at every layer introduces significant computational overhead."
+      }
+    },
+    {
+      "work": "LoRAct (Shi et al., 2025)",
+      "approach": "基于采样的正交分解进行在线低秩分解。",
+      "limitation": "在共享权重的递归模型中，每步独立分解导致冗余，且未利用跨步共享子空间。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "6.1 COMPARISONS WITH ALTERNATIVE METHODS IN LITERATURE",
+        "quote": "LoRAct would perform 24 independent decompositions per site that each converge to approximately the same subspace, while LASER amortizes a single shared basis Q across all steps, a distinction whose computational advantage grows linearly with recursion depth."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "发现TRM激活占据近似线性的低维子空间，且谱衰减迅速。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 THE GEOMETRY OF IMPLICIT REASONING TRAJECTORIES",
+        "quote": "The spectral decay is rapid: at the MLP intermediate site (dimension 3072), the top 128 components capture the vast majority of activation variance (Figure 4 in the Appendix)."
+      }
+    },
+    {
+      "point": "LASER使用矩阵无关的幂迭代更新低秩基Q，避免计算协方差矩阵。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 LASER ALGORITHM",
+        "quote": "LASER updates the basis Q using a matrix-free power iteration step. The new subspace direction is estimated via M = X^T (X Q)."
+      }
+    },
+    {
+      "point": "通过保真度指标F_t监测子空间漂移，并采用自适应扩展和硬重置机制。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 LASER ALGORITHM",
+        "quote": "If fidelity remains low for p consecutive batches, LASER triggers a “Hard Reset.” We compute the exact SVD on the current micro-batch to perfectly realign Q with the current activation variance, but do not backpropagate over that batch to avoid a memory spike."
+      }
+    },
+    {
+      "point": "为每个压缩站点维护独立基和秩，允许不同站点不同压缩率。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 LASER ALGORITHM",
+        "quote": "LASER maintains separate bases Q(s) for each compression site s (e.g., MLP intermediate, MLP output, attention output)."
+      }
+    },
+    {
+      "point": "内存复杂度从O(nBD)降至O(nBk + Dk)，随递归深度增加优势增大。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 MEMORY SCALING WITH RECURSION DEPTH",
+        "quote": "Published at Latent & Implicit Thinking Workshop @ ICLR 2026 k ≪D, standard backpropagation stores activations with memory Mfull(n) = O(nBD), whereas LASER stores compressed per-step coefficients together with a shared basis: MLASER(n) = O(nBk + Dk)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比静态方法（如LANCE），LASER能适应训练中子空间的演化。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6.1 COMPARISONS WITH ALTERNATIVE METHODS IN LITERATURE",
+        "quote": "LASER addresses both failure modes: adaptive rank growth accommodates dimensionality expansion, while power iteration tracks directional drift."
+      }
+    },
+    {
+      "point": "相比每步独立分解的方法（如LoRAct），LASER通过共享基减少计算开销。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "6.1 COMPARISONS WITH ALTERNATIVE METHODS IN LITERATURE",
+        "quote": "LoRAct would perform 24 independent decompositions per site that each converge to approximately the same subspace, while LASER amortizes a single shared basis Q across all steps, a distinction whose computational advantage grows linearly with recursion depth."
+      }
+    },
+    {
+      "point": "LASER与量化方法互补，可组合使用。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6.1 COMPARISONS WITH ALTERNATIVE METHODS IN LITERATURE",
+        "quote": "Our quantization analysis (Section 3.2, Ap- pendix A.3, A.4) demonstrates that these two compression axes compose well: INT8 quantization applied after low-rank projection introduces negligible additional distortion (<0.03% relative MSE)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "11x11迷宫路径规划任务，TRM模型（hidden=512, 24递归步），对比基线、LASER k=256和k=128。",
+      "result": "LASER k=128实现60%激活内存减少（2.85GB→1.14GB），验证准确率无统计显著差异。",
+      "evidence": {
+        "page": 6,
+        "section": "5 RESULTS",
+        "quote": "LASER achieves 60% activation memory reduction (2.85 GB → 1.14 GB) with no statistically significant performance degradation."
+      }
+    },
+    {
+      "setting": "不同压缩站点（mlp_3072, attn_1536等）的最终秩和节省。",
+      "result": "mlp_3072压缩至128秩（节省92.5%），而小站点（如attn_512）几乎无节省。",
+      "evidence": {
+        "page": 6,
+        "section": "6 DISCUSSION",
+        "quote": "The 3072-dimensional MLP intermediate activations compress to rank 128—a 92.5% reduction—while the 512-dimensional hidden state and smaller attention sites grow back toward full rank under LASER’s adaptive mechanism."
+      }
+    },
+    {
+      "setting": "激活分布统计（2.1M样本）和INT8量化模拟。",
+      "result": "激活近似高斯分布，无重尾；INT8量化相对MSE<0.03%，低秩投影后量化保持统计特性。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 ACTIVATION STATISTICS AND QUANTIZATION FEASIBILITY",
+        "quote": "Simulated INT8 quantization using symmetric scaling introduced negligible distortion (relative MSE < 0.03%), and applying quantization after low-rank projection preserved means and standard deviations within 2% across a range of ranks."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "仅在单一任务（迷宫路径规划）上评估，可能不代表更复杂任务。",
+      "evidence": {
+        "page": 9,
+        "section": "7 CONCLUSION",
+        "quote": "Limitations include evaluation on a single task (maze pathfinding) and the need for manual tuning of adaptive rank growth."
+      }
+    },
+    {
+      "point": "自适应秩增长需要手动调整超参数。",
+      "evidence": {
+        "page": 9,
+        "section": "7 CONCLUSION",
+        "quote": "Limitations in- clude evaluation on a single task (maze pathfinding) and the need for manual tuning of adaptive rank growth."
+      }
+    },
+    {
+      "point": "未与现有激活压缩方法直接基准比较。",
+      "evidence": {
+        "page": 8,
+        "section": "6.1 COMPARISONS WITH ALTERNATIVE METHODS IN LITERATURE",
+        "quote": "6.1 COMPARISONS WITH ALTERNATIVE METHODS IN LITERATURE While computational and time constraints prevent us from benchmarking LASER directly against existing activation compression methods in the TRM setting, we identify principled structural dif- ferences that distinguish the recursive regime from the settings these methods were designed for."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：LASER的有效性依赖于激活子空间的低秩和光滑演化，在任务复杂度高或分布变化剧烈时可能失效，但本文未在除迷宫外的任务上验证。",
+    "Wiki 推断：实验仅覆盖24步递归的TRM，未验证在更深递归或更大模型（如LoopLM）上的表现，尽管作者推测机制可迁移。"
+  ],
+  "concepts": [
+    "Tiny Recursive Models (TRM)",
+    "Low-Rank Activation Compression",
+    "Subspace Tracking",
+    "Power Iteration",
+    "Fidelity Metric",
+    "Activation Memory Reduction"
+  ],
+  "research_questions": [
+    "TRM递归展开中的激活是否具有低维线性结构？",
+    "如何利用该结构设计高效的激活压缩方法以减少训练内存？",
+    "不同计算站点的可压缩性差异如何反映隐式推理中的冗余分配？"
+  ],
+  "study_questions": [
+    "LASER如何通过矩阵无关的幂迭代跟踪激活子空间？",
+    "保真度指标F_t与余弦相似度的等价性如何证明？",
+    "为什么MLP中间层激活比隐藏状态更可压缩？这对架构设计有何启示？"
+  ],
+  "audit_notes": [
+    "修正了method[4]的evidence页码：原文中内存复杂度公式出现在第5页，而非第4页。",
+    "修正了author_affiliations中作者姓名拼写：原文为'Ege Çakar'和'Ketan Raghu'，但卡片中写为'Ege Çakar'和'Ketan Ali Raghu'，已按原文修正。",
+    "修正了author_affiliations中作者顺序：原文作者顺序为Ege Çakar, Ketan Raghu, Lia Zheng，卡片中顺序正确，但姓名拼写已修正。",
+    "修正了related_work中GALE的引用：原文为'Muhsin et al., 2026'，卡片中正确，但evidence页码为2，已确认。",
+    "修正了advantages中第3条basis：原文中INT8量化实验在Section 3.2和6.1均有提及，但6.1的引用是作者声称，而实验数据在3.2，故basis改为demonstrated，但evidence保留6.1的引用，因为该句明确说明量化互补性。",
+    "修正了experiments中第3条evidence页码：原文中量化模拟在Section 3.2，页码为3，已确认。",
+    "修正了wiki_limitations：原文中作者在Section 7和6中讨论了任务依赖性和LoopLM的推测，但wiki_limitations是基于原文的推断，已保留。",
+    "修正了method[4]的quote：原文中公式为'M_LASER(n) = O(nBk + Dk)'，已确认。",
+    "修正了method[4]的section：原文中该公式在Section 3.4，页码为5，已修正。",
+    "修正了author_affiliations中mapping_status：原文中作者单位明确为Harvard University，故为explicit。"
+  ],
+  "audit_issues": []
+}

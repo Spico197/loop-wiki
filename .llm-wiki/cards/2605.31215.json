@@ -1,0 +1,286 @@
+{
+  "institutions": [
+    "LTS4, EPFL",
+    "CLAIRE, EPFL"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Andrea Miele",
+      "institutions": [
+        "LTS4, EPFL"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yiming Qin",
+      "institutions": [
+        "LTS4, EPFL"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alba Carballo-Castro",
+      "institutions": [
+        "LTS4, EPFL"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Justin Deschenaux",
+      "institutions": [
+        "CLAIRE, EPFL"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pascal Frossard",
+      "institutions": [
+        "LTS4, EPFL"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出固定点掩码生成模型（FP-MGM）及完整训练-推理框架CoFRe，通过共享权重的固定点求解器替换部分去噪器，结合跨步一致性损失和三态重用，在减少参数、训练时间和显存的同时提升低预算掩码生成质量。",
+  "research_problem": {
+    "text": "掩码生成模型（MGM）在每一步都需要全序列双向Transformer，训练成本高且低采样预算下生成质量差。现有方法要么改进采样器，要么使用固定深度的廉价架构，但都未在去噪器内部实现自适应深度和参数共享。本文旨在通过固定点层实现自适应深度，同时减少参数和训练成本，并提升低预算生成质量。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "However, MGMs are computationally expensive [16, 60], since each refinement step runs a full bidirectional transformer pass over the entire sequence. Training therefore consumes large amounts of VRAM and is notably slow. Furthermore, sampling under a low compute budget, i.e., the total number of transformer-block forward passes, produces poor-quality samples [14]."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Sampler improvements (e.g., Halton scheduler, energy minimization)",
+      "approach": "通过改变每步揭示或更新的token来在固定计算下提高样本质量。",
+      "limitation": "它们改变去噪轨迹，但通常保持训练过程和每步去噪器不变，因此每步计算固定，不随步骤难度变化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Sampler improvements change the denoising trajectory but usually leave the training procedure and per-step denoiser unchanged, so the compute spent at each sampling step remains fixed independently of step difficulty."
+      }
+    },
+    {
+      "work": "Efficient fixed-depth architectures (e.g., PGM, efficient backbones)",
+      "approach": "通过避免对[MASK]token的计算或设计更高效的掩码生成骨干来减少架构浪费。",
+      "limitation": "它们减少计算，但仍依赖固定容量的去噪器，无法在不同细化步骤中使用不同计算量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Efficient, fixed-depth masked architectures reduce compute, but still rely on a denoiser with fixed-capacity."
+      }
+    },
+    {
+      "work": "Controllable-depth / looped / DEQ-style models (e.g., Universal Transformers, DEQ)",
+      "approach": "通过重复应用共享模块或动态分配计算来提供可控的有效深度。",
+      "limitation": "这些方法通常应用于连续扩散或自回归语言模型，未针对掩码生成中离散、逐token的状态变化进行设计。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 9,
+        "section": "5 Related work",
+        "quote": "The implicit-depth methods above apply to continuous diffusion or autoregressive language models. MGMs differ because the local conditioning of each position changes non-uniformly across denoising steps in one step, in an arbitrary order."
+      }
+    },
+    {
+      "work": "Fixed-Point Diffusion Models (FPDM)",
+      "approach": "在连续扩散中，用隐式权重共享层替换部分去噪器，并在相邻时间步间热启动。",
+      "limitation": "直接适应到掩码生成不足，因为掩码细化离散且逐token改变输入状态，先前解不可均匀重用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Deep equilibrium models, and fixed-point diffusion models",
+        "quote": "Masked refinement changes the input state discretely and token-wise: some positions remain visible, some remain masked, and others are newly revealed or replaced."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将去噪器分解为显式预处理栈、输入条件投影、隐式固定点块和显式后处理栈，用共享权重的固定点块替换中间层，通过迭代次数控制有效深度。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Fixed-point MGMs",
+        "quote": "We instead decompose the denoiser into four parts: an explicit preprocessing stack PθP , an input-conditioning projection GθG, an implicit fixed-point block FθF , and an explicit postprocessing stack HθH."
+      }
+    },
+    {
+      "point": "训练采用随机无雅可比反向传播（SJFB），采样无梯度迭代和有梯度迭代，避免通过完整求解轨迹反向传播。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Training a FP-MGM",
+        "quote": "Following Bai and Melas-Kyriazi [4], we train with Stochastic Jacobian-Free Backpropagation (SJFB), which avoids backpropagating through the full solver trajectory."
+      }
+    },
+    {
+      "point": "引入跨步一致性损失 L_CONS，对齐噪声更大的学生状态与更干净的教师状态的隐藏表示，使用相关掩码（嵌套掩码）构造学生和教师输入。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Training a FP-MGM",
+        "quote": "we add a consistency term to the base MDLM objective, L = L_MDLM + λ L_CONS. In our main experiments, the consistency term is an MSE loss on hidden states, L_CONS = ||h_s - sg(h_c)||_2^2"
+      }
+    },
+    {
+      "point": "提出三态重用（3SR）规则，对未改变的可见token、仍掩码的token和新揭示的token分别采用完全重用、部分重用和较少重用，以更好地热启动固定点求解器。",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "We therefore introduce a three-state reuse rule, referred to as 3SR, that treats unchanged visible tokens, still-masked tokens, and newly revealed tokens differently."
+      }
+    },
+    {
+      "point": "展示预训练MDLM检查点可通过短适应阶段转换为FP-MDLM，使用层映射初始化和KL一致性损失。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Adapting a pretrained MDLM checkpoint into FP-MDLM",
+        "quote": "We use a pretrained MDLM teacher from Sahoo et al. [57] trained on OWT with sequence length 1024. The converted FP-MDLM is initialized from this checkpoint as described in Section 3.4, and then adapted on OWT with the same sequence length."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比固定深度去噪器，固定点层通过权重共享减少参数，同时允许通过迭代次数调整有效深度，无需增加参数。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Since the same block is reused across solver iterations, the model can increase or decrease its effective depth by changing the number of iterations, without adding parameters."
+      }
+    },
+    {
+      "point": "CoFRe在语言和图像生成上均改善了质量-成本权衡，实验显示在低预算下生成困惑度显著降低，同时减少训练时间和显存。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 CoFRe improves the quality-cost trade-off",
+        "quote": "Beyond these gains, CoFRe also reduces backbone cost: CoFRe uses 93.44 GiB/GPU and approxi- mately 123h of training, compared to 112.4 GiB/GPU and approximately 139h for MDLM before the additional SDTT stage (Figure 1)."
+      }
+    },
+    {
+      "point": "跨步一致性损失在低预算生成中起主要作用，实验显示其行为类似跨时间自蒸馏，锐化掩码token预测。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Training a FP-MGM",
+        "quote": "Although this loss is applied in representation space, it also helps improve the model output: empirically, it behaves like cross-time self-distillation, sharpening masked-token predictions and improving low-budget prediction quality."
+      }
+    },
+    {
+      "point": "预训练MDLM可高效转换为FP-MDLM，仅需4%的预训练步数即可在采样预算上优于1M步的FP-MDLM基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "We also show that a pretrained MGM can be efficiently converted into a more compute-efficient FP architecture: improving over the 1M-step FP-MDLM baseline at every sampling budget, with only 4% of the original pretraining steps."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "语言生成：OpenWebText (OWT)，上下文长度1024，GPT-2 tokenizer，MDLM基线，比较MDLM+SDTT与CoFRe。",
+      "result": "CoFRe在预算96和768下生成困惑度从193.1降至101.8、从47.0降至37.8；训练时间约123h vs 139h，VRAM 93.44 GiB vs 112.4 GiB。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 CoFRe improves the quality-cost trade-off",
+        "quote": "Beyond these gains, CoFRe also reduces backbone cost: CoFRe uses 93.44 GiB/GPU and approxi- mately 123h of training, compared to 112.4 GiB/GPU and approximately 139h for MDLM before the additional SDTT stage (Figure 1)."
+      }
+    },
+    {
+      "setting": "图像生成：ImageNette 256x256，ImageFolder VQ-4096 tokenizer，比较MaskGIT-Large与CoFRe。",
+      "result": "CoFRe在预算48和384下FID从174.1降至96.7、从30.0降至22.8；训练时间从17h46m降至9h08m，VRAM从72.45 GiB降至35.74 GiB。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 CoFRe improves the quality-cost trade-off",
+        "quote": "CoFRe improves FID over MaskGIT-Large at every reported budget, for example from 174.1 to 96.7 at budget 48 and from 30.0 to 22.8 at budget 384. It also reduces training time from 17h46m to 9h08m and VRAM from 72.45 GiB to 35.74 GiB."
+      }
+    },
+    {
+      "setting": "预训练MDLM转换：使用Sahoo等人的预训练MDLM，40k步适应，比较无重用、全重用和3SR。",
+      "result": "适应后无重用模型在预算96和768下生成困惑度从375.6降至296.8、从179.7降至149.6；3SR在中等和高预算下优于无重用。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Adapting a pretrained MDLM checkpoint into FP-MDLM",
+        "quote": "In this setting, the adapted checkpoint improves generative perplexity at every budget, from 375.6 to 296.8 at budget 96 and from 179.7 to 149.6 at budget 768, while keeping entropy close to the baseline."
+      }
+    },
+    {
+      "setting": "消融实验：三态重用和一致性损失对FP-MDLM的影响，在OWT上比较无重用、全重用和3SR，以及有无L_CONS。",
+      "result": "L_CONS是生成质量的主要贡献者，无重用下预算96和768的生成困惑度从375.6降至104.2、从179.7降至41.7；3SR在预算96、192、384下最佳。",
+      "evidence": {
+        "page": 30,
+        "section": "F.1.4 Generation quality when adding different components of CoFRe",
+        "quote": "Cross-step consistency is the largest contributor to generation quality. Adding L reduces generative perplexity from 375.63 to 104.15 at budget 96 and from 179.65 to 41.67 at budget 768."
+      }
+    },
+    {
+      "setting": "消融实验：适应初始化，比较有预训练初始化与无初始化的40k步适应。",
+      "result": "预训练初始化在无重用下预算96和768的生成困惑度从296.8降至276.0、从149.6降至139.0；3SR下从预算192起一致更好。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3.2 Adaptation initialization.",
+        "quote": "Without reuse, generative perplexity drops from 296.8 to 276.0 at budget 96 and from 149.6 to 139.0 at budget 768. With 3SR, initialization is consistently better from budget 192 onward, reaching 126.9 at budget 768."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验规模有限，仅涵盖OWT规模的语言建模和ImageNette图像生成，未验证更大模型、更大数据集或多模态生成。",
+      "evidence": {
+        "page": 18,
+        "section": "A Limitations and future work",
+        "quote": "Our experiments are limited to OWT-scale language modeling and ImageNette image generation. These settings allow controlled comparisons, but do not yet show whether FP-MGMs scale to larger language models, larger image datasets, or multimodal generation."
+      }
+    },
+    {
+      "point": "FP-MGM引入额外设计选择，如固定点块位置、求解器迭代次数、重用系数和预算分配，当前配方部分启发式。",
+      "evidence": {
+        "page": 18,
+        "section": "A Limitations and future work",
+        "quote": "FP-MGMs introduce extra design choices, including where to place the fixed-point block, how many solver iterations to use, how to set reuse coefficients, and how to allocate the sampling budget across denoising steps. We ablate these choices, but the current recipe remains partly heuristic."
+      }
+    },
+    {
+      "point": "三态重用针对单调掩码解码设计，对于重新掩码或修订可见token的采样器可能不适用；固定点求解器增加控制流开销，实际墙钟加速可能不如块前向次数指标所示。",
+      "evidence": {
+        "page": 18,
+        "section": "A Limitations and future work",
+        "quote": "Three-state reuse is designed for monotonic masked decoding, where tokens are revealed and then remain fixed; samplers that remask or revise visible tokens may require different reuse rules. Moreover, our main compute metric is transformer-block forward passes, which is hardware-independent but does not always translate directly into wall-clock gains because fixed-point solvers add control-flow overhead."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在OpenWebText和ImageNette上进行，未在更大规模数据集（如ImageNet完整版或更大语言语料）上验证，因此FP-MGM的可扩展性尚未得到证明。",
+    "Wiki 推断：论文主要报告生成困惑度、FID等指标，未与最新最先进的生成模型（如更大规模的扩散或自回归模型）进行全面比较，因此相对优势可能受限于特定基线和预算设置。",
+    "Wiki 推断：论文未提供在真实应用场景中的部署效率分析，如实际推理延迟和吞吐量，仅以块前向次数作为主要计算指标，可能无法反映实际硬件上的性能。"
+  ],
+  "concepts": [
+    "Fixed-Point Masked Generative Models (FP-MGM)",
+    "CoFRe",
+    "Three-State Reuse (3SR)",
+    "Cross-Step Consistency Loss",
+    "Stochastic Jacobian-Free Backpropagation (SJFB)"
+  ],
+  "research_questions": [
+    "如何将固定点求解器应用于掩码生成模型，以实现自适应深度和参数共享？",
+    "如何设计训练和推理机制（如跨步一致性和三态重用）以提升低预算生成质量？",
+    "预训练掩码生成模型能否通过短适应转换为固定点模型？"
+  ],
+  "study_questions": [
+    "FP-MGM如何通过共享权重减少参数，同时允许有效深度变化？",
+    "三态重用（3SR）与全重用有何不同？为什么在掩码生成中更有效？",
+    "跨步一致性损失如何影响低预算生成质量？其与自蒸馏的关系是什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对原文首页，Andrea Miele、Yiming Qin、Alba Carballo-Castro、Pascal Frossard均标注LTS4, EPFL，Justin Deschenaux标注CLAIRE, EPFL，映射正确。",
+    "所有证据均直接引用原文，未发现无证据支持的事实。",
+    "相关工作的不足均标注为paper_authors，且引用了原文中作者明确指出的局限性。",
+    "优势标注basis为claimed或demonstrated，其中demonstrated均有实验数据支持。",
+    "作者局限性直接引用原文A节，未添加额外内容。",
+    "wiki_limitations为基于所给证据的跨论文比较推断，已明确标注为Wiki推断。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,270 @@
+{
+  "institutions": [
+    "Department of Computer Science and Engineering, Shahid Beheshti University, Iran",
+    "School of Computer Science, Institute for Research in Fundamental Sciences (IPM), Iran"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Pourya Zamanvaziri",
+      "institutions": [
+        "Department of Computer Science and Engineering, Shahid Beheshti University, Iran"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Amirhossein Sadr",
+      "institutions": [
+        "Department of Computer Science and Engineering, Shahid Beheshti University, Iran",
+        "School of Computer Science, Institute for Research in Fundamental Sciences (IPM), Iran"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Aida Pakniyat",
+      "institutions": [
+        "School of Computer Science, Institute for Research in Fundamental Sciences (IPM), Iran"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dara Rahmati",
+      "institutions": [
+        "Department of Computer Science and Engineering, Shahid Beheshti University, Iran"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "ITS-Mina 是一个全 MLP 的多变量时间序列预测框架，通过共享参数迭代细化、外部注意力和 Harris Hawks 优化 dropout 率，在六个基准数据集上取得最先进或极具竞争力的性能。",
+  "research_problem": {
+    "text": "多变量时间序列预测在金融、能源、交通等领域至关重要，但现有 MLP 模型存在三个局限：固定次数的变换缺乏迭代细化、缺乏全局上下文建模、dropout 率手动调优成本高且次优。",
+    "evidence": {
+      "page": 2,
+      "section": "1. Introduction",
+      "quote": "existing MLP-based models for time series forecasting still face three fundamental limitations. First, they apply a fixed number of transformations in a single forward pass, lacking the capacity for iterative refinement that could progressively improve predictions for complex patterns. Second, they do not incorporate attention-like mechanisms to model global context across the training distribution, relying solely on local feature interactions. Third, critical hyperparameters such as dropout rates are typically set through manual grid search, which is both computationally expensive and suboptimal."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "通过循环应用 transformer 层来迭代细化表示，捕捉长短依赖。",
+      "limitation": "评估主要在较小规模任务上进行，且缺乏预测残差机制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 4,
+        "section": "3.1.1. Universal Transformers",
+        "quote": "However, its evaluation was primarily conducted on smaller-scale tasks, such as WMT English-German translation, and did not involve large-scale language models like GPT-2. Furthermore, the architecture lacks a predictive residual mechanism, which is a key component for stabilizing training in larger models."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time Models",
+      "approach": "让循环神经网络动态决定每个输入的计算步数。",
+      "limitation": "主要应用于简单 RNN 架构和小规模任务，未集成到 transformer 或大规模预训练框架，且缺乏预测残差设计。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 4,
+        "section": "3.1.2. Adaptive Computation Time Models",
+        "quote": "While ACT introduces adaptive computation, it was mainly applied to simpler RNN architectures and evaluated on small-scale tasks, without integration into transformer-based models or large- scale pretraining frameworks."
+      }
+    },
+    {
+      "work": "Depth-Adaptive Transformers",
+      "approach": "根据输入特征动态调整网络深度，实现自适应推理。",
+      "limitation": "主要关注推理时适应而非训练时的迭代细化，且缺乏预测残差设计。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "3.1.3. Depth-Adaptive Transformers",
+        "quote": "However, this method focuses primarily on inference-time adaptation rather than iterative refinement during training. Evaluations were conducted on machine translation tasks with relatively modest model sizes. Notably, the architecture does not include a predictive residual design, which is central to our proposed iterative refinement framework."
+      }
+    },
+    {
+      "work": "Loop-Residual Neural Networks",
+      "approach": "在 transformer 中循环应用部分块并预测残差，实现参数共享的迭代细化。",
+      "limitation": "原文未明确说明不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "3.1.4. Loop-Residual Neural Networks",
+        "quote": "Loop-Residual Neural Networks Loop-Residual Neural Networks [16] introduced a state-of-the-art mechanism for iterative refinement in transformer architectures, particularly targeting large-scale language models."
+      }
+    },
+    {
+      "work": "External Attention",
+      "approach": "使用可学习的外部记忆单元替代自注意力，实现线性复杂度并捕获全局上下文。",
+      "limitation": "原文未明确说明不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. External Attention Mechanism",
+        "quote": "External attention mechanisms represent a prominent direction in this efort [17]. Unlike self-attention, which relies solely on internal pairwise interactions, external attention introduces a set of learnable or memory-based external vectors that serve as a mediating representation."
+      }
+    },
+    {
+      "work": "Harris Hawks Optimization",
+      "approach": "模拟 Harris 鹰群捕猎策略的元启发式优化算法，用于探索和开发平衡。",
+      "limitation": "原文未明确说明不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Harris Hawks Optimization Algorithm",
+        "quote": "The Harris Hawks Optimization (HHO) algorithm is a nature-inspired metaheuristic introduced by Heidari et al. [18], motivated by the cooperative hunting strategies of Harris hawks (Parabuteo unicinctus)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "共享参数迭代细化：将深度为 M 的残差混合器堆栈重复应用 N 次，权重共享，加深有效计算而不增加参数数量。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Addressing Iterative Refinement",
+        "quote": "ITS-Mina addresses this limitation by weight tying across refinement rounds. The building block is a depth-M residual mixer stack F_θ = f_θ_M ∘ ... ∘ f_θ_1 as in Eq. (1). Starting from the instance-normalized input H^(0) = Φ(X), the same map F_θ is applied N times, H^(n) = F_θ(H^(n-1)), n = 1, ..., N, which is identical to Eq. (1)."
+      }
+    },
+    {
+      "point": "外部注意力模块：使用两个可学习记忆矩阵 E 和 V，以 O(LCS) 线性复杂度捕获跨样本全局依赖，并作为隐式正则化器。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3. Addressing External Attention",
+        "quote": "ITS-Mina employs an external attention mechanism that addresses both limitations. We adopt the same tensor layout as in Section 5.1: time steps index rows and variates index columns. Let H ∈ R^{L×C} denote the representation fed into attention—in the full model, H = H^(N) after iterative refinement in Eq. (1). External attention introduces two learnable slot matrices E ∈ R^{S×C} and V ∈ R^{S×C}, where S is a fixed memory capacity (number of slots)."
+      }
+    },
+    {
+      "point": "HHO 优化 dropout 率：将 dropout 率视为连续优化问题，使用 Harris Hawks Optimization 在 [0, 0.5] 范围内搜索，以验证 MSE 为适应度。",
+      "evidence": {
+        "page": 11,
+        "section": "5.4. Addressing Harris Hawks Optimization",
+        "quote": "A population of H hawks (candidate solutions) searches the dropout rate space [0, 0.5], where each hawk i maintains a candidate dropout rate p(i) d (t) at iteration t."
+      }
+    },
+    {
+      "point": "实例归一化：输入先通过可学习的仿射映射进行归一化，在时间读出后应用逆映射，以稳定尺度。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1. Overview",
+        "quote": "The input is first mapped to a normalized space by an instance-wise map Φ(·) with learnable affine parameters, so that subsequent mixing operates on scale-stabilized representations; the inverse map Φ−1(·) is applied after the temporal readout in Eq."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "参数效率：通过权重共享，增加迭代次数 N 不增加参数数量，但加深了有效计算。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "5.2. Addressing Iterative Refinement",
+        "quote": "Increasing N increases the number of residual-block evaluations—and hence receptive- field depth under composition—without multiplying the number of distinct weight tensors."
+      }
+    },
+    {
+      "point": "梯度稳定性：残差连接和权重共享有助于训练稳定性。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "5.2. Addressing Iterative Refinement",
+        "quote": "Gradient stability: Each inner block fθm is itself residual; composing Fθ and repeat- ing it preserves short gradient paths through those internal skips, which helps training when N or M is moderately large [19]."
+      }
+    },
+    {
+      "point": "外部注意力线性复杂度：相比自注意力的 O(L^2)，外部注意力复杂度为 O(LCS)，线性于序列长度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.3. Addressing External Attention",
+        "quote": "Its dominant cost is two matrix products of sizes (L × C)(C × S) and (L × S)(S × C), i.e., O(LCS), which is linear in the lookback length L for fixed C and S."
+      }
+    },
+    {
+      "point": "隐式正则化：外部记忆共享鼓励跨样本泛化，减少过拟合。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 10,
+        "section": "5.3. Addressing External Attention",
+        "quote": "A critical advantage of external attention is its implicit regularization efect. Since E and V are shared across all training windows, they encourage representations that transfer across samples rather than memorizing window-specific idiosyncrasies."
+      }
+    },
+    {
+      "point": "HHO 自适应探索-开发平衡，无需用户定义切换阈值，避免局部最优。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Harris Hawks Optimization Algorithm",
+        "quote": "One of the key strengths of HHO lies in its adaptive transition mechanism, which balances diversification and intensification without requiring user-defined switching thresholds. This makes the algorithm inherently robust in handling multimodal and nonconvex optimization problems [18]."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "数据集：Traffic, Electricity, ETTh1, ETTh2, ETTm1, ETTm2；基线：11 个模型（Informer, Autoformer, FEDformer, Crossformer, iTransformer, DLinear, CI-TSMixer, PatchMixer, PatchTST, TimesNet, MICN）；预测长度：96, 192, 336, 720。",
+      "result": "ITS-Mina 在 MSE 上所有 24 个设置中均取得最佳；在 MAE 上 21/24 最佳，其余 3 个（ETTm2 的 96,192,336）排名第二。",
+      "evidence": {
+        "page": 15,
+        "section": "6.5. Comparison Results",
+        "quote": "ITS-Mina achieves the best MAE on 21 out of 24 settings and ranks second on the remaining three (all on ETTm2, where MICN yields slightly lower MAE at horizons 96, 192, and 336)."
+      }
+    },
+    {
+      "setting": "高维数据集 Traffic (862 特征) 和 Electricity (321 特征)。",
+      "result": "ITS-Mina 在所有预测长度上均优于所有基线。",
+      "evidence": {
+        "page": 15,
+        "section": "6.5. Comparison Results",
+        "quote": "On high-dimensional datasets such as Trafic (862 features) and Electricity (321 features), ITS-Mina consistently outperforms all baselines across all four horizons."
+      }
+    },
+    {
+      "setting": "ETT 数据集（ETTh1, ETTh2, ETTm1, ETTm2），包含小时和 15 分钟粒度。",
+      "result": "ITS-Mina 在每个预测长度上均取得最低 MSE。",
+      "evidence": {
+        "page": 15,
+        "section": "6.5. Comparison Results",
+        "quote": "On the ETT datasets (ETTh1, ETTh2, ETTm1, ETTm2), ITS-Mina likewise attains the lowest MSE for each forecast length, demonstrating its efectiveness for both hourly and 15-minute granularities."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "未来工作包括扩展自适应停止标准、集成辅助信息、应用到其他时间序列任务。",
+      "evidence": {
+        "page": 17,
+        "section": "7. Conclusion",
+        "quote": "Future work may explore several promising directions: (1) extending the iterative refinement mechanism with adaptive halting criteria to dynamically determine the number of iterations per input sample, (2) investigating the integration of auxiliary information (static features and future covariates) into the ITS-Mina framework, and (3) applying the proposed architecture to other temporal modeling tasks such as anomaly detection and classification."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在六个公开数据集上进行，未涵盖更多样化的时间序列类型（如金融、医疗等），泛化性可能受限。",
+    "Wiki 推断：HHO 优化 dropout 率需要额外的训练评估（每个候选训练 10 轮），计算开销可能较大，但原文未报告具体时间成本。"
+  ],
+  "concepts": [
+    "Iterative Refinement",
+    "External Attention",
+    "Harris Hawks Optimization",
+    "All-MLP",
+    "Multivariate Time Series Forecasting"
+  ],
+  "research_questions": [
+    "如何在不增加参数数量的情况下加深 MLP 模型的有效计算深度？",
+    "如何以线性复杂度捕获多变量时间序列中的全局跨样本依赖？",
+    "如何自动优化 dropout 率以适应不同数据集？"
+  ],
+  "study_questions": [
+    "ITS-Mina 的迭代细化机制如何通过权重共享实现参数效率？",
+    "外部注意力模块与自注意力在复杂度和正则化效果上有何区别？",
+    "HHO 算法如何平衡探索与开发来搜索 dropout 率？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对原文，正确无误。",
+    "所有证据均来自原文，未发现需要修正的事实性错误。",
+    "相关工作的不足均标注为 paper_authors，符合原文作者评价。",
+    "优势的 basis 标注正确：参数效率、梯度稳定性、隐式正则化、HHO 自适应为 claimed；外部注意力线性复杂度为 demonstrated（原文有复杂度分析）。",
+    "实验部分结果与原文一致，未发现夸大或错误。",
+    "wiki_limitations 为基于原文的推断，已明确标注为 Wiki 推断。"
+  ],
+  "audit_issues": []
+}

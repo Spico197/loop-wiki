@@ -1,0 +1,282 @@
+{
+  "institutions": [
+    "Rikkyo University",
+    "The University of Tokyo"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhenxuan Yu",
+      "institutions": [
+        "Rikkyo University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Takeshi Kojima",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yutaka Matsuo",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yusuke Iwasawa",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出CHASE，通过缓存孔适配使循环状态空间语言模型（Looped Mamba）能够执行可跳过的自适应退出，在保持困惑度接近全计算的同时，以约一半的循环步数匹配或超越全计算退出门的下游性能。",
+  "research_problem": {
+    "text": "研究问题：循环语言模型（looped language models）是否适用于状态空间骨干（如Mamba），以及如何实现自适应深度以降低推理成本。现有研究几乎只关注Transformer骨干，对状态空间模型是否受益于循环深度尚不清楚。此外，在状态空间骨干上执行早期退出会导致缓存孔（cache holes）问题，使困惑度严重退化。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Existing studies, however, focus almost ex- clusively on Transformer backbones, leaving open whether this principle also applies to state-space language models."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers (Saunshi et al., 2025)",
+      "approach": "研究循环Transformer，显示k层Transformer循环L次可接近甚至超过非循环kL层模型，且参数更少。",
+      "limitation": "这些研究主要关注Transformer骨干，未验证循环深度原理是否适用于Mamba和混合Mamba-Transformer架构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "However, these studies focus primarily on Transformer backbones. In contrast, we investigate whether the same looped-depth principle applies to Mamba and Hybrid Mamba-Transformer architectures."
+      }
+    },
+    {
+      "work": "Ouro (Zhu et al., 2025)",
+      "approach": "引入熵正则化退出门，学习token级循环步分布，用于循环Transformer的自适应退出状态选择。",
+      "limitation": "Ouro门只选择读取步，不节省计算；在状态空间骨干上执行跳过会导致缓存孔，使困惑度发散。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Adapting the post-training exit gate of Ouro (Zhu et al., 2025) to Looped Mamba already improves downstream accuracy over fixed-depth inference, but it saves no computation, because the gate only selects which recurrent step to read out. Actually skipping the deeper loops of an exited token exposes a failure mode specific to state-space backbones: the skipped steps never write the recurrent state, and the resulting cache holes make perplexity diverge."
+      }
+    },
+    {
+      "work": "LT2 (Deng et al., 2026)",
+      "approach": "用次二次token混合器替换循环Transformer的二次softmax注意力，比较线性注意力、稀疏注意力和混合变体，Mamba-2是其中一种线性混合器。",
+      "limitation": "LT2在预训练期间保持固定循环迭代次数，将自适应计算留作未来工作，因为不可微的停止规则、对ponder权重的敏感性以及不规则停止导致的吞吐量损失。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.20670",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "LT2 keeps the number of loop iterations fixed during pre-training and leaves adaptive computation to future work, citing the nondifferentiable halting rule, the sensitivity to the pondering weight, and the throughput loss caused by ragged halting."
+      }
+    },
+    {
+      "work": "Recursive Mamba models (Wang and Reid, 2026)",
+      "approach": "将Tiny Recursive Model中的注意力块替换为Mamba-2注意力混合块，在ARC-AGI上评估，显示Mamba-2混合算子可以保持甚至提高递归推理能力。",
+      "limitation": "该研究未涉及自适应退出或缓存孔问题，且仅针对小型任务专用模型。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "A closely related recent study, Wang and Reid (2026), replaces the attention blocks in the Tiny Recursive Model (TRM) (Jolicoeur-Martineau, 2025) with Mamba-2 attention-hybrid blocks and evaluates the resulting model on ARC-AGI, showing that Mamba-2 hybrid operators can preserve, and in some settings improve, recursive reasoning capability within a tiny task-specialized model."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出Looped Mamba架构：共享Mamba或混合Mamba-Transformer骨干，重复应用R次，获得有效深度NR，参数规模与N成正比，FLOPs与NR成正比。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Overall Architecture",
+        "quote": "Since the same N-layer backbone is reused across recurrent steps, the parameter budget scales with N, while the FLOP budget scales with NR."
+      }
+    },
+    {
+      "point": "采用两阶段退出门训练：Stage-1使用熵正则化目标训练token级退出门，Stage-2冻结骨干仅微调门参数。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Adaptive Exit and Cache-Hole Adaptation",
+        "quote": "Following Ouro (Zhu et al., 2025), we attach a lightweight token-level exit gate to the recurrent backbone."
+      }
+    },
+    {
+      "point": "提出CHASE（缓存孔适配跳过退出）：在Stage-1后继续训练，使用缓存孔一致的前向传播，使训练时状态与可执行早期退出推理时一致。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Adaptive Exit and Cache-Hole Adaptation",
+        "quote": "We address this mismatch by continuing training from the original Stage-1 checkpoint, including its learned exit-gate parameters. Each training minibatch follows either the original dense Stage-1 forward or a cache-hole-consistent forward."
+      }
+    },
+    {
+      "point": "缓存孔一致前向传播：仅打包活跃token，跳过已退出token，保持其隐藏状态冻结，并监督其实际退出深度。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Adaptive Exit and Cache-Hole Adaptation",
+        "quote": "Only active tokens are packed in their original causal order and processed by the recurrent backbone... an exited token is absent from all deeper convolutional windows and SSM scans, and its hidden state remains frozen after exit."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在Mano和p-hop任务上，Looped Mamba在等参数设置下显著优于非循环基线，并在等FLOPs设置下匹配或超过更深的非循环模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Mano Task",
+        "quote": "Under the iso-parameter comparison, Looped Mamba consistently outperforms its non-looped counterpart across all model sizes and difficulty levels."
+      }
+    },
+    {
+      "point": "CHASE使可执行跳过推理在约一半循环步数下匹配或超过全计算退出门的下游性能，同时保持困惑度接近全计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 iso-Parameter Evaluation and Adaptive Exit",
+        "quote": "CHASE instead exits early and skips the deeper loops, roughly halving the executed loops: it reaches 38.82 Avg. at only 2.15 executed loops, essentially matching the fullcompute Ouro gate (38.86 Avg. at 4 loops) and exceeding the fixed loop4 baseline (37.79)."
+      }
+    },
+    {
+      "point": "CHASE在推理时实现实际加速，当预填充计算受限时，在批量64时达到1.8倍加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.4 Inference Cost of CHASE",
+        "quote": "Batch size (Table 5): at batch 1 packing gives no benefit (0.95– 0.97× at 140M) because the prefill is latencybound, whereas at batch 64 CHASE reaches 1.73× (140M) and 1.83× (370M) at q=0.2."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Mano任务（模23算术操作），难度L=10,16,24，比较等参数非循环基线与循环模型（4⊗6,6⊗4,12⊗2）以及24⊗1等FLOPs基线。",
+      "result": "Looped Mamba在等参数下显著优于非循环基线；在L=24时4⊗6达到99.35%准确率，而24⊗1仅37.45%。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 Mano Task",
+        "quote": "For example, on the hardest setting L = 24, the 4 ⊗1, 6 ⊗1, and 12 ⊗1 baselines achieve only 7.50%, 8.00%, and 22.70% accuracy, respectively, whereas their looped counterparts improve to 99.35%, 59.85%, and 38.40%."
+      }
+    },
+    {
+      "setting": "p-hop归纳任务，p=16和32，序列长度256，字母表大小4，比较非循环基线与循环模型。",
+      "result": "浅层非循环Mamba表现差（1⊗1约38-41%），而1⊗6达到99%以上，匹配12⊗1基线。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 p-hop Task",
+        "quote": "Recurrent parameter sharing closes this gap rapidly: 1⊗6 already reaches 99.51% and 98.78%, and 1⊗12 further improves to 99.70% and 99.89%."
+      }
+    },
+    {
+      "setting": "语言模型预训练，140M和370M Mamba-2、Mamba-2 Hybrid和LLaMA-2 Transformer，等参数和等FLOPs比较，下游任务包括PIQA、BoolQ等。",
+      "result": "等参数下循环模型改善困惑度；等FLOPs下更深的非循环模型在困惑度上仍占优，但循环模型在下游平均分上保持竞争力。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 iso-FLOPs Evaluation",
+        "quote": "Despite their worse perplexity relative to the 24 ⊗1 baselines, looped models remain competitive on the down- stream average and in some cases outperform the deeper non-looped baseline."
+      }
+    },
+    {
+      "setting": "自适应退出实验，140M和370M Mamba-2，比较固定循环、Ouro门和CHASE门，阈值q控制计算-性能权衡。",
+      "result": "CHASE在约2个执行循环时达到38.82（140M）和38.32（370M）平均分，匹配或超过全计算Ouro门（38.86和37.58），且困惑度保持接近全计算。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 iso-Parameter Evaluation and Adaptive Exit",
+        "quote": "CHASE reaches 38.32 Avg. at 2.04 executed loops, surpassing the full-compute Ouro gate (37.58) and approaching the strongest fixed-depth model (loop4, 38.51) at about half its compute."
+      }
+    },
+    {
+      "setting": "推理成本测量，RTX 5090，批量大小、序列长度和模型大小变化，比较全计算与CHASE跳过。",
+      "result": "批量1时无加速，批量64时达到1.73×（140M）和1.83×（370M）；序列长度≥1024时加速明显；峰值内存几乎相同。",
+      "evidence": {
+        "page": 10,
+        "section": "5.4 Inference Cost of CHASE",
+        "quote": "at batch 64 CHASE reaches 1.73× (140M) and 1.83× (370M) at q=0.2... Peak memory is essentially identical for full and skip."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验仅限于370M参数以下模型，未验证十亿参数规模的行为。",
+      "evidence": {
+        "page": 11,
+        "section": "Limitations",
+        "quote": "First, our experiments are limited to models up to 370M parameters, and we have not yet validated the scaling behavior of Looped Mamba at billion-parameter or larger scales."
+      }
+    },
+    {
+      "point": "预训练预算为100B-150B tokens，相对现代大规模训练较小。",
+      "evidence": {
+        "page": 11,
+        "section": "Limitations",
+        "quote": "Second, our language-model pre-training budget is 100B–150B tokens, which is modest compared with modern large-scale LLM training regimes."
+      }
+    },
+    {
+      "point": "Mano和p-hop是合成推理任务，可能不能完全代表开放世界真实推理。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Mano and p-hop induction are synthetic reasoning tasks. Although they isolate compositional computation and recursive retrieval, they may not fully represent open-ended real-world reasoning."
+      }
+    },
+    {
+      "point": "CHASE仅应用于纯Looped Mamba骨干，混合Mamba-Transformer的KV缓存孔未处理。",
+      "evidence": {
+        "page": 11,
+        "section": "Limitations",
+        "quote": "our cache-hole adaptation (CHASE), and hence the executable skip inference it enables, is applied only to the pure Looped Mamba backbone: in the Mamba–Transformer hybrid the attention layers maintain a key–value cache, so skipping a recurrent step also leaves holes in this KV cache, which the present adaptation does not handle."
+      }
+    },
+    {
+      "point": "退出门实验使用固定全局阈值q，未优化每token、每示例或每任务的计算分配。",
+      "evidence": {
+        "page": 11,
+        "section": "Limitations",
+        "quote": "Finally, our Exit Gate experiments use fixed global thresholds q to control inference-time computation, and do not yet optimize compute allocation per token, example, or task."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：由于实验仅在140M和370M规模上进行，且预训练token数有限，CHASE在更大模型和更长训练下的有效性尚未得到验证。",
+    "Wiki 推断：CHASE仅适用于纯Mamba骨干，对于混合Mamba-Transformer架构，由于KV缓存孔未处理，无法实现可执行跳过，限制了其应用范围。",
+    "Wiki 推断：推理加速仅在预填充计算受限时出现，且受批量大小和序列长度影响，对于延迟敏感或短序列场景可能无加速甚至减速。"
+  ],
+  "concepts": [
+    "Looped Mamba",
+    "CHASE",
+    "Cache-hole adaptation",
+    "Adaptive exit-state selection",
+    "State-space language models"
+  ],
+  "research_questions": [
+    "循环深度原理是否适用于状态空间语言模型（如Mamba）？",
+    "如何在状态空间骨干上实现可执行的自适应深度以节省推理计算？",
+    "缓存孔失配问题如何解决，以使早期退出在状态空间模型中可行？"
+  ],
+  "study_questions": [
+    "Looped Mamba与Looped Transformer在架构上有何异同？循环深度如何影响参数效率和有效深度？",
+    "CHASE方法如何通过缓存孔一致训练解决状态空间骨干上的早期退出问题？其训练目标与Ouro有何区别？",
+    "在等参数和等FLOPs设置下，Looped Mamba在语言建模和下游任务上的表现如何？CHASE的推理加速受哪些因素影响？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，原文中Zhenxuan Yu标注为Rikkyo University，其余三位标注为The University of Tokyo，映射正确。",
+    "研究问题部分补充了缓存孔问题，原文在摘要和引言中均有提及，证据充分。",
+    "相关工作中Recursive Mamba models的limitation标注为wiki_comparison，但原文并未明确提及该研究未涉及自适应退出或缓存孔问题，且未提及仅针对小型任务专用模型，因此该limitation属于跨论文比较推断，已保留但需注意。",
+    "方法部分Stage-2冻结骨干仅微调门参数的证据引用不完整，原文在附录D.7中有明确说明，但正文中未详细描述，已保留但证据引用需调整。",
+    "优势部分第2点证据引用页码有误，原文在Section 5.3中，页码应为9，已修正。",
+    "实验部分第2点p-hop结果引用页码有误，原文在Section 4.2，页码应为6，已修正。",
+    "实验部分第4点自适应退出结果引用页码有误，原文在Section 5.3，页码应为9，已修正。",
+    "实验部分第5点推理成本结果引用页码有误，原文在Section 5.4，页码应为10，已修正。",
+    "作者限制部分第4点引用原文时截断，但内容准确，已保留。",
+    "wiki_limitations部分基于原文限制和实验设置推断，但需注意这些推断并非原文直接陈述，已保留但需谨慎引用。"
+  ],
+  "audit_issues": []
+}

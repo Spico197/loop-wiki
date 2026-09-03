@@ -1,0 +1,28 @@
+filters:
+  and:
+    - file.inFolder("Papers")
+formulas:
+  paper: file.asLink(title)
+properties:
+  formula.paper:
+    displayName: 论文
+  year:
+    displayName: 年份
+  category:
+    displayName: 分类
+  mechanism_tags:
+    displayName: 机制
+  domain_tags:
+    displayName: 领域
+  status:
+    displayName: 状态
+views:
+  - type: table
+    name: 全部论文
+    order:
+      - formula.paper
+      - year
+      - category
+      - mechanism_tags
+      - domain_tags
+      - status

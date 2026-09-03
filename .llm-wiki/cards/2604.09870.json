@@ -1,0 +1,237 @@
+{
+  "institutions": [],
+  "author_affiliations": [
+    {
+      "author": "Jan Kirin",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "本文通过探针实验发现，冻结的循环Transformer（Ouro）的内部状态中，人类偏好信息主要以关系形式（成对比较）编码，而非逐点绝对属性，但原始论文中的三个主要量化结果因评估错误被高估，修正后关系编码优势仍然存在但幅度大幅缩小。",
+  "research_problem": {
+    "text": "研究循环Transformer（looped transformer）的内部迭代状态是否编码人类偏好信息，以及这种编码是关系性的（成对比较）还是绝对性的（单个表示）。",
+    "evidence": {
+      "page": 5,
+      "section": "Abstract",
+      "quote": "Abstract We investigate how looped transformers encode human preference in their internal iteration states."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "建立了循环Transformer的理论框架，但未提供大规模公开检查点。",
+      "limitation": "没有大规模公开检查点，无法用于实验。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 6,
+        "section": "2.1 Looped Transformers",
+        "quote": "Universal Transformers [Dehghani et al., 2019] established the theoretical framework but no large-scale public checkpoints exist."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "共享权重原则，但固定点公式使逐迭代状态提取在结构上不同。",
+      "limitation": "中间状态是求解器步骤，而非语义上不同的推理迭代。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 6,
+        "section": "2.1 Looped Transformers",
+        "quote": "Deep Equilibrium Models (DEQ; Bai et al. 2019) share the weight-tying principle but their fixed-point formulation makes per-iteration state extraction structurally different — the intermediate states are solver steps toward a fixed point rather than semantically distinct reasoning iterations."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time models",
+      "approach": "自适应计算时间，但未提供大规模开放权重。",
+      "limitation": "同样无法在规模上使用开放权重。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 6,
+        "section": "2.1 Looped Transformers",
+        "quote": "Adaptive Computation Time models [Graves, 2016] are similarly unavailable at scale with open weights."
+      }
+    },
+    {
+      "work": "Anthropic's emotion concepts research",
+      "approach": "发现Claude Sonnet 4.5中171个功能性情绪相关内部表征，因果驱动行为。",
+      "limitation": "未涉及循环架构或偏好编码。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "1 Introduction",
+        "quote": "Anthropic’s interpretability team recently reported that Claude Sonnet 4.5 contains 171 functional emotion-related internal representations that causally drive model behavior [Anthropic, 2026]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "特征提取：在Ouro-2.6B-Thinking的模型主干上注册前向钩子，捕获每个循环迭代的隐藏状态（4个张量，形状[batch, seq len, 2048]）。",
+      "evidence": {
+        "page": 7,
+        "section": "3.1 Feature Extraction",
+        "quote": "The hook captures output[1], which contains a list of 4 tensors of shape [batch, seq len, 2048] in bfloat16 — one per loop iteration."
+      }
+    },
+    {
+      "point": "诊断探针：训练成对线性探针（L-BFGS）和独立分类探针，以表征原始表示中的偏好信号。",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Diagnostic Probes",
+        "quote": "Pairwise linear probe. We compute the difference between mean-pooled chosen and rejected hidden states, then train a logistic regression classifier (L-BFGS optimizer, full batch) to distinguish chosen - rejected from rejected - chosen."
+      }
+    },
+    {
+      "point": "评估器架构：测试九种架构，包括逐点评估器（V2）、成对评估器、校准评估器、线性评估器。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4 Evaluator Architectures",
+        "quote": "3.4 Evaluator Architectures We test nine architectures spanning three design paradigms."
+      }
+    },
+    {
+      "point": "训练协议：使用AdamW，余弦退火，随机50%交换协议强制反对称性，并采用方向性损失和L2正则化。",
+      "evidence": {
+        "page": 9,
+        "section": "3.5 Training Protocol",
+        "quote": "Antisymmetry enforcement. The pairwise evaluator requires a protocol to prevent degenerate solutions (Section 4.3). Each training batch undergoes a random 50% swap: with probability 0.5, the chosen and rejected inputs are swapped and the target becomes −1 instead of +1."
+      }
+    },
+    {
+      "point": "翻转测试：交换输入顺序并检查分数是否改变符号，作为成对评估器的强制诊断。",
+      "evidence": {
+        "page": 12,
+        "section": "4.3 Degenerate Pairwise Solutions and the Flip Test",
+        "quote": "The flip test. Swap input order and verify that scores change sign."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "使用完全冻结的2.6B参数模型，仅训练约5M参数的轻量评估器，即可提取偏好信号，无需修改基础模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "Abstract",
+        "quote": "Using Ouro-2.6B-Thinking, a 2.6B-parameter looped transformer with iterative refinement, we extract hidden states from each loop iteration and train lightweight evaluator heads (∼5M parameters) to predict human preference on the Anthropic HH-RLHF dataset."
+      }
+    },
+    {
+      "point": "提出翻转测试作为成对偏好评估器的强制诊断，可检测退化解（如常数输出）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "4.3 Degenerate Pairwise Solutions and the Flip Test",
+        "quote": "We recommend the flip test as a mandatory validation step for any pairwise preference evaluator before results are reported — not as a quality check, but as a basic sanity check that the model is doing anything at all."
+      }
+    },
+    {
+      "point": "发现余弦学习率死区意外充当早停，保留泛化峰值。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "4.4 The Perceived 70% Ceiling and the LR Dead Zone",
+        "quote": "The result is that the dead zone accidentally functioned as early stopping — preserving the peak generalisation performance before the LR recovered in epoch 3 and overfitting resumed."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "数据集：Anthropic HH-RLHF，训练50k对，测试8,552对。",
+      "result": "原始报告成对评估器测试准确率95.2%，但修正后严格反对称化准确率为63.9%。",
+      "evidence": {
+        "page": 2,
+        "section": "Erratum",
+        "quote": "Summary of corrections Result (location) Reported Corrected Mechanism canonical-ordering prior (E1) 95.2% 0.6392 strict antisym- metrized, 95% CI [0.6291, 0.6493] Pairwise evaluator test accu- racy (Abstract; §§4.1–4.4; Ta- bles 1–6) Pairwise linear probe (Ab- stract; §3.3; §4.2; §4.7) 84.5% (86.25% all-states) 0.5653, pair-disjoint source-item leakage: ori- entation rows (E2) Pointwise linear probe (Ab- stract; §3.3; §4.2) 21.75% (below chance) 0.5418, 95% CI [0.5366, 0.5471] source-item leakage: pair partners (E3) E1."
+      }
+    },
+    {
+      "setting": "成对线性探针（L-BFGS）在1,000个样本上训练，400个测试对。",
+      "result": "原始报告84.5%准确率，修正后为56.53%（对不相交分割）。",
+      "evidence": {
+        "page": 2,
+        "section": "Erratum",
+        "quote": "Summary of corrections Result (location) Reported Corrected Mechanism canonical-ordering prior (E1) 95.2% 0.6392 strict antisym- metrized, 95% CI [0.6291, 0.6493] Pairwise evaluator test accu- racy (Abstract; §§4.1–4.4; Ta- bles 1–6) Pairwise linear probe (Ab- stract; §3.3; §4.2; §4.7) 84.5% (86.25% all-states) 0.5653, pair-disjoint source-item leakage: ori- entation rows (E2) Pointwise linear probe (Ab- stract; §3.3; §4.2) 21.75% (below chance) 0.5418, 95% CI [0.5366, 0.5471] source-item leakage: pair partners (E3) E1."
+      }
+    },
+    {
+      "setting": "逐点线性探针（L-BFGS）在相同数据上训练。",
+      "result": "原始报告21.75%（低于随机），修正后为54.18%（显著高于随机）。",
+      "evidence": {
+        "page": 2,
+        "section": "Erratum",
+        "quote": "Summary of corrections Result (location) Reported Corrected Mechanism canonical-ordering prior (E1) 95.2% 0.6392 strict antisym- metrized, 95% CI [0.6291, 0.6493] Pairwise evaluator test accu- racy (Abstract; §§4.1–4.4; Ta- bles 1–6) Pairwise linear probe (Ab- stract; §3.3; §4.2; §4.7) 84.5% (86.25% all-states) 0.5653, pair-disjoint source-item leakage: ori- entation rows (E2) Pointwise linear probe (Ab- stract; §3.3; §4.2) 21.75% (below chance) 0.5418, 95% CI [0.5366, 0.5471] source-item leakage: pair partners (E3) E1."
+      }
+    },
+    {
+      "setting": "跨epoch翻转测试分析（epoch 1-5）。",
+      "result": "反对称相关性稳定在-0.92至-0.97，而严格符号翻转率随偏差变化。",
+      "evidence": {
+        "page": 12,
+        "section": "4.3 Degenerate Pairwise Solutions and the Flip Test",
+        "quote": "Correlation ranges from −0.92 to −0.97 across all epochs — including epochs 4 and 5 where test accuracy has collapsed to 67.2% and 62%."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "所有实验仅使用Ouro-2.6B-Thinking，缺乏跨架构验证。",
+      "evidence": {
+        "page": 20,
+        "section": "5.6 Limitations",
+        "quote": "Single base model. All experiments use Ouro-2.6B-Thinking. As discussed in Section 2.1, this is not an explorable gap — no comparable publicly available looped transformer exists."
+      }
+    },
+    {
+      "point": "HH-RLHF数据集存在25-30%的标注者分歧，可能影响结果解释。",
+      "evidence": {
+        "page": 19,
+        "section": "5.6 Limitations",
+        "quote": "Dataset noise and ceiling. HH-RLHF has an estimated 25–30% annotator disagreement rate."
+      }
+    },
+    {
+      "point": "结果对epoch 2检查点敏感，不同学习率调度可能无法复现。",
+      "evidence": {
+        "page": 20,
+        "section": "5.6 Limitations",
+        "quote": "The cosine LR schedule’s dead zone accidentally preserved this peak; a different schedule may not reproduce this behavior."
+      }
+    },
+    {
+      "point": "独立分类器的表达能力可能不足，无法排除绝对信号的存在。",
+      "evidence": {
+        "page": 20,
+        "section": "5.6 Limitations",
+        "quote": "Independent probe scope. We tested linear and nonlinear independent classifiers. The claim of predominantly relational accessibility is bounded by tested conditions."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：由于原始论文的主要量化结果已被勘误修正，且修正后的效应量较小（关系编码优势约+2.3个百分点），该研究对偏好编码的结论强度有限，可能不适用于其他循环Transformer架构或非循环模型。",
+    "Wiki 推断：实验仅基于单一模型（Ouro-2.6B-Thinking）和单一数据集（HH-RLHF），且训练数据仅为50k对，可能不足以代表一般情况。",
+    "Wiki 推断：勘误中未覆盖的图表和结果应视为探索性测量，其可靠性未经审计。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Preference Probing",
+    "Relational Encoding",
+    "Antisymmetry",
+    "Flip Test",
+    "HH-RLHF"
+  ],
+  "research_questions": [
+    "循环Transformer的内部状态是否编码人类偏好信息？",
+    "偏好信息是关系性编码还是绝对性编码？",
+    "轻量评估器能否从冻结的循环Transformer中提取偏好信号？"
+  ],
+  "study_questions": [
+    "什么是循环Transformer？它与标准Transformer有何不同？",
+    "论文中提到的“关系性偏好编码”是什么意思？如何通过实验验证？",
+    "勘误中提到的评估错误（E1、E2、E3）分别是什么？它们如何影响原始结论？"
+  ],
+  "audit_notes": [],
+  "audit_issues": []
+}

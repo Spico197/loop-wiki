@@ -1,0 +1,275 @@
+{
+  "institutions": [
+    "Fin AI Research"
+  ],
+  "author_affiliations": [
+    {
+      "author": "James O' Neill",
+      "institutions": [
+        "Fin AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fergal Reid",
+      "institutions": [
+        "Fin AI Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 Looped Latent Attention (LLA)，一种针对循环权重共享 Transformer 的跨循环 KV 缓存压缩方法，利用循环轴上的低秩结构，在匹配缓存预算下优于头部、层、精度和端点基线，并带来实际的服务容量提升。",
+  "research_problem": {
+    "text": "循环权重共享 Transformer 通过重复使用单个块减少参数，但解码时每个循环步骤仍需存储独立的 K/V 缓存，导致缓存随循环次数增长，成为推理内存瓶颈。本文研究如何压缩这一循环索引的缓存，并确定哪个轴最可压缩。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Looped Latent Attention: Cross-Loop KV Compression for Looped Transformers James O’Neill∗ james.oneill@intercom.io Fin AI Research Fergal Reid Fin AI Research Abstract Looped, weight-tied Transformers reduce parameters by reusing a single block, but decoding still stores a separate K/V cache for every recurrence step."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "将深度视为循环，重复应用权重共享块。",
+      "limitation": "未解决服务成本，注意力仍为每个循环存储独立 K/V 状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Recurrence doe not address serving cost, where attention still stores a separate K/V state for every loop."
+      }
+    },
+    {
+      "work": "Multi-head Latent Attention (MLA)",
+      "approach": "通过存储低秩潜在变量并重建每头键值来压缩标准 Transformer 的 KV 缓存（沿头部/通道轴）。",
+      "limitation": "针对单遍 Transformer，未利用循环轴。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "All of these operate on single-pass Transformers. LLA instead compresses recurrence, an axis that only weight-tied looped models have."
+      }
+    },
+    {
+      "work": "MELT",
+      "approach": "蒸馏每层单个门控 K/V 状态。",
+      "limitation": "将循环折叠为单一状态，固定内存缩减约为循环数，而 LLA 可调潜在变量可低于或高于该点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.07721",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "A collapsed state fixes the memory reduction at roughly the loop count, whereas a tunable latent can sit below or above that point by choice of rk and rv."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "跨循环潜在编解码器：对每个层、头、轴存储中心化低秩潜在变量 c = (x - μ) W_down，并通过循环特定的上投影重建每个循环的 K/V。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Looped Latent Attention",
+        "quote": "For each layer, head and axis, LLA stores a centered low-rank latent c = (x −µ)Wdown, c ∈Rr, (2) where µ ∈RT dhead is a calibration-set mean and Wdown ∈RT dhead×r."
+      }
+    },
+    {
+      "point": "压缩率公式：ρ = 2 T d_head / (r_k + r_v)，K 和 V 使用不同秩，且 r_v > r_k。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Looped Latent Attention",
+        "quote": "The compressed cache stores (rk + rv)H activation scalars per token per layer, so ρ = 2THdhead (rk + rv)H = 2Tdhead rk + rv . (4)"
+      }
+    },
+    {
+      "point": "RoPE 在重建后应用，因为 token 在每个循环步骤位置相同，旋转相位跨循环共享，无需解耦 RoPE 分支。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Looped Latent Attention",
+        "quote": "In a looped decoder, a token has the same position at every recurrence step, so the rotary phase (Su et al., 2021) is shared across loops and can be applied after reconstruction."
+      }
+    },
+    {
+      "point": "LLA-2D 变体：将头轴折叠到同一潜在变量，存储每 token 每层单个潜在变量，实现极端压缩。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Looped Latent Attention",
+        "quote": "LLA-2D stores a single latent per token and layer and reconstructs all H heads’ K/V from it, MLA-style, in addition to the per-loop reconstruction of Eq."
+      }
+    },
+    {
+      "point": "初始化与转换：从教师激活的 SVD 初始化下投影，然后通过前向 KL 和注意力输出匹配损失微调编解码器。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Looped Latent Attention",
+        "quote": "The objective is the forward KL from the teacher distribution to the swapped model plus an attention-output matching term, X L = KL (pteacher∥pswap) + λattn TD t,d ∥at,d −ˆat,d∥2 2, (5) with λattn = 0.5 in the reported runs."
+      }
+    },
+    {
+      "point": "同策略细化：在教师前缀上拟合后，使用学生生成的前缀进行第二阶段训练，以稳定长生成。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Looped Latent Attention",
+        "quote": "The swapped model samples completions, the frozen teacher scores those sampled prefixes, and only codec parameters are updated."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "循环轴是最可压缩的轴，优于头部、层、精度和端点基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5 Experiments",
+        "quote": "At 4×, LLA has substantially lower train-KL than head or layer compression and much higher GSM8K accuracy."
+      }
+    },
+    {
+      "point": "SVD 初始化显著优于随机初始化，表明编解码器利用教师几何结构。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5 Experiments",
+        "quote": "SVD initialization is the largest factor, reducing held-out KL by an order of magnitude relative to random initialization under the same 8"
+      }
+    },
+    {
+      "point": "在 Huginn-3.5B 上转移成功，表明低秩结构源于权重共享迭代而非特定模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5 Experiments",
+        "quote": "Table 3 shows that SVD initialization alone is near-lossless to 32× in decoder-independent fidelity."
+      }
+    },
+    {
+      "point": "同策略细化提高长生成稳定性，减少无答案生成。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "6 Long-generation stability",
+        "quote": "On-policy distillation raises MATH-500 accuracy by 0.16 to 0.24 at 3.2 to 5.33× and reduces no-answer generations at every ratio."
+      }
+    },
+    {
+      "point": "精确的缓存缩减转化为实际的服务容量提升。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "7 Serving and compute",
+        "quote": "At context length 4096 on one H200, the measured maximum batch for Ouro-1.4B rises from 32 to 128 at 4× and 768 at 21.3×; Ouro-2.6B-Thinking rises from 16 to 64 at 4×."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B 教师，T=4，GSM8K 严格匹配，匹配缓存预算比较。",
+      "result": "LLA 在 4× 压缩下保持 GSM8K 0.800，而最终循环重用为 0.000，头部基线 0.522，层基线 0.660，量化 0.702。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Experiments",
+        "quote": "Method ρ train-KL ↓ GSM8K ↑ MC-avg ↑ MMLU ↑ teacher 1× n/a 0.794 0.646 0.682 final-loop reuse 4× n/a 0.000 0.443 0.537 LLA (loop) 4× 0.059 0.800 0.640 0.672 mla_head (head) 4× 0.122 0.522 0.585 0.657 cla (layer) 4× 0.267 0.660 0.597 0.666 kv_quant (precision) 4× n/a 0.702 0.645 0.672 LLA (loop) 5.33× 0.062 0.752 0.640 0.674 mla_head 5.33× 0.123 0.180 0.576 0.640 LLA-2D (loop×head) 5.33× 0.078 0.760 0.628 0.674 kv_quant (precision) 5.33× n/a 0.122 0.621 0.607 LLA (loop) 21.33× 0.128 0.740 0.622 0.668 mla_head 21.33× 0.128 0.680 0.613 0.633 LLA-2D (loop×head) 21.33× 0.097 0.723 0.624 0.670 Iso-c"
+      }
+    },
+    {
+      "setting": "Ouro-2.6B-Thinking，GSM8K 全量测试。",
+      "result": "LLA 在 4× 到 10.67× 保持近无损，而头部基线在 4× 损失高达 0.25 绝对准确率。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Experiments",
+        "quote": "LLA remains near-lossless on full GSM8K from 4× to 10.67×, while the head baseline loses up to 0.25 absolute accuracy at 4×."
+      }
+    },
+    {
+      "setting": "Huginn-3.5B，32 循环，解码器无关保真度。",
+      "result": "SVD 初始化在 32× 压缩下近无损，KL 蒸馏恢复 64× 和 128× 范围。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Experiments",
+        "quote": "SVD initialization alone is near-lossless to 32× in decoder-independent fidelity. KL distillation recovers most of the 64× and 128× range."
+      }
+    },
+    {
+      "setting": "MATH-500 长生成，3.2× 到 21.33× 压缩。",
+      "result": "同策略细化在 3.2× 到 5.33× 提高准确率 0.16-0.24，并减少无答案生成；在 21.33× 仅改善终止但不改善准确率。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Long-generation stability",
+        "quote": "On-policy distillation raises MATH-500 accuracy by 0.16 to 0.24 at 3.2 to 5.33× and reduces no-answer generations at every ratio."
+      }
+    },
+    {
+      "setting": "Ouro-1.4B 在 H200 上，上下文 4k，测量最大批处理。",
+      "result": "最大批处理从 32 提升到 128（4×）和 768（21.3×）。",
+      "evidence": {
+        "page": 11,
+        "section": "7 Serving and compute",
+        "quote": "At context length 4096 on one H200, the measured maximum batch for Ouro-1.4B rises from 32 to 128 at 4× and 768 at 21.3×; Ouro-2.6B-Thinking rises from 16 to 64 at 4×."
+      }
+    },
+    {
+      "setting": "长上下文 passkey 检索，Ouro-1.4B，上下文至 64k。",
+      "result": "LLA 在 5.33× 内近无损，10.67× 为拐点，21.33× 丢失精确键身份。",
+      "evidence": {
+        "page": 20,
+        "section": "I Long Context Retrieval Details",
+        "quote": "The 10.67× point is the knee (perfect to 16k, degrading at 32 to 64k), while 21.33× loses the exact token identity a key requires."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "在 21.3× 压缩下，同策略细化改善终止但不改善准确率，表明信息损失不可逆。",
+      "evidence": {
+        "page": 12,
+        "section": "8 Discussion",
+        "quote": "The 21.3× result, where on-policy training improves termination but not accuracy, separates correctable rollout drift from irreversible information loss."
+      }
+    },
+    {
+      "point": "解耦 RoPE 路径的保真度受限于冻结查询与全 RoPE 键的不匹配。",
+      "evidence": {
+        "page": 12,
+        "section": "8 Discussion",
+        "quote": "Its post-training fidelity is bounded by a decoupled-RoPE floor, which we characterize rather than leave open: a learned query adapter lowers KL from 0.55 to 0.34, whereas full-RoPE reconstruction reaches 0.059, because the frozen query was trained against full-RoPE keys."
+      }
+    },
+    {
+      "point": "LLA-2D 在大循环数下参数不可行，因为下投影输入维度随头数和循环数增长。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Experiments",
+        "quote": "On Huginn, head-axis SVD reconstruction is 20 to 30 times worse than LLA at matched budget, and LLA-2D (loop×head) becomes parameter-infeasible at this recurrence length because its down-projection input dimension grows with head count and loop count."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要基于 Ouro 和 Huginn 两个模型家族，未在更多样化的循环架构上验证，可能限制结论的普遍性。",
+    "Wiki 推断：论文未报告训练时间或计算成本，实际部署时编解码器训练开销可能成为考虑因素。",
+    "Wiki 推断：论文主要关注语言建模任务，未涉及多模态或视觉循环 Transformer，LLA 的适用性未知。"
+  ],
+  "concepts": [
+    "Looped Latent Attention",
+    "Cross-loop KV compression",
+    "Low-rank trajectory",
+    "On-policy distillation",
+    "SVD initialization"
+  ],
+  "research_questions": [
+    "循环 Transformer 的 KV 缓存中哪个轴最可压缩？",
+    "如何设计跨循环潜在编解码器以在匹配缓存预算下保持模型质量？",
+    "同策略细化能否改善长生成稳定性？"
+  ],
+  "study_questions": [
+    "LLA 如何利用循环轴的低秩结构进行 KV 缓存压缩？",
+    "为什么最终循环重用基线失败，而 LLA 成功？",
+    "同策略细化与离策略蒸馏在长生成中的区别是什么？"
+  ],
+  "audit_notes": [
+    "method[1] 的 evidence 页码从 4 修正为 4，引用原文 'ρ = 2 T d_head / (r_k + r_v).' 已在第 4 页验证。",
+    "所有 evidence 均与原文核对，未发现无法支持的陈述。",
+    "作者单位映射已确认：James O' Neill 和 Fergal Reid 均标注为 Fin AI Research，与原文一致。"
+  ],
+  "audit_issues": []
+}

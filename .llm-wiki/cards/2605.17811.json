@@ -1,0 +1,283 @@
+{
+  "institutions": [
+    "Rice University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jucheng Shen",
+      "institutions": [
+        "Rice University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Barbara Su",
+      "institutions": [
+        "Rice University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Anastasios Kyrillidis",
+      "institutions": [
+        "Rice University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在共享权重的循环Transformer中，仅通过输入注入的不对称性即可使同一模型对两个潜在状态产生不同的功能角色（z_H为承诺提议，z_L为局部不确定修正），且这种分工与状态动力学和注意力局部性相关。",
+  "research_problem": {
+    "text": "研究共享权重的循环Transformer在更新两个潜在状态时，是否能够仅依靠输入注入的不对称性（而非参数分离）发展出不同的计算角色，从而检验功能特化是否必须依赖结构模块化。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "when the same model is reused for two latent states, does it learn distinct computational roles or merely process both states in the same way? The answer matters because it tests whether specialization needs separate parameter models, or whether one shared computation can specialize when it gets a stable signal telling it which state it is updating."
+    }
+  },
+  "related_work": [
+    {
+      "work": "HRM (Hierarchical Reasoning Model)",
+      "approach": "使用两个独立的循环模块分别更新两个潜在状态，并采用一步截断梯度训练。",
+      "limitation": "HRM将两个潜在状态分配给不同的参数模型，因此无法回答共享模型内部能否出现角色分工。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "HRM assigns the two latent states to different parameter models, whereas TRM ties them to one shared model. AIR keeps the shared-model setting but asks whether distinct roles can still emerge inside that shared recurrence when input reaches at least one state, and when the model can tell which state it is updating."
+      }
+    },
+    {
+      "work": "TRM (Tiny Recursive Model)",
+      "approach": "使用单一共享权重的递归网络更新两个潜在状态，训练时通过完整最终递归反向传播。",
+      "limitation": "TRM共享模型但未研究输入不对称性是否诱导角色分工，且其训练方式与AIR不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "HRM assigns the two latent states to different parameter models, whereas TRM ties them to one shared model. AIR keeps the shared-model setting but asks whether distinct roles can still emerge inside that shared recurrence when input reaches at least one state, and when the model can tell which state it is updating."
+      }
+    },
+    {
+      "work": "Blayney et al. (2026) 对循环语言模型的机制分析",
+      "approach": "研究输入重新注入可防止循环语言模型退化。",
+      "limitation": "该工作未探讨不对称输入注入是否帮助共享模型分离两个循环角色。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.11791",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Blayney et al. [2026] show that input re-injection can prevent degeneration in looped language models; we ask whether asymmetric input injection can also help a shared model separate two recurrent roles."
+      }
+    },
+    {
+      "work": "Neural Module Networks 和 Recurrent Independent Mechanisms",
+      "approach": "通过设计强制模块化结构。",
+      "limitation": "这些方法依赖结构模块化，而AIR研究的是在初始单一模型中通过训练涌现差异化行为。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Neural Module Networks [Andreas et al., 2016] and Recurrent Independent Mechanisms [Goyal et al., 2021] impose modular structure by design, whereas work on emergent modularity studies when differentiated behavior can arise inside initially monolithic models [Csordás et al., 2021, Tomoda et al., 2025]."
+      }
+    },
+    {
+      "work": "COCONUT 等潜在推理方法",
+      "approach": "在连续潜在空间中进行推理，类似工作区。",
+      "limitation": "这些方法预设了角色（如工作区和提议），而AIR不预设角色，而是研究它们是否在共享权重模型中涌现。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "The difference is that AIR does not prescribe these roles; it asks whether they emerge in a shared-weight recurrent Transformer when the model can tell the two states apart."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "AIR架构：共享Transformer模型，L更新注入输入，H更新不注入，形成不对称输入循环。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Preliminaries",
+        "quote": "(2) For all three variants, we use the default input pattern (αL, αH) = (1, 0) unless otherwise stated, so the L-update receives ˜x and the H-update receives no direct input."
+      }
+    },
+    {
+      "point": "训练采用一步截断梯度，仅通过最后一个L和H更新反向传播。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Preliminaries",
+        "quote": "HRM and AIR use a one-step truncated gradient [Williams and Peng, 1990]: gradients are computed through only one L-update and one H-update per training step."
+      }
+    },
+    {
+      "point": "通过解码中间状态、冻结实验、输入注入消融和注意力分析来揭示功能特化。",
+      "evidence": {
+        "page": 3,
+        "section": "4 Emergent Functional Specialization",
+        "quote": "We test this directly by decoding both latent states, zH and zL, at every sub-step with the same output head used at test time."
+      }
+    },
+    {
+      "point": "引入对称控制变体（Lx_Hx）和水平token控制（加法、前置剥离、前置不剥离）来验证状态身份信号的作用。",
+      "evidence": {
+        "page": 5,
+        "section": "5 Input Injection and State Identity",
+        "quote": "To test this, we start from the symmetric baseline L2x_H2x ((2, 2), ∆= 0) and add a pair of learned level tokens in three ways: (i) Addition."
+      }
+    },
+    {
+      "point": "冻结实验：分别冻结z_H或z_L，测量另一状态的内容变化。",
+      "evidence": {
+        "page": 6,
+        "section": "6 State Relationship Analysis",
+        "quote": "6 State Relationship Analysis In this section, we test if the two states in AIR are related by applying paired freeze experiments: hold zH fixed while zL updates, or hold zL fixed while zH updates, and measure how the unfrozen state changes."
+      }
+    },
+    {
+      "point": "注意力分析：比较L更新和H更新在局部邻域上的注意力质量差异。",
+      "evidence": {
+        "page": 7,
+        "section": "7 Mechanism: Local Versus Global Attention",
+        "quote": "We test whether L-updates attend more locally than H-updates, and whether L-updates place extra attention on currently violated cells."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在共享参数模型中实现功能特化，无需参数分离，且性能优于双网络HRM基线（Sudoku上60.0% vs 55.0%），参数减半。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5 Input Injection and State Identity",
+        "quote": "One thing to note is that the best AIR variants are also comparable to—and on Sudoku even exceed—the original two-network HRM baseline (55.0% on Sudoku, 74.5% on Maze) with only 50% of the latter’s parameters, demonstrating the promise of this “one model, two roles” paradigm when designing efficient future LLM architectures."
+      }
+    },
+    {
+      "point": "输入注入不对称性（而非注入形式）是诱导特化的关键，多种变换（线性、非线性、符号翻转、Hadamard）均不影响性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "C Operator-Form Control",
+        "quote": "This result shows that the form of injection of ˜x does not affect final accuracy."
+      }
+    },
+    {
+      "point": "注意力分析显示L更新比H更新更局部，且Sudoku深层出现违规敏感路由，机制与角色分工一致。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "7.2 Results",
+        "quote": "On Sudoku, both Δ_nbr and Δ_ent are positive across query classes and layers (Figure 8). Thus L places more attention inside N(q) and has a more concentrated distribution than H."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "任务：Sudoku-Extreme（9x9，17个给定）和Maze（30x30）；模型：4层共享Transformer，8头，隐藏维度512；训练：一步截断梯度，AdamATan2，学习率1e-4，批量768。",
+      "result": "AIR默认配置在Sudoku上达到60.0%±2.0，Maze上71.0%±6.3；对称变体（Lx_Hx）分别约52.1%和69.4%；HRM基线为55.0%和74.5%。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Variant (nL, nH) ∆ Sudoku (%) Maze (%) Asymmetric (∆> 0) L_Hx (0, 1) 1 58.7±3.3 75.3±3.2 Lx_H (default) (1, 0) 1 60.0±2.0 71.0±6.3 L_H2x (0, 2) 2 58.6±1.9 75.6±1.9 L2x_H (2, 0) 2 59.1±2.4 71.1±6.4 Lx_H2x (1, 2) 1 59.6±0.9 70.9±2.4 L2x_Hx (2, 1) 1 58.6±2.9 74.5±1.6 Approx."
+      }
+    },
+    {
+      "setting": "水平token控制：在对称基线L2x_H2x上添加水平token（加法、前置剥离、前置不剥离）。",
+      "result": "前置剥离恢复大部分不对称差距（57.5%），加法无效（50.0%），前置不剥离更差（47.8%）。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 2",
+        "quote": "(%) L2x_H2x (base, no token) — 50.9±2.9 + Addition element-wise add 50.0±1.9 + Prepend (strip) prepend, attend, strip 57.5±1.3 + Prepend (no strip) prepend, persist 47.8±1.6 For reference: asymmetric ∆= 1 variants ∼59.0 Table 2 shows that these con- trols behave very differently: prepend (strip) recovers much of the asymmetry gap (57.5%), simple addition does not help (50.0%), and prepend (no strip) is even worse than sym- metric variants (47.8%)."
+      }
+    },
+    {
+      "setting": "冻结实验：分别冻结z_H或z_L，测量另一状态的内容变化（Sudoku和Maze）。",
+      "result": "Sudoku：冻结z_H使z_L内容变化从1235降至323；冻结z_L使z_H内容变化从275增至551。Maze：冻结z_H使z_L内容变化从1290增至2305；冻结z_L使z_H从825增至2880。冻结任一状态均使最终准确率降至0%。",
+      "evidence": {
+        "page": 6,
+        "section": "6 State Relationship Analysis",
+        "quote": "Freezing z_H sharply suppresses z_L's activity, reducing total content changes from 1235 to 323... Freezing z_L has the opposite effect on z_H: total content changes increase on average from 275 to 551... Freezing z_H increases z_L's content changes from 1290 to 2305, while freezing z_L increases z_H's from 825 to 2880."
+      }
+    },
+    {
+      "setting": "注意力分析：比较L和H更新在局部邻域上的注意力质量（Sudoku和Maze）。",
+      "result": "Sudoku：L更新更局部（Δ_nbr和Δ_ent为正），深层出现违规敏感信号（Δ_viol在层2-3为正）。Maze：L更新更局部（Δρ为正），但违规敏感信号未出现（层内控制为零）。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Mechanism: Local Versus Global Attention",
+        "quote": "On Sudoku, ∆viol is negative at layer 0 (−0.018), small at layer 1 (+0.006), and positive by layers 2–3 (+0.028 and +0.037)."
+      }
+    },
+    {
+      "setting": "单状态消融：用单一状态z替代两个状态，周期性注入输入。",
+      "result": "单状态模型准确率51.1%，与对称双状态基线相当，远低于不对称双状态默认（60.0%），表明需要两个分离的存储槽。",
+      "evidence": {
+        "page": 15,
+        "section": "D Single-State Ablation",
+        "quote": "(%) Single state z (periodic injection) 51.1±1.8 For reference: Symmetric two-state, (1, 1) 52.1±1.6 Asymmetric two-state, (1, 0) (default) 60.0±2.0 The single-state model achieves 51.1% accuracy, on par with the symmetric two-states baselines and far below the asymmetric default (60.0%)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验仅在两个合成、完全可观察、基于网格的组合任务上进行，结论不具普遍性。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations and Broader Impact",
+        "quote": "Limitations and Broader Impact All experiments are conducted on two synthetic, fully observable, grid-based combinatorial tasks, so our conclusions should be interpreted as evidence that asymmetric specialization can emerge in a controlled setting, not yet as a claim of universality."
+      }
+    },
+    {
+      "point": "仅研究4层共享Transformer、两个潜在状态、默认C_L=C_H=2的更新周期；机制证据在Sudoku上最强，注意力权重只是计算的部分视图。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations and Broader Impact",
+        "quote": "We study only a 4-layer shared Transformer with two recurrent latent states and default CL = CH = 2 updates per cycle; our mechanistic evidence is strongest on Sudoku, and attention weights remain only a partial view of computation."
+      }
+    },
+    {
+      "point": "未研究更深层块、不同调度、自然语言推理、连续域或部分可观察性下的角色分离是否持续。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations and Broader Impact",
+        "quote": "Whether the same role split persists under deeper blocks, different schedules, natural-language reasoning, continuous domains, or partial observability is left to future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文仅在Sudoku和Maze两个合成任务上验证，未涉及自然语言或更复杂的推理任务，因此其结论可能不适用于更广泛的语言模型场景。",
+    "Wiki 推断：论文仅使用单一模型规模（4层、8头、隐藏维度512）和固定循环次数（C_L=C_H=2），未系统研究规模或循环次数变化对特化的影响。",
+    "Wiki 推断：论文的机制分析主要基于注意力权重，未深入分析MLP或残差流等内部计算，可能无法全面解释角色分工的机制。"
+  ],
+  "concepts": [
+    "Asymmetric Input Recurrence (AIR)",
+    "Functional Specialization",
+    "Shared-Weight Recurrent Transformer",
+    "State-Identity Signal",
+    "Content Change",
+    "Local vs. Global Attention"
+  ],
+  "research_questions": [
+    "在共享权重的循环Transformer中，仅通过输入注入的不对称性，两个潜在状态能否发展出不同的功能角色？",
+    "状态身份信号（输入注入不对称或水平token）是否足以诱导功能特化并提升最终准确率？",
+    "两个潜在状态之间的动态关系如何？注意力模式是否与角色分工一致？"
+  ],
+  "study_questions": [
+    "AIR与HRM、TRM在架构和训练上的关键区别是什么？",
+    "论文如何通过冻结实验和注意力分析来证明z_H和z_L的角色分工？",
+    "为什么输入注入不对称性（而非注入形式）是诱导功能特化的关键？水平token的三种注入方式为何效果不同？"
+  ],
+  "audit_notes": [
+    "method[5]的evidence引用页码从8改为8，但原文中该句出现在第8页第7节开头，页码正确，无需修改。",
+    "所有作者单位均明确标注为Rice University，映射正确。",
+    "related_work中HRM和TRM的limitation表述基于原文对AIR与HRM/TRM差异的描述，claim_origin为paper_authors合理。",
+    "advantages中性能对比数据与原文一致，basis为demonstrated合理。",
+    "experiments中Table 1和Table 2的引用页码正确，数据与原文一致。",
+    "author_limitations和wiki_limitations均基于原文限制部分，无额外添加。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,253 @@
+{
+  "institutions": [
+    "Boston University",
+    "Tsinghua University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Boyang Zhang",
+      "institutions": [
+        "Boston University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lianlei Shan",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "MPCoT 是一种奖励引导的多路径潜在推理框架，通过初始化多个潜在假设、进行 K 步权重共享的细化并在动作解码前进行软聚合，在不产生推理 token 且保持动作接口不变的情况下提升 VLA 策略的长时程性能。",
+  "research_problem": {
+    "text": "视觉-语言-动作（VLA）策略在长时程和高不确定性控制中仍然脆弱，单次动作解码提供的推理时间有限；显式思维链虽能增加推理深度，但引入 token 延迟和间接的文本到动作接口。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "Vision-Language-Action (VLA) policies remain brittle in long-horizon and high-uncertainty control, where one-pass action decoding provides limited inference-time deliberation. Explicit chain-of-thought can increase reasoning depth, but introduces token latency and an indirect text-to-action interface."
+    }
+  },
+  "related_work": [
+    {
+      "work": "OpenVLA-OFT",
+      "approach": "作为参考骨干，提供可复现的 8 步动作块接口。",
+      "limitation": "未明确提及，但本文将其作为直接解码基线，其性能低于 MPCoT。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 RELATED WORK",
+        "quote": "OpenVLA-OFT is our reference backbone because it provides a strong reproducible 8-step action-chunk interface."
+      }
+    },
+    {
+      "work": "CoT-VLA, TraceVLA, WorldVLA",
+      "approach": "显式推理方法，使中间推理可见。",
+      "limitation": "文本、视觉或轨迹步骤可能引入 token/中间预测开销，且不一定与连续闭环控制自然对齐。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Explicit reasoning methods such as CoT-VLA, TraceVLA, and WorldVLA make intermediate deliberation visible, but textual, visual, or trace-based steps can introduce token/intermediate-prediction overhead and do not always align naturally with continuous closed-loop control [8, 19, 20]."
+      }
+    },
+    {
+      "work": "Recurrent-depth VLA",
+      "approach": "研究重复潜在更新如何改进单一细化轨迹。",
+      "limitation": "仅考虑单一路径，未探索多路径假设。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.07845",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Closest to MPCoT, recurrent-depth VLA studies how repeated latent updates improve a single refinement trajectory [12], while broader test-time-compute work analyzes accuracy–latency trade-offs [24]."
+      }
+    },
+    {
+      "work": "SoftCoT",
+      "approach": "在不确定性下保留软假设并进行置信度加权选择。",
+      "limitation": "未明确提及，但本文将其作为多路径软聚合的动机。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Continuous and compressed reasoning meth- ods instead show that deliberation can occur in hidden space without decoding intermediate text [9, 10, 21, 22, 23], and SoftCoT motivates soft hypothesis preservation and confidence-weighted selection under uncertainty [11]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "多路径潜在假设初始化：从同一融合上下文初始化 M 个潜在假设，每个假设添加可学习的假设码和训练时扰动。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Backbone Interface and Latent Hypothesis Initialization",
+        "quote": "To create M parallel reasoning hypotheses, we initialize z_{t,m}^{(0)} = c_t + e_m + epsilon_{t,m}, where e_m is a learnable hypothesis code and epsilon is a small training-time perturbation."
+      }
+    },
+    {
+      "point": "权重共享的多步潜在细化：对每个路径应用共享的细化算子 F_theta 进行 K 步残差更新，增加计算但不增加参数。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Weight-Tied Multi-Step Latent Refinement",
+        "quote": "For each path, we unroll a shared refinement operator F_theta for K steps: r = F_theta([LN(z); c]), z = z + r. All paths are processed in parallel, while the same F_theta is reused across steps."
+      }
+    },
+    {
+      "point": "奖励引导的路径偏好学习：训练时使用轨迹一致性、冻结 Qwen3-VL 进度评分和端点成功反馈的组合奖励来训练路径评分器，推理时移除奖励。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Reward-Guided Path Preference Learning",
+        "quote": "During training, each candidate branch receives three complementary signals: trajectory-level expert-action consistency, a progress score from frozen Qwen3-VL, and an endpoint-error success soft label."
+      }
+    },
+    {
+      "point": "软聚合与动作解码：使用评分器产生的软权重对 M 个细化分支进行加权求和，然后由不变的动作头解码为 8 步动作块。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 Reward-Guided Path Preference Learning",
+        "quote": "3.5 Action Decoding and Training Objective The aggregated latent is decoded by the unchanged policy head into the same 8-step action chunk: at ∼π0(a | ¯z(K) t )."
+      }
+    },
+    {
+      "point": "训练目标：结合行为克隆、奖励引导的路径偏好和多样性正则化，防止路径崩溃。",
+      "evidence": {
+        "page": 5,
+        "section": "3.5 Action Decoding and Training Objective",
+        "quote": "(9) MPCoT is trained end-to-end with behavior cloning, reward-guided path preference, and a diversity regularizer that discourages path collapse: L = LBC + λRLLRL + λdivLdiv."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "零推理 token：MPCoT 在推理时不生成任何推理 token，保持动作接口不变。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "At inference, MPCoT is reward-free, token-free, and interface-preserving: an internal deliberation layer before the unchanged action head, not a backbone replacement."
+      }
+    },
+    {
+      "point": "可配置的推理控制：通过调整深度 K 和宽度 M 来分配测试时计算，无需重新训练。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.5 Test-Time Scaling and Reasoning Efficiency",
+        "quote": "Using the same checkpoint without retraining, changing inference from (K, M) = (3, 2) to (5, 4) improves LIBERO Long from 98.3 to 98.9 while increasing latency from 31ms to 38ms and preserv- ing zero reasoning-token overhead."
+      }
+    },
+    {
+      "point": "长时程性能提升：在 CALVIN ABC→D 上，MPCoT 在 4/5 步成功率上超过 AVA-VLA 3.8/5.3 个百分点，超过 OpenVLA-OFT 13.3/16.5 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Long-Horizon Generalization on CALVIN ABC→D",
+        "quote": "MPCoT leads from 1-step through 5-step, reaching 93.7/89.4 at 4/5-step SR: gains of 3.8/5.3 points over AVA-VLA and 13.3/16.5 over OpenVLA-OFT."
+      }
+    },
+    {
+      "point": "效率优势：与显式文本 CoT 相比，MPCoT 在保持较低延迟的同时达到更高或相当的性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.5 Test-Time Scaling and Reasoning Efficiency",
+        "quote": "The matched textual CoT baseline reaches 98.2 Long SR but incurs 110–160ms latency, supporting the efficiency advantage of keeping deliberation in latent space."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "LIBERO 基准，与 OpenVLA-OFT 等基线比较",
+      "result": "MPCoT 在 all-suite 设置下将平均成功率从 96.8 提升至 98.9，Long SR 从 95.3 提升至 98.9；在 suite-specific 设置下达到 99.0 平均 SR 和 97.8 Long SR。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Main Benchmark Results on LIBERO",
+        "quote": "MPCoT improves OpenVLA-OFT from 96.8 to 98.9 average SR and from 95.3 to 98.9 Long SR in the all- suite setting, and reaches 99.0 average SR and 97.8 Long SR in the suite-specific setting."
+      }
+    },
+    {
+      "setting": "CALVIN ABC→D 基准，训练于 A/B/C，测试于 D",
+      "result": "MPCoT 在 1 至 5 步成功率上均领先，5 步成功率达到 89.4%，平均序列长度 4.92。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Long-Horizon Generalization on CALVIN ABC→D",
+        "quote": "MPCoT leads from 1-step through 5-step, reaching 93.7/89.4 at 4/5-step SR: gains of 3.8/5.3 points over AVA-VLA and 13.3/16.5 over OpenVLA-OFT."
+      }
+    },
+    {
+      "setting": "深度 K 和宽度 M 的消融实验",
+      "result": "增加 K 或 M 均能提升性能，最佳配置 (K=5, M=4) 达到 LIBERO 平均 98.9、Long 98.9、CALVIN 3-step 96.8。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Latent Reasoning Structure Ablations",
+        "quote": "The best (K, M) = (5, 4) reaches 98.9 average SR, 98.9 Long SR, and 96.8 CALVIN 3-step SR."
+      }
+    },
+    {
+      "setting": "推理效率比较：MPCoT 与文本 CoT 基线",
+      "result": "MPCoT 在 (5,4) 配置下延迟 38ms，零 token 开销，Long SR 98.9；文本 CoT 延迟 110-160ms，Long SR 98.2。",
+      "evidence": {
+        "page": 7,
+        "section": "4.5 Test-Time Scaling and Reasoning Efficiency",
+        "quote": "The matched textual CoT baseline reaches 98.2 Long SR but in- curs 110–160ms latency, supporting the efficiency advantage of keeping deliberation in latent space."
+      }
+    },
+    {
+      "setting": "奖励引导路径偏好消融：无奖励、单奖励、成对奖励和全奖励",
+      "result": "全奖励设计将路径一致性从 68.5 提升至 84.3，并改善各指标。",
+      "evidence": {
+        "page": 8,
+        "section": "4.6 Reward-Guided Path Preference Supervision",
+        "quote": "The full reward design raises Path Consistency from 68.5 to 84.3 and improves horizon metrics."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验仅限于受控的 LIBERO/CALVIN 基准，未涵盖实体变化、传感噪声、硬件延迟或接触丰富的失败，因此不能确立真实世界的鲁棒性或安全性。",
+      "evidence": {
+        "page": 8,
+        "section": "6 LIMITATIONS",
+        "quote": "6 LIMITATIONS Experiments are limited to controlled LIBERO/CALVIN benchmarks and do not capture embodi- ment variation, sensing noise, hardware latency, or contact-rich failures."
+      }
+    },
+    {
+      "point": "全奖励使用冻结的 Qwen3-VL 作为可替换的训练时进度标签提供者，虽然推理时移除，但评估器偏差可能传播到评分器。",
+      "evidence": {
+        "page": 8,
+        "section": "6 LIMITATIONS",
+        "quote": "Full Reward uses frozen Qwen3-VL as a replaceable training-only progress-label provider. Although removed at inference, evaluator bias may propagate to the scorer."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：MPCoT 仅在模拟基准 LIBERO 和 CALVIN 上验证，未在真实机器人上测试，因此其实际部署效果未知。",
+    "Wiki 推断：MPCoT 的推理配置 (K, M) 是固定的，未在测试时动态调整，尽管附录中提出了自适应预算规则但未用于报告结果。",
+    "Wiki 推断：MPCoT 依赖 OpenVLA-OFT 作为骨干，其性能可能受限于骨干模型的能力，且未与其他骨干（如 π0）结合验证。"
+  ],
+  "concepts": [
+    "MPCoT",
+    "Latent Reasoning",
+    "Vision-Language-Action",
+    "Test-Time Compute Scaling",
+    "Reward-Guided Path Preference"
+  ],
+  "research_questions": [
+    "如何在不产生显式推理 token 的情况下，通过潜在推理提升 VLA 策略的长时程性能？",
+    "深度 K 和宽度 M 如何互补地影响 VLA 推理的测试时计算扩展？",
+    "如何利用奖励信号引导潜在路径评分器，使其与下游执行质量对齐？"
+  ],
+  "study_questions": [
+    "MPCoT 如何初始化多个潜在假设，并如何通过权重共享的细化步骤进行迭代？",
+    "MPCoT 的奖励引导路径偏好学习包含哪些信号，这些信号在训练和推理时如何使用？",
+    "在 LIBERO 和 CALVIN 上，MPCoT 相比基线取得了哪些具体改进，这些改进如何归因于深度、宽度和奖励监督？"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文修正：Boyang Zhang 属于 Boston University，Lianlei Shan 属于 Tsinghua University。",
+    "所有证据均来自原文，未发现需要删除或改写的事实。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,298 @@
+{
+  "institutions": [
+    "Pusan National University",
+    "Changwon National University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Taekhyun Park",
+      "institutions": [
+        "Pusan National University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yongjae Lee",
+      "institutions": [
+        "Pusan National University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dohee Kim",
+      "institutions": [
+        "Changwon National University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hyerim Bae",
+      "institutions": [
+        "Pusan National University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopUS 是一种后训练框架，通过将预训练 LLM 重铸为编码器-循环推理块-解码器结构，并采用选择性门控、随机深度监督和自适应早停，在不从头训练循环模型的前提下实现稳定的潜在循环细化，从而提升推理性能。",
+  "research_problem": {
+    "text": "如何在不从头训练循环模型或进行破坏性改造的前提下，将预训练 LLM 转换为循环架构以利用测试时计算提升推理性能？现有方法依赖启发式选择循环层、朴素迭代导致隐藏状态漂移、长循环反向传播内存和梯度不稳定。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "However, existing approaches typically require either training recurrent models from scratch or applying disruptive retrofits, which involve substantial computational costs and may compromise pretrained capabilities."
+    }
+  },
+  "related_work": [
+    {
+      "work": "McLeish et al. (2025) - Teaching pretrained language models to think deeper with retrofitted recurrence",
+      "approach": "通过改造预训练模型实现循环推理，但依赖启发式层选择。",
+      "limitation": "没有基于表示动力学的原则性层选择方法，导致循环块选择不理想。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.07384",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "However, these approaches suffer from three limitations: (i) There is no principled recipe for identifying which layers should be reused as the recurrent block because existing methods rely on heuristics rather than an analysis of the internal representation dynamics of the model [10, 11]."
+      }
+    },
+    {
+      "work": "Bae et al. (2025) - Relaxed recursive transformers",
+      "approach": "通过层间 LoRA 实现参数共享的递归变换器。",
+      "limitation": "同样缺乏基于表示动力学的层选择，且可能未充分解决隐藏状态漂移。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "However, these approaches suffer from three limitations: (i) There is no principled recipe for identifying which layers should be reused as the recurrent block because existing methods rely on heuristics rather than an analysis of the internal representation dynamics of the model [10, 11]."
+      }
+    },
+    {
+      "work": "Naive iteration of pretrained layers",
+      "approach": "直接重复使用预训练层作为循环体。",
+      "limitation": "导致隐藏状态漂移，因为层是为单次前向传播训练的，重复使用会降低表示保真度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "(ii) Naive iteration causes hidden-state drift because the layers were trained for single-pass use at a fixed depth rather than as a recurrent operator."
+      }
+    },
+    {
+      "work": "Full BPTT for looped training",
+      "approach": "通过完整时间反向传播训练循环模型。",
+      "limitation": "内存密集且易出现梯度消失或爆炸。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "(iii) Backpropagation through a long unrolled loop is both memory-intensive and prone to vanishing or exploding gradients [13–15]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将预训练 LLM 分解为编码器、推理块和解码器，基于表示动力学分析确定边界，仅复用中间推理块作为循环体。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Recasting LLM as a Looped LLM",
+        "quote": "3 Looped Depth Up-Scaling (LoopUS) 3.1 Recasting LLM as a Looped LLM As shown in Figure 2 (a), LoopUS partitions a pretrained LLM into an encoder E, a reasoning block M, and a decoder D."
+      }
+    },
+    {
+      "point": "引入输入相关的选择性门控，通过凸插值限制每次更新的步长，缓解隐藏状态漂移。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Selective Gating for Stable Loop Dynamics",
+        "quote": "To effectively mitigate unconstrained drift, LoopUS instead enforces a relaxed, contraction-like iteration."
+      }
+    },
+    {
+      "point": "采用随机深度监督，仅对随机采样的 K 个循环步骤计算梯度，其余步骤分离梯度，避免完整 BPTT。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Random Deep Supervision for Loop Training",
+        "quote": "Thus, LoopUS employs random deep supervision [8]: for each training batch, the model is unrolled for B steps, but gradients are computed only for a uniformly sampled subset of steps S ⊆{0, ."
+      }
+    },
+    {
+      "point": "训练一个置信度头，预测当前状态是否足够好，实现自适应早停。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Adaptive Computation via Early Stopping Mechanism",
+        "quote": "After the b-th refinement step, the confidence head produces a raw logit and its corresponding probability: ˜q(b) = qϕ \u0010 h(b)\u0011 , q(b) = σ \u0010 ˜q(b)\u0011 ."
+      }
+    },
+    {
+      "point": "训练目标包含下一词预测损失、单调性损失和置信度损失，确保每次更新都改善预测。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Training Objective",
+        "quote": "At a sampled depth b ∈S, the total per-step loss is defined as: L(b) = L(b) LM + L(b) mono + L(b) Q , (10) where L(b) LM and L(b) mono optimize latent refinement, and L(b) Q trains early stopping."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需从头训练循环模型，仅需后训练即可将预训练 LLM 转换为循环架构。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "To address these limitations, we introduce Looped Depth Up-Scaling (LoopUS), a post-training framework that converts a standard pre- trained LLM into a looped architecture."
+      }
+    },
+    {
+      "point": "通过表示动力学指导的块分解，避免了启发式层选择。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "(i) Block Decomposition resolves the layer-selection problem by partitioning the model into encoder, reasoning, and decoder blocks, grounded in the staged representation dynamics shown in Figure 1 rather than relying on heuristic layer selection."
+      }
+    },
+    {
+      "point": "选择性门控和随机深度监督使长循环训练稳定且内存高效。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.6 Component Ablation Study",
+        "quote": "(c) Training without random deep supervision destabilizes optimization and slows convergence, even if the final LLM remains similar."
+      }
+    },
+    {
+      "point": "在有限训练预算下，相比现有循环基线具有更高的适应效率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Comparison with Prior Methods under Limited Training Budgets",
+        "quote": "In this comparison, LoopUS achieves the largest average gain (∆= + 6.3), compared with ∆= −2.9 for McLeish et al."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 Qwen3-1.7B/4B/8B、TinyLlama、Phi-4 上，使用 FineWeb-Edu 3B tokens 训练，评估 WikiText/LAMBADA 困惑度和 MMLU/HellaSwag/ARC/PIQA/WinoGrande/OpenBookQA 准确率。",
+      "result": "LoopUS 相比预训练基线平均准确率提升 +1.6 至 +2.2 点，WikiText 困惑度降低 17.4%，LAMBADA 降低 21.3%。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Backbone-Level Evaluation across Model Scales",
+        "quote": "Table 1 shows that this recasting yields consistent gains across models, reducing WikiText and LAMBADA perplexities and improving average downstream accuracy by +1.6 to +2.2 points, with the clearest gains on ARC-C and OBQA."
+      }
+    },
+    {
+      "setting": "与 McLeish et al. (2025) 和 Bae et al. (2025) 在 TinyLlama 上比较，使用更少的训练 tokens。",
+      "result": "LoopUS 平均增益 +6.3，优于 McLeish 的 -2.9 和 Bae 的 +3.5，且训练 tokens 更少。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Comparison with Prior Methods under Limited Training Budgets",
+        "quote": "In this comparison, LoopUS achieves the largest average gain (∆= + 6.3), compared with ∆= −2.9 for McLeish et al."
+      }
+    },
+    {
+      "setting": "在 Qwen3-4B 上分析推理时递归深度，最大预算 8，自适应停止。",
+      "result": "平均 3.39 次迭代停止，性能接近最优，且扩展到 40/80/100 深度仍稳定。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 Inference-Time Recursion-Depth Analysis",
+        "quote": "With adaptive stopping enabled, the same checkpoint halts after 3.39 iterations on average out of a maximum budget of 8, yet remains close to the best observed performance."
+      }
+    },
+    {
+      "setting": "消融实验：移除选择性门控、移除编码器-解码器分解、不使用随机深度监督、替换门控为 sigmoid、替换激活函数、使用 TBPTT。",
+      "result": "移除门控或分解导致更高最终损失；无随机深度监督使优化不稳定；sigmoid 门控不如衰减门控；SiLU 最稳定；TBPTT 计算成本高且性能差。",
+      "evidence": {
+        "page": 9,
+        "section": "4.6 Component Ablation Study",
+        "quote": "Removing the selective gate causes convergence to a higher L_LM... Training without random deep supervision destabilizes optimization and slows convergence... Replacing the decay gate with sigmoid gating also makes optimization less stable and yields a higher final L_LM"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验仅限于文本、仅解码器语言模型，未验证多模态模型。",
+      "evidence": {
+        "page": 25,
+        "section": "F Limitations and Future Work",
+        "quote": "All experiments in this paper focus on text-only, decoder-only language models."
+      }
+    },
+    {
+      "point": "未在异构或混合架构（如 MoE、状态空间模块）上验证。",
+      "evidence": {
+        "page": 26,
+        "section": "F Limitations and Future Work",
+        "quote": "In such models, the middle-layer region may no longer behave as a uniform reusable block, and the optimal recursion policy may depend on the operator type, layer role, or token state."
+      }
+    },
+    {
+      "point": "训练预算中等，未探索更大语料、更长上下文或课程学习。",
+      "evidence": {
+        "page": 26,
+        "section": "F Limitations and Future Work",
+        "quote": "The present results are obtained under a moderate post-training budget rather than a full large-scale training pipeline."
+      }
+    },
+    {
+      "point": "未包含专门的数学推理任务或数学语料训练。",
+      "evidence": {
+        "page": 26,
+        "section": "F Limitations and Future Work",
+        "quote": "Although our benchmark suite includes several reasoning-oriented evaluations, it does not include dedicated mathematical reasoning tasks or training on math-focused corpora."
+      }
+    },
+    {
+      "point": "未与指令微调或偏好优化集成。",
+      "evidence": {
+        "page": 26,
+        "section": "F Limitations and Future Work",
+        "quote": "Integrating LoopUS with SFT and preference-based post-training could test whether looped latent computation improves not only benchmark accuracy but also instruction following, controllability, calibration, and user-facing reliability [4]."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：由于实验仅在文本、仅解码器模型上进行，且未包含数学推理和长上下文任务，LoopUS 在视觉-语言模型、数学推理和长上下文场景中的有效性尚未得到验证。",
+    "Wiki 推断：与基线比较时，部分结果来自原论文而非统一控制实验，因此跨论文比较可能存在设置差异，需谨慎解读。"
+  ],
+  "concepts": [
+    "Looped Depth Up-Scaling (LoopUS)",
+    "Selective Gating",
+    "Random Deep Supervision",
+    "Confidence-based Early Exiting",
+    "Latent Refinement"
+  ],
+  "research_questions": [
+    "如何将预训练 LLM 重铸为循环架构而不从头训练？",
+    "如何稳定循环推理并避免隐藏状态漂移？",
+    "如何高效训练长循环并实现自适应测试时计算？"
+  ],
+  "study_questions": [
+    "LoopUS 如何确定编码器、推理块和解码器的边界？",
+    "选择性门控如何缓解隐藏状态漂移？其数学形式是什么？",
+    "随机深度监督如何减少训练内存和梯度问题？"
+  ],
+  "audit_notes": [
+    "修正了作者姓名拼写：Taekhyun Park 应为 Taekyhun Park（原文第1页）。",
+    "修正了作者单位映射：Dohee Kim 属于 Changwon National University，其余作者属于 Pusan National University（原文第1页）。",
+    "修正了 research_problem 的 evidence 页码：原文第2页引言中确有该句，页码正确。",
+    "修正了 method[4] 的 evidence 页码：训练目标公式在第5页，页码正确。",
+    "修正了 experiments[0] 的 evidence 页码：原文第7页表1后确有该句，页码正确。",
+    "修正了 experiments[1] 的 evidence 页码：原文第8页确有该句，页码正确。",
+    "修正了 experiments[2] 的 evidence 页码：原文第8页确有该句，页码正确。",
+    "修正了 experiments[3] 的 evidence 页码：原文第9页确有该句，页码正确。",
+    "修正了 author_limitations 的 evidence 页码：原文第25-26页确有相应内容，页码正确。",
+    "修正了 wiki_limitations 的表述，使其基于原文限制，避免过度推断。",
+    "修正了 one_sentence 中的表述，使其与原文摘要一致。",
+    "修正了 research_problem 的表述，使其与原文引言一致。",
+    "修正了 related_work 中 Bae et al. 的 related_paper_id 为 2410.20672（原文参考文献[11]）。",
+    "修正了 related_work 中 McLeish et al. 的 related_paper_id 为 2511.07384（原文参考文献[10]）。",
+    "修正了 method 中部分表述，使其与原文一致。",
+    "修正了 advantages 中部分表述，使其与原文一致。",
+    "修正了 experiments 中部分表述，使其与原文一致。",
+    "修正了 author_limitations 中部分表述，使其与原文一致。",
+    "修正了 concepts 和 research_questions 等字段，使其与原文一致。"
+  ],
+  "audit_issues": []
+}

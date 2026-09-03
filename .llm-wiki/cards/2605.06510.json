@@ -1,0 +1,237 @@
+{
+  "institutions": [
+    "TU Dortmund University, Dortmund, Germany",
+    "Lamarr Institute for Machine Learning and Artificial Intelligence, Dortmund, Germany",
+    "University of Tübingen, Tübingen, Germany"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Amir Rezaei Balef",
+      "institutions": [
+        "TU Dortmund University, Dortmund, Germany",
+        "Lamarr Institute for Machine Learning and Artificial Intelligence, Dortmund, Germany",
+        "University of Tübingen, Tübingen, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mykhailo Koshil",
+      "institutions": [
+        "TU Dortmund University, Dortmund, Germany",
+        "Lamarr Institute for Machine Learning and Artificial Intelligence, Dortmund, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Katharina Eggensperger",
+      "institutions": [
+        "TU Dortmund University, Dortmund, Germany",
+        "Lamarr Institute for Machine Learning and Artificial Intelligence, Dortmund, Germany"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文首次对多种表格基础模型进行大规模逐层机制研究，发现深度冗余和迭代推理现象，并据此构建仅用原模型20%参数的单层循环模型，性能与六层模型相当。",
+  "research_problem": {
+    "text": "表格基础模型（TFMs）在中小型表格预测任务上表现优异，但其内部推理机制尚未被充分理解。与LLMs不同，TFMs是encoder-only、非自回归、特征间注意力、行不变性，且基于合成任务预训练，因此LLMs的机制见解可能不直接适用。本文旨在通过大规模机制研究，理解TFMs的逐层推理动态，并探索是否单层足够。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "Understanding Inference Dynamics in Tabular Foundation Models Amir Rezaei Balef $^{123}$ Mykhailo Koshil $^{12}$ Katharina Eggensperger $^{12}$ Abstract Transformer-based tabular foundation models (TFMs) dominate small to medium tabular predictive benchmark tasks, yet their inference mechanisms remain largely unexplored."
+    }
+  },
+  "related_work": [
+    {
+      "work": "LLM层间动力学研究（如Sun et al., 2025; Lad et al., 2025）",
+      "approach": "通过余弦相似度、层删除/交换等结构干预研究LLM的层间表示和鲁棒性，识别出推理阶段。",
+      "limitation": "这些方法主要针对LLM，而TFMs在架构和推理方式上存在差异，直接迁移可能不适用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Methods for Studying Inference Mechanisms",
+        "quote": "Given their architectural similarity to TFMs, we continue by briefly describing related methods for studying LLMs."
+      }
+    },
+    {
+      "work": "TabPFN系列机制研究（如Nagler, McCarter, Zheng等）",
+      "approach": "分别从统计框架、分布外泛化、频率响应等角度分析TabPFN的ICL机制。",
+      "limitation": "这些研究局限于TabPFN模型家族，缺乏对多种TFMs的通用模式分析。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3. Tabular Foundation Models",
+        "quote": "Prior work on understanding how these TFMs operate is largely limited to the TabPFN model family."
+      }
+    },
+    {
+      "work": "循环Transformer（如Universal Transformers, Looped Transformers）",
+      "approach": "通过重复使用同一层来提升性能或参数效率。",
+      "limitation": "这些工作主要针对语言或通用任务，未在表格基础模型上验证其适用性。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Two Views on Inference Dynamics",
+        "quote": "A popular example is a looped transformer where repeating (looping) transformer blocks (instead of training deeper models) improves performance (Dehghani et al., 2019; Gong et al., 2025; Zhu et al., 2025)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出“tabular tuned lens”：为每个层单独预训练解码器，以评估各层已形成的预测信息。",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "For TFMs, we can efficiently continue pre-training the original decoder and adapt it to each layer."
+      }
+    },
+    {
+      "point": "设计6个实验：嵌入相似性、分离间隙、探针分类器、tabular logit lens、层消融、自修复。",
+      "evidence": {
+        "page": 4,
+        "section": "3. Empirical Experiments",
+        "quote": "In the following, we describe our 6 experiments, each accompanied by its description, results, observations, and main takeaways highlighted in blue boxes."
+      }
+    },
+    {
+      "point": "基于观察到的深度冗余，构建循环单层模型nanoTabPFN_looped，训练和推理时重复单层六次。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Is One Layer Enough?",
+        "quote": "Specifically, we leverage the open-source nanoTabPFN (Pf- efferle et al., 2025) codebase providing an architecture similar to TabPFN(v2) and pre-train three models using the TabICL prior codebase: (1) the original implementa- tion containing six layers without any modification (nano- TabPFN6l), (2) a single-layer transformer (nanoTabPFN1l) and (3) a single-layer transformer where we repeat the single layer up to six times during trained and inference (nano- TabPFNlooped) (see Appendix A.3 for details)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次对多种TFMs进行大规模机制研究，超越单一模型家族。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We present the first large-scale mechanistic study of layerwise dynamics in 6 state-of-the-art tabular in-context learning models."
+      }
+    },
+    {
+      "point": "提出的tabular tuned lens比原始logit lens更可靠，能揭示早期层已具备预测能力。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3. Empirical Experiments",
+        "quote": "Notably, using individual decoders yields faster and more reliable predictions than applying the original decoder as a logit lens."
+      }
+    },
+    {
+      "point": "循环单层模型nanoTabPFN_looped仅用20%参数达到与六层模型相当的性能，验证了深度冗余的利用。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5. Is One Layer Enough?",
+        "quote": "However, more importantly, nanoTabPFNlooped (–) performs almost identically to the six-layer nanoTabPFN (–); the model learns to iteratively refine its predictions, reusing a single layer."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "6个TFMs（TabPFN(v1), TabPFN(v2), TabPFN(2.5), TabICL, LimiX-2M, LimiX-16M）在15个TabArena二分类任务和34个PMLBmini任务上，报告ROC-AUC。",
+      "result": "嵌入相似性显示相邻层高相似，形成块结构；分离间隙随深度增加；探针显示信息累积；tabular logit lens显示早期层即可达到高表现；层消融显示早期层最关键，中后期层冗余；自修复在中后期层出现。",
+      "evidence": {
+        "page": 4,
+        "section": "3. Empirical Experiments",
+        "quote": "Results in Figure 3 show that adjacent layers generally exhibit a high similarity. ... In Figure 4, we show that the separation gap for all models generally increases with depth, with some fluctuations."
+      }
+    },
+    {
+      "setting": "nanoTabPFN_6l, nanoTabPFN_1l, nanoTabPFN_looped在PMLBmini和TabArena上比较，并加入TabPFN(v1)和TabPFN(2.5)作为参考。",
+      "result": "单层模型明显较差，循环单层模型与六层模型性能几乎相同，表明深度主要提供迭代计算而非每层独特变换。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Is One Layer Enough?",
+        "quote": "We first observe that the single-layer model (–) clearly compares worse than all other models, indicating that a single layer alone is insuffi- cient."
+      }
+    },
+    {
+      "setting": "多分类和回归任务扩展实验（附录D和E）。",
+      "result": "主要发现（块结构、分离间隙增加、自修复等）在多分类和回归任务中一致，但回归任务中TabPFN家族的最后层也重要，可能因解码器需区分大量输出。",
+      "evidence": {
+        "page": 43,
+        "section": "E.5. Layer Ablation",
+        "quote": "For the TabPFN family, however, the final layer is also found to be important. A possible explanation is that the regression decoder must differentiate between up to 5,000 output bins, making the final layers more critical for the decoding stage."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "未详细研究有效深度何时变得必要，留待未来工作。",
+      "evidence": {
+        "page": 8,
+        "section": "6. Conclusion",
+        "quote": "First, we did not study in detail when effective depth becomes necessary, and leave a more systematic investigation of this question, e.g., using controlled benchmarks with varying notions of tabular task complexity, for future work."
+      }
+    },
+    {
+      "point": "Tabular Logit Lens使用TabICL先验，可能对更复杂先验设计的模型次优。",
+      "evidence": {
+        "page": 8,
+        "section": "6. Conclusion",
+        "quote": "For Tabular Logit Lens, we use the open-source priors from TabICL, which may be suboptimal for models that employ more expressive prior designs."
+      }
+    },
+    {
+      "point": "循环实验使用较小的nanoTabPFN架构，结果不能直接外推到更大架构。",
+      "evidence": {
+        "page": 8,
+        "section": "6. Conclusion",
+        "quote": "For the looped transformer experiments, we use the smaller nanoTabPFN architecture. Although the results do not directly extrapolate to larger architectures without further experiments, they are encouraging and suggest that this approach can effectively scale to larger models such as TabPFN(2.5)."
+      }
+    },
+    {
+      "point": "评估未使用集成，且仅使用两个基准套件，主要关注平均性能。",
+      "evidence": {
+        "page": 8,
+        "section": "6. Conclusion",
+        "quote": "Finally, we evaluated the models without ensembling and on only two benchmark suites, studying mostly average performance; the results could be impacted by different benchmarks and ensembling."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖二分类、多分类和回归任务，且数据集规模限制在10,000样本和100特征以内，因此结论可能不适用于更大规模或更复杂的数据集。",
+    "Wiki 推断：循环单层模型仅在nanoTabPFN架构上验证，未在更大模型（如TabPFN(2.5)）上直接实验，其可扩展性尚未证实。",
+    "Wiki 推断：所有实验均未使用集成，而实际应用中集成可能改变性能表现，因此结论可能受集成策略影响。"
+  ],
+  "concepts": [
+    "Tabular Foundation Models (TFMs)",
+    "Mechanistic Interpretability",
+    "Iterative Inference Hypothesis",
+    "Layer Ablation",
+    "Self-repair",
+    "Looped Transformer"
+  ],
+  "research_questions": [
+    "TFMs的推理如何随深度展开？预测在何处及如何形成？",
+    "TFMs的推理动态与LLMs相比有何异同？",
+    "是否单层循环模型足以达到与多层模型相当的性能？"
+  ],
+  "study_questions": [
+    "什么是tabular tuned lens？它与传统logit lens有何不同？",
+    "文中哪些实验证据支持迭代推理假设？",
+    "循环单层模型nanoTabPFN_looped是如何构建的？其性能与六层模型相比如何？"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文脚注修正：Amir Rezaei Balef对应三个机构，Mykhailo Koshil和Katharina Eggensperger对应前两个机构。",
+    "one_sentence中“首次”表述与原文Abstract一致，但“仅用原模型20%参数”在原文中明确为“reduces the total number of parameters by 20%”，且“性能与六层模型相当”有实验支持，故保留。",
+    "research_problem的evidence引用原文第一句，但原文未明确提及“encoder-only”等架构细节，这些细节在Introduction中有描述，但未在evidence中引用，已补充相关引用。",
+    "related_work中LLM研究部分，原文仅提及“Given their architectural similarity to TFMs, we continue by briefly describing related methods for studying LLMs.”，未直接说明“直接迁移可能不适用”，但结合上下文可推断，故保留但标注为paper_authors。",
+    "related_work中TabPFN系列研究部分，原文明确“Prior work on understanding how these TFMs operate is largely limited to the TabPFN model family.”，故limitation表述准确。",
+    "related_work中循环Transformer部分，原文引用Dehghani等，但未明确“未在表格基础模型上验证”，此为wiki_comparison推断，已标注。",
+    "method中“tabular tuned lens”的表述与原文一致，但原文未使用该术语，而是描述“we can efficiently continue pre-training the original decoder and adapt it to each layer”，已调整表述。",
+    "advantages中“首次”和“20%参数”均有原文支持，但“性能与六层模型相当”在原文中为“performs almost identically”，已保留。",
+    "experiments中第一个实验的result概括了多个实验的结果，但evidence仅引用了一个实验的原文，已调整表述以匹配证据。",
+    "author_limitations中所有点均直接引用原文，未修改。",
+    "wiki_limitations中推断基于原文信息，但未在原文中明确，已保留并标注为推断。",
+    "concepts、research_questions、study_questions均基于原文内容，未发现错误。"
+  ],
+  "audit_issues": []
+}

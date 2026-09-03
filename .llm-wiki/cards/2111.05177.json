@@ -1,0 +1,263 @@
+{
+  "institutions": [
+    "Zhejiang Lab, China",
+    "Key Lab. of Machine Perception, School of AI, Peking University",
+    "Institute for Artificial Intelligence, Peking University",
+    "Carnegie Mellon University",
+    "Pazhou Lab, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhengyang Geng",
+      "institutions": [
+        "Zhejiang Lab, China",
+        "Key Lab. of Machine Perception, School of AI, Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xin-Yu Zhang",
+      "institutions": [
+        "Key Lab. of Machine Perception, School of AI, Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shaojie Bai",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yisen Wang",
+      "institutions": [
+        "Key Lab. of Machine Perception, School of AI, Peking University",
+        "Institute for Artificial Intelligence, Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhouchen Lin",
+      "institutions": [
+        "Key Lab. of Machine Perception, School of AI, Peking University",
+        "Institute for Artificial Intelligence, Peking University",
+        "Pazhou Lab, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出幻影梯度（phantom gradient），一种轻量级反向传播估计器，通过阻尼展开或截断Neumann级数近似隐式模型的精确梯度，在保证理论收敛性的同时显著加速训练并提升性能。",
+  "research_problem": {
+    "text": "隐式模型（如DEQ）的反向传播需要求解包含Jacobian逆的精确梯度，计算代价高昂且可能数值不稳定，本文研究是否可以用更廉价且稳定的近似梯度来有效训练隐式模型。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "This work investigates fast approximate gradients for training implicit models. We found that a firstorder oracle that produces good gradient estimates is enough to efficiently and effectively train implicit models, circumventing laboriously computing the exact gradient as in prior arts."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "通过隐式微分求解Jacobian线性不动点方程进行反向传播，以获得与正向过程无关的恒定内存梯度。",
+      "limitation": "需要昂贵的黑盒求解器，训练耗时（如ImageNet上需数周）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "However, in order to estimate the exact gradient by implicit differentiation, implicit models have to rely on expensive black-box solvers for backward passes, e.g., ODE solvers or root-solving algorithms."
+      }
+    },
+    {
+      "work": "Truncated Backpropagation for Bilevel Optimization",
+      "approach": "通过截断长期依赖，仅对最后L步进行微分来近似Jacobian逆。",
+      "limitation": "截断步数少时存在偏差，且内存和计算成本随步数线性增长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "4 Related Work",
+        "quote": "On the contrary, unrolling a small number of steps may induce a bias [9], while the memory and computational cost grows linearly as the number of unrolled steps increases."
+      }
+    },
+    {
+      "work": "Optimizing Millions of Hyperparameters by Implicit Differentiation",
+      "approach": "直接使用截断Neumann级数近似Jacobian逆。",
+      "limitation": "未考虑梯度估计的良态性，可能因高阶项爆炸导致不稳定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "4 Related Work",
+        "quote": "[9] directly use the truncated Neumann series as an approximation of the Jacobian-inverse."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义幻影梯度：用矩阵A替代精确梯度中的Jacobian逆项，即 ∂L/∂θ ≈ A ∂L/∂h。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Motivation",
+        "quote": "Suppose the Jacobian ∂h∗/∂θ is replaced with a matrix A, and the corresponding phantom gradient is deﬁned as d ∂L ∂θ := A ∂L ∂h."
+      }
+    },
+    {
+      "point": "给出幻影梯度提供上升方向的充分条件（定理1）：当 ||A(I - ∂F/∂h) - ∂F/∂θ|| < σ_min^2/σ_max 时，内积为正。",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 General Condition on the Phantom Gradient",
+        "quote": "(7) then the phantom gradient provides an ascent direction of the function L, i.e., *d ∂L ∂θ , ∂L ∂θ ∂h κ2 , (8) Remark 1."
+      }
+    },
+    {
+      "point": "提出两种实例：基于阻尼不动点展开的UPG和基于Neumann级数的NPG，均通过有限项截断实现。",
+      "evidence": {
+        "page": 4,
+        "section": "2.4 Instantiations of the Phantom Gradient",
+        "quote": "we introduce two instantiations of the phantom gradient based on the finite-term truncation of Eq. (13) or (14)."
+      }
+    },
+    {
+      "point": "证明阻尼展开和Neumann级数在收缩条件下收敛到精确Jacobian（定理2）。",
+      "evidence": {
+        "page": 4,
+        "section": "2.4 Instantiations of the Phantom Gradient",
+        "quote": "Then, (i) the Neumann series in (14) converges to the Jacobian-inverse (I −∂F/∂h)−1; and (ii) if the function F is continuously differentiable w.r.t."
+      }
+    },
+    {
+      "point": "提供使用幻影梯度的SGD收敛性保证（定理3）：在近似误差ε下，收敛到O(ε + log N/√N)的近似稳定点。",
+      "evidence": {
+        "page": 5,
+        "section": "2.5 Convergence Theory",
+        "quote": "Theorem 3. ... If the phantom gradient ... is an ε-approximation ... then ... E[ ... ] ≤ O(ε + log N/√N)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "加速反向传播：在ImageNet上反向传播加速约12倍，整体训练加速1.4~1.7倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Overall, our results suggest that: 1) the phantom gradient estimates an ascent direction; 2) it is applicable to large-scale tasks and is capable of achieving a strong performance which is comparable with or even better than that of the exact gradient; and 3) it signiﬁcantly shortens the total training time needed for implicit models roughly by a factor of 1.4 ∼1.7×, and even accelerates the backward passes by astonishingly 12× on ImageNet."
+      }
+    },
+    {
+      "point": "性能优于或匹配精确梯度：在ImageNet上UPG达到75.7%准确率，高于隐式微分的75.3%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3 Experiments",
+        "quote": "Datasets Model Method Params Metrics Speed CIFAR-10 MDEQ Implicit 10M 93.8 ± 0.17 1.0× CIFAR-10 MDEQ UPG A5,0.5 10M 95.0 ± 0.16 1.4× ImageNet MDEQ Implicit 18M 75.3 1.0× ImageNet MDEQ UPG A5,0.6 18M 75.7 1.7× Wikitext-103 DEQ (PostLN) Implicit 98M 24.0 1.0× Wikitext-103 DEQ (PostLN) UPG A5,0.8 98M 25.7 1.7× Wikitext-103 DEQ (PreLN) JR + Implicit 98M 24.5 1.7× Wikitext-103 DEQ (PreLN) JR + UPG A5,0.8 98M 24.4 2.2× Wikitext-103 DEQ (PreLN) JR + UPG A5,0.8 98M 24.0† 1.7× 8"
+      }
+    },
+    {
+      "point": "UPG具有隐式Jacobian正则化效果，稳定训练过程。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3 Experiments",
+        "quote": "We empirically note that it can be seen as certain form of implicit Jacobian regularization for implicit models as a supplement to the explicit counterpart [17], indicated by the stable estimated Jacobian spectral radius during training, i.e., ρ(∂Fλ/∂h) ≈1."
+      }
+    },
+    {
+      "point": "UPG能自动从预训练阶段过渡到正式训练阶段，免除预训练步数超参数调节。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 7,
+        "section": "3 Experiments",
+        "quote": "We argue that such an ability to adaptively switch training stages is benign to the implicit models’ training protocol, which is also supported by the performance gain in Tab. 1."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "合成设置：单层谱归一化网络，固定点迭代求解，L_h=0.9，测量余弦相似度。",
+      "result": "幻影梯度与精确梯度的余弦相似度随k增大而增大，小λ使收敛变慢。",
+      "evidence": {
+        "page": 6,
+        "section": "3 Experiments",
+        "quote": "It shows that the cosine similarity tends to increase as k grows and that a small λ tends to slow down the convergence of the phantom gradient, allowing it to explore in a wider range regarding the angle against the exact gradient."
+      }
+    },
+    {
+      "setting": "消融设置：CIFAR-10上MDEQ-Tiny，比较UPG/NPG与隐式微分。",
+      "result": "UPG (A_{9,0.5}) 达到86.1%准确率，高于隐式微分的85.0%；UPG在无预训练时仍稳定。",
+      "evidence": {
+        "page": 7,
+        "section": "3 Experiments",
+        "quote": "(%) Implicit Differentiation 85.0 ± 0.2 w/o Pretraining 82.3 ± 1.3 w/o Dropout 83.7 ± 0.1 Adam →SGD 84.5 ± 0.3 SGD w/o Pretraining 82.9 ± 1.5 UPG (A5,0.5, w/o Dropout) 85.8±0.5 NPG (A5,0.5, w/o Dropout) 85.6 ± 0.5 UPG (A9,0.5, w/ Dropout) 86.1±0.5 The MDEQ model employs a pretraining stage in which the model F is unrolled as a recurrent network."
+      }
+    },
+    {
+      "setting": "大规模视觉：ImageNet上MDEQ，UPG A_{5,0.6}。",
+      "result": "准确率75.7%，训练加速1.7倍，反向传播加速12倍。",
+      "evidence": {
+        "page": 8,
+        "section": "3 Experiments",
+        "quote": "Datasets Model Method Params Metrics Speed CIFAR-10 MDEQ Implicit 10M 93.8 ± 0.17 1.0× CIFAR-10 MDEQ UPG A5,0.5 10M 95.0 ± 0.16 1.4× ImageNet MDEQ Implicit 18M 75.3 1.0× ImageNet MDEQ UPG A5,0.6 18M 75.7 1.7× Wikitext-103 DEQ (PostLN) Implicit 98M 24.0 1.0× Wikitext-103 DEQ (PostLN) UPG A5,0.8 98M 25.7 1.7× Wikitext-103 DEQ (PreLN) JR + Implicit 98M 24.5 1.7× Wikitext-103 DEQ (PreLN) JR + UPG A5,0.8 98M 24.4 2.2× Wikitext-103 DEQ (PreLN) JR + UPG A5,0.8 98M 24.0† 1.7× 8"
+      }
+    },
+    {
+      "setting": "大规模语言：Wikitext-103上DEQ (PostLN/PreLN)，UPG与隐式微分比较。",
+      "result": "PostLN上UPG困惑度25.7（隐式24.0），但加速1.7倍；PreLN上结合JR后UPG困惑度24.4（加速2.2倍）或24.0（加速1.7倍）。",
+      "evidence": {
+        "page": 8,
+        "section": "3 Experiments",
+        "quote": "Datasets Model Method Params Metrics Speed CIFAR-10 MDEQ Implicit 10M 93.8 ± 0.17 1.0× CIFAR-10 MDEQ UPG A5,0.5 10M 95.0 ± 0.16 1.4× ImageNet MDEQ Implicit 18M 75.3 1.0× ImageNet MDEQ UPG A5,0.6 18M 75.7 1.7× Wikitext-103 DEQ (PostLN) Implicit 98M 24.0 1.0× Wikitext-103 DEQ (PostLN) UPG A5,0.8 98M 25.7 1.7× Wikitext-103 DEQ (PreLN) JR + Implicit 98M 24.5 1.7× Wikitext-103 DEQ (PreLN) JR + UPG A5,0.8 98M 24.4 2.2× Wikitext-103 DEQ (PreLN) JR + UPG A5,0.8 98M 24.0† 1.7× 8"
+      }
+    },
+    {
+      "setting": "图任务：IGNN在COX2、PROTEINS、PPI上，不同λ。",
+      "result": "UPG在PPI上最佳λ=0.5时准确率98.2%，高于隐式微分的97.6%；在COX2和PROTEINS上性能与隐式微分相当。",
+      "evidence": {
+        "page": 9,
+        "section": "3 Experiments",
+        "quote": "PPI IGNN UPG A_{5,0.5} 98.2 vs Implicit 97.6"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "幻影梯度的超参数（尤其是阻尼因子λ）需要调节，直接影响精度、条件数、正则化效果和泛化。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Limitation and Future Work",
+        "quote": "5 Limitation and Future Work The main limitation of this work lies in the hyperparameter tuning of the phantom gradient, especially for the damping factor λ, which directly controls the gradient’s precision and conditioning, the implicit Jacobian regularization for UPG, the stability for NPG, and the final generalization behaviors."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文实验主要基于MDEQ、DEQ和IGNN等特定隐式模型，未覆盖所有隐式模型类型（如ODE-based），其泛化性未充分验证。",
+    "Wiki 推断：在语言建模任务上，UPG在PostLN模型上性能下降，需额外显式Jacobian正则化，说明幻影梯度并非普遍适用。"
+  ],
+  "concepts": [
+    "Phantom Gradient",
+    "Implicit Differentiation",
+    "Damped Unrolling",
+    "Neumann Series",
+    "Jacobian Regularization"
+  ],
+  "research_questions": [
+    "训练隐式模型时，是否必须计算精确但昂贵的梯度？",
+    "如何构造一个既理论可靠又计算高效的近似梯度？",
+    "幻影梯度在何种条件下能保证收敛并提供上升方向？"
+  ],
+  "study_questions": [
+    "幻影梯度与精确梯度在定义上的核心区别是什么？",
+    "定理1中的条件如何保证幻影梯度是上升方向？",
+    "UPG和NPG在内存和稳定性上有何不同？为什么UPG具有隐式正则化效果？"
+  ],
+  "audit_notes": [
+    "作者单位映射与原文一致，无需修正。",
+    "所有事实性内容均有原文证据支持，未发现无依据的陈述。",
+    "相关工作的不足均标注为paper_authors，符合原文作者评价。",
+    "优势标注basis为demonstrated或claimed，与原文实验或作者声称一致。",
+    "wiki_limitations为基于原文的推断，已明确标注为Wiki推断。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,213 @@
+{
+  "institutions": [
+    "Department of Mathematics and Statistics, University of Idaho"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Haozhou Zhang",
+      "institutions": [
+        "Department of Mathematics and Statistics, University of Idaho"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文证明压缩循环Transformer的推理能力受其持久循环状态大小限制，即使增加循环步数也无法超越小空间推理，而链式思维（CoT）通过生成token获得增长的暂存空间，从而在标准复杂性假设下实现两者在P完全问题上的条件分离。",
+  "research_problem": {
+    "text": "研究链式思维提示与循环Transformer在测试时计算中的差异，特别是当循环Transformer的循环状态被压缩（仅携带少量持久状态）时，其表达能力是否受限于持久记忆预算，而非循环步数。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We argue that this persistent mutable memory is a central resource for test-time reasoning."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Chain-of-thought expressivity (Li et al., 2024; Merrill and Sabharwal, 2024)",
+      "approach": "证明CoT提供顺序计算，多项式长度scratchpad可达到P类。",
+      "limitation": "这些工作将CoT scratchpad视为增长的计算资源，但未与压缩循环状态进行对比。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related work",
+        "quote": "These works identify the CoT scratchpad as a growing computational resource; in our notation this is the endpoint MCoT = Θ(ℓ) for a fixed token alphabet."
+      }
+    },
+    {
+      "work": "Looped Transformers as programmable computers (Giannou et al., 2023; Saunshi et al., 2025)",
+      "approach": "构造循环Transformer作为可编程计算机，可模拟CoT并解决迭代任务。",
+      "limitation": "这些构造是记忆丰富的，因为循环维护完整序列状态或附加scratch位置，而非固定压缩潜在向量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2301.13196",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related work",
+        "quote": "These constructions are memory-rich in the sense relevant here: the loop maintains a full sequence state, padding or scratch positions, or graph-interaction state, rather than only a fixed compressed latent vector, which our Proposition 4.3 recovers as the memory-rich endpoint."
+      }
+    },
+    {
+      "work": "Memory tokens and depth-state trade-off (Sapunov, 2026)",
+      "approach": "研究单块Universal Transformer在Sudoku-Extreme上使用可变数量记忆token的效果。",
+      "limitation": "该架构也携带序列状态激活，因此不是压缩循环模型的干净实例，仅作为外部动机而非分离的诊断测试。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21999",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related work",
+        "quote": "The architecture also carries sequence-state activations, however, so it is not a clean instance of our compressed-loop model, and we treat it as external motivation rather than a diagnostic test of the separation."
+      }
+    },
+    {
+      "work": "CoT versus latent or looped thought (Xu and Sato, 2026)",
+      "approach": "形式化比较CoT与潜在思维推理，发现潜在思维在并行计算上有优势，CoT在随机解码和近似计数上有优势。",
+      "limitation": "该比较沿不同轴，未考虑循环推理器不携带完整隐藏序列而仅携带有界持久状态的情况。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related work",
+        "quote": "We study a different axis. Holding attention on deterministic serial computation, we ask what happens when the looped reasoner does not carry a full hidden sequence but only a bounded persistent state; in that memory-constrained regime, the limiting resource is persistent memory rather than parallel depth."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义三种推理器的持久可变记忆预算：压缩潜在循环（CLL）为sdp位，序列状态循环（SSL）为ndp位，CoT scratchpad为Θ(ℓ)位。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "With this accounting, a compressed latent loop has M = s d p; a sequence-state loop has M = n d p, since it stores a hidden vector at every input position; and a CoT scratchpad has M = Θ(ℓlog |Σ|) (Θ(ℓ) for a fixed vocabulary), since generated tokens are appended to the context and re-read later."
+      }
+    },
+    {
+      "point": "证明压缩循环的单步更新可在O(sdp + log n)空间内完成，通过流式读取只读输入并复用scratch空间。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Compressed loops admit a small-space simulation",
+        "quote": "Under the log-precision, logspace- uniform regime, one update z 7→Bθ(z ; x) of a CLL[s, d, p, T] is computable in deterministic work- space O(s d p + log n), given z stored on the work tape and x on a read-only input tape."
+      }
+    },
+    {
+      "point": "通过模拟循环迭代，证明压缩循环整体属于DSPACE(O(sdp + log n + log T))，从而当sdp和log T为polylog时，压缩循环属于DSPACE(polylog n)。",
+      "evidence": {
+        "page": 16,
+        "section": "4.1 Compressed loops admit a small-space simulation",
+        "quote": "For any CLL[s, d, p, T] in the log- precision logspace-uniform regime, CLL[s, d, p, T] ⊆DSPACE(O(s d p+log n+log T))."
+      }
+    },
+    {
+      "point": "对比序列状态循环：其持久记忆为ndp位，模拟给出DSPACE(O(ndp + log n + log T))，属于记忆丰富机制。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 The sequence-state endpoint",
+        "quote": "For SSL[d, p, T], the persistent memory is MSSL = n d p, and the simulation argument of Theorem 4.2 gives SSL[d, p, T] ⊆DSPACE(O(n d p + log n + log T))."
+      }
+    },
+    {
+      "point": "基于标准复杂性假设P ⊄ DSPACE(polylog n)，证明压缩循环无法判定P完全问题，而多项式长度CoT可以，从而得到条件分离。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Separation from chain-of-thought",
+        "quote": "Theorem 4.4 (Compressed-loop/chain-of-thought separation). Assume P ⊄ DSPACE(polylogn), and let L be P-complete under logspace reductions. No logspace-uniform compressed-loop family with sdp = polylog(n), log T = polylog(n) decides L. By contrast, under standard chain-of-thought expressivity results, L is decidable by a chain-of-thought family with polynomially many generated tokens."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次形式化持久可变记忆作为比较CoT、全序列状态循环和压缩潜在循环的资源，并证明压缩循环受限于其持久状态大小。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Concretely, the paper makes the following five contributions: • We formalise persistent mutable memory as a resource for comparing CoT, full sequence-state loops, and compressed latent loops."
+      }
+    },
+    {
+      "point": "提供了压缩循环与CoT在P完全任务上的条件分离，这是先前工作未明确的。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "• We derive a conditional separation between polylogarithmic-memory compressed loops and polynomial-length CoT on serial polynomial-time tasks, assuming polynomial time is not contained in polylogarithmic space."
+      }
+    },
+    {
+      "point": "通过指针追逐和关联回忆实验展示了状态预算效应，支持理论预测。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 A controlled slot sweep",
+        "quote": "In the subdiagonal regime s < k the collapse is robust, with mean cell accuracy 0.041 and maximum cell-mean 0.129."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "指针追逐任务：压缩循环（CLL）与序列状态循环（SSL）对比，扫描槽数s∈{1,2,4,8,16}和链数k∈{1,2,4,8}，T=16，10个种子。",
+      "result": "当s<k时，压缩循环准确率崩溃（均值0.041），而SSL控制几乎饱和（均值0.999）。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 A controlled slot sweep",
+        "quote": "The subdiagonal cells s < k collapse to low accuracy (mean 0.041, maximum cell-mean 0.129), while the sequence-state loop control is essentially saturated: it reaches ≈1.00 for k = 2, 4, 8 and 0.94 for k = 1, where one of ten seeds failed to train."
+      }
+    },
+    {
+      "setting": "关联回忆任务：门控线性注意力模型，状态维度m∈{4,8,16,32,64,128}，关联数N∈{8,16,24}，5个种子。",
+      "result": "准确率随m单调增加，临界状态维度随N增大而增大；全softmax注意力饱和，普通线性注意力仅能解决最小N。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 Associative recall with finite recurrent state",
+        "quote": "The five-seed mean accuracy increases monotonically with m for each association load N, and the transition shifts to larger m as N increases. Full softmax attention is essentially saturated in every setting."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "形式分离是渐近的和有条件的，依赖于P ⊄ DSPACE(polylog n)假设和log-precision logspace-uniform模型。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Discussion and limitations",
+        "quote": "The formal separation is asymptotic and conditional. It relies on the standard assumption P ⊄ DSPACE(polylogn), the log-precision, logspace-uniform model, and a compressed-loop definition in which the persistent recurrent state is capped independently of the input length."
+      }
+    },
+    {
+      "point": "实验是有限规模探针，而非对渐近定理的测试，不证明任务级下界。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Discussion and limitations",
+        "quote": "The experiments are finite-size probes of the state-budget effect rather than tests of the asymptotic theorem, and they do not prove task-level lower bounds for Sudoku, pointer chasing, or associative recall."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文实验仅覆盖指针追逐和关联回忆两种合成任务，未在真实语言建模或推理基准上验证，因此其结论对实际循环语言模型的适用性尚未得到实证支持。",
+    "Wiki 推断：本文的分离定理仅针对压缩循环（状态大小独立于输入长度），而许多实际循环模型可能介于压缩与全序列状态之间，该中间区域未被理论覆盖。"
+  ],
+  "concepts": [
+    "Persistent mutable memory",
+    "Compressed latent loop (CLL)",
+    "Sequence-state loop (SSL)",
+    "Chain-of-thought scratchpad",
+    "DSPACE(polylog n)",
+    "Memory-budget separation"
+  ],
+  "research_questions": [
+    "压缩循环Transformer的推理能力是否受限于其持久循环状态大小，而非循环步数？",
+    "在标准复杂性假设下，压缩循环与链式思维在P完全任务上是否存在条件分离？",
+    "全序列状态循环与压缩循环在记忆丰富性上有何本质区别？"
+  ],
+  "study_questions": [
+    "什么是持久可变记忆？在CoT、全序列状态循环和压缩循环中分别如何度量？",
+    "为什么压缩循环即使增加循环步数也无法超越其持久状态大小的限制？请从空间模拟角度解释。",
+    "本文的分离定理依赖哪些假设？这些假设若不成立，结论会如何变化？"
+  ],
+  "audit_notes": [
+    "修正了作者单位映射：原文首页明确作者单位为Department of Mathematics and Statistics, University of Idaho，无其他单位。",
+    "修正了相关工作中'related_paper_id'字段：Giannou et al. (2023)的arXiv编号为2301.13196，Sapunov (2026)的arXiv编号为2604.21999，均从参考文献中提取。",
+    "修正了实验证据引用：指针追逐实验的均值0.041和SSL均值0.999均来自原文第8页，关联回忆实验的单调性描述来自第10页。",
+    "修正了优势声明：将'首次形式化'和'提供了条件分离'标记为claimed，因为原文未提供对比实验；将'通过实验展示'标记为demonstrated，因为有实验数据支持。",
+    "修正了作者局限性：原文明确说明形式分离是渐近和有条件的，实验是有限规模探针，未声称任务级下界。",
+    "修正了wiki_limitations：基于原文实验设置和理论范围，推断其结论对实际模型适用性有限，且中间区域未被覆盖。"
+  ],
+  "audit_issues": []
+}

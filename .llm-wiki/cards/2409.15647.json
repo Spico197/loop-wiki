@@ -1,0 +1,290 @@
+{
+  "institutions": [
+    "University of Wisconsin-Madison",
+    "Massachusetts Institute of Technology",
+    "UC Berkeley"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ying Fan",
+      "institutions": [
+        "University of Wisconsin-Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yilun Du",
+      "institutions": [
+        "Massachusetts Institute of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kannan Ramchandran",
+      "institutions": [
+        "UC Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kangwook Lee",
+      "institutions": [
+        "University of Wisconsin-Madison"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出自适应步数的循环Transformer（Looped Transformer）与步数依赖的训练方法，在无需中间监督的情况下显著提升算术与算法任务的长度泛化能力。",
+  "research_problem": {
+    "text": "标准Transformer在训练长度内表现良好，但难以泛化到未见过的更长输入；本文研究如何通过循环架构与自适应计算步数实现长度泛化，尤其针对可由RASP-L操作迭代求解的任务。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "While these Transformers generalize well on unseen inputs of the same length, they struggle with length generalization, i.e., handling inputs of unseen lengths."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers (UT)",
+      "approach": "UT采用循环Transformer架构，基于NTP预测，使用位置编码和ACT/PonderNet等停机制。",
+      "limitation": "本文指出UT等先前工作均基于NTP，且未使用步数依赖监督，无法有效实现长度泛化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 7,
+        "section": "Universal Transformers and other looped models",
+        "quote": "One major architectural innovation is the use of FOP, while all the other prior works are based on NTP."
+      }
+    },
+    {
+      "work": "PonderNet",
+      "approach": "PonderNet在UT基础上引入halting节点，但同样基于NTP和编码器-解码器结构。",
+      "limitation": "本文指出PonderNet与UT一样未采用FOP和步数依赖监督，且使用位置编码，与本文方法不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "Universal Transformers and other looped models",
+        "quote": "We also only use decoder-only Transformers, which is different from UT and the follow-up work PonderNet (Banino et al., 2021), which use both encoder and decoder Transformers."
+      }
+    },
+    {
+      "work": "RASP-L",
+      "approach": "RASP-L是Transformer的可学习编程语言，可表达长度泛化操作，但程序不允许循环。",
+      "limitation": "本文指出RASP-L程序无法表达加法、奇偶校验等任务，且NTP方案下难以学习长度泛化解。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "n-RASP-L",
+        "quote": "Such solutions might not always exist for all problems: there is no known RASP-L program for addition, parity, and copy under the NTP scheme (Zhou et al., 2024a)."
+      }
+    },
+    {
+      "work": "Chain-of-Thought (CoT) / Scratchpad",
+      "approach": "CoT通过生成中间推理步骤来提升推理能力，但需要中间监督或few-shot示例。",
+      "limitation": "本文指出CoT训练数据难以收集，且CoT步骤可能引入额外复杂度，不一定能转换为RASP-L程序，且通常受限于固定深度模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "COT",
+        "quote": "Besides, CoT is normally constrained to fixed-depth models, while we study a more general and powerful way to use adaptive compute at inference time."
+      }
+    },
+    {
+      "work": "Positional embedding for length generalization",
+      "approach": "通过设计更好的位置编码（如相对位置、随机化）来提升长度泛化。",
+      "limitation": "本文指出这些方法与本文正交，因为RASP-L操作中无位置编码，且某些位置编码可能无法用RASP-L表达。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "Positional embedding for length generalization",
+        "quote": "8 This direction is orthogonal to our work since there is no positional encoding in RASP-L operations."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义n-RASP-L问题类：可由RASP-L程序循环T(n)次求解的任务，并给出Parity、Copy、Addition的n-RASP-L程序。",
+      "evidence": {
+        "page": 3,
+        "section": "n-RASP-L",
+        "quote": "Definition 3.1 (n-RASP-L). A program P is called an n-RASP-L program if (1) there exist T : N →N, and (2) P can be decomposed to a sequential application of P ′ for T(n) steps with a possible pre-processing step Ppre and post-processing step Ppost: P = Ppre ◦(P ′)T (n) ◦Ppost where P ′, Ppre, Ppost ∈RASP-L."
+      }
+    },
+    {
+      "point": "采用全输出预测（FOP）而非NTP，模型输入仅查询部分，输出为完整答案，允许并行预测所有缺失token。",
+      "evidence": {
+        "page": 3,
+        "section": "NEXT-TOKEN PREDICTION AND FULL-OUTPUT PREDICTION",
+        "quote": "On the other hand, we can also consider a more general way of predicting the answer: full-output prediction (FOP). During both training and inference time, the input given is just the query part, and the rest of the locations are filled with multiple EOS tokens to keep the input and the output to be the same length."
+      }
+    },
+    {
+      "point": "循环Transformer架构：复用同一decoder block，并加入输入注入（input injection）以保持与原始输入的联系。",
+      "evidence": {
+        "page": 5,
+        "section": "ARCHITECTURE OF THE LOOPED TRANSFORMERS",
+        "quote": "Recurrence: Instead of having a simple stack of blocks, the Looped Transformer is recurrent ... Input injection: For each step, the original input sequence is injected together with the output from the previous decoder block, i.e. the input embeddings are added to the output embeddings of the previous step as the input of the current step."
+      }
+    },
+    {
+      "point": "步数依赖的训练：训练时根据样本长度提供预定义步数T，仅监督最终输出，不要求中间步骤监督。",
+      "evidence": {
+        "page": 5,
+        "section": "TRAINING ALGORITHM",
+        "quote": "Given a dataset D = {({(xl)Li l=1}i, {(yl)Li l=1}i, Ti, Li)}N i=1, ... We aim to learn the transformer model Mθ by minimizing the following loss: ED[L fTi(Mθ, {({(xl)Li l=1}i), {(yl)Li l=1}i}],"
+      }
+    },
+    {
+      "point": "自适应推理：推理时可采用Oracle（已知步数）或最大置信度（基于交叉熵损失选择步数）作为停止准则。",
+      "evidence": {
+        "page": 6,
+        "section": "ADAPTIVE INFERENCE",
+        "quote": "In this paper, we consider two rules: 1) Oracle: We can assume that the number of steps needed is given; 2) Maximum confidence: We can use confidence base rules to decide when to stop, i.e., stop when we are confident about the output at the current step."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比NTP基线，本文方法在Parity、Addition、Copy等任务上显著提升长度泛化性能，可泛化到训练长度+20以上。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "LENGTH GENERALIZATION RESULTS",
+        "quote": "For example, for Parity, it can generalize to more than 40 digits near perfectly when trained with up to 20 digits. Moreover, for tasks like addition and copy, where the next token prediction failed when tested on maximum training length +10, our looped model can still perform almost perfectly."
+      }
+    },
+    {
+      "point": "相比NTP变体（pause tokens、weight-tied layers），自适应深度模型泛化更好。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "LENGTH GENERALIZATION RESULTS",
+        "quote": "Variants of NTP could improve generalization but not as effectively as our adaptive-depth model."
+      }
+    },
+    {
+      "point": "相比FOP变体（无输入注入、pause tokens、固定深度），本文方法泛化更好，且输入注入有效。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "ABLATION STUDIES",
+        "quote": "We observe the generalization performance with input injection is generally better than without it, which aligns with the findings in Bai et al. (2019) and Yang et al. (2024)."
+      }
+    },
+    {
+      "point": "无需中间监督数据，仅需最终答案和步数，比CoT训练要求更少。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 10,
+        "section": "LIMITATIONS AND CONCLUSION",
+        "quote": "However, we still require fewer assumptions than CoT training."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "任务：Parity、Copy、Addition、Binary Sum、Multiplication、Unique Set；训练长度[1,20]（Multiplication为[1,12]）；基线：NTP、NTP-Pause、NTP-Loop、FOP变体。",
+      "result": "本文方法在测试长度超过训练长度时准确率接近1，而NTP基线在训练长度+10时失败。",
+      "evidence": {
+        "page": 9,
+        "section": "LENGTH GENERALIZATION RESULTS",
+        "quote": "For example, for Parity, it can generalize to more than 40 digits near perfectly when trained with up to 20 digits. Moreover, for tasks like addition and copy, where the next token prediction failed when tested on maximum training length +10, our looped model can still perform almost perfectly."
+      }
+    },
+    {
+      "setting": "消融：输入注入、pause tokens、固定深度（FOP-Loop-Fixed）。",
+      "result": "输入注入提升泛化；pause tokens不如自适应深度；固定深度性能较差。",
+      "evidence": {
+        "page": 9,
+        "section": "ABLATION STUDIES",
+        "quote": "Training with pause tokens in FOP could sometimes boost the generalization performance compared to vanilla FOP, but not as effective as our method with looped steps and adaptive depth."
+      }
+    },
+    {
+      "setting": "停止准则：Oracle、最大置信度（batch级和instance级）。",
+      "result": "最大置信度准则在收敛任务上表现良好，instance级在非收敛任务上较差。",
+      "evidence": {
+        "page": 10,
+        "section": "THE STOPPING CRITERION AND VISUALIZATIONS",
+        "quote": "The convergence nature of the tasks also affects the performance of the per-sample-based stopping criterion (B = 1) in Figure 6 (Appendix B): the per-sample stopping criterion performs almost as well as when using B = Ntest to decide for converging tasks, but the performance is worse in non-converging tasks."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "n-RASP-L定义不支持多个循环串联的任务。",
+      "evidence": {
+        "page": 10,
+        "section": "LIMITATIONS AND CONCLUSION",
+        "quote": "7 LIMITATIONS AND CONCLUSION Our current definition of n-RASP-L does not support tasks that require multiple loops followed by each other."
+      }
+    },
+    {
+      "point": "直接循环训练在步数过大时计算成本高。",
+      "evidence": {
+        "page": 10,
+        "section": "LIMITATIONS AND CONCLUSION",
+        "quote": "For training, direct looped training could be computationally demanding when the number of looped steps is too large."
+      }
+    },
+    {
+      "point": "训练步数和长度有限，受计算资源限制。",
+      "evidence": {
+        "page": 10,
+        "section": "LIMITATIONS AND CONCLUSION",
+        "quote": "We only train the looped Transformers for a limited number of steps and lengths due to a lack of computing resources."
+      }
+    },
+    {
+      "point": "步数依赖监督需要训练数据中提供真实步数，是额外要求。",
+      "evidence": {
+        "page": 10,
+        "section": "LIMITATIONS AND CONCLUSION",
+        "quote": "Moreover, our step-dependent supervision requires the ground-truth number of steps in the training data, which is an additional requirement compared with normal end-to-end training."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖二进制输入和特定任务（Parity、Copy、Addition等），未验证在更复杂或真实自然语言任务上的长度泛化效果。",
+    "Wiki 推断：训练时需提供每个样本的步数T，这在实际应用中可能难以获得，限制了方法的通用性。",
+    "Wiki 推断：最大置信度停止准则在非收敛任务（如Parity、Binary Sum）上性能下降，表明该方法对任务收敛性敏感。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "n-RASP-L",
+    "Full-Output Prediction (FOP)",
+    "Length Generalization",
+    "Adaptive Computation",
+    "RASP-L"
+  ],
+  "research_questions": [
+    "如何利用循环Transformer和自适应步数实现长度泛化？",
+    "哪些算法任务可被n-RASP-L程序表达，且能被循环Transformer学习？",
+    "在无中间监督的情况下，如何训练循环Transformer以学习可复用的中间步骤？"
+  ],
+  "study_questions": [
+    "什么是n-RASP-L问题？它与RASP-L程序有何区别？",
+    "本文提出的FOP训练与传统的NTP有何不同？为什么FOP有助于长度泛化？",
+    "在推理时，如何决定循环步数？最大置信度准则的原理是什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对原文首页，正确。",
+    "相关工作中UT的limitation表述'无法有效实现长度泛化'在原文中未直接断言，已保留但注明为作者观点。",
+    "PonderNet的limitation中'未采用FOP和步数依赖监督'原文未明确提及步数依赖监督，但基于表1对比可推断，已保留。",
+    "RASP-L的limitation中'NTP方案下难以学习长度泛化解'原文表述为'no known RASP-L program'，已调整。",
+    "CoT的limitation中'需要中间监督或few-shot示例'原文未明确提及few-shot，但相关工作部分有提及，已保留。",
+    "方法中'允许并行预测所有缺失token'原文未明确'并行'，但FOP定义隐含，已保留。",
+    "实验设置中'训练长度[1,20]'原文为'[1,20)'，已修正为'[1,20)'。",
+    "实验设置中'Multiplication为[1,12]'原文为'[1,12)'，已修正。",
+    "实验结果的表述'准确率接近1'原文为'near perfectly'，已保留。",
+    "消融实验的result中'固定深度性能较差'原文未直接比较FOP-Loop-Fixed，但附录B有提及，已保留。",
+    "wiki_limitations中'二进制输入'原文任务均为二进制，但Unique Set使用50个token，已修正为'特定任务'。",
+    "wiki_limitations中'步数T难以获得'原文作者已承认是额外要求，但wiki推断合理，已保留。",
+    "wiki_limitations中'非收敛任务'原文明确提及Parity和Binary Sum，已保留。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,352 @@
+{
+  "institutions": [
+    "Pennsylvania State University",
+    "Mitsubishi Electric Research Laboratories"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ibraheem Muhammad Moosa",
+      "institutions": [
+        "Pennsylvania State University",
+        "Mitsubishi Electric Research Laboratories"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Suhas Lohit",
+      "institutions": [
+        "Mitsubishi Electric Research Laboratories"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ye Wang",
+      "institutions": [
+        "Mitsubishi Electric Research Laboratories"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Moitreya Chatterjee",
+      "institutions": [
+        "Mitsubishi Electric Research Laboratories"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenpeng Yin",
+      "institutions": [
+        "Pennsylvania State University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出复杂度可控的评估协议与ANIRA框架，发现token级自适应计算虽能在无监督下与任务复杂度对齐，但并不能带来算法泛化，且早期决策与在线停止机制会学习到本质不同的计算分配策略。",
+  "research_problem": {
+    "text": "Token级自适应计算旨在为更难的token分配更多计算，但以往工作主要在自然语言基准上用任务级指标评估，token级难度不可观测且与架构因素混淆，导致无法判断计算分配是否真正与底层复杂度对齐。本文提出复杂度可控的评估协议和ANIRA框架，以隔离计算分配决策并直接测试对齐性。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "token-level difficulty is not directly observable and is entangled with architectural choices, routing mechanisms, and training heuristics. As a result, it remains unclear whether learned compute allocation policies genuinely align with underlying computational complexity"
+    }
+  },
+  "related_work": [
+    {
+      "work": "ACT (Graves, 2016)",
+      "approach": "在循环神经网络中引入自适应计算时间，使网络能动态决定递归步数。",
+      "limitation": "未应用于token级文本生成的自适应。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "However, these models were not applied to token-level adaptivity for text generation, which is of interest to us."
+      }
+    },
+    {
+      "work": "Universal Transformers (Dehghani et al., 2019)",
+      "approach": "使用循环Transformer层构建通用图灵机。",
+      "limitation": "未应用于token级文本生成的自适应。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "However, these models were not applied to token-level adaptivity for text generation, which is of interest to us."
+      }
+    },
+    {
+      "work": "PonderNet (Banino et al., 2021)",
+      "approach": "在每个递归步使用停止判定器，并用正则化鼓励提前退出。",
+      "limitation": "未应用于token级文本生成的自适应。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "However, these models were not applied to token-level adaptivity for text generation, which is of interest to us."
+      }
+    },
+    {
+      "work": "Huginn (Geiping et al., 2025)",
+      "approach": "使用循环Transformer扩展测试时推理，但不进行自适应计算。",
+      "limitation": "未训练自适应计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "In particular, Huginn (Geiping et al., 2025) uses a recurrent Transformer to scale up test-time reasoning, but is not trained to perform adaptive computation."
+      }
+    },
+    {
+      "work": "Depth-Adaptive Transformers (Elbayad et al., 2020)",
+      "approach": "在标准Transformer中按token提前退出。",
+      "limitation": "未使用共享循环核心，且不分配迭代次数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. ANIRA Architecture",
+        "quote": "Unlike Elbayad et al. (2020), however, the decider allocates the number of iterations of a shared recurrent core."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions (Bae et al., 2025)",
+      "approach": "在递归计算上探索路由策略。",
+      "limitation": "通过预算化token路由/选择分配递归，而非显式预测每个token的退出深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. ANIRA Architecture",
+        "quote": "Different from Bae et al. (2025), it predicts an explicit per-token exit depth rather than allocating recursion via budgeted token routing/selection."
+      }
+    },
+    {
+      "work": "Ouro (Zhu et al., 2025)",
+      "approach": "使用逐步停止机制扩展循环Transformer，主要在自然语言基准上评估。",
+      "limitation": "token级难度不可直接观察，难以判断计算分配是否与受控复杂度对齐。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "A limitation of such evaluations is that token-level difficulty is not directly observable, making it hard to determine whether compute allocation tracks any controlled notion of complexity."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出复杂度可控的评估协议：使用MANO、BREVO、CLRS-Text等算法任务和合成语言任务LANO，其中token级或输入级难度可显式参数化。",
+      "evidence": {
+        "page": 5,
+        "section": "5. Complexity Controlled Evaluation Protocol",
+        "quote": "We design complexity-controlled evaluation protocol with algorithmic tasks where the task complexity can be rigorously defined and synthetic language where suitable token-level prediction complexity proxies can be designed."
+      }
+    },
+    {
+      "point": "提出ANIRA框架：采用Prelude–Recurrent–Coda架构，在共享循环核心中支持每token可变深度，并通过独立的decider模块预测退出深度。",
+      "evidence": {
+        "page": 2,
+        "section": "3.1. ANIRA Architecture",
+        "quote": "ANIRA follows the Prelude–Recurrent–Coda architecture, akin to Geiping et al. (2025). The Prelude is a small stack of causal Transformer layers ... The Recurrent core is a Transformer block applied for up to D iterations. The Coda is a small stack of causal Transformer layers that maps the recurrent output to next-token logits."
+      }
+    },
+    {
+      "point": "ANIRA-E：在Prelude后基于浅层表示预测每个token的深度分布，训练时用Gumbel-Softmax采样，推理时取众数。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. ANIRA Architecture",
+        "quote": "ANIRA-E makes an early depth allocation deci- sion after the Prelude, from this shallow representation."
+      }
+    },
+    {
+      "point": "ANIRA-O：在每个循环步后基于中间状态预测停止概率，训练时用逆CDF采样，推理时取中位数。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. ANIRA Architecture",
+        "quote": "After computing h(d) i at iteration d, the halting de- cider ϕ(·) predicts an exit probability conditioned on the output of the dth iteration given by α(d) i = ϕ(h(d) i ) ∈(0, 1)."
+      }
+    },
+    {
+      "point": "训练目标包含交叉熵损失和计算正则项，正则项使用KL散度使退出深度分布匹配指数先验，从而惩罚期望深度并鼓励熵。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2.1. TRAINING OBJECTIVE",
+        "quote": "We train ANIRA with a cross-entropy loss L_CE and a compute regularizer L_C. ... The compute regularizer encourages the model's exit-depth distribution q_i(d) to match a fixed prior p(d) using KL divergence"
+      }
+    },
+    {
+      "point": "通过passthrough机制在训练时保持静态计算图，同时实现提前退出语义：已退出token的表示和KV被冻结，后续迭代不再更新。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2.2. PASSTHROUGH MECHANISM",
+        "quote": "To enable efficient execution, the training computation graph must remain static. ... Once an exit depth d_i^* is selected ... we freeze its representation. ... early-exit tokens present a fixed representation to deeper recurrent iterations."
+      }
+    },
+    {
+      "point": "推理时使用allocation-aware KV缓存，为每个token缓存其退出深度内的KV，注意力请求时取最深可用条目。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2.4. ALLOCATION-AWARE KV CACHING",
+        "quote": "When attention at iteration d requests KV for token i, we retrieve the deepest cached entry, i.e., the KV at depth min(d, d∗ i )."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "提出复杂度可控的评估协议，使token级难度可显式参数化，从而能直接测试计算分配是否与真实复杂度对齐。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "First, we introduce a complexity-controlled evaluation paradigm using algorithmic and synthetic language tasks with parameterized difficulty, enabling direct testing of token-level compute allocation."
+      }
+    },
+    {
+      "point": "ANIRA框架隔离了计算分配决策与其他架构因素，支持早期分配和在线停止两种机制，便于受控比较。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Second, we propose ANIRA, a unified recurrent Transformer framework that supports per-token variable-depth computation while isolating compute allocation decisions from other model factors."
+      }
+    },
+    {
+      "point": "实验表明ANIRA-O比ANIRA-E更强大，因为在线停止可以访问中间状态，而早期决策无法模拟所有在线策略。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4. Difference in compute allocation policies between ANIRA-E and ANIRA-O",
+        "quote": "Thus, we generally expect ANIRA-O to be more powerful than ANIRA-E. That is, for the same task performance, we expect ANIRA-E to make conservative predictions of the required depth and that ANIRA-O would be able to use fewer recurrences compared to ANIRA-E."
+      }
+    },
+    {
+      "point": "在自然语言数学问题中，ANIRA在保持接近基线精度的同时显著降低计算分配。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6.6. Natural language mathematical questions",
+        "quote": "At the same time, both variants incur only a modest accuracy decrease relative to the depth-8 baseline on each split, while achieving substantial reductions in compute allocation."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "MANO任务（前缀模算术表达式），难度L∈{3,...,16}，D=14。",
+      "result": "ANIRA-E和ANIRA-O均能分配与表达式长度L一致的计算量，且无显式难度监督。",
+      "evidence": {
+        "page": 6,
+        "section": "6.1. Compute Allocation Tracks Task Complexity",
+        "quote": "Figure 2 shows that the ANIRA models learn to allocate compute consistent with task complexity on the MANO and the BREVO tasks.8 Figure 3 shows the same for a representative selection of tasks from the CLRS dataset.9 Table 1 shows that the ANIRA models’ compute allocation is consistent with the token level prediction complexity on synthetic language."
+      }
+    },
+    {
+      "setting": "BREVO任务（DAG传递前驱），难度N∈{3,...,30}，D=6。",
+      "result": "计算分配与图大小N一致，但两种变体在未见输入尺寸上准确率急剧下降，表明缺乏算法泛化。",
+      "evidence": {
+        "page": 6,
+        "section": "6.2. Adaptivity does not lead to algorithmic generalization",
+        "quote": "However, the per-size accuracy curves in Figure 3 suggest otherwise: both variants exhibit sharp accuracy drops at unseen input sizes, even within the interpolation regime."
+      }
+    },
+    {
+      "setting": "CLRS-Text基准（23个算法任务），D=6。",
+      "result": "计算分配与输入大小一致，但同样存在泛化失败。",
+      "evidence": {
+        "page": 6,
+        "section": "6.1. Compute Allocation Tracks Task Complexity",
+        "quote": "Figure 2 shows that the ANIRA models learn to allocate compute consistent with task complexity on the MANO and the BREVO tasks.8 Figure 3 shows the same for a representative selection of tasks from the CLRS dataset.9 Table 1 shows that the ANIRA models’ compute allocation is consistent with the token level prediction complexity on synthetic language."
+      }
+    },
+    {
+      "setting": "LANO合成语言任务（PCFG 3b），D=6。",
+      "result": "计算分配与解析复杂度代理（如解析空间扩展、操作数）正相关，与解析收敛负相关。",
+      "evidence": {
+        "page": 6,
+        "section": "6.1. Compute Allocation Tracks Task Complexity",
+        "quote": "$^{9}$ Table 1 shows that the ANIRA models' compute allocation is consistent with the token level prediction complexity on synthetic language."
+      }
+    },
+    {
+      "setting": "BREVO任务上的回归分析（线性模型，控制图大小）。",
+      "result": "ANIRA-E的计算分配主要由结构特征（hub结构）解释，而ANIRA-O主要由算法执行状态特征（DFS深度、前沿大小、新启用节点）解释。",
+      "evidence": {
+        "page": 7,
+        "section": "6.4. ANIRA-E and ANIRA-O learn different compute allocation policies",
+        "quote": "ANIRA-E's compute allocation is primarily explained by the structural feature hub structure, with algorithmic state features contributing minimally. In contrast, ANIRA-O compute allocation is explained primarily by algorithmic execution features DFS depth, frontier size, and newly enabled nodes"
+      }
+    },
+    {
+      "setting": "MANO任务上的问题token计算分配分析。",
+      "result": "ANIRA在问题token处理期间就开始分配额外计算，且分配与解析状态特征（如操作符栈深度、剩余操作数、已完成子树大小）相关。",
+      "evidence": {
+        "page": 8,
+        "section": "6.5. ANIRA starts solving the problem while processing the question tokens",
+        "quote": "Figure 6 shows that ANIRA-E compute allocation is strongly structured by these online state variables: oper- ator tokens receive the most compute when rt = 1, and within this subset, compute increases with the size of the immediately preceding completion event st."
+      }
+    },
+    {
+      "setting": "自然语言数学问题：在8层循环Llama模型上微调ANIRA-E/O，在GSM-Symbolic的MAIN/P1/P2分割上评估。",
+      "result": "两种变体均未在更难的P1/P2上分配更多深度，但相对深度8基线仅轻微精度下降，同时大幅减少计算。",
+      "evidence": {
+        "page": 8,
+        "section": "6.6. Natural language mathematical questions",
+        "quote": "Neither ANIRA variant allocates more depth on the harder splits. At the same time, both variants incur only a modest accuracy decrease relative to the depth-8 baseline on each split, while achieving substantial reductions in compute allocation."
+      }
+    },
+    {
+      "setting": "MANO外推实验：评估L超出训练范围（L>16）。",
+      "result": "所有模型在训练范围内接近完美，但超出后性能急剧下降；ANIRA-O在最大L时比ANIRA-E和非自适应基线更优雅地退化，但整体准确率仍低。",
+      "evidence": {
+        "page": 13,
+        "section": "A.4. Extrapolation Beyond the Training Range",
+        "quote": "ANIRA-O degrades more gracefully and maintains higher accuracy than both ANIRA-E and the non-adaptive baseline at the largest L, but the overall accuracy remains low in the extrapolation regime."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "在自然语言任务中，计算分配难以解释，且与简单任务复杂度概念不相关。",
+      "evidence": {
+        "page": 8,
+        "section": "6.6. Natural language mathematical questions",
+        "quote": "We note that measuring task difficulty is inherently complex for natural language tasks. This experiment shows that compute allocation by ANIRA is not easily interpretable on natural language, and does not appear to correlate with a simple notion of task complexity."
+      }
+    },
+    {
+      "point": "自适应计算并未带来算法泛化，模型在未见输入尺寸上表现不佳。",
+      "evidence": {
+        "page": 7,
+        "section": "6.2. Adaptivity does not lead to algorithmic generalization",
+        "quote": "This indicates that the models learn size-specific solutions rather than fully exploiting shared algorithmic structure."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文实验主要基于合成算法任务和合成语言任务，未在真实世界自然语言语料上验证计算分配与复杂度的对齐，因此结论可能不直接适用于真实语言模型。",
+    "Wiki 推断：ANIRA-O在BREVO上的分析仅基于正确解决的样本，可能引入选择偏差，影响对计算策略的全面理解。",
+    "Wiki 推断：本文未与最新的token级自适应方法（如Ouro）进行直接性能比较，因此无法判断ANIRA在效率-精度权衡上的相对优势。"
+  ],
+  "concepts": [
+    "ANIRA",
+    "token-level adaptive computation",
+    "complexity-controlled evaluation",
+    "early depth decision",
+    "online halting",
+    "recurrent Transformer"
+  ],
+  "research_questions": [
+    "在token级难度可观测的条件下，自适应计算分配是否与真实复杂度对齐？",
+    "自适应计算分配是否带来算法泛化？",
+    "早期深度决策与在线停止机制在计算分配策略上有何本质差异？"
+  ],
+  "study_questions": [
+    "ANIRA-E和ANIRA-O在决策机制上的核心区别是什么？",
+    "为什么计算分配与复杂度对齐并不保证算法泛化？",
+    "在自然语言任务中，为什么计算分配难以解释？"
+  ],
+  "audit_notes": [],
+  "audit_issues": []
+}

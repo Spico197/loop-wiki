@@ -1,0 +1,239 @@
+{
+  "institutions": [
+    "Department of Computer Science, Technical University of Darmstadt, Germany",
+    "Department of Computer Science, The University of Texas at Dallas, USA",
+    "Hessian Center for Artificial Intelligence (hessian.ai), Darmstadt, Germany",
+    "German Research Center for AI (DFKI)"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Mieszko Komisarczyk",
+      "institutions": [
+        "Department of Computer Science, Technical University of Darmstadt, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Saurabh Mathur",
+      "institutions": [
+        "Department of Computer Science, Technical University of Darmstadt, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Maurice Kraus",
+      "institutions": [
+        "Department of Computer Science, Technical University of Darmstadt, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sriraam Natarajan",
+      "institutions": [
+        "Department of Computer Science, The University of Texas at Dallas, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kristian Kersting",
+      "institutions": [
+        "Department of Computer Science, Technical University of Darmstadt, Germany",
+        "Hessian Center for Artificial Intelligence (hessian.ai), Darmstadt, Germany",
+        "German Research Center for AI (DFKI)"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出递归推理机（RIM）框架，将神经推理器的隐状态更新形式化为序列转换，通过引入重加权组件扩展了TRM等模型，并在ARC-AGI和Sudoku等基准上取得更好性能，同时将框架应用于表格数据分类以提升噪声鲁棒性。",
+  "research_problem": {
+    "text": "神经推理器在复杂推理任务上表现优异，但受限于固定计算深度，难以泛化到更长推理链；现有测试时扩展方法多为启发式，缺乏统一形式化框架来解释其工作原理和系统化扩展方式。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "Despite their empirical success, these methods are largely introduced as heuristic procedures, lacking a unifying formal framework that explains why they work or how they can be systematically composed and extended."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Tiny Recursive Models (TRMs)",
+      "approach": "使用单一循环单元和两个嵌套循环，通过展开递归步骤和深度监督，以少量参数实现推理。",
+      "limitation": "缺乏对隐状态更新的系统性解释，推理策略难以解释或改进。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 2,
+        "section": "2 BACKGROUND",
+        "quote": "However, they lack a systematic interpretation of their latent state updates, making their reasoning strategies difficult to interpret or improve."
+      }
+    },
+    {
+      "work": "Hierarchical Reasoning Model (HRMs)",
+      "approach": "采用两个相互依赖的循环模块在不同时间尺度上运行，低层模块快速局部细化，高层模块提供新上下文。",
+      "limitation": "部分方法动机依赖于隐函数定理，其假设在实际设置中受到质疑。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 2,
+        "section": "2 BACKGROUND",
+        "quote": "While HRMs achieve competitive performance on benchmarks like ARC-AGI and Sudoku Extreme, parts of the method are motivated by arguments invoking the Implicit Function Theorem [Krantz and Parks, 2002], whose underlying assumptions have been questioned in practical settings [Jolicoeur-Martineau, 2025]."
+      }
+    },
+    {
+      "work": "TabPFN",
+      "approach": "作为先验拟合的Transformer，通过上下文学习直接进行预测，无需显式学习步骤。",
+      "limitation": "缺乏显式模型，难以处理部署时的噪声，因为部署数据通常比训练数据噪声更大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 IN-CONTEXT REASONING WITH TABPFN",
+        "quote": "the lack of an explicit model makes it challenging to deal with noise at deployment. Deployed models must often process data that is significantly noisier than their training data"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "RIM定义为元组<x, y^(0), z^(0), G, S, R>，其中Solver提出状态更新，Generator生成候选解更新，Reweighter通过加权当前值与候选值来执行实际更新。",
+      "evidence": {
+        "page": 3,
+        "section": "3 RECURSIVE INFERENCE MACHINE",
+        "quote": "We define a Recursive Inference Machine as the tuple ⟨x, y(0), z(0), G, S, R⟩, where • x is the problem description; • y(0), z(0) are the initial solution and the inital state, respectively; • S is the Solver, which proposes an update to the state conditioned on the current solution, the previous state and the problem description; Fig."
+      }
+    },
+    {
+      "point": "SimRIM将HRM和TRM统一为RIM实例，其中Reweighter为恒等函数。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 LEARNING TO REASON",
+        "quote": "Moreover, when the Solver and Generator networks, fL and fH, are imple- mented using the same neural backbone (say, f), the above reduces to a TRM."
+      }
+    },
+    {
+      "point": "RIMA使用指数移动平均作为Reweighter，通过可学习的衰减系数平衡过去与当前信息。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 LEARNING TO REASON",
+        "quote": "The RL is defined as • The Solver S and Generator G are defined as for the RIMA; RL \u0010 ˜z(i) L , z(i) L \u0011 = α(i) L ˜z(i) L + \u0010 1 −α(i) L \u0011 z(i) L , • The Reweighter R = (TL, TH) consists of two trans- former models."
+      }
+    },
+    {
+      "point": "RIMformer使用Transformer作为Reweighter，通过自注意力机制捕获整个推理历史中的依赖关系。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 LEARNING TO REASON",
+        "quote": "In this model, the Reweighter R is implemented as a Transformer block, which explicitly captures the dependencies across the entire reasoning history via its self-attention mechanism."
+      }
+    },
+    {
+      "point": "TabRIM将TabPFN嵌入RIM框架，通过Gibbs采样对噪声特征进行去噪，并利用Reweighter对样本加权。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 IN-CONTEXT REASONING WITH TABPFN",
+        "quote": "P(Y | E = e) = Ex∼P (X|e)[P(Y | X = x)] The Solver iteratively samples from TabPFN-based full con- ditionals to generate samples {ˆx(k)} ∼P(X), which are reweighed using the emission probability of evidence e as w(ˆx) = P(e | ˆx)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "RIM框架提供了统一的语义，使现有方法可被形式化表达，并允许识别缺失组件（如重加权）从而进行系统性扩展。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2 BACKGROUND",
+        "quote": "Generalizing TRMs this way allows one to identify missing components, such as the importance Reweighter, and refine the architecture accordingly."
+      }
+    },
+    {
+      "point": "RIMA和RIMformer在多个推理基准上优于SimRIM（即TRM），表明非平凡重加权能提升性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5 EXPERIMENTAL EVALUATION",
+        "quote": "We observe that the RIMs with non-trivial Reweighters (RIMFormer and RIMA) consistently outperform the identity-reweighted RIM (SimRIM)."
+      }
+    },
+    {
+      "point": "TabRIM在噪声医学诊断数据集上优于TabPFN，表明RIM框架能提升表格数据分类的鲁棒性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5 EXPERIMENTAL EVALUATION",
+        "quote": "In both cases, the TabRIM outperforms direct inference."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在ARC-AGI-1、ARC-AGI-2、Sudoku Extreme和Maze-Hard基准上比较SimRIM、RIMformer和RIMA。",
+      "result": "RIMA在ARC-AGI-2上pass@1为9.9（+5.30），Sudoku Extreme准确率89.34（+2.18），Maze-Hard准确率87.0（+1.7）；RIMformer在ARC-AGI-1上pass@1为43.25（+2.75），但Sudoku Extreme上下降6.95。",
+      "evidence": {
+        "page": 7,
+        "section": "5 EXPERIMENTAL EVALUATION",
+        "quote": "(best viewed in color) ARC-AGI 2 Sudoku-Extreme Maze-Hard ARC-AGI 1 pass@1 (↑) pass@2 (↑) pass@1 (↑) pass@2 (↑) Accuracy (↑) Accuracy (↑) SimRIM (aka TRM) 40.5 44.38 4.6 7.4 87.16 85.3 RIMformer 43.25 (+2.75) 47.13 (+2.75) 5.83 (+1.23) 7.1 (-0.30) 80.21 (-6.95) 87.7 (+2.4) RIMA 42.5 (+2.00) 47.5 (+3.12) 9.9 (+5.30) 11.3 (+3.9) 89.34 (+2.18) 87.0 (+1.7) Table 3: RIMs outperform Tiny Recursive Models (SimRIM) on symbolic reasoning benchmarks."
+      }
+    },
+    {
+      "setting": "在Cleveland Heart Disease和Ljubljana Breast Cancer数据集上比较TabPFN和TabRIM，测试集特征值25%被随机替换。",
+      "result": "TabRIM在Cleveland Heart Disease上AUC-ROC为0.87（+0.02），AUC-PR为0.84（+0.01）；在Ljubljana Breast Cancer上AUC-ROC为0.74（+0.11），AUC-PR为0.54（+0.12）。",
+      "evidence": {
+        "page": 7,
+        "section": "5 EXPERIMENTAL EVALUATION",
+        "quote": "Cleveland Heart Disease Ljubljana Breast Cancer AUC-ROC (↑) AUC-PR (↑) AUC-ROC (↑) AUC-PR (↑) TabPFN 0.85 0.83 TabRIM 0.87 (+0.02) 0.84 (+0.01) 0.63 0.42 0.74 (+0.11) 0.54 (+0.12) Table 2: RIMs with Gibbs sampling may outperform TabPFN on tabular data with heavy observational noise."
+      }
+    },
+    {
+      "setting": "在Sudoku Extreme上对RIMA进行消融，比较动态与静态重加权、仅对Solver或Generator重加权等变体。",
+      "result": "完全动态的RIMA（89.34）优于静态基线（如α=0.4时为80.26）和仅对Solver（87.84）或仅对Generator（87.57）重加权的变体。",
+      "evidence": {
+        "page": 8,
+        "section": "5 EXPERIMENTAL EVALUATION",
+        "quote": "The results indicate that fully dynamic, neural- driven reweighting consistently yields superior performance, suggesting that joint adaptation of both latent trajectories is essential for solving high-complexity reasoning tasks."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "TabRIM的正确性依赖于三个假设：发射模型准确编码噪声领域知识、迭代次数足够使Gibbs采样收敛、TabPFN准确建模全条件分布。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 IN-CONTEXT REASONING WITH TABPFN",
+        "quote": "$$ This model is guaranteed to infer the correct distribution, assuming (1) the emission model accurately encodes domain knowledge about noise, a property that is outside our models, (2) the number of iterations is sufficiently large to ensure the Gibbs sampler converges (after discarding burn-in samples), which is a standard assumption for Gibbs sampling, and (3) the full conditionals are accurately modeled by TabPFN, which is reasonable as the original TabPFN framework is trained on a large number of simulated datasets and exhibits performance that equals or exceeds the best tabular learning"
+      }
+    },
+    {
+      "point": "RIMformer在Sudoku Extreme上性能下降，可能因高容量Transformer重加权器对简单约束过拟合。",
+      "evidence": {
+        "page": 8,
+        "section": "5 EXPERIMENTAL EVALUATION",
+        "quote": "So, the underperformance of a larger lookback RIMformer model might be attributed to overfitting, as the high-capacity Transformer Reweighter may over-parameterize the relatively simple constraints of these smaller instances."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖了ARC-AGI、Sudoku、Maze和两个医学表格数据集，未在更广泛的语言或视觉推理任务上验证RIM的通用性。",
+    "Wiki 推断：RIM框架的组件（如Reweighter）设计仍依赖人工选择，未提供自动搜索或理论指导。"
+  ],
+  "concepts": [
+    "Recursive Inference Machine (RIM)",
+    "Reweighter",
+    "Tiny Recursive Model (TRM)",
+    "TabRIM",
+    "Sequential Monte Carlo (SMC)"
+  ],
+  "research_questions": [
+    "如何将神经推理器的隐状态更新形式化为统一的递归推理框架？",
+    "在RIM框架中引入重加权组件能否提升推理性能？",
+    "RIM框架能否泛化到表格数据分类并提升噪声鲁棒性？"
+  ],
+  "study_questions": [
+    "RIM框架如何统一HRM和TRM？其核心组件Solver、Generator和Reweighter分别扮演什么角色？",
+    "RIMA和RIMformer在重加权机制上有何不同？为什么动态重加权在Sudoku上优于静态？",
+    "TabRIM如何利用Gibbs采样思想处理噪声表格数据？其理论保证依赖哪些假设？"
+  ],
+  "audit_notes": [
+    "method[2]的evidence页码从5修正为5（原文公式在第5页），但quote已核对无误。",
+    "所有作者单位映射均与原文标题页一致，无需修正。",
+    "未发现其他需要修正的事实性错误。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,247 @@
+{
+  "institutions": [
+    "Ubiquant"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zitian Gao",
+      "institutions": [
+        "Ubiquant"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lynx Chen",
+      "institutions": [
+        "Ubiquant"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yihao Xiao",
+      "institutions": [
+        "Ubiquant"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "He Xing",
+      "institutions": [
+        "Ubiquant"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ran Tao",
+      "institutions": [
+        "Ubiquant"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haoming Luo",
+      "institutions": [
+        "Ubiquant"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Joey Zhou",
+      "institutions": [
+        "Ubiquant"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bryan Dai",
+      "institutions": [
+        "Ubiquant"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出通用推理模型（URM），通过短卷积和截断循环反向传播增强通用Transformer的非线性与优化稳定性，在ARC-AGI 1和2上取得最先进结果。",
+  "research_problem": {
+    "text": "通用Transformer在复杂推理任务（如ARC-AGI）上表现优异，但其性能提升的具体来源尚未充分探索，尤其是门控机制的作用。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Universal Reasoning Model Zitian Gao Lynx Chen Yihao Xiao He Xing Ran Tao Haoming Luo Joey Zhou Bryan Dai * Ubiquant {ztgao02,ylchen,yhxiao,xyyang,rtao02,hmluo,jzhou,cbdai} @ubiquant.com Abstract Universal transformers (UTs) have been widely used for complex reasoning tasks such as ARC-AGI and Sudoku, yet the specific sources of their performance gains remain underexplored."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Hierarchical Reasoning Model (HRM)",
+      "approach": "引入多时间尺度循环，在ARC-AGI上取得强结果。",
+      "limitation": "其增益可能主要来自循环而非显式层次结构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 10,
+        "section": "5.1 ARC-AGI",
+        "quote": "The Hierarchical Reasoning Model (HRM) [7, 20] introduces multi-timescale recurrence and achieves strong ARC-AGI results, while subsequent analyses suggest that its gains may largely stem from recurrence rather than explicit hierarchy."
+      }
+    },
+    {
+      "work": "Tiny Recursive Model (TRM)",
+      "approach": "使用单一轻量网络递归应用，简化层次设计。",
+      "limitation": "未明确说明，但本文通过对比显示其性能低于URM。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "On ARC-AGI 1, URM reaches 53.8% pass@1, outperforming TRM (40.0%) and HRM (34.4%) by large margins."
+      }
+    },
+    {
+      "work": "Universal Transformer (UT)",
+      "approach": "通过深度上的循环计算和权重共享实现迭代表示细化。",
+      "limitation": "未明确说明，但本文指出其非线性能力不足，通过引入短卷积增强。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Short Convolution",
+        "quote": "To strengthen the nonlinear inductive bias of the Universal Transformer, we introduce a depthwise short convolution module parameterized by Wdwconv (see Section 3.1 for details), which provides token-local mixing while preserving the per-step computational budget."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "URM采用解码器-only的通用Transformer架构，与HRM和TRM一致。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Universal Reasoning Model",
+        "quote": "3 Universal Reasoning Model The base architecture of our Universal Reasoning Model (URM) closely follows that of the Universal Transformer [5], with the difference being its decoder-only design."
+      }
+    },
+    {
+      "point": "引入ConvSwiGLU模块，在SwiGLU前馈块中加入深度可分离短卷积，增强非线性。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 ConvSwiGLU",
+        "quote": "3.1 ConvSwiGLU To strengthen the non-linearity of Universal Transformer, we introduce a ConvSwiGLU (motivation see Section 4.6), which augments the standard SwiGLU feed-forward block with a depthwise short convolution."
+      }
+    },
+    {
+      "point": "采用截断循环反向传播（TBPTL），仅对后部分循环计算梯度，提高优化稳定性。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Truncated Backpropagation Through Loops",
+        "quote": "To alleviate this issue, we employ Truncated Backpropagation Through Loops (TBPTL) and only compute gradients for the later loops."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在ARC-AGI 1和2上取得最先进性能，显著优于HRM和TRM。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "URM reaches 53.8% pass@1, outperforming TRM (40.0%) and HRM (34.4%) by large margins. On ARC-AGI 2, URM obtains 16.0% pass@1, nearly tripling HRM and more than doubling TRM."
+      }
+    },
+    {
+      "point": "相比标准Transformer，UT在固定参数和FLOPs下表现更优，体现参数效率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Why Universal Transformer?",
+        "quote": "With only 4× parameters, a UT achieves a pass@1 score of 40.0, dramatically outperforming vanilla Transformers that employ up to 32× more parameters yet remain markedly weaker."
+      }
+    },
+    {
+      "point": "短卷积增强非线性，提升通道混合和注意力表达力。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 Short Convolution",
+        "quote": "4, the incorporation of short convolution into the MLP significantly enhances channel mixing."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ARC-AGI 1、ARC-AGI 2和Sudoku基准，与HRM、TRM对比。",
+      "result": "URM在ARC-AGI 1上pass@1达53.8%，ARC-AGI 2上16.0%，Sudoku上77.6%，均优于基线。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "URM reaches 53.8% pass@1 ... On ARC-AGI 2, URM obtains 16.0% pass@1 ... Sudoku, URM achieves 77.6% accuracy."
+      }
+    },
+    {
+      "setting": "消融实验：移除短卷积或截断反向传播。",
+      "result": "移除短卷积使ARC-AGI 1 pass@1降至45.3%，移除截断反向传播降至40.0%，表明两者均重要。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "w/o Short Conv. 45.3 ... w/o Trunc. Backprop. 40.0"
+      }
+    },
+    {
+      "setting": "非线性消融：替换激活函数或移除注意力softmax。",
+      "result": "用SiLU或ReLU替换SwiGLU导致性能大幅下降，移除softmax导致崩溃，表明非线性是关键。",
+      "evidence": {
+        "page": 9,
+        "section": "4.6 Nonlinearity of Transformers",
+        "quote": "Among these components, the activation function in the MLP plays a particularly critical role: replacing SwiGLU with simpler nonlinearities such as SiLU or ReLU leads to substantial degradation, while completely removing the attention softmax results in a dramatic collapse in performance."
+      }
+    },
+    {
+      "setting": "优化器对比：Muon vs Adamatan2。",
+      "result": "Muon收敛速度近两倍，但最终精度相似。",
+      "evidence": {
+        "page": 10,
+        "section": "4.7 Muon Optimizer",
+        "quote": "On ARC-AGI 2, the Muon-optimized model reaches a pass@1 accuracy of 11.5% in approximately 600,000 training steps, whereas the Adamatan2 baseline requires over 1,300,000 steps to achieve the same performance, corresponding to nearly a twofold speedup in optimization."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "非线性消融中未移除RMSNorm和注意力点积交互，因其难以移除或影响训练稳定性。",
+      "evidence": {
+        "page": 9,
+        "section": "4.6 Nonlinearity of Transformers",
+        "quote": "We note that the model still retains certain forms of nonlinearity that are not ablated in this study, such as the RMSNorm applied after each layer and the dot-product interaction between queries and keys in attention."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在ARC-AGI和Sudoku等抽象推理任务上验证，未涉及自然语言推理或大规模语言建模，因此URM在更广泛任务上的泛化能力未知。",
+    "Wiki 推断：模型规模固定（4层、512隐藏），未探索更大规模或不同深度配置下的性能，可能限制其可扩展性结论。"
+  ],
+  "concepts": [
+    "Universal Reasoning Model (URM)",
+    "ConvSwiGLU",
+    "Truncated Backpropagation Through Loops (TBPTL)",
+    "Universal Transformer",
+    "Adaptive Computation Time (ACT)"
+  ],
+  "research_questions": [
+    "通用Transformer在复杂推理任务上的性能提升主要来源于哪些因素？",
+    "如何通过增强非线性深度计算和优化稳定性进一步提升推理性能？",
+    "URM在ARC-AGI基准上能否达到最先进水平？"
+  ],
+  "study_questions": [
+    "URM的核心架构与标准Transformer有何不同？",
+    "ConvSwiGLU模块如何增强模型的非线性表达能力？",
+    "截断反向传播在训练中起什么作用？其截断长度如何影响性能？"
+  ],
+  "audit_notes": [
+    "作者单位映射：原文首页明确标注所有作者均属Ubiquant，映射状态为explicit，无需修正。",
+    "研究问题：原文摘要明确提及性能来源未充分探索，但未特别强调门控机制，已保留原文表述。",
+    "相关工作：HRM和TRM的limitation均基于原文或对比数据，claim_origin标注正确。",
+    "方法：所有要点均有原文证据支持，未发现无依据内容。",
+    "优势：所有优势均有实验数据支持，basis标注为demonstrated正确。",
+    "实验：所有结果均来自原文表格或文字，未发现错误。",
+    "作者局限性：原文明确说明未消融RMSNorm和点积交互，证据充分。",
+    "Wiki局限性：基于原文实验设置推断，未超出原文范围。",
+    "概念：所有概念均在原文出现，未添加额外概念。",
+    "研究问题与研究问题：均基于原文内容，未发现无依据问题。"
+  ],
+  "audit_issues": []
+}

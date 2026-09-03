@@ -1,0 +1,233 @@
+{
+  "institutions": [
+    "Hasselt University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jeroen Bollen",
+      "institutions": [
+        "Hasselt University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Stijn Vansummeren",
+      "institutions": [
+        "Hasselt University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文证明在无向图上，收敛型循环图神经网络与分级互模拟不变的中止型循环图神经网络具有相同的表达能力，并由此推出收敛型RGNN可表达分级模态μ演算中的所有分类器。",
+  "research_problem": {
+    "text": "循环图神经网络（RGNN）通过反复迭代消息传递直到满足某种停止条件来工作，但不同的停止语义（收敛、输出收敛、中止）导致不同的表达能力。本文旨在厘清这些模型之间的表达能力关系，特别是收敛型RGNN与中止型RGNN的等价性，并回答Bollen等人提出的关于能否实现完全收敛终止的开放问题。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We establish expressiveness re- lationships between these models: over undirected graphs, converging RGNNs are equally expressive as graded-bisimulation-invariant halting RGNNs, while output-converging RGNNs are at least as expres- sive."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Scarselli et al. (2009) 的收敛型RGNN模型",
+      "approach": "要求更新函数为收缩映射，通过Banach不动点定理保证渐近收敛到唯一不动点，但实际中通过阈值判断停止。",
+      "limitation": "原文指出其收敛是渐近的，不一定在有限步内达到精确稳定，且实际停止条件对应中止型RGNN。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "3 Recurrent Graph Neural Networks",
+        "quote": "Converging RGNNs are inspired by the model of Scarselli et al. (2009), who required the update function to be a contraction mapping. By the Banach fixed-point theorem, iterating a contraction guarantees asymptotic convergence to a unique fixed point, but the fixed point need not be reached in finitely many steps. In practice, Scarselli et al. stop when the change between successive iterations falls below a threshold, which corresponds to a halting RGNN in our framework."
+      }
+    },
+    {
+      "work": "Pflueger et al. (2024) 的输出收敛型RGNN模型",
+      "approach": "定义输出为稳定后的分类（若存在），否则为假，但不保证稳定一定发生。",
+      "limitation": "原文指出其构造不保证对所有输入都发生稳定，而本文要求输出收敛对所有输入保证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "3 Recurrent Graph Neural Networks",
+        "quote": "Output-converging RGNNs are inspired by the model of Pflueger et al. (2024), who define the output of a vertex to be the stabilised classification if one exists, and false otherwise. Their semantics assigns an output to every vertex on every graph, but their constructions do not guarantee that stabilisation occurs. We require that output-convergence is guaranteed for all inputs."
+      }
+    },
+    {
+      "work": "Bollen et al. (2025) 的中止型RGNN模型",
+      "approach": "引入显式的中止分类器，当所有顶点同时满足中止条件时停止。",
+      "limitation": "原文指出其简单性定义略有不同，且其构造不保证完全收敛终止，本文回答了该开放问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "This resolves an open question posed by Bollen et al. (2025), who asked whether it is possible to achieve fully convergent termination."
+      }
+    },
+    {
+      "work": "Ahvonen et al. (2024) 的访问-接受语义RGNN",
+      "approach": "顶点在无限运行中若访问指定接受集合则分类为真，可表达ωGML或分级模态替换演算。",
+      "limitation": "原文指出ωGML与µGML在表达力上正交，访问-接受可表达µGML之外的性质（如中心点性质），但µGML也可表达ωGML之外的性质（如不可达性）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "7 Related Work",
+        "quote": "As noted by Ahvonen et al., ωGML and µGML are orthogo- nal in expressivity: visiting-acceptance can express properties not in µGML, such as the centre-point property, while µGML can express properties not in ωGML, such as the non-reachability property (Kuu- sisto 2013)."
+      }
+    },
+    {
+      "work": "Rosenbluth and Grohe (2025) 的带完成位的RGNN",
+      "approach": "每个顶点有完成位，输出由该位首次置1时的特征向量决定，并接收图大小作为额外输入。",
+      "limitation": "原文指出其模型接收图大小作为额外输入，假设不同，与本文不可直接比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "7 Related Work",
+        "quote": "Since their model receives the graph size as additional input, it oper- ates under different assumptions and is not directly comparable to ours."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义三种RGNN输出语义：收敛型（所有顶点特征稳定）、输出收敛型（仅分类稳定）、中止型（显式中止分类器）。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Recurrent Graph Neural Networks",
+        "quote": "Definition 6 (Converging RGNN). A run H0,...,Hk converges if L(Hk)=Hk. ... Definition 7 (Output-converging RGNN). An infinite run H0,H1,... output-converges if there exists k∈N such that Out↑(Hi)=Out↑(Hk) for all i≥k. ... Definition 8 (Halting RGNN). A run H0,...,Hk is complete under halting classifier Hlt if k is the smallest index at which Hlt(Hk(v))=1 for every vertex v."
+      }
+    },
+    {
+      "point": "证明收敛型到中止型的模拟：通过存储当前和前一特征向量，使顶点能本地检测稳定并同时触发中止。",
+      "evidence": {
+        "page": 4,
+        "section": "5 From Converging to Halting",
+        "quote": "The idea is to construct a halting RGNN H whose run H0′,H1′,... satisfies Hi′(v)=Hi(v)|Hi−1(v) for all i≥1. By storing both the current and previous feature vectors, each vertex can locally detect whether its feature has stabilised. When Hk−1=Hk, all vertices will simultaneously detect stabilisation, triggering the system to halt."
+      }
+    },
+    {
+      "point": "证明中止型到收敛型的模拟：提出“交通灯”协议，通过编码当前模拟的中止状态，使顶点在异步情况下协调推进。",
+      "evidence": {
+        "page": 5,
+        "section": "6.1 The Synchronisation Problem",
+        "quote": "(7) We solve this by having each vertex advertise its pre- vious snapshot when it advances, so that neighbours who stayed behind can catch up."
+      }
+    },
+    {
+      "point": "构造收敛型RGNN的配置包含当前快照、当前交通灯、广告快照、广告交通灯，并定义behind、aligned、eager谓词。",
+      "evidence": {
+        "page": 6,
+        "section": "6.3 Configurations",
+        "quote": "Each configuration Cj(v)∈R^{2d+6} has the form: Cj(v)=(κjc(v),τjc(v),κjm(v),τjm(v)), where κjc(v),κjm(v)∈R^d are the current and advertised snapshot respectively, and τjc(v),τjm(v)∈R^3 are the current and advertised traffic light."
+      }
+    },
+    {
+      "point": "通过四个关键引理（Coherence, Completeness, Convergence, Correctness）证明构造的收敛型RGNN正确模拟中止型RGNN。",
+      "evidence": {
+        "page": 7,
+        "section": "6.6 Correctness",
+        "quote": "The correctness argument relies on four key lemmas, which we first state before turning to their proof. The first lemma is Coherence, which provides an invariance relating C's infinite run to H's halting run. ... The remaining three key lemmas, called Completeness, Convergence, and Correctness, intuitively show that C's configurations on NΓ converge to their state at HkΓ, and that for all v∈NΓ, Out(HkΓ(v))=Out(Hk(v))."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次证明收敛型RGNN与分级互模拟不变的中止型RGNN在无向图上表达力等价，解决了Bollen等人提出的开放问题。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We establish expressiveness re- lationships between these models: over undirected graphs, converging RGNNs are equally expressive as graded-bisimulation-invariant halting RGNNs, while output-converging RGNNs are at least as expres- sive."
+      }
+    },
+    {
+      "point": "结合已有结果，推出每个µGML可定义分类器都可由简单收敛型RGNN表达，且该结果在ReLU网络和求和聚合下成立。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4 Main Results",
+        "quote": "Corollary 1. Every vertex classifier definable in µGML is expressible by a simple converging RGNN, and hence also by a simple output-converging RGNN."
+      }
+    },
+    {
+      "point": "提出的“交通灯”协议解决了无全局中止信号下的异步协调问题，是技术上的主要创新。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The main technical challenge is simulating halting RGNNs by converging ones: without a global halting classifier, vertices may locally decide to halt at different times, causing desynchronisation."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "理论证明，无实验。",
+      "result": "本文为纯理论分析，通过构造和逻辑推导证明定理，未进行实验验证。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We establish expressiveness re- lationships between these models: over undirected graphs, converging RGNNs are equally expressive as graded-bisimulation-invariant halting RGNNs, while output-converging RGNNs are at least as expres- sive."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "主要结果仅针对无向图，对于有向图，模拟可能失败，是否所有中止型RGNN都能被收敛型模拟仍开放。",
+      "evidence": {
+        "page": 10,
+        "section": "8 Discussion",
+        "quote": "Hence, whether some halting RGNNs can be faithfully simulated by converging RGNNs on directed graphs remains open."
+      }
+    },
+    {
+      "point": "简单性证明对聚合函数敏感，使用均值聚合时可能无法保持简单性，是否可恢复仍开放。",
+      "evidence": {
+        "page": 10,
+        "section": "8 Discussion",
+        "quote": "Mean aggregation, however, produces rationals: a single ahead neighbour among three yields 1/3, not 1. Since no fixed simple function maps every positive real to 1 and 0 to 0, the thresholding step fails. Whether the simplicity result can be recovered for mean aggregation remains open."
+      }
+    },
+    {
+      "point": "逻辑刻画依赖于分级互模拟的有限Janin-Walukiewicz定理的扩展，该扩展是否成立尚不清楚。",
+      "evidence": {
+        "page": 2,
+        "section": "4 Main Results",
+        "quote": "(2025) recently proved the finitary Janin- Walukiewicz theorem for standard bisimulation; if this extends to graded bisimulation, it follows that ev- ery MSO-definable classifier expressible by a converg- ing or output-converging RGNN is also expressible in µGML."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文为纯理论论文，未提供任何实验数据或实证验证，因此其结论的实用性尚未在真实图数据上得到检验。",
+    "Wiki 推断：主要结果仅针对无向图，对于有向图或带权图等更一般的图结构，结论可能不成立或需要额外条件。",
+    "Wiki 推断：简单性结果依赖于特定的聚合函数（求和），对于其他常见聚合函数（如均值、最大值）的适用性有限。"
+  ],
+  "concepts": [
+    "Recurrent Graph Neural Networks",
+    "Converging RGNN",
+    "Output-converging RGNN",
+    "Halting RGNN",
+    "Graded bisimulation",
+    "Graded modal μ-calculus"
+  ],
+  "research_questions": [
+    "收敛型RGNN与中止型RGNN在无向图上的表达能力是否等价？",
+    "输出收敛型RGNN相对于收敛型RGNN的表达能力如何？",
+    "在简单RGNN（ReLU网络和求和聚合）下，上述等价性是否成立？"
+  ],
+  "study_questions": [
+    "什么是分级互模拟？它与普通互模拟有何区别？",
+    "收敛型RGNN和中止型RGNN的停止条件有何本质不同？",
+    "“交通灯”协议如何解决顶点间的异步协调问题？"
+  ],
+  "audit_notes": [
+    "作者单位映射正确，无需修正。",
+    "所有事实性内容均有原文证据支持，未发现无依据的陈述。",
+    "相关工作的不足均标注为paper_authors，符合原文评价。",
+    "优势标注basis为demonstrated或claimed，与原文相符。",
+    "实验部分明确为理论证明，无实验，符合原文。",
+    "作者局限性均来自原文讨论部分，证据充分。",
+    "wiki_limitations为基于原文的推断，已明确标注为推断。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,294 @@
+{
+  "institutions": [
+    "KAIST",
+    "Mila – Québec AI Institute",
+    "New York University",
+    "Université de Montréal"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Junyeob Baek",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mingyu Jo",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Minsu Kim",
+      "institutions": [
+        "KAIST",
+        "Mila – Québec AI Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mengye Ren",
+      "institutions": [
+        "New York University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yoshua Bengio",
+      "institutions": [
+        "Mila – Québec AI Institute",
+        "Université de Montréal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sungjin Ahn",
+      "institutions": [
+        "KAIST",
+        "New York University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "GRAM 将递归潜在推理建模为随机潜在轨迹，通过变分推断训练，支持多假设探索与宽度方向的推理时扩展，在结构化推理与多解约束满足任务上优于确定性递归基线，并具备无条件生成能力。",
+  "research_problem": {
+    "text": "现有递归推理模型（RRMs）如 HRM、TRM 本质上是确定性的：给定相同输入和初始化，它们只沿单一潜在轨迹收敛到单一预测，无法维持不确定性、考虑替代假设或探索多条潜在轨迹，导致在多解问题中发生模式坍缩。本文研究递归潜在计算能否支持概率性、生成式、多假设推理，同时保持紧凑循环模型的效率。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "Existing RRMs [7–10], however, remain fundamentally deterministic: given the same input and initialization, they follow a single latent trajectory and converge to a single prediction."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers",
+      "approach": "通过共享 Transformer 块重复应用来增加计算深度而不增加参数，但推理是确定性的。",
+      "limitation": "确定性递归将潜在推理路径坍缩为单一吸引子，无法进行概率多假设推理。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2311.12424",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Existing RRMs [7–10], however, remain fundamentally deterministic: given the same input and initialization, they follow a single latent trajectory and converge to a single prediction."
+      }
+    },
+    {
+      "work": "HRM (Hierarchical Reasoning Model)",
+      "approach": "通过迭代潜在状态细化、深度监督和分层潜在动力学进行结构化推理。",
+      "limitation": "确定性递归无法捕获多个解，在多解任务中覆盖率低。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Multi-solution Puzzle Tasks",
+        "quote": "Deterministic Recursion Fails on Multi-Solution Tasks. Table 1 reveals that deterministic recursive models structurally cannot capture multiple solutions, with coverage at most 36.1% across all tasks."
+      }
+    },
+    {
+      "work": "TRM (Tiny Recursive Model)",
+      "approach": "使用共享转换函数进行迭代潜在状态细化，强调小模型上的递归推理。",
+      "limitation": "确定性递归导致模式坍缩，在无条件生成中 FID 高达 303.29。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Exploring GRAM as an Unconditional Generator",
+        "quote": "On MNIST (Table 2), the deterministic baseline TRM exhibits mode collapse (FID 303.29), whereas GRAM produces recognizable digits with IS and FID comparable to D3PM."
+      }
+    },
+    {
+      "work": "Universal Transformers",
+      "approach": "共享 Transformer 块重复应用以增加计算深度，属于确定性递归架构。",
+      "limitation": "确定性递归无法支持概率多假设推理。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Existing RRMs [7–10], however, remain fundamentally deterministic: given the same input and initialization, they follow a single latent trajectory and converge to a single prediction."
+      }
+    },
+    {
+      "work": "Probabilistic Latent State-Space Models (e.g., VRNN, SRNN, Dreamer)",
+      "approach": "使用随机潜在转换和变分推断来捕捉序列数据中的不确定性和多模态动态。",
+      "limitation": "这些模型将随机动力学视为时间观测建模，而非计算过程；GRAM 将其重新解释为推理轨迹。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "3 Related Work",
+        "quote": "GRAM shares this latent state-space view but reinterprets stochastic dynamics as computation rather than temporal observation modeling: latent transitions define possible reasoning trajectories, supporting multi-hypothesis exploration and both conditional pθ(y | x) and unconditional pθ(x) generation."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将递归推理建模为潜在变量生成过程：条件分布 pθ(y|x) 通过对随机潜在轨迹 τ 的边缘化得到，轨迹由马尔可夫随机转移定义。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Architecture",
+        "quote": "GRAM models the conditional distri- bution pθ(y | x) by marginalizing over stochas- tic latent reasoning trajectories."
+      }
+    },
+    {
+      "point": "随机潜在转移：在每个递归步，先计算确定性更新 u_t，然后从状态相关的 Gaussian 中采样扰动 ε_t 并加到 u_t 上，形成随机轨迹。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Architecture",
+        "quote": "Concretely, GRAM realizes this transition as a learned stochastic residual perturbation around a deterministic update: at each transition, the model first computes a deterministic update ut from zt−1 and ex, then samples a conditional perturbation from a state-dependent Gaussian, and adds it to ut: ϵt ∼pθ(ϵt | ut) := N \u0000 µθ(ut), σ2 θ(ut)I \u0001 , (4) zt = ut + ϵt."
+      }
+    },
+    {
+      "point": "层次化实例化：潜在状态分为高层 h 和低层 l，低层在单个转移内快速细化 K 次，高层以随机转移更新，随机性仅注入高层。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1 Architecture",
+        "quote": "The high-level component h is updated once per latent transition and carries abstract reasoning state, while the low-level component l is updated K times within a single transition and carries fine-grained intermediate computation."
+      }
+    },
+    {
+      "point": "变分训练：通过最大化 ELBO 联合训练生成参数 θ 和变分参数 φ，使用深度监督和截断梯度传播，采用代理目标 L_GRAM。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2 Training",
+        "quote": "we train GRAM with deep supervision over N_sup consecutive supervision steps... we apply truncated gradient propagation [16, 17]... This gives the following surrogate objective for each supervision step"
+      }
+    },
+    {
+      "point": "宽度方向的推理时扩展：通过从学习到的先验中并行采样多条轨迹，并使用多数投票或 LPRM 选择最佳候选。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 Inference-Time Scaling",
+        "quote": "2.3 Inference-Time Scaling GRAM supports two complementary axes of inference-time scaling: depth, by varying the number of recursive transitions, and width, by sampling multiple latent reasoning trajectories in parallel."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比确定性递归基线，GRAM 在结构化推理任务上表现更好（Sudoku 97.0% vs TRM 87.4%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 21,
+        "section": "D.1 Additional Results on Challenging Puzzle Benchmarks",
+        "quote": "Method #Params Sudoku ARC-1 ARC-2 Large Reasoning Models Deepseek-R1 671B 0.0 15.8 1.3 Claude 3.7 16k N/A 0.0 28.6 0.7 o3-mini-high N/A 0.0 34.5 3.0 GPT 5.2 (low) N/A – 55.7 9.7 Grok-4-thinking 1.7T – 66.7 16.0 Gemini 3 Pro N/A – 75.0 31.1 Recursive Models Direct Pred 27M 0.0 21.0 0.0 Looped TF 7M 61.3 - - HRM 27M 55.0 40.3 5.0 TRM 7M 87.4 44.6 7.8 GRAM (Ours) 10M 97.0 52.0 11.1 Human Results Avg."
+      }
+    },
+    {
+      "point": "支持多解覆盖：GRAM 在多解任务上覆盖率显著高于确定性递归模型（N-Queens 8x8 覆盖率 90.3% vs TRM 36.1%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Multi-solution Puzzle Tasks",
+        "quote": "# Params Accuracy Coverage Accuracy Coverage Conflict↓ Coverage Conflict↓ Coverage Direct Pred (8 layers) ✗ ✗ 27M 40.4±1.1 13.7±1.1 13.6±0.5 1.6±0.2 179.3±4.0 19.9±0.2 198.7±5.0 6.7±0.1 Direct Pred (32 layers) ✗ ✗ 100M 40.2±1.3 13.6±1.1 13.1±0.4 1.6±0.2 174.0±18.0 19.1±1.7 227.7±34.5 6.5±1.9 Looped TF ✓ ✗ 7M 68.4±3.7 23.6±1.9 50.0±7.6 6.2±3.2 136.0±16.1 20.5±1.5 157.3±9.0 7.2±0.7 HRM ✓ ✗ 27M 78.7±2.9 26.7±1.3 37.4±0.3 4.7±0.1 109.7±1.5 21.8±0.3 164.3±21.6 8.9±1.7 TRM ✓ ✗ 7M 66.8±5.7 36.1±22.5 17.5±11.2 2.0±1.3 109.3±3.1 22.3±0.6 170.7±17.9 6.8±0.3 AR ✗ ✓ 10.6M 96.3±1.0 84.8±0.8 90.0±2.2 53.2±0"
+      }
+    },
+    {
+      "point": "宽度扩展提供新的测试时扩展轴：并行采样可超越深度扩展的性能（GRAM 20 样本 16 迭代优于 TRM 320 迭代）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Challenging Puzzle Tasks",
+        "quote": "Notably, GRAM with N = 20 samples at 16 iterations outperforms all deterministic baselines at 320 iterations, including TRM (97.0% vs 90.5%), despite comparable computational budget."
+      }
+    },
+    {
+      "point": "随机引导是通用扩展：在多种递归架构上添加随机引导均带来一致提升。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 Ablation Study",
+        "quote": "Table 3a shows that stochastic guidance (SG) improves performance regardless of the underlying architecture: SG alone lifts the flat Looped TF baseline, and combining SG with deep supervision already reaches 100% on N-Queens."
+      }
+    },
+    {
+      "point": "无条件生成能力：GRAM 能生成有效的 Sudoku 板（99.05% 有效性）和可识别的 MNIST 图像，而确定性 TRM 出现模式坍缩。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Exploring GRAM as an Unconditional Generator",
+        "quote": "On MNIST (Table 2), the deter- ministic baseline TRM exhibits mode collapse (FID 303.29), whereas GRAM produces recognizable dig- its with IS and FID comparable to D3PM."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sudoku-Extreme 和 ARC-AGI 挑战；基线包括直接预测、Looped TF、HRM、TRM。",
+      "result": "GRAM 在所有基准上优于递归基线：Sudoku 97.0% vs TRM 87.4%，ARC-1 52.0% vs TRM 44.6%，ARC-2 11.1% vs TRM 7.8%。",
+      "evidence": {
+        "page": 21,
+        "section": "D.1 Additional Results on Challenging Puzzle Benchmarks",
+        "quote": "Method #Params Sudoku ARC-1 ARC-2 Large Reasoning Models Deepseek-R1 671B 0.0 15.8 1.3 Claude 3.7 16k N/A 0.0 28.6 0.7 o3-mini-high N/A 0.0 34.5 3.0 GPT 5.2 (low) N/A – 55.7 9.7 Grok-4-thinking 1.7T – 66.7 16.0 Gemini 3 Pro N/A – 75.0 31.1 Recursive Models Direct Pred 27M 0.0 21.0 0.0 Looped TF 7M 61.3 - - HRM 27M 55.0 40.3 5.0 TRM 7M 87.4 44.6 7.8 GRAM (Ours) 10M 97.0 52.0 11.1 Human Results Avg."
+      }
+    },
+    {
+      "setting": "N-Queens (8x8, 10x10) 和 Graph Coloring (8-vertex, 10-vertex) 多解任务；基线包括直接预测、Looped TF、HRM、TRM、AR、MDLM。",
+      "result": "GRAM 在 N-Queens 8x8 达到 99.7% 准确率，覆盖率 90.3%；在 Graph Coloring 上冲突边降至 2.7（8-vertex），优于 AR 的 19.0。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Multi-solution Puzzle Tasks",
+        "quote": "The gap is more pronounced on Graph Coloring, where GRAM reduces conflict edges to 2.7 and 3.3 on 8- and 10-vertex tasks, compared to 19.0 and 61.3 for AR."
+      }
+    },
+    {
+      "setting": "无条件生成：Sudoku 生成（空板）和 binarized MNIST 图像生成；基线包括 D3PM、VAE、TRM。",
+      "result": "GRAM 生成 Sudoku 板有效性 99.05%（10.9M 参数，16 步），优于 D3PM-Big（55.1M 参数，1000 步，91.33%）；MNIST 上 FID 随递归步数单调改善（8 步 84.08 到 256 步 73.34）。",
+      "evidence": {
+        "page": 24,
+        "section": "D.5 Additional Experiment Results on Unconditional Sudoku Generation",
+        "quote": "GRAM achieves 99.05% validity, outperforming all D3PM baselines. ... FID 84.08 → 73.34 from 8 to 256 steps"
+      }
+    },
+    {
+      "setting": "消融研究：在 Sudoku-Extreme 和 N-Queens 上测试随机引导、深度监督、层次递归等组件。",
+      "result": "随机引导带来一致增益；去除随机性（仅引导）导致完全失败（0%）；仅随机性在 N-Queens 上崩溃（50.27%）；对 TRM 添加朴素随机性（随机解码或随机初始化）无改善。",
+      "evidence": {
+        "page": 10,
+        "section": "4.4 Ablation Study",
+        "quote": "Neither improves performance, demonstrating that GRAM’s gains stem from the variational framework rather than mere randomness."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "深度监督的序列性限制了训练效率，相比 Transformer 构成扩展至更大基础模型的障碍。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Conclusions and Limitations",
+        "quote": "Despite these strengths, the sequential nature of deep supervision limits training efficiency compared to Transformers, posing a significant barrier to scaling GRAM toward larger foundation models."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖受控的符号推理和简单图像生成任务（Sudoku、ARC-AGI、N-Queens、Graph Coloring、binarized MNIST），未在真实世界或大规模语言模型场景中验证，因此其在实际应用中的泛化能力未知。",
+    "Wiki 推断：与大型推理模型（如 Gemini 3 Pro）相比，GRAM 在 ARC-AGI 上的准确率仍较低（ARC-1 52.0% vs 75.0%），表明在抽象少样本推理上可能不如大规模模型。",
+    "Wiki 推断：并行采样增加推理计算成本，且需要 LPRM 或多数投票来选择候选，可能引入额外开销和选择偏差。"
+  ],
+  "concepts": [
+    "GRAM",
+    "Recursive Reasoning",
+    "Stochastic Latent Trajectory",
+    "Variational Inference",
+    "Inference-time Scaling",
+    "Latent Process Reward Model"
+  ],
+  "research_questions": [
+    "递归潜在计算能否支持概率性、生成式、多假设推理，同时保持紧凑循环模型的效率？",
+    "随机潜在轨迹能否改善结构化推理和多解约束满足任务的性能？",
+    "宽度方向的并行采样能否作为深度扩展的补充，提供新的测试时扩展轴？"
+  ],
+  "study_questions": [
+    "GRAM 如何将递归推理建模为潜在变量生成过程？请解释其条件分布 pθ(y|x) 和随机潜在转移的机制。",
+    "GRAM 的层次化结构（高层 h 和低层 l）如何工作？为什么随机性只注入高层？",
+    "在 N-Queens 和 Graph Coloring 多解任务中，GRAM 相比确定性递归模型（如 TRM）有哪些优势？请结合覆盖率数据说明。"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，与原文一致，无需修正。",
+    "所有事实性内容均附有原文证据，未发现无证据支持的陈述。",
+    "相关工作的不足均标注为 paper_authors，符合原文作者评价。",
+    "优势均标注为 demonstrated，有实验数据支持。",
+    "未发现需要删除或改写的内容。"
+  ],
+  "audit_issues": []
+}

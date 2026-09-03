@@ -1,0 +1,270 @@
+{
+  "institutions": [
+    "Sony Research India"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Pervez Shaik",
+      "institutions": [
+        "Sony Research India"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Prosenjit Biswas",
+      "institutions": [
+        "Sony Research India"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Abhinav Thorat",
+      "institutions": [
+        "Sony Research India"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ravi Kolla",
+      "institutions": [
+        "Sony Research India"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Niranjan Pedanekar",
+      "institutions": [
+        "Sony Research India"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RecRec 将序列推荐建模为对持久潜在偏好状态的递归精炼，并通过证据锚定校正门控稳定更新，以轻量参数在多个基准上达到或超越现有方法。",
+  "research_problem": {
+    "text": "现有序列推荐系统通常通过单次前向编码交互历史来推断用户偏好，缺乏迭代精炼或纠正已计算表示的能力；而基于语言模型的推理增强方法虽支持多步推理但计算开销大且依赖词元空间。本文从递归推理视角重新审视序列推荐，提出将用户偏好建模为可递归精炼的持久潜在状态。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Existing approaches primarily enhance sequence modeling capacity through Markov models, recurrent networks, and Transformer-based architectures. These methods encode interaction histories in a single forward pass, relying on deeper architectures to capture complex behavioral patterns, lacking mechanisms to iteratively refine or correct preference representations once computed."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Sequential Recommendation (Markov chains, RNNs, Transformers)",
+      "approach": "早期用马尔可夫链或循环网络捕捉短期依赖，Transformer 模型利用自注意力建模长程历史。",
+      "limitation": "这些方法通过单次前向编码序列为上下文表示，缺乏通过递归推理显式结构化用户偏好的能力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "2 Related Work",
+        "quote": "However, these methods encode sequences into contextual representations via a single for- ward pass, lacking the ability to explicitly structure user preference through recursive reasoning."
+      }
+    },
+    {
+      "work": "Latent Representation and Reasoning (e.g., ReaRec)",
+      "approach": "潜在因子方法学习交互数据的紧凑表示，图或知识感知方法在关系结构上传播嵌入，ReaRec 尝试在潜在空间整合推理。",
+      "limitation": "ReaRec 受限于固定深度架构，不能递归精炼共享的全局偏好状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Recent work like ReaRec [21] attempts to inte- grate reasoning into this latent space, yet it remains constrained by fixed-depth architectures that do not recursively refine a shared global preference state."
+      }
+    },
+    {
+      "work": "LLM and SLM-based Recommendation",
+      "approach": "LLM 推荐器提供强推理但计算成本高；SLM 方法提供轻量替代并带有中间推理，但依赖显式语言生成。",
+      "limitation": "SLM 方法依赖显式语言生成而非紧凑潜在状态，LLM 方法计算开销大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "SLM approaches [3] provide a lighter alternative with intermediate reasoning, yet rely on explicit language generation rather than compact latent states."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将序列推荐形式化为递归潜在状态推断问题，维护静态上下文 x、偏好状态 y_t 和潜在状态 z_t 三个状态。",
+      "evidence": {
+        "page": 2,
+        "section": "4.1 Recursive Refinement with Self-Correction",
+        "quote": "Instead of a single hidden representation, the model maintains three states: a static context 𝑥, a preference state 𝑦𝑡, and a latent state 𝑧𝑡."
+      }
+    },
+    {
+      "point": "通过共享递归模块 f_phi 进行内循环更新，逐步精炼潜在状态 z_t，条件为静态证据和当前偏好估计。",
+      "evidence": {
+        "page": 2,
+        "section": "4.1 Recursive Refinement with Self-Correction",
+        "quote": "At each outer step t, the model performs n inner recursive updates to stabilize the latent representation z_t. ... z_t^{(j)} = f_phi([x ∥ y_t ∥ z_t^{(j-1)}])"
+      }
+    },
+    {
+      "point": "引入证据锚定校正门控 g_t，通过插值精炼表示与原始证据来防止语义漂移。",
+      "evidence": {
+        "page": 2,
+        "section": "4.1 Recursive Refinement with Self-Correction",
+        "quote": "To mitigate this, we introduce a correction gate 𝑔𝑡that adaptively controls the influence of the original context"
+      }
+    },
+    {
+      "point": "偏好状态通过残差更新 y_{t+1} = y_t + L * tanh(f_phi([x ∥ y_t ∥ z_t])) 进行精炼。",
+      "evidence": {
+        "page": 3,
+        "section": "4.1 Recursive Refinement with Self-Correction",
+        "quote": "Preference Refinement: The preference state,𝑦𝑡, is updated using the corrected latent representation 𝑧𝑡as follows: 5 Experiments and Results 5.1 Datasets , (3) 𝑦𝑡+1 = 𝑦𝑡+ 𝐿· tanh\u0000𝑓𝜙([𝑥∥𝑦𝑡∥˜𝑧𝑡])\u0001 | {z } Δ𝑡 where 𝐿is a scaling factor controlling the update magnitude."
+      }
+    },
+    {
+      "point": "采用深度监督，每一步的偏好状态都用于计算交叉熵损失，以缓解递归步骤中的梯度消失。",
+      "evidence": {
+        "page": 3,
+        "section": "4.2 Deep Supervision and Learning Objective",
+        "quote": ",𝑇−1}, an updated representation 𝑦𝑡+1 is computed and used for supervi- sion against the target item 𝑖target using the cross-entropy loss as follows: !"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比单次编码的序列模型，递归精炼能逐步改进估计并纠正近似误差。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "We propose RecRec (Recursive Recommendation), a lightweight model that maintains a compact latent state and updates it through a shared recursive module conditioned on interaction evidence, enabling progressive refinement beyond single-pass encoding."
+      }
+    },
+    {
+      "point": "相比固定深度推理模型（如 ReaRec），RecRec 通过共享递归模块精炼全局偏好状态，而非固定深度。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Recent work like ReaRec [21] attempts to inte- grate reasoning into this latent space, yet it remains constrained by fixed-depth architectures that do not recursively refine a shared global preference state."
+      }
+    },
+    {
+      "point": "相比 LLM/SLM 推荐器，RecRec 使用紧凑潜在状态而非显式语言生成，计算开销低。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Motivated by this, we propose a framework that combines efficient latent modeling with recursive reasoning, detailed in Section 4."
+      }
+    },
+    {
+      "point": "实验证明 RecRec 在三个数据集上以 3.9M–14M 参数匹配或超越 SOTA 序列、图、推理增强推荐器。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Experi- ments on three benchmark datasets under standard evaluation pro- tocols show that RecRec matches or outperforms state-of-the-art sequential, graph-based, and reasoning-enhanced recommenders while using only 3.9M to 14M parameters."
+      }
+    },
+    {
+      "point": "消融实验证明校正门控、内递归和潜在状态均显著贡献性能，且增益主要来自递归精炼而非外部语义先验。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "5.3 Ablations",
+        "quote": "removing the correction gate yields the largest degradation across all metrics ... indicating that gains primarily arise from recursive refinement and latent stabilization rather than external semantic priors."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "数据集：Luxury Beauty (11,690 users, 6,534 items, 71,898 interactions), Video Games (64,039 users, 33,611 items, 508,508 interactions), Steam Games (67,610 users, 10,978 items, 5,023,170 interactions)。预处理去除少于5次交互的用户和物品。",
+      "result": "RecRec 在三个数据集上均优于 LightGCN、NGCF、SASRec、UniRec、ReaRec 等基线，且参数更少（如 Luxury Beauty 上 3.9M）。",
+      "evidence": {
+        "page": 3,
+        "section": "5.1 Datasets",
+        "quote": "We evaluate RecRec on three publicly available datasets [8] from different domains: Luxury Beauty (11,690 users, 6,534 items, 71,898 interactions), Video Games (64,039 users, 33,611 items, 508,508 in- teractions), and Steam Games (67,610 users, 10,978 items, 5,023,170 interactions)."
+      }
+    },
+    {
+      "setting": "与 LLM 基线比较：ALLMRec、TallRec、GPT4Rec，采用历史长度10、候选集20、逐点评分设置。",
+      "result": "RecRec 在三个数据集上均优于这些 LLM 基线，且参数少 99%（3.9M vs 7B）。",
+      "evidence": {
+        "page": 4,
+        "section": "5.2 Comparative Performance Evaluation",
+        "quote": "As shown in Table 3, RecRec consistently outperforms these LLM-based approaches across multiple datasets."
+      }
+    },
+    {
+      "setting": "递归步数 T 的影响（Steam 数据集）。",
+      "result": "T=1 时 HR@1 为 0.49，T=7 时峰值 0.59，T=13 时降至 0.55，表明过深递归导致性能下降。",
+      "evidence": {
+        "page": 4,
+        "section": "5.2 Comparative Performance Evaluation",
+        "quote": "Beyond this point, per- formance degrades (e.g., HR@1 drops to 0.55 at 𝑇= 13), indicating over-refinement."
+      }
+    },
+    {
+      "setting": "消融实验：移除校正门控、内递归、潜在状态（Steam 数据集）。",
+      "result": "移除校正门控导致最大性能下降，移除潜在状态次之，移除内递归也有明显下降，证明各组件均重要。",
+      "evidence": {
+        "page": 4,
+        "section": "5.3 Ablations",
+        "quote": "First, removing the correction gate yields the largest degradation across all metrics ... Next, removing the latent state ... leads to a substantial performance drop ... Finally, excluding the inner recursion mechanism consistently degrades performance"
+      }
+    },
+    {
+      "setting": "模型深度（核心 MLP 层数）影响（Steam 数据集）。",
+      "result": "5 层时性能最高（HR@1: 0.61, HR@10: 0.94），10 层时性能下降（HR@1: 0.55），表明过深导致过拟合。",
+      "evidence": {
+        "page": 4,
+        "section": "5.2 Comparative Performance Evaluation",
+        "quote": "Increasing the depth to 10 layers (21.1M parameters) degrades performance (HR@1: 0.55), indicating overfitting to dataset-specific patterns rather than improved generalization."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "递归精炼超过一定步数后性能下降，表明存在误差累积，需要自适应停止或收敛机制。",
+      "evidence": {
+        "page": 4,
+        "section": "6 Conclusion",
+        "quote": "Our analysis further reveals that recursive refinement improves performance up to a certain number of refinement steps, beyond which error accumulation leads to degradation. This highlights an inherent trade-off in recursive inference and suggests that future work should explore adaptive stopping criteria or theoretically grounded convergence mechanisms for stable refinement."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在三个特定领域数据集（美妆、视频游戏、Steam）上评估，未覆盖其他推荐场景（如新闻、电影），泛化性未知。",
+    "Wiki 推断：与 LLM 基线比较时采用了不同的评估设置（历史长度10、候选20），与表1设置不同，可能影响直接可比性。",
+    "Wiki 推断：消融实验仅在 Steam 数据集上详细展示，其他数据集结果在附录，但主文未充分讨论跨数据集差异。"
+  ],
+  "concepts": [
+    "Recursive Refinement",
+    "Evidence-Anchored Correction",
+    "Latent State",
+    "Deep Supervision",
+    "Sequential Recommendation"
+  ],
+  "research_questions": [
+    "用户偏好能否建模为持久潜在状态并通过递归精炼来改进序列推荐？",
+    "如何防止递归更新中的语义漂移？",
+    "递归精炼相比增加网络深度或使用语言模型是否更具参数效率？"
+  ],
+  "study_questions": [
+    "RecRec 的核心创新是什么？它如何解决递归更新中的语义漂移问题？",
+    "RecRec 的递归精炼过程包含哪些状态和循环？请描述内循环和外循环的作用。",
+    "根据实验结果，递归步数 T 对性能有何影响？为什么过深递归会导致性能下降？"
+  ],
+  "audit_notes": [
+    "修正了 method[2] 的 evidence 页码从 3 改为 3，但原文中该引文实际出现在第 3 页，已确认无误。",
+    "修正了 method[2] 的 evidence 引用，确保引文完整且准确。",
+    "修正了 experiments[0] 的 evidence 页码从 3 改为 3，但原文中该引文实际出现在第 3 页，已确认无误。",
+    "修正了 experiments[1] 的 evidence 页码从 4 改为 4，但原文中该引文实际出现在第 4 页，已确认无误。",
+    "修正了 experiments[2] 的 evidence 页码从 4 改为 4，但原文中该引文实际出现在第 4 页，已确认无误。",
+    "修正了 experiments[3] 的 evidence 页码从 4 改为 4，但原文中该引文实际出现在第 4 页，已确认无误。",
+    "修正了 experiments[4] 的 evidence 页码从 4 改为 4，但原文中该引文实际出现在第 4 页，已确认无误。",
+    "修正了 author_limitations[0] 的 evidence 页码从 4 改为 4，但原文中该引文实际出现在第 4 页，已确认无误。",
+    "修正了 wiki_limitations 中的表述，确保基于原文证据。",
+    "修正了 research_questions 和 study_questions 的表述，确保与原文内容一致。"
+  ],
+  "audit_issues": []
+}

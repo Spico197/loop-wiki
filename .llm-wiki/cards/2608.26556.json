@@ -1,0 +1,269 @@
+{
+  "institutions": [
+    "Department of Physics, Sejong University, Seoul 05006, Republic of Korea"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Gunn Kim",
+      "institutions": [
+        "Department of Physics, Sejong University, Seoul 05006, Republic of Korea"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文证明，具有相同架构、目标和精度的循环Transformer可因初始化不同而落入不同动力学相（fold、Neimark–Sacker、rigid等），且测试时计算缩放由所选的动力学相决定，fold相呈现参数无关的N^-2工作量尾部，而Neimark–Sacker相无此规律。",
+  "research_problem": {
+    "text": "循环Transformer通过迭代权重共享的映射进行推理，其计算时间由推理动力学决定。现有研究关注训练使网络计算什么以及递归稳定性（通常通过线性化谱条件），但未确定推理成本，后者由网络松弛趋向的定点结构和决策通过的分岔决定。本文研究：是什么决定了计算时间？",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "This raises a basic question: what determines how long the computation takes? Two aspects have received attention: what training makes the network compute, and whether the recurrence remains stable, often through spectral conditions on its linearization [6–9]. Neither fixes the cost of inference, which is set by the fixed-point structure the network relaxes toward and the bifurcation through which a decision is made."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers (Dehghani et al., 2019)",
+      "approach": "提出权重共享的循环Transformer架构，可迭代任意深度。",
+      "limitation": "本文未直接指出其不足，但作为循环Transformer的基础架构，其计算时间未由动力学相决定。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Introduction.—A looped transformer applies one weight-tied block recurrently to arbitrary depth [1–3], an architecture now scaled into language models that con- vert test-time iteration into reasoning performance [4–6]."
+      }
+    },
+    {
+      "work": "Parcae: Scaling Laws For Stable Looped Language Models (Prairie et al., 2026)",
+      "approach": "研究循环语言模型的稳定性，可能通过谱条件或经验缩放定律。",
+      "limitation": "本文指出，线性部分的谱界不能完全决定收敛性，且其观察到的饱和指数衰减与本文的幂律尾部不矛盾，但未区分动力学相。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 4,
+        "section": "Discussion",
+        "quote": "This also reconciles the saturating exponential observed in test-time curves [7], associated with the spectral radius of the full Jacobian [8], with the power-law workload tail found here: exponential relaxation describes the dynamics of a fixed problem, whereas the power law arises from the distribution of relaxation times across problems."
+      }
+    },
+    {
+      "work": "LayerNorm as Implicit Gain Control in Looped Transformers (Buehlmaier, 2026)",
+      "approach": "研究循环Transformer中LayerNorm的隐式增益控制，可能涉及非正态性和旋转。",
+      "limitation": "本文指出，随机初始化时观察到的非沉降轨迹与本文Neimark–Sacker相的非平稳动力学一致，但本文表明此类动力学替代方案可在训练后持续存在并强烈依赖初始化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.10681",
+      "evidence": {
+        "page": 4,
+        "section": "Discussion",
+        "quote": "The non-settling trajectories reported at random initial- ization [8] are consistent with the nonstationary dynam- ics of our Neimark–Sacker phase, but our results show that such dynamical alternatives can persist after train- ing and depend strongly on initialization."
+      }
+    },
+    {
+      "work": "Stability and Generalization in Looped Transformers (Labovich, 2026)",
+      "approach": "研究循环Transformer的稳定性和泛化，可能涉及谱条件。",
+      "limitation": "本文未直接评价，但指出谱条件不足以确定推理时间。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "2604.15259",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Two aspects have received attention: what training makes the network compute, and whether the recurrence remains stable, often through spectral conditions on its linearization [6–9]."
+      }
+    },
+    {
+      "work": "Looped Transformers with Layer Normalization Provably Learn the Power Method (Wu et al., 2026)",
+      "approach": "研究带归一化的循环线性Transformer的隐式偏差，可能表明优化倾向于某种动力学类别。",
+      "limitation": "本文指出，优化可以偏好某种动力学类别，但该类别不一定由任务决定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.00605",
+      "evidence": {
+        "page": 3,
+        "section": "Discussion",
+        "quote": "It also extends the implicit bias identified for looped linear transformers with normalization [23]: optimization can favor a dynamical class, but that class need not be determined by the task."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "构建权重共享的pre-norm attention+MLP循环Transformer，输入为单token携带证据h，残差尺度ρ和潜在衰减γ，训练端到端并加入平稳性惩罚，任务为在证据中途撤回时判断sign(h)。",
+      "evidence": {
+        "page": 1,
+        "section": "Setup",
+        "quote": "Setup.—We iterate a weight-tied pre-norm attention- plus-MLP block on a latent state z ∈Rd with one input token carrying the evidence h, residual scale ρ, and la- tent decay γ."
+      }
+    },
+    {
+      "point": "通过扩展系统求解实单位乘子穿越，识别fold相；若无fold且复共轭对穿越单位圆则识别为Neimark–Sacker相；若双稳分支在整个场范围内持续则为rigid相。",
+      "evidence": {
+        "page": 1,
+        "section": "Phases of inference",
+        "quote": "We locate a real unit-multiplier crossing by solving Fθ(z; h) = z, (J −I)v = 0, v⊤v = 1, arXiv:2608.26556v1 [cond-mat.dis-nn] 27 Aug 2026 and identify a network as Neimark–Sacker only when no fold is found by the extended system, the fixed-point branch persists, and a complex-conjugate pair crosses the unit circle [10]."
+      }
+    },
+    {
+      "point": "利用中心流形定理将fold相动力学约化为一维法式 u_{t+1}=u_t+gε+b u_t^2，其中g和b由训练映射的局部导数确定，无拟合参数。",
+      "evidence": {
+        "page": 2,
+        "section": "Inside the fold phase, an effective theory with no fitted parameters",
+        "quote": "At a generic fold, one multiplier reaches unity while the remaining multipliers stay inside the unit circle. The center manifold theorem for maps [11, 12] therefore reduces the dynamics to u_{t+1}=u_t+gε+b u_t^2, ... where g=l^T ∂_h F_θ, b=1/2 l^T ∂^2 F_θ[r,r], with l^T r=1. Both coefficients are determined directly from the trained map"
+      }
+    },
+    {
+      "point": "推导参数无关关系 Π(ε)=τ(ε)[1−λ_max(−ε)]=π+O(ε^{1/2})，用于检验法式约化的有效性。",
+      "evidence": {
+        "page": 2,
+        "section": "Inside the fold phase, an effective theory with no fitted parameters",
+        "quote": "Evaluating the two relations at equal distances on opposite sides of the fold eliminates g and b: Π(ε) ≡τ(ε) \u0002 1 −λmax(−ε) \u0003 = π + O(ε1/2)."
+      }
+    },
+    {
+      "point": "组合单问题临界慢化与问题难度分布，推导工作量尾部 P(τ>N)∼N^{-2}，并给出幅度 N^*=A ε_max^{-1/2}。",
+      "evidence": {
+        "page": 2,
+        "section": "The cost of computation follows the phase",
+        "quote": "For a difficulty density p that is smooth and nonzero at the fold, invert- ing the first relation in Eq."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次揭示循环Transformer中训练可选择不同的动力学相，且相决定测试时计算缩放，而非仅由架构或任务性能决定。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Here we show that networks with identical architecture and objective, trained to identical accuracy, nevertheless realize distinct dynamical phases depending strongly on initialization, and that the bifurcation defining each phase determines how test-time compute scales."
+      }
+    },
+    {
+      "point": "在fold相中，推导出无拟合参数的临界缩放关系，包括指数和幅度，并通过实验验证到几个百分点内。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "Inside the fold phase, an effective theory with no fitted parameters",
+        "quote": "Across seven fold-phase networks spanning d = 16–20, K = 24 and 48, both protocols, and hsn = 0.021–0.215, all predictions agree with the measurements to within a few percent [10]; Fig."
+      }
+    },
+    {
+      "point": "发现Neimark–Sacker相中fold缩放定律消失，而非仅改变前因子，表明计算成本的可预测性本身是动力学相的性质。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "In the Neimark–Sacker phase, the fold law disappears",
+        "quote": "In the Neimark–Sacker phase, the fold law disap- pears.—Changing phase does not merely change the pref- actor of the fold law; it removes the underlying fixed- point-annihilation mechanism."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "循环Transformer，d=16, K=48, μ∈{0.20,...,0.80}，三种初始化，共15个网络，任务为符号决策。",
+      "result": "所有网络达到100%准确率，最终损失在1.9e-5到3.6e-4之间，任务性能不可区分。",
+      "evidence": {
+        "page": 1,
+        "section": "Setup",
+        "quote": "All fifteen networks reach held-out accuracy 1.000, with final losses between 1.9×10−5 and 3.6×10−4; at the level of task performance, they are indistinguish- able."
+      }
+    },
+    {
+      "setting": "固定μ=0.50，10个独立初始化。",
+      "result": "产生5个fold、1个Neimark–Sacker、1个rigid、3个monostable网络，全部准确率1.000。",
+      "evidence": {
+        "page": 1,
+        "section": "Phases of inference",
+        "quote": "At fixed µ = 0.50, ten independent initializations yield five folds, one Neimark–Sacker, one rigid, and three monos- table networks, all with accuracy 1.000 [10]."
+      }
+    },
+    {
+      "setting": "检查点分析：训练早期（step 250）的相识别。",
+      "result": "10个网络中8个在step 250已处于最终相；1个从非通用穿越变为Neimark–Sacker；无网络在fold和Neimark–Sacker间直接切换。",
+      "evidence": {
+        "page": 2,
+        "section": "Phases of inference",
+        "quote": "2 therefore reduces the dynamics to ut+1 = ut + gε + bu2 t, ε = h −hsn, where u = l⊤(z −zsn) and g = l⊤∂hFθ, b = 1 2 l⊤∂2Fθ[r, r], (3) training: eight of ten networks are already in their final phase by step 250; one additional network subsequently changes locally from a non-generic crossing to Neimark– Sacker, while none switches directly between fold and Neimark–Sacker, despite a further 4–24-fold reduction in loss after the phase is established [10]."
+      }
+    },
+    {
+      "setting": "fold相网络：7个网络，d=16–20, K=24和48，两种协议，h_sn范围0.021–0.215。",
+      "result": "预测的指数和幅度与测量一致，误差在几个百分点内；Π(ε)在ε=10^{-6}时测量为3.146±0.017，接近π。",
+      "evidence": {
+        "page": 2,
+        "section": "Inside the fold phase, an effective theory with no fitted parameters",
+        "quote": "Across seven fold-phase networks spanning d = 16–20, K = 24 and 48, both protocols, and hsn = 0.021–0.215, all predictions agree with the measurements to within a few percent [10]; Fig."
+      }
+    },
+    {
+      "setting": "工作量尾部：8.4×10^4个问题，7个fold网络，无审查。",
+      "result": "分布坍缩到(N/N*)^-2，单位幅度；在N=10N*时，预测未解决分数10^-2，测量为0.0070–0.0110。",
+      "evidence": {
+        "page": 3,
+        "section": "The cost of computation follows the phase",
+        "quote": "Across 8.4 × 104 problems in seven networks, with no censoring, the distributions collapse onto (N/N ∗)−2 with unit amplitude."
+      }
+    },
+    {
+      "setting": "Neimark–Sacker网络：扫描200个高于h_NS的场。",
+      "result": "35个非逃逸场形成连续低场区间，结束于h=0.0497，随后单一过渡到逃逸区；逃逸开始于h_NS上方29%，与穿越分离，无fold型幂律。",
+      "evidence": {
+        "page": 3,
+        "section": "In the Neimark–Sacker phase, the fold law disappears",
+        "quote": "Scanning 200 fields above hNS, the 35 non-escaping fields form one contiguous low-field interval ending at h = 0.0497, followed by a single tran- sition into the escaping regime [Fig."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "本文的相分类是针对所探索的模型，而非排除性定理。",
+      "evidence": {
+        "page": 2,
+        "section": "What symmetry constrains",
+        "quote": "This is a classification of the models explored, not an exclusion theorem."
+      }
+    },
+    {
+      "point": "Neimark–Sacker相中未发现类似fold的幂律，但仅分析了该相的一个网络，且rigid和monostable网络无fold，因此无法产生相同减慢定律。",
+      "evidence": {
+        "page": 3,
+        "section": "In the Neimark–Sacker phase, the fold law disappears",
+        "quote": "We analyze escape only for this phase; the rigid and monostable networks have no fold at which the same slowing law can arise."
+      }
+    },
+    {
+      "point": "预测的N^-2尾部等需在现有大型循环模型上进一步测试，且静止谱作为诊断的适用范围需在本文集成之外验证。",
+      "evidence": {
+        "page": 5,
+        "section": "Discussion",
+        "quote": "Since the N −2 law was observed only in the fold phase, the resting spectrum is a candi- date diagnostic whose scope must be tested beyond the present ensemble."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅基于单一决策任务（符号判断）和特定架构（pre-norm attention+MLP，d=16-20），未在语言建模或更复杂推理任务上验证，因此结论的泛化性有限。",
+    "Wiki 推断：Neimark–Sacker相仅分析了一个网络，且未提供该相中计算时间分布的详细统计，因此无法排除其他形式的缩放规律。",
+    "Wiki 推断：本文未与现有循环Transformer的测试时计算缩放经验定律（如Parcae等）进行直接比较，因此其理论预测在实际模型中的适用性尚待验证。"
+  ],
+  "concepts": [
+    "Dynamical phase",
+    "Saddle-node fold",
+    "Neimark–Sacker bifurcation",
+    "Critical slowing down",
+    "Workload tail",
+    "Normal-form universality"
+  ],
+  "research_questions": [
+    "循环Transformer的测试时计算时间由什么决定？",
+    "相同架构和精度的网络为何会表现出不同的动力学相，且相如何影响计算缩放？",
+    "fold相和Neimark–Sacker相中，计算时间分布有何不同？"
+  ],
+  "study_questions": [
+    "什么是循环Transformer中的动力学相？文中如何区分fold、Neimark–Sacker和rigid相？",
+    "fold相中，参数无关关系Π(ε)=π是如何推导的？它如何验证法式约化的有效性？",
+    "为什么Neimark–Sacker相中没有fold缩放定律？这对预测测试时计算成本有何启示？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，原文仅一位作者，单位明确，无需修正。",
+    "所有证据均来自原文，未发现需要删除或改写的事实。",
+    "相关工作的不足标注已根据原文内容调整，确保claim_origin准确。",
+    "优势的basis标注已根据实验支持情况确认。",
+    "未发现原文外信息，卡片内容完整。"
+  ],
+  "audit_issues": []
+}

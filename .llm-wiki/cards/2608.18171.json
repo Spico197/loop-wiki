@@ -1,0 +1,279 @@
+{
+  "institutions": [
+    "Department of Computer Science and Technology, University of Cambridge, United Kingdom"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Andrei Cristian Popescu",
+      "institutions": [
+        "Department of Computer Science and Technology, University of Cambridge, United Kingdom"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haitz Sáez de Ocáriz Borde",
+      "institutions": [
+        "Department of Computer Science and Technology, University of Cambridge, United Kingdom"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pietro Liò",
+      "institutions": [
+        "Department of Computer Science and Technology, University of Cambridge, United Kingdom"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过受控实验表明，循环语言模型（包括原生和改造的）在组合式工具调用任务上普遍优于非循环基线，且增加循环深度通常提升多步工具使用性能，而自适应推理能以更少的平均迭代实现更优的计算-性能权衡。",
+  "research_problem": {
+    "text": "循环语言模型在推理基准上表现良好，但其在智能体工具使用中的潜力尚未被充分探索。本文研究在组合式工具调用场景中，循环语言模型是否能改善需要协调多个API调用、维护中间状态并保持跨工具依赖的结构化决策。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Looped Language Models Improve Compositional Tool Calling Andrei Cristian Popescu Haitz Sáez de Ocáriz Borde Pietro Liò acp96@cam.ac.uk hs788@cam.ac.uk pl219@cam.ac.uk Department of Computer Science and Technology University of Cambridge, United Kingdom Abstract Looped language models have shown promising results on reasoning benchmarks, yet their potential for agentic tool use remains largely unexplored."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "通过重复应用共享Transformer块增加有效深度，实现参数共享和自适应计算。",
+      "limitation": "本文指出这些循环架构在推理基准上表现良好，但未在工具使用场景中验证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Recurrent Depth and Latent Computation Looped Transformers increase effective model depth by repeatedly applying a shared Transformer block, decoupling test-time computation from param- eter count."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models",
+      "approach": "通过隐式方程定义无限深度网络，平衡表达性和计算效率。",
+      "limitation": "本文未明确提及DEQ在工具使用上的不足，但指出循环模型在推理基准上的成功尚未迁移到工具使用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Early recurrent and parameter-sharing architectures include the Universal Transformer [Dehghani et al., 2019], Deep Equilibrium Models [Bai et al., 2019], and ALBERT [Lan et al., 2020]."
+      }
+    },
+    {
+      "work": "ALBERT",
+      "approach": "通过跨层参数共享减少参数量，同时保持性能。",
+      "limitation": "本文未明确提及ALBERT在工具使用上的不足，但指出循环模型在推理基准上的成功尚未迁移到工具使用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Early recurrent and parameter-sharing architectures include the Universal Transformer [Dehghani et al., 2019], Deep Equilibrium Models [Bai et al., 2019], and ALBERT [Lan et al., 2020]."
+      }
+    },
+    {
+      "work": "ReAct",
+      "approach": "将推理与行动交错，使语言模型能够调用工具并观察结果。",
+      "limitation": "本文指出这些方法主要通过外部规划、检索或执行策略增强工具使用，而非通过额外的潜在迭代计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Unlike these approaches, which primarily enhance tool use through external planning, retrieval, or execution strategies, our work investigates whether additional latent iterative computation in looped Transformers benefits compositional tool calling."
+      }
+    },
+    {
+      "work": "Toolformer",
+      "approach": "语言模型通过自监督注释学习API使用。",
+      "limitation": "同上，本文指出这些方法主要通过外部规划、检索或执行策略增强工具使用，而非通过额外的潜在迭代计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Unlike these approaches, which primarily enhance tool use through external planning, retrieval, or execution strategies, our work investigates whether additional latent iterative computation in looped Transformers benefits compositional tool calling."
+      }
+    },
+    {
+      "work": "MRKL",
+      "approach": "将请求路由到专门的神经和符号模块。",
+      "limitation": "同上，本文指出这些方法主要通过外部规划、检索或执行策略增强工具使用，而非通过额外的潜在迭代计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Unlike these approaches, which primarily enhance tool use through external planning, retrieval, or execution strategies, our work investigates whether additional latent iterative computation in looped Transformers benefits compositional tool calling."
+      }
+    },
+    {
+      "work": "HuggingGPT",
+      "approach": "将任务分解为可执行的工作流。",
+      "limitation": "同上，本文指出这些方法主要通过外部规划、检索或执行策略增强工具使用，而非通过额外的潜在迭代计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Unlike these approaches, which primarily enhance tool use through external planning, retrieval, or execution strategies, our work investigates whether additional latent iterative computation in looped Transformers benefits compositional tool calling."
+      }
+    },
+    {
+      "work": "LLM Compiler",
+      "approach": "构建依赖感知的执行图，调度顺序和并行函数调用。",
+      "limitation": "同上，本文指出这些方法主要通过外部规划、检索或执行策略增强工具使用，而非通过额外的潜在迭代计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Unlike these approaches, which primarily enhance tool use through external planning, retrieval, or execution strategies, our work investigates whether additional latent iterative computation in looped Transformers benefits compositional tool calling."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "评估原生循环模型Ouro-1.4B和Ouro-2.6B，以及基于OLMo-2-1B和Llama-3.2-1B的改造循环模型，在受控监督微调条件下与非循环基线比较。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 Model Families and Variants",
+        "quote": "First, we compare the looped Ouro-1.4B and Ouro-2.6B models against standard Transformer baselines from the Qwen3 and Llama families at similar parameter scales."
+      }
+    },
+    {
+      "point": "使用三个基准：BFCL v3（单轮、非live）、NESTful和API-Bank，分别评估独立API调用、组合多工具推理和层次化工具执行。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Evaluation Benchmarks",
+        "quote": "We evaluate tool use performance using three benchmarks covering different aspects of function calling: BFCL v3, NESTful, and API-Bank. These benchmarks aim to assess isolated API invocation, compositional multi-tool reasoning, and hierarchical tool execution."
+      }
+    },
+    {
+      "point": "采用固定深度推理和自适应推理两种协议，通过改变推理时的循环迭代次数来隔离循环计算的影响。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Analyzing the Effect of Iterative Computation",
+        "quote": "4.3 Analyzing the Effect of Iterative Computation We evaluate the effect of successive recurrent iterations using both fixed-depth and adaptive inference protocols."
+      }
+    },
+    {
+      "point": "所有受控模型在Hermes函数调用数据集上进行监督微调，使用相同的优化设置和LoRA配置，确保公平比较。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 Model Families and Variants",
+        "quote": "All experiments use a maximum sequence length of 4,096 tokens, a 90/10 train-validation split, two training epochs, AdamW with learning rate 2 × 10−5, cosine learning-rate decay with 3% warmup, gradient accumulation of 2, per-device batch size of 2, LoRA rank 32, and bf16 precision."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "循环语言模型在组合式工具调用任务上优于非循环基线，特别是在多调用和依赖感知的任务上。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5 Results",
+        "quote": "In both experimental settings, looped models perform better on compositional tool-calling tasks, whereas gains on isolated API invocation are smaller and model-dependent."
+      }
+    },
+    {
+      "point": "增加循环深度通常提升多步工具使用性能，且自适应推理能以更少的平均迭代实现更好的计算-性能权衡。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5 Results",
+        "quote": "Figure 2 shows that BFCL accuracy generally rises with recurrent depth, with the largest gains on compositional categories. ... Adaptive inference yields a better performance–compute trade-off for both Ouro models. It recovers most of the gains from deeper recurrence while using fewer loop iterations per generated token."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "BFCL v3：比较Ouro-1.4B/2.6B与Qwen3/Llama基线，以及改造循环模型与非循环父模型，报告AST准确率。",
+      "result": "循环模型在Parallel和Parallel-Multiple等组合类别上提升最大，Simple类别差异最小。",
+      "evidence": {
+        "page": 6,
+        "section": "5 Results",
+        "quote": "Larger gains appear on the compositional categories, particularly Parallel and Parallel- Multiple."
+      }
+    },
+    {
+      "setting": "NESTful：评估层次化工具使用，报告Win Rate等指标。",
+      "result": "Ouro模型在完整评估上提升，固定深度子集显示额外循环也能改善改造模型的层次化工作流。",
+      "evidence": {
+        "page": 6,
+        "section": "5 Results",
+        "quote": "NESTful shows a similar pattern, where the Ouro models improve on the full evaluation, while the fixed-depth subset indicates that additional recurrence can also benefit the retrofitted models on hierarchical workflows."
+      }
+    },
+    {
+      "setting": "API-Bank：评估独立API调用，报告Call Correctness、Exact和Parse。",
+      "result": "循环模型与基线差异较小，表明在孤立API调用上增益有限。",
+      "evidence": {
+        "page": 6,
+        "section": "5 Results",
+        "quote": "API-Bank shows much smaller differences, consistent with its greater emphasis on individual API selection and argument generation."
+      }
+    },
+    {
+      "setting": "固定深度推理：在BFCL和NESTful子集上改变循环迭代次数（Ouro深度1-4，改造模型1,2,4,8）。",
+      "result": "BFCL准确率随深度增加而上升，组合类别提升最大；NESTful Win Rate也随深度增加。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Results",
+        "quote": "NESTful exhibits the same depth effect: Win Rate increases as the number of recurrent iterations grows (Figure 3)."
+      }
+    },
+    {
+      "setting": "自适应推理：使用Ouro的预训练退出门，在BFCL和NESTful上评估不同阈值。",
+      "result": "自适应推理在平均迭代更少的情况下达到或超过最佳固定深度配置，实现更好的计算-性能权衡。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Results",
+        "quote": "Figure 4 compares adaptive and fixed-depth inference on BFCL and NESTful. Adaptive inference yields a better performance–compute trade-off for both Ouro models. It recovers most of the gains from deeper recurrence while using fewer loop iterations per generated token, and in several settings matches or exceeds the best fixed-depth configuration at lower average cost."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "Ouro模型没有在相同预训练条件下公开的非循环对应物，因此匹配比较是近似的。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Limitations",
+        "quote": "For the Ouro models in particular, no non-looped counterpart trained under identical pretraining conditions is publicly available, so we approximate a matched comparison by evaluating against both the Qwen3 and Llama families under the same fine-tuning recipe."
+      }
+    },
+    {
+      "point": "所有三个基准都是静态的、单轮评估，未涵盖实时多轮设置。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Limitations",
+        "quote": "Finally, all three benchmarks are static, single-turn evaluations. Extending this analysis to live, multi-turn settings such as the BFCL live and multi-turn categories, where the model must recover from failed executions across an episode, is left to future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文实验仅覆盖BFCL v3的非live单轮类别、NESTful和API-Bank，未评估实时多轮交互或模型从失败执行中恢复的能力，因此结论可能不适用于动态智能体场景。",
+    "Wiki 推断：受控模型规模限于1B-3B参数，且仅使用Hermes函数调用数据集进行微调，未探索更大规模或不同数据分布下的泛化性。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Compositional Tool Calling",
+    "Recurrent Depth",
+    "Adaptive Inference",
+    "Retrofitted Recurrence"
+  ],
+  "research_questions": [
+    "循环语言模型是否在组合式工具调用任务上优于非循环模型？",
+    "增加循环深度是否持续提升多步工具使用性能？",
+    "自适应推理能否在保持性能的同时减少计算开销？"
+  ],
+  "study_questions": [
+    "循环语言模型如何通过重复应用共享Transformer块来增加测试时计算而不增加参数？",
+    "在BFCL、NESTful和API-Bank三个基准中，循环模型在哪些任务上提升最大？为什么？",
+    "固定深度推理与自适应推理在计算-性能权衡上有何差异？自适应推理如何实现更优的权衡？"
+  ],
+  "audit_notes": [
+    "未发现需要修正的问题。"
+  ],
+  "audit_issues": []
+}

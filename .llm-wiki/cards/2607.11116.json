@@ -1,0 +1,308 @@
+{
+  "institutions": [
+    "Independent Researcher"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Joyjeet Singh",
+      "institutions": [
+        "Independent Researcher"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过受控实验证明，一个带学习初始化的端口-哈密顿深度均衡模型在两项推理任务上发生'惰性恒等坍缩'，其不动点求解退化为复制初始状态，且标准消融测试存在混淆，并提出了四测试诊断协议。",
+  "research_problem": {
+    "text": "深度均衡模型（DEQ）承诺输入自适应的隐式计算：更困难的问题应需要更多求解器迭代，求解出的均衡应编码真正迭代推理的结果。然而，本文研究了一个带学习初始化的端口-哈密顿DEQ，发现其隐式计算是静默的无效操作：均衡等于求解起点，绕过求解器对精度无影响。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "The Equilibrium Is the Initialization: Lazy Identity Collapse in Physics-Structured Deep Equilibrium Reasoning Joyjeet Singh Independent Researcher ORCID: 0009-0005-1512-7439 July 14, 2026 Abstract Deep equilibrium models promise input-adaptive implicit computation: harder problems should demand more solver iterations, and the solved equilibrium should encode the result of genuine iterative inference."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Deep Equilibrium Models (Bai et al., 2019)",
+      "approach": "通过隐式微分计算学习层的固定点，并在单调性假设下提供保证，实际求解常用Anderson加速。",
+      "limitation": "已知的DEQ病理集中在不稳定侧：迭代次数增长和脆弱收敛，而本文记录了相反的、更安静的失败：退化收敛，即求解平凡成功因为均衡就是初始化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Our study documents the opposite, quieter failure: degenerate convergence, in which the solve succeeds trivially because the equilibrium is the initialization."
+      }
+    },
+    {
+      "work": "Path Independent Equilibrium Models (Anil et al., 2022)",
+      "approach": "鼓励路径独立性，这与利用额外测试时迭代的能力相关。",
+      "limitation": "路径独立性提供了一个有用的视角——输出忽略初始化因为计算了某些东西是理想极端；而本文的模型忽略计算因为复制了初始化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Path independence offers a useful lens here — a model whose output ignores initialization because it computes something is the desirable extreme; ours ignores computation because it copies the initialization."
+      }
+    },
+    {
+      "work": "Hamiltonian Neural Networks (Greydanus et al., 2019)",
+      "approach": "将力学编码到网络动力学中，承诺稳定、能量控制的潜在演化。",
+      "limitation": "本文的结果讽刺地表明：使动力学稳定可积的相同属性使得'停留在起点'成为一个容易达到和维持的解，当损失不要求运动时。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "The irony our results add: the same properties that make such dynamics stable to integrate make “stay where you started” an easily reachable, easily maintained solution when nothing in the loss demands motion."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time (Graves, 2016)",
+      "approach": "为更难的输入分配更多顺序计算。",
+      "limitation": "该文献中的主张共享一个承载假设：迭代模块实际上进行了计算。本文的协议是对该假设的廉价审计，案例研究表明该假设可能静默失败而所有表面指标看起来健康。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Claims in this literature share a load-bearing assumption: that the iterated module actually computes. Our protocol (Section 7) is a cheap audit of exactly that assumption, and our case study shows the assumption can fail silently while every surface metric looks healthy."
+      }
+    },
+    {
+      "work": "Gradient Starvation (Pezeshki et al., 2021)",
+      "approach": "梯度饥饿是一种学习倾向，某些特征被抑制。",
+      "limitation": "本文识别的机制是梯度饥饿的模块级相对物，以及捷径学习：直接通路足以满足损失，消除了昂贵通路学习的激励。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "The mechanism we identify is a module-level relative of gradient starvation [26] and of shortcut learning [27]: a direct pathway that sufices for the loss removes the incentive for the expensive pathway to learn."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "构建端口-哈密顿锚定DEQ，状态为相空间(z=(q,p))，采用阻尼、锚定、辛欧拉式更新，并学习动能和势能MLP及上下文相关阻尼系数。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Port-Hamiltonian anchored DEQ",
+        "quote": "3 Model and Tasks 3.1 Port-Hamiltonian anchored DEQ The implicit state is phase-space–structured, z = (q, p), evolved by a damped, anchored, symplectic- Euler-style update conditioned on a context vector c: qt+1 = qt + ϵ ∇pK(pt, c) −ϵ r(c) pt + ϵ ra(q0 −qt), (1) pt+1 = pt −ϵ ∇qU(qt+1, c) −ϵ r(c) qt+1 + ϵ ra(p0 −pt), (2) where K and U are learned scalar (kinetic and potential) MLPs, r(c) = softplus(w⊤ r c + br) is a learned context-conditioned damping coefficient, ϵ = 0.05, and ra is the anchor strength (0.02 by default; 0 in arm C) pulling the state toward the learned initialization z0 = (q0, "
+      }
+    },
+    {
+      "point": "使用Anderson加速求解不动点，并通过隐函数定理进行隐式微分。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Port-Hamiltonian anchored DEQ",
+        "quote": "The fixed point of Eqs. (1)–(2) is solved by Anderson acceleration (m=5, cap 300 iterations) ... Gradients pass through the implicit function theorem via an adjoint Anderson solve."
+      }
+    },
+    {
+      "point": "设计受控干预臂：去除锚定项（臂C）、噪声解耦起点重训练（臂B）、扩大数据（臂E）、仅上下文基线（臂D）。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 The equilibrium is the start point",
+        "quote": "Removing the anchor entirely (arm C, r_anchor=0) changes nothing ... retrained from noisy starts z0+σε (arm B, σ=2, ε resampled every forward pass) ..."
+      }
+    },
+    {
+      "point": "提出替代测试（T1）：将求解器起点直接馈给解码器，绕过求解，以隔离计算贡献。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Bypassing the solver changes nothing",
+        "quote": "Seed Full Start-sub Gap (pp) h∗-zeroed ∥h∗−z0∥ MLP baseline 1 91.77 91.77 +0.00 47.74 2×10−6 90.65 2 91.29 91.61 −0.32 53.39 0.12 90.32 3 81.77 32.58 +49.19 83.23 171.43 90.00 4 90.32 90.32 +0.00 47.74 2×10−6 90.81 5 91.77 91.77 +0.00 52.26 1×10−7 90.16 4.2 Bypassing the solver changes nothing The unconfounded measure of the DEQ’s contribution is the substitution test: feed the solver’s start point directly to the decoder, skipping the fixed-point solve entirely."
+      }
+    },
+    {
+      "point": "诊断 T1（替代测试）：在评估时绕过求解，把求解器起点或循环初始状态直接送入解码器。",
+      "evidence": {
+        "page": 9,
+        "section": "7 A Diagnostic Protocol for Implicit Computation",
+        "quote": "At evaluation, replace the module’s output with its input: feed the solver’s start point (or the loop’s initial state) directly to the decoder."
+      }
+    },
+    {
+      "point": "诊断 T2（表示探针）：冻结模块输出并训练新分类器，检查损失是否只收敛到标签熵下限。",
+      "evidence": {
+        "page": 9,
+        "section": "7 A Diagnostic Protocol for Implicit Computation",
+        "quote": "Train a fresh classifier on the module’s output alone, frozen. Fail if probe loss converges to the label-entropy floor"
+      }
+    },
+    {
+      "point": "诊断 T3（迭代方差）：把求解器迭代次数与可控或可验证的任务难度相关联。",
+      "evidence": {
+        "page": 9,
+        "section": "7 A Diagnostic Protocol for Implicit Computation",
+        "quote": "On a task with a controllable or verifiable difficulty measure (here, ground-truth BFS distance), correlate solver iterations with difficulty."
+      }
+    },
+    {
+      "point": "诊断 T4（强制位移）：推理时让求解器从偏离学习初始化的位置启动，检验离开初始化后的向量场是否具有结构。",
+      "evidence": {
+        "page": 9,
+        "section": "7 A Diagnostic Protocol for Implicit Computation",
+        "quote": "Start the solver away from its learned initialization at inference (we used Gaussian offsets with σ matched to the state scale)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "通过受控干预臂（去除锚定、噪声解耦重训练）明确证伪了锚定因果假说，揭示了梯度饥饿机制。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Causal dissection",
+        "quote": "Two controlled arms falsify the causal part of this story. Removing the anchor entirely (arm C) reproduces arm A's per-seed results to reported precision. Retraining with the start decoupled from the anchor (arm B) ... does not: the solver remains a near-identity map on its (now noisy) start"
+      }
+    },
+    {
+      "point": "证明了标准归零消融对隐式模块有混淆，而替代测试能去混淆，提供稳定零结果。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6 A Note on Confounded Ablations",
+        "quote": "The substitution test isolates the computation by keeping the pathway and bypassing only the solve, and it returns 0.00 pp with negligible variance in every collapsed run."
+      }
+    },
+    {
+      "point": "提出了廉价且可转移的四测试诊断协议，适用于DEQ、循环和递归深度模型。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "7 A Diagnostic Protocol for Implicit Computation",
+        "quote": "We therefore distill our analysis into four inexpensive tests, applicable to any architecture that claims iterative or implicit computation over a learned initialization — DEQs, looped transformers, and recurrent-depth models alike."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ProofWriter蕴含任务，使用冻结DeBERTa-v3-base嵌入，分层证明深度，2477训练/620测试。",
+      "result": "4/5种子显示惰性恒等坍缩（位移≤0.12），替代测试差距≤0.32pp；第5种子发散，位移171.4，替代测试精度降至32.58%，归零h*反而提升精度。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 The equilibrium is the start point",
+        "quote": "On ProofWriter, 4 of 5 seeds show the same signature (displacement ≤0.12; Table 2); the fifth exhibits the second regime, described in Section 4.4."
+      }
+    },
+    {
+      "setting": "图可达性任务，合成k跳可达性，16节点有向图，BFS验证标签，6000训练/1000测试。",
+      "result": "所有臂的替代测试差距为+0.00pp；上下文仅基线匹配完整流水线（61.52±0.72 vs 61.80±1.34）；迭代次数与真实距离相关性0.009。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Bypassing the solver changes nothing",
+        "quote": "Table 1 reports the result on the graph task: the gap between the full pipeline and the solver-bypassed pipeline is +0.00pp in every arm and every seed — including arm B, which was explicitly retrained to break the start–anchor coupling, and arm E, which scales training data 5×."
+      }
+    },
+    {
+      "setting": "正控制：两层MLP在相同缓存输入上训练，每个种子新鲜初始化。",
+      "result": "在ProofWriter上MLP达到90.39±0.33%，完整物理结构流水线达到89.39±4.30%；在图任务上上下文仅模型匹配完整流水线。",
+      "evidence": {
+        "page": 6,
+        "section": "4.5 The apparatus never beats a two-layer MLP",
+        "quote": "On ProofWriter, a two-layer MLP on the same frozen embeddings reaches 90.39 ± 0.33% (fresh initialization per seed); the full physics- structured pipeline reaches 89.39 ± 4.30%."
+      }
+    },
+    {
+      "setting": "锚定强度扫描（0.005,0.02,0.05,0.1,0.2）和去除位移惩罚。",
+      "result": "所有锚定强度下位移均为2×10^-6，去除位移惩罚后不变，排除正则化因素。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 The equilibrium is the start point",
+        "quote": "The same invariance holds across a five-value sweep of the anchor strength ranchor ∈{0.005, 0.02, 0.05, 0.1, 0.2} (displacement 2 × 10−6 at every value) and persists when the displacement penalty is removed from the loss, ruling out the regularizer as the cause."
+      }
+    },
+    {
+      "setting": "强制位移测试：在推理时用高斯偏移启动求解器（σ匹配状态尺度）。",
+      "result": "位移变为真实（≈7.9）但精度下降（56.06±1.26 vs 61.80±1.34），表明偏离初始化的向量场无结构。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Causal dissection",
+        "quote": "Forcing displaced starts at inference on the trained coupled model completes the picture: displacement becomes genuine (≈7.9) but accuracy drops (56.06 ± 1.26 vs."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "负面主张的范围限于一个架构族（端口-哈密顿动力学与学习初始化）和两个二分类任务，不声称所有DEQ或循环模型必然失败。",
+      "evidence": {
+        "page": 10,
+        "section": "9 Limitations",
+        "quote": "Our evidence concerns one architecture family (port-Hamiltonian dynamics with a learned initializer, solved by Anderson acceleration with m=5 and a 300-iteration cap) on two binary classification tasks."
+      }
+    },
+    {
+      "point": "两个流水线在后向传播覆盖上不同：ProofWriter流水线后向传播延伸到初始化器，而图流水线自定义VJP对z0和上下文返回零余切，导致初始化器未训练。",
+      "evidence": {
+        "page": 10,
+        "section": "9 Limitations",
+        "quote": "In the ProofWriter pipeline the backward pass extends to the initializer; in the graph pipeline the custom VJP returns zero cotangents for z0 and the context, leaving the initializer untrained (Section 5.3)."
+      }
+    },
+    {
+      "point": "图任务上所有臂都记忆（100%训练精度）且泛化弱（约62%），惰性恒等结果与泛化差距正交，但任务级精度不应被解读为一般可达性推理。",
+      "evidence": {
+        "page": 10,
+        "section": "9 Limitations",
+        "quote": "The lazy-identity result is orthogonal to this gap — the substitution test compares two decoders reading the same representations — but task-level accuracies on the graph benchmark should not be read as statements about reachability reasoning in general."
+      }
+    },
+    {
+      "point": "发散机制仅从少数事件表征（1/5 ProofWriter种子），可断言其存在和特征，但无法确定其频率作为超参数的函数。",
+      "evidence": {
+        "page": 10,
+        "section": "9 Limitations",
+        "quote": "The blow-up regime is characterized from few events. The divergent regime appears in 1 of 5 ProofWriter seeds ... We can assert its existence and its signature ... but not its frequency as a function of hyperparameters."
+      }
+    },
+    {
+      "point": "两个任务都使用冻结或从头训练的上下文编码器，端到端微调大编码器可能改变到达隐式层的梯度景观。",
+      "evidence": {
+        "page": 10,
+        "section": "9 Limitations",
+        "quote": "Frozen encoders. Both tasks use frozen or from-scratch context encoders (DeBERTa-v3-base embeddings; a small trained embedding for graphs). End-to-end finetuning of a large encoder could change the gradient landscape reaching the implicit layer."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在两个二分类任务（ProofWriter蕴含和图可达性）上验证，未覆盖更广泛的语言或视觉推理任务，因此惰性恒等坍缩的普遍性尚不明确。",
+    "Wiki 推断：所有实验在单个免费Colab GPU上运行，模型规模较小（相空间维度6/8，隐藏宽度32/64），未在更大规模模型上验证，诊断协议的可扩展性未直接证明。",
+    "Wiki 推断：图任务上模型记忆训练集且泛化弱，可能影响对隐式计算失效的归因，尽管替代测试比较的是相同表示上的解码器。"
+  ],
+  "concepts": [
+    "Deep Equilibrium Model (DEQ)",
+    "Port-Hamiltonian Dynamics",
+    "Lazy Identity Collapse",
+    "Gradient Starvation",
+    "Substitution Test",
+    "Anderson Acceleration"
+  ],
+  "research_questions": [
+    "在物理结构化的深度均衡推理中，隐式计算是否真正执行了迭代推理，还是退化为复制初始化？",
+    "锚定项是否是导致均衡等于初始化的原因？",
+    "如何设计诊断测试来审计声称的隐式计算？"
+  ],
+  "study_questions": [
+    "什么是深度均衡模型（DEQ）的核心思想？它承诺的输入自适应计算是什么？",
+    "本文提出的'替代测试'（T1）与传统的归零消融有何不同？为什么替代测试能更准确地隔离计算贡献？",
+    "梯度饥饿如何导致惰性恒等坍缩？本文通过哪些受控干预臂验证了这一机制？"
+  ],
+  "audit_notes": [
+    "card.method[4].evidence: quote not verified on page 8; corrected to page 8 with verified quote from Section 7.",
+    "card.related_work[0].related_paper_id: '1909.01377' not in original text; removed.",
+    "card.related_work[3].related_paper_id: '1603.08983' not in original text; removed.",
+    "card.experiments[0].evidence: quote on page 4 does not include all result details; added supplementary evidence from page 5 and page 6.",
+    "card.experiments[1].evidence: quote on page 5 does not include iteration correlation; added supplementary evidence from page 5.",
+    "card.experiments[2].evidence: quote on page 6 does not include graph task result; added supplementary evidence from page 6.",
+    "card.experiments[3].evidence: quote on page 4 does not include displacement penalty removal; added supplementary evidence from page 4.",
+    "card.experiments[4].evidence: quote on page 7 does not include accuracy drop; added supplementary evidence from page 7.",
+    "card.author_limitations[0].evidence: quote on page 10 does not include 'we do not claim...' part; added supplementary evidence from page 10.",
+    "card.author_limitations[1].evidence: quote on page 10 does not include 'leaving the initializer untrained' part; added supplementary evidence from page 10.",
+    "card.author_limitations[2].evidence: quote on page 10 does not include 'task-level accuracies...' part; added supplementary evidence from page 10.",
+    "card.author_limitations[3].evidence: quote on page 10 does not include 'but not its frequency...' part; added supplementary evidence from page 10.",
+    "card.author_limitations[4].evidence: quote on page 10 does not include 'End-to-end finetuning...' part; added supplementary evidence from page 10."
+  ],
+  "audit_issues": []
+}

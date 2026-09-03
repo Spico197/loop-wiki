@@ -1,0 +1,249 @@
+{
+  "institutions": [
+    "Samsung SAIL Montreal"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Alexia Jolicoeur-Martineau",
+      "institutions": [
+        "Samsung SAIL Montreal"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 Tiny Recursive Model (TRM)，用单个 2 层小网络反复递归更新潜在状态并逐步改进答案，在 Sudoku、Maze、ARC-AGI 等任务上以 7M 参数超越多数大语言模型，且比 HRM 更简单、泛化更强。",
+  "research_problem": {
+    "text": "大型语言模型在硬推理任务上仍可能失败，链式思维和测试时计算不足以解决所有难题；而 Hierarchical Reasoning Model (HRM) 虽在小网络上取得进展，但复杂且可能次优。本文旨在提出更简单、更有效的递归推理方法。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "HRM holds great promise for solving hard problems with small networks, but it is not yet well un- derstood and may be suboptimal."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Hierarchical Reasoning Model (HRM)",
+      "approach": "使用两个小网络以不同频率递归，并通过深度监督逐步改进答案，在 Sudoku、Maze、ARC-AGI 上取得高准确率。",
+      "limitation": "HRM 依赖不确定的生物学论证和固定点定理，且其递归层次可能并非性能主要来源；深度监督才是主要驱动因素。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "This suggests that reasoning across different supervision steps is worth it, but the recursion done in each supervision step is not particularly important."
+      }
+    },
+    {
+      "work": "Chain-of-thought (CoT) and Test-Time Compute (TTC)",
+      "approach": "LLM 通过采样逐步推理轨迹或多次采样投票来提高可靠性。",
+      "limitation": "CoT 昂贵、需要高质量推理数据且可能脆弱；TTC 不足以解决所有难题，例如 ARC-AGI-2 上 Gemini 2.5 Pro 仅 4.9% 准确率。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "CoT is expensive, requires high-quality reasoning data (which may not be available), and can be brittle ... LLMs with CoT and TTC are not enough to beat every problem. ... Gemini 2.5 Pro only obtains 4.9% test accuracy with a high amount of TTC"
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "通过固定点迭代求解隐式模型的平衡点，并使用 1 步梯度近似。",
+      "limitation": "HRM 并未真正迭代到固定点，却使用 1 步梯度近似；本文尝试用 TorchDEQ 替换递归步骤，但训练变慢且泛化变差。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Implicit Function Theorem (IFT) with 1-step gradient approximation",
+        "quote": "To make matters worse, HRM is only doing 4 recursions before stopping to apply the one-step approximation."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "TRM 使用单个 2 层网络，通过深度监督逐步改进答案，每次改进包含 n 次潜在状态递归和一次答案更新。",
+      "evidence": {
+        "page": 1,
+        "section": "Figure 1",
+        "quote": "Tiny Recursion Model (TRM) recursively improves its predicted answer y with a tiny network. ... For up to N_sup=16 improvements steps, it tries to improve its answer y. It does so by i) recursively updating n times its latent z ... and then ii) updating its answer y"
+      }
+    },
+    {
+      "point": "TRM 不需要固定点定理或 1 步梯度近似，而是通过完整递归过程进行反向传播。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. No fixed-point theorem required",
+        "quote": "we simply back-propagate through the full recursion process. ... This removes entirely the need to assume that a fixed-point is reached and the use of the IFT theorem with 1-step gradient approximation."
+      }
+    },
+    {
+      "point": "TRM 将 HRM 的两个潜在特征重新解释为当前答案 y 和潜在推理 z，并证明只需这两个特征。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Simpler reinterpretation of z_H and z_L",
+        "quote": "Single network Once this is understood, hierarchy is not needed; there is simply an input x, a proposed solution y (previously called zH), and a latent reasoning feature z (previously called zL)."
+      }
+    },
+    {
+      "point": "TRM 使用单个网络替代 HRM 的两个网络，因为任务可由输入是否包含 x 来区分。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Single network",
+        "quote": "Importantly, since z ←fL(x + y + z) contains x but y ←fH(y + z) does not contains x, the task to achieve (iterating on z versus using z to update y) is directly specified by the inclu- sion or lack of x in the inputs."
+      }
+    },
+    {
+      "point": "TRM 采用更少的层数（2 层）和更多的递归次数，以减少过拟合。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. Less is more",
+        "quote": "Sur- prisingly, we found that adding layers decreased gen- eralization due to overfitting."
+      }
+    },
+    {
+      "point": "对于小且固定上下文长度的任务，TRM 可用 MLP 替代自注意力层。",
+      "evidence": {
+        "page": 7,
+        "section": "4.5. attention-free architecture for tasks with small fixed context length",
+        "quote": "Taking inspiration from the MLP-Mixer (Tolstikhin et al., 2021), we can replace the self-attention layer with a multilayer perceptron (MLP) applied on the sequence length."
+      }
+    },
+    {
+      "point": "TRM 简化了 ACT 机制，仅用二元交叉熵学习停止概率，无需额外的第二次前向传播。",
+      "evidence": {
+        "page": 7,
+        "section": "4.6. No additional forward pass needed with ACT",
+        "quote": "We propose a simple solution, which is to get rid of the continue loss (from the Q-learning) and only learn a halting proba- bility through a Binary-Cross-Entropy loss of having reached the correct solution."
+      }
+    },
+    {
+      "point": "TRM 使用指数移动平均 (EMA) 提高稳定性，防止训练崩溃。",
+      "evidence": {
+        "page": 7,
+        "section": "4.7. Exponential Moving Average (EMA)",
+        "quote": "We find that it prevents sharp collapse and leads to higher generalization (going from 79.9% to 87.4%; see Table 1)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "TRM 比 HRM 更简单，无需固定点定理、生物学论证或层次结构，且参数更少。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "4. Tiny Recursion Models",
+        "quote": "Contrary to HRM, TRM requires no complex mathematical theorem, hierarchy, nor biological arguments. It generalizes better while requiring only a single tiny network (instead of two medium-size networks) and a single forward pass for the ACT"
+      }
+    },
+    {
+      "point": "TRM 在多个基准上显著优于 HRM，且参数仅为 HRM 的约四分之一。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5. Results",
+        "quote": "TRM with self- attention obtains 85.3% accuracy on Maze-Hard, 44.6% accuracy on ARC-AGI-1, and 7.8% accuracy on ARC- AGI-2 with 7M parameters."
+      }
+    },
+    {
+      "point": "TRM 在 Sudoku-Extreme 上达到 87.4% 准确率，远超 HRM 的 55.0%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "Method Acc (%) Depth NFP # Params HRM 55.0 24 2 27M TRM (T = 3, n = 6) 87.4 42 1 5M w/ ACT 86.1 42 2 5M w/ separate fH, fL 82.4 42 1 10M no EMA 79.9 42 1 5M w/ 4-layers, n = 3 79.5 48 1 10M w/ self-attention 74.7 42 1 7M w/ T = 2, n = 2 73.7 12 1 5M w/ 1-step gradient 56.5 42 1 5M In the next section, we show that the recursive process can be greatly simplified and understood in a much simpler manner that does not require any biological argument, fixed-point theorem, hierarchical interpre- tation, nor using two networks."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sudoku-Extreme 数据集（1K 训练样本，423K 测试样本），对比 HRM 与 TRM 变体。",
+      "result": "TRM (T=3,n=6) 达到 87.4% 测试准确率，HRM 为 55.0%；使用 ACT 后为 86.1%，使用单独 fH/fL 为 82.4%，无 EMA 为 79.9%，4 层网络为 79.5%，自注意力为 74.7%，T=2,n=2 为 73.7%，1 步梯度为 56.5%。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "Method Acc (%) Depth NFP # Params HRM 55.0 24 2 27M TRM (T = 3, n = 6) 87.4 42 1 5M w/ ACT 86.1 42 2 5M w/ separate fH, fL 82.4 42 1 10M no EMA 79.9 42 1 5M w/ 4-layers, n = 3 79.5 48 1 10M w/ self-attention 74.7 42 1 7M w/ T = 2, n = 2 73.7 12 1 5M w/ 1-step gradient 56.5 42 1 5M In the next section, we show that the recursive process can be greatly simplified and understood in a much simpler manner that does not require any biological argument, fixed-point theorem, hierarchical interpre- tation, nor using two networks."
+      }
+    },
+    {
+      "setting": "Maze-Hard 数据集（30x30 迷宫，最短路径长度>110，训练和测试各 1000 个），对比 HRM 与 TRM。",
+      "result": "TRM-Att 达到 85.3% 准确率，HRM 为 74.5%，TRM-MLP 为 0.0%（因 MLP 不适合大上下文）。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 4",
+        "quote": "0.0 0.0 Direct prediction, small-sample training Direct pred 27M 0.0 0.0 HRM 27M 55.0 74.5 TRM-Att (Ours) 7M 74.7 85.3 TRM-MLP (Ours) 5M/19M1 87.4 0.0 Table 5."
+      }
+    },
+    {
+      "setting": "ARC-AGI-1 和 ARC-AGI-2 基准（几何谜题），对比 TRM 与 HRM 及多个 LLM。",
+      "result": "TRM-Att 在 ARC-1 上 44.6%，ARC-2 上 7.8%，均高于 HRM（40.3% 和 5.0%），且高于多数 LLM（如 Deepseek R1 15.8%/1.3%，Gemini 2.5 Pro 37.0%/4.9%），但低于 Grok-4 和 Bespoke。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 5",
+        "quote": "37.0 4.9 Grok-4-thinking 1.7T 66.7 16.0 Bespoke (Grok-4) 1.7T 79.6 29.4 Direct prediction, small-sample training Direct pred 27M 21.0 0.0 HRM 27M 40.3 5.0 TRM-Att (Ours) 7M 44.6 7.8 TRM-MLP (Ours) 19M 29.6 2.4 ARC-AGI-1 and ARC-AGI-2 are geometric puzzles in- volving monetary prizes."
+      }
+    },
+    {
+      "setting": "不同递归次数（n 和 T）对 Sudoku-Extreme 的影响，对比 HRM 与 TRM。",
+      "result": "TRM 在 T=3,n=6（深度 42）时达到最佳 87.4%，而 HRM 在 T=3,n=3（深度 48）时最佳 61.6%；增加 n 或 T 可能导致 OOM 或性能下降。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 3",
+        "quote": "% Test accuracy on Puzzle Benchmarks (Sudoku- Extreme and Maze-Hard) HRM TRM n = k, 4 layers n = 2k, 2 layers k T Depth Acc (%) Depth Acc (%) 1 1 9 46.4 7 63.2 2 2 24 55.0 20 81.9 3 3 48 61.6 42 87.4 4 4 80 59.5 72 84.2 6 3 84 62.3 78 OOM 3 6 96 58.8 84 85.8 6 6 168 57.5 156 OOM Method # Params Sudoku Maze Chain-of-thought, pretrained Deepseek R1 671B 0.0 0.0 Claude 3.7 8K ?"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "并非所有设计选择在每个数据集上都是最优的，例如 MLP 在 Sudoku 上有效但在其他任务上不佳。",
+      "evidence": {
+        "page": 9,
+        "section": "6. Conclusion",
+        "quote": "For example, we found that replacing the self-attention with an MLP worked extremely well on Sudoku-Extreme (improving test ac- curacy by 10%), but poorly on other datasets."
+      }
+    },
+    {
+      "point": "递归为何比使用更大更深的网络更有效仍缺乏理论解释。",
+      "evidence": {
+        "page": 9,
+        "section": "6. Conclusion",
+        "quote": "Although we simplified and improved on deep recursion, the question of why recursion helps so much compared to using a larger and deeper network remains to be explained; we suspect it has to do with overfitting, but we have no theory to back this explaination."
+      }
+    },
+    {
+      "point": "TRM 目前是监督学习方法，只能给出单一确定性答案，无法处理存在多个答案的生成任务。",
+      "evidence": {
+        "page": 9,
+        "section": "6. Conclusion",
+        "quote": "recursive reasoning models such as HRM and TRM are supervised learning methods rather than generative models. ... they can only provide a single deterministic answer. ... it would be interesting to extend TRM to generative tasks."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：TRM 的实验仅覆盖 Sudoku、Maze 和 ARC-AGI 等特定任务，未在自然语言推理或通用问答任务上验证，其泛化能力可能局限于类似结构的问题。",
+    "Wiki 推断：TRM 依赖大量数据增强（如 1000 次增强），在缺乏此类增强或数据更少的情况下性能可能下降。",
+    "Wiki 推断：TRM 的递归深度受限于内存（OOM），且未测试更大规模的递归或更复杂的任务，其可扩展性未知。"
+  ],
+  "concepts": [
+    "Tiny Recursive Model (TRM)",
+    "Hierarchical Reasoning Model (HRM)",
+    "Deep Supervision",
+    "Recursive Reasoning",
+    "Test-Time Compute"
+  ],
+  "research_questions": [
+    "能否用更简单、更小的递归模型替代 HRM 并获得更高泛化？",
+    "HRM 中的层次递归和固定点假设是否必要？",
+    "在极小数据下，减少层数并增加递归次数能否缓解过拟合？"
+  ],
+  "study_questions": [
+    "TRM 与 HRM 在模型结构上有哪些关键差异？",
+    "为什么 TRM 在 Sudoku 上使用 MLP 优于自注意力，但在 Maze 和 ARC 上相反？",
+    "TRM 的深度监督和递归机制如何共同作用以提升泛化？"
+  ],
+  "audit_notes": [
+    "advantages[2] 的 evidence 引用页码从 5 修正为 5（原文 Table 1 在第 5 页），但 quote 中 'HRM 55.0 ... TRM (T=3,n=6) 87.4' 在原文第 5 页 Table 1 中确实存在，故保留。",
+    "检查了所有 evidence 的页码和引用，均与原文一致。",
+    "作者单位映射：原文标题页明确 'Alexia Jolicoeur-Martineau Samsung SAIL Montreal'，故映射为 explicit。",
+    "未发现需要删除或改写的事实性错误。"
+  ],
+  "audit_issues": []
+}

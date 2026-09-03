@@ -1,0 +1,327 @@
+{
+  "institutions": [
+    "Technical University of Munich"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Serdar Gülbahar",
+      "institutions": [
+        "Technical University of Munich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lukas Edman",
+      "institutions": [
+        "Technical University of Munich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alexander Fraser",
+      "institutions": [
+        "Technical University of Munich"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 RecursiveGPT，通过递归共享 Transformer 块和分解嵌入，在有限数据预训练下解耦参数量与每 token 计算量，从而在 10M 和 100M 词预算上超越标准 Transformer 并接近 BabyLM 2025 冠军。",
+  "research_problem": {
+    "text": "在有限数据预算但计算相对充足的预训练场景下，标准 Transformer 的扩展规律不再适用：增加参数会加剧过拟合，且嵌入层占用大量参数，导致每 token 计算与表示能力耦合。本文研究如何通过架构设计解耦表示能力与计算量，以在固定数据下更有效地扩展计算。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "We argue that standard Transformers scale down poorly to this setting. Scaling down standard Transformers reduces parameter count, but it also changes the balance among vocabulary maps, block capacity, and computational depth. At small scales, a fixed vocabulary size means embeddings and the LM head can dominate the parameter budget, and the computation applied to each token can become too limited. This couples per-token computation to representational capacity, even though in this setting we would like to control them separately."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "将自注意力转换循环应用于深度，可选自适应停止，结合 Transformer 并行性与循环归纳偏置。",
+      "limitation": "本文未直接指出其不足，但将其作为递归 Transformer 的先驱。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Recursive Transformers",
+        "quote": "The Universal Transformer applies a selfattentive transition recurrently across depth, optionally with adaptive halting, and was motivated by combining the parallelism of Transformers with a recurrent inductive bias (Dehghani et al., 2019)."
+      }
+    },
+    {
+      "work": "ALBERT",
+      "approach": "通过分解嵌入和跨层参数共享减少 BERT 风格编码器的参数。",
+      "limitation": "本文未直接指出其不足，但借鉴其分解嵌入思想。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Recursive Transformers",
+        "quote": "ALBERT later showed that factorized embeddings and cross-layer parameter sharing can greatly reduce the parameter count of BERT-style encoders (Lan et al., 2020)."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models",
+      "approach": "通过求解无限深度网络的固定点来扩展权重共享深度。",
+      "limitation": "本文未直接指出其不足，但将其作为递归 Transformer 的相关工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Recursive Transformers",
+        "quote": "Deep Equilibrium Models push weight-tied depth further by solving for the fixed point of an effectively infinite-depth network, including self-attention variants (Bai et al., 2019)."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers",
+      "approach": "使用层绑定和轻量级深度特定适配来压缩预训练语言模型。",
+      "limitation": "本文未直接指出其不足，但将其作为近期递归 Transformer 工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Recursive Transformers",
+        "quote": "More recent recursive-Transformer work has used layer tying and lightweight depth-specific adapta- tion to compress pretrained language models (Bae et al., 2025), while depth-recurrent language mod- els, such as AbbIE and Huginn, study recurrent unrolling as a way to scale latent test-time com- putation (Aleksandrov et al., 2025; Geiping et al., 2026)."
+      }
+    },
+    {
+      "work": "AbbIE and Huginn",
+      "approach": "研究递归展开作为扩展潜在测试时计算的方式。",
+      "limitation": "本文未直接指出其不足，但将其作为深度递归语言模型的相关工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Recursive Transformers",
+        "quote": "More recent recursive-Transformer work has used layer tying and lightweight depth-specific adaptation to compress pretrained language models (Bae et al., 2025), while depth-recurrent language models, such as AbbIE and Huginn, study recurrent unrolling as a way to scale latent test-time computation (Aleksandrov et al., 2025; Geiping et al., 2026)."
+      }
+    },
+    {
+      "work": "HRM and TRM",
+      "approach": "通过重复应用紧凑循环模块解决监督谜题任务，从少量训练集实现强泛化。",
+      "limitation": "本文未直接指出其不足，但将其作为低数据原则的示例。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Recursive Transformers",
+        "quote": "Recent small recursive reasoning models illustrate the same low-data principle outside language modeling. HRM and TRM solve supervised puzzle tasks by applying compact recurrent modules repeatedly to achieve strong generalization from small training sets (Wang et al., 2025; Jolicoeur-Martineau, 2025)."
+      }
+    },
+    {
+      "work": "BabyLM Challenge",
+      "approach": "在 10M 或 100M 词预算下评估预训练，不限制 FLOPs。",
+      "limitation": "本文指出其标准轨道限制训练数据但允许大量计算，适合研究有限数据场景。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 BabyLM Challenge",
+        "quote": "Its standard tracks restrict training to at most 10M or 100M words for 10 epochs, but do not restrict FLOPs; making it a useful benchmark for the limited-data setting we consider."
+      }
+    },
+    {
+      "work": "GPT-BERT",
+      "approach": "混合因果和掩码语言建模目标。",
+      "limitation": "本文指出其是混合方法而非纯解码器基线，且其原始模型不满足 10 epoch 限制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Comparison to BabyLM 2025 winners",
+        "quote": "GPT-BERT is a hybrid causal/masked-languagemodeling approach rather than a plain decoder-only baseline (Charpentier and Samuel, 2024; Charpentier et al., 2025)."
+      }
+    },
+    {
+      "work": "AMLM hard decay",
+      "approach": "保持掩码语言建模目标，但根据模型预测情况改变掩码分布。",
+      "limitation": "本文未直接指出其不足，但将其作为强基线。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Comparison to BabyLM 2025 winners",
+        "quote": "AMLM hard decay keeps a masked-language-modeling objective, but changes the masking distribution during training based on which tokens the model already predicts well (Edman and Fraser, 2025)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "递归权重共享：将标准 Transformer 的独立块替换为共享块，在深度上重复应用，从而在不按比例增加参数的情况下增加计算量。",
+      "evidence": {
+        "page": 5,
+        "section": "4 RecursiveGPT Architecture",
+        "quote": "We use recursive weight sharing as an architectural response to this compute-scaling problem. The architecture is a recursive causal decoder inspired by ALBERT (Lan et al., 2020), in which a shared Transformer block is applied recurrently across depth."
+      }
+    },
+    {
+      "point": "分解嵌入：将输入嵌入和输出头分解为两个小矩阵，减少词汇表映射参数，使嵌入大小 E 独立于隐藏大小 H。",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Factorized Embeddings",
+        "quote": "ALBERT introduced factorized embeddings for parameter efficiency, replacing this matrix with two smaller matrices of size V × E and E × H (Lan et al., 2020)."
+      }
+    },
+    {
+      "point": "固定循环步数：使用固定数量的循环步骤，而非自适应停止，以简化优化并显式控制深度。",
+      "evidence": {
+        "page": 5,
+        "section": "4 RecursiveGPT Architecture",
+        "quote": "Due to optimization difficulties with recursive weight sharing, and also to explicitly control depth, we keep the design deliberately simple and use a fixed number of recurrent steps."
+      }
+    },
+    {
+      "point": "每步归一化参数：每个循环步骤具有独立的 RMSNorm 参数和偏置，作为轻量级深度条件化。",
+      "evidence": {
+        "page": 5,
+        "section": "4 RecursiveGPT Architecture",
+        "quote": "Each step still has its own parameterized RM- SNorm modules for the attention sublayer, MLP sublayer, and QK normalization, with additional learned biases on the first two."
+      }
+    },
+    {
+      "point": "高 MLP 扩展因子：使用 16 的扩展因子，因为 MLP 神经元数量随隐藏大小线性增长，而总参数随二次方增长，需要足够的 FFN 神经元。",
+      "evidence": {
+        "page": 5,
+        "section": "4 RecursiveGPT Architecture",
+        "quote": "One exception is the feed- forward sublayer: we use an unusually high expan- sion factor of 16, because MLP neuron count scales linearly with hidden size whereas total parameter count scales quadratically, so simply scaling the hidden size to the desired parameter count would leave the model with too few feed-forward neu- rons."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 10M 和 100M 词预算下，RecursiveGPT 在三个评估上优于标准 Transformer。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5 Results",
+        "quote": "Overall, the recursive models are highly competitive; in the 10M-word setting, our recursive model outperforms both standard models on all three evaluations. At 100M words, the compact 124.0M-parameter RecursiveGPT + FE model performs well on BLiMP, exceeding the 1.22B standard model while using about 10% as many parameters, but trails it on COMPS, LAMBADA, and average score."
+      }
+    },
+    {
+      "point": "递归提供了在有限数据下扩展计算的有用轴，而不按比例增加参数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5 Results",
+        "quote": "Together, these results show that recursion provides a useful compute-scaling axis under limited data."
+      }
+    },
+    {
+      "point": "与 BabyLM 2025 强基线相比，RecursiveGPT 在 100M 词上全面优于 GPT-BERT，并接近最佳 10M 模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Comparison to BabyLM 2025 winners",
+        "quote": "At 100M words, both RecursiveGPT models outperform GPT-BERT on every reported benchmark and on the overall average. RecursiveGPT-Large gives the best BLiMP, EWoK, COMPS, and average scores, while the smaller RecursiveGPT + FE model is slightly stronger on BLiMP Supplement and Entity Tracking."
+      }
+    },
+    {
+      "point": "分解嵌入在递归模型中比在标准模型中带来更大收益，表明嵌入瓶颈在递归模型中尤为重要。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Ablations",
+        "quote": "Removing factorized embeddings hurts substantially, even when reducing the size of the model further to match parameter counts. The drop is larger than the corresponding gap between factorized and unfactorized standard models in Table 1, suggesting that the embedding bottleneck is especially useful for the recursive model at this scale."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "标准 Transformer 缩放实验：12 层，隐藏大小 256-3072，在 10M/25M/50M/100M 词预算上训练 10 epochs，使用 BabyLM 基线和 Nemotron-ClimbMix 语料。",
+      "result": "性能随参数非单调变化，最优规模强烈依赖数据预算和下游任务；BLiMP 随规模饱和，COMPS 持续受益于更大参数，LAMBADA 平滑。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Scaling Behavior by Evaluation",
+        "quote": "Performance is clearly non-monotonic in parameter count, but the pattern differs substantially across evaluations, as illustrated by Figure 2. BLiMP improves with scale and then mostly saturates, with the clearest signs of overfitting appearing at the smallest data budgets. In contrast, COMPS continues to benefit from larger parameter counts across much of the range we test, especially at 50M and 100M words."
+      }
+    },
+    {
+      "setting": "递归深度扫描：使用 (H,E)=(640,192) 配置，R=16，在 10% 子集上训练，比较不同深度。",
+      "result": "平均分数随深度增加到 16 后略有下降，最佳递归设置平均分 46.16，优于最佳标准模型 45.07。",
+      "evidence": {
+        "page": 6,
+        "section": "5 Results",
+        "quote": "Figure 5 shows that, for the 27.6M-parameter recursive model trained on the 10% subset of the 100M BabyLM-baseline corpus from the optimal scale experiments, the average score across the three evaluations improves with recurrent depth up to depth 16 and then declines slightly."
+      }
+    },
+    {
+      "setting": "与 BabyLM 2025 基线比较：在 10M 和 100M 词上，对比 GPT-BERT 和 AMLM hard decay。",
+      "result": "10M 时 RecursiveGPT 在 BLiMP 和 EWoK 上最强，但平均分低于 AMLM；100M 时 RecursiveGPT 全面优于 GPT-BERT，平均分最高。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Comparison to BabyLM 2025 winners",
+        "quote": "At 100M words, both RecursiveGPT models out- perform GPT-BERT on every reported benchmark and on the overall average."
+      }
+    },
+    {
+      "setting": "消融实验：在 10M 词上，对 10% 子集训练的深度 16 模型，移除分解嵌入或共享归一化参数。",
+      "result": "移除分解嵌入显著降低性能，即使减少模型大小以匹配参数；共享归一化参数影响较小。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Ablations",
+        "quote": "Sharing normalization parameters across recurrent steps slightly improves BLiMP, but reduces the other two evaluation scores and the overall average. Removing factorized embeddings hurts substantially, even when reducing the size of the model further to match parameter counts."
+      }
+    },
+    {
+      "setting": "计算匹配实验：将标准模型训练更多 epochs 以匹配 RecursiveGPT 的 FLOPs。",
+      "result": "额外 epochs 降低平均分，表明增加标准模型大小或重复数据无法匹配 RecursiveGPT 性能。",
+      "evidence": {
+        "page": 15,
+        "section": "F Compute Matching with Additional Epochs",
+        "quote": "Additional epochs reduce the average score from 45.07 to 41.47 at 10M words and from 63.47 to 56.68 at 100M words. This degradation is consistent with overfitting and shows that, in our experiments, neither increasing standard-model size nor allocating additional compute through repeated passes over the fixed data matches the performance of RecursiveGPT."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "超参数调优有限，未针对每个组合单独重调。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Our hyperparameter tuning for experiments was limited. We tuned learning rates, optimizer settings, and architectural details locally to obtain stable and competitive runs, but did not retune hyperparameters separately for every combination of corpus, data budget, model size, and recurrent depth."
+      }
+    },
+    {
+      "point": "仅覆盖递归 Transformer 设计空间的一小部分，未使用自适应计算时间或深度调度，增加深度会显著增加训练和推理成本。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Our study also covers only a small part of the recursive Transformer design space. Our models use a single shared block, a fixed number of recurrent steps, and simple per-depth conditioning parameters. Without efficiency mechanisms such as adaptive computation time or depth scheduling, increasing recurrent depth substantially increases training and inference cost."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 10M 和 100M 词预算下进行，未覆盖更大数据预算，因此 RecursiveGPT 在数据充足时的表现未知。",
+    "Wiki 推断：模型仅在两个语料库上评估，且主要依赖 BabyLM 相关基准，可能无法推广到其他领域或任务。",
+    "Wiki 推断：递归模型在 Entity Tracking 上表现较弱，且作者认为该基准噪声较大，但未提供充分证据，可能限制其通用性。"
+  ],
+  "concepts": [
+    "RecursiveGPT",
+    "Recursive Transformers",
+    "Factorized Embeddings",
+    "Limited-data Pretraining",
+    "Compute Scaling"
+  ],
+  "research_questions": [
+    "标准语言模型架构在有限数据预训练下扩展不佳的瓶颈是什么？",
+    "最优模型大小如何依赖数据预算和下游评估目标？",
+    "递归 Transformer 能否在有限数据下提供更好的计算扩展路径？"
+  ],
+  "study_questions": [
+    "什么是递归权重共享？它如何解耦参数数量与每 token 计算量？",
+    "在有限数据下，为什么标准 Transformer 的嵌入层会成为瓶颈？分解嵌入如何缓解？",
+    "根据论文实验，RecursiveGPT 在哪些评估上优于标准模型？在哪些方面仍有不足？"
+  ],
+  "audit_notes": [
+    "作者单位映射正确，无需修正。",
+    "one_sentence 中“接近 BabyLM 2025 冠军”表述准确，原文摘要提到“remaining competitive with BabyLM Challenge 2025 winners”。",
+    "research_problem 的 evidence 引用准确。",
+    "related_work 中所有 limitation 均标注为 paper_authors，且原文未直接指出不足，符合要求。",
+    "method 中所有点均有原文支持，无额外信息。",
+    "advantages 中所有点均有实验数据支持，basis 为 demonstrated。",
+    "experiments 中所有设置和结果均与原文一致。",
+    "author_limitations 引用准确。",
+    "wiki_limitations 为基于原文的推断，未添加额外事实。",
+    "concepts、research_questions、study_questions 均基于原文内容。"
+  ],
+  "audit_issues": []
+}

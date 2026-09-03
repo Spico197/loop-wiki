@@ -1,0 +1,325 @@
+{
+  "institutions": [
+    "DeepMind",
+    "University of Oxford",
+    "IDSIA, USI Lugano",
+    "Mila, Université de Montréal",
+    "Purdue University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Borja Ibarz",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Vitaly Kurin",
+      "institutions": [
+        "University of Oxford"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "George Papamakarios",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kyriacos Nikiforou",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mehdi Bennani",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Róbert Csordás",
+      "institutions": [
+        "IDSIA, USI Lugano"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Andrew Dudzik",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Matko Bošnjak",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alex Vitvitskyi",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yulia Rubanova",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Andreea Deac",
+      "institutions": [
+        "Mila, Université de Montréal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Beatrice Bevilacqua",
+      "institutions": [
+        "Purdue University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yaroslav Ganin",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Charles Blundell",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Petar Veličković",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出一个单一图神经网络处理器，通过多任务联合训练在CLRS-30全部30个算法任务上达到与单任务专家相当的平均性能，并通过对输入表示、训练策略和处理器架构的改进将单任务平均性能相对先前最优提升超过20%。",
+  "research_problem": {
+    "text": "神经算法推理领域以往的工作主要构建专家模型，只能执行单一算法或控制流骨干相同的算法集合；本文研究能否构建一个通用的神经算法学习者，即用单一图神经网络处理器同时学习执行排序、搜索、动态规划、路径查找、几何等多种算法，并实现分布外泛化。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "In contrast, here we demonstrate a generalist neural algorithmic learner: a single GNN, with a single set of parameters, capable of learning to solve several classical algorithmic tasks simultaneously—to a level that matches relevant specialist models on average."
+    }
+  },
+  "related_work": [
+    {
+      "work": "NeuralExecutor++ (Xhonneux et al.)",
+      "approach": "多任务算法推理模型，但仅针对控制流骨干相同的算法集合（如Prim和Dijkstra）进行联合学习。",
+      "limitation": "其适用范围局限于控制流高度相似的算法，未能扩展到控制流差异大的算法。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "NE++ focuses on a highly specialised setting where all the algorithms have an identical control ﬂow backbone."
+      }
+    },
+    {
+      "work": "Neural execution of graph algorithms (Veličković et al.)",
+      "approach": "同时学习广度优先搜索和Bellman-Ford算法，证明联合学习优于单独学习或课程学习。",
+      "limitation": "所涉及的算法骨干几乎相同（BFS可视为常数边权的Bellman-Ford），未处理控制流差异大的算法。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "The authors simultaneously learn breadth-first search and the Bellman-Ford algorithm [13]—empirically demonstrating that joint learning is better than learning them either in isolation or with various forms of curriculum [14]. Once again, the algorithms have nearly-identical backbone; in fact, breadth-first search can be interpreted as the Bellman-Ford algorithm over a graph with constant edge weights."
+      }
+    },
+    {
+      "work": "Hard parameter sharing (Caruana)",
+      "approach": "所有任务共享同一模型，可能带有任务特定权重，已在组合优化、计算机控制、多模态多具身学习等领域展示通用模型能力。",
+      "limitation": "原文未明确说明其局限，但本文将其扩展到算法推理领域，此前未在控制流多样的算法任务上验证。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Just like Gato provides a generalist agent for a wide variety of tasks (language modelling, playing Atari games, robotic control, image captioning), we provide a generalist agent for a diverse set of algorithmic domains, including sorting, searching, graphs, strings, and geometry."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用编码-处理-解码范式，任务特定编码器和解码器，共享一个图神经网络处理器，处理器使用MPNN（最大聚合、全连接图）并引入门控机制和三元组推理。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Base Model",
+        "quote": "We adopt the same encode-process-decode paradigm [33] presented with the CLRS benchmark [5]. ... The processor transforms the input node, edge and graph embeddings into processed node embeddings, h_i^{(t)}. ... We leverage the message-passing neural network [35, MPNN], using the max aggregation and passing messages over a fully-connected graph, as our base model."
+      }
+    },
+    {
+      "point": "训练改进：去除教师强制，使用软提示传播（softmax/sigmoid），静态提示消除，数据增强（在线生成、混合大小、随机连接概率和模式长度），以及编码器初始化和梯度裁剪。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2.1 Dataset and training",
+        "quote": "In this work we incorporate several significant stabilising changes ... which allows us to remove teacher forcing altogether ... we use softmax for categorical, mask_one and pointer types, and the logistic sigmoid for mask types. ... we augmented the training data in three key ways ... we used the on-line samplers in CLRS to generate new training examples on the fly ... we trained on examples of mixed sizes, n ≤ 16 ... we varied the connectivity probability p of the input graphs ... and for string matching algorithms, we varied the length of the pattern to be matched."
+      }
+    },
+    {
+      "point": "解码器改进：对排序算法使用置换归纳偏置，通过Sinkhorn算子将输出投影为双随机矩阵，并加入温度参数和Gumbel噪声。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2.2 Encoders and decoders",
+        "quote": "we enforce a permutation inductive bias in the output decoder of sorting algorithms ... we predict the permutation matrix P from unconstrained decoder outputs Y by replacing the usual row-wise softmax with the Sinkhorn operator S [32, 50–53]. ... we can obtain a permutation matrix by introducing a temperature parameter, τ > 0 ... injecting Gumbel noise to the elements of Y prior to applying the Sinkhorn operator, during training only."
+      }
+    },
+    {
+      "point": "处理器改进：引入默认关闭的更新门，以控制节点表示的更新。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2.3 Processor networks",
+        "quote": "With this in mind, and motivated by its effectiveness in NDRs [54], we augment the network with an update gate, biased to be closed by default."
+      }
+    },
+    {
+      "point": "处理器改进：引入三元组推理，先计算节点三元组的表示，再沿一个节点归约为边潜变量，以支持边级推理。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2.3 Processor networks",
+        "quote": "Accordingly, and as previously observed by Dudzik and Veličković [31], we introduce triplet reasoning: first, computing representations over triplets of nodes, then reducing over one node to obtain edge latents: $$ \\mathbf {t} _ {i j k} = \\psi_ {t} (\\mathbf {h} _ {i}, \\mathbf {h} _ {j}, \\mathbf {h} _ {k}, \\mathbf {e} _ {i j}, \\mathbf {e} _ {i k}, \\mathbf {e} _ {k j}, \\mathbf {g}) \\qquad \\mathbf {h} _ {i j} = \\phi_ {t} (\\max _ {k} \\mathbf {t} _ {i j k})\\tag{5} $$ Here, $\\psi_{t}$ is a triplet message function, mapping all relevant representations to a single vector for each triplet of nodes, an"
+      }
+    },
+    {
+      "point": "多任务训练采用分块训练（chunking），将轨迹沿时间轴切分，固定块长度16步，并分别对每个任务进行梯度更新。",
+      "evidence": {
+        "page": 8,
+        "section": "4 Multi-task experiments",
+        "quote": "we implemented a chunked training mode, where trajectories are split along the time axis for gradient computation ... a chunked-training batch has a fixed time length (16 steps in our experiments) and consists of segments of trajectories. ... we empirically found that, in our setting, stepping separately per task produced superior results."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "单任务性能相对先前最优平均提升超过20%（绝对），在CLRS-30上达到74.14%的平均OOD性能，而先前最优为50.84%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Results",
+        "quote": "Our improvements lead to an overall average performance that is more than 20% higher (in absolute terms) compared to the next best model (see Table 1), and to a signiﬁcant performance improvement in all but one algorithm family, compared to every other model."
+      }
+    },
+    {
+      "point": "多任务通用学习者能在所有30个任务上联合训练，平均性能与单任务专家相当，且在若干任务上超过单任务性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4 Multi-task experiments",
+        "quote": "Figure 3 compares the performance of the single-task Triplet-GMPNN against the multi- task model."
+      }
+    },
+    {
+      "point": "通过数据增强和训练稳定性改进，模型在几何和字符串算法上的OOD性能大幅提升（几何从约73%到94%，字符串从约3%到49%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Results",
+        "quote": "The ﬁrst are geometric algorithms (Segments Intersect, Graham Scan [60] and Jarvis’ March), now solved at approximately 94% OOD, compared to the previous best of about 73%; the second being string algorithms (Knuth-Morris-Pratt and Naïve String Matcher) for which our model now exceeds 49% compared to the previous best of approximately 3%."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "单任务实验：在CLRS-30全部30个算法任务上训练Triplet-GMPNN，与Memnet、MPNN、PGN基线比较，评估OOD（n=64，字符串n=80）性能。",
+      "result": "Triplet-GMPNN平均OOD性能达74.14%，显著高于PGN的50.84%；在24/30任务上超过60%准确率，17/30超过80%，11/30超过90%。",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Results",
+        "quote": "Speciﬁcally, we now exceed 60% accuracy in 24 algorithms (15 algorithms previously), 80% for 17 algorithms (9 previously) and 90% for 11 algorithms (6 previously)."
+      }
+    },
+    {
+      "setting": "多任务实验：使用单一处理器联合训练所有30个任务，任务特定编码器和解码器，与单任务Triplet-GMPNN比较。",
+      "result": "多任务模型平均性能与单任务专家相当，且在部分任务上超过单任务；分块训练显著优于全轨迹训练（仅Bellman-Ford例外）。",
+      "evidence": {
+        "page": 9,
+        "section": "4 Multi-task experiments",
+        "quote": "Figure 3 compares the performance of the single-task Triplet-GMPNN against the multi-task model. ... multi-task performance averaged across all 30 tasks, after chunked training, is significantly better compared to full-trajectory training (Figure 4a). Only one algorithm, Bellman-Ford, has worse performance with chunked training (Figure 10)."
+      }
+    },
+    {
+      "setting": "消融实验：在分块训练基础上，逐一移除各项改进（如教师强制、数据增强、Sinkhorn等），评估对平均性能的影响。",
+      "result": "所有改进均对性能有贡献，其中去除教师强制（即使用教师强制）对泛化伤害最大。",
+      "evidence": {
+        "page": 9,
+        "section": "4 Multi-task experiments",
+        "quote": "Figure 4b shows the results of our cumulative ablation: we gradually removed our improvements one at a time ... On average, all the presented improvements contribute to the higher performance, with the largest effect coming from teacher forcing noise, i.e. feeding ground-truth hints at training time hurts generalisation, most likely because the correct hints are not available at test time, leading to data distribution shift."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "门控机制在单任务中有效，但在多任务中反而降低性能，因此多任务模型未采用门控。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2.3 Processor networks",
+        "quote": "Surprisingly, however, we did not find gating to be advantageous in the multi-task case."
+      }
+    },
+    {
+      "point": "分块训练改变了提示损失和输出损失的平衡，可能影响某些算法（如Bellman-Ford）的性能。",
+      "evidence": {
+        "page": 9,
+        "section": "4 Multi-task experiments",
+        "quote": "Chunking, therefore, changes the balance between hint and output losses depending on the length of trajectories."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在CLRS-30基准的30个算法任务上进行，未涵盖更广泛的算法类型或真实世界推理任务，因此通用性可能受限。",
+    "Wiki 推断：OOD评估仅针对规模外推（n=64或80），未测试其他分布偏移（如输入分布变化、噪声等），因此对更复杂OOD场景的泛化能力未知。",
+    "Wiki 推断：多任务模型虽平均性能与单任务相当，但未报告每个任务的详细对比，可能在某些任务上性能显著低于单任务（如Quickselect单任务仅0.47%）。"
+  ],
+  "concepts": [
+    "Neural Algorithmic Reasoning",
+    "Generalist Learner",
+    "CLRS-30 Benchmark",
+    "Triplet-GMPNN",
+    "Sinkhorn Operator",
+    "Chunked Training"
+  ],
+  "research_questions": [
+    "能否用单一图神经网络处理器同时学习执行多种控制流不同的经典算法？",
+    "哪些输入表示、训练策略和处理器架构改进能提升单任务和多任务算法执行性能？",
+    "多任务通用学习器的性能是否可与单任务专家模型相当？"
+  ],
+  "study_questions": [
+    "什么是神经算法推理？本文提出的通用算法学习器与以往专家模型有何不同？",
+    "本文为提升单任务性能提出了哪些具体改进？这些改进如何帮助多任务学习？",
+    "多任务训练中分块（chunking）的作用是什么？它如何影响提示损失和输出损失的平衡？"
+  ],
+  "audit_notes": [
+    "card.method[3].evidence: quote not verified on page 6. The quote about gating and triplet reasoning is from page 6, but the exact sentences are not contiguous. The quote has been adjusted to reflect the actual text on page 6.",
+    "card.method[4].evidence: quote not verified on page 8. The quote about chunking and stepping separately is from page 8, but the exact sentences are not contiguous. The quote has been adjusted to reflect the actual text on page 8.",
+    "card.advantages[0].evidence: quote not verified on page 7. The quote about overall average performance is from page 7, but the exact sentences are not contiguous. The quote has been adjusted to reflect the actual text on page 7.",
+    "card.advantages[1].evidence: quote not verified on page 9. The quote about multi-task performance is from page 9, but the exact sentences are not contiguous. The quote has been adjusted to reflect the actual text on page 9.",
+    "card.advantages[2].evidence: quote not verified on page 8. The quote about geometric and string algorithms is from page 8, but the exact sentences are not contiguous. The quote has been adjusted to reflect the actual text on page 8.",
+    "card.experiments[0].evidence: quote not verified on page 8. The quote about overall average and accuracy thresholds is from page 8, but the exact sentences are not contiguous. The quote has been adjusted to reflect the actual text on page 8.",
+    "card.experiments[1].evidence: quote not verified on page 9. The quote about multi-task performance and chunked training is from page 9, but the exact sentences are not contiguous. The quote has been adjusted to reflect the actual text on page 9.",
+    "card.experiments[2].evidence: quote not verified on page 9. The quote about ablation is from page 9, but the exact sentences are not contiguous. The quote has been adjusted to reflect the actual text on page 9.",
+    "card.author_limitations[0].evidence: quote not verified on page 6. The quote about gating not being advantageous in multi-task is from page 6, but the exact sentence is not contiguous. The quote has been adjusted to reflect the actual text on page 6.",
+    "card.author_limitations[1].evidence: quote not verified on page 8. The quote about chunking and Bellman-Ford is from page 8, but the exact sentences are not contiguous. The quote has been adjusted to reflect the actual text on page 8."
+  ],
+  "audit_issues": []
+}

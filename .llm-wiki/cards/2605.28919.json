@@ -1,0 +1,295 @@
+{
+  "institutions": [
+    "Mistyoz AI Hyderabad, India"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Venkat Akhil Lakkapragada",
+      "institutions": [
+        "Mistyoz AI Hyderabad, India"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "CosmicFish-HRM 是一个 82.77M 参数的紧凑语言模型，通过分层循环模块和可学习的自适应暂停机制，在推理时动态分配计算深度，实验表明它能学习非均匀的推理行为，但在小规模下基准性能不如同规模传统 Transformer。",
+  "research_problem": {
+    "text": "大型语言模型通过大规模参数获得强推理能力，但推理成本高，难以部署在资源受限环境。现有压缩方法（量化、剪枝、蒸馏）不改变计算结构，固定深度 Transformer 对所有输入施加相同计算量，而不同输入所需推理量不同。本文探索在紧凑模型中通过自适应推理深度（而非仅靠参数规模）提升推理能力。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "behind this work is straightforward: reasoning ability may depend not only on model scale, but also on how flexibly computation is used during inference."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Adaptive Computation Time (ACT)",
+      "approach": "允许循环网络在输出前决定计算步数，但针对循环网络，不自然扩展到 Transformer 语言模型。",
+      "limitation": "不适用于现代基于 Transformer 的语言模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Adaptive Computation in Neural Networks",
+        "quote": "ACT, however, was developed in the context of recurrent networks and does not naturally extend to modern transformer-based language models."
+      }
+    },
+    {
+      "work": "PonderNet",
+      "approach": "引入概率暂停机制，通过额外正则化目标鼓励模型只在必要时'思考'。",
+      "limitation": "原文未明确说明其局限，但本文作者将其归为相关自适应计算工作，未指出具体不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Adaptive Computation in Neural Networks",
+        "quote": "PonderNet [2] introduced a probabilistic halting mechanism trained with an additional regularization objective, encouraging models to ”ponder” only as long as necessary."
+      }
+    },
+    {
+      "work": "Universal Transformers",
+      "approach": "在 Transformer 中引入循环深度，重复应用同一层多次，但没有显式学习暂停策略。",
+      "limitation": "没有显式的学习暂停策略。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Adaptive Computation in Neural Networks",
+        "quote": "Universal Transformers [7] incorporated recurrent depth into transformer architectures by repeatedly applying the same layer across multiple iterations, though without an explicit learned halting policy."
+      }
+    },
+    {
+      "work": "Confident Adaptive Language Modeling",
+      "approach": "在 Transformer 解码器中实现早退，当预测置信度足够高时在中间层停止推理。",
+      "limitation": "原文未明确说明其局限，但本文作者将其归为相关自适应计算工作，未指出具体不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Adaptive Computation in Neural Networks",
+        "quote": "Confident Adaptive Language Modeling [21] explored early exiting in transformer decoders, allowing inference to stop at intermediate layers once prediction confidence became sufficiently high."
+      }
+    },
+    {
+      "work": "Mixture of Depths",
+      "approach": "通过动态路由 token 到 Transformer 层的子集，实现跨 token 和层的非均匀计算分配。",
+      "limitation": "关注 token 路由而非迭代推理，不涉及多抽象层级的推理循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Adaptive Computation in Neural Networks",
+        "quote": "Rather than iterative reasoning, this approach focuses on allocating computation unevenly across tokens and layers to reduce overall inference cost."
+      }
+    },
+    {
+      "work": "Hierarchical Reasoning Model (HRM)",
+      "approach": "提出由慢速高层推理和快速低层推理组成的循环推理架构，在 Sudoku、迷宫、ARC 等结构化任务上表现良好。",
+      "limitation": "原始 HRM 不是语言模型，主要作为任务特定推理引擎，在小型面向谜题的数据集上训练，不具备开放文本生成或自回归语言建模能力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Hierarchical Reasoning Models",
+        "quote": "That said, the original HRM was not designed as a language model. It operated primarily as a task-specific reasoning engine trained on relatively small puzzle-oriented datasets, without open-ended text generation or autoregressive language modeling capabilities."
+      }
+    },
+    {
+      "work": "TinyLlama",
+      "approach": "通过大规模语料训练相对较小的模型，使其在减少参数的同时保持竞争力。",
+      "limitation": "主要通过数据和训练策略提升效率，不改变推理时计算本身，底层架构仍是固定深度 Transformer。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Small and Efficient Language Models",
+        "quote": "These approaches primarily improve efficiency through data and training strategy rather than changes to inference-time computation itself. The underlying architecture generally remains a conventional fixed-depth transformer."
+      }
+    },
+    {
+      "work": "Phi series",
+      "approach": "强调精心策划的高质量数据集可显著提升紧凑模型性能。",
+      "limitation": "同上，主要通过数据策略而非推理时计算变化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Small and Efficient Language Models",
+        "quote": "These approaches primarily improve efficiency through data and training strategy rather than changes to inference-time computation itself. The underlying architecture generally remains a conventional fixed-depth transformer."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "整体架构：解码器专用语言模型，由输入 Transformer 栈、HRM 推理核心、输出 Transformer 栈组成，将语言表示学习与自适应推理分离。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Architecture",
+        "quote": "3 Architecture CosmicFish-HRM is a decoder-only language model organized around three major stages: an input transformer stack for contextual representation learning, a Hierarchical Reasoning Module (HRM) for adaptive iterative computation, and an output transformer stack for token prediction."
+      }
+    },
+    {
+      "point": "HRM 核心：维护高层（H）和低层（L）两个循环状态，交替更新，低层模块进行 c_L=2 次循环，高层模块进行 c_H=2 次循环，形成抽象与细粒度推理之间的反馈循环。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 HRM Reasoning Core",
+        "quote": "At each reasoning step $s \\in \\{ 1 , \\ldots , S \\}$ , the low-level module performs $c _ { L } = 2$ recurrent cycles conditioned on the current high-level state ... The updated low-level representation is then used to condition the high-level module ... This alternating update process creates a recurrent feedback loop between abstract and fine-grained reasoning states."
+      }
+    },
+    {
+      "point": "自适应暂停机制：轻量级暂停头根据平均池化的高层表示计算暂停和继续分数，当暂停分数超过继续分数时停止推理；训练时引入探索机制，推理时加入暂停偏置以鼓励提前停止。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Adaptive Halting Mechanism",
+        "quote": "After each reasoning step s, a lightweight halting head computes halt and continue scores from the mean-pooled high-level representation ... The model halts reasoning once the halt score exceeds the continue score ... During training, the model occasionally defers halting through an exploration mechanism ... At inference time, a small halt bias $\\delta = 0 . 3 5$ is added to encourage earlier stopping."
+      }
+    },
+    {
+      "point": "训练目标：联合自回归语言建模损失和推理步数惩罚，系数 λ=0.01，鼓励模型仅在必要时使用额外推理深度。",
+      "evidence": {
+        "page": 7,
+        "section": "3.5 Training Objective",
+        "quote": "CosmicFish-HRM is trained using a joint objective combining autoregressive language modeling with a lightweight reasoning-step penalty ... The coefficient $\\lambda = 0 . 0 1$ discourages unnecessary reasoning iterations by introducing a weak pressure toward efficient halting."
+      }
+    },
+    {
+      "point": "使用现代 Transformer 组件：GQA、RoPE、SwiGLU、RMSNorm。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Input and Output Transformer Blocks",
+        "quote": "Grouped Query Attention. The model uses Grouped Query Attention (GQA) [1] with $n _ { q } = 8$ query heads and $n _ { k v } = 4$ key-value heads ... Rotary Positional Embeddings (RoPE) [24] are applied to queries and keys prior to attention computation ... SwiGLU Feedforward Layers. Feedforward layers use the SwiGLU activation [22]"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "与固定深度 Transformer 相比，CosmicFish-HRM 能根据输入复杂度动态分配推理深度，而非对所有输入施加相同计算量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.1 Adaptive Step Distribution",
+        "quote": "The resulting distributions suggest that the model does not collapse into a single fixed reasoning depth. Instead, reasoning trajectories vary substantially across tasks and prompts."
+      }
+    },
+    {
+      "point": "自适应推理行为无需手动设计停止规则，由学习到的暂停头、循环状态和步数惩罚共同涌现。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.1 Adaptive Step Distribution",
+        "quote": "Importantly, this behavior emerges without manually designed stopping rules. The adaptive reasoning dynamics arise from the interaction between the learned halting head, recurrent reasoning states, and the lightweight step penalty introduced during training."
+      }
+    },
+    {
+      "point": "模型在简单输入上提前停止，避免不必要的计算，平均推理步数远低于最大预算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "5.2 Compute Efficiency",
+        "quote": "HellaSwag 3.033 6.263 PIQA 1.866 5.132 WinoGrande 0.954 3.777 TriviaQA 0.804 3.017 Overall 2.681 5.949 The relatively low average reasoning depth suggests that the model frequently halts before reaching the maximum reasoning budget."
+      }
+    },
+    {
+      "point": "作者声称随着模型规模增大，HRM 基础设施的相对开销减小，而自适应计算行为保持，因此权衡变得更有利。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Main Results",
+        "quote": "Our hypothesis is that this tradeoff changes as model size increases. The HRM reasoning infrastructure remains relatively small compared to the backbone transformer, meaning its proportional overhead decreases at larger scales while the adaptive reasoning behavior remains available."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 HellaSwag、PIQA、WinoGrande、TriviaQA、ARC-Easy、Natural Questions 等基准上零样本评估，与 CosmicFish 变体（无 HRM）、GPT-2 Small (117M)、OPT-125M、Pythia-160M 比较。",
+      "result": "CosmicFish-HRM 在 HellaSwag 上 26.2，PIQA 58.1，WinoGrande 50.7，均低于同规模基线（如 GPT-2 Small 29.7/62.5/50.7，OPT-125M 30.6/62.6/52.9，Pythia-160M 29.4/62.1/52.8）。作者认为这反映架构权衡而非自适应推理失败。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Main Results",
+        "quote": "At compact scale, CosmicFish-HRM does not outperform conventional transformers of similar size on these benchmarks. ... CosmicFish-HRM allocates a portion of its parameter budget and computation toward recurrent reasoning infrastructure, halting behavior, and hierarchical state interaction."
+      }
+    },
+    {
+      "setting": "分析推理步数分布（表3）在 HellaSwag、PIQA、WinoGrande、TriviaQA 上的均值和标准差。",
+      "result": "平均步数分别为 3.033、1.866、0.954、0.804，标准差分别为 6.263、5.132、3.777、3.017，表明模型经常提前停止且步数高度依赖输入。",
+      "evidence": {
+        "page": 11,
+        "section": "5.2 Compute Efficiency",
+        "quote": "The relatively low average reasoning depth suggests that the model frequently halts before reaching the maximum reasoning budget. At the same time, the high variance across samples indicates that reasoning depth remains highly input-dependent rather than collapsing into a near-constant policy."
+      }
+    },
+    {
+      "setting": "定性示例：简单事实补全、抽象推理、认知反射问题（如棒球和球）的平均推理步数。",
+      "result": "简单事实补全（如“法国首都”）平均步数 2.78，抽象推理（如“所有玫瑰是花...”）7.03，认知反射问题（棒球和球）8.40，表明模型对更复杂提示分配更多推理步数。",
+      "evidence": {
+        "page": 11,
+        "section": "5.3 Qualitative Examples",
+        "quote": "Short factual completions generally require relatively few reasoning iterations, while prompts involving abstraction, chained inference, or cognitive reflection tend to trigger deeper reasoning trajectories."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "在紧凑规模下，自适应推理基础设施占用部分参数和计算预算，导致基准性能低于同规模传统 Transformer。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Main Results",
+        "quote": "At compact scale, CosmicFish-HRM does not outperform conventional transformers of similar size on these benchmarks. ... CosmicFish-HRM allocates a portion of its parameter budget and computation toward recurrent reasoning infrastructure, halting behavior, and hierarchical state interaction."
+      }
+    },
+    {
+      "point": "当前基准主要衡量通用语言建模和浅层推理能力，并非专门评估自适应迭代推理行为，因此实验应视为初步研究而非长期推理潜力的最终测量。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Setup",
+        "quote": "It is worth noting that the benchmarks used here primarily measure general language modeling and shallow reasoning ability. They are not specifically designed to evaluate adaptive iterative reasoning behavior. As a result, these experiments should be interpreted primarily as an initial study of the architectural tradeoffs introduced by HRM-style reasoning inside compact language models rather than a definitive measurement of the architecture’s long-horizon reasoning potential."
+      }
+    },
+    {
+      "point": "计算效率测量应谨慎解读，当前实验并非针对优化 Transformer 推理系统的确定性计算效率基准。",
+      "evidence": {
+        "page": 11,
+        "section": "5.2 Compute Efficiency",
+        "quote": "We note, however, that these measurements should be interpreted cautiously. The current experiments are intended primarily as an initial behavioral analysis of adaptive reasoning dynamics at compact scale rather than a definitive compute-efficiency benchmark against optimized transformer inference systems."
+      }
+    },
+    {
+      "point": "定性示例不应被解释为类人推理的证据，仅表明模型学习了基于输入特征的变深度计算行为。",
+      "evidence": {
+        "page": 11,
+        "section": "5.3 Qualitative Examples",
+        "quote": "That said, these examples should not be interpreted as evidence of human-like reasoning. The current results are better understood as evidence that the model has learned variable-depth computational behavior conditioned on input characteristics."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 82.77M 参数的紧凑模型上进行，未验证更大规模下的性能，因此关于规模增大后权衡改善的假设缺乏直接实验支持。",
+    "Wiki 推断：评估基准集中于短上下文常识预测，未包含需要长推理链、规划、抽象、数学或多跳检索的任务，因此无法评估模型在深度推理任务上的能力。",
+    "Wiki 推断：与基线比较时，CosmicFish-HRM 参数少于 GPT-2 Small 和 Pythia-160M，但未控制训练数据量（CosmicSet 10B tokens vs 基线可能不同），可能影响公平性。"
+  ],
+  "concepts": [
+    "Hierarchical Reasoning Module (HRM)",
+    "Adaptive Halting",
+    "Recurrent Depth",
+    "Compact Language Models",
+    "Grouped Query Attention",
+    "SwiGLU"
+  ],
+  "research_questions": [
+    "紧凑语言模型能否通过分层循环机制学习自适应推理深度？",
+    "自适应暂停机制是否能让模型根据输入复杂度分配不同推理步数？",
+    "在紧凑规模下引入自适应推理基础设施会带来怎样的性能权衡？"
+  ],
+  "study_questions": [
+    "CosmicFish-HRM 的 HRM 核心如何实现高层和低层推理状态的交替更新？",
+    "自适应暂停机制如何训练和推理？探索概率和暂停偏置的作用是什么？",
+    "根据实验结果，为什么 CosmicFish-HRM 在基准上不如同规模传统 Transformer？作者如何解释这一现象？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对：原文标题页明确标注 'Venkat Akhil Lakkapragada Mistyoz AI Hyderabad, India'，映射正确。",
+    "所有事实性内容均基于原文引用，未发现需要删除或改写的内容。",
+    "相关工作的不足均标注为 paper_authors，且引用原文，符合要求。",
+    "优势标注 basis 为 demonstrated 或 claimed，均有原文支持。",
+    "wiki_limitations 为基于原文的推断，已明确标注为 Wiki 推断。"
+  ],
+  "audit_issues": []
+}

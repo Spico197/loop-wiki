@@ -1,0 +1,49 @@
+@use "./variables.scss" as *;
+
+article {
+  font-size: 1.02rem;
+  line-height: 1.78;
+}
+
+article h1,
+article h2,
+article h3 {
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+article h2 {
+  margin-top: 2.4rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--lightgray);
+}
+
+article table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  white-space: normal;
+  border-collapse: collapse;
+}
+
+article th {
+  background: var(--highlight);
+}
+
+article blockquote {
+  border-left-width: 3px;
+}
+
+.page-title a {
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.callout {
+  border-radius: 10px;
+}
+
+.backlinks,
+.graph {
+  font-size: 0.92rem;
+}

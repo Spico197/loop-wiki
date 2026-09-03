@@ -1,0 +1,308 @@
+{
+  "institutions": [
+    "KAIST AI",
+    "Mila",
+    "Google Cloud",
+    "Google DeepMind",
+    "Google Research",
+    "Université de Montréal"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Sangmin Bae",
+      "institutions": [
+        "KAIST AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yujin Kim",
+      "institutions": [
+        "KAIST AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Reza Bayat",
+      "institutions": [
+        "Mila"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sungnyun Kim",
+      "institutions": [
+        "KAIST AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiyoun Ha",
+      "institutions": [
+        "Google Cloud"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tal Schuster",
+      "institutions": [
+        "Google DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Adam Fisch",
+      "institutions": [
+        "Google DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hrayr Harutyunyan",
+      "institutions": [
+        "Google Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziwei Ji",
+      "institutions": [
+        "Google DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Aaron Courville",
+      "institutions": [
+        "Mila",
+        "Université de Montréal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Se-Young Yun",
+      "institutions": [
+        "KAIST AI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Mixture-of-Recursions (MoR) 是一种递归Transformer框架，通过轻量路由器为每个token动态分配递归深度，并采用递归级KV缓存，在参数共享与自适应计算两个效率轴上同时取得收益，在135M至1.7B参数规模下形成新的Pareto前沿。",
+  "research_problem": {
+    "text": "现有效率优化通常只针对参数共享或自适应计算单一维度，缺乏同时实现两者的统一架构；递归Transformer虽有参数共享基础，但先前动态递归尝试受限于额外训练流程或部署困难，多数仍退化为固定深度递归，无法实现真正的token级自适应计算。",
+    "evidence": {
+      "page": 2,
+      "section": "1. Introduction",
+      "quote": "Despite the progress achieved along each of these individual eficiency axes, an architecture that efectively unifies both parameter eficiency and adaptive computation is still missing."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Recursive Transformers (Bae et al., 2024; Fan et al., 2024; Giannou et al., 2023; Yang et al., 2023; Saunshi et al., 2025; Geiping et al., 2025; Aleksandrov et al., 2025)",
+      "approach": "通过重复应用共享层组来减少参数，但多数采用固定递归深度，对所有token施加相同计算量。",
+      "limitation": "固定深度递归无法提供真正的token级自适应计算分配。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "This has led most approaches to still default to a simpler fixed-depth recursion, which applies the same amount of computation to every token and is thus incapable of delivering truly adaptive token-level compute allocation."
+      }
+    },
+    {
+      "work": "Early-exiting methods (Schuster et al., 2022; Elhoushi et al., 2024; Bae et al., 2024)",
+      "approach": "通过提前退出为简单token分配较少计算，但通常需要额外的训练阶段。",
+      "limitation": "需要额外的训练阶段，可能损害性能。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1. Preliminary",
+        "quote": "While post-hoc methods like early-exiting methods can introduce some adaptivity, they often require separate training phases that can degrade performance (Schuster et al., 2022; Elhoushi et al., 2024; Bae et al., 2024)."
+      }
+    },
+    {
+      "work": "Mixture-of-Depths (MoD) (Raposo et al., 2024)",
+      "approach": "将自适应深度视为路由问题，每层路由器选择部分token进行完整计算，其余跳过该层。",
+      "limitation": "MoD应用于非递归Transformer，未结合参数共享，且未解决动态深度下的KV缓存一致性问题。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "6. Related Work",
+        "quote": "MoR applies this routing idea to recursive Transformers: tokens are dynamically sent through repeated calls of a single, weight-tied block instead of through distinct layers."
+      }
+    },
+    {
+      "work": "Latent reasoning methods (Goyal et al., 2023; Hao et al., 2024; Geiping et al., 2025)",
+      "approach": "在生成前或生成中通过固定次数的隐藏状态迭代进行推理。",
+      "limitation": "这些方法缺乏按需分配计算的能力，导致简单输入上不必要的开销和复杂输入上推理不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "6. Related Work",
+        "quote": "However, these methods lack the flexibility to allocate computation where it is most needed, leading to unnecessary overhead on easy inputs and insuficient reasoning on complex ones."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "MoR复用共享层栈实现参数效率，同时通过轻量路由器为每个token动态分配递归深度，实现token级自适应计算。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "MoR reuses a shared stack of layers across recursion steps to achieve parameter eficiency, while lightweight routers enable adaptive token-level thinking by dynamically assigning diferent recursion depths to individual tokens."
+      }
+    },
+    {
+      "point": "MoR采用两种路由策略：专家选择（expert-choice）和令牌选择（token-choice）。专家选择通过top-k门控保证静态计算预算，但存在因果泄漏；令牌选择无泄漏但需负载均衡。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2.1. Routing Strategies: Expert-choice vs. Token-choice",
+        "quote": "(Figure 2b) Unlike expert-choice, where token selection is made at each recursion step, token-choice commits each token to a full sequence of recursion blocks from the start."
+      }
+    },
+    {
+      "point": "MoR设计了两种KV缓存策略：递归级缓存（recursion-wise caching）和递归共享（recursive sharing）。递归级缓存仅缓存活跃token的KV对，减少内存和IO；递归共享复用第一递归的KV对，进一步降低内存占用。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2.2. KV Caching Strategies: Recursion-wise Caching vs. Recursive Sharing",
+        "quote": "(2024), we cache KV pairs selectively: only tokens routed to a given recursion step store their key–value entries at that level."
+      }
+    },
+    {
+      "point": "MoR采用Middle-Cycle参数共享策略，保留首尾层全容量参数，中间层共享权重，经实验验证为最有效的共享配置。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1. Parameter Sharing Strategies",
+        "quote": "Based on these findings, we adopt the “Middle-Cycle” configuration for all subsequent MoR and Recursive Transformers presented in this paper."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "MoR首次在单一架构中统一参数共享、token级自适应深度和高效KV缓存三个效率维度。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "• Unified framework for eficient language modeling: We present Mixture-of-Recursions (MoR), the first architecture to unify eficiency paradigms—parameter sharing (§2.1), token-level adaptive thinking depth (§2.2.1), and memory-eficient KV caching (§2.2.2)—within a single framework."
+      }
+    },
+    {
+      "point": "MoR在等FLOPs预算下，以更小模型规模降低验证困惑度并提升few-shot准确率，形成新的Pareto前沿。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across model scales ranging from 135M to 1.7B parameters, MoR forms a new Pareto frontier: at equal training FLOPs and smaller model sizes, it significantly lowers validation perplexity and improves few-shot accuracy, while delivering higher throughput compared with vanilla and existing recursive baselines."
+      }
+    },
+    {
+      "point": "MoR通过递归级KV缓存和连续深度批处理显著提升推理吞吐量，MoR-4在最大批处理下实现高达2.06倍加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.3. Inference Throughput Evaluation",
+        "quote": "This, in turn, boosts throughput significantly (e.g., MoR-4 achieves up to a 2.06× speedup with � = Max)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在FineWeb-Edu数据集上预训练，模型规模135M至1.7B，与Vanilla和Recursive基线比较，FLOPs预算2e18、5e18、16.5e18。",
+      "result": "MoR在360M及以上规模匹配或超越Vanilla，在低和中预算下尤其明显；135M时略逊于Vanilla。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2. IsoFLOP Analysis",
+        "quote": "While it underperforms the vanilla model at the smallest model size (135M)—likely due to a recursive capacity bottleneck—this gap closes rapidly at scale. For >360M parameters, MoR not only matches but often exceeds the Vanilla Transformer, particularly under low and mid-range budgets."
+      }
+    },
+    {
+      "setting": "在360M规模下测量推理吞吐量，递归深度2、3、4，固定批大小32和相对最大批大小。",
+      "result": "所有MoR变体均优于Vanilla基线，递归深度增加带来更多提前退出和KV缓存减少，MoR-4在最大批处理下达到2.06倍加速。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3. Inference Throughput Evaluation",
+        "quote": "In Figure 4a, across both batch settings, all MoR variants outperform the vanilla baseline, which even leverages continuous sequence-wise batching (Yu et al., 2022; Kwon et al., 2023)."
+      }
+    },
+    {
+      "setting": "在135M和360M规模下比较四种参数共享策略（Cycle、Sequence、Middle-Cycle、Middle-Sequence），递归深度2和3。",
+      "result": "Middle-Cycle在大多数设置下取得最低验证损失，尤其在360M规模下一致最优。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1. Parameter Sharing Strategies",
+        "quote": "As shown in Figure 4b, “Middle-Cycle” consistently achieves the lowest validation loss, and its superiority is further confirmed by the detailed results in Appendix F."
+      }
+    },
+    {
+      "setting": "在固定参数118M下，增加递归深度从1（Vanilla）到2和3（MoR），训练10B tokens。",
+      "result": "随着递归深度增加，训练和验证NLL降低，平均few-shot准确率提升。",
+      "evidence": {
+        "page": 25,
+        "section": "C.2. Increasing Recursion Depth under Fixed Parameters",
+        "quote": "As the number of recursions rises from 1 (Vanilla) to 2 and 3 (MoR), the negative log-likelihood decreases on both the train and validation sets, and the average few-shot accuracy improves."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验规模受限于1.7B参数，未在更大规模（如超过3B）上验证。",
+      "evidence": {
+        "page": 12,
+        "section": "7.1. Limitations and Future Works",
+        "quote": "Due to current compute constraints. our experiments have been limited to models of up to 1.7 billion parameters."
+      }
+    },
+    {
+      "point": "专家选择路由在训练后难以调整top-k容量，因为辅助损失使路由器输出几乎完美分离，限制了推理时容量调整的灵活性。",
+      "evidence": {
+        "page": 12,
+        "section": "7.1. Limitations and Future Works",
+        "quote": "Specifically, in our MoR models, we observe that when using an auxiliary loss, the router outputs for selected and unselected tokens are almost perfectly separated. This makes it challenging to adjust top-k values after training."
+      }
+    },
+    {
+      "point": "在1.7B规模下，MoR专家选择路由性能略逊于Vanilla，可能表明当前架构设计不适合该规模。",
+      "evidence": {
+        "page": 25,
+        "section": "C.1. Performance Validation at 1.7B Scale",
+        "quote": "As shown in Table 7, the MoR model with expert-choice routing shows strong performance, but the vanilla model performs slightly better."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：MoR的实验仅在语言建模任务（FineWeb-Edu预训练和few-shot基准）上验证，未在推理密集型任务（如数学或代码）上评估，因此其自适应深度对复杂推理的益处尚不明确。",
+    "Wiki 推断：MoR的吞吐量评估仅基于360M规模模型，且未考虑KV缓存更新开销，实际部署中的加速可能低于报告值。"
+  ],
+  "concepts": [
+    "Mixture-of-Recursions",
+    "Recursive Transformer",
+    "Token-level adaptive computation",
+    "Recursion-wise KV caching",
+    "Expert-choice routing",
+    "Middle-Cycle parameter sharing"
+  ],
+  "research_questions": [
+    "如何在一个递归Transformer中同时实现参数共享和token级自适应计算？",
+    "MoR的递归级KV缓存策略如何在不损失质量的前提下减少内存和计算开销？",
+    "MoR在不同模型规模和计算预算下是否优于Vanilla和现有递归基线？"
+  ],
+  "study_questions": [
+    "MoR如何通过路由器为每个token动态分配递归深度？专家选择和令牌选择路由有何区别？",
+    "递归级KV缓存与递归共享KV缓存各自的优缺点是什么？在什么场景下选择哪种策略？",
+    "MoR在等FLOPs下如何实现比Vanilla更低的困惑度和更高的吞吐量？其局限性有哪些？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，与原文一致，无需修正。",
+    "所有事实性内容均有原文证据支持，未发现无依据的断言。",
+    "相关工作的不足均标注了claim_origin，且与原文一致。",
+    "优势的basis标注正确，claimed和demonstrated区分明确。",
+    "实验设置和结果均与原文相符，未发现错误。",
+    "作者局限性均直接引用原文，未添加额外信息。",
+    "wiki_limitations为基于原文的推断，已明确标注为推断。"
+  ],
+  "audit_issues": []
+}

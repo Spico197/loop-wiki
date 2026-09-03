@@ -1,0 +1,299 @@
+{
+  "institutions": [
+    "Alibaba Group",
+    "Zhejiang University",
+    "ShanghaiTech University",
+    "Future Living Lab"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Chengting Yu",
+      "institutions": [
+        "Alibaba Group",
+        "Zhejiang University",
+        "Future Living Lab"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Xiaobo Shu",
+      "institutions": [
+        "Alibaba Group",
+        "Future Living Lab"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Yadao Wang",
+      "institutions": [
+        "Alibaba Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yizhen Zhang",
+      "institutions": [
+        "Alibaba Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haoyi Wu",
+      "institutions": [
+        "ShanghaiTech University",
+        "Alibaba Group"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "You Wu",
+      "institutions": [
+        "ShanghaiTech University",
+        "Alibaba Group"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Rujiao Long",
+      "institutions": [
+        "Alibaba Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziheng Chen",
+      "institutions": [
+        "Alibaba Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuchi Xu",
+      "institutions": [
+        "Alibaba Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenbo Su",
+      "institutions": [
+        "Alibaba Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bo Zheng",
+      "institutions": [
+        "Alibaba Group"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "SpiralFormer通过多分辨率递归调度在循环Transformer中实现层级依赖学习，在160M至1.4B规模上以更少计算或参数超越循环与非循环基线。",
+  "research_problem": {
+    "text": "循环Transformer通过共享层解耦计算深度与参数深度，但早期循环模型在同等计算下常不如非递归基线；现有改进机制仍以固定全token分辨率运行，忽略了在压缩表示上计算的可能性。本文提出多分辨率递归，将压缩作为循环内的显式架构原语，以学习层级依赖并提升效率。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "While recent literature has introduced more effective recursion mechanisms to mitigate this gap, existing architectures still operate at a fixed, full-token resolution, neglecting the potential efficiency of computing over compressed latent representations."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer (UT)",
+      "approach": "通过权重共享层循环增加计算深度，解耦计算深度与参数深度。",
+      "limitation": "早期循环Transformer在同等计算下常不如非递归基线。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, despite this conceptual appeal, early looped Transformers often underperform equally expensive nonrecursive baselines."
+      }
+    },
+    {
+      "work": "MeSH (Memory-as-State-Highways)",
+      "approach": "引入多槽记忆缓冲和轻量路由，改进循环状态管理。",
+      "limitation": "仍以固定全token分辨率运行，未利用压缩表示。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "While effective, these approaches keep every iteration at the full-length sequence, operating at a single, fixed resolution and leaving the resolution axis of recursion largely unex- plored suggesting from latent reasoning that many reasoning steps can be carried out on compressed representations."
+      }
+    },
+    {
+      "work": "Latent reasoning (Continuous Thoughts, CCoT, SwiReasoning)",
+      "approach": "在连续空间进行多步推理，压缩为少量高容量潜在槽。",
+      "limitation": "现有方法主要将潜在思想蒸馏到固定深度模型，未将压缩形态作为显式架构原语。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "A. Related Work",
+        "quote": "While existing methods primarily focus on distilling laten thoughts into fixed-depth models, SpiralFormer operationalizes this compression morphology as an explicit architectural primitive."
+      }
+    },
+    {
+      "work": "Hierarchical architectures (MegaByte, Block Transformer, etc.)",
+      "approach": "通过压缩或多尺度表示缓解O(L^2)瓶颈，实现全局到局部处理。",
+      "limitation": "压缩作为固定架构分区，而非循环内的内部计算原语。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "A. Related Work",
+        "quote": "In contrast, SpiralFormer explores a single shared core across a coarse-to-fine resolution schedule within a loop, turning compression into an internal computation primitive rather than a fixed architectural partition."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "多分辨率递归调度：不同循环迭代在不同序列分辨率上执行共享核心，早期迭代在压缩序列上构建全局交互，后期迭代逐步提高分辨率细化token级表示。",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Multi-Resolution Recursion",
+        "quote": "Our main idea is to execute different loop iterations at different sequence resolutions. Early iterations compute on a short (coarse) sequence to cheaply build global interactions; later iterations progressively increase resolution to refine token-level representations."
+      }
+    },
+    {
+      "point": "因果下采样与上采样算子：通过块状分块、可学习自聚合下采样、输出依赖分配上采样以及右移操作保证严格自回归因果性。",
+      "evidence": {
+        "page": 3,
+        "section": "2.3. Causal Down-scaling and Up-scaling Operators",
+        "quote": "The design of the S_down and S_up operators is critical for maintaining the strict causality required by autoregressive models... We enforce strict causality by a right-shift that also induces an interpretable overlap structure."
+      }
+    },
+    {
+      "point": "默认粗到细分辨率调度：分辨率单调递增（r_t = 2 r_{t-1}），从低分辨率开始逐步细化。",
+      "evidence": {
+        "page": 4,
+        "section": "2.4. Default setting of SpiralFormer",
+        "quote": "By default, we adopt a coarse-to-fine schedule, implemented as a monotone increasing sequence rt = 2 rt−1, 2.3.3."
+      }
+    },
+    {
+      "point": "支持Anchor和MeSH两种拓扑更新，MeSH通过多槽记忆缓冲和路由增强多分辨率递归。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Preliminaries",
+        "quote": "(4) In our experiments we instantiate U as either Anchor or MeSH, defined below."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "多分辨率递归使循环Transformer能学习层级依赖，通过注意力探针观察到跨循环的功能特化。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2. Systematic Cross-Loop Shifts Under Coarse-to-Fine Recursion",
+        "quote": "This systematic shift supports the claim that multi-resolution recursion induces a hierarchical dependency pattern across iterations—global aggregation at coarse resolution followed by local refinement at fine resolution—even though the core parameters are shared across loops."
+      }
+    },
+    {
+      "point": "在相同层分配下，SpiralFormer-B相比全分辨率LoopedFormer降低FLOPs约7-11%，同时保持或提升下游准确率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "3.2. Main results",
+        "quote": "Across sizes, SPIRALFORMER-B reduces FLOPs by ∼7– 11% relative to LOOPEDFORMER (e.g., 4.59→4.11 at 410M, 9.67→8.95 at 1B), while maintaining or improv- ing downstream accuracy, which demonstrates that multi- resolution recursion strengthens looped Transformers with- out increasing parameters."
+      }
+    },
+    {
+      "point": "SpiralFormer-L在匹配参数数下减少FLOPs约3-10%，并提升困惑度和少样本性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "3.2. Main results",
+        "quote": "Across sizes, SPIRALFORMER-L reduces FLOPs by ∼3–10% at matched parameters (e.g., 1.65→1.49 at 160M, 4.59→4.16 at 410M, 14.08→13.13 at 1.4B), and improves perplexity and few-shot performance."
+      }
+    },
+    {
+      "point": "多分辨率递归在参数和计算受限两种情况下均改善缩放前沿，且差距随规模增大而扩大。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "3.3. Scaling Effects",
+        "quote": "Together, the scaling results suggest that multi-resolution recursion yields improvements that persist under scaling, strengthening the overall scaling frontier in both compute- and parameter- constrained regimes."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在Pythia规模（160M-1.4B）上从零预训练，使用Pile去重子集250B tokens，评估困惑度和9个下游任务。",
+      "result": "SpiralFormer-B在相同层分配下优于全分辨率LoopedFormer，且FLOPs更低；SpiralFormer-L在匹配参数下优于Pythia基线，同时减少FLOPs。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1. Setup",
+        "quote": "All models are trained from scratch on a deduplicated subset of the Pile (Gao et al., 2020) for one epoch (250B tokens) and are evaluated by (i) language modeling perplexity and (ii) few-shot downstream accuracy."
+      }
+    },
+    {
+      "setting": "在410M模型上改变循环比例（N_loop/N_total），训练于两个计算预算（8e19和16e19 FLOPs）。",
+      "result": "验证损失呈U形曲线，最优循环比例在30-40%附近，且对计算预算不敏感。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4. Impact of Recurrence Ratio",
+        "quote": "We observe a clear U-shaped curve... reaches its minimum around 30–40%... This pattern is consistent across both compute budgets."
+      }
+    },
+    {
+      "setting": "在Pythia-410M上进行消融，改变拓扑、调度、因果性、偏移、缩放算子。",
+      "result": "MeSH优于Anchor；粗到细调度优于细到粗；重叠因果优于无重叠；半块偏移与零偏移相当；可学习缩放优于非学习。",
+      "evidence": {
+        "page": 7,
+        "section": "3.5. Ablation study",
+        "quote": "Replacing MeSH with the Anchor topology consistently degrades performance... Switching the resolution schedule from coarse-to-fine to fine-to-coarse also hurts performance... Using the no-overlap 'parallel' regime further reduces quality... Changing the chunk offset to ω_t=0 performs comparably... self-aggregation outperforms mean pooling and output-dependent allocation outperforms uniform broadcast."
+      }
+    },
+    {
+      "setting": "在410M SpiralFormer-B上使用注意力探针（key-marginal熵和LAM）分析跨循环依赖变化，基于500条Pile验证序列。",
+      "result": "随着分辨率增加，注意力熵下降（更选择性），LAM增加（更局部），表明层级依赖模式。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2. Systematic Cross-Loop Shifts Under Coarse-to-Fine Recursion",
+        "quote": "As resolution increases, the distribution of key-marginal entropy shifts downward... LAM exhibits a consistent cross-loop shift across resolutions... later iterations increasingly emphasize local token-level dependencies."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "无重叠因果设置（s_t ≥ g_t）会降低质量，但提供部署时流水线机会，缩小质量差距并保持并行性仍是开放方向。",
+      "evidence": {
+        "page": 7,
+        "section": "3.5. Ablation study",
+        "quote": "Design Axis Ablation (Default →Variant) Perplexity ↓ Task Acc ↑ Pile Wiki LD-O LD-S 0-shot 5-shot Main Configuration (SpiralFormer-B) 9.00 21.48 19.11 39.78 44.31 46.75 (1) Topology MeSH →Anchor 9.13 22.04 21.96 47.33 43.87 46.30 (2) Schedule Coarse-to-Fine →Fine-to-Coarse ({1, 1 2, 1 4, 1 8}) 9.24 22.38 21.56 55.36 43.61 46.01 (3) Causality Overlap (st = gt −1) →Parallel (st = gt) 9.10 21.86 20.91 52.37 43.53 45.70 (4) Offset Half-chunk (ωt = ⌊gt/2⌋) →Zero (ωt = 0) 9.01 21.57 18.69 41.29 44.63 46.66 (5a) Downscale Self-aggregation →Mean pooling 9.01 21.65 20.37 48.45 44.33 46.44 (5b) Upscale "
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在语言建模和下游任务上评估，未涉及其他模态或任务类型，因此多分辨率递归的通用性尚未验证。",
+    "Wiki 推断：模型规模最大为1.4B，未在更大规模（如数十亿参数）上验证，因此其缩放优势在更大规模上是否持续未知。",
+    "Wiki 推断：注意力探针分析仅基于Pile验证集，可能不代表所有数据分布。"
+  ],
+  "concepts": [
+    "Multi-Resolution Recursion",
+    "Looped Transformers",
+    "Hierarchical Dependencies",
+    "Coarse-to-Fine Schedule",
+    "Causal Down/Up-scaling"
+  ],
+  "research_questions": [
+    "循环Transformer能否通过多分辨率递归学习层级依赖？",
+    "多分辨率递归能否提升循环Transformer的参数和计算效率？",
+    "序列分辨率能否作为缩放递归架构的新轴？"
+  ],
+  "study_questions": [
+    "SpiralFormer如何通过右移操作保证严格因果性？",
+    "多分辨率递归如何诱导跨循环的功能特化？",
+    "循环比例对模型性能有何影响？"
+  ],
+  "audit_notes": [
+    "修正 experiments[2] 的 evidence 页码从 6 改为 7，因为消融实验的详细结果和描述在原文第7页（Table 2 及后续段落），第6页仅有部分提及。",
+    "修正 experiments[2] 的 evidence 引用文本，使其与第7页内容一致，并补充了具体消融结果。",
+    "其他部分未发现需要修正的问题。"
+  ],
+  "audit_issues": []
+}

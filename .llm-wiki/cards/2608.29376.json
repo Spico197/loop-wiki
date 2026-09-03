@@ -1,0 +1,252 @@
+{
+  "institutions": [
+    "Toronto Metropolitan University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Anjani Sirivella",
+      "institutions": [
+        "Toronto Metropolitan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Aanisha Newaz",
+      "institutions": [
+        "Toronto Metropolitan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Glaucia Melo",
+      "institutions": [
+        "Toronto Metropolitan University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在约28M参数的自然语言到Python代码生成任务上，递归模型TRM-AR与参数匹配和深度匹配的Transformer对照相比，其拟合和生成优势随训练时间变化，需沿训练轨迹联合评估而非单检查点。",
+  "research_problem": {
+    "text": "代码生成依赖大规模Transformer，但规模成本高，小模型在数据有限时需求迫切。递归模型通过复用单一模块增加深度，但现有评估多采用教师强制拟合或单检查点任务准确率，未考虑自由生成和训练过程中的变化。本文研究递归模型在代码生成中，其教师强制优势能否延续到自由生成，以及该优势是否在整个训练过程中保持。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Recursive models address this by reusing a single block to add depth rather than stacking independent layers. Such models are typically evaluated by teacher-forced fit (next-token loss on ground-truth prefixes) or task accuracy, at a single checkpoint, whereas code is produced by free-running generation, where the model extends its own output. Whether a teacher-forced advantage survives free-running generation, and whether it holds across training, remains open."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "应用共享块循环跨深度，并在某些假设下图灵完备。",
+      "limitation": "仅在收敛检查点报告教师强制拟合或任务准确率，未考察自由生成和训练过程。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "II. RELATED WORK, A. Recursive and Weight-Shared Transformers",
+        "quote": "Neither shows whether the fit advan- tage that motivates these architectures survives free-running generation, where the model extends its own earlier output rather than a ground-truth prefix, for natural-language-to-code, or across training."
+      }
+    },
+    {
+      "work": "ALBERT",
+      "approach": "通过跨层参数共享减少模型大小。",
+      "limitation": "同样未在自由生成和训练轨迹上评估。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "II. RELATED WORK, A. Recursive and Weight-Shared Transformers",
+        "quote": "ALBERT popularized cross-layer parameter sharing to reduce model size [11]."
+      }
+    },
+    {
+      "work": "Looped-block comparisons (Saunshi et al.)",
+      "approach": "比较循环块与iso-parameter浅模型和iso-FLOP等深度模型。",
+      "limitation": "报告单收敛检查点的拟合或准确率，未跟踪训练轨迹或评估自由生成。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 2,
+        "section": "II. RELATED WORK, B. Depth through Recursion versus Depth through Parameters",
+        "quote": "The closest prior work already uses two matched controls: Saunshi et al. [15] compare a looped block against an iso-parameter shallow model and against an iso-FLOP model of equal depth but with many more parameters. ... whereas prior comparisons report fit or accuracy at a single converged checkpoint, implicitly assuming the ordering is stable across training, we track both matched comparisons across the whole trajectory and evaluate free-running generation alongside teacherforced fit, on natural-language-to-code."
+      }
+    },
+    {
+      "work": "Tiny Autoregressive Recursive Models (concurrent work)",
+      "approach": "将TRM适配到自回归解码，在合成字符级算法任务上进行计算匹配比较。",
+      "limitation": "未发现可靠收益，但本文指出其匹配计算而非参数/深度，且任务不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2603.08082",
+      "evidence": {
+        "page": 2,
+        "section": "II. RELATED WORK, B. Depth through Recursion versus Depth through Parameters",
+        "quote": "Concurrent work also adapts TRM to autoregressive decoding, finding no reliable gains under compute-matched comparisons on synthetic characterlevel algorithmic tasks [27]. ... That null does not conflict with our equal-parameter result, because the two studies match different quantities (parameters and effective depth versus compute), evaluate different tasks, and train different configurations."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "使用TINY-CODES数据集的Python子集，过滤后47,649条记录，80/10/10划分。",
+      "evidence": {
+        "page": 3,
+        "section": "III. METHODOLOGY, A. Dataset",
+        "quote": "b) Splits: We partition the filtered corpus into training, validation, and test sets in an 80/10/10 ratio under a fixed seed (42), yielding the counts in Table I."
+      }
+    },
+    {
+      "point": "比较三个模型：TRM-AR（递归共享2层块，有效深度20）、vanilla-2L（iso-parameter，2层）、vanilla-20L（iso-depth，20层）。",
+      "evidence": {
+        "page": 4,
+        "section": "III. METHODOLOGY, B. Models",
+        "quote": "TRM-AR realizes an effective depth of 20 by recursively reusing the shared two-layer block (Eq. 1), at essentially the parameter budget of a two-layer model. ... vanilla-2L (iso-parameter control): two independent layers, matching TRM-AR’s parameter budget to within 768 parameters ... vanilla-20L (iso-depth control): twenty independent layers, matching TRM-AR’s effective depth of 20 at 1.68× the total, or ≈10× the non-embedding, parameters."
+      }
+    },
+    {
+      "point": "训练使用AdamW，峰值学习率1e-4，warmup后恒定，EMA权重，训练40个epoch，9个快照点。",
+      "evidence": {
+        "page": 4,
+        "section": "III. METHODOLOGY, C. Training",
+        "quote": "We optimize with AdamW ... at a peak learning rate of 1×10^{-4} ... The learning rate follows a flat-after-warmup schedule ... We snapshot each run at nine epochs, {1, 2, 4, 8, 12, 16, 20, 28, 40}"
+      }
+    },
+    {
+      "point": "评估指标包括教师强制拟合（测试困惑度）和自由生成（AST解析率、BLEU-4、LLM评判）。",
+      "evidence": {
+        "page": 5,
+        "section": "III. METHODOLOGY, D. Evaluation",
+        "quote": "We score every checkpoint identically, across all arms and snapshots, on two complementary metric families: teacher-forced fit and free-running generation ... For the free-running measures, each model generates completions for a fixed set of heldout test prompts, from which we compute two surface proxies: AST-parse rate ... BLEU-4 ... we additionally score completions with an LLM judge [22]"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在等参数下，TRM-AR在拟合、生成和泛化上优于vanilla-2L，且从早期训练开始。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "IV. RESULTS, a) Iso-parameter comparison",
+        "quote": "At equal parameters, recursion is the stronger arm on every axis except surface overlap. On fit, TRM-AR has lower validation loss and lower test perplexity at all nine snapshot epochs ... On judged generation, the pattern is opposite in shape but the same in direction. ... from epoch 4 onward TRM-AR leads"
+      }
+    },
+    {
+      "point": "TRM-AR比vanilla-2L更抗过拟合，泛化差距更小。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "IV. RESULTS, c) Generalization and overfitting",
+        "quote": "Within this budget, TRM-AR thus resists the overfitting that vanilla-20L suffers, and it generalizes more stably even than vanilla-2L, its iso-parameter control."
+      }
+    },
+    {
+      "point": "提出轨迹感知评估方法，避免单检查点误导。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "VII. CONCLUSION",
+        "quote": "In this controlled study of small recursive code generation models, architecture rankings changed substantially across training, indicating that trajectory-aware evaluation can provide a more reliable assessment than single-checkpoint comparisons in similar settings."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "数据集：TINY-CODES Python子集，过滤后47,649条，80/10/10划分。",
+      "result": "TRM-AR在等参数下拟合和生成优于vanilla-2L，但等深度下vanilla-20L在验证最优时更好。",
+      "evidence": {
+        "page": 6,
+        "section": "IV. RESULTS",
+        "quote": "At their validation-selected checkpoints the ordering is identical on fit and on judged generation: vanilla-20L leads both, then TRM-AR, then vanilla-2L. At the vanilla-2L parameter budget, TRM-AR closes about 45% of the gap between vanilla-2L and vanilla-20L on validation loss, and about 57% on the judge score."
+      }
+    },
+    {
+      "setting": "模型：TRM-AR vs vanilla-2L (iso-parameter) vs vanilla-20L (iso-depth)，3个种子，40 epochs。",
+      "result": "TRM-AR与vanilla-20L的拟合排名在epoch 8和40发生两次反转，后者是过拟合效应。",
+      "evidence": {
+        "page": 7,
+        "section": "IV. RESULTS, b) Iso-depth comparison",
+        "quote": "On fit there is a double crossover (Fig. 1a): TRM-AR is ahead very early, vanilla-20L takes the lead at epoch 8 and holds it through epoch 28, and the ordering flips back to TRM-AR at epoch 40. The epoch-40 reversal is not a recursion win. It occurs only because vanilla-20L is overfitting late"
+      }
+    },
+    {
+      "setting": "计算成本：单步时间中位数。",
+      "result": "TRM-AR每步约3.0秒，vanilla-20L约1.25秒，vanilla-2L约0.017秒；TRM-AR比iso-parameter慢约175倍，比iso-depth慢约2.4倍。",
+      "evidence": {
+        "page": 6,
+        "section": "III. METHODOLOGY, F. Compute",
+        "quote": "Measured on a single NVIDIA A100 80 GB GPU, the median time per optimizer step is approximately 3.0 s for TRM-AR, 1.25 s for vanilla-20L, and 0.017 s for vanilla-2L."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "TRM-AR与iso-parameter控制同时存在递归和深度监督差异，未进行消融。",
+      "evidence": {
+        "page": 9,
+        "section": "VI. LIMITATIONS, Internal validity",
+        "quote": "TRM-AR differs from its iso-parameter control on two axes at once: it realizes depth by recursion and it is trained with deep supervision, whereas vanilla-2L uses ordinary next-token loss. We do not ablate the two"
+      }
+    },
+    {
+      "point": "语料无单元测试，无法使用pass@k，依赖代理指标。",
+      "evidence": {
+        "page": 9,
+        "section": "VI. LIMITATIONS, Construct validity",
+        "quote": "The corpus has no unit tests and pass@k is uninformative at this scale, so we report no execution-based correctness [31] and rely on proxies: ASTparse rate, BLEU-4, and an LLM judge."
+      }
+    },
+    {
+      "point": "语料为合成模板化，外部效度有限。",
+      "evidence": {
+        "page": 9,
+        "section": "VI. LIMITATIONS, External validity",
+        "quote": "The corpus is synthetic, templated, and LLM-generated (Section III-A). This regularity makes a controlled comparison learnable but differs from human-authored code, so the absolute levels of our proxies and their transfer to naturally occurring code are not established here."
+      }
+    },
+    {
+      "point": "每个臂仅三个种子，不足以进行统计显著性检验。",
+      "evidence": {
+        "page": 9,
+        "section": "VI. LIMITATIONS, Conclusion validity",
+        "quote": "Each arm is trained with three seeds, too small a sample for statistical significance, so we report the direction, raw magnitude, and sign-consistency of each effect rather than p-values or standardized effect sizes."
+      }
+    },
+    {
+      "point": "固定40 epoch预算右删失了两个参数精简臂的最优值。",
+      "evidence": {
+        "page": 9,
+        "section": "VI. LIMITATIONS, Conclusion validity",
+        "quote": "The fixed 40-epoch budget also right-censors the two parameter-lean arms, whose validation loss is still decreasing at epoch 40 (Section III-C); we therefore claim the iso-depth ordering only within this budget."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在单一合成语料（TINY-CODES）上进行，未在真实代码或更大规模模型上验证，结论可能不适用于其他数据分布或模型规模。",
+    "Wiki 推断：由于未进行消融，无法区分递归和深度监督各自对结果的贡献，因此等参数优势可能部分或全部来自深度监督而非递归本身。",
+    "Wiki 推断：评估依赖LLM评判和表面指标，缺乏执行正确性验证，可能无法完全反映代码生成的实际功能质量。"
+  ],
+  "concepts": [
+    "Tiny Recursive Model",
+    "Deep Supervision",
+    "Teacher-Forced Fit",
+    "Free-Running Generation",
+    "Crossover Curve",
+    "Parameter Efficiency"
+  ],
+  "research_questions": [
+    "递归深度相对于深度匹配的更大Transformer的优势如何随训练预算变化？",
+    "在等参数条件下，递归深度如何影响代码生成的参数效率？",
+    "递归的每步计算成本与其在等参数下带来的拟合增益相比如何？"
+  ],
+  "study_questions": [
+    "什么是教师强制拟合和自由生成？为什么它们在评估代码生成模型时需要区分？",
+    "本文如何设计对照实验来分离参数数量和有效深度的影响？",
+    "为什么单检查点评估可能产生误导？本文提出的轨迹感知评估方法如何解决这一问题？"
+  ],
+  "audit_notes": [
+    "作者单位映射正确，无需修正。",
+    "所有事实性内容均有原文证据支持，未发现无依据的陈述。",
+    "相关工作的不足均标注为paper_authors，符合原文作者评价。",
+    "优势标注basis为demonstrated或claimed，与原文证据一致。",
+    "未发现需要删除或改写的内容。"
+  ],
+  "audit_issues": []
+}

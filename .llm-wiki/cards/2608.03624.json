@@ -1,0 +1,276 @@
+{
+  "institutions": [
+    "Lamarr Institute",
+    "University of Bonn",
+    "Fraunhofer IAIS"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Behzad Shomali",
+      "institutions": [
+        "Lamarr Institute",
+        "University of Bonn"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Markus Frey",
+      "institutions": [
+        "Lamarr Institute",
+        "University of Bonn",
+        "Fraunhofer IAIS"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "David Berghaus",
+      "institutions": [
+        "Lamarr Institute",
+        "Fraunhofer IAIS"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Joachim Koehler",
+      "institutions": [
+        "Lamarr Institute",
+        "Fraunhofer IAIS"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mehdi Ali",
+      "institutions": [
+        "Lamarr Institute",
+        "Fraunhofer IAIS"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LOOPMTP通过将循环Transformer的每次迭代与未来token的嵌入进行软对齐，并学习聚合中间状态，从而缓解潜在过度思考和未分化计算，在参数效率下提升推理性能。",
+  "research_problem": {
+    "text": "循环Transformer通过重复使用同一层堆栈来模拟更深网络，但现有方法存在潜在过度思考和未分化计算的问题，因为中间表示在循环间缺乏引导。多token预测（MTP）提供了密集的前瞻监督，但尚未有效应用于循环模型。本文旨在通过潜在空间的结构对应将两者结合，以在固定参数预算下提升推理能力。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Yet existing approaches suffer from latent overthinking and undifferentiated computation, largely because intermediate representations receive no guidance across loops. Multi-token prediction (MTP) supplies exactly the dense, forward-looking supervision the loop is missing."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped transformers & latent reasoning",
+      "approach": "循环Transformer重用参数以模拟深度，并探索自适应循环机制。",
+      "limitation": "现有循环模型覆盖中间计算，导致潜在过度思考和未分化计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Second, they suffer from undifferentiated compu- tation: as the number of iterations grows, hidden representations become increasingly similar across iterations, so successive iterations perform redun- dant work and waste compute (Yu et al., 2025)."
+      }
+    },
+    {
+      "work": "Multi-token prediction (MTP)",
+      "approach": "MTP通过同时预测多个未来token来提供更密集的梯度，增强模型的前瞻能力。",
+      "limitation": "MTP的收益仅在较大规模上得到验证，且标准MTP需要词汇表大小的投影，计算成本高。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, the benefits of MTP have so far been demonstrated only at larger scale."
+      }
+    },
+    {
+      "work": "Noci et al. (2026) - latent lookahead training",
+      "approach": "在选定位置执行隐藏空间的多步前瞻，通过交叉熵损失监督未来token。",
+      "limitation": "需要词汇表投影，成本高；且仅关注合成规划任务，未针对参数高效循环模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "We reduce this cost by using MTP in latent space as a soft guiding signal. Rather than predicting a distribution over the vocabulary, we use cosine similarity to align each iteration’s hidden state with the embedding of a specific future token."
+      }
+    },
+    {
+      "work": "LoopFormer",
+      "approach": "通过捷径调制实现弹性深度循环Transformer。",
+      "limitation": "训练不稳定，需要针对每个循环数进行超参数网格搜索，且性能波动大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11451",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Experimental Setup",
+        "quote": "Because LoopFormer training was highly unstable across loop configurations, we ran a grid search over learning rate, weight decay, and warmup ratio, yielding 12 configurations per loop count, and report the best result for each."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "MTP引导的循环块：通过迭代索引嵌入、逐迭代归一化和拼接投影来融合输入，并采用固定的1/T缩放因子（Loop-LNS）以保持稳定性。",
+      "evidence": {
+        "page": 2,
+        "section": "3.2 MTP-Guided Looped Block",
+        "quote": "We construct the input to fθ via three operations: (i) a normalized iteration-index embedding, (ii) per- iteration normalization, and (iii) a concatenation-"
+      }
+    },
+    {
+      "point": "软MTP对齐：将每次迭代的隐藏状态与未来token的嵌入进行余弦相似度对齐，作为辅助目标，避免词汇表投影。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Training Objective",
+        "quote": "By matching embeddings rather than full output distributions, our objective imposes a softer constraint, which is why we refer to it as soft MTP alignment."
+      }
+    },
+    {
+      "point": "学习状态聚合：通过共享的内容条件门控对迭代表示进行加权求和，保留有用信息。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Aggregation",
+        "quote": "L(t) align = 1 S −t i=1 Rather than discarding the intermediate iterations, we aggregate {x(t)}T t=1 via a token-wise weighted sum with a shared, content-conditional gate."
+      }
+    },
+    {
+      "point": "训练目标：结合主NTP损失、对齐损失和ponder正则化，以平衡预测与循环利用。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Training Objective",
+        "quote": "The aggregator’s gates in- duce a per-token distribution Gi(t)= 1 The total loss combines three terms: the main next- token cross-entropy, a hidden-state alignment loss, and a ponder regularizer."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比非循环基线，在参数更少的情况下平均准确率提升高达8.1%（相对），且训练稳定至15个循环。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "LOOPMTP improves average accuracy by up to 8.1% (relative) over the non-looped baseline, with training remaining stable for up to 15 loops."
+      }
+    },
+    {
+      "point": "相比LoopFormer，在匹配循环数下27/28个设置中表现更好，且无需针对稳定性关键超参数进行逐循环调整。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Downstream Tasks Performance",
+        "quote": "Additionally, at matched loop counts, LOOPMTP outperforms LoopFormer in 27 of 28 cases (4 loop counts × 7 benchmarks), and also achieves better perplex- ity and QA/math/code performance, without per- loop tuning of stability-critical hyperparameters (learning rate, weight decay, warmup)."
+      }
+    },
+    {
+      "point": "MTP对齐目标在计算上开销可忽略，避免了词汇表投影。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Training Objective",
+        "quote": "Importantly, computing Lalign requires only a co- sine similarity between each iteration’s output and its corresponding target, adding negligible over- head."
+      }
+    },
+    {
+      "point": "门控机制学习深度相关的混合策略，使模型能从更多循环中受益而不失稳。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Gating Mechanism Impact",
+        "quote": "Taken together, these patterns confirm that the gating mechanism is not merely a static interpolation but learns a structured, depth-dependent blending strategy that enables LOOPMTP to benefit from additional recurrence steps without destabilizing training."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "主实验：12层GPT-2风格模型，在Nemotron-CC-v2和Nemotron-CC-Math-v1上训练6.8B tokens，对比非循环基线和LoopFormer。",
+      "result": "LOOPMTP在通用任务平均准确率上比非循环基线高8.08%（50.02% vs 46.28%），比LoopFormer高21.76%（49.75% vs 40.86%）；在QA/math/code上BPB降低7.5%和57%。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Downstream Tasks Performance",
+        "quote": "On general tasks, it improves average accuracy by up to 8.08% over the non-looped baseline (50.02% vs. 46.28%) and 21.76% over LoopFormer (49.75% vs. 40.86%). On QA, math, and code tasks, it reduces BPB by up to 7.5% and 57% relative to the two baselines."
+      }
+    },
+    {
+      "setting": "消融实验：比较有无MTP信号（λ_align>0 vs =0）对性能的影响。",
+      "result": "有MTP时，QA/math/code性能提升，尤其在数学任务上，无MTP时增加循环数导致性能单调下降。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 MTP Auxiliary Objective Impact",
+        "quote": "The effect is most pronounced on math, where step-by-step reason- ing is required: without MTP, increasing the loop count causes performance to degrade monotoni- cally."
+      }
+    },
+    {
+      "setting": "门控机制消融：比较All (learnable)与Only last、All (uniform)等变体。",
+      "result": "All (learnable)在BPB上持续优于其他变体，尤其在数学和代码任务上，随着循环数增加优势更明显。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Gating Mechanism Impact",
+        "quote": "All (learnable) consistently outperforms all other variants. While general tasks accuracy for Only last, All (uniform), and All (learnable) is nearly identical, BPB reveals more nuance. Math BPB highlights the importance of representation aggregation, particularly as the number of loops increases."
+      }
+    },
+    {
+      "setting": "小规模领域专家：在数学数据上训练不同循环数（T∈{3,7,9,11,13,15}）的模型，评估GSM8K准确率。",
+      "result": "T=15时达到19.03%准确率，而非循环基线仅7.05%，相对提升约170%。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Small Domain-Specific Expert",
+        "quote": "Despite the small model size (∼260M parameters) and limited pretraining budget, and without any finetuning or instruction tuning, our model reaches 19.03% accuracy on GSM8K. At matched parameter count, the non-looped baseline achieves only 7.05%; a relative improvement of approximately 170% under the same parameter memory budget."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "领域专家实验仅覆盖数学领域，其他专业领域的迁移性未验证。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Limitations",
+        "quote": "The small-expert results in Section 5 cover only the math domain; we selected it as a representative task demanding multi-step reasoning, but transfer of these benefits to other specialized domains remains to be verified."
+      }
+    },
+    {
+      "point": "领域专家模型仅使用单一随机种子训练，受计算预算限制。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Limitations",
+        "quote": "While the main results in Section 4.2 are averaged over three seeds, with standard devi- ations reported in Appendix E, the domain-expert models in Section 5 were each trained with a single seed, a constraint imposed by our computational budget."
+      }
+    },
+    {
+      "point": "随着循环数增加，收益递减且偶尔非单调，有效深度上限未完全表征。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Limitations",
+        "quote": "Finally, we observe diminishing and occasionally non-monotonic gains as the loop count grows; a full characterization of the effective upper bound on useful depth for looped architectures remains an open question."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在约260M参数的小规模模型上进行，未验证在更大规模或不同架构上的有效性。",
+    "Wiki 推断：训练数据仅来自Nemotron-CC子集，可能无法代表更广泛的数据分布。",
+    "Wiki 推断：评估基准主要涵盖常识、数学和代码，未覆盖其他推理类型如视觉或多模态。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Multi-Token Prediction",
+    "Latent Reasoning",
+    "Soft Alignment",
+    "State Aggregation",
+    "Ponder Regularization"
+  ],
+  "research_questions": [
+    "如何利用多token预测的潜在监督来引导循环Transformer的中间表示，从而缓解过度思考和未分化计算？",
+    "LOOPMTP在参数效率下能否超越现有循环Transformer和非循环基线？",
+    "LOOPMTP能否有效训练小规模领域专家模型？"
+  ],
+  "study_questions": [
+    "LOOPMTP如何通过软对齐将每次循环与未来token嵌入关联？",
+    "门控聚合机制如何帮助保留跨循环信息？",
+    "为什么MTP信号在数学任务上效果显著，而在其他任务上效果较弱？"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文脚注核对，均正确。",
+    "所有证据均来自原文，未发现无证据支持的事实。",
+    "相关工作的不足均标注为paper_authors，符合原文作者评价。",
+    "优势标注basis：有实验支持的为demonstrated，作者声称的为claimed，均正确。",
+    "未发现需要修正的内容。"
+  ],
+  "audit_issues": []
+}

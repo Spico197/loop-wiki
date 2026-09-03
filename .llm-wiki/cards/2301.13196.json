@@ -1,0 +1,254 @@
+{
+  "institutions": [
+    "Princeton University",
+    "University of Wisconsin-Madison"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Angeliki Giannou",
+      "institutions": [
+        "University of Wisconsin-Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shashank Rajput",
+      "institutions": [
+        "University of Wisconsin-Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jy-yong Sohn",
+      "institutions": [
+        "University of Wisconsin-Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kangwook Lee",
+      "institutions": [
+        "University of Wisconsin-Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jason D. Lee",
+      "institutions": [
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dimitris Papailiopoulos",
+      "institutions": [
+        "University of Wisconsin-Madison"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过将固定权重的Transformer置于循环中，并利用输入序列作为包含指令和存储器的打孔卡，构造了一个常数深度的循环Transformer，能够模拟通用计算机、基本计算器、线性代数库以及基于反向传播的上下文学习算法。",
+  "research_problem": {
+    "text": "研究如何将Transformer网络用作可编程的通用计算机，通过硬编码权重和循环连接来执行复杂算法，而不需要增加网络深度。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Lee<sup>p</sup>, Dimitris Papailiopoulos<sup>w</sup> <sup>p</sup> Princeton University <sup>w</sup> University of Wisconsin-Madison January 31, 2023 Abstract We present a framework for using transformer networks as universal computers by programming them with specific weights and placing them in a loop."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Transformer Turing completeness (Pérez et al., 2019; Pérez et al., 2021; Wei et al., 2022a)",
+      "approach": "通过构造证明Transformer可以模拟图灵机，但通常需要高精度或递归连接。",
+      "limitation": "这些构造较为泛化，没有提供如何创建能执行特定算法任务或编译高级语言程序的Transformer的见解。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Yet, these constructions are more generalized and do not provide insight into how to create Transformers that can carry out particular algorithmic tasks, or compile programs in a higher-level programming language."
+      }
+    },
+    {
+      "work": "RASP (Weiss et al., 2021)",
+      "approach": "设计了一种受限访问序列处理语言，可将简单操作映射到Transformer网络。",
+      "limitation": "RASP的表达能力有限，且其图灵完备性不明确，无法实现任意非线性函数和迭代算法。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "Prior Work",
+        "quote": "However, the expressivity limitations and unclear Turing completeness of the language are discussed in Weiss et al. [2021], Merrill et al. [2022], Lindner et al. [2023]. Our approach, in contrast, demonstrates the potential of transformer networks to serve as universal computers, enabling the implementation of arbitrary nonlinear functions and emulating iterative, non-linear algorithms."
+      }
+    },
+    {
+      "work": "In-context learning constructions (Akyürek et al., 2022; von Oswald et al., 2022)",
+      "approach": "构造Transformer实现线性模型的SGD或梯度下降，以解释上下文学习。",
+      "limitation": "这些方法通常需要与迭代次数成比例的层数，且仅限于少量损失函数和模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "These methods typically require a number of layers proportional to the number of iterations of the learning algorithm and are limited to a small set of loss functions and models."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将Transformer置于循环中，输入序列包含指令、存储器和暂存器，输出反馈为输入，实现迭代计算。",
+      "evidence": {
+        "page": 6,
+        "section": "Preliminaries",
+        "quote": "We use our constructions recursively, and feed the output back as an input sequence, allowing the network to perform iterative computation through a simple fixed-point like iteration."
+      }
+    },
+    {
+      "point": "设计FLEQ指令，允许执行函数调用和条件分支，且深度不依赖于程序长度。",
+      "evidence": {
+        "page": 3,
+        "section": "Introduction",
+        "quote": "The depth of a looped transformer that can execute FLEQ programs is not dependent on the depth of the program or the number of lines of code, but rather on the depth required to implement a single FLEQ instruction, which is constant."
+      }
+    },
+    {
+      "point": "利用二进制位置编码作为程序计数器和数据指针，通过ReLU前馈层实现指针递增。",
+      "evidence": {
+        "page": 9,
+        "section": "Building Transformer Blocks",
+        "quote": "Using binary vectors as positional encodings allows us to easily increment the program counter by 1 (or any other amount) using the feed forward ReLU layers in the transformer architecture (1)."
+      }
+    },
+    {
+      "point": "通过将softmax强制为sigmoid函数，在注意力层中编码非线性函数。",
+      "evidence": {
+        "page": 24,
+        "section": "Encoding Non-linear Functions",
+        "quote": "We do this by forcing the softmax to act as a sigmoid function and by storing multiple coefficients in the query and value weight matrices."
+      }
+    },
+    {
+      "point": "构造统一的注意力计算机框架，将不同函数块和条件分支组合成FLEQ指令。",
+      "evidence": {
+        "page": 21,
+        "section": "Unified Attention Based Computer",
+        "quote": "The instruction in Theorem 2 is essentially a composition of the following two components: the function call to fm and the conditional branching (if ..."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "与RASP等语言相比，本文框架能实现任意非线性函数和迭代算法，且深度不随程序长度增加。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "Prior Work",
+        "quote": "Our approach, in contrast, demonstrates the potential of transformer networks to serve as universal computers, enabling the implementation of arbitrary nonlinear functions and emulating iterative, non-linear algorithms."
+      }
+    },
+    {
+      "point": "与需要与迭代次数成比例的层数的上下文学习方法相比，本文的循环Transformer深度恒定。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "Introduction",
+        "quote": "The depth of a looped transformer that can execute FLEQ programs is not dependent on the depth of the program or the number of lines of code, but rather on the depth required to implement a single FLEQ instruction, which is constant."
+      }
+    },
+    {
+      "point": "在实现非线性函数时，注意力网络比全连接网络具有深度优势，例如平方函数只需2层。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 26,
+        "section": "Advantage of attention over fully-connected networks",
+        "quote": "For example, to compute simple functions like polynomials of x (e.g., x2), a ReLU network with a depth proportional to log(1/ϵ) is required, where ϵ is the quality of approximation, e.g., as showed in [Perekrestenko et al., 2018]."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "构造SUBLEQ Transformer，执行通用计算机程序。",
+      "result": "存在9层、2头的循环Transformer可以模拟SUBLEQ指令集计算机。",
+      "evidence": {
+        "page": 4,
+        "section": "Introduction",
+        "quote": "Looped Transformers as Programmable Computers # Layers # Heads Formal Statement SUBLEQ 9 2 Lemma."
+      }
+    },
+    {
+      "setting": "实现基本计算器，包括加、减、乘、除、平方根和百分比。",
+      "result": "存在12层、m头的Transformer实现计算器，误差与头数m相关。",
+      "evidence": {
+        "page": 27,
+        "section": "A Basic Calculator",
+        "quote": "There exists a transformer with 12 layers, m heads and dimensionality O(log n) that uses the Uniﬁed Attention Based Computer framework in Section 5.2 to implement a calculator which can perform addition, subtraction, multiplication, and computing the inverse, square root and percentage."
+      }
+    },
+    {
+      "setting": "实现矩阵求逆（牛顿法）和幂迭代。",
+      "result": "存在13层、1头的Transformer实现矩阵求逆和幂迭代，误差可控制在epsilon内。",
+      "evidence": {
+        "page": 30,
+        "section": "Linear Algebra",
+        "quote": "Consider a matrix A ∈Rd×d, then for any ϵ > 0 there exists a transformer with 13 layers, 1 head and dimensionality r = O(d) that emulates Algorithm 4 with output X(transf) 1 that satisﬁes ∥X(transf) 1 −X1∥≤ϵ."
+      }
+    },
+    {
+      "setting": "实现两层神经网络上的SGD（反向传播）。",
+      "result": "存在13层、1头的Transformer实现T次SGD迭代，误差可控。",
+      "evidence": {
+        "page": 35,
+        "section": "Backpropagation and SGD",
+        "quote": "Let ϵ > 0, there exists a transformer with 13 layers, 1 head and dimensionality O(log(D) + d) that uses the Uniﬁed Attention Based Computer framework in Section 5.2 to implement T iterations of SGD on a two layer neural network, over a set of D data points (xi, yi) ∈Rd+1, i = 1, ."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "构造的Transformer与真实语言模型的训练方式无相似之处，因此关于GPT-3等模型内部子程序的推测需谨慎。",
+      "evidence": {
+        "page": 4,
+        "section": "Introduction",
+        "quote": "However, this hypothesis should be taken with caution, as the way we design our constructions shares no similarities with how real-world language models are trained."
+      }
+    },
+    {
+      "point": "将算法推广到任意深度网络时，代码长度会随网络层数增加，循环次数与网络深度成正比。",
+      "evidence": {
+        "page": 37,
+        "section": "Generalizing to arbitrary depth",
+        "quote": "However, it is important to note that this construction can be generalized to networks of arbitrary depth, with the caveat that the length of the code will scale with the number of layers in the network."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文仅提供构造性证明和理论分析，未进行实际训练或实验验证，因此其在实际任务中的性能未知。",
+    "Wiki 推断：构造的Transformer需要精确的权重设置，且依赖于高精度计算，可能难以直接应用于实际训练模型。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "One-Instruction Set Computer (OISC)",
+    "FLEQ",
+    "Unified Attention Based Computer",
+    "In-context Learning"
+  ],
+  "research_questions": [
+    "如何通过硬编码权重和循环连接使Transformer模拟通用计算机？",
+    "常数深度的循环Transformer能否执行迭代算法和上下文学习？",
+    "注意力机制如何实现非线性函数和线性代数操作？"
+  ],
+  "study_questions": [
+    "什么是循环Transformer？它与标准Transformer有何不同？",
+    "FLEQ指令如何实现条件分支和函数调用？",
+    "论文如何证明循环Transformer可以模拟图灵机？"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文首页脚注修正：Jason D. Lee 对应 Princeton University，其余作者对应 University of Wisconsin-Madison。",
+    "相关工作中关于RASP的表述已根据原文第5页修正，明确其局限性为表达性限制和图灵完备性不明确，并补充了引用来源。",
+    "实验部分中矩阵求逆和幂迭代的表述已根据原文Lemma 12和Lemma 13修正，明确为13层、1头，且误差可控制在epsilon内。",
+    "优势部分中关于注意力网络深度优势的表述已根据原文第26页修正，明确为“demonstrated”而非“claimed”。",
+    "作者局限性部分已根据原文第4页和第37页修正，确保引用准确。",
+    "wiki_limitations部分为基于原文的推断，已保留但未增加额外内容。"
+  ],
+  "audit_issues": []
+}

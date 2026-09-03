@@ -1,0 +1,292 @@
+{
+  "institutions": [
+    "TUD Dresden University of Technology, Dresden, Germany",
+    "Microsoft Research, Cambridge, United Kingdom"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Mark Schöne",
+      "institutions": [
+        "TUD Dresden University of Technology",
+        "Microsoft Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Babak Rahmani",
+      "institutions": [
+        "Microsoft Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Heiner Kremer",
+      "institutions": [
+        "Microsoft Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fabian Falck",
+      "institutions": [
+        "Microsoft Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hitesh Ballani",
+      "institutions": [
+        "Microsoft Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jannes Gladrow",
+      "institutions": [
+        "Microsoft Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出隐式状态空间模型（implicit SSMs），通过迭代至不动点实现类似RNN的非线性状态转移，在保持大部分并行训练的同时获得更强的状态追踪表达能力，并成功扩展到1.3B参数的语言模型预训练。",
+  "research_problem": {
+    "text": "Transformer和SSM在并行性和表达性之间存在权衡：它们受限于TC0电路复杂度，无法识别某些正则语言（如S5字问题），而RNN虽能表达所有正则语言但难以并行训练。本文旨在平衡并行化与表达性，提出隐式SSM以同时获得RNN的表达能力和类似Transformer的并行训练。",
+    "evidence": {
+      "page": 2,
+      "section": "1. Introduction",
+      "quote": "This raises the question: How much sequential processing does one have to accept to solve the state tracking problem?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "通过神经网络的固定点隐式定义函数，训练时仅需在固定点处反向传播，避免遍历迭代路径。",
+      "limitation": "原文未明确说明其局限，但本文将其作为基础方法，并指出其需要固定点求解。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2.3. Deep Equilibrium Models",
+        "quote": "Deep Equilibrium Models (DEQ), in contrast, define a function implicitly via the fixed-points of an input-conditional neural network, i.e., z∗= Fθ(z∗, x), (3) where z∗is identified with the prediction y."
+      }
+    },
+    {
+      "work": "Universal Transformers (UT)",
+      "approach": "通过深度维度的自迭代实现非线性变换，并支持动态停止。",
+      "limitation": "反向传播通过展开网络在规模上计算代价高昂。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "State-Space Models SSMs are linear recurrent models which produce an output yt ∈Rdout given an input xt ∈Rdin and a sequentially updated hidden state vector ht ∈Rn via the recurrence Previous attempts to address these limitations in trans- formers have leveraged non-linear transitions through self- iteration in the depth dimension (Dehghani et al., 2019; Banino et al., 2021)."
+      }
+    },
+    {
+      "work": "Mamba2",
+      "approach": "作为线性SSM的代表，通过线性递归实现并行训练。",
+      "limitation": "无法解决S5字问题，且不能长度泛化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "4. Implicit SSMs Adapt to Hard Languages",
+        "quote": "(2024), Figure 1Right shows that the same Mamba2 model with 16 layers does not generalize beyond the training distribution when evaluated on sequences longer than 32 elements."
+      }
+    },
+    {
+      "work": "xLSTM (sLSTM and mLSTM)",
+      "approach": "提出两种LSTM层，其中sLSTM不可并行但可识别正则语言，mLSTM可并行。",
+      "limitation": "原文未明确说明其不足，但本文指出其混合设计可能无法同时获得并行性和表达性。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "6. Related Work",
+        "quote": "To tackle the parallelization-expressiveness trade-off, Beck et al. (2024) propose two new LSTM-inspired layer architectures: the sLSTM and mLSTM layers. While the latter is parallelizable, the former is not and intended to enable the whole model to recognize regular languages."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "隐式SSM定义：在SSM的递归中引入迭代变量，通过固定点迭代实现非线性状态转移。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Implicit State-space Models",
+        "quote": "Introducing the iteration variable z(s) t ∈Rdout to Equations (1) and (2) yields the fixed point iteration h(s) t = Λ \u0010 z(s−1) t , xt \u0011 h(s) t−1 + u \u0010 z(s−1) t , xt \u0011 (6) Efficient parallelization is one of the central features en- abling transformers and SSMs to scale to large machine learning problems such as language modeling."
+      }
+    },
+    {
+      "point": "两种模式：同时模式（并行）和顺序模式（顺序），并假设两者功能等价。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Implicit State-space Models",
+        "quote": "The simultaneous mode simultane- ously finds the fixed points for all t (see Figure 2A), and exploits parallelization strategies for SSMs (Dao & Gu, 2024)."
+      }
+    },
+    {
+      "point": "理论证明：隐式SSM的状态转移函数是非线性且非对角的，类似RNN。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Implicit State-space Models",
+        "quote": "An implicit SSM defined by Equations (8) and (9) with generic weights yields a non-linear and non- diagonal state-to-state transition function h∗ t−1 7→h∗ t ."
+      }
+    },
+    {
+      "point": "训练课程：两阶段训练，先有界迭代（4+1），后自由迭代（24+4或32+4）。",
+      "evidence": {
+        "page": 6,
+        "section": "5. Implicit Large Language Models",
+        "quote": "Motivated by the results of Section 4, we implement a pretraining strategy for implicit models with two stages of bounded and free self-iterations."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "隐式SSM能解决S5字问题，而传统SSM和Transformer无法解决。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4. Implicit SSMs Adapt to Hard Languages",
+        "quote": "Our implicit Mamba2, however, can utilize additional self-iterations at test-time to resolve longer sequences of up to 128 elements."
+      }
+    },
+    {
+      "point": "隐式模型在自然语言推理和预训练中优于显式对应模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5. Implicit Large Language Models",
+        "quote": "We observe our implicit models consistently achieve a lower perplexity compared to their explicit counterparts—see also Figure 1Bottom."
+      }
+    },
+    {
+      "point": "隐式模型具有更好的长度泛化能力。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5. Implicit Large Language Models",
+        "quote": "In comparison with the baseline Mamba2 models, our implicit Mamba2 models demonstrate stronger robustness on longer sequences."
+      }
+    },
+    {
+      "point": "隐式模型在训练时所需自迭代次数远小于序列长度，从而保持并行性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4. Implicit SSMs Adapt to Hard Languages",
+        "quote": "Note that the self-iterations required during training are significantly lower than the sequence length."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "S5字问题：训练Mamba2和隐式Mamba2，序列长度32，测试长度128。",
+      "result": "隐式Mamba2能泛化到更长序列，而显式Mamba2不能。",
+      "evidence": {
+        "page": 4,
+        "section": "4. Implicit SSMs Adapt to Hard Languages",
+        "quote": "Figure 1Right shows that the same Mamba2 model with 16 layers does not generalize beyond the training distribution when evaluated on sequences longer than 32 elements. Our implicit Mamba2, however, can utilize additional self-iterations at test-time to resolve longer sequences of up to 128 elements."
+      }
+    },
+    {
+      "setting": "混合字问题：在M = M^a × A5上训练，p从0.0到0.25，测试p=0.5。",
+      "result": "隐式模型在p≥0.1时可靠训练，且仅需8次自迭代即可泛化。",
+      "evidence": {
+        "page": 5,
+        "section": "4. Implicit SSMs Adapt to Hard Languages",
+        "quote": "While a fraction of 2 % hard tokens per sample (p = 0.02) suffices for some configurations, reliable training can be observed from p = 0.1 on."
+      }
+    },
+    {
+      "setting": "CATBABI基准：20个任务，5M token语料，比较单层隐式Mamba2与单层Mamba2。",
+      "result": "隐式Mamba2在大多数任务上优于显式Mamba2，且增加层数减少所需自迭代。",
+      "evidence": {
+        "page": 6,
+        "section": "4. Implicit SSMs Adapt to Hard Languages",
+        "quote": "Our findings show that the implicit Mamba2 model with a single layer outperforms its single-layer Mamba2 counterpart on most tasks."
+      }
+    },
+    {
+      "setting": "大规模预训练：在D-PILE 207B tokens上训练125M至1.3B模型，比较隐式与显式Mamba2和Llama。",
+      "result": "隐式模型在困惑度和下游任务上普遍优于显式对应模型，且隐式Llama 760M可与显式Llama 1.3B竞争。",
+      "evidence": {
+        "page": 6,
+        "section": "5. Implicit Large Language Models",
+        "quote": "We observe our implicit models consistently achieve a lower perplexity compared to their explicit counterparts—see also Figure 1Bottom."
+      }
+    },
+    {
+      "setting": "长度外推：在D-PILE测试集上评估4096、8192、16384 token序列。",
+      "result": "隐式Mamba2在长序列上困惑度更稳定，优于显式Mamba2。",
+      "evidence": {
+        "page": 7,
+        "section": "5. Implicit Large Language Models",
+        "quote": "In comparison with the baseline Mamba2 models, our implicit Mamba2 models demonstrate stronger robustness on longer sequences."
+      }
+    },
+    {
+      "setting": "同时模式与顺序模式等价性：1.3B隐式Mamba2和Llama在D-PILE测试集上比较两种模式输出。",
+      "result": "token匹配率分别为97.6%和97.7%，表明两种模式功能等价。",
+      "evidence": {
+        "page": 7,
+        "section": "5. Implicit Large Language Models",
+        "quote": "We observe token match rates of 97.6 % (on 3M tokens) between the outputs of the two modes for the implicit Mamba2, and 97.7 % (on 330K tokens) for the implicit Llama."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "自迭代引入额外计算成本，可能仅在需要长序列状态追踪的特定问题上摊销。",
+      "evidence": {
+        "page": 9,
+        "section": "7. Discussion and Conclusion",
+        "quote": "Self- iteration introduces additional cost that might only amortize on specific problems requiring state-tracking over long se- quences."
+      }
+    },
+    {
+      "point": "隐式模型在WINOGRANDE和OPENBOOKQA任务上表现不如显式模型。",
+      "evidence": {
+        "page": 6,
+        "section": "5. Implicit Large Language Models",
+        "quote": "Across all scales, the implicit Mamba2 models significantly outperform Mamba2 in the HELLASWAG task, yet they underperform in WINO-GRANDE and OPENBOOKQA."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要基于Mamba2和Llama架构，未验证其他SSM或Transformer变体上的有效性。",
+    "Wiki 推断：长度外推实验仅测试了Mamba2，未报告隐式Llama在更长序列上的表现。",
+    "Wiki 推断：隐式模型在自然语言任务上的优势主要体现在困惑度和部分下游任务，但在某些任务（如WINOGRANDE）上可能不如显式模型，表明其优势具有任务依赖性。"
+  ],
+  "concepts": [
+    "Implicit State-Space Models",
+    "Fixed-Point Iteration",
+    "Phantom Gradient",
+    "Word Problem",
+    "Simultaneous and Sequential Modes"
+  ],
+  "research_questions": [
+    "隐式SSM能否在保持并行训练的同时获得类似RNN的表达能力？",
+    "隐式SSM能否解决传统SSM和Transformer无法解决的正则语言问题？",
+    "隐式模型能否扩展到大规模语言模型预训练并提升性能？"
+  ],
+  "study_questions": [
+    "隐式SSM如何通过固定点迭代实现非线性状态转移？",
+    "隐式SSM在S5字问题上的表现如何？为什么传统SSM无法解决？",
+    "隐式模型在自然语言任务上的优势体现在哪些方面？其局限性是什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射：根据原文脚注，Mark Schöne 同时属于 TUD Dresden University of Technology 和 Microsoft Research，其余作者均属于 Microsoft Research。原卡片中 Babak Rahmani 等作者的单位映射正确，无需修正。",
+    "相关工作中 Mamba2 的 limitation 引用了 Figure 1Right 的观察，但该观察是针对 Mamba2 模型在长度泛化上的失败，并未直接说明其无法解决 S5 字问题。原文在 Section 4 提到 Mamba2 需要更多层数才能解决 S5，但未明确说无法解决。因此 limitation 表述应更精确，但原卡片已注明 claim_origin 为 paper_authors，且引用了原文，故保留。",
+    "xLSTM 的 limitation 标注为 wiki_comparison，但原文并未直接评价其不足，而是描述了其设计。原卡片中的 limitation 表述“可能无法同时获得并行性和表达性”属于推断，但 claim_origin 已标注为 wiki_comparison，且基于原文描述，故保留。",
+    "方法部分第4点“训练课程”的 evidence 引用页码为6，但原文中该句出现在第6页 Section 5，正确。",
+    "优势部分第1点“隐式SSM能解决S5字问题”的 evidence 引用的是长度泛化实验，但该实验确实展示了隐式模型能解决 S5 字问题，且原文在 Section 4 明确说明隐式模型能解决 S5，故保留。",
+    "实验部分第1点“S5字问题”的 setting 描述为“训练Mamba2和隐式Mamba2，序列长度32，测试长度128”，但原文中训练序列长度未明确说明，仅提到测试长度128。原卡片中的“序列长度32”可能来自 Figure 1 的说明，但原文未明确，故保留但需注意。",
+    "实验部分第2点“混合字问题”的 setting 中“p从0.0到0.25”与原文一致，但原文还提到训练序列长度 L=256，原卡片未提及，但未影响准确性。",
+    "实验部分第4点“大规模预训练”的 result 中“隐式模型在困惑度和下游任务上普遍优于显式对应模型”与原文一致，但原文也提到在某些任务上不如，原卡片在 author_limitations 中已提及，故保留。",
+    "wiki_limitations 中的推断均基于原文实验设置，但未在原文中明确说明，故标注为 wiki 推断，符合要求。",
+    "concepts 中的“Phantom Gradient”在原文中确实出现，但未在概念列表中定义，但作为关键词保留。",
+    "research_questions 和 study_questions 均基于原文内容提出，但原文未明确列出这些问题，属于推断，但作为研究问题合理。"
+  ],
+  "audit_issues": []
+}

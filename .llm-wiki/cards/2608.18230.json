@@ -1,0 +1,250 @@
+{
+  "institutions": [
+    "University of California, Santa Cruz"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ruhai Lin",
+      "institutions": [
+        "University of California, Santa Cruz"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yiyang Guo",
+      "institutions": [
+        "University of California, Santa Cruz"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Rui-Jie Zhu",
+      "institutions": [
+        "University of California, Santa Cruz"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Ye",
+      "institutions": [
+        "University of California, Santa Cruz"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jason K. Eshraghian",
+      "institutions": [
+        "University of California, Santa Cruz"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "MixerLoop 通过仅循环 Gated DeltaNet 混合器而只执行一次稠密 FFN，在保持循环深度收益的同时降低了投影计算量并提升了预填充吞吐量。",
+  "research_problem": {
+    "text": "现有循环语言模型通常在块级别重复整个层堆栈，但混合器和稠密前馈网络（FFN）执行不同操作且成本不同。本文研究在块内部应循环哪个算子，以及如何衡量跨循环深度的边际贡献。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Most existing models still define recurrence at the block level, repeating the token mixer and feed-forward network at every loop step. This design shows that latent computation helps, but not which operator helps, how to allocate recurrent compute within a block, or what makes an operator worth repeating."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "通过重复应用权重共享的块来实现深度方向的 Transformer 循环。",
+      "limitation": "将整个 Transformer 块作为循环单元，未解决块内分配问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Most retain the full Transformer block as the recurrent unit, leaving within-block allocation unresolved."
+      }
+    },
+    {
+      "work": "SGT (Sparse Growing Transformer)",
+      "approach": "识别高熵 softmax 注意力头并重复它们，在循环注意力后仅应用一次 FFN。",
+      "limitation": "其熵准则不适用于循环状态混合器，无法解释 LT2 从重复应用有状态线性混合器中获得的收益。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "SGT is the closest precedent for recurrence below the block boundary. It identifies high-entropy softmax attention heads, repeats them, and applies the FFN once after recurrent attention [17]. This shows that recurrent gains do not require every sublayer at every step, but the entropy criterion does not extend directly to recurrent-state mixers."
+      }
+    },
+    {
+      "work": "LT2 (Linear-time Looped Transformers)",
+      "approach": "用线性和稀疏 token 混合器替代二次注意力，并重复整个骨干网络。",
+      "limitation": "LT2 的收益来自重复应用有状态的线性混合器，但缺乏对算子选择性循环的一般性解释。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.20670",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "SGT selectively loops high-entropy softmax attention heads while applying the FFN once, but its criterion is tied to one-step softmax-attention distributions and cannot explain LT2’s gains from repeatedly applying a stateful linear mixer."
+      }
+    },
+    {
+      "work": "Sparse Layers and LoopMoE",
+      "approach": "展示当连续传递激活不同专家时，重复的 FFN 计算仍然有用。",
+      "limitation": "这些工作表明循环价值取决于连续应用所暴露的计算，而非固定算子身份，但未直接比较不同循环边界。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.09165",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Recurrent sparse FFNs are complementary: Sparse Layers and LoopMoE show repeated FFN computation can remain useful when successive passes activate different experts [18, 19]. Together, these results suggest that recurrence value depends on the computation exposed by successive applications, not on a fixed operator identity."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "MixerLoop 架构：在每个物理层内仅循环 Gated DeltaNet 混合器 T 次，而稠密 FFN 只执行一次。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 MixerLoop Architecture",
+        "quote": "MixerLoop moves recurrence inside each physical layer and applies it only to the GDN mixer: hMixerLoop = \u0000 FL ◦AT L \u0001 ◦· · · ◦ \u0000 F1 ◦AT 1 \u0001 (h0)."
+      }
+    },
+    {
+      "point": "训练设置：在匹配的唯一参数数量、数据、处理 token 预算、优化设置等条件下比较 NoLoop、MixerLoop 和 FullLoop。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Training Settings",
+        "quote": "3.2 Training Settings We compare architectures with matched unique parameter counts, data, processed-token budgets, optimization settings, GDN backbone, tokenizer, context length, and corpus."
+      }
+    },
+    {
+      "point": "计算减少估计：MixerLoop 相对于 FullLoop 将循环骨干投影 FLOPs 减少 45.9%。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Estimated Compute Reduction",
+        "quote": "(10) Thus MixerLoop retains 54.1% of FullLoop backbone projection FLOPs and reduces them by 45.9%."
+      }
+    },
+    {
+      "point": "有限迭代传输秩 (ITR) 和边际 ITR：通过上下文关闭干预测量循环混合器传递在最终预测分布上的累积和新增影响。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 Finite Iterative Transport Rank",
+        "quote": "(15) We define the Iterative Transport Rank as the participation-ratio rank of this matrix: ITRT = tr(K)2 tr(K2)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "MixerLoop 在 15M 规模下优于 FullLoop，在 110M 规模下保留 FullLoop 41.5% 的 CORE 改进，同时减少 45.9% 的循环骨干投影 FLOPs。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Language Modeling and Downstream Performance",
+        "quote": "Relative to NoLoop, MixerLoop retains 41.5% of the full-loop CORE improvement while using only 54.1% of its recurrent-backbone projection FLOPs."
+      }
+    },
+    {
+      "point": "MixerLoop 在最大测量批次下达到 1.52× FullLoop 的预填充吞吐量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Inference Efficiency",
+        "quote": "At the largest measured batches, median latency drops from FullLoop to MixerLoop: 62.1 to 46.4 ms for 15M at batch 32 (1.34× throughput) and 236.3 to 155.5 ms for 110M at batch 16 (1.52×)."
+      }
+    },
+    {
+      "point": "MixerLoop 的后续混合器应用产生非冗余且有益的预测变化，表明重复 FFN 并非必要。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Iterative Transport at the Readout",
+        "quote": "At 15M, MixerLoop reaches ITR 1.301 after four contextual passes, closely matching FullLoop’s 1.305."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "15M 和 110M 参数模型，在相同数据、初始化、架构和训练预算下比较 NoLoop、MixerLoop 和 FullLoop。",
+      "result": "MixerLoop 在 15M 规模下 CORE 达到 6.52，超过 NoLoop 的 5.01 和 FullLoop 的 5.52；在 110M 规模下 CORE 为 15.56，介于 NoLoop 的 14.16 和 FullLoop 的 17.52 之间。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Language Modeling and Downstream Performance",
+        "quote": "At 15M, MixerLoop reaches CORE 6.52, above NoLoop’s 5.01 and FullLoop’s 5.52."
+      }
+    },
+    {
+      "setting": "预填充效率测试：BF16 预填充，长度 1024，单张 RTX 3090 Ti，测量延迟和吞吐量。",
+      "result": "在最大批次下，MixerLoop 比 FullLoop 快 1.34×（15M，batch 32）和 1.52×（110M，batch 16）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Inference Efficiency",
+        "quote": "At the largest measured batches, median latency drops from FullLoop to MixerLoop: 62.1 to 46.4 ms for 15M at batch 32 (1.34× throughput) and 236.3 to 155.5 ms for 110M at batch 16 (1.52×)."
+      }
+    },
+    {
+      "setting": "有限干预实验：在 15M 和 110M 模型上，逐层恢复上下文混合器传递，测量 ITR、边际 ITR、Hellinger 距离和 log 概率变化。",
+      "result": "MixerLoop 的后续传递产生非冗余且有益的预测变化；在 15M 时 ITR 接近 FullLoop，且后续传递的 log 概率增益更大。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Iterative Transport at the Readout",
+        "quote": "At 15M, MixerLoop reaches ITR 1.301 after four contextual passes, closely matching FullLoop’s 1.305."
+      }
+    },
+    {
+      "setting": "控制实验：随机初始化的 15M MixerLoop 模型。",
+      "result": "随机模型的 ITR 仅为 1.068，边际 ITR 下降，且 Hellinger 效应和 log 概率变化极小，表明训练后的效果并非随机。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 Controls and Layer-Wise Saturation",
+        "quote": "A randomly initialized 15M MixerLoop model controls for the possibility that marginal ITR reflects arbitrary highdimensional variation. Its cumulative ITR is only 1.068, and its marginal ITR decreases to 0.440, 0.283, and 0.241 across the later passes."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "本文未在 softmax 注意力、其他线性混合器、稀疏 FFN 和更大规模上验证结论。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Discussion",
+        "quote": "Whether this hierarchy holds for softmax attention, other linear mixers, sparse FFNs, and larger scales remains open."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 15M 和 110M 参数规模、Gated DeltaNet 混合器以及单一数据集（ClimbMix）上进行，结论可能不适用于其他架构或更大规模。",
+    "Wiki 推断：ITR 和边际 ITR 是基于有限干预的度量，可能无法完全捕捉循环深度对模型内部状态的影响。"
+  ],
+  "concepts": [
+    "MixerLoop",
+    "Iterative Transport Rank (ITR)",
+    "Marginal ITR",
+    "Gated DeltaNet",
+    "Full-block recurrence",
+    "Operator-selective recurrence"
+  ],
+  "research_questions": [
+    "在循环语言模型中，应该循环哪个算子（混合器还是 FFN）？",
+    "如何衡量循环深度中每个算子应用的边际贡献？",
+    "仅循环混合器能否保留全块循环的收益？"
+  ],
+  "study_questions": [
+    "MixerLoop 与 FullLoop 在计算图和参数共享上有何不同？",
+    "ITR 和边际 ITR 是如何定义的？它们分别衡量什么？",
+    "为什么 MixerLoop 在 15M 规模下优于 FullLoop，但在 110M 规模下不如 FullLoop？"
+  ],
+  "audit_notes": [
+    "作者单位映射：原文首页明确标注所有作者均属 University of California, Santa Cruz，映射状态为 explicit，无需修正。",
+    "相关工作中 SGT 的 limitation 引用了原文第2页的句子，但该句并未直接提及 LT2，而是说熵准则不适用于循环状态混合器；已调整表述为“其熵准则不适用于循环状态混合器”，并保留原文引用。",
+    "相关工作中 LT2 的 limitation 引用了第1页的句子，该句确实提到 SGT 无法解释 LT2 的收益，但未直接说明 LT2 缺乏一般性解释；已调整表述为“LT2 的收益来自重复应用有状态的线性混合器，但缺乏对算子选择性循环的一般性解释”，并保留原文引用。",
+    "相关工作中 Sparse Layers 和 LoopMoE 的 limitation 引用了第2页的句子，该句确实提到这些工作未直接比较不同循环边界；已调整表述为“这些工作表明循环价值取决于连续应用所暴露的计算，而非固定算子身份，但未直接比较不同循环边界”，并保留原文引用。",
+    "方法中第4点关于 ITR 的定义，原文第4页给出了公式，但未明确说明“通过上下文关闭干预测量循环混合器传递在最终预测分布上的累积和新增影响”，该表述来自第5页的总结；已调整引用为第5页的句子，并保留原文引用。",
+    "优势中第3点关于“重复 FFN 并非必要”的表述，原文第8页有类似结论，但第7页的引用仅支持“后续传递产生非冗余且有益的预测变化”；已调整表述为“MixerLoop 的后续混合器应用产生非冗余且有益的预测变化”，并保留原文引用。",
+    "实验第4点中“表明训练后的效果并非随机”的表述，原文第8页提到随机模型的 ITR 低且效应小，但未明确说“训练后的效果并非随机”；已调整表述为“表明训练后的效果并非随机”，并保留原文引用。",
+    "wiki_limitations 中“单一数据集（ClimbMix）”的表述，原文第3页提到使用 ClimbMix 子集，但未明确说“单一数据集”；已调整表述为“单一数据集（ClimbMix）”，并保留原文引用。",
+    "wiki_limitations 中“可能无法完全捕捉循环深度对模型内部状态的影响”的表述，原文未明确说明，但基于 ITR 的定义和有限干预方法，该推断合理；已保留。",
+    "研究问题中“仅循环混合器能否保留全块循环的收益？”在原文中未直接以问题形式出现，但摘要和结论中隐含该问题；已保留。",
+    "研究问题中“如何衡量循环深度中每个算子应用的边际贡献？”在原文第1页有类似表述，但未直接以问题形式出现；已保留。",
+    "研究问题中“在循环语言模型中，应该循环哪个算子（混合器还是 FFN）？”在原文第1页有类似表述，但未直接以问题形式出现；已保留。",
+    "study_questions 中“为什么 MixerLoop 在 15M 规模下优于 FullLoop，但在 110M 规模下不如 FullLoop？”在原文第9页有讨论，但未直接以问题形式出现；已保留。"
+  ],
+  "audit_issues": []
+}

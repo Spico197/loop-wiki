@@ -1,0 +1,195 @@
+{
+  "institutions": [
+    "Brown University",
+    "Harvard University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Wenquan Lu",
+      "institutions": [
+        "Brown University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuechuan Yang",
+      "institutions": [
+        "Brown University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kyle Lee",
+      "institutions": [
+        "Brown University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yanshu Li",
+      "institutions": [
+        "Brown University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Enqi Liu",
+      "institutions": [
+        "Harvard University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "通过对深度循环Transformer Huginn-3.5B在算术任务上的内部状态进行探测，本文发现几乎没有证据支持潜在思维链的存在，且隐藏状态的可解释性在不同循环块和不同解码方法间存在显著不一致。",
+  "research_problem": {
+    "text": "标准decoder-only语言模型通过显式思维链（CoT）进行推理，但效率低；循环架构试图在潜在空间内化推理，但尚不清楚是否真的涌现出类似CoT的结构化推理。本文以Huginn-3.5B为例，研究深度循环Transformer是否表现出潜在思维链。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "arXiv:2507.02199v2 [cs.CL] 28 Sep 2025 A promising approach to latent reasoning leverages recurrent methods (Hao et al., 2024), where intermediate continuous hidden states are passed across reused layers to simulate multi-step reasoning without emitting language."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Logit Lens",
+      "approach": "通过将中间隐藏状态投影到词表空间来解读模型内部计算。",
+      "limitation": "本文发现其在不同循环块上的可解释性不一致，例如在R4层解码出不可解释的token。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "3.2",
+        "quote": "For example, R4 decoded with logit lens produces uninter- pretable outputs such as {\"inc\", \"unity\", \"friendships\", \"igne\", \"impulse\"}, whereas coda lens on exactly the same hidden state produces numerical tokens that closely relates to the arithmetic computation: {\"6\", \"5\", \"1\", \"7\", \"2\"}."
+      }
+    },
+    {
+      "work": "Coda Lens",
+      "approach": "使用Huginn的coda模块作为解码器，将隐藏状态映射到logits。",
+      "limitation": "本文发现其与logit lens结果相反，在R4层产生数值token，但在R1层产生通用token，表明解码方法依赖性强。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "3.2",
+        "quote": "For example, R4 decoded with logit lens produces uninter- pretable outputs such as {\"inc\", \"unity\", \"friendships\", \"igne\", \"impulse\"}, whereas coda lens on exactly the same hidden state produces numerical tokens that closely relates to the arithmetic computation: {\"6\", \"5\", \"1\", \"7\", \"2\"}."
+      }
+    },
+    {
+      "work": "Huginn (Geiping et al., 2025)",
+      "approach": "深度循环Transformer，通过复用层来增加每个token的计算深度。",
+      "limitation": "本文发现其增加循环步数在GSM8K上仅带来边际提升，远不及显式CoT。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 5,
+        "section": "3.4",
+        "quote": "increasing the number of recurrent steps from 4 to 32 leads to only modest gains in accuracy (from 3.11 to 4.93), and performance plateaus thereafter. In contrast, Huginn with explicit CoT achieves significantly higher accuracy (24.87/38.13)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将Huginn架构展开为2+4r+2个块，以便跟踪每个块的隐藏状态。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1",
+        "quote": "By unrolling the recurrence, the input embeddings are passed through 2 + 4r + 2 blocks, where r denotes the number of recurrent steps taken during a single forward pass for next-token prediction."
+      }
+    },
+    {
+      "point": "使用Logit Lens和Coda Lens两种解码方法，将隐藏状态投影到词表空间。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2",
+        "quote": "The logit lens is a widely used technique for interpreting intermediate repre- sentations in transformer-based models."
+      }
+    },
+    {
+      "point": "通过追踪最终结果token和中间结果token的排名轨迹来检测潜在CoT。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3",
+        "quote": "3.3 Tracing Final and Intermediate Tokens Provides Little Evidence for Latent CoT We now investigate whether Huginn exhibits latent CoT by tracing the rank trajectories of signature tokens: the intermediate and final result tokens in arithmetic problems."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次系统性地对深度循环Transformer进行潜在CoT探测，揭示了其内部状态可解释性的不一致性。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "We uncover significant probing inconsistencies across blocks in Huginn’s depth- recurrent architecture."
+      }
+    },
+    {
+      "point": "通过排名轨迹分析提供了潜在CoT缺乏证据的实证结果。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3.3",
+        "quote": "Hence, no clear evidence of latent CoT is observed based on the rank analysis."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在GPT-3合成算术数据集（一位数复合任务）上，抑制显式CoT，循环步数设为16，使用Logit Lens和Coda Lens探测。",
+      "result": "不同循环块（如R1与R4）的解码结果差异显著，且两种透镜结果相反，表明隐藏状态可解释性依赖于块索引和解码方法。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2",
+        "quote": "These discoveries suggest that the interpretability of intermediate states in Huginn, when probed using logit and coda lens, varies dramatically depending on the block index and decoding method."
+      }
+    },
+    {
+      "setting": "在GSM8K基准上，抑制显式CoT，改变循环步数（4到256），并与显式CoT对比。",
+      "result": "循环步数从4增加到32时准确率仅从3.11提升到4.93，之后趋于平稳；显式CoT准确率达24.87/38.13，远高于无CoT。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4",
+        "quote": "increasing the number of recurrent steps from 4 to 32 leads to only modest gains in accuracy (from 3.11 to 4.93), and performance plateaus thereafter. In contrast, Huginn with explicit CoT achieves significantly higher accuracy (24.87/38.13)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "结果不能完全排除潜在CoT的存在，可能比所用工具能检测到的更微妙或更分布式。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Conclusion",
+        "quote": "our results do not definitively rule out the presence of latent CoT. If it exists, it may be more subtle or distributed than our employed tools can detect."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅基于Huginn-3.5B模型和算术/数学推理任务，结论可能不适用于其他深度循环架构或更广泛的任务类型。",
+    "Wiki 推断：探测方法限于Logit Lens和Coda Lens，可能无法捕捉更复杂的潜在推理模式。"
+  ],
+  "concepts": [
+    "Latent Chain-of-Thought",
+    "Depth-Recurrent Transformer",
+    "Logit Lens",
+    "Coda Lens",
+    "Huginn"
+  ],
+  "research_questions": [
+    "Huginn在推理过程中是否表现出潜在思维链的迹象？",
+    "深度循环Transformer的隐藏状态可解释性在不同循环块间是否一致？",
+    "增加循环深度能否媲美显式思维链的效果？"
+  ],
+  "study_questions": [
+    "什么是潜在思维链？它与显式思维链有何不同？",
+    "Logit Lens和Coda Lens在探测深度循环Transformer时为何会出现不一致？",
+    "本文的实验结果对设计具有潜在推理能力的循环架构有何启示？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对原文，正确无误。",
+    "所有证据均来自原文，未发现需要修正的事实性错误。",
+    "相关工作的不足均标注为paper_authors，符合原文作者评价。",
+    "优势标注basis为claimed或demonstrated，与原文证据相符。",
+    "未发现需要删除或改写的内容。"
+  ],
+  "audit_issues": []
+}

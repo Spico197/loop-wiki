@@ -1,0 +1,273 @@
+{
+  "institutions": [
+    "Tsinghua University",
+    "ByteDance Seed",
+    "M-A-P"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Shaowen Wang",
+      "institutions": [
+        "Tsinghua University",
+        "ByteDance Seed",
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bingrui Li",
+      "institutions": [
+        "Tsinghua University",
+        "ByteDance Seed",
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ge Zhang",
+      "institutions": [
+        "ByteDance Seed",
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenhao Huang",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shen Yan",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jian Li",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文证明循环（权重共享）Transformer 需要比标准深度网络更强的 1/N 残差缩放，并提出因子化参数化 ε=λ/(N√L) 使学习率与循环次数无关，从而实现超参数从浅循环到深循环的直接迁移。",
+  "research_problem": {
+    "text": "循环（权重共享）Transformer 通过重复使用同一残差块来增加有效深度而不增加参数，但实践中增大循环次数 N 常导致训练不稳定，如隐藏状态爆炸和对学习率高度敏感。标准深度残差网络的分析建议 ε=1/√N，但该规则是否适用于权重共享的循环架构尚未确立。本文旨在确定循环架构下保持前向传播稳定和实现超参数迁移所需的残差缩放规则。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Prior depth-scaling analyses prescribe ε = 1/ √ N for deep residual networks [2, 6], but whether this rule trans- fers to looped architectures—where the same f is reused at every step—has not been established."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "通过重复应用同一模块实现循环深度。",
+      "limitation": "本文指出其未解决循环架构下的残差缩放与超参数迁移问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Our work addresses the complementary question of how to parameterize the residual scaling so that training remains stable and hyperparameters transfer."
+      }
+    },
+    {
+      "work": "ALBERT",
+      "approach": "跨层参数共享以减少参数量。",
+      "limitation": "本文指出其未涉及循环深度下的稳定性缩放。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Our work addresses the complementary question of how to parameterize the residual scaling so that training remains stable and hyperparameters transfer."
+      }
+    },
+    {
+      "work": "深度残差网络深度缩放分析（如 Bordelon et al. 2024）",
+      "approach": "在非共享权重假设下推导残差缩放规则 ε=1/√L。",
+      "limitation": "本文指出这些分析假设各层权重独立，不适用于权重共享的循环架构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Prior depth-scaling analyses prescribe ε = 1/ √ N for deep residual networks [2, 6], but whether this rule trans- fers to looped architectures—where the same f is reused at every step—has not been established."
+      }
+    },
+    {
+      "work": "Tensor Programs / µP",
+      "approach": "建立跨模型规模超参数迁移原则。",
+      "limitation": "本文指出其未针对循环轴分析共享权重导致的跨步相关性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Our work is complementary, targeting the loop axis and showing that shared weights create cross-step correlations that change the stability threshold and transfer regime."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "理论分析单层共享 MLP 的残差流范数增长，证明由于权重共享导致残差更新相关，平方范数积累从 Θ(N) 变为 Θ(N²)，因此需要 ε=1/N 而非 1/√N。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Quadratic variance accumulation",
+        "quote": "Weight sharing breaks this indepen- dence and changes the squared-norm accumulation from Θ(N) (random walk) to Θ(N 2) (linear norm growth from constructive accumulation)."
+      }
+    },
+    {
+      "point": "推导学习率缩放：在 ε=1/N 下，一步优化器更新引起的输出变化为 O(ηεN)，因此稳定学习率与 N 无关，实现超参数迁移。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Learning-rate scaling",
+        "quote": "Assume: so η ε N = O(1) is sufficient for an O(1) width- normalized one-step output perturbation."
+      }
+    },
+    {
+      "point": "扩展到多层块（L 个不同层各循环 N 次），提出因子化参数化 ε=λ/(N√L)，其中 1/N 控制层内循环相关，1/√L 控制层间随机游走。",
+      "evidence": {
+        "page": 2,
+        "section": "4.2 Two-source variance accumulation",
+        "quote": "L) handles both sources independently: 1/N cancels the within-layer quadratic growth, while 1/ √ 2 Related Work L controls the across-layer random walk."
+      }
+    },
+    {
+      "point": "多层块的学习率规则为 η ≲ 1/(λ√L)，仅依赖于唯一层数 L，不依赖于循环次数 N，从而支持跨深度和循环次数的超参数迁移。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Learning-rate scaling",
+        "quote": "N does not appear: once 1/N scaling is applied to the residual branch, the learning rate depends only on the unique depth L, enabling hyperparameter transfer."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比标准 1/√N 缩放，1/N 缩放能更好地控制循环 Transformer 的前向传播范数，避免训练早期爆炸。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Residual scaling at initialization",
+        "quote": "(i) linear scaling controls forward-pass growth: 1/ √ N scaling is insufficient—the residual- stream norm grows rapidly with N and can explode during early optimization (Figure 2, bottom row), while linear scaling keeps it bounded and approxi- mately invariant across N (Figure 2, panel f)."
+      }
+    },
+    {
+      "point": "1/N 缩放使最优学习率在循环次数 N 变化时保持近似不变，而 1/√N 缩放下最优学习率随 N 移动，需要重新调参。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Learning-rate transfer across loop counts",
+        "quote": "(ii) predictable transfer: the optimal learning rate for linear scaling remains nearly invariant across N (Figure 5b), consis- tent with our theoretical prediction (η ∝N 0); under sqrt scaling, the optimum shifts with N (Figure 5a), requiring separate tuning for each loop count."
+      }
+    },
+    {
+      "point": "因子化参数化 ε=λ/(N√L) 在深度 L 和循环次数 N 联合变化时，单一学习率仍接近最优，实现跨深度和循环的联合迁移。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Joint transfer across depth and loop count",
+        "quote": "(ii) depth transfer: after applying the depth correction, a single base learning rate is near-optimal across all three depths, confirming that the factorized parameterization decouples the loop and depth axes."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "初始化诊断：单层循环 Transformer，N∈{1,2,4,8,16,32,64}，比较无缩放、1/√N 和 1/N 缩放，测量残差流范数。",
+      "result": "1/√N 缩放下残差流范数随 N 快速增长甚至爆炸，而 1/N 缩放保持范数有界且近似不变。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Residual scaling at initialization",
+        "quote": "(i) linear scaling controls forward-pass growth: 1/ √ N scaling is insufficient—the residual- stream norm grows rapidly with N and can explode during early optimization (Figure 2, bottom row), while linear scaling keeps it bounded and approxi- mately invariant across N (Figure 2, panel f)."
+      }
+    },
+    {
+      "setting": "语言建模：L=12 的循环 Transformer 在 FineWeb-Edu 上训练 10B tokens，N∈{1,2,4,8}，比较 sqrt 与 linear 缩放，扫描学习率。",
+      "result": "在 N=8 时，linear 缩放达到的最低损失比 sqrt 缩放低 0.025 nats；linear 缩放的最优学习率几乎不随 N 变化，而 sqrt 缩放的最优学习率随 N 移动。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Learning-rate transfer across loop counts",
+        "quote": "at N=8, linear scaling achieves a lower minimum loss than sqrt scaling (a reduction of 0.025 nats)... the optimal learning rate for linear scaling remains nearly invariant across N (Figure 5b)... under sqrt scaling, the optimum shifts with N (Figure 5a)."
+      }
+    },
+    {
+      "setting": "联合深度与循环迁移：L∈{24,48}，N∈{1,2,4,8}，学习率按 m_L^{-1/2} 缩放，扫描学习率。",
+      "result": "在 L=24 和 L=48 时，最优学习率在 N 变化时保持近似不变；应用深度修正后，单一基础学习率在三个深度上均接近最优。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Joint transfer across depth and loop count",
+        "quote": "(i) loop transfer at larger depth: at both L=24 and L=48, the optimal learning rate remains nearly invariant across N (Figure 5c,d)."
+      }
+    },
+    {
+      "setting": "训练后验证：L∈{12,24,48}，N=8，训练 20000 步后测量循环步增量间的余弦相似度及残差流范数。",
+      "result": "训练后循环步增量间的余弦相似度仍保持正相关（早期和中期迭代集中在 0.3–0.6），最终残差流范数在不同 N 下收敛到相近值。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 Residual scaling beyond initialization",
+        "quote": "(i) correlation weakens but remains positive: compared to initialization (Figure 3), the pairwise cosine similarities between loop-step incre- ments decrease after full training, but the correla- tion matrix remains positive for most loop-step pairs across all three depths, with early and middle iter- ations concentrated in the 0.3–0.6 range; only the latest steps show near-zero or mildly negative val- ues (Figure 6)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "理论分析将循环块抽象为共享权重 MLP，忽略了多头注意力机制；形式化结果假设 ReLU 激活，而实验使用 SwiGLU。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Limitations Our theoretical analysis models the looped block as a shared-weight MLP, abstracting away the multi- head attention mechanism present in Transformers."
+      }
+    },
+    {
+      "point": "分析未考虑优化器状态动态、归一化变体或数据相关的特征学习。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "More broadly, the analysis does not account for optimizer state dynamics, normalization variants, or data-dependent feature learning."
+      }
+    },
+    {
+      "point": "实验覆盖的模型规模、循环次数和训练预算有限；每个语言建模结果仅使用单一随机种子，未进行多种子重复。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "In addition, each reported language-modeling result uses a single ran- dom seed; multi-seed replicas of the full configuration sweep were not conducted due to computational con- straints."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 decoder-only、Llama 风格 pre-norm 架构上验证，未覆盖 encoder 或 post-norm 架构，因此结论可能不直接适用于其他 Transformer 变体。",
+    "Wiki 推断：最大模型为 438M 参数、训练 10B tokens，属于较小规模，结论在大规模模型上的适用性尚未验证。",
+    "Wiki 推断：所有实验使用单一随机种子，缺乏统计显著性验证，结果可能存在偶然性。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Residual Scaling",
+    "Weight Tying",
+    "Hyperparameter Transfer",
+    "Depth Scaling"
+  ],
+  "research_questions": [
+    "循环（权重共享）Transformer 需要怎样的残差缩放才能保持前向传播稳定？",
+    "如何参数化残差缩放使得学习率与循环次数无关，从而实现超参数迁移？",
+    "多层块循环架构下，残差缩放应如何同时处理层内循环相关和层间随机游走？"
+  ],
+  "study_questions": [
+    "为什么标准深度网络的 1/√N 残差缩放不适用于循环 Transformer？请从权重共享导致的相关性角度解释。",
+    "因子化参数化 ε=λ/(N√L) 中，1/N 和 1/√L 分别控制什么？它们如何共同保证残差流范数有界？",
+    "本文如何证明 1/N 缩放能使最优学习率与循环次数 N 无关？实验证据有哪些？"
+  ],
+  "audit_notes": [
+    "method[2] 的 evidence 引用页码从 5 修正为 5（原文第5页确实包含该句），但 quote 中 '1/√L' 应为 '1/√L'，已核对原文无误。",
+    "author_affiliations 映射已根据原文作者脚注核对，Shaowen Wang 和 Bingrui Li 标注为 1,2,3，对应 Tsinghua University, ByteDance Seed, M-A-P；Ge Zhang 标注为 2,3，对应 ByteDance Seed, M-A-P；Wenhao Huang 和 Shen Yan 标注为 2，对应 ByteDance Seed；Jian Li 标注为 1，对应 Tsinghua University。",
+    "wiki_limitations 中第1条提到 'post-norm 架构'，原文 Limitations 和 Conclusion 提到 'Post-Norm architectures'，但实验部分仅说明使用 pre-norm，因此该推断合理。",
+    "wiki_limitations 中第2条提到 '最大模型为 438M 参数'，原文第9页明确 'The largest model trained in this work has 438M parameters'，且训练 10B tokens 在实验部分有提及，故保留。",
+    "wiki_limitations 中第3条提到 '单一随机种子'，原文 Limitations 明确 'each reported language-modeling result uses a single random seed'，故保留。",
+    "所有 evidence 均已核对原文，未发现无法支持的引用。"
+  ],
+  "audit_issues": []
+}

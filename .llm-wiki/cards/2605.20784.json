@@ -1,0 +1,216 @@
+{
+  "institutions": [
+    "CyberAgent Inc."
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yosuke Miyanishi",
+      "institutions": [
+        "CyberAgent Inc."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tetsuro Morimura",
+      "institutions": [
+        "CyberAgent Inc."
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出交互局部性（interaction locality）作为任务几何感知的机制测量框架，通过有限噪声激活修补等探针表明，在HRM和TRM中高层循环状态倾向于在邻近单元或语义段内写入信息，而重复的递归更新将这些局部写入累积为更广泛的解结构。",
+  "research_problem": {
+    "text": "空间推理需要位置绑定计算与位置不变结构：模型必须保留墙壁、单元格、颜色等位置特定事实，同时形成走廊、约束宫、对象和全局计划等位置不变结构。由于空间推理系统可能影响物理动作，可解释性应解释局部和全局信息如何流经计算。紧凑递归架构（HRM和TRM）提供了聚焦测试平台，但将H状态等同于全局规划、L状态等同于局部细化只是假设而非机制测量：标签不能决定更新的空间范围。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "A model must preserve location-specific facts such as walls, cells, colors, and immediate moves, while also forming location-invariant structure such as corridors, constraint houses, objects, and global plans. ... It is tempting to equate the H state with global planning and the L state with local refinement, but this is a hypothesis, not a mechanistic measurement: a label does not determine the spatial reach of an update."
+    }
+  },
+  "related_work": [
+    {
+      "work": "HRM (Hierarchical Reasoning Model)",
+      "approach": "使用分离的高层和低层模块，通过重复应用小型Transformer模块解决Maze-Hard、Sudoku Extreme和ARC-AGI任务。",
+      "limitation": "本文指出，将H状态视为全局规划、L状态视为局部细化只是假设，缺乏机制测量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "It is tempting to equate the H state with global planning and the L state with local refinement, but this is a hypothesis, not a mechanistic measurement: a label does not determine the spatial reach of an update."
+      }
+    },
+    {
+      "work": "TRM (Tiny Recursive Model)",
+      "approach": "在递归调用中重用单一模块，通过共享权重解决相同任务。",
+      "limitation": "本文指出，由于共享模块，任何H/L区分必须来自调用上下文和状态轨迹，而非模块身份，因此需要机制测量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background and related work",
+        "quote": "HRM uses distinct fL and fH modules; TRM shares a single module across H/L calls, so any H/L distinction must arise from call context and state trajectory rather than module identity."
+      }
+    },
+    {
+      "work": "MTU3D",
+      "approach": "大型3D具身场景接地模型，在ScanNet室内场景上预测场景结构。",
+      "limitation": "本文发现，尽管MTU3D在架构上具有空间偏置，但其编码器内部的因果局部性接近基线，表明结构偏置不必然转化为因果局部性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 MTU3D extends the framework to embodied 3D grounding",
+        "quote": "In this MTU3D/ScanNet setting, structural (layer-0 attention, .438) and causal (input patching, .479) locality both exceed the random baseline (.359) at the handoff, but layer-recovery patching inside the encoder is near baseline despite structural Jacobian/attention locality above it. The dissociation separates architectural spatial bias from causal local recovery in this 3D embodied setting."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出交互局部性框架，利用任务几何定义细粒位置和粗粒度语义段（迷宫单元格与走廊、数独单元格与宫、ARC-AGI前景单元格与对象），并测量信息流是否停留在这些邻域内或跨越它们。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "For each task, the external geometry defines both fine sites and coarser semantic segments: maze cells and corridors, Sudoku cells and houses, and ARC-AGI foreground cells and objects. We ask whether hidden features, update kernels, or finite perturbations stay within these neighborhoods or cross them."
+      }
+    },
+    {
+      "point": "实例化框架使用稀疏自编码器（SAE）特征消融和有限噪声激活修补作为主要因果测试，结构雅可比和注意力检查作为附录中的拓扑检查。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We instantiate the framework with sparse- autoencoder feature ablations and finite-noise activation patching, with structural Jacobian and attention checks reported in the appendix, and apply it to HRM and TRM, two compact hierarchical and recursive reasoning models, on Maze-Hard, Sudoku Extreme, and ARC-AGI."
+      }
+    },
+    {
+      "point": "有限噪声激活修补：对源位置v的激活向量添加高斯噪声，测量目标位置u的激活差异场，并计算邻域内质量分数La→b(v)，以评估因果空间范围。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Experimental setup and methods",
+        "quote": "For a source site v, injection level a, and capture level b, we perturb the single activation vector za[v] by σaϵ, with ϵ ∼N(0, I), and measure the activation- difference field at each target site u: P u∈N (v) Aa→b[u, v] Aa→b[u, v] = ∥zpatched b [u] −zclean b [u]∥2, La→b(v) = P u Aa→b[u, v] ."
+      }
+    },
+    {
+      "point": "SAE语义局部性：在关键循环的H和L激活上训练独立稀疏自编码器（512→2048, λ1=10−3），按消融影响排序特征，并计算每个特征效应在任务段内的比例。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Experimental setup and methods",
+        "quote": "For H and L activations at the critical cycle, we train independent sparse autoencoders (512 →2048, λ1 = 10−3), rank features by ablation impact, and compute how much each feature’s effect remains within a task segment (corridor, Sudoku house, or ARC object)."
+      }
+    },
+    {
+      "point": "将框架扩展到MTU3D/ScanNet：通过修补对象级激活并测量场景完成或占用预测指标的变化，邻域由3D场景中的对象距离定义。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Experimental setup and methods",
+        "quote": "We evaluate interaction locality on 30 ScanNet scenes by patching object-level activations at selected layers/blocks and measuring changes in the model’s scene-completion or occupancy prediction metric. Local neighborhoods are defined by object distance in the reconstructed 3D scene, and random near-object patches provide the geometry-matched baseline."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比仅依赖可视化或标签，交互局部性提供了可复现的测量框架，使“H是全局的”这类声明成为关于干预通道、传播通道和邻域定义的明确陈述。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 6,
+        "section": "5 Discussion",
+        "quote": "Interaction locality, the main object of study, unifies semantic feature analysis and finite causal perturbations under the same task geometry. This improves clarity and falsifiability: a claim such as H is global becomes a statement about which intervention channel is local, which channel propagates broadly, and which neighborhood defines locality."
+      }
+    },
+    {
+      "point": "有限噪声激活修补提供了比可视化更强的因果证据，揭示了H级写入在任务定义邻域内倾向于局部，而跨周期通道可广泛传播。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Activation patching gives the locality fingerprint",
+        "quote": "Across all six model–task pairs, within-H is at least as local as within-L and is above the 4"
+      }
+    },
+    {
+      "point": "框架在MTU3D上展示了结构空间偏置与因果局部性之间的分离，表明交互局部性可诊断局部动作、对象级关系和全局计划是否因果连接，而不仅仅是共现。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 MTU3D extends the framework to embodied 3D grounding",
+        "quote": "The dissociation separates architectural spatial bias from causal local recovery in this 3D embodied setting."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "HRM和TRM在Maze-Hard、Sudoku Extreme和ARC-AGI上的有限噪声激活修补，n=50（Maze）或30（Sudoku/ARC-AGI），基线为几何匹配的随机邻域。",
+      "result": "在所有六个模型-任务对中，within-H局部性至少与within-L一样高，且高于基线；TRM/Maze中within-H为0.580而within-L接近基线0.032。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Activation patching gives the locality fingerprint",
+        "quote": "The most stable pattern is within-H locality. Across all six model–task pairs, within-H is at least as local as within-L and is above the corresponding random-neighborhood baseline. The effect is clearest in TRM/Maze, where within-H is .580 while within-L is near baseline at .032"
+      }
+    },
+    {
+      "setting": "MTU3D/ScanNet：30个场景，对象级激活修补，邻域由3D距离定义（约7个最近邻），基线为随机近对象修补。",
+      "result": "在视觉到接地的手持处（Stage 1-2边界），结构注意力局部性（0.438）和因果输入修补（0.479）均超过随机基线（0.359）；但在统一编码器内部，层恢复修补接近基线，尽管结构雅可比和注意力分数高于基线。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 MTU3D extends the framework to embodied 3D grounding",
+        "quote": "In this MTU3D/ScanNet setting, structural (layer-0 attention, .438) and causal (input patching, .479) locality both exceed the random baseline (.359) at the handoff, but layer-recovery patching inside the encoder is near baseline despite structural Jacobian/attention locality above it."
+      }
+    },
+    {
+      "setting": "SAE语义局部性：在HRM和TRM的关键循环上训练SAE，分析特征消融在任务段内的效应。",
+      "result": "Maze HRM有更多局部L级特征，而Sudoku和ARC-AGI特征在所选段定义下大多平衡。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Activation patching gives the locality fingerprint",
+        "quote": "4.2 Activation patching gives the locality fingerprint SAE features provide a useful segment-level view (Figure 4): Maze HRM has more local L-level features than H-level features, while Sudoku and ARC-AGI features are mostly balanced under the chosen segment definitions."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "分析比较的是已发布检查点而非精度匹配的训练扫描，且ARC-AGI使用HRM在ARC-AGI-2上、TRM在ARC-AGI-1上，因此声明仅针对可用紧凑推理模型中观察到的机制，而非架构准确性。",
+      "evidence": {
+        "page": 8,
+        "section": "6 Limitations and future work",
+        "quote": "The analysis compares released checkpoints rather than an accuracy-matched training sweep, and ARC-AGI uses HRM on ARC-AGI-2 and TRM on ARC-AGI-1. We therefore make claims about mechanisms observed in available compact reasoning models, not about which architecture is more accurate."
+      }
+    },
+    {
+      "point": "框架是几何依赖的：邻域定义适用于Maze、Sudoku、ARC-AGI和MTU3D对象距离分析，但未穷尽所有可能空间关系，如Sudoku的行列约束、ARC-AGI跨同色对象边界的变换、3D具身模型中的度量距离、接触、视点和不确定性。",
+      "evidence": {
+        "page": 8,
+        "section": "6 Limitations and future work",
+        "quote": "The framework is also geometry-dependent: our neighborhoods are appropriate for Maze, Sudoku, ARC-AGI, and the MTU3D object-distance analysis, but they do not exhaust all possible spatial relations. Sudoku also contains row and column constraints, ARC-AGI tasks may require transformations across same-color object boundaries, and 3D embodied models require choices about metric distance, contact, viewpoint, and uncertainty."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖Maze-Hard、Sudoku Extreme、ARC-AGI和MTU3D/ScanNet，未涉及其他空间推理任务或更大规模模型，因此交互局部性框架的普适性尚未在更广泛领域验证。",
+    "Wiki 推断：有限噪声激活修补的噪声尺度校准依赖于任务特定目标（如30%自降或SNR=1），可能影响跨任务比较的公平性，但作者未提供不同校准下的敏感性分析。"
+  ],
+  "concepts": [
+    "Interaction Locality",
+    "Hierarchical Reasoning Model (HRM)",
+    "Tiny Recursive Model (TRM)",
+    "Finite-noise activation patching",
+    "Sparse autoencoder (SAE) feature ablation",
+    "MTU3D"
+  ],
+  "research_questions": [
+    "在HRM和TRM中，高层（H）和低层（L）状态的信息流是否在任务定义的邻域内保持局部，还是跨越邻域传播？",
+    "交互局部性框架能否扩展到具身3D场景接地模型（如MTU3D），并揭示结构空间偏置与因果局部性之间的分离？",
+    "不同探针（SAE特征消融、有限噪声激活修补、结构雅可比）在测量交互局部性时是否一致，各自有何局限？"
+  ],
+  "study_questions": [
+    "什么是交互局部性？它如何利用任务几何定义局部邻域？",
+    "有限噪声激活修补与SAE特征消融在测量因果空间范围上有何不同？为什么作者强调有限扰动作为主要因果证据？",
+    "在MTU3D实验中，结构空间偏置与因果局部性为何分离？这对解释递归推理与具身模型有何启示？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，原文标题页明确标注CyberAgent Inc.，映射正确。",
+    "所有证据均来自原文，未发现需要修正的事实性错误。",
+    "相关工作的不足均标注为paper_authors，符合原文作者评价。",
+    "优势标注basis为claimed或demonstrated，与原文证据一致。",
+    "wiki_limitations为基于所给证据的跨论文比较推断，已明确标注。"
+  ],
+  "audit_issues": []
+}

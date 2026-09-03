@@ -1,0 +1,284 @@
+{
+  "institutions": [
+    "Tsinghua University",
+    "Infinigence AI",
+    "Shanghai Jiao Tong University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Tianyu Fu",
+      "institutions": [
+        "Tsinghua University",
+        "Infinigence AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yichen You",
+      "institutions": [
+        "Tsinghua University",
+        "Infinigence AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zekai Chen",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Guohao Dai",
+      "institutions": [
+        "Shanghai Jiao Tong University",
+        "Infinigence AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huazhong Yang",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu Wang",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 Think-at-Hard (TaH)，一种通过轻量级神经决策器对困难 token 选择性执行潜在迭代、并利用深度感知 LoRA 与双因果注意力提升推理性能与效率的动态循环 Transformer 方法。",
+  "research_problem": {
+    "text": "在参数受限条件下提升小语言模型的推理能力是核心挑战。现有循环 Transformer 对所有 token 均匀增加潜在迭代次数，但本文发现存在“潜在过度思考”现象：多数 token 在第一次前向后已正确，后续迭代反而可能将其修正为错误。因此，本文研究是否可以通过选择性跳过潜在迭代来提升准确率并降低计算开销。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, we identify a latent overthinking phenomenon: most token predictions are already correct after the first pass, but are sometimes revised into errors in later iterations."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped transformers (general)",
+      "approach": "通过将最后一层隐藏状态反馈回模型进行多次潜在迭代，以在参数不增加的情况下提升推理能力。",
+      "limitation": "均匀增加迭代深度会带来训练和推理负担，并可能导致对已正确 token 的过度思考。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "However, uniform depth scaling burdens training and inference, and risks overthinking already-correct tokens."
+      }
+    },
+    {
+      "work": "Signal-guided control (e.g., pause tokens)",
+      "approach": "在 token 空间中插入控制 token（如 [PAUSE]）来引导额外计算。",
+      "limitation": "受限于离散 token 干预，对潜在空间的控制能力有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "They are lightweight but constrained to discrete-token interventions with limited latent control."
+      }
+    },
+    {
+      "work": "Latent optimization methods",
+      "approach": "直接在内部表示中进行自回归推理，通过连续嵌入蒸馏思维链。",
+      "limitation": "牺牲可解释性，且基于训练的方法需要大量来自语言模型的缓解措施。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "While efficient, these methods sacrifice interpretability, with training-based ones requiring heavy mitigation from verbal LLMs."
+      }
+    },
+    {
+      "work": "Ouro (Zhu et al., 2025)",
+      "approach": "一种可扩展迭代深度的循环 Transformer，在 token 言语化前进行潜在迭代。",
+      "limitation": "在非最大深度时性能下降，且需要完全重新训练。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 3,
+        "section": "Positioning",
+        "quote": "While concurrent works (Bae et al., 2025; Zhu et al., 2025) also enable dynamic recursion, they degrade performance at non-maximum depths and require full retraining."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions (Bae et al., 2025)",
+      "approach": "学习动态递归深度以实现自适应 token 级计算。",
+      "limitation": "在非最大深度时性能下降，且需要完全重新训练。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 3,
+        "section": "Positioning",
+        "quote": "While concurrent works (Bae et al., 2025; Zhu et al., 2025) also enable dynamic recursion, they degrade performance at non-maximum depths and require full retraining."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "选择性潜在迭代：通过神经决策器判断每个 token 是否继续迭代，仅对困难 token 进行额外潜在迭代。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Depth-adaptive Model Architecture",
+        "quote": "We use a lightweight MLP as the iter- ation decider Iϕ to determine whether each token should continue iterating or verbalize."
+      }
+    },
+    {
+      "point": "双因果注意力：将因果注意力扩展到 token 序列和迭代深度两个维度，允许 token 同时关注先前位置和更浅迭代深度，同时保持序列级并行。",
+      "evidence": {
+        "page": 4,
+        "section": "5.1 Duo-Causal Attention",
+        "quote": "As shown in Fig- ure 2(b), duo-causal attention extends causality to two di- mensions, letting tokens attend across both previous posi- tions and shallower iteration depths."
+      }
+    },
+    {
+      "point": "深度感知 LoRA：仅在迭代深度 d>1 时应用 LoRA 适配器，使深层迭代专注于困难 token 的修正，同时保持第一遍预测的强性能。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Depth-adaptive Model Architecture",
+        "quote": "To address the objective shift, we apply a LoRA adapter (Hu et al., 2022) to the shared LLM backbone only for iterations d > 1."
+      }
+    },
+    {
+      "point": "两阶段训练：第一阶段在静态 oracle 策略下微调骨干模型，第二阶段冻结骨干并训练迭代决策器模仿 oracle 策略，以解耦模型适应与策略学习。",
+      "evidence": {
+        "page": 5,
+        "section": "5.3 Training Scheme",
+        "quote": "We adopt a two-stage training scheme. We first fine-tune the backbone model to support selective latent iteration, then train the iteration decider."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比均匀迭代基线，TaH 在相同参数下平均准确率提升 3.8-4.4%，同时跳过 93% token 的迭代。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "With identical pa- rameter counts, TaH outperforms always-iterate baselines by 3.8-4.4% while skipping iterations on 93% of tokens, and exceeds single-iteration Qwen3 baselines by 3.0-3.8%."
+      }
+    },
+    {
+      "point": "相比单次迭代的 Qwen3 基线，TaH 平均准确率提升 3.0-3.8%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "With identical pa- rameter counts, TaH outperforms always-iterate baselines by 3.8-4.4% while skipping iterations on 93% of tokens, and exceeds single-iteration Qwen3 baselines by 3.0-3.8%."
+      }
+    },
+    {
+      "point": "TaH 在推理时平均迭代深度仅 1.07，计算开销接近标准模型，而 AlwaysThink 需要 2.08-2.18 倍开销。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "6.2 Performance",
+        "quote": "On average, TaH performs 1.07 iterations per token. It significantly undercuts the 2.08-2.18× FLOPs and memory access of AlwaysThink"
+      }
+    },
+    {
+      "point": "TaH 利用现有预训练模型，仅需少量微调即可提升推理能力，而无需完全重新训练。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "Positioning",
+        "quote": "TaH instead leverages existing pre-trained models, adding depth-aware LoRA and duo-causal attention to improve reasoning with minimal fine-tuning overhead."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 9 个基准（数学、QA、编码）上，以 Qwen3-0.6B/1.7B/4B 为骨干，与 Standard、SoftThink、AlwaysThink、Ouro 对比。",
+      "result": "TaH 在 0.6B 和 1.7B 上平均提升 3.0% 和 3.8%，TaH+ 提升 5.3% 和 6.2%；4B 上提升 1.7% 和 2.2%。",
+      "evidence": {
+        "page": 6,
+        "section": "6.2 Performance",
+        "quote": "For 0.6B and 1.7B models, TaH delivers average improvements of 3.0% and 3.8% over Standard, respectively; TaH+, which adds less than 3% ad- ditional parameters, further pushes these gains to 5.3% and 6.2%."
+      }
+    },
+    {
+      "setting": "在 AIME25 上测试 1.7B 模型在单张 A800 GPU 上的实际解码效率。",
+      "result": "TaH 仅对 6% token 进行第二次迭代，内存开销比 AlwaysThink 低 1.48 倍，解码速度快 2.48 倍，同时准确率更高。",
+      "evidence": {
+        "page": 7,
+        "section": "6.3 Design Choice Exploration",
+        "quote": "As shown in Table 3, TaH iterates twice on only 6% of tokens on AIME25, with 1.48× lower memory overhead and 2.48× faster decoding than AlwaysThink, while achieving higher accuracy."
+      }
+    },
+    {
+      "setting": "消融实验：比较不同迭代策略、注意力机制、深度适配器、训练方案等。",
+      "result": "基于决策器的选择性迭代优于 Always-1 和 Always-2；双因果注意力比仅关注第一迭代或当前迭代的因果注意力分别高 5.4% 和 8.5%；移除 LoRA 和残差连接导致性能下降。",
+      "evidence": {
+        "page": 8,
+        "section": "6.3 Design Choice Exploration",
+        "quote": "Iteration Policy during LLM training (TaH: Oracle policy ) Decider-based 44.8 24.1 17.3 28.7/−7.2 Dynamic 11.0 2.8 2.7 5.5/−30.4 Discrepancy metric in π (TaH: Top1 mismatch ) Cross-entropy 47.4 21.2 20.4 29.7/−6.2 Entropy 42.0 21.9 16.9 26.9/−9.0 Iteration 1 Iteration 2 top2 tokens sorted by Piter.(token)= P(c(1) > cthreshold| argmax p(1) = token) Others ing only to the first iteration (Causal@iter1) drops by 5.4%; (b) attending only to the current iteration (Causal@current) drops even more, by 8.5%."
+      }
+    },
+    {
+      "setting": "在受限推理深度下评估 TaH-1.7B（训练 Dmax=2，推理时强制第一遍后言语化）。",
+      "result": "受限推理仍比 Standard 平均提升 2.1-3.1%，表明 TaH 训练也改善了第一遍表示。",
+      "evidence": {
+        "page": 9,
+        "section": "6.3 Design Choice Exploration",
+        "quote": "Although weaker than full TaH inference, restricted-depth inference still outperforms Stan- dard by 2.1-3.1% on average, suggesting that TaH training also improves first-iteration representations."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "与官方 Qwen3 模型相比，本文模型仅使用公开数据上的 SFT，可能性能有差异。",
+      "evidence": {
+        "page": 25,
+        "section": "A.6 Limitations and Future Work",
+        "quote": "Official Qwen3 models are trained on different data distributions and scales, and use different training procedures... By contrast, our models use SFT only on limited, publicly accessible data. Consequently, performance may differ between the two."
+      }
+    },
+    {
+      "point": "当前实现未在系统层面优化，动态控制流的 Python 实现导致 LoRA 切换和簿记开销较高。",
+      "evidence": {
+        "page": 17,
+        "section": "A.2.4 Real-World Efficiency",
+        "quote": "We note that our current implementation is not yet optimized at the system level, so there remains room for further efficiency improvements."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 Qwen3 系列（0.6B、1.7B、4B）上验证，未测试其他架构或更大规模模型，泛化性未知。",
+    "Wiki 推断：训练数据仅来自 Open-R1 的 100K 子集，且 4B 模型受限于 4K 上下文长度，可能影响长序列推理能力。",
+    "Wiki 推断：与官方 Qwen3 模型相比，本文模型仅使用 SFT，未采用在线蒸馏或强化学习，性能上限可能受限。"
+  ],
+  "concepts": [
+    "Think-at-Hard",
+    "Selective Latent Iteration",
+    "Duo-Causal Attention",
+    "Depth-aware LoRA",
+    "Iteration Decider",
+    "Latent Overthinking"
+  ],
+  "research_questions": [
+    "在循环 Transformer 中，选择性跳过潜在迭代能否提升推理准确率并降低计算开销？",
+    "如何设计模型架构以原生支持选择性迭代，同时保持序列级并行和跨深度信息流？",
+    "如何稳定训练迭代决策器与骨干模型，避免迭代策略与预测质量之间的循环依赖？"
+  ],
+  "study_questions": [
+    "什么是潜在过度思考现象？TaH 如何通过选择性迭代缓解该问题？",
+    "双因果注意力与标准因果注意力有何不同？它如何实现跨深度信息流且保持并行训练？",
+    "TaH 的两阶段训练方案如何解耦骨干模型与迭代决策器的学习？与端到端联合训练相比有何优势？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对原文，正确无误。",
+    "所有证据均来自原文，未发现无依据事实。",
+    "相关工作的不足均标注为 paper_authors，符合原文表述。",
+    "优势标注 basis 区分 claimed 和 demonstrated，符合原文证据。",
+    "实验设置和结果均与原文一致，未发现错误。"
+  ],
+  "audit_issues": []
+}

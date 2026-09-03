@@ -1,0 +1,337 @@
+{
+  "institutions": [
+    "Prime Calibre, Australia"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Simon Lam-Muir",
+      "institutions": [
+        "Prime Calibre, Australia"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在30M参数循环深度推理器中，组合点火信号是真实的、由难度计时的、在读出界面构成的提交事件，而非隐藏状态中的阶段性广播或语言训练数据的镜像。",
+  "research_problem": {
+    "text": "该论文研究循环深度推理器中观察到的'组合点火'信号是否真实存在，是计算的内在属性、仪器或读出伪影，还是从人类语言训练数据中继承的。作者区分了三种假设：功能性全局工作空间（WORKSPACE）、输出/言语化路径的伪影（PRINTER）、或人类语言训练数据的反映（MIRROR）。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "The Ignition Is Real, and It Lives at the Readout: Latent composition, dificulty-clocked ignition, and the interface-constituted commit in a recurrent-depth reasoner Simon Lam-Muir<sup>1</sup> <sup>1</sup>Prime Calibre, Australia research@primecalibre.com ORCID 0009-0001-2442-4479 July 2026 Abstract We test whether the “compositional ignition” signature reported for latent-reasoning language models is (a) a real property of the computation, (b) an artifact of instruments or readout, or (c) inherited from human verbal training data."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Kohli et al. (2026) 'Loop, Think, & Generalize'",
+      "approach": "建立了循环深度推理器中首次命中迭代与跳数复杂度在分布内相关（其图8-9）。",
+      "limitation": "本文独立复现了该结果，并进一步刻画了提交时的边际跳跃、方向性提交及其读出无效的径向分量，以及这些特征的发展性出现。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.07822",
+      "evidence": {
+        "page": 7,
+        "section": "6 Related work",
+        "quote": "The reference paper itself established that first-hit iteration tracks hop complexity in-distribution (their Figs. 8–9) [1]; our contributions on this axis are its independent reproduction from a separately grown realization, the margin-jump characterization of the commit, the directional commit — a raw-geometry snap with a freeze that reproduces in decoder coordinates — and its readout-null radial complement, and the developmental emergence of all of these."
+      }
+    },
+    {
+      "work": "Lu et al. (2025) 'Latent Chain-of-Thought?'",
+      "approach": "在深度循环排名轨迹中未发现结构化的潜在路径。",
+      "limitation": "本文的静默行走在该机制中证实了这一点，但排名专用仪器无法看到本文发现的正面结构（计时点火、方向性提交）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.02199",
+      "evidence": {
+        "page": 7,
+        "section": "6 Related work",
+        "quote": "Lu et al. found no structured latent pathway in depth-recurrent rank trajectories; our silent walk corroborates in this regime, and our positive structure (the clocked ignition, the directional commit) is what rank-only instruments cannot see."
+      }
+    },
+    {
+      "work": "DiscoLoop (Fu et al., 2026)",
+      "approach": "报告了在双跳机制中可解码的桥接实体。",
+      "limitation": "中间可解码性依赖于训练机制：在DiscoLoop中存在，但在本文和Huginn中不存在，这本身具有信息量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.00341",
+      "evidence": {
+        "page": 7,
+        "section": "6 Related work",
+        "quote": "DiscoLoop reports decodable bridge entities in a two-hop regime — intermediate decodability is training-regime-dependent (present there, absent here and in Huginn), itself informative."
+      }
+    },
+    {
+      "work": "宽度潜在模型（Coconut/CODI）",
+      "approach": "显示部分可解码的轨迹。",
+      "limitation": "与本文的静默行走形成类别对比。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "6 Related work",
+        "quote": "Width-based latent models (Coconut/CODI) show partially decodable traces — a class contrast."
+      }
+    },
+    {
+      "work": "Halting-gates line (e.g., Popescu et al., 2026)",
+      "approach": "研究循环模型何时停止。",
+      "limitation": "本文研究决策在何处构成，而非何时停止。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.20519",
+      "evidence": {
+        "page": 7,
+        "section": "6 Related work",
+        "quote": "The halting-gates line studies when looped models stop; we ask where the decision is constituted."
+      }
+    },
+    {
+      "work": "Sharma & Vu (2026) 'Dense Supervision Is Not Enough'",
+      "approach": "表明损失仅控制读出暴露的变量。",
+      "limitation": "这是本文论点在训练时间上的类似物。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "6 Related work",
+        "quote": "A supervision-side result argues loss controls only readout-exposed variables — a training-time cousin of our thesis."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "独立实现：从零开始按照已发表配方（相同配置和种子）生长一个30M参数循环深度推理器，并在8个epoch分辨率下记录其发展。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We grow an independent realization of a pub- lished 30M-parameter recurrent-depth reasoner from scratch under its published recipe (same configuration and seed), film its development at 8-epoch resolution (archive from epoch 328; the earliest window predates it — see the incident records), certify its fidelity to the released reference through a pre-registered whole-signature gate, and measure resolution dynamics in two channels simultaneously — the vocabulary readout (rank) and the hidden state (∥∆h∥) — through estimators validated on known answers before any verdict data."
+      }
+    },
+    {
+      "point": "双通道测量：同时测量词汇读出（排名）和隐藏状态（||Δh||）的分辨率动态，使用在已知答案上验证过的估计器。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We grow an independent realization of a pub- lished 30M-parameter recurrent-depth reasoner from scratch under its published recipe (same configuration and seed), film its development at 8-epoch resolution (archive from epoch 328; the earliest window predates it — see the incident records), certify its fidelity to the released reference through a pre-registered whole-signature gate, and measure resolution dynamics in two channels simultaneously — the vocabulary readout (rank) and the hidden state (∥∆h∥) — through estimators validated on known answers before any verdict data."
+      }
+    },
+    {
+      "point": "预注册标准：所有读数均预注册，每个标准在其数据存在之前冻结；所有修正均为参考侧、版本化并附有证据块。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Substrate and instruments",
+        "quote": "All readings were pre-registered; every criterion was frozen before its data existed; every amendment is reference-side, versioned, with evidence blocks."
+      }
+    },
+    {
+      "point": "方向性度量：定义角度步长和方向位移，用于分析提交事件的方向性。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3",
+        "quote": "For consecutive states xr, xr+1 the angular step is θr = arccos \u0000 ⟨xr, xr+1⟩/(∥xr∥∥xr+1∥) \u0001 , and the directional displacement is 1 −cos θr."
+      }
+    },
+    {
+      "point": "坐标控制：在原始几何和LayerNorm坐标中重复分析，以分离坐标依赖效应。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3",
+        "quote": "Repeating the analysis in the decoder’s own coordinates zr = LN(hr) — the coordinates the logits are a function of — the arrival step attenuates to 1.46, missing the pre-registered 1.5 bar by 0.04, while the freeze reproduces (POST/PRE 0.051; LN angular steps 52.9◦at the com- mit decaying to 1.2◦by the eighth iteration, n=274)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "独立复现并认证了参考模型的难度时钟、锐度带和保持性，证明了点火信号的真实性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "3.1",
+        "quote": "3 Findings 3.1 The substrate is certified The independent realization reproduces the reference’s difficulty clock (first-hit medians byte- matching at every k; slope CI overlap at two stages), sharpness band, and hold."
+      }
+    },
+    {
+      "point": "通过预注册的归一化控制，推翻了先前提出的速度谷解释，并发现了更清晰的方向性提交事件。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "3.3",
+        "quote": "Pre-registered normalization controls (raw, RMS-scaled, norm-relative, and directional re-representation, at answer position and whole sequence) show the trough survives only in the magnitude-carrying families and inverts under norm-relative and directional ones (post/pre 0.40 and 0.06 against raw’s 2.00)."
+      }
+    },
+    {
+      "point": "证明了点火信号不需要人类语言训练数据，从而反驳了MIRROR假设。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4 The verdict",
+        "quote": "The full ignition signature emerged in a model that has never seen a word of human language."
+      }
+    },
+    {
+      "point": "通过预注册的裁决器，解决了先前关于深度异常的争议，表明该异常是坐标依赖的。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5 Why these claims survive hostile reading",
+        "quote": "The dichotomy was the error across channels, and the apparent depth-exception dissolved under the pre-registered adjudicator."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "30M参数循环深度Transformer，在2000个合成事实（200个实体×10个关系）上训练，课程深度至阶段21，复现参考模型配方。",
+      "result": "独立实现复现了参考模型的难度时钟（首次命中中位数在k=1-10上从1上升到4），锐度带和保持性。",
+      "evidence": {
+        "page": 2,
+        "section": "3.1",
+        "quote": "3 Findings 3.1 The substrate is certified The independent realization reproduces the reference’s difficulty clock (first-hit medians byte- matching at every k; slope CI overlap at two stages), sharpness band, and hold."
+      }
+    },
+    {
+      "setting": "340个预提交的新颖项目，k=1-10。",
+      "result": "时钟从1上升到4，锐度0.805在跑道干净单元上带内，离开度保持，交叉差分下限0.97-1.00。",
+      "evidence": {
+        "page": 2,
+        "section": "3.2",
+        "quote": "3.2 The ignition signature is real structure Per-k table on 340 pre-committed novel items: clock rises 1 →4 across k = 1–10; sharpness 0.805 in- band on runway-clean cells; departure holds; crossed-differential floor 0.97–1.00 (the signal is query- specific everywhere — not decode-side salience, not corpus statistics)."
+      }
+    },
+    {
+      "setting": "提交时的决策边际跳跃分析（表1）。",
+      "result": "在提交时，决策边际在单次迭代中跳跃5.8-8.0个logit，超过非事件步骤90百分位的96%案例。",
+      "evidence": {
+        "page": 6,
+        "section": "4 The verdict",
+        "quote": "The continuous readout geometry moves with the rank: at the commit the decision margin jumps 5.8–8.0 logits in a single iteration, 7–24× the 90th percentile of non-event steps (Table 1)."
+      }
+    },
+    {
+      "setting": "方向性提交分析：原始几何与LayerNorm坐标。",
+      "result": "在原始几何中，读出相关方向在提交时发生突变（(1−cos)位移EVENT/PRE 1.62），然后逐渐冻结（POST/PRE 0.059）；在LayerNorm坐标中，到达步骤衰减至1.46，未达到预注册的1.5标准，因此复合声明未确认。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3",
+        "quote": "In raw state geometry the readout-relevant direction snaps at the commit ((1−cos) displacement EVENT/PRE 1.62) and then progressively 3"
+      }
+    },
+    {
+      "setting": "径向/切向分解：提交后步骤的径向份额。",
+      "result": "径向份额为0.961（IQR [0.937, 0.974]），沿径向移动状态最多改变logits 5.7×10^-6（90百分位），而切向效应为0.18。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3",
+        "quote": "Decomposing each post-commit step into components along and orthogonal to the pre-step state, the radial share is 0.961 of squared-norm (IQR [0.937, 0.974], n=4,826 steps); moving the state along that radial component shifts the logits by at most 5.7 × 10−6 (90th percentile) against a tangential effect of 0.18, and a separate scaling test bounds pure rescaling at 7 × 10−5 with zero rank changes."
+      }
+    },
+    {
+      "setting": "跨实现鲁棒性：两个同种子实现，训练轨迹发散。",
+      "result": "排名通道签名在跨实现中鲁棒（时钟字节匹配），而状态盆地几何记录特定路线和实现。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4",
+        "quote": "route-dependence Rank-channel: same-seed cross-realisation robust, established across two same-seed realizations (robustness to nondeterministic trajectory divergence); recipe-level invariance across independent seeds is untested and registered as future work."
+      }
+    },
+    {
+      "setting": "发展电影：在训练过程中检查提交签名。",
+      "result": "提交签名是后期成就，在能力出现时不存在，并在训练过程中成长；冻结阶段巩固未能复现它们。",
+      "evidence": {
+        "page": 5,
+        "section": "3.5",
+        "quote": "The signatures of settled decision are acquired developmental features in this training trajectory rather than features already present at competence onset."
+      }
+    },
+    {
+      "setting": "语言独立性：模型仅训练于非语言合成结构。",
+      "result": "点火签名在从未见过人类语言的模型中完全出现，表明语言训练数据不是必需的。",
+      "evidence": {
+        "page": 5,
+        "section": "4 The verdict",
+        "quote": "The full ignition signature emerged in a model that has never seen a word of human language."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "近阈值零假设仅包含71个控制步骤，全部来自k=6-10；较低k的项目在1-2次迭代内提交，因此没有接近阈值的非事件步骤。",
+      "evidence": {
+        "page": 7,
+        "section": "7 Limitations and future work",
+        "quote": "7 Limitations and future work The near-threshold null supporting the margin claim comprises 71 control steps, all from k=6– 10: items at lower k commit within one or two iterations and so never spend a non-event step near the threshold, contributing no controls."
+      }
+    },
+    {
+      "point": "统计区间以采样的合成世界为条件；跨世界实现的泛化需要重新训练或评估独立生成的事实系统。",
+      "evidence": {
+        "page": 7,
+        "section": "7 Limitations and future work",
+        "quote": "Statistical intervals are conditional on the sampled synthetic world; generalisation across world realisations requires retraining or evaluating on independently generated fact systems."
+      }
+    },
+    {
+      "point": "方向性提交是答案位置特定的；在整个填充序列上测量时，方向性事件不出现。",
+      "evidence": {
+        "page": 7,
+        "section": "7 Limitations and future work",
+        "quote": "The snap is answer-position-specific: measured over the whole padded sequence the directional event does not appear ((1−cos) displacement event/pre 0.87 vs 1.62 at the answer position) and raw ∥∆h∥post/pre inverts (0.85 vs 1.99), as expected when the commit position is averaged against padding; the post-commit directional freeze appears in both ((1−cos) displacement post/pre 0.06 and 0.02)."
+      }
+    },
+    {
+      "point": "α缩放和径向/角度测试使用模型的实际读出；LayerNorm仅在ε→0极限下尺度不变，因此径向通道在相对阶ε/(α²var(h)+ε)项内是读出无效的，测量绝对值≤7×10^-5，零排名变化；在该量级，ε项和float32舍入不可分离。",
+      "evidence": {
+        "page": 7,
+        "section": "7 Limitations and future work",
+        "quote": "The α-scaling and radial/angular tests use the model’s real readout; LayerNorm is scale-invariant only in the ϵ →0 limit, so the radial channel is readout-null up to a term of relative order ϵ/(α2var(h) + ϵ), measured at ≤7 × 10−5 absolute with zero rank changes; at that magnitude the ϵ term and float32 rounding are not separable."
+      }
+    },
+    {
+      "point": "一个基质类别（30M循环深度），一个任务族（纯深度组合；干扰/绑定被有意排除）。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Limitations and future work",
+        "quote": "One substrate class (30M recurrent-depth), one task family (pure-depth composition; interference/binding deliberately excluded)."
+      }
+    },
+    {
+      "point": "状态通道读数仅来自我们的实现，并带有警告（状态几何在固定种子下依赖于实现——这本身是一个新发现）。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Limitations and future work",
+        "quote": "State-channel readings: our realization, caveated (state geometry is realization-dependent under fixed seed — itself a new finding)."
+      }
+    },
+    {
+      "point": "双四单元比较被报告为混淆的（盆地汇移动仪器自身的校准分布）；汇基于三个直接测量。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Limitations and future work",
+        "quote": "The twin four-cell comparison is reported as confounded (the basin-sink moves the instrument’s own calibration distribution); the sink stands on three direct measures."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：该研究仅在一个30M参数模型和一个合成任务族上验证，未在更大规模或更真实语言任务上测试，因此其结论的泛化性有限。",
+    "Wiki 推断：由于状态通道读数依赖于实现，且未测试不同随机种子，因此状态几何的发现可能不适用于其他训练运行。",
+    "Wiki 推断：该研究未进行任何干预实验（如提前退出），因此无法确定提交事件是否具有功能性作用。"
+  ],
+  "concepts": [
+    "compositional ignition",
+    "commit surface",
+    "readout-null radial motion",
+    "difficulty clock",
+    "silent walk",
+    "interface-constituted commit"
+  ],
+  "research_questions": [
+    "组合点火信号是真实计算属性、仪器伪影还是语言训练数据的反映？",
+    "在循环深度推理器中，决策是在何处构成的：是在隐藏状态中作为阶段性广播，还是在读出界面作为提交事件？",
+    "提交签名是否依赖于人类语言训练数据？"
+  ],
+  "study_questions": [
+    "论文如何区分真实信号与仪器伪影？预注册和验证程序在此起到什么作用？",
+    "作者如何证明提交事件是方向性的而非仅由幅度变化引起？他们使用了哪些控制？",
+    "为什么作者认为提交事件是'界面构成的'而非'端口'？这一区分对理解循环深度推理器的机制有何意义？"
+  ],
+  "audit_notes": [
+    "作者单位映射已确认：Simon Lam-Muir 单位是 Prime Calibre, Australia，与原文一致。",
+    "所有事实性内容均附有原文证据，未发现需要修正的额外问题。"
+  ],
+  "audit_issues": []
+}

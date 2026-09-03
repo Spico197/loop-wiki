@@ -1,0 +1,345 @@
+{
+  "institutions": [
+    "Korea University of Technology and Education",
+    "Biomonster Co."
+  ],
+  "author_affiliations": [
+    {
+      "author": "Sang-Il Han",
+      "institutions": [
+        "Korea University of Technology and Education",
+        "Biomonster Co."
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过实验表明，在共享权重的Transformer中，采用快慢双速层级循环（HRM）比平坦的共享权重迭代（Universal Transformer）在验证集交叉熵上低约3.4 nats，但相对于独立层Transformer的优势仅在匹配调参预算下成立。",
+  "research_problem": {
+    "text": "研究共享权重循环中需要什么样的内部结构才能使迭代精炼有效，即层级结构（快慢双速）是否比平坦迭代更能匹配独立层堆叠的表征质量。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "This paper asks: what structure within the shared itera- 1"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "将单个Transformer块重复应用固定步数，以共享权重获得深度。",
+      "limitation": "平坦迭代（相同块均匀重复）在实践中表现不佳，在1.2B参数下验证CE约为7.6。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "The Universal Transformer [10] revisited it with Transformer blocks, but flat iteration of a single shared block turns out to perform poorly in practice—reaching val CE ≈7.6 at 1.2B parameters while a standard Transformer converges to 4.2 (this paper, Section 5.8)."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "将迭代假设推向极限，运行至不动点。",
+      "limitation": "原文未明确说明不足，仅作为相关方法提及。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2.3. Hybrid and Weight-Sharing Architectures",
+        "quote": "DEQ (Deep Equilibrium Models) [11] take the iteration hypothesis to its limit, running until a fixed point is reached."
+      }
+    },
+    {
+      "work": "Hierarchical Reasoning Model (HRM)",
+      "approach": "为离散推理任务引入双速循环，本文将其改编用于语言建模。",
+      "limitation": "原文未明确说明不足，仅说明其原用于离散推理任务。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Architecture Overview",
+        "quote": "The original HRM was designed for discrete reasoning tasks (Sudoku, maze- solving, ARC) and trained on small supervised datasets with- out pre-training."
+      }
+    },
+    {
+      "work": "Mamba and RWKV",
+      "approach": "使用线性注意力或状态空间模型，实现内存高效推理。",
+      "limitation": "它们不共享深度权重，不减少存储参数，与本文的堆叠vs迭代问题正交。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 19,
+        "section": "6.5. Comparison with SSM-based Models",
+        "quote": "Mamba and RWKV address a different question—whether Transformer attention can be replaced by sub-quadratic recurrences—without sharing weights across depth."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "HRM-LM用三个共享的CausalAttnBlock（输入编码器、Fast模块、Slow模块）替代L个独立层，通过门控状态更新迭代M=N×T次。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Architecture Overview",
+        "quote": "HRM- LM uses three shared copies—input encoder, Fast-module, Slow-module—and applies them iteratively M = N × T times under a gated state update."
+      }
+    },
+    {
+      "point": "Fast模块每步运行进行局部精炼，Slow模块每T步运行进行全局压缩，形成双速层级结构。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "HRM-LM replaces L independent Transformer layers with a two-speed recurrent pair—a Fast-module (every step) for local refinement and a Slow-module (every T steps) for global compression—iterated M = N ×T times with shared parameters."
+      }
+    },
+    {
+      "point": "使用K步截断时间反向传播（TBPTT）窗口进行梯度计算，K是可调超参数。",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "HRM-LM for autoregressive language modeling: gated Fast-module, hierarchical Slow-module, K-step TBPTT gradient window, and multi-source output fusion (Section 3)."
+      }
+    },
+    {
+      "point": "采用多源输出融合和权重共享的logit投影。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Architecture Overview",
+        "quote": "HRM-LM processes a token sequence $x \\in \\mathbb { Z } ^ { n }$ through four stages: (1) a fixed input encoding network $f _ { I } , ( 2 ) \\ S$ supervision passes each consisting of $M = N \\times T$ recurrent steps, (3) a gated output fusion, and (4) weight-tied logit projection."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在参数匹配的Universal Transformer对比中，HRM比平坦迭代低约3.4 nats，表明层级结构是共享权重循环有效的关键。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The central and most robust finding, supported by a parameter-matched Universal Transformer ablation (UniTF, ≈1.2B) across five independent runs, is a sharp empirical contrast: flat shared-weight iteration (UniTF, same block repeated uniformly) con- sistently plateaus at ≈7.6 nats regardless of hyperparameter settings, while hierarchically structured shared-weight iteration (HRM, Fast/Slow two-speed) converges to 4.18—a gap of ≈3.4 nats not explained by parameter count."
+      }
+    },
+    {
+      "point": "在预算匹配的超参数搜索下，HRM优于Transformer L=4约0.23 nats。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "5.9. HPSearch: Fair Hyperparameter Search",
+        "quote": "Under budget-matched hyperparameter search at 10k steps, HRM NT=12 achieves a best val CE of 4.308 (lr= 1.5×10−4, warmup= 1000), compared to T-L4’s best of 4.543 (lr= 2×10−4, warmup= 1000)."
+      }
+    },
+    {
+      "point": "参数共享无条件将存储权重从O(Ld^2)降至O(d^2)。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "The structural memory consequence of shared weights is real and unconditional: stored parameters reduce from O(Ld2) to O(d2), and—when L > M—KV cache shrinks by M/L."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "EqualParam：固定d=4096，比较HRM（N×T=4,8,12）与Transformer L=2和L=4，在OpenWebText上训练10k步。",
+      "result": "HRM N×T=8达到val CE 4.239，优于Transformer L=4的4.562，差距-0.323 nats。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. EqualParam: Equal Stored Parameters",
+        "quote": "HRM with N ×T = 8 reaches val CE 4.239 versus 4.562 for Transformer L=4, a gap of −0.323 nats in favor of HRM-LM."
+      }
+    },
+    {
+      "setting": "EqualFLOPs：匹配Transformer L=12的训练FLOPs，比较HRM不同配置。",
+      "result": "HRM d=5120, N×T=9达到4.165，优于T-L12的5.396（未完全收敛），差距-1.231 nats。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. EqualFLOPs: Equal FLOPs (Preliminary)",
+        "quote": "Model Params val CE ∆vs T-L12 HRM d=5120, N ×T =9 1857M 4.165 −1.231 HRM d=4096, N ×T =12 1229M 4.233 −1.163 HRM d=2048, N ×T =36 359M 4.364 −1.032 Transformer L=12 3427M 5.396‡ — M (here M = 4, σ = 0.01) instead of 0.02, re- ducing the magnitude of initial Slow-module perturbations to zL; (2) Extended warmup: max(1000, N ×T ×100) = 1000 steps instead of 500, giving AdamW’s second-moment es- timator time to stabilize before full-LR steps are taken; (3) K/M-proportional gradient clipping: max_norm = 1.0 × K/M = 1.0 × 2/4 = 0.5, halving the effective clip thresh- old to account for the fact that"
+      }
+    },
+    {
+      "setting": "LongTrain：延长训练至20k步，比较HRM NT=12、T-L12、HRM NT=36和Universal Transformer。",
+      "result": "HRM NT=12在20k步达到3.901，优于T-L12的4.929；但HRM NT=36训练失败。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4. LongTrain: Extended Training (20k Steps)",
+        "quote": "HRM NT=12 continues to converge strongly beyond 10k steps: val CE im- proves from 4.233 at 10k to 3.901 at 20k, a further gain of 0.332 nats."
+      }
+    },
+    {
+      "setting": "TF-Baseline：将T-L12训练至60k步并确认收敛，与HRM比较。",
+      "result": "T-L12最终val CE 4.250，仍比HRM NT=12在10k步的4.177高0.073 nats。",
+      "evidence": {
+        "page": 10,
+        "section": "5.5. TF-Baseline: Transformer L=12 Extended LR Search",
+        "quote": "Config Steps val CE Status T-L12, lr= 5×10−5 (EqualFLOPs) 10k 5.396 plateau@8.5k T-L12, lr= 5×10−5 (LongTrain) 20k 4.929 slow descent T-L12, lr= 3×10−5 (TF-Baseline) 60k 4.250 converged HRM NT=12 (1229M, EqualFLOPs LR) 10k 4.233 converged HRM NT=12 (1229M, LongTrain) 20k 3.901 converging T-L12 at 60k (4.250) still trails HRM NT=12 at 10k (4.177, Ablation config, best LR) by 0.073 nats, and trails HRM at 20k (3.901) by 0.349 nats, despite having 2.8× more stored parameters and 6× more training steps."
+      }
+    },
+    {
+      "setting": "Latency：测量前向延迟和峰值内存（无KV缓存）。",
+      "result": "HRM M=12延迟46.8ms，是T-L4的4.47倍；但峰值内存与T-L4相近（2656 vs 2698 MB）。",
+      "evidence": {
+        "page": 10,
+        "section": "5.6. Latency: Inference Latency and Memory",
+        "quote": "HRM NT=12 (1229M, 46.8 ms, 2656 MB) and Transformer L=12 (3427M, 25.4 ms, 6810 MB) have the same number of KV layers (M = L = 12), so KV cache sizes are identical."
+      }
+    },
+    {
+      "setting": "Ablation：改变K（梯度窗口）、S（监督次数）、N、T。",
+      "result": "增大K从1到8单调改善val CE（4.238→4.052），K=8为最佳。",
+      "evidence": {
+        "page": 10,
+        "section": "5.7. Ablation: — K, S, N, T",
+        "quote": "Increasing K from 1 to 8 monotonically improves val CE by 0.186 nats (4.238→4.052)."
+      }
+    },
+    {
+      "setting": "UniTF matched：将Universal Transformer扩展到参数匹配（1218M）与HRM（1229M）比较。",
+      "result": "UniTF在d=7296时val CE约7.578，HRM为4.177，差距约3.4 nats。",
+      "evidence": {
+        "page": 12,
+        "section": "5.8. UniTF Matched",
+        "quote": "HRM NT=12 (1229M) T-L4 (1280M) lr warmup val CE lr warmup val CE HRM N ×T =12, d=4096 1229M 4.177 UniTF (10k complete) T-L4, d=4096 1280M 4.562 EqualParam UniTF M =12, d=4096 474M 6.403 UniTF M =12, d=5760 820M 7.624 3 runs; see App."
+      }
+    },
+    {
+      "setting": "HPSearch：对HRM和T-L4进行预算匹配的网格搜索（8配置，seed=42）。",
+      "result": "HRM最佳4.308优于T-L4最佳4.543，差距0.235 nats。",
+      "evidence": {
+        "page": 12,
+        "section": "5.9. HPSearch: Fair Hyperparameter Search",
+        "quote": "Under budget-matched hyperparameter search at 10k steps, HRM NT=12 achieves a best val CE of 4.308 (lr= 1.5×10−4, warmup= 1000), compared to T-L4’s best of 4.543 (lr= 2×10−4, warmup= 1000)."
+      }
+    },
+    {
+      "setting": "MultiSeed：在固定超参数下用3个种子训练HRM NT=12和T-L4。",
+      "result": "T-L4平均4.697优于HRM的4.896，差距0.199 nats。",
+      "evidence": {
+        "page": 12,
+        "section": "5.10. MultiSeed: Multi-seed Reproducibility",
+        "quote": "HPSearch: Fair Hyperparameter Search MultiSeed (Section 5.10) reveals that in a standard- ized equal-hyperparameter setting, T-L4 outperforms HRM NT=12 by 0.199 nats, the reverse of EqualParam."
+      }
+    },
+    {
+      "setting": "GenSpeed：自回归生成吞吐量基准。",
+      "result": "HRM NT=12生成速度61.3 tok/sec，比T-L4慢5.2倍；但HRM NT=36（d=2048）峰值内存仅744 MB。",
+      "evidence": {
+        "page": 13,
+        "section": "5.11. GenSpeed: Autoregressive Generation Benchmark",
+        "quote": "HRM NT=12 achieves 61.3 tok/sec, which is 5.2× slower than T-L4 (318.6 tok/sec) and 2.0× slower than T-L12 (120.2 tok/sec) in wall- clock generation speed."
+      }
+    },
+    {
+      "setting": "HLRole：冻结Slow模块进行推理时消融，以及门控和状态轨迹分析。",
+      "result": "冻结Slow模块导致NT=12的CE增加4.0 nats；门控值随步骤增加，z_H与z_L的余弦相似度从0.048增至0.390。",
+      "evidence": {
+        "page": 14,
+        "section": "5.12. HLRole: Slow/Fast-Module Role Analysis",
+        "quote": "The cosine similarity between zH and zL increases from 0.048 at step 0 to 0.390 at step 11 for NT=12."
+      }
+    },
+    {
+      "setting": "M=48 scaling：在M=48下比较HRM N=8,T=6、N=12,T=4和UniTF。",
+      "result": "HRM N=8,T=6达到4.172，与M=12的4.177几乎相同；UniTF M=48因初始化问题不稳定。",
+      "evidence": {
+        "page": 20,
+        "section": "6.7.1 M=48 Scaling Results (10k steps)",
+        "quote": "The most striking result is that HRM N =8, T =6 at M =48 achieves val CE 4.172 at 10k steps—essentially identical to HRM M=12 (4.177, ∆= 0.005 nats)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "所有结果仅在约1.2B参数和OpenWebText上获得，未进行下游任务评估，泛化性未知。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "All results are at ∼1.2B parameters on OpenWebText with no downstream task evaluation; whether the findings generalize to larger scales, longer contexts, or other datasets is entirely open."
+      }
+    },
+    {
+      "point": "在标准化等超参数评估下，HRM落后于Transformer L=4约0.20 nats。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Under standardized equal-hyperparameter evaluation (MultiSeed), HRM NT=12 (4.896) trails Transformer L=4 (4.697) by 0.20 nats under equal hyperparameters—while storing ≈2.5 GB of weights vs."
+      }
+    },
+    {
+      "point": "HPSearch结果基于单一种子，且未对T-L12进行扩展。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "A budget-matched grid search (HPSearch, 8 configurations each, seed=42) recovers HRM best (4.31) over T-L4 best (4.54) by 0.23 nats, but this result rests on a single seed and has not been replicated for T-L12."
+      }
+    },
+    {
+      "point": "TF-Baseline比较存在LR搜索不对称性，T-L12仅测试了两个LR设置。",
+      "evidence": {
+        "page": 16,
+        "section": "6.1. Main Findings",
+        "quote": "HRM results aggregate across many LR configurations (EqualParam, LongTrain, Ablation, HPSearch), while T-L12 was compared against only two LR settings (5×10−5 and 3×10−5)."
+      }
+    },
+    {
+      "point": "K=M（完整BPTT）未运行，最佳K未确认；T消融呈现非单调模式，当前解释无法预测。",
+      "evidence": {
+        "page": 17,
+        "section": "6.1. Main Findings",
+        "quote": "The T ablation reveals a non-monotone pattern (T = 1 best, T = 2≈T = 3 worst, T = 6 partially recovers) that the current K/M-coverage explanation does not predict."
+      }
+    },
+    {
+      "point": "HRM的串行循环导致生成速度比Transformer慢2-5倍。",
+      "evidence": {
+        "page": 17,
+        "section": "6.2. Memory–Latency Trade-off",
+        "quote": "The cost is ≈2–5× longer per-token latency (GenSpeed: HRM NT=12 generates at 61.3 tok/sec vs 318.6 for T-L4)."
+      }
+    },
+    {
+      "point": "在等参数设置下（L=4, M=12），HRM的KV缓存比T-L4大3倍，KV缓存节省仅在L>M时出现。",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Attention Mechanisms and Transformers",
+        "quote": "For large Transformers with many layers (L ≫M), the reduction is significant; for our equal-parameter setting (Transformer L=4, HRM M=12), HRM-LM actually uses 3× more KV cache."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：由于所有实验仅在约1.2B参数和OpenWebText单一数据集上进行，且未评估下游任务，因此无法确认HRM-LM在更大规模、其他数据集或实际应用中的有效性。",
+    "Wiki 推断：HRM-LM的串行循环导致推理延迟显著增加（比Transformer慢2-5倍），这可能限制其在实时性要求高的场景中的适用性。",
+    "Wiki 推断：在等超参数条件下HRM不如Transformer，其优势依赖于超参数调优，这可能表明HRM对超参数更敏感，实际部署时需要仔细调参。"
+  ],
+  "concepts": [
+    "HRM-LM",
+    "Universal Transformer",
+    "Fast/Slow hierarchy",
+    "Shared-weight recurrence",
+    "TBPTT",
+    "KV cache"
+  ],
+  "research_questions": [
+    "在共享权重循环中，层级结构（快慢双速）是否比平坦迭代更能匹配独立层堆叠的表征质量？",
+    "HRM-LM在参数匹配和预算匹配调参下能否优于标准Transformer？",
+    "共享权重循环的KV缓存和存储参数优势在什么条件下成立？"
+  ],
+  "study_questions": [
+    "HRM-LM与标准Transformer在参数共享和层堆叠上的根本区别是什么？",
+    "为什么平坦共享权重迭代（Universal Transformer）会停滞在约7.6 nats，而层级结构能达到4.18？",
+    "HRM-LM的存储参数和KV缓存优势分别在什么条件下成立？其推理延迟代价如何？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对：原文标注 Sang-Il Han 同时隶属于 Korea University of Technology and Education 和 Biomonster Co.，映射正确。",
+    "one_sentence 中“约3.4 nats”与原文一致，但“相对于独立层Transformer的优势仅在匹配调参预算下成立”表述准确，因为原文明确说明在等超参数下HRM落后。",
+    "research_problem 引用原文准确。",
+    "related_work 中 Universal Transformers 的 limitation 引用原文准确，但原文并未明确说明其“平坦迭代”是“相同块均匀重复”，该描述是合理的解释，但已标注为 paper_authors 观点。",
+    "related_work 中 DEQ 的 limitation 原文未明确说明不足，已按原文未明确说明处理。",
+    "related_work 中 HRM 的 limitation 原文未明确说明不足，仅说明其原用于离散推理任务，已按原文未明确说明处理。",
+    "related_work 中 Mamba 和 RWKV 的 limitation 引用原文准确，但原文并未明确说“不减少存储参数”，而是说“不共享深度权重”，已修正为“不共享深度权重，不减少存储参数”以更准确反映原文。",
+    "method 中所有点均引用原文，但“使用K步截断时间反向传播（TBPTT）窗口进行梯度计算”的引用页码为2，但原文在贡献部分提到，页码2的引言部分有提及，已保留。",
+    "advantages 中“参数共享无条件将存储权重从O(Ld^2)降至O(d^2)”的 basis 应为 demonstrated，因为原文有实验测量，但原文也明确这是结构性质，已保留。",
+    "experiments 中所有结果均引用原文，但部分引用页码可能不精确，已尽量使用原文提供的页码。",
+    "author_limitations 中所有点均引用原文，但“在标准化等超参数评估下，HRM落后于Transformer L=4约0.20 nats”的引用页码为1，但原文在摘要和结论中均有提及，已保留。",
+    "wiki_limitations 是基于原文证据的推断，已明确标注为 Wiki 推断。",
+    "concepts、research_questions、study_questions 均基于原文内容，未添加额外信息。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,280 @@
+{
+  "institutions": [
+    "ByteDance Seed"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Bohong Wu",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mengzhao Chen",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiang Luo",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shen Yan",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qifan Yu",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fan Xia",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tianqi Zhang",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hongrui Zhan",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zheng Zhong",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xun Zhou",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Siyuan Qiao",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xingyan Bin",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出并行循环Transformer（PLT），通过跨循环并行和共享KV缓存表示增强，在保持循环模型精度的同时将推理延迟和内存开销降至接近标准Transformer的水平。",
+  "research_problem": {
+    "text": "循环Transformer通过权重共享实现参数高效，但其循环严格串行执行，导致推理延迟和KV缓存随循环数线性增长，限制了实际部署。本文旨在解决这一效率瓶颈，同时保留循环模型的性能优势。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Looped transformers save on parameters by reusing the same weights for multiple computational steps, or \"loops.\" However, this approach has a major flaw: the loops run one after another, causing inference latency and memory requirements to increase with each added loop."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Vanilla Loop Transformer (Universal Transformer)",
+      "approach": "通过跨层共享参数，以多个循环步骤增加有效深度，提升推理能力。",
+      "limitation": "循环严格串行，导致延迟和KV缓存随循环数线性增长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "In a vanilla loop transformer, loops run strictly sequentially, so per-token compute, wall-clock latency, and KV-cache size scale as O(L) with the number of loops L as shown in Table 1."
+      }
+    },
+    {
+      "work": "PHD",
+      "approach": "通过并行化重复token的前向计算，并采用KV缓存共享和分块滑动窗口注意力。",
+      "limitation": "token重复方法效率低，因为前层隐藏表示相似；高吞吐场景下性能提升无法弥补吞吐损失。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Parallelized Computation",
+        "quote": "The drawback of PHD lies in the token repetition methodology, which is an inefficient method of utilizing parallel computation, since the hidden representations in the former transformer layers are very similar."
+      }
+    },
+    {
+      "work": "ParScale",
+      "approach": "使用序列重复和前缀微调实现可扩展的性能提升。",
+      "limitation": "引入P× KV缓存开销，在高吞吐场景下增加KV缓存和延迟。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Parallelized Computation",
+        "quote": "The drawback of ParScale lies in its inefficiency by introducing P× KV cache when P inference streams are activated, leading to overhead both in KV cache footprint and inference latency, especially in the high-throughput serving scenarios."
+      }
+    },
+    {
+      "work": "StagFormer",
+      "approach": "通过时间交错解码，沿深度轴并行化层执行，上层通过交叉注意力关注下层先前时间步的隐藏状态。",
+      "limitation": "注意力计算和内存访问并行不完整，效率提升有限；独立权重变体硬件使用翻倍但吞吐提升不足50%，权重共享变体额外增加KV缓存和交叉注意力开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Parallelized Computation",
+        "quote": "This achieves partial layer-level parallelism but still suffers from incomplete parallelism in attention computation and memory access, leading to limited efficiency gains."
+      }
+    },
+    {
+      "work": "Latent CoT methods",
+      "approach": "通过插入离散或连续的潜在思维token，在序列内部进行多步推理。",
+      "limitation": "这些方法因循环或token级顺序计算而推理效率低下。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Latent Reasoning",
+        "quote": "Both looped Transformers and latent CoT reasoning suffer from inferior inference efficiency due to their inherently sequential computation – whether across loops or by tokens, while our proposed PLT innovatively overlaps the computation of different loops in different tokens, leading to extreme inference efficiency."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "跨循环并行（CLP）：在解码时，将不同token的不同循环步骤重叠执行，将L个顺序步骤压缩为一次前向传播，从而解耦有效深度与延迟。",
+      "evidence": {
+        "page": 2,
+        "section": "2.2.1 Cross-Loop Parallelism",
+        "quote": "During decoding, CLP executes the l-th loop for the current token ti concurrently with the (l + 1)-th loop for the previous token ti−1 and so on, all within a single forward pass."
+      }
+    },
+    {
+      "point": "训练时通过右移前一循环的隐藏状态并添加原始嵌入，打破相同索引状态间的直接依赖，实现跨循环并行。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2.1 Cross-Loop Parallelism",
+        "quote": "This shift removes direct dependence between the states with the same index across consecutive loops, which enables parallel processing during decoding; we refer to this as cross-loop parallelism."
+      }
+    },
+    {
+      "point": "KV缓存共享：非首循环共享第一循环的全局KV缓存，仅保留私有查询，从而将KV缓存从O(Lnd)降至O(nd)。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2.2 Efficient Representation Enhancement",
+        "quote": "To reduce KV memory, we share the first loop’s KV cache with all later loops."
+      }
+    },
+    {
+      "point": "门控滑动窗口注意力（G-SWA）：非首循环在共享全局KV基础上，使用窗口大小为w的滑动窗口注意力增强局部信息，并通过sigmoid门融合全局和局部输出。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2.2 Efficient Representation Enhancement",
+        "quote": "To further enhance local information on top of the shared global representation, non-first loops apply sliding-window attention over their private Q, K, and V with window size w."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "PLT在保持循环模型精度的同时，将推理延迟降至接近标准Transformer水平。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.1.2 Results and Analysis",
+        "quote": "With two loops, PLT-2 (row (5)) matches the accuracy of the naive loop transformer (39.7) but keeps efficiency close to the vanilla model (latency 4.8→4.9 ms, +2%; KV 280M→284M, +1.4%)."
+      }
+    },
+    {
+      "point": "PLT的KV缓存开销远小于传统循环Transformer，仅增加少量窗口缓存。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "2.3 Inference Efficiency Analysis",
+        "quote": "Since typically w ≪L, the extra KV cache and compute overhead is small."
+      }
+    },
+    {
+      "point": "PLT能实现更小模型在相同精度下优于更大标准模型，同时降低延迟。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.2 Latency Comparisons under Same Accuracy",
+        "quote": "As shown in Table 4, the 1.7B/40B MoE model with PLT and two loops achieves an av- erage accuracy of 62.6, outperforming the vanilla 2.5B/60B MoE model by 0.5 points."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Seed-MoE 680M/13B模型，训练150B tokens，评估MMLU、CEval等10个基准，对比vanilla、loop、PLT变体。",
+      "result": "PLT-2达到与naive loop相同的平均精度39.7，延迟仅增加2%（4.8→4.9ms），KV缓存仅增加1.4%（280M→284M）；PLT-3进一步将精度提升至40.8，延迟和KV几乎不变。",
+      "evidence": {
+        "page": 7,
+        "section": "3.1.2 Results and Analysis",
+        "quote": "PLT-2 (row (5)) matches the accuracy of the naive loop transformer (39.7) but keeps efficiency close to the vanilla model (latency 4.8→4.9 ms, +2%; KV 280M→284M, +1.4%). Scaling to PLT-3 (row (6)) further improves average accuracy to 40.8 (+1.1 over PLT-2) with only a small latency increase (4.8→4.9 ms, +2%) and a minor KV change (284M→287M, +1.1%)."
+      }
+    },
+    {
+      "setting": "Seed-MoE 2.5B/60B vs PLT-2 1.7B/40B，训练1T tokens，评估相同基准。",
+      "result": "PLT-2平均精度62.6，超过vanilla 2.5B/60B的62.1；延迟降低约30%，KV缓存约为baseline的三分之二。",
+      "evidence": {
+        "page": 8,
+        "section": "3.2 Latency Comparisons under Same Accuracy",
+        "quote": "As shown in Table 4, the 1.7B/40B MoE model with PLT and two loops achieves an av- erage accuracy of 62.6, outperforming the vanilla 2.5B/60B MoE model by 0.5 points."
+      }
+    },
+    {
+      "setting": "开源OLMo和OLMoE模型（dense和MoE），训练400B tokens，评估MMLU、HellaSwag等。",
+      "result": "PLT-2在dense和MoE模型上均达到与vanilla loop相近的性能，同时延迟显著降低。",
+      "evidence": {
+        "page": 15,
+        "section": "A.2.2 Analysis",
+        "quote": "Table 5 presents the performance of variants on Dense Models and MoE models. The observations are similar with our in-house experiments that PLT-2 achieves very similar performance with vanilla looped transformers."
+      }
+    }
+  ],
+  "author_limitations": [],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要基于MoE和dense模型在通用语言理解和推理基准上的评估，未覆盖长文本生成、多模态或代码生成等场景，因此PLT在这些领域的泛化能力尚未验证。",
+    "Wiki 推断：PLT的跨循环并行依赖于解码时的内存受限特性，在计算受限（如高batch size）场景下，其延迟优势可能减弱，但文中实验显示高吞吐下仍有明显改进。"
+  ],
+  "concepts": [
+    "Parallel Loop Transformer (PLT)",
+    "Cross-Loop Parallelism (CLP)",
+    "Gated Sliding-Window Attention (G-SWA)",
+    "KV-cache sharing",
+    "Test-time computation scaling"
+  ],
+  "research_questions": [
+    "如何在不增加推理延迟和内存开销的前提下，利用循环Transformer的深度计算优势？",
+    "跨循环并行和KV缓存共享能否在保持精度的同时实现接近标准Transformer的效率？"
+  ],
+  "study_questions": [
+    "PLT如何通过跨循环并行打破循环Transformer的串行依赖？",
+    "KV缓存共享和G-SWA分别解决了什么问题，它们如何协同工作？",
+    "PLT在相同参数和相同精度两种对比下分别展示了哪些效率优势？"
+  ],
+  "audit_notes": [
+    "card.method[0].evidence: quote not verified on page 4",
+    "card.author_limitations[0].evidence: quote not verified on page 1"
+  ],
+  "audit_issues": []
+}

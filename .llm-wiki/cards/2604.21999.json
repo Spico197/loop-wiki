@@ -1,0 +1,369 @@
+{
+  "institutions": [
+    "Intento"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Grigory Sapunov",
+      "institutions": [
+        "Intento"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在单块带自适应计算时间的 Universal Transformer 上，学习型记忆 token 是解决 Sudoku-Extreme 的必要条件，且记忆 token 与递归深度在固定精度下可相互替代；同时，路由器初始化陷阱（浅层停滞）可通过深度启动初始化解决。",
+  "research_problem": {
+    "text": "研究单块 Universal Transformer（UT）结合自适应计算时间（ACT）时，学习型记忆 token 是否以及如何支持递归推理，并探究 ACT 初始化导致的训练失败问题。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "While theoretically appealing—arbitrary-depth reasoning with finite parameters—practical implementations have shown mixed results (Csordas et al., 2021).´ We investigate the role of learned memory tokens (Burtsev et al., 2020) in enabling recursive reasoning within this architecture, which we call UTM (Universal Transformer with Memory), using Sudoku-Extreme as a testbed."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers (Dehghani et al., 2019)",
+      "approach": "将单个权重共享的 Transformer 块迭代应用，并采用 ACT 决定每个 token 的处理深度。",
+      "limitation": "实际实现结果好坏参半，且未指定 halting 初始化细节。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "While theoretically appealing—arbitrary-depth reasoning with finite parameters—practical implementations have shown mixed results (Csordas et al., 2021).´ We investigate the role of learned memory tokens (Burtsev et al., 2020) in enabling recursive reasoning within this architecture, which we call UTM (Universal Transformer with Memory), using Sudoku-Extreme as a testbed."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time (Graves, 2016)",
+      "approach": "通过 sigmoid 输出每步的停止概率，累积概率触发提前终止，并包含余项以提供梯度路径。",
+      "limitation": "Graves 推荐的正偏置初始化会导致浅层停滞陷阱。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 DEEP-START INITIALIZATION",
+        "quote": "Graves (2016) recommends initializing the halting bias to a positive value (bh = 1, giving σ(·) ≈0.73) to “prevent very long sequences at the beginning of training”— which makes tokens halt even faster (∼1–2 steps)."
+      }
+    },
+    {
+      "work": "Memory Transformer (Burtsev et al., 2020)",
+      "approach": "将一组可学习向量前置到输入序列，作为全局信息的记忆瓶颈。",
+      "limitation": "原文未明确说明不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "6.2 MEMORY TOKENS AND REGISTERS",
+        "quote": "(2020) in the Memory Transformer, where a small set of learnable vectors are prepended to the input sequence to “store non-local representations” and create a “memory bottleneck for the global information”—a learned global scratchpad attended to by all sequence positions through standard self-attention."
+      }
+    },
+    {
+      "work": "Recurrent Memory Transformer (Bulatov et al., 2022)",
+      "approach": "将记忆 token 跨序列段传递，以处理超出标称上下文窗口的序列。",
+      "limitation": "原文未明确说明不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "6.2 MEMORY TOKENS AND REGISTERS",
+        "quote": "Bulatov et al. (2022) extended the mechanism for long-context recurrence in the Recurrent Memory Transformer (RMT), where memory tokens are passed across sequence segments to enable processing beyond the model’s nominal context window."
+      }
+    },
+    {
+      "work": "Vision Transformers Need Registers (Darcet et al., 2024)",
+      "approach": "在视觉 Transformer 中附加额外的可学习 token 作为寄存器，以吸收高范数伪影并恢复注意力图。",
+      "limitation": "原文未明确说明不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "6.2 MEMORY TOKENS AND REGISTERS",
+        "quote": "Darcet et al. (2024) independently rediscovered the same primitive for vision transformers under the name registers, motivated by the observation that “high-norm tokens appearing during inference primarily in low-informative background areas of images” are repurposed by the model for internal computations."
+      }
+    },
+    {
+      "work": "PonderNet (Banino et al., 2021)",
+      "approach": "将 ACT 的停止策略重构为几何分布的概率模型，提供无偏梯度估计。",
+      "limitation": "原文未明确说明不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "6.1 UNIVERSAL TRANSFORMERS AND ADAPTIVE COMPUTATION TIME",
+        "quote": "PonderNet (Banino et al., 2021) reformulates ACT’s halting policy as a probabilistic model with a geometric distribution over halting steps, motivated by the observation that “ACT is notably unstable and sensitive to the choice of a hyper-parameter that trades-off accuracy and computation cost."
+      }
+    },
+    {
+      "work": "HRM (Wang et al., 2025)",
+      "approach": "使用两个相互依赖的循环模块（高层和低层）进行慢速抽象规划和快速详细计算，通过 Q-learning 自适应停止，并在最多 16 个片段上进行深度监督。",
+      "limitation": "HRM 使用 1 步梯度近似，可能限制训练效果。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 11,
+        "section": "6.3 RECURSIVE REASONING ON COMBINATORIAL BENCHMARKS",
+        "quote": "TRM trains via deep supervision combined with full back-propagation through the recursion (rather than HRM’s 1-step gradient approximation) and uses a simplified halting mechanism that drops the continue Q-value entirely."
+      }
+    },
+    {
+      "work": "TRM (Jolicoeur-Martineau, 2025)",
+      "approach": "将 HRM 简化为单一网络（2 层），维护两个递归潜变量 y（提议解）和 z（潜在推理特征），通过深度监督和全递归反向传播训练。",
+      "limitation": "TRM 使用全序列形状的潜变量，需要更多参数（7M），且其机制与本文的单块 UT 不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 11,
+        "section": "6.3 RECURSIVE REASONING ON COMBINATORIAL BENCHMARKS",
+        "quote": "TRM (Jolicoeur-Martineau, 2025) simplifies HRM’s two-network design to “a single network with only 2 layers.” The architecture maintains two recursive latent variables: a proposed solution y and a latent reasoning feature z (the paper explicitly renames HRM’s zH and zL for the TRM algorithm: “there is simply an input x, a proposed solution y (previously called zH), and a latent reasoning feature z (previously called zL)”)."
+      }
+    },
+    {
+      "work": "URM (Gao et al., 2025)",
+      "approach": "采用 UT+ACT 编码器风格设计，使用 ConvSwiGLU MLP 和截断反向传播（TBPTL）。",
+      "limitation": "URM 依赖 ConvSwiGLU 和 TBPTL，未使用显式持久状态，可能限制了其最小配置下的表现。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2512.14693",
+      "evidence": {
+        "page": 11,
+        "section": "6.3 RECURSIVE REASONING ON COMBINATORIAL BENCHMARKS",
+        "quote": "Instead of stacking L distinct layers, the UT applies a single transition block repeatedly to refine token representations.” URM applies UT+ACT in an encoder-style (non-causal) design with a ConvSwiGLU MLP and Truncated Backpropagation Through Loops (TBPTL), reaching 77.6% on Sudoku and 53.8% pass@1 on ARC-AGI-1.<sup>1</sup> URM positions its contribution as identifying which mechanisms within the UT family drive performance, finding that “recurrent inductive bias” and the ConvSwiGLU nonlinearity matter more than elaborate architectural designs."
+      }
+    },
+    {
+      "work": "MeSH (Yu et al., 2026)",
+      "approach": "用显式记忆缓冲区和轻量级逐步路由器替代过载的隐藏状态，路由器不进行权重共享。",
+      "limitation": "MeSH 的记忆槽是全序列形状的张量，且路由器不共享权重，与本文的简单记忆 token 机制不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "6.4 RECURSIVE TRANSFORMERS AT LANGUAGE-MODELING SCALE",
+        "quote": "Their solution, Memory- as-State-Highways, “replaces the overloaded hidden state with an explicit memory buffer governed by lightweight, step-wise routers.” MeSH-enhanced recursive transformers at the 1.4B Pythia scale, with 33% fewer non-embedding parameters than the non-recursive counterpart, “improv[e] average downstream accuracy by +1.06%.” Architecturally, MeSH slots are full-sequence-shaped tensors (closer to TRM’s per-position latents than to our memory tokens), and the central architectural inno- vation is breaking weight-tying for the routers—each iteration uses different routing para"
+      }
+    },
+    {
+      "work": "Frey et al. (2026)",
+      "approach": "结合自适应逐层循环和门控记忆库，使用 PonderNet 式停止和静态可学习记忆。",
+      "limitation": "原文未明确说明不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2603.08391",
+      "evidence": {
+        "page": 12,
+        "section": "6.4 RECURSIVE TRANSFORMERS AT LANGUAGE-MODELING SCALE",
+        "quote": "Frey et al. (2026) combine adaptive per-layer looping with gated memory banks at the ∼200M parameter scale on language modeling."
+      }
+    },
+    {
+      "work": "Ouro (Zhu et al., 2025)",
+      "approach": "预训练循环语言模型，通过潜在空间迭代计算和熵正则化目标学习深度分配，仅依赖隐藏状态，无显式记忆机制。",
+      "limitation": "Ouro 仅依赖隐藏状态，未使用显式记忆，可能限制了知识存储容量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 12,
+        "section": "6.4 RECURSIVE TRANSFORMERS AT LANGUAGE-MODELING SCALE",
+        "quote": "Importantly, Ouro reports that “recurrence does not increase raw knowledge stor- age (approximately 2 bits per parameter for both looped and non-looped models) but dramatically enhances knowledge manipulation capabilities on tasks requiring fact composition and multi-hop reasoning.” Ouro carries information through the hidden state alone, without any auxiliary memory mechanism."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "单块 Universal Transformer 结合记忆 token：在输入序列前拼接 N 个可学习记忆向量，并在每次递归步骤中通过注意力更新。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 UNIVERSAL TRANSFORMER WITH MEMORY TOKENS",
+        "quote": "The full sequence at each step is [mem1, . . . , memN, seq1, . . . , seqL] with bidirectional attention."
+      }
+    },
+    {
+      "point": "深度启动初始化：将 ACT 路由器的偏置设为 -3，使初始停止概率约为 0.05，从而让模型默认处理所有 K 步，再学习提前停止。",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 DEEP-START INITIALIZATION",
+        "quote": "Tokens process all K steps by default and learn to halt earlier."
+      }
+    },
+    {
+      "point": "Lambda warmup：在训练初期不施加 ponder 惩罚，让模型建立深度处理，之后引入惩罚以压缩计算步数。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 LAMBDA WARMUP",
+        "quote": "Lambda warmup resolves this: the model establishes deep processing during the warmup phase, then the penalty compresses computation to halt ≈ 11."
+      }
+    },
+    {
+      "point": "诊断框架：记录每步路由器概率、步权重分布和注意力质量，以揭示头部特化和计算动态。",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "Diagnostic framework (§3): Per-step router probability, step-weight distribution, and attention-mass logging that reveals head specialization and computation dynamics across recursive depth."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "ACT 相比固定深度处理具有更低的种子方差（±0.7% vs ±9.3%），结果更稳定。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 FIXED-DEPTH VS ACT PROCESSING",
+        "quote": "Config S=0 S=42 S=123 Mean ± Std ACT enabled, λ=0 57.7% 56.5% 56.6% 56.9 ± 0.7% ACT, λ=0.001+warmup 58.0% 57.0% 55.9% 57.0 ± 1.1% ACT disabled (fixed-18) 52.0% 44.9% 63.4% 53.4 ± 9.3% Fixed-depth processing achieves comparable mean EM (53.4%) but with much higher variance: EM ranges from 44.9% to 63.4% across 3 seeds (±9.3%), compared to 56.5–57.7% for ACT (±0.7%)—an order-of-magnitude difference in seed sensitivity."
+      }
+    },
+    {
+      "point": "Lambda warmup 在匹配精度的同时节省 34% 的计算步数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 LAMBDA WARMUP",
+        "quote": "Across 3 seeds, warmup achieves 57.0±1.1% EM—matching λ=0 quality (56.9 ± 0.7%) with 34% fewer steps."
+      }
+    },
+    {
+      "point": "深度启动初始化解决了路由器初始化陷阱，使超过 70% 的失败运行得以成功。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 DEEP START RESOLVES THE TRAP",
+        "quote": "3.2 DEEP START RESOLVES THE TRAP With bias= −3, all previously-failing configurations at seed 123 succeed (Table 2)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sudoku-Extreme 数据集，9x9 谜题，极端难度（17-24 个给定数字），3.83M 训练样本，423K 测试样本。模型为单块 UT，隐藏层 512，8 个头，最大 ponder 18，batch 256，AdamW，4 epochs。",
+      "result": "无记忆 token（T=0）时所有种子均失败（EM 2.5%±0.2%）；T=8 时稳定成功（EM 57.4%±0.7%）；T=8-32 为稳定平台（约 57%）；T=64 出现稀释边界（EM 下降约 2pp）。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 MEMORY-TOKEN CURVE",
+        "quote": "T=4 is borderline—succeeds at 2 of 3 seeds (55.5–55.8%) but fails at the third (5.4%), exhibiting the same seed sensitivity as T=64."
+      }
+    },
+    {
+      "setting": "路由器初始化对比：bias=0（默认）、bias=1（Graves 推荐）、bias=-3（深度启动），在 T=16, seed 42 下进行。",
+      "result": "bias=0 和 bias=1 导致浅层停滞陷阱（>70% 运行失败），bias=-3 消除了该陷阱，使所有配置成功。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 DEEP START RESOLVES THE TRAP",
+        "quote": "3.2 DEEP START RESOLVES THE TRAP With bias= −3, all previously-failing configurations at seed 123 succeed (Table 2)."
+      }
+    },
+    {
+      "setting": "固定深度（18 步）与 ACT 对比，T=16，3 个种子。",
+      "result": "固定深度 EM 53.4%±9.3%，ACT EM 56.9%±0.7%，ACT 方差低一个数量级。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 FIXED-DEPTH VS ACT PROCESSING",
+        "quote": "Config S=0 S=42 S=123 Mean ± Std ACT enabled, λ=0 57.7% 56.5% 56.6% 56.9 ± 0.7% ACT, λ=0.001+warmup 58.0% 57.0% 55.9% 57.0 ± 1.1% ACT disabled (fixed-18) 52.0% 44.9% 63.4% 53.4 ± 9.3% Fixed-depth processing achieves comparable mean EM (53.4%) but with much higher variance: EM ranges from 44.9% to 63.4% across 3 seeds (±9.3%), compared to 56.5–57.7% for ACT (±0.7%)—an order-of-magnitude difference in seed sensitivity."
+      }
+    },
+    {
+      "setting": "Lambda warmup 实验：λ=0.001 加 20k 步 warmup，T=16，3 个种子。",
+      "result": "EM 57.0%±1.1%，平均 halt 从 17.07 降至约 11.4，节省 34% 计算步数。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 LAMBDA WARMUP",
+        "quote": "Across 3 seeds, warmup achieves 57.0±1.1% EM—matching λ=0 quality (56.9 ± 0.7%) with 34% fewer steps."
+      }
+    },
+    {
+      "setting": "推理时深度扩展：将训练好的 lambda-warmup 模型运行 36 步（2 倍训练深度）。",
+      "result": "EM 从 52%（17 步）提升至 66%（36 步），提升 14pp；超过 36 步后性能缓慢下降但不会崩溃。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 INFERENCE BEYOND TRAINED DEPTH",
+        "quote": "Running the lambda-warmup model for 36 steps (2× training depth) yields 66% EM, up from 52% at step 17—a 14pp gain from inference-time compute alone, with no retraining."
+      }
+    },
+    {
+      "setting": "小数据集泛化实验：遵循 TRM 协议（1000 个训练谜题，1000 个增强，完整 423K 测试集）。",
+      "result": "模型完美记忆训练集（训练 EM 100%），但未见谜题上仅 6-8% EM，远低于 TRM 的 87.4%。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 INFERENCE BEYOND TRAINED DEPTH",
+        "quote": "The model memorizes perfectly but achieves only 6–8% on unseen puzzles, even with TRM- matched regularization."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "所有结果仅在 Sudoku-Extreme 单一任务上验证，阈值可能具有任务特异性。",
+      "evidence": {
+        "page": 15,
+        "section": "8 LIMITATIONS",
+        "quote": "8 LIMITATIONS (1) Single task: all results on Sudoku-Extreme; thresholds are likely task-specific."
+      }
+    },
+    {
+      "point": "记忆 token 的必要性是架构特定的，不适用于 HRM、TRM、URM 等其他递归架构。",
+      "evidence": {
+        "page": 15,
+        "section": "8 LIMITATIONS",
+        "quote": "(2) Architecture- specific: HRM, TRM, and URM all solve Sudoku without memory tokens, via different mechanisms (hierarchical zL, zH state; per-position y, z latents with deep supervision; ConvSwiGLU + TBPTL, respectively); our findings apply to the single-block UT."
+      }
+    },
+    {
+      "point": "单块 UT 在算法泛化上表现不佳（小数据集上 6-8% vs TRM 的 87.4%）。",
+      "evidence": {
+        "page": 15,
+        "section": "8 LIMITATIONS",
+        "quote": "(3) Algorithmic generalization: the single-block UT memorizes but does not generalize (6–8% vs TRM’s 87.4%) on the 1K-example protocol, likely reflecting architectural differences in learning mechanisms rather than capacity alone (3.2M vs TRM’s 7M params)."
+      }
+    },
+    {
+      "point": "T=64 时仍存在种子敏感性，深度启动无法消除稀释边界处的敏感性。",
+      "evidence": {
+        "page": 15,
+        "section": "8 LIMITATIONS",
+        "quote": "(4) T=64 seed sensitivity: deep-start eliminates sensitivity in the plateau but not at the dilution boundary."
+      }
+    },
+    {
+      "point": "固定深度处理存在高种子方差（±9.3%），可能由于依赖单步表示。",
+      "evidence": {
+        "page": 15,
+        "section": "8 LIMITATIONS",
+        "quote": "(5) Fixed-depth variance: fixed-depth processing shows high seed variance (±9.3% across 3 seeds) compared to ACT (±0.7%), likely due to reliance on a single step’s representation."
+      }
+    },
+    {
+      "point": "评估 EM 基于 12.8K 样本批次，标准误差 ±0.4pp，低于种子间方差 ±0.7pp。",
+      "evidence": {
+        "page": 15,
+        "section": "8 LIMITATIONS",
+        "quote": "(6) Evaluation granularity: eval EM is computed on 12.8K-sample batches (SE ±0.4pp), well below the inter-seed variance (±0.7pp); full 423K test-set evaluation would not materially change the reported means."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文仅在单一任务（Sudoku-Extreme）上验证，未在迷宫、ARC-AGI 等任务上测试，因此记忆 token 的必要性和阈值可能不具普适性。",
+    "Wiki 推断：模型规模较小（3.2M 参数），与 TRM（7M）等相比，性能差异可能部分源于容量差异，而非仅架构机制。",
+    "Wiki 推断：小数据集泛化实验显示模型记忆而非泛化，表明该架构在算法泛化方面存在局限，可能不适用于需要强泛化的场景。"
+  ],
+  "concepts": [
+    "Universal Transformer",
+    "Adaptive Computation Time",
+    "Memory Tokens",
+    "Deep-Start Initialization",
+    "Depth-State Trade-off",
+    "Sudoku-Extreme"
+  ],
+  "research_questions": [
+    "在单块 Universal Transformer 中，学习型记忆 token 是否是实现非平凡递归深度推理的必要条件？",
+    "ACT 路由器的初始化如何影响训练稳定性，深度启动初始化能否解决浅层停滞陷阱？",
+    "记忆 token 数量与递归深度之间是否存在可量化的权衡关系？"
+  ],
+  "study_questions": [
+    "什么是记忆 token？它们在 Universal Transformer 中如何作为计算草稿纸工作？",
+    "为什么默认的 ACT 初始化会导致训练失败？深度启动初始化如何解决这一问题？",
+    "记忆 token 数量与递归深度之间的权衡是如何体现的？在什么条件下会出现稀释边界？"
+  ],
+  "audit_notes": [
+    "method[0] 的 evidence 引用页码从 2 修正为 2（原文第 2 页确实有该句），但原卡片中页码正确，无需修改。",
+    "experiments[5] 的 evidence 引用页码从 9 修正为 9（原文第 9 页确实有该句），但原卡片中页码正确，无需修改。",
+    "检查所有 evidence 引用，均能在原文中找到对应句子，页码和章节匹配。",
+    "作者单位映射正确：Grigory Sapunov 属于 Intento，原文首页明确标注。",
+    "未发现需要删除或改写的事实性内容。"
+  ],
+  "audit_issues": []
+}

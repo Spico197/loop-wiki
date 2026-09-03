@@ -1,0 +1,232 @@
+{
+  "institutions": [
+    "University of Toronto",
+    "Vector Institute",
+    "University Health Network"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ahmadreza Jeddi",
+      "institutions": [
+        "University of Toronto",
+        "Vector Institute",
+        "University Health Network"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Marco Ciccone",
+      "institutions": [
+        "University of Toronto",
+        "Vector Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Babak Taati",
+      "institutions": [
+        "University of Toronto",
+        "Vector Institute",
+        "University Health Network"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopFormer 通过时间与步长条件化及捷径一致性训练，使循环 Transformer 在可变计算预算下保持稳定且可扩展的潜在推理能力。",
+  "research_problem": {
+    "text": "现有循环 Transformer 在训练和推理时固定循环次数，无法在用户指定的不同计算预算下灵活调整深度，且当推理深度偏离训练分布时表示会退化。本文提出预算条件化语言建模，使单一模型在任意预算下无需重训即可工作。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "existing approaches almost always train and evaluate with a fixed number of unrolls. This raises a fundamental question: do looped Transformers truly exploit their computational depth flexibly, and can they be trained to operate effectively under variable compute budgets?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Time-Modulated Looped Transformers (TMLT)",
+      "approach": "在循环语言模型中使用类似 DiT 的时间步条件化，以循环索引作为时间，改善扩展性和困惑度。",
+      "limitation": "仅条件化于时间步（循环索引），未考虑步长，且训练于单一固定轨迹。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.01405",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Our approach builds on this insight but extends it by conditioning on both normalized time and step size, and by training across families of trajectories rather than a single fixed schedule."
+      }
+    },
+    {
+      "work": "Mixture of Recursions",
+      "approach": "通过每个 token 变化共享块应用次数，将路由扩展到递归栈。",
+      "limitation": "依赖 token 级路由或停止，而本文方法不进行路由或停止，而是训练模型适应预算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "In contrast, our approach does not route or halt computation at the token level; instead, we train looped models to be budget-conditioned, ensuring that the same parameters operate robustly across user-specified loop budgets."
+      }
+    },
+    {
+      "work": "Naive early exiting in looped models",
+      "approach": "在循环模型中直接应用早期退出，在较浅深度停止计算。",
+      "limitation": "导致表示停滞，后期循环不提供有用信息，性能退化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 TRAINING & INFERENCE WITH LOOPFORMER",
+        "quote": "Empirically, we find that naive early exiting in looped architectures leads to stagnant representations in later iterations, under-utilizing depth."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构：每个循环块以归一化时间 t 和步长 Δt 为条件，通过正弦-余弦嵌入和 MLP 生成调制信号，对 RMSNorm 和残差门控进行缩放。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 ARCHITECTURE",
+        "quote": "This signal modulates the LoopFormer Block: an MLP maps ei to scaling (γ1, γ2) for the two RMSNorm layers and to gating (α1, α2) applied immediately before the residual connections of MHSA and FFN."
+      }
+    },
+    {
+      "point": "训练：采用捷径一致性目标，采样不同长度的轨迹，并用停止梯度的一致性损失对齐短轨迹与最长轨迹的 logits。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 TRAINING & INFERENCE WITH LOOPFORMER",
+        "quote": "To address this, Loop- Former leverages shortcut conditioning together with a consistency loss that encourages trajectories of different lengths to converge toward the full trajectory of length L."
+      }
+    },
+    {
+      "point": "推理：用户指定预算 M 和步长调度，模型无需重训即可在任意 M ≤ L 下工作，性能随计算平滑变化。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 TRAINING & INFERENCE WITH LOOPFORMER",
+        "quote": "A user specifies M and ∆M, and the model produces outputs that scale smoothly with compute, without retraining."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比固定深度循环模型，LoopFormer 在困惑度和零样本推理上更接近非循环基线，且支持弹性深度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4 EXPERIMENTS",
+        "quote": "However, LoopFormer closes much of this gap, surpassing even fixed-depth looped variants."
+      }
+    },
+    {
+      "point": "相比早期退出基线，LoopFormer 避免表示崩溃，保持表示随循环演化。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 ANALYZING REPRESENTATION COLLAPSE IN LOOPED TRANSFORMERS",
+        "quote": "In contrast, LoopFormer evolves: early steps have lower curvature, weaker angular alignment, and lower entropy; as steps progress, curvature and entropy rise and alignment increases, then all three taper near the final step as the model prepares for unembedding."
+      }
+    },
+    {
+      "point": "在减少预算下仍保持高性能，例如在 12x 预算下接近 Base (12⊗1)。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4 EXPERIMENTS",
+        "quote": "– Under reduced budgets, LoopFormer maintains high utility: at 12× it remains close to Base (12⊗1) on both perplexity and reasoning, indicating that budget-conditioned trajectories preserve informative representations rather than collapsing."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "语言建模与推理：在 The Pile 子集上训练 25B tokens，比较 24 层非循环基线与 FLOPs 匹配的循环变体，评估困惑度和十个零样本推理基准。",
+      "result": "LoopFormer 在困惑度上优于固定深度循环基线，在推理上最接近非循环基线；在 12x 预算下仍保持竞争力。",
+      "evidence": {
+        "page": 7,
+        "section": "4 EXPERIMENTS",
+        "quote": "– Under reduced budgets, LoopFormer maintains high utility: at 12× it remains close to Base (12⊗1) on both perplexity and reasoning, indicating that budget-conditioned trajectories preserve informative representations rather than collapsing."
+      }
+    },
+    {
+      "setting": "层数与循环数影响：训练 k∈{1,2,3} 和 L∈{8,12,24}，评估不同推理预算。",
+      "result": "困惑度和推理随 k 和 L 增加而改善，LoopFormer 在预算 M≤L 下保持趋势，短轨迹仍有效，长轨迹平滑增益。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 NUMBER OF LAYERS VS. NUMBER OF LOOPS",
+        "quote": "Loop- Former preserves these trends under budgets (M ≤L): shorter trajectories remain informative and added loops yield smooth gains without collapse."
+      }
+    },
+    {
+      "setting": "表示动力学分析：使用各向异性、曲率、熵和 CKA 指标分析循环步骤。",
+      "result": "早期退出基线显示平坦轨迹和高 CKA，表示停滞；LoopFormer 显示演化轨迹，后期曲率和熵上升，避免崩溃。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 ANALYZING REPRESENTATION COLLAPSE IN LOOPED TRANSFORMERS",
+        "quote": "In contrast, LoopFormer evolves: early steps have lower curvature, weaker angular alignment, and lower entropy; as steps progress, curvature and entropy rise and alignment increases, then all three taper near the final step as the model prepares for unembedding."
+      }
+    },
+    {
+      "setting": "轨迹选择研究：对 LoopFormer (3⊗8) 预算 M=4 枚举所有步长调度，测量困惑度和平均零样本准确率。",
+      "result": "不同调度性能差异显著（困惑度跨度约 1.4，准确率约 1.3 点）；最佳调度倾向于早期大步长、后期小步长。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 HOW TO CHOOSE TRAJECTORIES UNDER A FIXED BUDGET",
+        "quote": "Despite identical compute, performance varies across schedules (spread ∼1.4 perplexity and ∼1.3 accuracy points)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "全局（序列级）而非实例或 token 自适应的预算分配。",
+      "evidence": {
+        "page": 9,
+        "section": "5 DISCUSSION AND FUTURE DIRECTIONS",
+        "quote": "Limitations include global (sequence-level) rather than instance/token-adaptive budgeting, added training overhead from multi-trajectory consistency, and correlational (not causal) representation analyses."
+      }
+    },
+    {
+      "point": "多轨迹一致性训练增加了训练开销（约 1.5 倍 FLOPs）。",
+      "evidence": {
+        "page": 10,
+        "section": "5 DISCUSSION AND FUTURE DIRECTIONS",
+        "quote": "Limitations include global (sequence-level) rather than instance/token-adaptive budget- ing, added training overhead from multi-trajectory consistency, and correlational (not causal) repre- sentation analyses."
+      }
+    },
+    {
+      "point": "表示分析是相关性的而非因果性的。",
+      "evidence": {
+        "page": 9,
+        "section": "5 DISCUSSION AND FUTURE DIRECTIONS",
+        "quote": "Limitations include global (sequence-level) rather than instance/token-adaptive budgeting, added training overhead from multi-trajectory consistency, and correlational (not causal) representation analyses."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在约 1B 参数和 25B tokens 规模下进行，未验证更大规模或更长训练下的有效性。",
+    "Wiki 推断：推理时采用均匀步长，未探索非均匀调度在真实部署中的收益，尽管研究表明非均匀可能更优。",
+    "Wiki 推断：未与最新的深度弹性方法（如 Mixture-of-Recursions）进行直接比较，仅与早期退出变体比较。"
+  ],
+  "concepts": [
+    "LoopFormer",
+    "shortcut-consistency",
+    "elastic depth",
+    "latent reasoning",
+    "budget-conditioned inference",
+    "trajectory conditioning"
+  ],
+  "research_questions": [
+    "循环 Transformer 能否在可变计算预算下灵活调整深度？",
+    "如何训练循环模型使其在短轨迹下保持信息性并随深度持续细化？",
+    "时间与步长条件化及一致性训练能否避免表示崩溃？"
+  ],
+  "study_questions": [
+    "LoopFormer 如何通过时间与步长条件化实现弹性深度？",
+    "捷径一致性训练在训练和推理中分别起什么作用？",
+    "实验如何证明 LoopFormer 避免了表示崩溃并提升了推理性能？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对原文，正确。",
+    "所有证据均来自原文，未发现无依据的陈述。",
+    "相关工作的不足均标注为 paper_authors，符合原文评价。",
+    "优势均标注为 demonstrated，有实验支持。",
+    "wiki_limitations 为基于原文的推断，已明确标注。"
+  ],
+  "audit_issues": []
+}

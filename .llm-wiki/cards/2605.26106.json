@@ -1,0 +1,317 @@
+{
+  "institutions": [
+    "KAIST",
+    "KRAFTON",
+    "University of California, Berkeley"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Sanghyun Lee",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chunsan Hong",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Seungryong Kim",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jonghyun Lee",
+      "institutions": [
+        "KRAFTON"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jongho Park",
+      "institutions": [
+        "University of California, Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dongmin Park",
+      "institutions": [
+        "KRAFTON"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopMDM 通过在掩码扩散语言模型中选择性地循环少量中早期 transformer 层，在不增加参数的情况下实现训练深度缩放与推理计算缩放，从而在匹配训练 FLOPs 下显著提升语言建模与数学推理性能。",
+  "research_problem": {
+    "text": "掩码扩散模型（MDM）已成为自回归模型的有力替代，但其 transformer 架构的有效设计尚未充分探索；同时，循环架构在自回归模型中已被研究，但在 MDM 中的作用尚不清楚，因为 MDM 本身已通过去噪步骤进行迭代计算。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Looped Diffusion Language Models Sanghyun Lee<sup>1∗</sup>, Chunsan Hong<sup>1</sup>, Seungryong Kim<sup>1</sup> Jonghyun Lee<sup>2</sup>, Jongho Park<sup>3</sup>, Dongmin Park<sup>2†</sup> <sup>1</sup>KAIST <sup>2</sup>KRAFTON <sup>3</sup>University of California, Berkeley {lsh83210, hoarer, seungryong.kim}@kaist.ac.kr {jonghyunlee, dongmin.park}@krafton.com jjhpark@berkeley.edu Abstract Masked diffusion models (MDMs) have emerged as a promising alternative to autoregressive models for language modeling, yet the effective design of transformer architectures for MDMs remains underexplored."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "反复应用共享转换块，在算法任务上表现强劲。",
+      "limitation": "本文指出以往循环工作多聚焦参数效率或推理时精炼，对训练计算效率关注不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Moreover, previous works on looping have focused on parameter efficiency [63] or inference-time refinement [74, 18], leaving much to be desired regarding training-compute efficiency, as performance gain over non-looped models at fixed compute remains non-trivial [64]."
+      }
+    },
+    {
+      "work": "Looped Transformers for Length Generalization",
+      "approach": "利用循环改进算法任务上的长度泛化。",
+      "limitation": "本文指出以往循环工作多聚焦参数效率或推理时精炼，对训练计算效率关注不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2409.15647",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Moreover, previous works on looping have focused on parameter efficiency [63] or inference-time refinement [74, 18], leaving much to be desired regarding training-compute efficiency, as performance gain over non-looped models at fixed compute remains non-trivial [64]."
+      }
+    },
+    {
+      "work": "Reasoning with Latent Thoughts: On the Power of Looped Transformers",
+      "approach": "研究循环 transformer 的理论能力，强调参数效率。",
+      "limitation": "本文指出以往循环工作多聚焦参数效率或推理时精炼，对训练计算效率关注不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Moreover, previous works on looping have focused on parameter efficiency [63] or inference-time refinement [74, 18], leaving much to be desired regarding training-compute efficiency, as performance gain over non-looped models at fixed compute remains non-trivial [64]."
+      }
+    },
+    {
+      "work": "Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach",
+      "approach": "在自回归模型中利用循环深度进行测试时计算扩展。",
+      "limitation": "本文指出以往循环工作多聚焦参数效率或推理时精炼，对训练计算效率关注不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Moreover, previous works on looping have focused on parameter efficiency [63] or inference-time refinement [74, 18], leaving much to be desired regarding training-compute efficiency, as performance gain over non-looped models at fixed compute remains non-trivial [64]."
+      }
+    },
+    {
+      "work": "Scaling Latent Reasoning via Looped Language Models",
+      "approach": "大规模循环语言模型，展示循环深度可扩展至现代语言建模。",
+      "limitation": "本文指出以往循环工作多聚焦参数效率或推理时精炼，对训练计算效率关注不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Moreover, previous works on looping have focused on parameter efficiency [63] or inference-time refinement [74, 18], leaving much to be desired regarding training-compute efficiency, as performance gain over non-looped models at fixed compute remains non-trivial [64]."
+      }
+    },
+    {
+      "work": "How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models",
+      "approach": "研究循环语言模型的等深度缩放定律。",
+      "limitation": "本文指出以往循环工作多聚焦参数效率或推理时精炼，对训练计算效率关注不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21106",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Moreover, previous works on looping have focused on parameter efficiency [63] or inference-time refinement [74, 18], leaving much to be desired regarding training-compute efficiency, as performance gain over non-looped models at fixed compute remains non-trivial [64]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将去噪 transformer 分为 head、mid-block、tail 三组，mid-block 为共享权重的循环块，head 和 tail 不共享。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Looped Masked Diffusion Models",
+        "quote": "The head and tail are applied once per forward pass, while the mid-block is a looped stack whose weights are shared across S successive applications."
+      }
+    },
+    {
+      "point": "训练时从 {1,...,S_max} 中均匀采样循环次数 S，使共享块暴露于多种有效深度。",
+      "evidence": {
+        "page": 4,
+        "section": "Training with stochastic loop count",
+        "quote": "the loop count S ~ U{1,...,S_max} is sampled uniformly from the discrete set {1,...,S_max} at each training step."
+      }
+    },
+    {
+      "point": "选择性循环少量早期-中层（如位置 1-2）比均匀循环更有效。",
+      "evidence": {
+        "page": 3,
+        "section": "Configuring the looped block",
+        "quote": "Instead, selectively looping a small number of layers is sufficient to capture most of the gains, while looping more layers increases training cost without further benefit."
+      }
+    },
+    {
+      "point": "推理时可通过增加循环次数 S 扩展计算，并可采用基于隐藏状态变化的自适应停止规则。",
+      "evidence": {
+        "page": 9,
+        "section": "Looping helps unevenly across denoising timesteps",
+        "quote": "Rather than fixing the same loop count at every timestep, we monitor the relative hidden-state change between successive loop iterations, ∥H(k) −H(k−1)∥/∥H(k)∥, and stop once this ratio falls below a threshold ϵ or the max- imum loop budget is reached."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "训练计算效率：匹配相同大小 MDM 的测试 NLL 时，最多可减少 3.3 倍训练 FLOPs。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 Selective looping matches MDM quality with substantially fewer training FLOPs",
+        "quote": "Under this selective configuration, LoopMDM matches the baseline test NLL with up to 3.3× fewer training FLOPs (Figure 2), and consistently improves zero-shot perplexity, generative perplexity, and downstream performance across all evaluation settings (Tables 1–3)."
+      }
+    },
+    {
+      "point": "超越深度缩放：在 GSM8K 上比同尺寸非循环基线提升 +8.5 点，并优于每步训练 FLOPs 相当的更深 MDM。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Looping outperforms deeper MDMs at matched per-step training FLOPs in math",
+        "quote": "4.2 Looping outperforms deeper MDMs at matched per-step training FLOPs in math Our experiments on GSM8K [11] show that LoopMDM improves over a same-size baseline by up to +8.5 points while matching its final accuracy with only 43% of the training FLOPs (Figure 3)."
+      }
+    },
+    {
+      "point": "推理时计算缩放：通过增加循环次数可扩展推理计算，自适应分配循环次数可在保持性能的同时减少计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "Looping helps unevenly across denoising timesteps",
+        "quote": "As summarized in Table 5, adaptive looping reduces the average loop count from S = 12 to roughly five iterations while preserving most of the performance gains across all evaluation settings."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "语言建模：170M 参数 DiT，在 OpenWebText、LM1B、FineWeb-Edu 上预训练，与同参数、同总 FLOPs 的 MDM 基线比较。",
+      "result": "LoopMDM 在 S≥6 时在三个语料上均优于基线，达到相同最终 NLL 所需训练 FLOPs 分别减少 3.34×、2.95×、2.34×。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 Selective looping matches MDM quality with substantially fewer training FLOPs",
+        "quote": "For S ≥6, LoopMDM consistently outperforms the MDM baseline across all three corpora, reaching the same final NLL with 3.34×, 2.95×, and 2.34× fewer training FLOPs, respectively."
+      }
+    },
+    {
+      "setting": "零样本困惑度：在 PTB、WikiText、LM1B、Lambada、AG News、PubMed、Arxiv 上评估。",
+      "result": "LoopMDM 在 S=12 时在所有数据集上均优于基线，提升 0.3-18.3 点，最大提升在 PTB（108.5→90.2）。",
+      "evidence": {
+        "page": 5,
+        "section": "Zero-shot perplexities",
+        "quote": "LoopMDM consistently improves over the baseline across all datasets, achieving gains of 0.3-18.3 points at S = 12, with the largest improvement on PTB (108.5 →90.2)."
+      }
+    },
+    {
+      "setting": "下游任务：在 9 个基准（HellaSwag、PIQA、SIQA、WinoGrande、BoolQ、RACE、OBQA、ARC-e、ARC-c）上零样本准确率。",
+      "result": "LoopMDM 在 S=12 时在全部 9 个基准上匹配或优于基线，最大提升在 BoolQ (+10.8) 和 RACE (+3.2)。",
+      "evidence": {
+        "page": 6,
+        "section": "Downstream tasks",
+        "quote": "LoopMDM at S = 12 matches or improves over the baseline on all nine, with the largest gains on BoolQ (+10.8) and RACE (+3.2)."
+      }
+    },
+    {
+      "setting": "数学推理：125M MDM 在 TinyGSM 上预训练，与 14、18、21 层基线比较。",
+      "result": "LoopMDM 在 S=16 时比 14 层基线提升 +8.5 点，比 21 层基线提升 +3.4 点；匹配 14 层基线最终准确率仅需其 43% 训练 FLOPs。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Looping outperforms deeper MDMs at matched per-step training FLOPs in math",
+        "quote": "More importantly, it outperforms a 21-layer baseline with comparable per-step FLOPs, achieving gains of +2.7 at S = 8 and +3.4 points at S = 16."
+      }
+    },
+    {
+      "setting": "Sudoku 实验：1 层 MDM 与循环版本在固定从左到右生成顺序下训练，测试精确求解率。",
+      "result": "循环模型随循环次数增加错误从 24 降至 0，而 1 层基线仅 10.9% 准确率，循环模型 S=1 时 10.6%。",
+      "evidence": {
+        "page": 8,
+        "section": "LoopMDM uses masked positions to solve Sudoku under a restricted generation order",
+        "quote": "Meanwhile, the 1-layer MDM baseline achieves only 10.9% accuracy, and the looped model at S = 1 similarly reaches 10.6%, indicating that shallow left-to-right generation alone is insufficient for solving the task."
+      }
+    },
+    {
+      "setting": "自适应循环：在 OpenWebText 上评估不同阈值 ε 下的零样本困惑度和生成困惑度。",
+      "result": "ε=0.1 时平均循环次数从 12 降至约 5，同时保持大部分性能（零样本 PPL 51.7→52.9，生成 PPL 38.53→39.11，下游准确率 41.4→41.3）。",
+      "evidence": {
+        "page": 9,
+        "section": "Looping helps unevenly across denoising timesteps",
+        "quote": "As summarized in Table 5, adaptive looping reduces the average loop count from S = 12 to roughly five iterations while preserving most of the performance gains across all evaluation settings."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "循环块和自适应停止规则是手动指定的，学习更灵活的计算分配策略尚未探索。",
+      "evidence": {
+        "page": 22,
+        "section": "E Limitations and Future Work",
+        "quote": "E Limitations and Future Work Our work focuses on a simple form of selective looping, where the looped block and adaptive stopping rule are manually specified."
+      }
+    },
+    {
+      "point": "实验主要针对中等规模扩散语言模型，扩展到十亿级模型仍需研究。",
+      "evidence": {
+        "page": 22,
+        "section": "E Limitations and Future Work",
+        "quote": "Extending LoopMDM to billion-scale diffusion language models remains an important direction for future work."
+      }
+    },
+    {
+      "point": "对循环为何在早期-中层有效缺乏精确的理论或机制性刻画。",
+      "evidence": {
+        "page": 22,
+        "section": "E Limitations and Future Work",
+        "quote": "Developing more precise theoretical or mechanistic characterizations of these effects, particularly regarding why selective looping in early-middle layers is effective, remains an open problem."
+      }
+    },
+    {
+      "point": "循环与现有测试时缩放和搜索方法的结合尚未探索。",
+      "evidence": {
+        "page": 23,
+        "section": "E Limitations and Future Work",
+        "quote": "Finally, our work studies looping largely in isolation from existing test-time scaling and search methods for diffusion language models."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 170M 和 125M 参数规模的模型上进行，未验证在更大规模（如十亿参数）上的有效性。",
+    "Wiki 推断：数学推理实验仅在 TinyGSM 语料上预训练，未在更广泛或更复杂的数学推理数据集上验证。",
+    "Wiki 推断：自适应循环策略的阈值 ε 是手动设定的，未与学习式分配方法进行比较。"
+  ],
+  "concepts": [
+    "LoopMDM",
+    "Masked Diffusion Model",
+    "Looped Transformer",
+    "Selective Looping",
+    "Adaptive Inference"
+  ],
+  "research_questions": [
+    "在掩码扩散语言模型中，选择性循环 transformer 层能否在匹配训练计算下提升训练效率和模型性能？",
+    "循环带来的增益是否仅仅是深度增加的代理，还是源于共享计算的重复应用？",
+    "循环如何与掩码位置交互，以及如何利用这种交互进行自适应推理计算分配？"
+  ],
+  "study_questions": [
+    "LoopMDM 如何通过选择性循环实现训练深度缩放而不增加参数？",
+    "在 GSM8K 实验中，LoopMDM 如何证明其增益超越单纯深度增加？",
+    "自适应循环策略如何根据隐藏状态变化分配计算，其效果如何？"
+  ],
+  "audit_notes": [
+    "作者单位映射正确，无需修正。",
+    "所有事实性内容均有原文证据支持，未发现无依据的陈述。",
+    "相关工作的不足均标注为 paper_authors，符合原文作者评价。",
+    "优势均标注为 demonstrated，有实验数据支持。",
+    "未发现需要删除或改写的内容。"
+  ],
+  "audit_issues": []
+}

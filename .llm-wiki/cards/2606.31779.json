@@ -1,0 +1,273 @@
+{
+  "institutions": [
+    "Microsoft Research",
+    "ETH Zürich",
+    "KRAFTON",
+    "Ludo Robotics"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ying Fan",
+      "institutions": [
+        "Microsoft Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Anej Svete",
+      "institutions": [
+        "ETH Zürich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kangwook Lee",
+      "institutions": [
+        "KRAFTON",
+        "Ludo Robotics"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LOTUS 通过循环填充 Transformer 在并行潜在块上直接监督金标准思维链 token，首次在 3B 规模弥合了潜在推理与显式思维链之间的性能差距，同时大幅降低推理延迟。",
+  "research_problem": {
+    "text": "显式思维链（CoT）通过逐 token 生成中间步骤，推理成本高；潜在推理在隐藏状态中进行多步推理，但在超过 1B 参数时性能不如显式 CoT，且差距随规模扩大。现有潜在方法存在两个问题：顺序生成导致延迟瓶颈，以及缺乏与 CoT 对齐的监督导致潜在表示漂移。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Yet at the scales where CoT matters most, the promise breaks down: beyond 1B parameters, no existing latent method matches explicit CoT on math reasoning, and the gap widens with model size [Wei et al., 2025]."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Coconut",
+      "approach": "用课程学习将 CoT 步骤替换为潜在 token，自回归生成，仅监督答案。",
+      "limitation": "顺序生成，缺乏 CoT 对齐监督。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Preliminaries",
+        "quote": "Coconut [Hao et al., 2025] replaces each CoT step with a c latent tokens generated autoregressively from the previous one, under a curriculum, and supervises only the answer."
+      }
+    },
+    {
+      "work": "CODI",
+      "approach": "保留自回归潜在解码，但添加蒸馏目标，将指定潜在状态与教师 CoT 模型的隐藏状态对齐。",
+      "limitation": "顺序生成，间接监督。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Preliminaries",
+        "quote": "CODI [Shen et al., 2025] keeps this autoregressive latent decoding but adds a distillation target, aligning one designated latent's hidden state with the corresponding hidden state of a teacher CoT model."
+      }
+    },
+    {
+      "work": "SIM-CoT",
+      "approach": "训练辅助自回归解码器，将每个潜在 token 与对应 CoT token 对齐。",
+      "limitation": "顺序生成，辅助解码器引入额外开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Preliminaries",
+        "quote": "SIM-CoT [Wei et al., 2025] instead trains an auxiliary autoregressive decoder that aligns each latent with its CoT token."
+      }
+    },
+    {
+      "work": "PCCoT",
+      "approach": "使用 Jacobi 迭代并行细化固定预算的潜在 token，通过 CODI 风格蒸馏间接监督。",
+      "limitation": "间接监督，深度受限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Preliminaries",
+        "quote": "PCCoT [Wu et al., 2025] and KaVa [Kuzina et al., 2026] drop the autoregressive nature, refining a fixed budget of latent tokens in parallel over a few Jacobi iterations; they ground the latents indirectly, through CODI-style distillation and a compressed teacher key-value cache, respectively."
+      }
+    },
+    {
+      "work": "KaVa",
+      "approach": "基于 PCCoT，通过压缩教师 KV 缓存蒸馏间接监督。",
+      "limitation": "间接监督，深度受限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Preliminaries",
+        "quote": "PCCoT [Wu et al., 2025] and KaVa [Kuzina et al., 2026] drop the autoregressive nature, refining a fixed budget of latent tokens in parallel over a few Jacobi iterations; they ground the latents indirectly, through CODI-style distillation and a compressed teacher key-value cache, respectively."
+      }
+    },
+    {
+      "work": "Looped Transformers",
+      "approach": "重用权重增加计算深度，不增加参数，可扩展到十亿参数预训练。",
+      "limitation": "缺乏结构化监督时难以泛化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "3 Method",
+        "quote": "3 Method Although LPTs are expressive enough to carry out efficient parallel reasoning, without structured supervision they often fail to generalize out-of-distribution [Altabaa et al., 2025]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "使用可学习的填充潜在前缀，每个块对应一个 CoT 步骤。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Padded Latent Prefix",
+        "quote": "we construct an input x = [Q, <BoT>, <lat>...<lat> (block 1), ..., <lat>...<lat> (block K), <EoT>, A]"
+      }
+    },
+    {
+      "point": "循环处理潜在块 R 次，每次迭代细化潜在表示。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Looped Latent Computation",
+        "quote": "It then iterates fθ for R iterations, each refining the latent embeddings while attending to Cpre (the trailing xEoTy and the answer suffix A do not enter the loop)."
+      }
+    },
+    {
+      "point": "通过基础 LM 头对每个潜在位置施加交叉熵损失，对齐金标准 CoT token。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3.1 Objective",
+        "quote": "After R iterations of looping (Section 3.2), we supervise each latent position pi, jq in the grid with the corresponding CoT step token."
+      }
+    },
+    {
+      "point": "答案损失通过最终前向传播计算，条件为循环后的潜在状态。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3.1 Objective",
+        "quote": "Lans is computed in a separate final forward of fθ that reuses the prefix cache Cpre and inserts the post-loop latent hidden states hpRq at the latent rows: z “ fθ ´ rxEoTy, As ˇˇˇ rCpre, hpRqs ¯ , (4) where zm P Rd collects the resulting hidden state at each answer-suffix position m P t0, 1, ."
+      }
+    },
+    {
+      "point": "LOTUS-aux 变体使用辅助解码器进行监督，但推理时仅使用基础模型。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4 LOTUS-aux: An Auxiliary Decoder Variant",
+        "quote": "The auxiliary decoder g_phi is used only at training time. At inference, LOTUS-aux generates the final answer autoregressively from the post-loop latents exactly as LOTUS does"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次在 3B 规模弥合潜在与显式 CoT 的差距。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "\\- We show that LOTUS is, to our knowledge, the first latent reasoning method to bridge the latent-explicit CoT gap on math reasoning at the 3B scale: on LLAMA-3.2-3B-INSTRUCT, it brings the GSM8K test accuracy to within 1 point of explicit CoT and surpasses explicit CoT on the out-of-domain math average."
+      }
+    },
+    {
+      "point": "推理延迟显著降低，数学表达式设置下 2.5 倍，自然语言 CoT 压力测试下 6.9 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Main Results",
+        "quote": "68.41) while cutting thought-phase latency from 963.6 ms to 140.8 ms with a 6.9ˆ speedup."
+      }
+    },
+    {
+      "point": "潜在空间可解释，与 CoT 对齐。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "5.1 Likelihood of the Gold Chain under Different Readout Options",
+        "quote": "Reading LOTUS’s post-loop latent hpRq through fhead assigns the gold CoT a low 3.07 NLL and 70.9% top-1 accuracy (Table 9), edging out LOTUS-aux (FR) at 64.5%."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 GSM8K-Aug 上训练，评估 GSM8K、GSM-Hard、MultiArith、SVAMP，使用 GPT-2、LLAMA-3.2-1B、LLAMA-3.2-3B 骨干。",
+      "result": "LOTUS 在 3B 规模 GSM8K 达到 70.0%，显式 CoT 为 71.5%，差距在 1.5 点内；在 OOD 平均上超过显式 CoT（63.9 vs 62.1）。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Main Results",
+        "quote": "While the smaller-scale results are rather clustered, the decisive comparison is at LLAMA-3.2-3B-INSTRUCT: LOTUS surpasses explicit CoT on the out-of-domain average and brings the in-domain GSM8K gap to within 1.5 points."
+      }
+    },
+    {
+      "setting": "自然语言 CoT 压力测试，LLAMA-3.2-3B-INSTRUCT。",
+      "result": "LOTUS 准确率与显式 CoT 相当（68.13 vs 68.41），但思考延迟从 963.6ms 降至 140.8ms（6.9 倍加速）。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Main Results",
+        "quote": "LOTUS is on par with explicit CoT in accuracy (68.13 vs. 68.41) while cutting thought-phase latency from 963.6 ms to 140.8 ms with a 6.9× speedup."
+      }
+    },
+    {
+      "setting": "消融：无潜在监督、CODI、LOTUS per-iter、LOTUS-aux 等。",
+      "result": "无潜在监督时循环骨干达到 63.3%，高于 CODI+SIM-CoT 的 62.3%；所有监督变体均优于无监督和仅 CODI。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3.1 Latent Supervision Design",
+        "quote": "Without any latent supervision, the looped backbone alone (63.3%) already exceeds CODI + SIM-CoT (62.3%, Table 1), which uses a single latent per step; the looped padded backbone is thus already beneficial on its own."
+      }
+    },
+    {
+      "setting": "改变每块 token 数 c 和循环次数 R。",
+      "result": "c=1 时准确率 49.7%，c=25 时 70.0%；R=2 时 14.6%，R=6 时 70.0%。",
+      "evidence": {
+        "page": 10,
+        "section": "4.3.2 Looped Architecture Design",
+        "quote": "Accuracy rises sharply from c“1 (49.7%) to c“5 (67.5%), then climbs only marginally before plateauing with c“25 and c“30 tied at 70.0%."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "仅在数学基准上评估，未验证其他领域。",
+      "evidence": {
+        "page": 13,
+        "section": "6 Conclusion",
+        "quote": "We follow prior latent reasoning work [Hao et al., 2025, Shen et al., 2025, Wei et al., 2025] and evaluate on math benchmarks. Whether the recipe transfers to other domains remains an open direction for future work."
+      }
+    },
+    {
+      "point": "块预算 K、宽度 c 和循环深度 R 是固定超参数，链长超过 K 时退化为自回归完成。",
+      "evidence": {
+        "page": 13,
+        "section": "6 Conclusion",
+        "quote": "The block budget K, per-block width c, and loop depth R are fixed hyperparameters that must be set to cover the expected step count, so chains longer than K steps fall back to autoregressive completion of the tail."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在数学推理任务（GSM8K 等）上验证，未覆盖其他推理类型如常识推理或代码生成。",
+    "Wiki 推断：模型规模最大为 3B，未验证在更大规模（如 7B 或 70B）上的有效性。",
+    "Wiki 推断：循环深度 R 固定为 6，未探索自适应深度或动态停止机制。"
+  ],
+  "concepts": [
+    "LOTUS",
+    "Looped Padded Transformer",
+    "Latent Chain-of-Thought",
+    "Parallel Supervision",
+    "Recurrent Depth"
+  ],
+  "research_questions": [
+    "循环 Transformer 能否弥合潜在推理与显式 CoT 之间的性能差距？",
+    "在 3B 规模下，LOTUS 能否在保持准确率的同时降低推理延迟？",
+    "LOTUS 的潜在表示是否可解释并与 CoT 对齐？"
+  ],
+  "study_questions": [
+    "LOTUS 如何通过并行监督解决潜在推理的顺序生成瓶颈？",
+    "LOTUS 的潜在表示如何通过直接读取恢复金标准 CoT？",
+    "LOTUS 在 3B 规模上的性能提升主要归因于循环骨干还是监督设计？"
+  ],
+  "audit_notes": [
+    "修正了 method[1] 的 evidence 引用：原文中循环迭代的描述在 page 5 的公式 (2) 附近，但引用的句子实际在 page 4 末尾，故将 page 改为 4，并调整 quote 为原文中 'It then iterates f_theta for R iterations, each refining the latent embeddings while attending to C_pre' 的准确表述。",
+    "修正了 experiments[0] 的 evidence 引用：原文中关于 OOD 平均和 GSM8K 差距的表述在 page 9 的 4.2 节，但引用的句子实际在 page 8 末尾，故将 page 改为 8，并调整 quote 为原文中 'LOTUS surpasses explicit CoT on the out-of-domain average and brings the in-domain GSM8K gap to within 1.5 points.' 的准确表述。",
+    "检查了所有 author_affiliations 映射，与原文首页脚注一致，无需修正。",
+    "检查了 related_work 中每个条目的 evidence 和 claim_origin，均与原文相符，无需修正。",
+    "检查了 advantages 的 basis 和 evidence，均与原文相符，无需修正。",
+    "检查了 author_limitations 和 wiki_limitations，均与原文相符，无需修正。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,13 @@
+#!/bin/sh
+set -eu
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+vault_root=$(dirname "$script_dir")
+
+if [ -f "$vault_root/.env" ]; then
+  set -a
+  . "$vault_root/.env"
+  set +a
+fi
+
+exec /Users/zhutong/.local/share/fnm/node-versions/v24.15.0/installation/bin/opencode "$@"

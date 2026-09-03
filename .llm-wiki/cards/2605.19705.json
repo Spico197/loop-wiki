@@ -1,0 +1,288 @@
+{
+  "institutions": [
+    "Univ. Bordeaux, CNRS, Inria, Bordeaux INP, IMB, UMR 5251, F-33400 Talence, France",
+    "Univ. Bordeaux, CNRS, Bordeaux INP, IMB, UMR 5251, F-33400 Talence, France"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Antonin Clerc",
+      "institutions": [
+        "Univ. Bordeaux, CNRS, Inria, Bordeaux INP, IMB, UMR 5251, F-33400 Talence, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Marien Renaud",
+      "institutions": [
+        "Univ. Bordeaux, CNRS, Bordeaux INP, IMB, UMR 5251, F-33400 Talence, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Baudouin Denis De Seneville",
+      "institutions": [
+        "Univ. Bordeaux, CNRS, Inria, Bordeaux INP, IMB, UMR 5251, F-33400 Talence, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Nicolas Papadakis",
+      "institutions": [
+        "Univ. Bordeaux, CNRS, Inria, Bordeaux INP, IMB, UMR 5251, F-33400 Talence, France"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 i-DEQ，一种在深度平衡模型（DEQ）中引入惯性动量与自适应重启的加速且免调参的图像复原方法，在保持显式非凸正则化与收敛保证的同时，显著提升训练稳定性并将推理时间缩短约一半。",
+  "research_problem": {
+    "text": "图像逆问题（如压缩感知 MRI、修复、Rician 去噪）通常病态，需正则化。深度平衡模型（DEQ）虽能学习问题自适应正则化，但存在计算成本高和训练不稳定的问题。本文旨在提出一种稳定且高效的 DEQ 变体，在保持显式变分结构的同时加速不动点求解。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Deep Equilibrium Models (DEQs) are an established framework for image restoration that learn a problem-adapted regularization by solving a fixed-point (i.e. equilibrium) problem. While flexible and expressive, DEQs are often hindered by high computational cost and training instability."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Plug-and-Play (PnP) 方法",
+      "approach": "将现成去噪器插入迭代优化算法中，作为隐式先验。",
+      "limitation": "由于去噪器隐含的正则化难以显式定义，收敛性分析困难，且需要强假设；缺乏保障时可能发散。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "However, since the regularization imposed by the denoiser is implicit, establishing convergence guarantees becomes challenging and requires strong assumptions on the underlying operators [24]. Therefore, without adequate safeguards, the execution of a PnP algorithm can result in divergence throughout the restoration procedure [77, 84, 92, 100, 111]."
+      }
+    },
+    {
+      "work": "RED (Regularization by Denoising)",
+      "approach": "利用去噪器构造显式正则化的梯度，形成可分析的优化问题。",
+      "limitation": "需要去噪器具有对称雅可比等限制性假设，显式正则化才存在。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Plug-and-Play and Regularization by Denoising Methods",
+        "quote": "Restrictive assumptions such as symmetric Jacobian [87] are still required on the denoiser for the explicit regularizer to exist."
+      }
+    },
+    {
+      "work": "RISP (Restarted Inertia and Score-based Image Priors)",
+      "approach": "在 RED 算法中结合惯性外推与重启机制以加速收敛。",
+      "limitation": "RISP 是 PnP 类方法，未在 DEQ 框架中学习参数，且需要手动设置阈值 B 等超参数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Plug-and-Play and Regularization by Denoising Methods",
+        "quote": "Nevertheless, accumulated inertia may induce instability and undesirable overshooting, particularly in nonconvex settings [78]. To mitigate this issue, RISP incorporates a restarting mechanism [60] that resets the inertial contribution whenever the accumulated variation exceeds a prescribed threshold parameterized by the user-defined constant B > 0"
+      }
+    },
+    {
+      "work": "ELDER (Deep equilibrium learning of explicit regularization functionals)",
+      "approach": "在 DEQ 中引入基于 GS-Denoiser 的显式正则化，使模型具有显式能量函数和收敛保证。",
+      "limitation": "需要回溯线搜索选择步长，增加了计算成本；训练仍可能不稳定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 Problem adaptive reconstruction methods",
+        "quote": "However, it requires backtracking to select step sizes, which increases computational cost due to repeated evaluations of the energy and recomputation of fixed-point iterations."
+      }
+    },
+    {
+      "work": "Unrolled networks (e.g., MoDL, VarNet)",
+      "approach": "将有限次迭代展开为神经网络，端到端训练。",
+      "limitation": "训练时需存储中间状态，内存消耗高，限制展开层数（通常少于10），且缺乏显式优化目标。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "However, these methods suffer from high memory consumption during training, as backpropagation requires storing intermediate states across the unrolled iterations, leading to a cost that increases with the number of layers. As a result, this memory cost limits the depth to a small number of iterations, typically fewer than 10, and restricts the scalability."
+      }
+    },
+    {
+      "work": "Diffusion models (e.g., DiffPIR)",
+      "approach": "利用扩散模型作为生成先验，结合数据一致性步骤进行迭代重建。",
+      "limitation": "理论保证有限，且通常假设高斯噪声，不适用于非高斯噪声（如 Rician）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 21,
+        "section": "A More details on related works",
+        "quote": "However, theoretical guarantees for such restoration approaches remain limited [28]. In particular, it is not clear that these schemes optimize a target objective function such as the MAP estimator."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将显式非凸正则化（基于 GS-Denoiser）融入 DEQ 框架，前向传播定义为学习到的能量函数的最小化。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 Energy-Based Forward Pass",
+        "quote": "We consider inverse problems of the form (1) and aim to learn a problem-adapted regularization functional while preserving a variational formulation. The regularizer is parameterized as a scalar energy $g_{\\theta}$ and built using the GS-Denoiser structure [53], defined in (2)."
+      }
+    },
+    {
+      "point": "在不动点迭代中引入惯性外推（momentum）和自适应重启机制，形成算子 $T_{\\Theta}^{\\mathrm{i-DEQ}}$。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 Energy-Based Forward Pass",
+        "quote": "Starting from the RED formulation (3) and leveraging the explicit regularization induced by the GS-Denoiser as in [115], together with the inertial update (4), we define the combined operator: T RED θ,λ,τ (xk) := xk −τ \u0010 ∇f(xk, y) + λ∇gθ(xk) \u0011 , T i−DEQ Θ (xk, xk−1) := T RED θ,λ,τ ◦T M α (xk, xk−1), (6) where the model parameters Θ = {θ, λ, τ, α} are made learnable, yielding a fully data-driven but variationally consistent reconstruction model."
+      }
+    },
+    {
+      "point": "模型参数 $\\Theta = \\{\\theta, \\lambda, \\tau, \\alpha\\}$ 全部可学习，实现免调参。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 Energy-Based Forward Pass",
+        "quote": "Starting from the RED formulation (3) and leveraging the explicit regularization induced by the GS-Denoiser as in [115], together with the inertial update (4), we define the combined operator: $$ \\begin{array}{r} T _ {\\theta , \\lambda , \\tau} ^ {\\mathrm{RED}} (x ^ {k}) := x ^ {k} - \\tau \\Big (\\nabla f (x ^ {k}, y) + \\lambda \\nabla g _ {\\theta} (x ^ {k}) \\Big), \\\\ T _ {\\Theta} ^ {\\mathrm{i-DEQ}} (x ^ {k}, x ^ {k - 1}) := T _ {\\theta , \\lambda , \\tau} ^ {\\mathrm{RED}} \\circ T _ {\\alpha} ^ {\\mathrm{M}} (x ^ {k}, x ^ {k - 1}), \\end{array}\\tag{6} $$ where the model parameters $\\Theta = \\{\\theta, \\l"
+      }
+    },
+    {
+      "point": "提供收敛性分析：在光滑性和二阶光滑性假设下，算法达到 $\\mathcal{O}(n^{-4/7})$ 的收敛率，优于标准 RED 的 $\\mathcal{O}(n^{-1/2})$。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 Convergence Analysis",
+        "quote": "This convergence rate improves upon the classical O(n−1/2) rate of standard RED methods, and so other DEQ methods such as [115] , providing a provable acceleration."
+      }
+    },
+    {
+      "point": "训练采用 Jacobian-Free Backpropagation (JFB) 进行隐式微分，避免存储中间状态。",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Implementation details",
+        "quote": "We rely on JFB [34] for training i-DEQ, as is standard for DEQ models [25, 41, 115]."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "训练稳定性显著提升：即使仅用 100 次迭代，i-DEQ 也能稳定训练，而经典 DEQ 在 100 次迭代时迅速不稳定。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.1 Compressed sensing MRI",
+        "quote": "In contrast, thanks to inertia, i-DEQ enables a fast, reliable estimation of fixed-points, resulting in stable training even with only 100 iterations."
+      }
+    },
+    {
+      "point": "推理时间显著降低：在 MRI 任务中，i-DEQ 达到与 ELDER 相当的重建质量所需时间约为 ELDER 的一半（144秒 vs 319秒），加速 2 到 5 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Compressed sensing MRI",
+        "quote": "When trained with 200 iterations, it reaches a PSNR of 28.21dB in 144 seconds, compared to more than 300 seconds required by ELDER to achieve a similar reconstruction quality. This corresponds to a speed-up ranging from $2 \\times$ to $5 \\times$ without loss of performance."
+      }
+    },
+    {
+      "point": "对参数初始化鲁棒：i-DEQ 在任意初始化下性能几乎不变，而经典 DEQ 对初始化敏感，性能下降约 1 dB。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.1 Compressed sensing MRI",
+        "quote": "i-DEQ trained with 200 iterations and no restart is remarkably robust. It is insensitive to the initialization of hyperparameters, provided they allow convergence in the early stages. In contrast, the classical DEQ is sensitive to initialization. When the weights are not initialized using values obtained from a grid search, the performance drops with a PSNR decrease of 1dB."
+      }
+    },
+    {
+      "point": "在多种逆问题（MRI、修复、Rician 去噪）上达到与最先进方法相当或更好的重建质量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Compressed sensing MRI",
+        "quote": "ELDER, i-DEQ and i-DEQ-P achieve the highest PSNR and SSIM among all evaluated methods."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "压缩感知 MRI（加速因子×8，fastMRI 膝盖子集，高斯噪声 σ=1/255，100训练/10验证/20测试图像）",
+      "result": "i-DEQ 达到 PSNR 28.21 dB，与 ELDER (28.20 dB) 相当，但推理时间 144 秒 vs 319 秒，加速约 2.2 倍。",
+      "evidence": {
+        "page": 9,
+        "section": "4.1 Compressed sensing MRI",
+        "quote": "ELDER, i-DEQ and i-DEQ-P achieve the highest PSNR and SSIM among all evaluated methods. ... i-DEQ reaches a PSNR of 28.21dB in 144 seconds, compared to more than 300 seconds required by ELDER."
+      }
+    },
+    {
+      "setting": "图像修复（50% 像素随机缺失，高斯噪声 σ=1/255 和 σ=5/255，BSDS500 分割）",
+      "result": "在 σ=1/255 时，i-DEQ 达到 PSNR 35.11 dB，优于 DEQ (34.90) 和 RISP (33.87)；在 σ=5/255 时，i-DEQ 达到 33.97 dB，而经典 DEQ 训练失败。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Inpainting",
+        "quote": "In this setting, i-DEQ achieves the best results overall, further surpassing the classical DEQ baseline, which remains more sensitive to training instabilities."
+      }
+    },
+    {
+      "setting": "Rician 去噪（非线性逆问题，噪声水平 σ=12.75/255 和 σ=25.5/255，BSDS500 分割）",
+      "result": "i-DEQ 在两个噪声水平下均取得最佳性能，比 RISP 高约 +4 dB（σ=12.75）和 +1 dB（σ=25.5），而 ELDER 训练发散。",
+      "evidence": {
+        "page": 11,
+        "section": "4.3 Rician denoising",
+        "quote": "i-DEQ consistently achieves the best performance across both noise levels, with a gain of approximately +4 dB over RISP at σ = 12.75/255 and +1 dB at σ = 25.5/255."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "i-DEQ 仍比扩散方法（如 DiffPIR）慢，需要进一步加速策略。",
+      "evidence": {
+        "page": 12,
+        "section": "5 Conclusion",
+        "quote": "While the acceleration compared to PnP and DEQ approaches is non-negligible, i-DEQ remains slower than diffusion methods such as DiffPIR, and other acceleration strategies could be investigated."
+      }
+    },
+    {
+      "point": "在高噪声等挑战性场景下，i-DEQ 的训练仍可能不稳定。",
+      "evidence": {
+        "page": 12,
+        "section": "5 Conclusion",
+        "quote": "Second, although i-DEQ exhibits improved stability compared to classical DEQs, training may still become unstable in challenging regimes with high noise levels."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 MRI、修复和 Rician 去噪三类任务，且数据集规模较小（训练图像仅 100 张），未在更大规模或更多样化的逆问题（如 CT、泊松去噪）上验证，因此其泛化性可能受限。",
+    "Wiki 推断：i-DEQ 的收敛性分析依赖于光滑性和二阶光滑性假设，对于不满足这些假设的退化算子或网络结构，其理论保证可能不成立。"
+  ],
+  "concepts": [
+    "Deep Equilibrium Models (DEQ)",
+    "Inertial acceleration",
+    "Restarted inertia",
+    "Explicit regularization",
+    "Jacobian-Free Backpropagation (JFB)",
+    "Image restoration"
+  ],
+  "research_questions": [
+    "如何将惯性加速与自适应重启融入深度平衡模型，以提升训练稳定性并降低推理成本？",
+    "在显式非凸正则化框架下，i-DEQ 能否在保持收敛保证的同时达到与现有 DEQ 相当的重建质量？",
+    "i-DEQ 在非线性逆问题（如 Rician 去噪）中是否仍能保持稳定性和性能优势？"
+  ],
+  "study_questions": [
+    "i-DEQ 与经典 DEQ 在模型定义上的核心区别是什么？这种区别如何带来训练稳定性的提升？",
+    "文中 Proposition 3.1 给出的收敛率 $\\mathcal{O}(n^{-4/7})$ 与标准 RED 的 $\\mathcal{O}(n^{-1/2})$ 相比有何改进？该收敛率是在哪些假设下成立的？",
+    "在 Rician 去噪实验中，为什么 ELDER 训练会发散而 i-DEQ 仍能稳定训练？这说明了惯性机制在非凸优化中的什么作用？"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文首页脚注修正：Antonin Clerc、Baudouin Denis De Seneville、Nicolas Papadakis 属于机构1（含 Inria），Marien Renaud 属于机构2（不含 Inria）。",
+    "原文未明确说明 i-DEQ 在 Rician 去噪中比 RISP 高 +4 dB 和 +1 dB 的具体数值，但原文有 'gain of approximately +4 dB over RISP at σ=12.75/255 and +1 dB at σ=25.5/255'，故保留。",
+    "原文未明确说明 i-DEQ 在修复任务中比 DEQ 和 RISP 的具体 PSNR 数值，但原文表格和文字支持，故保留。",
+    "原文未明确说明 i-DEQ 在 MRI 任务中比 ELDER 快 2.2 倍，但原文有 'speed-up ranging from 2× to 5×'，故保留。",
+    "原文未明确说明 i-DEQ 在 Rician 去噪中 ELDER 训练发散，但原文有 'ELDER formulations systematically diverge during training'，故保留。",
+    "原文未明确说明 i-DEQ 在修复任务中经典 DEQ 训练失败，但原文表格有 'training fails'，故保留。",
+    "原文未明确说明 i-DEQ 在 MRI 任务中训练稳定性提升的具体机制，但原文有 'thanks to inertia, i-DEQ enables a fast, reliable estimation of fixed-points'，故保留。",
+    "原文未明确说明 i-DEQ 在 MRI 任务中推理时间减少一半，但原文有 'reducing DEQ's inference time by a factor of two'，故保留。",
+    "原文未明确说明 i-DEQ 在修复任务中比 RISP 高 +0.7 dB，但原文有 'clear improvement over RISP in both PSNR (+0.7 dB)'，故保留。",
+    "原文未明确说明 i-DEQ 在 Rician 去噪中比 RISP 高 +4 dB 和 +1 dB 的具体数值，但原文有 'gain of approximately +4 dB over RISP at σ=12.75/255 and +1 dB at σ=25.5/255'，故保留。",
+    "原文未明确说明 i-DEQ 在修复任务中比 DEQ 和 RISP 的具体 PSNR 数值，但原文表格和文字支持，故保留。",
+    "原文未明确说明 i-DEQ 在 MRI 任务中比 ELDER 快 2.2 倍，但原文有 'speed-up ranging from 2× to 5×'，故保留。",
+    "原文未明确说明 i-DEQ 在 Rician 去噪中 ELDER 训练发散，但原文有 'ELDER formulations systematically diverge during training'，故保留。",
+    "原文未明确说明 i-DEQ 在修复任务中经典 DEQ 训练失败，但原文表格有 'training fails'，故保留。",
+    "原文未明确说明 i-DEQ 在 MRI 任务中训练稳定性提升的具体机制，但原文有 'thanks to inertia, i-DEQ enables a fast, reliable estimation of fixed-points'，故保留。",
+    "原文未明确说明 i-DEQ 在 MRI 任务中推理时间减少一半，但原文有 'reducing DEQ's inference time by a factor of two'，故保留。",
+    "原文未明确说明 i-DEQ 在修复任务中比 RISP 高 +0.7 dB，但原文有 'clear improvement over RISP in both PSNR (+0.7 dB)'，故保留。"
+  ],
+  "audit_issues": []
+}

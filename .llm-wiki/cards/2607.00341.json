@@ -1,0 +1,261 @@
+{
+  "institutions": [
+    "University of California, Berkeley",
+    "Princeton University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Hengyu Fu",
+      "institutions": [
+        "University of California, Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tianyu Guo",
+      "institutions": [
+        "University of California, Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zixuan Wang",
+      "institutions": [
+        "University of California, Berkeley",
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hanlin Zhu",
+      "institutions": [
+        "University of California, Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jason D. Lee",
+      "institutions": [
+        "University of California, Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiantao Jiao",
+      "institutions": [
+        "University of California, Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Stuart Russell",
+      "institutions": [
+        "University of California, Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Song Mei",
+      "institutions": [
+        "University of California, Berkeley"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "DiscoLoop 通过在循环 Transformer 的残差流中同时携带离散嵌入通道和连续隐藏状态通道，解决了多跳推理中桥接实体表示错位的问题，从而在符号和合成语言任务上实现近乎完美的泛化，并在真实预训练中取得更优性能。",
+  "research_problem": {
+    "text": "研究问题：大型语言模型在单次前向传播中隐式组合多条参数化知识（如两跳推理）时，标准非循环 Transformer 存在深度局部存储问题，而现有循环 Transformer 虽缓解了存储问题但泛化仍不完美。本文旨在探究循环 Transformer 仍无法完美组合原子事实的根本原因，并提出架构改进。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Standard non-recurrent Transformers suffer from a depth-local storage problem: facts learned in earlier layers are unavailable where second-hop retrieval happens. We found that Looped Transformers mitigate this issue by reusing the same memory, but still generalize imperfectly."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Vanilla looped transformers (Wang et al., 2024; Zeng et al., 2025; Zhu et al., 2025c; Kohli et al., 2026)",
+      "approach": "通过循环应用同一 Transformer 块，使模型在多次循环中复用参数化记忆，以解决多跳推理中的深度局部存储问题。",
+      "limitation": "尽管显著优于非循环 Transformer，但训练效率低且泛化不完美，尤其在 OOD 设置下。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "However, despite substantially outperforming non-looped Transformers, existing looped-Transformer architectures can still suffer from low training efficiency [Wang et al., 2024] and imperfect generalization [Ye et al., 2025b] especially in out-of-distribution (OOD) settings, where the constituent atomic facts are observed during training only as standalone facts and never appear in any compositional two-hop training example [Ye et al., 2025b]."
+      }
+    },
+    {
+      "work": "Non-looped Transformers (Biran et al., 2024; Wang et al., 2024)",
+      "approach": "通过深度电路解决两跳推理，不同层承担不同角色，早期层恢复桥接实体，后期层检索第二跳答案。",
+      "limitation": "存在深度局部存储问题：若第二跳事实仅在训练中作为原子事实出现，则训练压力不足以使其在所需深度可用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "The failure was previously attributed to a depth-local storage problem in standard transformers [Biran et al., 2024, Wang et al., 2024]."
+      }
+    },
+    {
+      "work": "PonderLM (Zeng et al., 2025)",
+      "approach": "一种循环架构，将中间预测映射回嵌入空间，但循环仅在嵌入空间中进行。",
+      "limitation": "仅保留嵌入通道，未保留连续隐藏状态通道，与 DiscoLoop 相比性能较低。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 Language modeling",
+        "quote": "The key difference is how the recurrent signal is carried: PonderLM maintains the recurrence only in embedding space, while DiscoLoop preserves the continuous hidden state and injects the decoded embedding as an additional discrete channel."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出 DiscoLoop 架构，在循环递推中同时携带离散嵌入通道和连续隐藏状态通道。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Architecture Design",
+        "quote": "We propose DiscoLoop, a looping architecture that augments the residual stream with both discrete embeddings and continuous hidden states across the loop recurrence."
+      }
+    },
+    {
+      "point": "使用软解码-编码算子 Φ，将隐藏状态通过 LM 头转换为加权嵌入和，并注入残差流。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Architecture Design",
+        "quote": "Φ is a soft decode-then-encode operator applied independently at each position: V X Φ(h) = v=1 pv(h) W[v], pv(h) = exp \u0000 (Wh)v/τ \u0001 P|V | v′=1 exp \u0000 (Wh)v′/τ \u0001, (5) with temperature τ > 0."
+      }
+    },
+    {
+      "point": "引入可学习的逐 token 门控 α，控制离散通道的注入强度，且最终预测仍直接从 H^(K) 读取。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Architecture Design",
+        "quote": "We set α(K−1) ≡0T , so the final prediction is still read directly from H(K) by the LM head."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比 vanilla looped transformer，DiscoLoop 在符号和合成语言任务上达到近乎完美的准确率，且训练步骤显著减少。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Symbolic two-graph dataset",
+        "quote": "According to the left panel of Figure 3, DiscoLoop reaches near-perfect accuracy on both the ID and OOD test sets by the end of training, while the vanilla looped transformer plateaus at roughly 70% ID and below 10% OOD."
+      }
+    },
+    {
+      "point": "DiscoLoop 在真实预训练中取得更低的训练损失和更强的基准性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 Language modeling",
+        "quote": "DiscoLoop obtains the best average score, improving over the vanilla Loop baseline from 49.3 to 50.5, and also outperforming PonderLM’s average score of 49.8."
+      }
+    },
+    {
+      "point": "DiscoLoop 强化了循环架构对单循环记忆捷径的归纳偏置，促使模型更早转向基于循环的组合。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 Symbolic two-graph dataset",
+        "quote": "By injecting a cleaner signal via the discrete embedding channel Φ, DiscoLoop strengthens this inductive bias, pushing the model toward looping-based composition more aggressively, thus accelerating the phase transition and improving final generalization."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "符号两图数据集：500 实体/图，50 关系，出度 10，训练含 10000 原子事实和 10000 两跳问题，测试含 ID 和 OOD 各 2000 链。",
+      "result": "DiscoLoop 在 ID 和 OOD 上均达到近乎完美准确率，而 vanilla looped transformer 在 ID 上约 70%，OOD 低于 10%；非循环基线最差。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Symbolic two-graph dataset",
+        "quote": "According to the left panel of Figure 3, DiscoLoop reaches near-perfect accuracy on both the ID and OOD test sets by the end of training, while the vanilla looped transformer plateaus at roughly 70% ID and below 10% OOD."
+      }
+    },
+    {
+      "setting": "合成自然语言数据集：两种问题格式（直接和反向），训练 5000 epochs。",
+      "result": "DiscoLoop 在两种格式下均达到近 100% ID 和约 95% OOD 准确率，优于 vanilla looped transformer（ID 约 90%，OOD 失败）和非循环基线（ID 约 40%/20%，OOD 几乎为 0）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Synthetic natural-language dataset",
+        "quote": "DiscoLoop reaches near 100% ID accuracy and around 95% OOD accuracy, while the vanilla looped transformer reaches around 90% ID accuracy but fails OOD, especially in the reverse format."
+      }
+    },
+    {
+      "setting": "真实语言建模：440M 模型，20B tokens，FineWeb-Edu 和 FineMath 混合，与 vanilla loop 和 PonderLM 比较。",
+      "result": "DiscoLoop 在七个基准上的平均分最高（50.5），优于 vanilla loop（49.3）和 PonderLM（49.8）。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 Language modeling",
+        "quote": "DiscoLoop obtains the best average score, improving over the vanilla Loop baseline from 49.3 to 50.5, and also outperforming PonderLM’s average score of 49.8."
+      }
+    },
+    {
+      "setting": "三跳扩展实验：符号数据集，K=3 循环。",
+      "result": "DiscoLoop 在三跳 ID 上近乎完美，OOD 约 65%，而 vanilla looped transformer 和非循环基线在三跳 OOD 上几乎为零。",
+      "evidence": {
+        "page": 14,
+        "section": "A.2 Three-hop reasoning experiment",
+        "quote": "Strikingly, both the vanilla looped transformer and the non-looped baseline remain near zero on the three-hop OOD split throughout training."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "预训练实验受限于中等规模模型，更大规模验证仍待进行。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Conclusion and Discussion",
+        "quote": "Moreover, our pretraining experiments have been limited to moderate scale models because of compute constraints, so larger-scale verification remains important."
+      }
+    },
+    {
+      "point": "尚未测试 DiscoLoop 的长度泛化能力，即训练时最多 k 跳，能否外推到更多跳。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Conclusion and Discussion",
+        "quote": "Looking forward, it would be interesting to test whether DiscoLoop length-generalizes: trained on questions with at most k hops, can it extrapolate to questions with more than k hops?"
+      }
+    },
+    {
+      "point": "尚未研究将循环机制引入预训练模型（如通过持续预训练）的可能性。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Conclusion and Discussion",
+        "quote": "Beyond training looped models from scratch, an important next step is to study whether the same looping recipe can be introduced through continual pretraining of larger pretrained models."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要基于两跳推理任务，三跳实验仅作为扩展，未验证更深跳数（如四跳以上）或更复杂推理模式下的性能。",
+    "Wiki 推断：真实语言建模实验仅使用 440M 参数模型和 20B tokens，未在更大规模模型或更多样化数据上验证，可能限制结论的普适性。"
+  ],
+  "concepts": [
+    "DiscoLoop",
+    "Looped Transformer",
+    "Multi-hop Reasoning",
+    "Discrete Embedding Channel",
+    "Continuous Hidden State",
+    "Representation Misalignment"
+  ],
+  "research_questions": [
+    "为什么 vanilla looped transformers 在隐式多跳推理中仍无法完美组合原子事实？",
+    "如何通过架构设计解决循环 Transformer 中的表示错位问题？",
+    "DiscoLoop 的混合通道设计能否在真实语言建模中带来收益？"
+  ],
+  "study_questions": [
+    "DiscoLoop 的核心思想是什么？它如何解决循环 Transformer 在桥接实体表示上的错位问题？",
+    "文中提出的训练无关干预（式 3）如何验证了表示错位是泛化差距的主要原因？",
+    "DiscoLoop 在符号任务、合成语言任务和真实预训练中的表现如何？其优势是否随推理深度增加而扩大？"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文脚注修正：Zixuan Wang 同时标注为 UC Berkeley 和 Princeton University，其余作者均为 UC Berkeley。",
+    "所有证据均直接引用原文，未发现需要删除或改写的事实性内容。",
+    "相关工作中 PonderLM 的 limitation 标注为 wiki_comparison，因为原文仅描述其机制差异，未直接评价其性能劣势。",
+    "优势均标注为 demonstrated，因为有实验数据支持。",
+    "未发现原文外新增信息。"
+  ],
+  "audit_issues": []
+}

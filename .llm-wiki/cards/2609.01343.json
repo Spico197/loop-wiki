@@ -1,0 +1,416 @@
+{
+  "institutions": [
+    "Tsinghua University",
+    "ByteDance Seed",
+    "M-A-P",
+    "TokenWave.AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Shaowen Wang",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ge Zhang",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kairong Luo",
+      "institutions": [
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuhao Wu",
+      "institutions": [
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shaofan Liu",
+      "institutions": [
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiaheng Liu",
+      "institutions": [
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenhao Huang",
+      "institutions": [
+        "TokenWave.AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shen Yan",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jian Li",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "SMELT 通过在预算匹配（每 token FLOPs、总参数、KV cache 均匹配）下将 MoE Transformer 的中间一半层循环两次，在验证损失和下游任务上均优于未循环基线，并在计算最优前沿上节省 6.8–18.0% 的训练 FLOPs。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复共享层块增加有效深度，但以往评估多在固定模型大小下进行，混淆了架构优势与额外 FLOPs。本文研究在紧密匹配每 token FLOPs、总非嵌入参数和 KV cache 的前提下，循环是否能带来架构优势。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers 1Tsinghua University, 2ByteDance Seed, 3M-A-P, 4TokenWave.AI Full author list in Contributions Abstract Looped Transformers increase effective depth by iterating a shared block of layers, but most evaluations compare at fixed model size, conflating architectural advantage with extra FLOPs."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "引入跨深度权重共享，迭代共享块以解耦有效深度与唯一参数数。",
+      "limitation": "未控制额外 FLOPs，其收益可能来自额外计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Most other works above compare looped models against parameter-matched baselines, so the reported gains conflate architectural advantage with the extra FLOPs that repetition spends; whether looping helps or hurts under jointly matched compute and token budgets remains open."
+      }
+    },
+    {
+      "work": "Huginn",
+      "approach": "采用 prelude-recur-coda 布局（2-4-2 层）循环中间 50% 层，扩展到 3.5B 参数。",
+      "limitation": "固定大小比较，未控制额外 FLOPs。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Huginn [22] scales this idea to 3.5B parameters with a prelude–recur–coda layout (2–4–2 layers at its largest scale) that loops the middle 50%, establishing the template that most subsequent work adopts: an unshared entry block, a shared middle block that is iterated, and an unshared exit block."
+      }
+    },
+    {
+      "work": "Ouro",
+      "approach": "循环整个 L 层堆栈（1.4–2.6B），显示循环模型在推理基准上匹配或超越更大的未循环模型。",
+      "limitation": "固定大小比较，未控制额外 FLOPs。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Ouro [68] takes a different partition: it loops the entire L-layer stack at 1.4–2.6B."
+      }
+    },
+    {
+      "work": "Saunshi et al.",
+      "approach": "比较循环模型与 iso-parameter 和 iso-FLOP 基线，发现循环模型困惑度差于 iso-FLOP 基线但推理任务提升。",
+      "limitation": "iso-FLOP 比较中循环模型使用更少的唯一参数，可能因参数损失而非循环本身缺陷。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Saunshi et al. additionally report an iso-FLOP comparison in which the looped model uses fewer unique parameters than the untied baseline"
+      }
+    },
+    {
+      "work": "Schwethelm et al.",
+      "approach": "在固定有效深度（即 FLOPs 和 KV cache）下拟合联合缩放定律，发现 r 次循环相当于 r^0.46 个唯一块。",
+      "limitation": "固定 FLOPs 会缩小循环模型的唯一参数，因此缺陷可能反映参数损失而非循环本身。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21106",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "[55] control for this: they hold per-token FLOPs fixed for a dense model and find that r recurrences contribute like r0.46 unique-block equivalents, but fixing FLOPs also shrinks the looped model’s unique parameters, so the deficit may reflect parameter loss rather than a flaw in looping itself."
+      }
+    },
+    {
+      "work": "Prairie et al.",
+      "approach": "在固定唯一参数数下拟合计算最优循环次数，但深度、推理 FLOPs 和 KV cache 随 r 增长。",
+      "limitation": "无法分离每参数共享成本与增长预算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Prairie et al. [47] fit compute-optimal recurrence at fixed unique parameter count, but depth, inference FLOPs, and KV cache all grow with r, so the fit cannot separate the per-parameter sharing cost from the growing budgets."
+      }
+    },
+    {
+      "work": "LoopMoE",
+      "approach": "在 3B 和 9B 规模匹配总参数和每 token FLOPs，但未匹配 KV cache。",
+      "limitation": "未匹配 KV cache，且仅固定大小，缺乏多尺度缩放分析。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.04438",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Several concurrent works train MoE Looped Transformers at scale: LoopMoE [10] matches total parameters and per-token FLOPs at 3B and 9B; Gao et al."
+      }
+    },
+    {
+      "work": "Gao et al.",
+      "approach": "在 6B 和 20B 规模下进行 wall-clock 匹配，独立发现两次循环最优。",
+      "limitation": "未匹配总参数和 KV cache，且固定大小。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.16051",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Gao et al. [21] train 6B and 20B models under wall-clock matching and independently find two loop steps optimal"
+      }
+    },
+    {
+      "work": "MoEUT",
+      "approach": "提出基于 MoE 的 Universal Transformer，首次在语言建模上匹配标准 Transformer。",
+      "limitation": "未在预算匹配下进行多尺度缩放分析。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2405.16039",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "MoEUT [15] proposes an MoE-based Universal Transformer that, for the first time, matches standard Transformers on language modeling."
+      }
+    },
+    {
+      "work": "RINS",
+      "approach": "通过训练更少的 token 来匹配总训练计算。",
+      "limitation": "未匹配 token 预算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "RINS [3] matches total training compute by training its early-block recursive model on fewer tokens than its baseline, whereas we additionally match the token budget."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "预算匹配：通过缩小隐藏维度、增加专家数、调整头大小和 GQA 比例，使循环模型与基线在每 token FLOPs、总参数和 KV cache 上紧密匹配（典型失配 <4%）。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Matching as a compute-allocation problem",
+        "quote": "To keep per-token FLOPs fixed, we must shrink the model elsewhere: we narrow H or reduce L. That shrinkage also cuts total parameters and KV cache, so we must compensate on three axes at once."
+      }
+    },
+    {
+      "point": "循环中间一半层（而非全栈）效果最佳。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Looping the middle half beats full looping",
+        "quote": "loss ↓ DCLM Core ↑ DCLM Completion ↓ S ≈85% 0 0 12 1.9445 24.92 ± 0.13 2.2887 2 17 14 1.9384 26.20 ± 0.14 2.2824 4 33 16 1.9275 25.13 ± 0.16 2.2733 6 50 18 1.9257 27.57 ± 0.13 2.2635 8 67 20 1.9374 25.84 ± 0.10 2.2843 10 83 22 1.9413 24.45 ± 0.17 2.2835 12 100 24 1.9322 25.31 ± 0.17 2.2759 S ≈95% 0 0 12 1.8735 29.34 ± 0.10 2.2189 2 17 14 1.8562 30.84 ± 0.20 2.2022 4 33 16 1.8524 31.22 ± 0.18 2.1970 6 50 18 1.8517 29.68 ± 0.13 2.1917 8 67 20 1.8544 31.78 ± 0.18 2.1891 10 83 22 1.8572 31.49 ± 0.15 2.1964 12 100 24 1.8601 30.82 ± 0.14 2.2038 Validation loss reaches its minimum near 50% span for b"
+      }
+    },
+    {
+      "point": "循环模型偏好更大的有效深度-宽度比（物理深度与基线相同，但有效深度更大）。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4 The Looped Transformer prefers a larger effective depth-to-width ratio",
+        "quote": "On validation loss, the winning Looped Transformer has the same physical depth as the Baseline (12), so we set the Looped Transformer's physical depth equal to the Baseline's in all subsequent experiments."
+      }
+    },
+    {
+      "point": "循环两次优于三次或四次。",
+      "evidence": {
+        "page": 8,
+        "section": "3.5 Two loops beat three or four",
+        "quote": "We therefore fix loop count at 2 for all subsequent scale-up experiments."
+      }
+    },
+    {
+      "point": "在循环跨度内，每个子层的残差更新按 1/r 缩放，以防止相关权重绑定更新膨胀残差流。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Training protocol",
+        "quote": "In the Looped Transformer, each sublayer’s residual update within the looped span is scaled by 1/r where r is the loop count [62] (Figure 1a); this prevents correlated weight-tied updates from inflating the residual stream across visits."
+      }
+    },
+    {
+      "point": "为每种架构分别拟合 Chinchilla 风格缩放定律，使用计算等效稀疏度 S 扩展容量项。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Scaling form and compute efficiency gain",
+        "quote": "We follow that line: we replace N with per-token FLOPs F and scale the capacity term by compute-equivalent sparsity S from Eq. 1"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在预算匹配下，SMELT 在验证损失上优于基线，并在计算最优前沿节省 6.8–18.0% 训练 FLOPs。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "4.3 SMELT saves training compute on the frontier",
+        "quote": "At C = 1020, SMELT saves 6.8–10.0% of training compute across sparsity levels."
+      }
+    },
+    {
+      "point": "SMELT 在下游基准上的增益超过验证损失预测，尤其在 Code 领域和长样本、更多上下文示例时更大。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "5.1 Downstream performance amplifies the validation loss gap",
+        "quote": "The residual is positive on all three benchmarks and the excess grows with scale."
+      }
+    },
+    {
+      "point": "SMELT 的缩放指数 γ 比基线高 5.5%，表明其前沿损失随计算下降更快。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "4.3 SMELT saves training compute on the frontier",
+        "quote": "The 5.5% higher γ means SMELT’s frontier loss drops faster per unit compute."
+      }
+    },
+    {
+      "point": "机制分析显示第二次访问减少注意力汇聚（sink）并将质量重定向到内容相关 token，这可能解释 ICL 优势。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 21,
+        "section": "6.4 Case study: Dyck language",
+        "quote": "On visit 2, the sink nearly vanishes: mass shifts from BOS onto the demonstration answers in the prefix."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 4×4 网格（4 个尺度：100M/200M/600M/1.6B 主动参数，4 个稀疏度：S=0% 及约 85%/95%/97%）上训练匹配的 Baseline/SMELT 对，使用 WSD 调度和 6 个余弦衰减分支。",
+      "result": "SMELT 在所有 16 个网格单元中最终损失低于基线。",
+      "evidence": {
+        "page": 30,
+        "section": "B Training Curves for Every Grid Cell",
+        "quote": "SMELT ends below the Baseline in all 16 cells."
+      }
+    },
+    {
+      "setting": "在 DCLM Core（22 任务）和 MMLU 5-shot 上评估，使用 10 个随机种子。",
+      "result": "SMELT 在 DCLM Completion 上 96/96 对获胜，DCLM Core 上 83/96，MMLU 上 29/30（基线得分高于随机 10 个百分点以上的对）。",
+      "evidence": {
+        "page": 12,
+        "section": "5.1 Downstream performance amplifies the validation loss gap",
+        "quote": "5.1 Downstream performance amplifies the validation loss gap SMELT wins on DCLM Completion in 96 of 96 matched pairs, on DCLM Core in 83 of 96, and on MMLU in 29 of the 30 pairs whose Baseline scores at least 10 percentage points above chance (Figures 5–7)."
+      }
+    },
+    {
+      "setting": "按领域类别计算 CE Gain（在 C=10^21, S≈95%）。",
+      "result": "所有五个类别 CE Gain 均为正，Code 最高（20.4%），Finance 和 Math/STEM 分别为 16.8% 和 16.6%，Knowledge 和 Web 为 14.9% 和 14.8%。",
+      "evidence": {
+        "page": 15,
+        "section": "5.2 SMELT gains most on structured data",
+        "quote": "Code leads at 20.4%; Finance and Math/STEM follow at 16.8% and 16.6%; Knowledge and Web sit at 14.9% and 14.8%."
+      }
+    },
+    {
+      "setting": "按样本长度分桶评估每 token 损失。",
+      "result": "SMELT 的增益集中在长样本：四个最长桶（512–4096 tokens）的平均归一化增益是四个最短桶（32–256 tokens）的 1.52 倍。",
+      "evidence": {
+        "page": 16,
+        "section": "5.3 Gain grows with sample length and in-context examples",
+        "quote": "SMELT’s gain concentrates on long samples: the mean normalized gain over the four longest buckets (512–4096 tokens) is 1.52× the mean over the four shortest (32–256 tokens)."
+      }
+    },
+    {
+      "setting": "在 16 个 few-shot 任务上扫描上下文示例数 k∈{0,1,2,4,8}（部分任务至 32）。",
+      "result": "两架构差距在 k=0 时为 0.9 pp，提供演示后（k=1）扩大至 1.9 pp，并持续至 k=8。在 Dyck 语言任务上，k=32 时 SMELT 达 29.8% vs 基线 26.4%。",
+      "evidence": {
+        "page": 16,
+        "section": "5.3 Gain grows with sample length and in-context examples",
+        "quote": "The gap between the two architectures is 0.9 pp at k = 0 and widens to 1.9 pp once demonstrations are provided (k = 1); it then holds through k = 8."
+      }
+    },
+    {
+      "setting": "机制分析：在 1M token 验证样本上探测专家路由、残差更新和注意力模式。",
+      "result": "第二次访问复用核心专家子集（重叠 2-3 个，远高于随机），残差更新更大且方向一致，Q/K 保持相似而 V 发散，注意力汇聚减少。",
+      "evidence": {
+        "page": 17,
+        "section": "6.1 Do the two visits activate the same experts?",
+        "quote": "The router reuses a core subset and diversifies the rest."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "设计消融仅在 200M 规模（最多 3.9B 非嵌入参数）进行，最优循环跨度或次数在更大规模可能不同。",
+      "evidence": {
+        "page": 22,
+        "section": "7 Conclusion and Future Work",
+        "quote": "Due to compute constraints, we conduct the design ablations at the 200M scale (up to 3.9B non-embedding parameters); the optimal loop span or count may differ at larger scales."
+      }
+    },
+    {
+      "point": "仅研究最简单的循环形式：重复连续块且完全共享权重。",
+      "evidence": {
+        "page": 22,
+        "section": "7 Conclusion and Future Work",
+        "quote": "We also study only the simplest form of looping: repeating a contiguous block with fully shared weights."
+      }
+    },
+    {
+      "point": "预算匹配基于算术 FLOPs、参数和 KV cache 大小，而非墙钟时间；串行块重执行和稀疏路由可能引入硬件效率差距。",
+      "evidence": {
+        "page": 22,
+        "section": "7 Conclusion and Future Work",
+        "quote": "Separately, our budget matching equates arithmetic FLOPs, parameters, and KV-cache size, not wall-clock cost; serial block re-execution and sparse routing might introduce hardware-efficiency gaps that require systems-level optimization to close."
+      }
+    },
+    {
+      "point": "第二次访问中哪些机制负责增益仍不清楚；第 6 节的探针是描述性的，而非因果性的。",
+      "evidence": {
+        "page": 23,
+        "section": "7 Conclusion and Future Work",
+        "quote": "Finally, understanding exactly which mechanisms inside the second visit are responsible for the gain remains an open question; our probes in Section 6 offer a descriptive starting point, and we expect future work to build on it toward a causal account."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 MoE 架构，未验证 SMELT 配方在稠密 Transformer 上的有效性。",
+    "Wiki 推断：缩放定律拟合基于内部语料和特定训练协议（WSD 调度），可能不直接迁移到其他数据分布或训练设置。",
+    "Wiki 推断：下游评估限于 DCLM Core 和 MMLU，未涵盖更广泛的任务（如代码生成、数学推理等），因此优势的普遍性有限。"
+  ],
+  "concepts": [
+    "SMELT",
+    "Compute-matched looping",
+    "Mixture-of-Experts",
+    "Scaling laws",
+    "Attention sink",
+    "Budget matching"
+  ],
+  "research_questions": [
+    "在紧密匹配每 token FLOPs、总参数和 KV cache 的前提下，循环是否能给 MoE Transformer 带来架构优势？",
+    "SMELT 配方（循环中间一半层两次）在不同规模和稀疏度下是否一致优于未循环基线？",
+    "循环带来的性能提升在验证损失之外如何体现，其内部机制是什么？"
+  ],
+  "study_questions": [
+    "SMELT 如何通过预算匹配在增加有效深度的同时保持每 token FLOPs、参数和 KV cache 不变？",
+    "为什么循环中间一半层比全栈循环效果更好？请结合消融实验数据说明。",
+    "SMELT 在下游任务上的增益为何超过验证损失预测？文中提出了哪些可能的解释？"
+  ],
+  "audit_notes": [
+    "作者单位映射：原文仅列出机构编号，未提供作者与机构的显式对应，因此所有映射状态应改为 'inferred' 而非 'explicit'。",
+    "相关工作中 Universal Transformer 的 limitation 引用了第3页的通用批评，但该批评针对的是 'most other works'，并非特指 Universal Transformer，因此 limitation 表述应更谨慎，或改为基于该通用批评的推断。",
+    "相关工作中 MoEUT 的 limitation 原文未明确提及，属于推断，应标注为 wiki_comparison 或删除。",
+    "相关工作中 RINS 的 limitation 原文明确说 'whereas we additionally match the token budget'，因此 limitation 应为 '未匹配 token 预算'，但 claim_origin 应为 paper_authors，已正确。",
+    "方法中 '循环中间一半层（而非全栈）效果最佳' 的 evidence 引用了表格数据，但未直接引用结论句，应补充或调整引用。",
+    "优势中 'SMELT 在下游基准上的增益超过验证损失预测' 的 evidence 引用了 'The residual is positive...'，但该句未明确提及 'Code 领域和长样本'，应拆分或调整。",
+    "实验设置中 '使用 10 个随机种子' 原文为 '10 independent random seeds'，但仅用于 few-shot 任务，零样本任务为单次运行，应澄清。",
+    "wiki_limitations 中的推断均基于原文信息，但未提供 evidence，应补充或标注为推断。"
+  ],
+  "audit_issues": []
+}

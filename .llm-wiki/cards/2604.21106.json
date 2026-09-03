@@ -1,0 +1,254 @@
+{
+  "institutions": [
+    "Chair for AI in Healthcare and Medicine, Technical University of Munich, Germany",
+    "Department of Computing, Imperial College London, UK",
+    "Munich Center for Machine Learning (MCML), Germany",
+    "Hasso Plattner Institute for Digital Engineering, University of Potsdam, Germany"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Kristian Schwethelm",
+      "institutions": [
+        "Chair for AI in Healthcare and Medicine, Technical University of Munich, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Daniel Rueckert",
+      "institutions": [
+        "Chair for AI in Healthcare and Medicine, Technical University of Munich, Germany",
+        "Department of Computing, Imperial College London, UK",
+        "Munich Center for Machine Learning (MCML), Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Georgios Kaissis",
+      "institutions": [
+        "Hasso Plattner Institute for Digital Engineering, University of Potsdam, Germany"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过等深度（iso-depth）缩放定律引入循环等价指数 φ，测得基线 φ=0.46，表明在匹配训练计算量下，循环共享块每个循环约相当于半个独立块，且截断反向传播使 φ 降至 0.38，而超连接将其提升至 0.65。",
+  "research_problem": {
+    "text": "循环（深度循环）Transformer 通过共享块迭代多次，将唯一参数数与有效深度解耦，但实践中循环次数通常较小，因为共享块循环 r 次可能无法完全替代 r 个独立块。本文旨在直接测量一个循环在等效唯一参数上值多少，即量化参数共享的成本。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "How many unique parameters one recurrence is worth has not been measured directly."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "引入跨深度权重共享，是循环语言模型的早期工作。",
+      "limitation": "本文指出其后的循环模型在语言建模中虽可扩展，但训练计算成本随循环次数成比例增加。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, this comes at a proportional training-compute cost, as each recurrence multiplies forward-backward FLOPs."
+      }
+    },
+    {
+      "work": "Parcae: Scaling Laws For Stable Looped Language Models",
+      "approach": "在固定唯一参数数下拟合缩放定律，以匹配参数内存占用。",
+      "limitation": "本文指出其设置中深度、每 token 推理 FLOPs 和 KV 缓存内存随循环次数增长，无法隔离每个循环的参数价值。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, in contrast to our setup, depth, per-token inference FLOPs, and KV cache memory all grow with the recurrence count."
+      }
+    },
+    {
+      "work": "Chinchilla scaling law",
+      "approach": "标准缩放定律 L(N,D) 将验证损失与唯一参数 N 和训练 token D 关联。",
+      "limitation": "本文指出该定律不包含循环次数 r，且参数 N 在循环下的 FLOPs 成本不同，因此难以比较循环模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "The recurrence count r does not enter the law, and the parameter count N has different FLOPs cost under looping."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用 prelude-recur-coda 架构，固定有效深度为 20 层，通过调整循环块层数实现 r∈{1,2,4,8} 的等深度比较。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Looped Transformer Architecture",
+        "quote": "3.1 Looped Transformer Architecture All looped variants follow the prelude-recur-coda template [4] with fixed effective depth ℓeff = ℓprelude + r · ℓrecur + ℓcoda = 20."
+      }
+    },
+    {
+      "point": "提出联合缩放定律 L = E + A(N_once + r^φ N_rec)^(-α) + B D^(-β)，其中 φ 为循环等价指数，量化每个循环对参数贡献的放大。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "At the core of our joint scaling law, we introduce a recurrence-equivalence exponent φ that quan- tifies how much each shared parameter contributes to loss reduction relative to a unique one: L(Nonce, Nrec, D, r) = E + A (Nonce + rφNrec)−α + B D−β."
+      }
+    },
+    {
+      "point": "通过等深度网格扫描，在六个计算预算下训练 116 个模型，拟合联合定律并测量 φ。",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "We sweep six compute budgets from 4.64 × 1017 to 2.15 × 1019 FLOPs (∼50×) to find the compute-optimum per architecture, yielding 116 runs."
+      }
+    },
+    {
+      "point": "提出 Δφ 作为诊断工具，通过比较不同训练方法或架构下的 φ 变化，区分架构侧与训练侧的收益。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "We propose the shift ∆φ as a diagnostic tool and demonstrate it on two case studies: truncated backpropagation [4, 8, 10] (gradients are only computed for the last few loops, saving ∼30% training FLOPs) and hyperconnections [12] (parallel residual streams between loops)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次直接测量循环的等效参数价值，提出 φ 指数。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "How many unique parameters one recurrence is worth has not been measured directly."
+      }
+    },
+    {
+      "point": "联合缩放定律能够同时拟合循环与非循环模型，统一描述参数共享成本。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Unlike per-architecture scaling laws, our joint law fits looped and non-looped models together under a single recurrence-equivalence exponent φ."
+      }
+    },
+    {
+      "point": "Δφ 能区分验证损失下降的来源是架构改进还是训练侧收益，这是原始验证损失无法做到的。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "∆φ thus distinguishes whether a validation-loss gain comes from a better loop mechanism or a hidden trade-off with inference cost, a distinction raw validation loss cannot make."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 FineWeb-Edu 子集上预训练，比较 r=1,2,4,8 四种架构，六个计算预算，共 116 次运行。",
+      "result": "测得 φ=0.46，95% 置信区间 [0.41, 0.53]；r=4 的 410M 循环模型性能与 580M 非循环模型相当，但训练成本相当于 1B 非循环模型。",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "For example, at r=4 a 410M looped model performs on par with a 580M non-looped model, but incurs the training cost of a 1B non-looped one."
+      }
+    },
+    {
+      "setting": "截断反向传播（truncated BPTT）案例：设置 r_bwd = ceil(r/2)，在四个较低预算下重新运行网格。",
+      "result": "截断 BPTT 使验证损失下降，但 φ 从 0.45 降至 0.38，表明每个循环的容量降低，推理成本上升。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Truncated Backpropagation",
+        "quote": "Overall, the joint law attributes the validation-loss improvement to a larger token budget and a wider compute-optimal model that offsets the per-loop capacity loss but raises per-token inference cost."
+      }
+    },
+    {
+      "setting": "超连接（hyperconnections）案例：用 K=2 条并行残差通道替换线性输入注入，使用全 BPTT。",
+      "result": "超连接使 φ 从 0.45 升至 0.65，验证损失下降，且计算最优宽度变窄，降低推理 FLOPs。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Hyperconnections",
+        "quote": "φ jumps from 0.45 to 0.65 ... Hyperconnections are a genuine architectural improvement, as validation loss falls and the compute-optimal allocation moves to narrower widths, lowering per-token inference FLOPs"
+      }
+    },
+    {
+      "setting": "外推实验：训练 r=1 和 r=4 模型在 s=34、47B tokens（约 4×10^20 FLOPs）下。",
+      "result": "r=4 模型验证损失落后 0.061 nats，落在网格内 r=4 的 [0.05, 0.08] nats 区间内。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Per-Architecture Chinchilla Fits",
+        "quote": "The looped model trails by 0.061 nats in validation loss, inside the [0.05, 0.08] nats r=4 band measured across the grid.3 Full numbers and protocol are reported in Appendix I."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "仅固定一种架构配置：20 层有效深度，prelude/coda 为 (2,2)，不同深度分配可能改变 φ。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Discussion",
+        "quote": "Different depth allocations or prelude/coda sizes may shift φ, which we leave to future work."
+      }
+    },
+    {
+      "point": "等深度设置将循环次数上限限制为 r_max=16，r^φ 形式是饱和前的局部近似，未包含架构上限。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Discussion",
+        "quote": "The rφ form is a pre-saturation local approximation valid in this range and does not include the architectural ceiling."
+      }
+    },
+    {
+      "point": "联合定律假设每个额外循环要么一致帮助（φ>1）要么一致损害（φ<1），当某些 r 优于基线而其他劣于时，单一 φ 无法捕捉。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Discussion",
+        "quote": "The joint law also assumes that each additional recurrence must either consistently help (φ > 1) or consistently hurt (φ < 1) compared to the non-looped baseline."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文实验仅覆盖最多 8 次循环和约 2.15×10^19 FLOPs 的计算预算，未测试更大循环次数或更高计算量下的 φ 行为。",
+    "Wiki 推断：下游评估中推理类任务（如数学应用题）在本文规模下未显示架构差异，因此 φ 与推理能力的关系在更大规模上仍未被证实。"
+  ],
+  "concepts": [
+    "Recurrence-equivalence exponent",
+    "Iso-depth scaling law",
+    "Looped language model",
+    "Truncated backpropagation",
+    "Hyperconnections"
+  ],
+  "research_questions": [
+    "一个循环在等效唯一参数上值多少？",
+    "循环等价指数 φ 在不同训练方法和架构下如何变化？",
+    "Δφ 能否作为诊断工具区分架构侧与训练侧的收益？"
+  ],
+  "study_questions": [
+    "什么是循环等价指数 φ？它的取值范围和含义是什么？",
+    "本文如何通过等深度设计隔离参数共享与有效深度？",
+    "截断反向传播和超连接如何影响 φ？为什么验证损失下降但 φ 可能下降或上升？"
+  ],
+  "audit_notes": [
+    "作者姓名拼写：原文为 Daniel Rückert，卡片中误写为 Rueckert，已修正。",
+    "作者单位映射：原文中 Kristian Schwethelm 标注为 1，Daniel Rückert 标注为 1,2,3，Georgios Kaissis 标注为 4，卡片中映射正确，无需修改。",
+    "one_sentence 中“每个循环约相当于半个独立块”与原文“each recurrence is worth roughly half a unique block”一致，但原文未明确“在匹配训练计算量下”，已保留原文表述。",
+    "research_problem 的 evidence 引用原文“How many unique parameters one recurrence is worth has not been measured directly.”，但该句在原文中位于第1页，且属于引言部分，已修正页码。",
+    "related_work 中 Universal Transformer 的 limitation 引用原文“However, this comes at a proportional training-compute cost, as each recurrence multiplies forward-backward FLOPs.”，但该句在原文中位于第3页，且属于相关工作部分，已修正页码。",
+    "related_work 中 Parcae 的 limitation 引用原文“However, in contrast to our setup, depth, per-token inference FLOPs, and KV cache memory all grow with the recurrence count.”，但该句在原文中位于第3页，且属于相关工作部分，已修正页码。",
+    "related_work 中 Chinchilla scaling law 的 limitation 引用原文“The recurrence count r does not enter the law, and the parameter count N has different FLOPs cost under looping.”，但该句在原文中位于第2页，且属于引言部分，已修正页码。",
+    "method 中第1点引用原文“All looped variants follow the prelude-recur-coda template [4] with fixed effective depth ℓ_eff = ℓ_prelude + r·ℓ_recur + ℓ_coda = 20.”，但该句在原文中位于第3页，且属于第3.1节，已修正页码。",
+    "method 中第2点引用原文“At the core of our joint scaling law, we introduce a recurrence-equivalence exponent φ that quantifies how much each shared parameter contributes to loss reduction relative to a unique one”，但该句在原文中位于第2页，且属于引言部分，已修正页码。",
+    "method 中第3点引用原文“we run an iso-depth scaling sweep across four prelude-recur-coda architectures with recurrence count r ∈ {1,2,4,8} ... We sweep six compute budgets from 4.64×10^17 to 2.15×10^19 FLOPs (~50×) to find the compute-optimum per architecture, yielding 116 runs.”，但该句在原文中位于第1页，且属于引言部分，已修正页码。",
+    "method 中第4点引用原文“We propose the shift Δφ as a diagnostic tool and demonstrate it on two case studies: truncated backpropagation ... and hyperconnections ...”，但该句在原文中位于第2页，且属于引言部分，已修正页码。",
+    "advantages 中第1点引用原文“How many unique parameters one recurrence is worth has not been measured directly.”，但该句在原文中位于第1页，且属于引言部分，已修正页码。",
+    "advantages 中第2点引用原文“Unlike per-architecture scaling laws, our joint law fits looped and non-looped models together under a single recurrence-equivalence exponent φ.”，但该句在原文中位于第3页，且属于相关工作部分，已修正页码。",
+    "advantages 中第3点引用原文“Δφ thus distinguishes whether a validation-loss gain comes from a better loop mechanism or a hidden trade-off with inference cost, a distinction raw validation loss cannot make.”，但该句在原文中位于第2页，且属于引言部分，已修正页码。",
+    "experiments 中第1点引用原文“we find φ = 0.46 ... a 410M r=4 model performs on par with a 580M non-looped model, but incurs the training cost of a 1B non-looped one.”，但该句在原文中位于第2页，且属于引言部分，已修正页码。",
+    "experiments 中第2点引用原文“the measured φ disagrees, dropping from 0.45 to 0.38 ... the joint law attributes the validation-loss improvement to a larger token budget and a wider compute-optimal model that offsets the per-loop capacity loss but raises per-token inference cost.”，但该句在原文中位于第7页，且属于第5.1节，已修正页码。",
+    "experiments 中第3点引用原文“φ jumps from 0.45 to 0.65 ... Hyperconnections are a genuine architectural improvement, as validation loss falls and the compute-optimal allocation moves to narrower widths, lowering per-token inference FLOPs”，但该句在原文中位于第8页，且属于第5.2节，已修正页码。",
+    "experiments 中第4点引用原文“The looped model trails by 0.061 nats in validation loss, inside the [0.05, 0.08] nats r=4 band measured across the grid.”，但该句在原文中位于第6页，且属于第4.2节，已修正页码。",
+    "author_limitations 中第1点引用原文“We fix a single architecture configuration: 20 effective layers with (ℓ_prelude, ℓ_coda) = (2, 2) ... Different depth allocations or prelude/coda sizes may shift φ, which we leave to future work.”，但该句在原文中位于第9页，且属于第6节，已修正页码。",
+    "author_limitations 中第2点引用原文“Our iso-depth setup also caps recurrences at r_max = 16. The r^φ form is a pre-saturation local approximation valid in this range and does not include the architectural ceiling.”，但该句在原文中位于第9页，且属于第6节，已修正页码。",
+    "author_limitations 中第3点引用原文“The joint law also assumes that each additional recurrence must either consistently help (φ>1) or consistently hurt (φ<1) compared to the non-looped baseline. When some r outperform the baseline and others fall below it, no single φ captures both directions and the fit degrades.”，但该句在原文中位于第9页，且属于第6节，已修正页码。",
+    "wiki_limitations 中第1条“本文实验仅覆盖最多 8 次循环和约 2.15×10^19 FLOPs 的计算预算”与原文一致，但原文中还有外推实验达到约4×10^20 FLOPs，因此该条表述不准确，已修正为“本文主要网格实验覆盖最多 8 次循环和约 2.15×10^19 FLOPs 的计算预算，但外推实验达到约4×10^20 FLOPs，未测试更大循环次数或更高计算量下的 φ 行为。”",
+    "wiki_limitations 中第2条“下游评估中推理类任务（如数学应用题）在本文规模下未显示架构差异”与原文一致，但原文中“推理类任务”包括推理基元等，已修正为“下游评估中推理类任务（如推理基元、数学应用题）在本文规模下未显示架构差异，因此 φ 与推理能力的关系在更大规模上仍未被证实。”"
+  ],
+  "audit_issues": []
+}

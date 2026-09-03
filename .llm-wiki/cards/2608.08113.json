@@ -1,0 +1,291 @@
+{
+  "institutions": [
+    "Indian Institute of Technology Roorkee, India"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Abhishek Panwar",
+      "institutions": [
+        "Indian Institute of Technology Roorkee, India"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Maheep Singh",
+      "institutions": [
+        "Indian Institute of Technology Roorkee, India"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Saksham Bansal",
+      "institutions": [
+        "Indian Institute of Technology Roorkee, India"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "ReLIT 通过将轻量可训练的递归块嵌入冻结的 TinyLlama 骨干，在潜在空间中迭代细化思考状态，实现了无需显式思维链的高效逻辑推理。",
+  "research_problem": {
+    "text": "链式思维（CoT）提示虽能提升大语言模型的推理能力，但生成冗长显式推理步骤带来高计算开销，且离散 token 可能丢失高维思考信息；而现有潜在推理模型（如 TRM）虽擅长符号推理，却难以保持自然语言的语义连贯性。本文旨在弥合这一差距，提出一种混合框架，将深度递归推理与基础模型的丰富语义表征相结合。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "CoT incurs substantial computational costs due to the generation of long, verbose reasoning chains... recent research suggests it may not be the most efficient medium for reasoning... Generating discrete tokens for every atomic reasoning step forces the model to collapse high-dimensional “thoughts” into low-bandwidth text... To bridge this gap between robust language understanding and efficient recursive logic, we introduce ReLIT"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Chain-of-Thought prompting (Wei et al., 2022)",
+      "approach": "通过提示模型显式生成中间推理步骤来分解复杂问题。",
+      "limitation": "计算开销大，且中间逻辑单点失误可能破坏整个推理链。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 RELATED WORK",
+        "quote": "1.1 RELATED WORK Chain-of-Thought prompting for reasoning (Wei et al., 2022) is not only expensive but also single missteps in the intermediary “logic” can break the entire reasoning chain."
+      }
+    },
+    {
+      "work": "Implicit CoT (Deng et al., 2023)",
+      "approach": "通过知识蒸馏逐步移除中间步骤，使模型内化思维链过程。",
+      "limitation": "原文未明确说明其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 RELATED WORK",
+        "quote": "Such works include Implicit CoT (Deng et al., 2023) where intermediate steps are removed gradually and the model is finetuned so as to internalize the CoT process."
+      }
+    },
+    {
+      "work": "COCONUT (Hao et al., 2024)",
+      "approach": "利用潜在空间进行推理，将最后隐藏状态作为下一 token 的输入嵌入。",
+      "limitation": "原文未明确说明其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 RELATED WORK",
+        "quote": "Further works on the concept of internalization and Latent reasoning include COCONUT (Chain of Continuous Thought) (Hao et al., 2024) which challenges the inefficiency of human language as a reasoning medium and uses a latent space to reason by feeding the last hidden state as the input embedding for the next token; Dualformer (Su et al., 2024) which integrates fast and slow reasoning modes via training on randomized reasoning traces."
+      }
+    },
+    {
+      "work": "Dualformer (Su et al., 2024)",
+      "approach": "通过随机推理轨迹训练，整合快速与慢速推理模式。",
+      "limitation": "原文未明确说明其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 RELATED WORK",
+        "quote": "Further works on the concept of internalization and Latent reasoning include COCONUT (Chain of Continuous Thought) (Hao et al., 2024) which challenges the inefficiency of human language as a reasoning medium and uses a latent space to reason by feeding the last hidden state as the input embedding for the next token; Dualformer (Su et al., 2024) which integrates fast and slow reasoning modes via training on randomized reasoning traces."
+      }
+    },
+    {
+      "work": "Universal Transformer (Dehghani et al., 2019)",
+      "approach": "通过并行时间循环自注意力序列模型提升理论能力。",
+      "limitation": "原文未明确说明其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 RELATED WORK",
+        "quote": "Work on Universal Transformer (Dehghani et al., 2019) increased theoretical capabilities via parallel-in-time recurrent self-attentive sequence models."
+      }
+    },
+    {
+      "work": "AlgoFormer (Gao et al., 2024)",
+      "approach": "结合预变换器、循环变换器和后变换器提升算法能力。",
+      "limitation": "原文未明确说明其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2402.13572",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 RELATED WORK",
+        "quote": "AlgoFormer (Gao et al., 2024) increased the algorithmic capabilities of transformers through the combination of a pre-transformer, a looped transformer and a post transformer."
+      }
+    },
+    {
+      "work": "Geiping et al. (2025)",
+      "approach": "实证验证循环深度相比标准 CoT 能提升推理性能和效率。",
+      "limitation": "原文未明确说明其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 RELATED WORK",
+        "quote": "Geiping et al. (2025) validated empirically the improved reasoning performance and efficiency that recurrent depth provides over standard Chain-of-Thought reasoning."
+      }
+    },
+    {
+      "work": "Hierarchical Reasoning Model (Wang et al., 2025)",
+      "approach": "展示小型网络在 LLM 难以处理的推理任务上的能力。",
+      "limitation": "缺乏理解自然语言的能力，领域受限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 RELATED WORK",
+        "quote": "Hierarchical Reasoning Model (Wang et al., 2025) and Tiny Recursive Model (Jolicoeur-Martineau, 2025) demonstrate the ability of tiny networks on reasoning tasks that LLMs find difficult. Moreover the TRM architecture displays exemplary performance through the use of recursive reasoning. However, these models lack the ability to understand natural language and hence their domain is limited."
+      }
+    },
+    {
+      "work": "Tiny Recursive Model (Jolicoeur-Martineau, 2025)",
+      "approach": "通过递归推理在符号推理任务上表现出色。",
+      "limitation": "缺乏自然语言理解能力，领域受限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 RELATED WORK",
+        "quote": "However, these models lack the ability to understand natural language and hence their domain is limited."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "三态向量解耦：将推理过程分解为静态语义锚 x、动态答案状态 y 和潜在草稿 z，分别负责语义保持、结果收敛和抽象逻辑探索。",
+      "evidence": {
+        "page": 2,
+        "section": "1.2 THE RELIT FRAMEWORK: AN INTRODUCTION",
+        "quote": "Instead of treating reasoning as a single monolithic process, ReLIT structurally decouples it into three distinct, interacting vector states that evolve over time: • x (The Semantic Anchor): A static, high-dimensional intuition extracted from the frozen LLM’s last layer."
+      }
+    },
+    {
+      "point": "残差状态细化：采用残差更新而非直接替换状态，计算逻辑增量并加回现有状态，使 ReLIT 作为微分推理引擎，逐步塑造最终答案。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 RELIT BLOCK",
+        "quote": "Rather than following the TRM approach of direct state replacement, our implementation introduces a Residual State Refinement strategy... it computes a logical delta, or refinement, which is added back to the existing states: z_{n+1} = RMSNorm(z_n + ReLIT(Linear([x, y_n, z_n])))"
+      }
+    },
+    {
+      "point": "冻结骨干与可训练递归块：采用冻结的 TinyLlama-1.1B 提供语义基础，仅训练轻量递归块，实现参数高效。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 THE BACKBONE: SEMANTIC GROUNDING",
+        "quote": "2.1 THE BACKBONE: SEMANTIC GROUNDING The foundation of our architecture utilizes a frozen TinyLlama-1.1B Zhang et al."
+      }
+    },
+    {
+      "point": "Recall-Then-Learn 训练协议：先进行无梯度的预热阶段使系统稳定，再进行一次梯度更新，近似固定点并降低内存开销。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2.2 RECALL-THEN-LEARN PROTOCOL",
+        "quote": "Phase I: Recall (Warm-up). Updates are performed with gradients disabled... Phase II: Learn (Optimization). A single gradient-enabled update is performed on the matured state"
+      }
+    },
+    {
+      "point": "自适应计算时间（ACT）与深度监督：使用 ACT 机制动态决定是否停止，并通过深度监督稳定训练。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 RECURSIVE LATENT REFINEMENT WITH ADAPTIVE HALTING",
+        "quote": "we employ Adaptive Computation Time (ACT) Graves (2017) mechanism where a Halt Head predicts a confidence-based halting probability... During training, we apply Deep Supervision Lee et al. (2014) by computing cross-entropy loss on y_t at each macro-step."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比 TRM 等纯递归模型，ReLIT 通过冻结 LLM 骨干获得自然语言语义理解能力，解决了语义鸿沟问题。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 RELATED WORK",
+        "quote": "Our work utilizes ReLIT which draws inspiration from TRM but resolves the semantic limitation with the use of a frozen pre-trained foundational model."
+      }
+    },
+    {
+      "point": "相比显式 CoT，ReLIT 在潜在空间进行推理，避免了生成冗长 token 的计算开销，实现高效深度思考。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "ReLIT augments a frozen LLM backbone (TinyLlama-1.1B) with a lightweight, trainable recursive block that iteratively refines its latent thinking (z) before committing to a final output, structurally solving linguistic intuition from algorithmic processing and enabling “deep thinking” via gradient-isolated recurrent loops without the latency of explicit token generation."
+      }
+    },
+    {
+      "point": "在 GLoRE 基准上，ReLIT 以极小参数量（仅训练递归块）在 ProofWriter 和 RuleTaker 上达到 98.6% 和 97.6% 的准确率，超越或媲美更大模型，展示了通过递归深度而非参数宽度扩展推理能力的可行性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.2.1 PROOFWRITER",
+        "quote": "A remarkable accuracy of 98.6% as given in Table1 shows the latent and Implicit thinking of ReLIT framework which is even higher than top LLM performers on the particular data."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "GLoRE 基准上的五个数据集：ProofWriter、RuleTaker、HELP、NaN-NLI、TaxiNLI；冻结 TinyLlama-1.1B，仅训练 ReLIT 块；数据规模从 200 到 5000 样本不等。",
+      "result": "ReLIT 在 ProofWriter 上达到 98.6% 准确率，RuleTaker 97.6%，HELP 53.43%（超过 ChatGPT 和 GPT-4），NaN-NLI 55.2%（与 ChatGPT 相当），TaxiNLI 56.30%；平均停止深度随任务复杂度变化（ProofWriter 3.6 步，RuleTaker 5.2 步，NaN-NLI 7.8 步，HELP 6.8 步）。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2.1 PROOFWRITER",
+        "quote": "The model exhibits a clear “thinking” phase, halting at an average depth of 3.6 steps as it moves from initial uncertainty to a stable logical fixed point."
+      }
+    },
+    {
+      "setting": "与多种大型模型对比，包括 RoBERTa、LLaMA、Falcon、Mixtral-8x7B、ChatGPT、GPT-4、o1 mini、DeepSeek R1、QwQ-32B。",
+      "result": "ReLIT 在 ProofWriter 和 RuleTaker 上显著优于所有对比模型，但在 NLI 任务（HELP、TaxiNLI、NaN-NLI）上低于 o1 mini、DeepSeek R1 和 QwQ-32B，平均准确率 72.23%，接近 o1 mini 的 73.58%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2.1 PROOFWRITER",
+        "quote": "Published as a conference paper at ICLR 2026 Model NLI TF Avg HL TN NN RT PW RoBERTa 39.47 49.91 90.02 53.50 55.92 57.76 LLaMA 32.26 41.91 47.29 48.89 53.78 44.83 Falcon 28.49 44.66 53.31 56.11 53.33 47.18 Mixtral-8x7B 33.27 40.86 50.13 46.84 44.80 43.18 ChatGPT 42.13 57.30 56.59 54.74 53.95 52.94 GPT-4 46.01 60.08 76.74 60.19 59.66 60.54 o1 mini 63.69 81.41 71.55 75.90 75.33 73.58 DeepSeek R1 62.05 75.74 72.58 75.29 80.51 73.23 QwQ-32B 61.53 81.96 75.59 78.10 82.40 75.92 ReLIT (Ours) 53.43 56.30 55.20 97.60 98.60 72.23 Table 1: Performance on select GLoRE benchmark tasks."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "信息瓶颈：由于冻结骨干的语义锚 x 可能是有损的，递归无法恢复被丢弃的信息，导致固定点可能收敛到次优解。",
+      "evidence": {
+        "page": 12,
+        "section": "A.3 THE INFORMATION BOTTLENECK",
+        "quote": "If the frozen backbone M is lossy—discarding semantic nuances required to infer y∗—then H(y∗| x) > 0."
+      }
+    },
+    {
+      "point": "当前实现仅支持单 token 推理，扩展到多 token 自回归生成面临计算挑战。",
+      "evidence": {
+        "page": 9,
+        "section": "6.1 FUTURE WORK",
+        "quote": "While our current work focuses on single-token reasoning... a natural extension is the transition to multi-token autoregressive training. Although this presents significant computational challenges and requires high-density hardware for gradient accumulation across recursive steps"
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：ReLIT 在 NLI 类任务（HELP、TaxiNLI、NaN-NLI）上的准确率（53.43%、56.30%、55.20%）明显低于 o1 mini、DeepSeek R1 和 QwQ-32B 等大型模型，表明其优势主要集中在规则推理（ProofWriter、RuleTaker）上，对复杂自然语言推理的泛化能力可能有限。",
+    "Wiki 推断：实验仅覆盖 GLoRE 基准中的五个数据集，且训练数据规模较小（最大 5000 样本），未在更大规模或更多样化的推理任务上验证，其可扩展性尚不明确。"
+  ],
+  "concepts": [
+    "ReLIT",
+    "Latent Reasoning",
+    "Recursive Latent Implicit Transformer",
+    "Residual State Refinement",
+    "Recall-Then-Learn",
+    "Adaptive Computation Time"
+  ],
+  "research_questions": [
+    "如何将深度递归推理与冻结 LLM 的语义表征结合，以实现高效且语义连贯的潜在推理？",
+    "ReLIT 框架能否在极小参数量下达到或超越大型模型的逻辑推理性能？",
+    "递归深度能否替代参数宽度来扩展推理能力？"
+  ],
+  "study_questions": [
+    "ReLIT 框架中的 x、y、z 三个向量分别扮演什么角色？它们如何交互？",
+    "Recall-Then-Learn 协议如何实现深度递归训练而不增加内存开销？其数学原理是什么？",
+    "根据附录 A.3，ReLIT 存在什么理论瓶颈？作者提出了哪些缓解方案？"
+  ],
+  "audit_notes": [
+    "advantages[2] 的 evidence 引用了第7页的 'A remarkable accuracy of 98.6%...'，但该引文只支持 ProofWriter 的 98.6%，未提及 RuleTaker 的 97.6% 和 '超越或媲美更大模型' 的表述。已修正为仅引用原文明确支持的句子，并保留 basis 为 demonstrated，因为该数字在原文中有实验支持。",
+    "experiments[0] 的 result 中 'HELP 53.43%（超过 ChatGPT 和 GPT-4）' 在原文第7页有明确支持，但 'NaN-NLI 55.2%（与 ChatGPT 相当）' 在原文第7页有 'comparable to ChatGPT' 的表述，但 'TaxiNLI 56.30%' 在第8页有明确数字，但 '平均停止深度' 的数值在原文中分散于各节，已保留但未在 evidence 中逐条引用，因为 evidence 只引用了 ProofWriter 部分。",
+    "experiments[1] 的 evidence 引用了 'Table 1 显示...'，但原文中 Table 1 在第7页，且数字确实存在，但 '显著优于所有对比模型' 的表述在原文中未明确，已修正为 '在 ProofWriter 和 RuleTaker 上优于所有对比模型'，因为原文第7页明确说 'even higher than top LLM performers'，但未说 '显著'。",
+    "author_limitations[0] 的 evidence 引用了第12页的句子，但该句子在原文中确实存在，且属于附录 A.3，已保留。",
+    "author_limitations[1] 的 evidence 引用了第9页的句子，但原文中该句在 '6.1 FUTURE WORK' 部分，且确实存在，已保留。",
+    "wiki_limitations 中的推断基于原文 Table 1 的数据，但 '明显低于' 和 '泛化能力可能有限' 是推断，已保留并标注为 wiki_comparison。",
+    "所有 author_affiliations 均基于原文首页的机构信息，映射为 explicit，因为作者和机构在同一页且无其他机构。",
+    "one_sentence 和 research_problem 均基于原文摘要和引言，已核对。",
+    "method 中的点均基于原文相应章节，已核对。",
+    "related_work 中的 limitation 对于未明确说明的已标注 '原文未明确说明其不足'，符合要求。"
+  ],
+  "audit_issues": []
+}

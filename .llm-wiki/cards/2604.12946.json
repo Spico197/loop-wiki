@@ -1,0 +1,242 @@
+{
+  "institutions": [
+    "University of California, San Diego",
+    "Together AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Hayden Prairie",
+      "institutions": [
+        "University of California, San Diego",
+        "Together AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zachary Novack",
+      "institutions": [
+        "University of California, San Diego"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Taylor Berg-Kirkpatrick",
+      "institutions": [
+        "University of California, San Diego"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Daniel Y. Fu",
+      "institutions": [
+        "University of California, San Diego",
+        "Together AI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Parcae 通过将循环语言模型建模为残差流上的非线性时变动力系统，并约束注入参数的谱范数来保证稳定性，从而在固定参数预算下实现可预测的训练与测试时缩放定律。",
+  "research_problem": {
+    "text": "传统固定深度架构通过增加参数量或数据来提升质量，但内存占用大；循环架构通过循环利用同一块层来增加FLOPs，但训练不稳定，存在残差爆炸和损失尖峰。本文研究如何稳定循环架构并利用其作为可预测的缩放轴。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Unfortunately, prior research [27, 36, 49] and our work observe these models’ training to be unstable, exhibiting residual state explosion and loss spikes."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Recurrent Depth Models (RDMs) [27]",
+      "approach": "采用中间循环架构，使用拼接注入，结合Pre-和Post-Norm来稳定训练。",
+      "limitation": "训练不稳定，需要敏感的超参数选择和残差归一化；其注入参数化导致边际稳定或不稳定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Existing Middle-Looped Architectures",
+        "quote": "Geiping et al. [27] found looped models unstable at scale and adopted a block pattern, combining Pre- and Post-Norm to normalize the residual"
+      }
+    },
+    {
+      "work": "Looped Transformers with addition injection [86]",
+      "approach": "使用加法注入，即 h_{t+1} = R(h_t + e)。",
+      "limitation": "其线性化系统是边际稳定的（谱半径等于1），可能导致振荡。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2311.12424",
+      "evidence": {
+        "page": 5,
+        "section": "3 Understanding Instability in Looped Architectures",
+        "quote": "As shown in Table 1, prior work [27, 86] chooses parameterizations of A such that ρ(A) = 1 or ρ(A) is unconstrained."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQs) [7]",
+      "approach": "通过求根找到不动点，使用隐式微分，内存恒定。",
+      "limitation": "本文聚焦于显式反向传播的循环模型，未采用隐式微分。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 21,
+        "section": "B Extended Literature Review",
+        "quote": "DEQs find the equilibrium points via root-finding to approximate an infinite depth network. However, unlike looped architectures trained with truncated backpropagation, a key advantage of DEQ models is their use of implicit differentiation through infinite depth"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将循环前向过程重铸为残差流上的非线性时变动力系统，并线性化得到LTI系统，分析谱范数条件。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Understanding Instability in Looped Architectures",
+        "quote": "Our key insight is to recast the forward pass as a dynamical system over the residual stream."
+      }
+    },
+    {
+      "point": "Parcae 将连续参数 A 参数化为负对角矩阵，并通过 ZOH 离散化得到谱半径小于1的稳定系统。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Block Design and Stable Parameterization of Parcae",
+        "quote": "While many formulations of A would work, ensuring negative eigenvalues in the diagonal case is simple and cheap."
+      }
+    },
+    {
+      "point": "引入 prelude 归一化层，对输入 e 进行归一化，防止后期损失尖峰。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Block Design and Stable Parameterization of Parcae",
+        "quote": "B is left unconstrained; however, we introduce a normalization layer to the input e to further stabilize training (see Section J for ablation)."
+      }
+    },
+    {
+      "point": "采用 per-sequence 深度采样，以更准确地估计训练目标中的期望，减少损失尖峰。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Stable Training Algorithms for Parcae",
+        "quote": "Thus, we introduce a per-sequence depth sampling algorithm within a micro-batch, which we empirically observe to reduce loss spikes (ablation in Section G)."
+      }
+    },
+    {
+      "point": "修改截断反向传播的采样方式，避免分布失配，改善对不同测试时循环次数的泛化。",
+      "evidence": {
+        "page": 28,
+        "section": "H Sampling of Truncated Recurrence",
+        "quote": "We propose making a minor algorithmic fix to the sampling method, which can be observed in Algorithm 4."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比先前循环模型，Parcae 训练更稳定，在更广的学习率范围内收敛。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3 Understanding Instability in Looped Architectures",
+        "quote": "Table 2 ... Parcae ... √ for all learning rates up to 1e-3, while Base and Res. Norm fail at higher rates."
+      }
+    },
+    {
+      "point": "在参数和数据匹配条件下，Parcae 相比 RDM 和 Transformer 取得更低的验证困惑度和更高的下游分数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Parcae Improves End-to-End Quality",
+        "quote": "Table 5 shows that Parcae reduces validation perplexity by 4.3–9.2% and improves Core and Core-Extended Scores by up to 2.99 and 1.18 points, respectively."
+      }
+    },
+    {
+      "point": "Parcae 在固定参数预算下，通过循环增加FLOPs，可匹配两倍大小Transformer的质量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Parcae Improves End-to-End Quality",
+        "quote": "We find that our 770M Parcae model achieves quality comparable to the 1.3B Transformer on Core [45] with roughly half the parameters."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "对比 RDM：100M 和 350M 模型，在 Huginn 数据集上训练，评估验证困惑度、WikiText 及多个下游任务。",
+      "result": "Parcae 在验证集上困惑度降低 6.2%（100M）和 9.1%（350M），下游平均分提升最多 1.8 点。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Parcae Improves End-to-End Quality",
+        "quote": "Table 3 shows that Parcae reduces perplexity by up to 6.2 % and 9.1 % on a held-out validation set and WikiText [50] against prior RDMs [27], while additionally performing up to 1.8 points better on the average of several downstream benchmarks."
+      }
+    },
+    {
+      "setting": "对比 Transformer：140M 至 1.3B 参数，在 FineWeb-Edu 上训练，评估验证困惑度、Lambada、Core 和 Core-Extended。",
+      "result": "Parcae 在验证困惑度上降低 4.3–9.2%，Core 和 Core-Extended 分数最高提升 2.99 和 1.18 点；770M Parcae 的 Core 分数与 1.3B Transformer 相当。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Parcae Improves End-to-End Quality",
+        "quote": "Table 5 shows that PARCAE reduces validation perplexity by 4.3–9.2% and improves Core and Core-Extended Scores by up to 2.99 and 1.18 points, respectively. We find that our 770M PARCAE model achieves quality comparable to the 1.3B Transformer on Core [45] with roughly half the parameters."
+      }
+    },
+    {
+      "setting": "IsoFLOP 训练缩放：140M 和 370M 模型，固定 FLOP 预算，变化 μ_rec 和 token 数。",
+      "result": "最优 μ_rec 和 token 数遵循幂律，指数约为 γ_μ≈0.40 和 γ_D≈0.78；循环与数据应同时增加。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 Looping as an Orthogonal Scaling Axis in Training",
+        "quote": "Using a parabolic fit, we extract the optimal µrec and token budget at each FLOP level, finding that both follow predictable power laws (Figure 5) with consistent exponents (γµ ≈0.40, γD ≈0.78)."
+      }
+    },
+    {
+      "setting": "测试时缩放：140M 和 370M 模型，固定数据预算，训练 μ_rec∈{2,4,6,8,10,12}，评估至 T=24。",
+      "result": "测试时损失遵循饱和指数衰减，拟合误差低；统一缩放定律在 held-out 模型上预测误差 0.85–1.31%。",
+      "evidence": {
+        "page": 10,
+        "section": "5.3 Test-Time Scaling Laws of Parcae",
+        "quote": "We find that the test-time scaling curves are well-described by a saturating exponential decay of the form: L(T) = L∞+ Ze−z·T ."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "缩放定律观察仅限于小规模架构，未验证大规模 FLOP 预算下的表现。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Discussion and Future Work",
+        "quote": "our observations are limited to small architectures. It remains to be seen if Parcae compares favorably when scaling these observations to large FLOP budgets and parameterizations."
+      }
+    },
+    {
+      "point": "随着 μ_rec 增加，测试时达到同等质量所需的步数增加，需要研究减少推理步数的技术。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Discussion and Future Work",
+        "quote": "Finally, one limitation of looping is that, as µrec increases, the number of test-time steps required to achieve equivalent quality increases."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 140M 至 1.3B 参数规模上进行，未验证更大规模（如 10B+）下的稳定性和缩放行为。",
+    "Wiki 推断：测试时缩放仅在 T 最大为 24 的范围内验证，未探索更深循环（如 T>100）的饱和行为。",
+    "Wiki 推断：主要评估语言建模和常识推理基准，未涵盖代码、数学等复杂推理任务。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Dynamical Systems",
+    "Spectral Norm Constraint",
+    "Scaling Laws",
+    "Test-Time Compute"
+  ],
+  "research_questions": [
+    "如何通过约束注入参数的谱范数来稳定循环语言模型的训练？",
+    "在固定参数预算下，循环深度和训练数据应如何按比例缩放以达到 FLOP 最优？",
+    "测试时循环深度如何影响模型质量，其缩放规律是什么？"
+  ],
+  "study_questions": [
+    "Parcae 如何将循环模型建模为动力系统，并利用谱范数条件保证稳定性？",
+    "Parcae 的训练缩放定律表明，在固定 FLOP 预算下，最优的循环深度和 token 数遵循什么关系？",
+    "测试时循环深度的缩放规律是什么？它与训练深度有何联系？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，与原文一致，无需修正。",
+    "所有证据均来自原文，未发现无依据的陈述。",
+    "相关工作的不足均标注了 claim_origin，且与原文相符。",
+    "优势均标注了 basis，且与实验证据相符。",
+    "未发现需要删除或改写的内容。"
+  ],
+  "audit_issues": []
+}

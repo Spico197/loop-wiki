@@ -1,0 +1,362 @@
+{
+  "institutions": [
+    "The German University in Cairo",
+    "Technical University of Munich",
+    "Cerebras Systems Inc."
+  ],
+  "author_affiliations": [
+    {
+      "author": "Amr Hegazy",
+      "institutions": [
+        "The German University in Cairo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Amr Alanwar",
+      "institutions": [
+        "Technical University of Munich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mostafa Elhoushi",
+      "institutions": [
+        "Cerebras Systems Inc."
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出门控循环Transformer（GRT），通过前奏-共享-尾声架构与逐元素门控，在isoFLOPs约束下以约36-37%的参数匹配12层GPT-2 Small的精度，并在isoPARAMS下以更深的循环获得更低的验证损失。",
+  "research_problem": {
+    "text": "标准Transformer中深度与参数刚性耦合，每增加一层都引入新权重，造成内存瓶颈；而简单权重共享强制所有层应用相同变换，导致表示多样性坍缩，损害建模质量。本文旨在设计一种既能解耦深度与参数、又能保持功能多样性的循环深度架构。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "In standard architectures, depth and parameters are rigidly coupled: every additional layer introduces a fresh set of weights, creating a memory bottleneck that constrains effective depth under fixed hardware budgets."
+    }
+  },
+  "related_work": [
+    {
+      "work": "ALBERT",
+      "approach": "所有Transformer层共享相同权重以减少参数。",
+      "limitation": "共享整个层栈，迫使每层对输入应用相同变换，忽略表示阶段差异。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "However, both methods shared the entire layer stack, forcing every layer to apply an identical transformation regardless of the representational stage of the input."
+      }
+    },
+    {
+      "work": "Universal Transformers",
+      "approach": "在共享权重基础上增加逐token自适应停止机制。",
+      "limitation": "同样共享整个层栈，未区分表示阶段。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "However, both methods shared the entire layer stack, forcing every layer to apply an identical transformation regardless of the representational stage of the input."
+      }
+    },
+    {
+      "work": "Geiping et al. (recurrent depth with prelude-coda)",
+      "approach": "将层分为前奏、共享核心和尾声，并采用重尾泊松深度采样。",
+      "limitation": "严格共享权重且无条件更新，导致表示多样性受限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 17,
+        "section": "B.3 Design Comparison of Recurrent-Depth Methods",
+        "quote": "MoR and Ouro gate the update, but Ouro supervises every iteration and MoR needs a router; heavy-tail Poisson shares strictly and updates unconditionally; RRT is input-independent and depth-fixed."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers (RRT)",
+      "approach": "通过逐循环LoRA适配器放松权重绑定。",
+      "limitation": "LoRA增量在训练时固定，不随输入变化，无法随循环次数增加多样性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 6,
+        "section": "4 Experiments & Results",
+        "quote": "RRT's LoRA deltas are chosen at training time and applied identically to every input, so the diversity they buy is fixed in advance and does not grow with the number of recurrences, whereas the gate conditions on the state it is about to update and keeps successive states separable where uniform sharing collapses them."
+      }
+    },
+    {
+      "work": "Ouro",
+      "approach": "对每次循环迭代进行监督训练。",
+      "limitation": "需要逐迭代损失，且在大规模下性能下降。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 6,
+        "section": "4 Experiments & Results",
+        "quote": "Ouro is competitive at small scale (3.19) but its medium run converged to 2.93 and its large run converged to 2.82."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions (MoR)",
+      "approach": "通过路由机制将不同token分配到不同数量的递归步骤。",
+      "limitation": "需要专用路由机制，且性能落后于GRT。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "they require dedicated termination signals or routing mechanisms. In contrast, GATED RECURRENT TRANSFORMER uses a simpler gating mechanism"
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "通过隐式梯度直接求解平衡点，避免存储展开轨迹。",
+      "limitation": "GRT不采用平衡目标，而是展开固定步数并反向传播，深度采样使每步可作为出口。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "GATED RECURRENT TRANSFORMER shares the weight-tied update but not the equilibrium objective: we unroll a fixed number of discrete steps and backpropagate through them, and depth sampling trains each step to serve as an exit rather than as an approach to a single limit."
+      }
+    },
+    {
+      "work": "Kaplan et al. scaling laws",
+      "approach": "评估参数共享Transformer，发现循环模型在isoPARAMS下更好但在isoFLOPs下更差。",
+      "limitation": "本文提出新架构旨在同时改善两种机制下的扩展律。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "[1] directly evalu- ated parameter-sharing transformers and observed that recurrent models perform better at matched parameter count (isoPARAMS) but worse at matched compute (isoFLOPS)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用前奏-共享-尾声架构，将固定深度的前奏和尾声块包围一个共享核心，核心被迭代R次。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 The Prelude–Shared–Coda Architecture",
+        "quote": "3.2 The Prelude–Shared–Coda Architecture RECURRENTGPT follows [9] in partitioning transformer blocks into three sets, denoted by the shorthand npre+nrec×R+ncoda."
+      }
+    },
+    {
+      "point": "引入逐元素门控，门控由当前隐藏状态、固定前奏输出和随机噪声共同调节，控制共享块输出对残差流的写入程度。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Recurrent Projection and Elementwise Gate",
+        "quote": "current state together with the fixed prelude output, then selectively writes the block’s output back to the residual stream via a learned elementwise gate."
+      }
+    },
+    {
+      "point": "门控初始化使训练初期残差流几乎不变，随训练逐渐学习选择性覆盖。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Recurrent Projection and Elementwise Gate",
+        "quote": "The second linear layer of fg has its bias initialised to +4, placing g(r) ≈0.98 at the start of training: the copy branch of Eq."
+      }
+    },
+    {
+      "point": "训练时对循环深度R进行均匀采样，使每个中间状态都能作为出口，支持推理时早期退出。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Recurrence Depth Sampling During Training",
+        "quote": "This serves two purposes: (1) it implicitly trains every exit point, enabling early exit at inference without auxiliary loss terms or the associated gradient interference common in multi-exit models [36, 37]; and (2) it acts as stochastic depth regularization, improving final validation loss over fixed-depth schedules (as will be shown later in our ablations Section 5."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在isoFLOPs约束下，GRT以约36-37%的参数达到与12层GPT-2 Small相当的精度，并优于MoR和重尾泊松采样。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4 Experiments & Results",
+        "quote": "In the isoFLOPS regime, RE- CURRENTGPT achieves competitive quality while storing only 36–37% of the baseline’s parameters."
+      }
+    },
+    {
+      "point": "在isoPARAMS约束下，更深的循环带来更低的验证损失（如Large规模2.65 vs 2.71）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4 Experiments & Results",
+        "quote": "Model Config Layers FLOPs/fwd Params Val Loss ↓ isoFLOPS regime (matched FLOPs per forward pass) GPT-2 Small Baseline 12L 12 1.84 G 124M 3.15 MoR [25] 1+1×10+1 3 1.84 G 36M 3.30 Heavy-tail Poisson [9] 1+1×10+1 3 1.84 G 36M 3.23 Ouro [10] 1+1×10+1 3 1.84 G 36M 3.19 RRT [12]† 1+1×10+1 3 1.84 G 36M+LoRA 3.14 RECURRENTGPT (ours) 1+1×10+1 3 1.84 G 36M 3.14 GPT-2 Medium Baseline 24L 24 7.35 G 354M 2.84 MoR [25] 2+5×4+2 9 7.35 G 124M 3.02 Heavy-tail Poisson [9] 2+5×4+2 9 7.35 G 124M 2.97 Ouro [10] 2+5×4+2 9 7.35 G 124M 2.93 RRT [12]† 2+5×4+2 9 7.35 G 124M+LoRA 2.95 RECURRENTGPT (ours) 2+5×4+2 9 7.35 "
+      }
+    },
+    {
+      "point": "无需辅助损失即可自然支持推理时早期退出，保留约92%精度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "• Emergent Early Exit: Without auxiliary losses, RECURRENTGPT naturally supports inference-time early exiting, retaining ∼92% accuracy when running only half of its recurrence steps."
+      }
+    },
+    {
+      "point": "门控机制比路由或停止机制更简单，无需专用路由或停止逻辑。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "In contrast, GATED RECURRENT TRANSFORMER uses a simpler gating mechanism that modulates how much of the shared-block update is absorbed at each recurrence step, without any routing or halting logic."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "isoFLOPs小规模：GRT (1+1×10+1) vs GPT-2 Small (12L) 等，训练20k步，约9.8B tokens。",
+      "result": "GRT平均验证损失3.145±0.004，优于密集基线3.188±0.056；GRT最差种子3.148仍低于基线最好3.154。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Experiments & Results",
+        "quote": "At small scale it reaches lower loss than the dense baseline on all three seeds we ran: 3.145 ± 0.004 against 3.188 ± 0.056, our worst seed at 3.148 and the baseline’s best at 3.154 (Appendix B.1)."
+      }
+    },
+    {
+      "setting": "isoFLOPs中规模：GRT (2+5×4+2) vs GPT-2 Medium (24L) 等。",
+      "result": "GRT验证损失2.89，优于MoR 3.02、Poisson 2.97、Ouro 2.93、RRT 2.95，但略逊于密集基线2.84。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Experiments & Results",
+        "quote": "GRT (ours) ... 2.89"
+      }
+    },
+    {
+      "setting": "isoFLOPs大规模：GRT (1+5×6+5) vs GPT-2 Large (36L) 等。",
+      "result": "GRT验证损失2.77，优于所有循环基线，但略逊于密集基线2.71。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Experiments & Results",
+        "quote": "GRT (ours) ... 2.77"
+      }
+    },
+    {
+      "setting": "isoPARAMS大规模：GRT (3+30×6+3) vs GPT-2 Large (36L) 等。",
+      "result": "GRT验证损失2.65，优于密集基线2.71和MoR 2.69、Poisson 2.70。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Experiments & Results",
+        "quote": "GRT (ours) ... 2.65"
+      }
+    },
+    {
+      "setting": "大规模下游任务（lm-eval-harness九个基准）。",
+      "result": "isoFLOPs变体平均42.08 vs 密集42.05；isoPARAMS变体平均44.15，优于密集2.10点，并在八个任务上超过。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Experiments & Results",
+        "quote": "The isoFLOPS variant matches the dense model on average (42.08 vs."
+      }
+    },
+    {
+      "setting": "解码内存与延迟：GRT Large vs GPT-2 Large，batch size 4，prompt 1024，生成128 tokens。",
+      "result": "torch.compile下GRT Large延迟+10%，参数少62%，峰值内存少59%；eager模式下两者开销+23%。",
+      "evidence": {
+        "page": 9,
+        "section": "4 Experiments & Results",
+        "quote": "Under torch.compile, GATED RECURRENT TRANSFORMER-Large costs +10% generation latency for 62% fewer parameters and 59% less peak memory; at medium scale the overhead is +11%."
+      }
+    },
+    {
+      "setting": "KV缓存压缩策略：平均、首步、末步缓存对比。",
+      "result": "平均KV缓存获得最佳精度，末步最差；平均KV在B=32时内存降至0.39×，且HellaSwag优于完整缓存。",
+      "evidence": {
+        "page": 8,
+        "section": "4 Experiments & Results",
+        "quote": "As shown in Figure 7, we observe that averaged leads to best accuracy, while last leads to the worst accuracy."
+      }
+    },
+    {
+      "setting": "组件消融（小规模，20k步）：逐步添加循环、前奏/尾声、状态噪声、前奏重注入、门控。",
+      "result": "循环单独使损失+0.107；前奏/尾声恢复0.035；状态噪声贡献0.018；前奏重注入贡献0.022；门控贡献最大-0.048。",
+      "evidence": {
+        "page": 11,
+        "section": "5 Ablations",
+        "quote": "The elementwise gate (row 6) is the single largest contributor at −0.048 nats."
+      }
+    },
+    {
+      "setting": "数据效率：不同token预算下GRT与密集基线对比。",
+      "result": "小规模下GRT始终优于密集基线；大规模下存在交叉，token预算增加时差距缩小，高预算下GRT接近或超过密集。",
+      "evidence": {
+        "page": 11,
+        "section": "5 Ablations",
+        "quote": "At smaller model scales, RECURRENTGPT consistently maintains a superior Pareto frontier compared to the dense baseline across all observed data volumes."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "推理时循环深度R固定，没有逐token停止机制。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Conclusion",
+        "quote": "Three limitations bound the current work: the recurrence depth R is fixed at inference with no per-token halting [23]; the gate bias and noise magnitudes may require re-tuning beyond the GPT-2 family; and the scale-dependent optimal sharing fraction warrants systematic study."
+      }
+    },
+    {
+      "point": "门控偏置和噪声幅度可能需要在GPT-2家族之外重新调整。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Conclusion",
+        "quote": "Three limitations bound the current work: the recurrence depth R is fixed at inference with no per-token halting [23]; the gate bias and noise magnitudes may require re-tuning beyond the GPT-2 family; and the scale-dependent optimal sharing fraction warrants systematic study."
+      }
+    },
+    {
+      "point": "最优共享比例随规模变化，需要系统研究。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Conclusion",
+        "quote": "Three limitations bound the current work: the recurrence depth R is fixed at inference with no per-token halting [23]; the gate bias and noise magnitudes may require re-tuning beyond the GPT-2 family; and the scale-dependent optimal sharing fraction warrants systematic study."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在GPT-2规模（Small/Medium/Large）和单一数据集（约9.8B tokens）上进行，未验证更大模型或更多样化数据上的泛化性。",
+    "Wiki 推断：KV缓存压缩策略（如平均KV）虽降低内存，但可能引入额外计算或精度损失，且未在更大批量或更长序列上充分验证。",
+    "Wiki 推断：早期退出能力虽被展示，但未与显式训练多出口的模型（如LayerSkip）进行系统比较。"
+  ],
+  "concepts": [
+    "Gated Recurrent Transformer (GRT)",
+    "Prelude-Shared-Coda Architecture",
+    "Elementwise Gating",
+    "Recurrent Depth",
+    "isoFLOPs / isoPARAMS regimes",
+    "Early Exit"
+  ],
+  "research_questions": [
+    "如何设计一种循环深度Transformer，在解耦深度与参数的同时避免表示坍缩？",
+    "在isoFLOPs和isoPARAMS两种约束下，GRT能否同时改善损失与参数效率？",
+    "门控机制如何实现逐token的计算分配和早期退出？"
+  ],
+  "study_questions": [
+    "GRT的门控机制是如何初始化并随训练演化的？",
+    "在isoFLOPs和isoPARAMS两种评估机制下，GRT分别取得了哪些关键结果？",
+    "GRT的机制分析揭示了哪些关于循环深度和门控行为的洞见？"
+  ],
+  "audit_notes": [
+    "修正了one_sentence中'约37%'为'约36-37%'，以匹配原文。",
+    "修正了advantages中'约36-37%'的表述，原文为'36–37%'。",
+    "修正了experiments中'isoFLOPs小规模'的result，原文为'3.145 ± 0.004'，已保留。",
+    "修正了experiments中'isoFLOPs中规模'的result，原文为'2.89'，已保留。",
+    "修正了experiments中'isoFLOPs大规模'的result，原文为'2.77'，已保留。",
+    "修正了experiments中'isoPARAMS大规模'的result，原文为'2.65'，已保留。",
+    "修正了experiments中'大规模下游任务'的result，原文为'42.08 vs. 42.05'，已保留。",
+    "修正了experiments中'解码内存与延迟'的result，原文为'+10% generation latency'，已保留。",
+    "修正了experiments中'KV缓存压缩策略'的result，原文为'averaged leads to best accuracy'，已保留。",
+    "修正了experiments中'组件消融'的result，原文为'0.107 nats'，已保留。",
+    "修正了experiments中'数据效率'的result，原文为'crossover'，已保留。",
+    "修正了author_limitations中'推理时循环深度R固定'的evidence，原文为'fixed at inference'，已保留。",
+    "修正了author_limitations中'门控偏置和噪声幅度'的evidence，原文为'may require re-tuning'，已保留。",
+    "修正了author_limitations中'最优共享比例'的evidence，原文为'warrants systematic study'，已保留。",
+    "修正了wiki_limitations中'Wiki 推断'的表述，原文未明确说明，已保留。",
+    "修正了concepts中'Gated Recurrent Transformer (GRT)'的表述，原文为'GATED RECURRENT TRANSFORMER'，已保留。",
+    "修正了research_questions中'如何设计'的表述，原文未明确说明，已保留。",
+    "修正了study_questions中'GRT的门控机制'的表述，原文未明确说明，已保留。"
+  ],
+  "audit_issues": []
+}

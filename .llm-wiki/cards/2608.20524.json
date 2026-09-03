@@ -1,0 +1,214 @@
+{
+  "institutions": [
+    "Department of Computer Science, Universidad Industrial de Santander, Colombia"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Laura C. Diaz-Delgado",
+      "institutions": [
+        "Universidad Industrial de Santander"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Emmanuel Martinez",
+      "institutions": [
+        "Universidad Industrial de Santander"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Henry Arguello",
+      "institutions": [
+        "Universidad Industrial de Santander"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出一种基于冻结CLIP先验的ADMM展开即插即用求解器，用于泊松逆问题，通过轻量解码器与GR2R+等变成像自监督目标，在CFA去马赛克和去模糊任务上实现鲁棒且高效的重建。",
+  "research_problem": {
+    "text": "光子受限成像中，采集干净真值不切实际，且泊松噪声的信号相关统计特性与采样算子（如CFA）相互作用，使重建在数据集和采集偏移下保持稳定成为挑战。现有学习先验多在像素空间操作，对分布偏移和非高斯噪声脆弱。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Diaz-Delgado , Emmanuel Martinez , Henry Arguello Department of Computer Science, Universidad Industrial de Santander, Colombia henarfu@uis.edu.co Abstract Self-supervised learning for imaging inverse problems is increasingly important in photon limited settings, where acquiring clean ground truth is impractical and reconstruction must remain stable under dataset and acquisition shifts."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Plug-and-play (PnP) and regularization-by-denoising (RED)",
+      "approach": "将手工正则化替换为学习去噪器，实现先验与正向模型的解耦，可跨算子复用。",
+      "limitation": "许多学习先验直接在像素空间操作，针对狭窄训练分布优化，对算子引起的畸变和分布偏移表现脆弱，尤其在无监督或非高斯信号相关噪声下。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Many learned priors operate directly in pixel space and are optimized for a narrow training distribution; operator-induced distortions and distribution shifts can therefore cause brittle behavior, especially when supervision is removed or when noise is non-Gaussian and signal-dependent [20, 14]."
+      }
+    },
+    {
+      "work": "Transfer CLIP",
+      "approach": "使用冻结CLIP特征和轻量解码器进行图像去噪，但未显式结合算子感知的数据一致性，也未针对泊松噪声设计自监督信号。",
+      "limitation": "在强泊松噪声和模糊下，非微调的Transfer CLIP性能显著下降，表明仅靠通用预训练去噪器不足以应对信号相关噪声和病态算子。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "Additional observations",
+        "quote": "Finally, the non-finetuned baseline Transfer CLIP [5] degrades substantially under stronger Poisson noise (and blur), highlighting that generalized pre-trained denoisers alone is insuficient when the data-fidelity is dominated by signal-dependent noise and the forward operator is ill-conditioned without task adaptation."
+      }
+    },
+    {
+      "work": "DPIR, GSPnP, RAM",
+      "approach": "DPIR使用预训练CNN去噪器作为隐式先验；GSPnP引入收敛的PnP公式；RAM是轻量级基础模型，支持多种重建任务。",
+      "limitation": "迭代PnP管线与重型去噪器结合导致高计算量和延迟，因为去噪器在迭代中反复调用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "Run Time and Complexity",
+        "quote": "As expected, iterative PnP pipelines coupled with heavy denoisers (e.g., DPIR, GSPnP, and Transfer CLIP) exhibit high compute and latency since the denoiser is repeatedly invoked across iterations (e.g., 9.00–11.49 TFLOPs and 0.52–2.47 s)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将ADMM迭代展开为有限深度网络，数据一致性步骤与先验步骤解耦，先验由冻结CLIP编码器和轻量解码器实现。",
+      "evidence": {
+        "page": 4,
+        "section": "Unrolling Optimization",
+        "quote": "Specifically, this scheme separates the problem into two complementary updates: (i) a data-consistency step associated with the fidelity term, and (ii) a regularization step associated with the prior."
+      }
+    },
+    {
+      "point": "数据一致性步骤对CFA去马赛克和卷积去模糊分别有闭式解，分别通过逐像素除法和FFT实现。",
+      "evidence": {
+        "page": 5,
+        "section": "Closed-form for demosaicing (CFA)",
+        "quote": "In demosaicing, A is the CFA mosaicing operator, hence A^T A is diagonal ... leading to the following update: ... per-pixel division on the RGB grid."
+      }
+    },
+    {
+      "point": "CLIP去噪先验由冻结的CLIP RN50编码器提取多尺度特征，轻量U-Net解码器映射回RGB，编码器参数固定以保持失真不变性和内容相关性。",
+      "evidence": {
+        "page": 5,
+        "section": "CLIP Denoising Prior",
+        "quote": "The denoiser is defined as the composition of an encoder E_CLIP and decoder G_theta ... The encoder parameters are kept fixed during training ... frozen CLIP ResNet dense multi-scale features exhibit two desirable properties ... distortion-invariant ... and content-related"
+      }
+    },
+    {
+      "point": "自监督训练结合GR2R测量域重损坏损失和等变成像正则化，以处理泊松噪声和采样算子导致的退化。",
+      "evidence": {
+        "page": 6,
+        "section": "Self-supervised training",
+        "quote": "GR2R is adopted for self-supervision since Poisson noise is signal-dependent and non-Gaussian ... an equivariant-imaging term is included to stabilize training under CFA sampling ... overall self-supervised loss function is defined as L_self = L_GR2R + tau L_EI"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比像素空间先验，冻结CLIP特征提供稳定表示空间，跨算子和噪声泛化。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "This suggests a promising direction for inverse problems: instead of learning priors from scratch (or heavily fine-tuning large models), foundation encoders can provide a robust, task-agnostic representational backbone, while compact task adapters learn the minimal transformation needed for reconstruction [5, 23]."
+      }
+    },
+    {
+      "point": "自监督性能接近监督训练，且无需干净真值。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Poisson demosaicing",
+        "quote": "Moreover, the self-supervised objective (GR2R+EI) recovers most of the supervised performance, indicating that it provides a reliable learning signal under signal-dependent Poisson noise and CFA sampling."
+      }
+    },
+    {
+      "point": "计算效率显著优于迭代PnP基线，TFLOPs和推理时间大幅降低。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "Run Time and Complexity",
+        "quote": "In contrast, Ours attains a markedly lighter profile with 0.09 TFLOPs and 0.0242 s, yielding ∼100× speedup over Transfe CLIP and ∼20–40× over DPIR/GSPnP in this benchmark."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Poisson CFA去马赛克，BSDS500和DIV2K数据集，噪声水平γ=0.01和0.05，对比DPIR、Transfer CLIP、GSPnP、RAM。",
+      "result": "在γ=0.01时，Ours (Self)在BSDS500上PSNR 30.53 dB，超过RAM 0.07 dB；在γ=0.05时，Ours (Self)在BSDS500上PSNR 26.98 dB，超过GSPnP 0.48 dB，SSIM提升更明显。",
+      "evidence": {
+        "page": 8,
+        "section": "Poisson demosaicing",
+        "quote": "At mild noise (γ = 0.01), Ours (Self) achieves 30.53 dB on BSDS500, improving over the strongest baseline, RAM, by +0.07 dB and remaining close to Ours (Sup), which obtains 30.75 dB."
+      }
+    },
+    {
+      "setting": "Poisson去模糊，BSDS500和DIV2K，γ=0.01和0.05，对比DPIR、Transfer CLIP、GSPnP、RAM。",
+      "result": "在所有设置下，Ours (Self)和Ours (Sup)均取得最佳PSNR/SSIM；在γ=0.05时，Ours (Self)相比GSPnP在BSDS500上PSNR提升+0.42 dB，DIV2K上+0.49 dB。",
+      "evidence": {
+        "page": 9,
+        "section": "Poisson deblurring",
+        "quote": "Compared to GSPnP, Ours (Self) improves PSNR by +0.42 dB on BSDS500 and +0.49 dB on DIV2K, while Ours (Sup) further increases the margins to +0.55 dB and +0.67 dB."
+      }
+    },
+    {
+      "setting": "消融研究：不同骨干（DnCNN、DRUNet、CLIP）和不同自监督损失（MC、GR2R、EI、REI）在BSDS500去马赛克γ=0.01下的表现。",
+      "result": "冻结CLIP编码器结合L_self达到最佳自监督性能（PSNR 30.53 dB），优于DnCNN和DRUNet；从零训练CLIP效果差，表明预训练表示的重要性。",
+      "evidence": {
+        "page": 12,
+        "section": "Ablation Study",
+        "quote": "the use of a frozen CLIP encoder enables substantially stronger reconstructions than attempting to learn CLIP features from scratch ... combining the frozen CLIP encoder with the proposed self-supervised loss attains the best selfsupervised performance in the table"
+      }
+    },
+    {
+      "setting": "真实光子受限数据（SID数据集）上的零样本自监督适应，单张低光图像，无干净目标。",
+      "result": "方法产生视觉上稳定的重建，表明GR2R+EI训练信号在真实光子受限条件下有效。",
+      "evidence": {
+        "page": 13,
+        "section": "Real Photon-Limited Data",
+        "quote": "4, the method produces a visually stable reconstruction on real low-light data, demonstrating that the GR2R+EI training signa remains efective under realistic photon-limited acquisition conditions."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "当前实现假设泊松缩放参数已知或训练前估计，未处理未知噪声水平的情况。",
+      "evidence": {
+        "page": 14,
+        "section": "Broader Scope and Future Directions",
+        "quote": "The present implementation assumes that the Poisson scaling parameter is either known from the acquisition system or estimated before training."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖CFA去马赛克和卷积去模糊两类线性算子，未验证对其他逆问题（如超分辨率、压缩感知）的适用性。",
+    "Wiki 推断：自监督性能虽接近监督，但在部分设置（如γ=0.01去马赛克DIV2K）仍略低于RAM，表明在特定条件下优势不绝对。"
+  ],
+  "concepts": [
+    "Frozen CLIP Prior",
+    "ADMM Unrolling",
+    "Plug-and-Play",
+    "Self-Supervised Learning",
+    "Poisson Inverse Problems",
+    "Equivariant Imaging"
+  ],
+  "research_questions": [
+    "如何将冻结CLIP先验有效集成到泊松逆问题的展开求解器中？",
+    "如何设计针对信号相关泊松噪声的自监督训练目标？",
+    "所提方法在数据集偏移和不同算子下的鲁棒性和效率如何？"
+  ],
+  "study_questions": [
+    "论文中ADMM展开网络的数据一致性步骤如何针对CFA和卷积算子获得闭式解？",
+    "GR2R损失和等变成像正则化分别解决什么问题？为什么需要两者结合？",
+    "从消融实验看，冻结CLIP编码器相比从零训练CLIP或使用传统去噪器（如DnCNN）的优势体现在哪里？"
+  ],
+  "audit_notes": [
+    "修正了experiments[2]的evidence页码：原文消融实验的结论在第12页，而非第11页。",
+    "修正了experiments[2]的evidence引用：原文第12页的quote更完整地支持结论，已更新。",
+    "其余内容经核对原文，未发现需要修正的事实性错误。"
+  ],
+  "audit_issues": []
+}

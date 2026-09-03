@@ -1,0 +1,377 @@
+{
+  "institutions": [
+    "Independent Researcher"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Chad A. Capps",
+      "institutions": [
+        "Independent Researcher"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "CART 是一种参数高效的循环 Transformer 架构，通过一次性计算 KV 锚点并复用共享核心，但在 1024 宽度和约 10 亿 token 训练下，其参数效率主张未得到验证，性能落后于参数匹配的 Dense 基线。",
+  "research_problem": {
+    "text": "堆叠 Transformer 的存储参数随深度线性增长，成为内存受限硬件部署的主要瓶颈；深度循环（looped）Transformer 通过共享权重实现参数压缩，但朴素循环模型性能不如深度匹配的独立层模型，核心挑战是如何让权重共享有效工作。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "The dominant paradigm in language model architecture is the stacked transformer ... stored parameter count grows linearly with depth. ... An alternative approach, depth-recurrent or looped transformers, reuses a single set of parameters across multiple passes through a shared block. ... The core challenge is making weight-sharing work. Naive looped transformers underperform their depth-matched counterparts ..."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "将单一模块循环应用 R 次，并采用自适应计算时间。",
+      "limitation": "未提及具体不足，但本文指出其未采用冻结 KV 锚点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "The Universal Transformer [Dehghani et al., 2019] pioneered this direction: a single block applied R times to a token sequence."
+      }
+    },
+    {
+      "work": "Geiping recurrent-depth latent reasoning",
+      "approach": "采用 prelude/core/coda 结构，共享权重核心，但通过拼接将 prelude 嵌入注入，并使用标准因果自注意力重新计算 K、V。",
+      "limitation": "本文指出其每次迭代重新计算 K、V，未采用冻结 KV 锚点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Their core block is shared-weight and iterated, but the prelude embedding e is reinjected at each iteration via concatenation through an adapter A : R2h →Rh mapping [si−1; e], after which standard causal self-attention recomputes K, V from the resulting state."
+      }
+    },
+    {
+      "work": "Perceiver",
+      "approach": "共享权重迭代交叉注意力，从输入数组重新投影 K、V。",
+      "limitation": "本文指出其每次迭代重新投影 K、V 且非自回归。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Perceiver re-projects K, V from the input at every cross-attention call ... CART caches the projected K, V tensors themselves. ... Perceiver’s “input array” is a separate modality ... whereas CART’s prelude output is itself a transformer encoding of the same token sequence ..."
+      }
+    },
+    {
+      "work": "Hyperloop Transformers",
+      "approach": "采用三区域结构（begin/middle/end）和超连接，中间块使用标准自注意力。",
+      "limitation": "本文指出其每次循环重新计算 K、V，且无显式谱半径保证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21254",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Hyperloop’s middle block uses standard self-attention, recomputing K, V from the current hidden state at every loop iteration. ... CART provides an explicit spectral radius guarantee via the LTI gate, which Hyperloop does not."
+      }
+    },
+    {
+      "work": "Parcae",
+      "approach": "独立提出循环 prelude/coda 结构，通过负对角参数化和零阶保持离散化实现稳定性。",
+      "limitation": "本文指出其稳定性是结构性约束而非学习得到。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "[2026] independently arrive at the looped prelude/coda structure and address stability via negative-diagonal parameterization of a state transition matrix, discretized via zero- order hold."
+      }
+    },
+    {
+      "work": "OpenMythos",
+      "approach": "结合 MLA、超连接、循环索引嵌入和 LTI 稳定注入的开源重建。",
+      "limitation": "本文指出其每次循环重新计算 K、V，且稳定性通过 ZOH 离散化实现。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "First, OpenMythos recomputes K, V from the evolving hidden state at each loop iteration; CART computes K, V once from the prelude and holds them fixed."
+      }
+    },
+    {
+      "work": "ALBERT",
+      "approach": "跨层共享参数作为压缩策略，但无循环语义。",
+      "limitation": "本文指出其无固定点语义、无 LTI 门、无 prelude/coda 分离。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "The architecture is otherwise a standard non-recurrent encoder: there is no fixed-point semantics, no LTI gate, no prelude/coda separation, and no notion of “iterating” the shared block."
+      }
+    },
+    {
+      "work": "MobileLLM",
+      "approach": "在堆叠解码器布局中应用块级权重共享，以固定参数提升质量。",
+      "limitation": "本文指出其无循环语义或稳定性机制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "MobileLLM [Liu et al., 2024b] extends this idea to sub-billion-parameter on-device language models, applying block-wise weight sharing in a stacked-decoder layout to improve quality per parameter at fixed parameter count, the same regime CART targets, but again without recurrent semantics or a stability mechanism."
+      }
+    },
+    {
+      "work": "Mamba / RWKV",
+      "approach": "通过序列维度上的循环实现无限上下文推理，并采用并行扫描训练。",
+      "limitation": "本文指出其循环在序列维度而非深度维度，与 CART 互补而非竞争。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Mamba ... achieve infinite-context reasoning via recurrence over the sequence dimension ... CART’s recurrence is over the depth dimension ... The two are complementary rather than competing."
+      }
+    },
+    {
+      "work": "SpiralFormer",
+      "approach": "采用相同三区域拓扑和共享权重循环，但使用多分辨率递归和自注意力。",
+      "limitation": "本文指出其未结合冻结 KV 锚点、共享权重交叉注意力核心和学习 sigmoid LTI 门。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11698",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Yu et al. [2026] adopts the same three-zone topology with shared-weight loop and pre-/post-loop blocks, but uses multi-resolution recursion with self-attention on the evolving state."
+      }
+    },
+    {
+      "work": "Parallel Loop Transformer",
+      "approach": "在所有循环迭代中重用 K、V，但 K、V 来自循环块自身的第一迭代，而非独特 prelude。",
+      "limitation": "本文指出其 K、V 来源不同，且服务于滑动窗口/全局混合注意力模式。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.24824",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "[2025] reuses K, V across all loop iterations (the closest precedent for the once-computed-KV idea), but the K, V are projected from the first iteration of the loop block itself, not from a unique prelude over the same tokens, and serve a sliding-window/global hybrid attention pattern rather than a recurrent state anchor."
+      }
+    },
+    {
+      "work": "RD-ViT",
+      "approach": "将 LTI 稳定状态注入应用于视觉语义分割。",
+      "limitation": "本文指出其跨模态性质和密集预测设置使直接比较困难。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "He [2026] applies LTI-stable state injection to vision (semantic segmentation) using a single shared block with optional MoE; the cross-modal nature and dense-prediction setting make a direct comparison difficult, but the LTI-stable framing parallels CART’s."
+      }
+    },
+    {
+      "work": "Iso-depth scaling laws",
+      "approach": "测量循环等价指数 φ，量化一个额外循环相对于独特层的贡献。",
+      "limitation": "本文指出其将 φ 报告为单一渐近值，而 CART 数据暗示 φ 可能依赖宽度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21106",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Schwethelm et al. [2026] measure the recurrence-equivalence exponent φ ... They report φ as a single asymptotic value for a given architecture. ... We hypothesize that φ for any depth-recurrent architecture with a fixed context anchor depends on the representational capacity of the prelude."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构分为三个区域：P 层独特 prelude、R 次共享权重核心、1 层 coda。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Architecture",
+        "quote": "3 Architecture CART divides depth into three sequential zones (Figure 1): →Logits →KV(e) | {z } once Embedding →P unique layers | {z } Prelude →R × CoreBlock | {z } Recurrent Core →1 layer | {z } Coda 3.1 Prelude The prelude consists of P unique transformer layers, each with MLA self-attention and SwiGLU FFN [Shazeer, 2020]."
+      }
+    },
+    {
+      "point": "Prelude 使用 MLA 自注意力，输出 e 作为上下文锚点，并一次性计算 K、V 供核心使用。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 Prelude",
+        "quote": "Before entering the loop, K and V are computed from e once via a single MLA KV Projection module and held fixed for all R iterations."
+      }
+    },
+    {
+      "point": "核心块包含超连接混合、循环索引嵌入、MLA 交叉注意力、SwiGLU FFN 和 LTI 门。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Recurrent Core",
+        "quote": "A single CoreBlock is applied R times with shared weights. At each loop step: 1. HyperConnection blend ... 2. Loop Index Embedding ... 3. MLA cross-attention ... 4. SwiGLU FFN ... 5. LTI gate: h_ℓ = σ(a) ⊙ h̃ + f_attn+FFN(h̃)"
+      }
+    },
+    {
+      "point": "LTI 门通过 sigmoid 确保谱半径小于 1，从而保证收敛到固定点。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Recurrent Core",
+        "quote": "The sigmoid gating ensures 0 < σ(a) < 1, which, combined with the transformer output scaling, guarantees the spectral radius of the state transition satisfies ϱ < 1, ensuring convergence to a fixed point h∗as R →∞[Prairie et al., 2026, Gomez, 2026]."
+      }
+    },
+    {
+      "point": "因果交叉注意力要求：prelude 和核心处理同一序列，非因果交叉注意力会泄露未来 token。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Key Architectural Notes",
+        "quote": "In CART, the prelude and recurrent core both operate on the same token sequence for autoregressive prediction. With non-causal cross-attention, h[t] can attend to e[t+1] ... leaking the prediction target back into the state. ... The fix is is_causal=True in MLACrossAttention.forward()."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "一次性计算 KV 锚点，减少每循环 FLOPs，并分离上下文编码与迭代细化。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "CART’s frozen anchor separates context encoding from iterative refinement, reduces per-loop FLOPs by eliminating redundant KV projections, and provides a stable attention target throughout recurrence."
+      }
+    },
+    {
+      "point": "学习式 LTI 门允许谱半径从数据中学习，而非结构性约束。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "A sigmoid-gated LTI filter guarantees spectral radius ϱ < 1 without structural constraints: h ←σ(a) ⊙hin + ftransformer(h)."
+      }
+    },
+    {
+      "point": "在 d=1024 时达到约 49% MFU，表明深度循环结构未造成硬件利用率惩罚。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.6 Training Throughput and Hardware Utilization",
+        "quote": "CART’s ∼49% MFU at d=1024 on a single consumer RTX 3090 is within the upper range reported for transformer training and demonstrates that the depth-recurrent loop structure does not impose a hardware-utilization penalty at the larger scales."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Stage 1 超参数扫描：64 配置，d∈{256,512,768,1024}，R∈{2,4,6,8}，P∈{2,3,4,6}，训练 3000 步（约 49M tokens）。",
+      "result": "P=6 在所有尺度上最佳；R 收益随宽度增长（d=1024 时 +5.24%）。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Stage 1 Results",
+        "quote": "Stage 2 At the Stage 1 training budget of 3,000 steps (∼100M tokens), the benefit of additional recurrence depth appeared to grow monotonically with model width: from a slight regression of −0.25% at d=256 to a +5.24% improvement at d=1024 on PPLwiki (Table 6)."
+      }
+    },
+    {
+      "setting": "Stage 2 全训练：36 配置，P=6，R∈{6,8,10}，3 种子，训练 30500 步（约 1B tokens）。",
+      "result": "R=6 在 d≥512 时最佳，R=10 回归最多 1%；R 收益趋势反转。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 R Benefit at Stage 1 vs. Stage 2",
+        "quote": "At every d ≥512, R=6 is the best of the three on all three perplexity metrics; going from R=6 to R=10 at d=1024 yields a 0.7% regression."
+      }
+    },
+    {
+      "setting": "d=1024 参数匹配对比：CART P=6,R=6 与 Dense 7L（存储参数匹配）和 Dense 12L（有效参数匹配）比较。",
+      "result": "Dense 7L 在 PPL_wiki 上领先 1.1%，Dense 12L 领先约 10%。",
+      "evidence": {
+        "page": 18,
+        "section": "7.6 Summary: Hypothesis vs. Outcome",
+        "quote": "(1) Dense 7L (parameter-matched on stored parameters, 3-seed mean) beats CART P=6, R=6 by 1.1% on PPLwiki, 2.0% on PPLedu, and 1.8% on PPLtiny (Tables 9 and 10)."
+      }
+    },
+    {
+      "setting": "可变 R 推理：在最佳 d=1024 模型（训练 R=6）上，以 R∈{2,4,6,8,10,12,14,16} 进行推理，评估 HellaSwag、ARC-C、LAMBADA、PIQA。",
+      "result": "训练 R=6 是最佳推理设置，R>6 时性能单调下降，表明测试时计算扩展的负面结果。",
+      "evidence": {
+        "page": 16,
+        "section": "7.4 Variable-R Inference",
+        "quote": "R=6, the training R, is the best inference setting on the three metrics that carry signal ... Above the trained R, the degradation is gentler but monotonic ... This is a clean negative result for test-time compute scaling in CART under the present training recipe"
+      }
+    },
+    {
+      "setting": "诊断消融：在 d=1024, R=6, P=6, seed=42 上分别去除冻结 KV、循环深度、共享权重、交叉注意力、超连接、LTI 门、LIE。",
+      "result": "冻结 KV 被排除；循环贡献约 1%；共享权重成本约 5%；超连接、LTI 门、LIE 均基本无效。",
+      "evidence": {
+        "page": 26,
+        "section": "10 Conclusion",
+        "quote": "Frozen K, V is exonerated ... Recurrence beyond the first iteration contributes ∼1% ... Shared weights cost ∼5% ... All three machinery components of the recurrent core (HyperConnection, LTI gate, Loop Index Embedding) are vestigial"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "所有实验在单 GPU 上进行，限制了规模和多种子平均。",
+      "evidence": {
+        "page": 25,
+        "section": "9.6 Limitations",
+        "quote": "Larger scales and multi-seed averaging are feasible but training is sequential (∼8–13 hrs/config at d = 1024)."
+      }
+    },
+    {
+      "point": "大尺度下 token 预算低于 Chinchilla 最优，d=1024 仅达到有效参数的 23-28%。",
+      "evidence": {
+        "page": 25,
+        "section": "9.6 Limitations",
+        "quote": "Sub-Chinchilla token budget at large scales. Stage 2 trains every configuration on ∼1B tokens. ... d=1024 models in particular run at 23–28% of optimal training."
+      }
+    },
+    {
+      "point": "Dense 基线仅在 d=1024 训练，缺乏跨尺度比较。",
+      "evidence": {
+        "page": 26,
+        "section": "9.6 Limitations",
+        "quote": "Smaller-scale Dense comparisons at d ∈{256, 512, 768} were not pursued."
+      }
+    },
+    {
+      "point": "未使用 torch.compile，吞吐量低于可比工作。",
+      "evidence": {
+        "page": 26,
+        "section": "9.6 Limitations",
+        "quote": "No torch.compile. Unavailable on Windows 11 (no Triton). Throughput is lower than reported in comparable work."
+      }
+    },
+    {
+      "point": "深度循环本质上是顺序的，无法像 SSM 那样并行扫描。",
+      "evidence": {
+        "page": 26,
+        "section": "9.6 Limitations",
+        "quote": "Unlike state-space models [Gu and Dao, 2023, Dao and Gu, 2024, Peng et al., 2023] that recover transformer-like training throughput via parallel scan over the sequence dimension, CART’s recurrence is over the depth dimension and is fundamentally sequential: iteration ℓrequires hℓ−1 as input."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在单一文本语料（TinyStories、Wikipedia、FineWeb-Edu）上训练，未涉及代码、数学或形式推理，因此无法评估 CART 在需要迭代推理的任务上的表现。",
+    "Wiki 推断：所有模型规模均低于 1B 参数，且训练 token 数最多约 1B，因此结论可能不适用于更大规模或更长训练。",
+    "Wiki 推断：Dense 基线仅在 d=1024 训练，缺乏跨尺度对照，因此无法确定参数效率结论是否在更小尺度上成立。"
+  ],
+  "concepts": [
+    "Context-Anchored Recurrent Transformer (CART)",
+    "Frozen KV anchor",
+    "Learned LTI gate",
+    "Shared-weight recurrence",
+    "Prelude-core-coda topology"
+  ],
+  "research_questions": [
+    "CART 的冻结 KV 锚点设计能否在参数效率上优于 Dense Transformer？",
+    "循环深度 R 的收益是否随模型宽度和训练预算变化？",
+    "学习式 LTI 门能否在训练中稳定收敛并适应不同尺度？"
+  ],
+  "study_questions": [
+    "CART 如何通过一次性计算 KV 锚点来减少每循环计算量？",
+    "Stage 1 和 Stage 2 的 R 收益排序为何发生反转？作者提出了哪些可能解释？",
+    "诊断消融实验如何将 CART 与 Dense 基线的差距分解为不同机制？"
+  ],
+  "audit_notes": [
+    "作者单位映射正确：原文标题页明确作者为 Independent Researcher，无其他机构。",
+    "one_sentence 中“约 10 亿 token 训练”与原文 Stage 2 描述一致（30,500 steps, ~1B tokens）。",
+    "research_problem 引用原文第2页引言，准确。",
+    "related_work 中各项 limitation 均基于原文第2-4页相关工作的描述，claim_origin 均为 paper_authors，正确。",
+    "method 中各项均引用原文第5-6页架构章节，准确。",
+    "advantages 中前两项为 claimed（作者声称），第三项为 demonstrated（有实验支持），basis 标注正确。",
+    "experiments 中各项结果均引用原文相应章节，数字与原文一致。",
+    "author_limitations 均引用原文第25-26页 Limitations 章节，准确。",
+    "wiki_limitations 为基于原文实验设置的推断，未添加原文外信息。",
+    "concepts、research_questions、study_questions 均基于原文内容，未发现无依据的添加。",
+    "未发现需要修正的事实性错误或作者单位映射问题。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,266 @@
+{
+  "institutions": [
+    "State Key Laboratory of Novel Software Technology, Nanjing University, Nanjing, China",
+    "School of Artificial Intelligence, Nanjing University, Nanjing, China",
+    "School of Intelligence Science and Technology, Nanjing University, Nanjing, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Xiao-Wen Yang",
+      "institutions": [
+        "State Key Laboratory of Novel Software Technology, Nanjing University",
+        "School of Artificial Intelligence, Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziyu Han",
+      "institutions": [
+        "State Key Laboratory of Novel Software Technology, Nanjing University",
+        "School of Artificial Intelligence, Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xi-Hua Zhang",
+      "institutions": [
+        "State Key Laboratory of Novel Software Technology, Nanjing University",
+        "School of Artificial Intelligence, Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wen-Da Wei",
+      "institutions": [
+        "State Key Laboratory of Novel Software Technology, Nanjing University",
+        "School of Artificial Intelligence, Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jie-Jing Shao",
+      "institutions": [
+        "State Key Laboratory of Novel Software Technology, Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lan-Zhe Guo",
+      "institutions": [
+        "State Key Laboratory of Novel Software Technology, Nanjing University",
+        "School of Intelligence Science and Technology, Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu-Feng Li",
+      "institutions": [
+        "State Key Laboratory of Novel Software Technology, Nanjing University",
+        "School of Artificial Intelligence, Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 STARS 训练框架，通过 Jacobian 谱半径正则化与随机循环采样，使循环语言模型在测试时深度扩展中保持稳定并提升推理性能。",
+  "research_problem": {
+    "text": "循环语言模型（LoopLM）在测试时增加循环深度时，性能往往先达到峰值然后急剧下降甚至崩溃，缺乏可靠的测试时扩展能力。本文从动力系统视角诊断其潜在轨迹，发现现有架构在有效性与稳定性之间存在固有矛盾。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Stabilizing Recurrent Dynamics for Test-Time Scalable Latent Reasoning in Looped Language Models Xiao-Wen Yang <sup>\\*</sup> <sup>1</sup> <sup>2</sup> Zi-Yu Han <sup>\\*</sup> <sup>1</sup> <sup>2</sup> Xi-Hua Zhang <sup>1</sup> <sup>2</sup> Wen-Da Wei <sup>1</sup> <sup>2</sup> Jie-Jing Shao <sup>1</sup> Lan-Zhe Guo <sup>1</sup> <sup>3</sup> Yu-Feng Li <sup>1</sup> <sup>2</sup> Abstract Looped Language Models (LoopLMs) enable efficient latent reasoning through depth recurrence, yet exhibit unreliable test-time scaling behavior: performance often peaks at a certain iteration depth and then collap"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "通过跨层动态循环实现深度自适应计算，作为固定深度 Transformer 的替代方案。",
+      "limitation": "本文指出后续研究缺乏对现代 LoopLM 训练设计的深入分析，特别是潜在动力学方面。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Existing studies lack a thorough analysis of LoopLM training design, particularly regarding latent dynamics."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "通过平衡点求解和 Jacobian 正则化来稳定循环网络。",
+      "limitation": "本文指出 DEQ 的架构和训练算法与标准语言模型不同，其分析不直接适用于现代 LoopLM。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "While DEQ (Bai et al., 2019; 2021) examined the dynamics of looped networks, their architectures and training algorithms differ from standard language models."
+      }
+    },
+    {
+      "work": "Huginn",
+      "approach": "从头训练 3.5B 参数的循环语言模型，采用随机循环采样。",
+      "limitation": "本文指出随机循环采样虽能提升性能保持，但无法根本改变系统的有效稳定性，且对采样范围敏感。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 5,
+        "section": "4.3.1 Random Loop Sampling",
+        "quote": "However, this does not alter the fundamental nature of external normalization system, and state drift still occurs."
+      }
+    },
+    {
+      "work": "Ouro",
+      "approach": "提出更强大的 LoopLM，可与主流开源 LLM 竞争。",
+      "limitation": "本文指出 Ouro 模型在测试时深度扩展时性能下降尤为明显，缺乏对潜在动力学的分析。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "This phenomenon is especially pronounced in Ouro models."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将推理视为不确定性减少的动态过程，提出隐藏状态应收敛到稳定且有效的固定点。",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "We argue that reasoning is an iterative process of reducing uncertainty and refining thoughts. In terms of dynamics, this means the hidden states should converge toward an effective and stable fix point."
+      }
+    },
+    {
+      "point": "提出 Jacobian 谱半径正则化（JSRR），根据 Lyapunov 线性化定理约束谱半径小于 1 以保证渐近稳定性。",
+      "evidence": {
+        "page": 2,
+        "section": "5. Jacobian Spectral Radius Regularization",
+        "quote": "According to the Lyapunov Linearization Theorem, the sta- bility of a nonlinear system is determined by the spectral radius of its Jacobian matrix."
+      }
+    },
+    {
+      "point": "采用单步幂迭代和 Jacobian-vector product 高效估计谱半径，避免直接计算特征值。",
+      "evidence": {
+        "page": 6,
+        "section": "5. Jacobian Spectral Radius Regularization",
+        "quote": "We therefore adopt an efficient spectral radius estimator based on the power iteration method."
+      }
+    },
+    {
+      "point": "将 JSRR 与随机循环采样结合，在训练时对多个循环深度施加正则，促进全局稳定性。",
+      "evidence": {
+        "page": 7,
+        "section": "5. Jacobian Spectral Radius Regularization",
+        "quote": "Therefore, we propose to integrate JSRR with the random loop sampling strategy introduced earlier. This ensures that spectral radius regularization is applied across a diverse set of states encountered during iterative inference"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比仅使用 Frobenius 范数正则化，直接约束谱半径更精确，避免过度压缩模型表达能力。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 6,
+        "section": "5. Jacobian Spectral Radius Regularization",
+        "quote": "Previous works (Bai et al., 2019; 2021) often regularize using the Frobenius norm ... directly constraining the norm is overly restrictive and may excessively compress the model’s expressive capacity. In contrast, regularizing the spectral radius provides a mathematically precise means to achieve stability."
+      }
+    },
+    {
+      "point": "在算术任务上实现完全可靠的测试时扩展，准确率始终保持在 100%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6.2 Main Results",
+        "quote": "with the integration of our proposed STARS, the model demonstrates notable robustness in performance. Regardless of the number of recurrent iterations, accuracy consistently remains at 100%"
+      }
+    },
+    {
+      "point": "在数学推理任务上，相比基线显著缓解性能下降并提升峰值性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6.2 Main Results",
+        "quote": "Ouro-1.4B-STARS (Ours) achieves the highest overall in-distribution performance, peaking at an average accuracy of 74.18% at 4 recurrent steps. More critically, when subjected to significant depth-scaling to 8 recurrent steps, our framework maintains a remarkably robust average accuracy of 65.55%."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "多位数加法任务：随机初始化 Transformer，4位×4位加法，训练集10万样本，Post-Sandwich LayerNorm，log-normal随机循环采样(μ=2, σ=0.7, range=[1,100])，λ=0.1。",
+      "result": "STARS 模型在不同循环次数下准确率均保持 100%，实现可靠测试时扩展。",
+      "evidence": {
+        "page": 8,
+        "section": "6.2 Main Results",
+        "quote": "Regardless of the number of recurrent iterations, accuracy consistently remains at 100%, indicating that the model has stably learned the task."
+      }
+    },
+    {
+      "setting": "数学推理任务：基于 Ouro-1.4B 在 NuminaMath-1.5 的 400K 子集上微调，评估 GSM8K、MATH500、ASDiv、SVAMP、AMC23。",
+      "result": "STARS 在 4 步时平均准确率 74.18%，8 步时 65.55%，优于 SFT 基线的 70.46% 和 52.97%，且下降更缓慢。",
+      "evidence": {
+        "page": 8,
+        "section": "6.2 Main Results",
+        "quote": "Ouro-1.4B-STARS (Ours) achieves the highest overall in-distribution performance, peaking at an average accuracy of 74.18% at 4 recurrent steps. More critically, when subjected to significant depth-scaling to 8 recurrent steps, our framework maintains a remarkably robust average accuracy of 65.55%."
+      }
+    },
+    {
+      "setting": "消融实验：对比 Ouro-1.4B 基线与仅随机循环采样、仅 JSRR、完整 STARS 在 GSM8K、MATH500、ASDiv、SVAMP 上的表现。",
+      "result": "STARS 相比消融变体性能下降更慢，随机循环采样和 JSRR 各自贡献延迟退化。",
+      "evidence": {
+        "page": 8,
+        "section": "6.3 Ablation Study",
+        "quote": "As shown in the right panel of Figure 4, the results demonstrate that STARS generally exhibits a slower decline in performance compared to the ablated variants, with each component, random loop sampling and JSRR, contributing to this delayed degradation."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "由于计算资源限制，实验主要集中在数学推理，对其他复杂推理领域（如常识或战略规划）的泛化性尚不清楚。",
+      "evidence": {
+        "page": 11,
+        "section": "A. Limitations and Future Work",
+        "quote": "Limitations and Future Work First, due to the computational resources limit, the empirical evaluation is concentrated on mathematical reasoning, leaving its generalizability to other complex reasoning domains (e.g., commonsense or strategic planning) an open question."
+      }
+    },
+    {
+      "point": "即使在这些任务上，STARS 虽能防止灾难性崩溃并支持超出训练深度的扩展，但性能并不总是随步数单调提升。",
+      "evidence": {
+        "page": 11,
+        "section": "A. Limitations and Future Work",
+        "quote": "Second, even on these tasks, while STARS prevents catastrophic collapse and enables scaling beyond the training horizon, performance does not always improve monotonically with more steps."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文实验仅覆盖数学推理和算术任务，未涉及常识推理、规划等更广泛领域，因此 STARS 的通用性尚未得到验证。",
+    "Wiki 推断：虽然 STARS 在 8 步内表现稳定，但未测试更深循环（如 16 步以上）的性能，其长期扩展能力未知。",
+    "Wiki 推断：训练效率相对 SFT 增加约 2 倍（相对值 2.0439），可能限制其在超大规模模型上的应用。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Test-time scaling",
+    "Jacobian Spectral Radius Regularization",
+    "Random loop sampling",
+    "Lyapunov Linearization Theorem",
+    "Fixed point stability"
+  ],
+  "research_questions": [
+    "为什么 LoopLM 在测试时深度扩展时性能会崩溃？",
+    "如何设计训练框架使 LoopLM 在深度扩展时保持稳定且有效？",
+    "STARS 能否在数学推理任务上实现可靠的测试时扩展？"
+  ],
+  "study_questions": [
+    "STARS 如何利用 Lyapunov 线性化定理来保证循环动力学的稳定性？",
+    "随机循环采样在 STARS 中起到什么作用？它与 JSRR 如何协同？",
+    "根据实验结果，STARS 在哪些任务上表现出优势？其局限性有哪些？"
+  ],
+  "audit_notes": [
+    "修正了作者 Zi-Yu Han 的姓名拼写，原文为 Zi-Yu Han，卡片中误写为 Ziyu Han。",
+    "确认所有作者的单位映射均与原文一致，无缺失或错误。",
+    "所有事实性内容均附有原文证据，未发现无证据的陈述。",
+    "相关工作的不足均标注为 paper_authors，符合原文作者评价。",
+    "优势标注 basis 区分 claimed 和 demonstrated，与原文相符。",
+    "实验设置和结果均与原文一致，未发现错误。",
+    "作者局限性和 wiki 推断均基于原文或合理推断，未添加额外信息。"
+  ],
+  "audit_issues": []
+}

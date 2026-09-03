@@ -1,0 +1,281 @@
+{
+  "institutions": [
+    "Computer Science and Engineering, The Ohio State University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Elnaz Nowrouzi",
+      "institutions": [
+        "Computer Science and Engineering, The Ohio State University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhiqun Zuo",
+      "institutions": [
+        "Computer Science and Engineering, The Ohio State University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xueru Zhang",
+      "institutions": [
+        "Computer Science and Engineering, The Ohio State University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mohammad Mahdi Khalili",
+      "institutions": [
+        "Computer Science and Engineering, The Ohio State University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "BRAID 是一种基于权重共享迭代图神经网络的单次前向均衡求解器，通过将最佳响应动力学摊销为一次前向传播，在多种相互依赖安全博弈设定下实现高达 43 倍的加速，并能恢复均衡对参数扰动的敏感性。",
+  "research_problem": {
+    "text": "在相互依赖安全（IDS）网络博弈中，计算纳什均衡代价高昂，且下游任务常需在参数扰动下反复求解；现有学习型求解器要么依赖收益矩阵表示、要么未利用图结构，且缺乏对均衡参数敏感性的评估。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "Despite their usefulness, Nash equilibria are dificult to deploy as an operational analysis tool. First, equilibrium computation can be costly. ... Second, many security questions require not only an equilibrium, but its response to parameter perturbations: ... Answering such questions with BRD requires re-solving the game for each perturbation, which becomes prohibitive when analysts need to audit, stress-test, or optimize over many game instances in near real time."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Neural Equilibrium Solvers (NES)",
+      "approach": "将正规型博弈的收益张量作为输入，单次前向输出纳什/相关/粗相关均衡，架构对玩家和策略等变。",
+      "limitation": "表示是有限动作集的正规型，不编码交互网络，且动作空间离散，无法直接处理连续努力IDS博弈。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Its representation, however, is normal-form with finite action sets, and does not encode an interaction network."
+      }
+    },
+    {
+      "work": "Nash Fixed-Point Networks (N-FPNs)",
+      "approach": "学习一个隐式算子，其不动点为变分不等式解，推理时迭代至收敛，网络通过约束或上下文而非图感知预测器进入。",
+      "limitation": "将每个博弈实例视为通用形式，未显式利用图结构，且推理时需要迭代求解，不是单次前向。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Nash Fixed-Point Networks (N-FPNs) [12] address contextual games with unknown cost functions: they learn an implicit operator whose fixed point is the variational-inequality solution, and compute predictions by iterating that operator to convergence at inference time, with the network entering through constraints or context rather than a graph-aware predictor."
+      }
+    },
+    {
+      "work": "RENES",
+      "approach": "使用强化学习策略修改正规型博弈，然后应用现有非精确求解器；使用GNN但其图是联合动作轮廓上的α-rank响应图。",
+      "limitation": "针对有限动作正规型博弈，图不是代理交互拓扑，推理仍需内部求解器运行。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "RENES [34] instead uses learning to improve classical solvers: a reinforcement-learning policy modifies a normal-form game before an existing inexact solver is applied. Although RENES uses a GNN, its graph is an α-rank response graph over joint action profiles rather than the interaction topology among agents, and inference still requires an inner solver run."
+      }
+    },
+    {
+      "work": "MINE",
+      "approach": "从观测到的网络行为中恢复代理策略和潜在奖励，属于逆问题。",
+      "limitation": "从行为推断博弈，而非从已知博弈预测均衡。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "MINE [32] recovers agents’ strategies and latent rewards from observed networks via multi-agent inverse reinforcement learning, and Rossi et al. [30] learn a map from observed equilibrium actions to the underlying network structure. Both infer games from behavior rather than predicting equilibria from known games."
+      }
+    },
+    {
+      "work": "Hu et al. (2025)",
+      "approach": "为图上随机微分博弈的均衡开发图结构架构，沿图稀疏化前馈网络。",
+      "limitation": "研究静态IDS博弈，但未从最佳响应不动点推导权重共享消息传递算子，其展开深度未与最佳响应动力学绑定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Closest in architectural spirit, Hu et al. [14] develop graph-structured architectures for equilibria of stochastic diferential games on graphs, sparsifying a feedforward network along the graph. We share the premise that graph structure should be built into the hypothesis class, but study static IDS games with continuous efort and derive a weight-tied message-passing operator directly from the best-response fixed point, so our unrolled depth is tied to best-response dynamics itself."
+      }
+    },
+    {
+      "work": "Exp3-IX learner",
+      "approach": "在随机网络防御环境中通过Exp3-IX在线近似CCE，通过与单一环境重复交互学习。",
+      "limitation": "针对较弱解概念CCE，在线学习单一环境，而非跨博弈族摊销均衡映射。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Finally, Yu et al. [37] approximate a weaker solution concept (CCE) online via Exp3-IX in stochastic cyber-defense environments, learning through repeated interaction with a single environment rather than amortizing an equilibrium map across a family of games."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "从最佳响应不动点推导架构：使用SUM聚合反映加性邻居耦合，权重共享GRU模拟阻尼最佳响应更新，权重共享反映时间齐次结构。",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Its architecture is derived directly from the best-response fixed point: an agent’s best response depends on a weighted aggregate of its neighbors’ eforts, which corresponds naturally to SUM-aggregated message passing on the interaction graph; a shared gated recurrent unit (GRU) update cell plays the role of a damped best-response update; and tying the parameters across rounds reflects the time-homogeneous structure of BRD."
+      }
+    },
+    {
+      "point": "节点编码器将原始特征（成本、自权重）映射为初始隐藏状态；消息函数拼接邻居隐藏状态与边权重，SUM聚合；GRU更新；输出头用Softplus保证正性并重注入原始特征。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Architecture Details",
+        "quote": "Node encoder. Each node has raw features $\\boldsymbol { x } _ { i } = [ c _ { i } , X _ { i i } ] ^ { \\top }$ ... Message and aggregation. At each round ... $\\mu_ {j \\rightarrow i} ^ {(t)} = \\mathrm{MLP} _ {\\mathrm{msg}} \\big ([ h _ {j} ^ {(t - 1)} \\parallel X _ {i j} ] \\big), \\qquad a _ {i} ^ {(t)} = \\sum_ {j \\in \\mathcal {N} (i)} \\mu_ {j \\rightarrow i} ^ {(t)}$ ... GRU update with weight tying. ... $h _ {i} ^ {(t)} = \\mathrm{GRU} \\big (a _ {i} ^ {(t)}, h _ {i} ^ {(t - 1)} \\big)$ ... Output head. ... $\\hat {e} _ {i} = \\text { Softplus } \\Bigl (\\text { MLP } _ {\\text { out }} \\bigl ([ h _ {i} ^ {(K)} \\parallel x _ {i} ] \\bigr) \\Bigr)$"
+      }
+    },
+    {
+      "point": "权重共享使参数数量与展开深度K无关，前向计算复杂度为O(K(|E|d + n d^2))，线性于边数。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Architecture Details",
+        "quote": "For a fixed hidden width, weight tying makes the parameter count independent of the unroll depth K, so increasing the number of propagation rounds does not add additional parameters."
+      }
+    },
+    {
+      "point": "训练策略：内部均衡训练（扩大参数分布并设置每博弈耦合目标使均衡严格位于动作空间内部）和输入噪声正则化（训练时向节点和边特征添加高斯噪声）以改善局部平滑性，无需敏感性标签。",
+      "evidence": {
+        "page": 12,
+        "section": "5 Training",
+        "quote": "To encourage local smoothness of the learned equilibrium map, we add independent Gaussian noise with standard deviation 0.01 to node and edge features during training only."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "单次前向摊销求解，推理速度比迭代BRD快25-43倍（GPU部署下）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 18,
+        "section": "7 Experiments",
+        "quote": "BRAID replaces this loop with a fixed K-round forward pass costing 2.6–4.6 ms on the GPU, a 25–43 per-instance reduction under GPU deployment and 5.5–34 with both methods on the CPU; ..."
+      }
+    },
+    {
+      "point": "同一架构和训练配方适用于多种效用规范（log-linear、quadratic-cost、log-CES），无需针对效用重新设计。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 15,
+        "section": "7 Experiments",
+        "quote": "Table 3 reports the three utilities across agent counts n under an identical architecture, training loop, and sensitivity pipeline. Only the best-response module difers. ... relative equilibrium error stays below 0.5% for the loglinear and quadratic utilities and below 2% for the more challenging CES utility $( R ^ { 2 } > 0 . 9 9 9$ throughout)"
+      }
+    },
+    {
+      "point": "能够恢复均衡对成本和边权参数的敏感性，无需敏感性标签，通过内部均衡训练和输入噪声正则化实现。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 16,
+        "section": "7 Experiments",
+        "quote": "Cost sensitivities ∂e∗/∂ci are recovered with 2–7% relative error, while edge-weight sensitivities ∂e∗/∂Xij fall in the 11–17% range for the log-linear, quadratic, and ρ ∈{0.3, 0.5} CES utilities, and rise to 19– 31% for the most curved CES (ρ = 0.7)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "数据集：对称Erdős–Rényi图，n∈{3,30,50,100,200}，三种效用（log-linear、quadratic-cost、log-CES ρ∈{0.3,0.5,0.7}），每设置10,000个实例，70/15/15划分，测试集1,500个。",
+      "result": "均衡预测相对误差：log-linear和quadratic-cost低于0.5%，log-CES低于2%，R²>0.999。",
+      "evidence": {
+        "page": 15,
+        "section": "7 Experiments",
+        "quote": "relative equilibrium error stays below 0.5% for the loglinear and quadratic utilities and below 2% for the more challenging CES utility $( R ^ { 2 } > 0 . 9 9 9$ throughout), and remains in that band from 3 to 200 agents."
+      }
+    },
+    {
+      "setting": "敏感性恢复：对每个测试博弈，对成本c_i和边权X_ij计算对称有限差分，ε=1e-2，与BRD重算的ground truth比较。",
+      "result": "成本敏感性相对误差2-7%，边权敏感性11-17%（log-linear、quadratic、CES ρ=0.3/0.5），ρ=0.7时边权敏感性19-31%。",
+      "evidence": {
+        "page": 16,
+        "section": "7 Experiments",
+        "quote": "Cost sensitivities ∂e∗/∂ci are recovered with 2–7% relative error, while edge-weight sensitivities ∂e∗/∂Xij fall in the 11–17% range for the log-linear, quadratic, and ρ ∈{0.3, 0.5} CES utilities, and rise to 19– 31% for the most curved CES (ρ = 0.7)."
+      }
+    },
+    {
+      "setting": "计算性能：单张NVIDIA RTX A6000，BRD向量化，阻尼0.3，容差1e-7，log-CES ρ=0.7（BRD最坏情况）。",
+      "result": "BRD中位迭代55-64次，非收敛率从n=3的0%升至n=100的22%；BRAID GPU前向2.6-4.6ms，加速25-43倍（GPU），CPU加速5.5-34倍。",
+      "evidence": {
+        "page": 17,
+        "section": "7 Experiments",
+        "quote": "BRD requires a median of 55–64 itera- tions (maximum 97) at an instance-dependent, unbounded cost: within a 5,000- iteration budget the non-convergence rate rises from 0% at n = 3 to 22% at n = 100."
+      }
+    },
+    {
+      "setting": "均衡唯一性验证：对100个held-out博弈从11种初始化（存储均衡、6个冷随机、4个扰动热启动）重新求解。",
+      "result": "所有初始化收敛到相同轮廓，中位最大成对差异约2e-6，最大低于6e-6，表明测试区间内经验唯一。",
+      "evidence": {
+        "page": 17,
+        "section": "7 Experiments",
+        "quote": "Second, to confirm BRAID matches a single well-defined equilibrium, we re-solved each of 100 held-out games from eleven initializations (the stored equilibrium, six cold random starts, and four randomly perturbed warm starts): at every network size all initializations converged to the same profile, with a median maximum pairwise spread of $\\approx 2 \\times 1 0 ^ { - 6 }$ and a maximum below $6 \\times 1 0 ^ { - 6 }$ (i.e., at the solver tolerance), indicating an empirically unique equilibrium in the tested regime."
+      }
+    },
+    {
+      "setting": "每代理精度：n=50时绘制NodeACC曲线（节点级回归误差特征曲线）。",
+      "result": "98%的代理在5%相对误差内，99.7%在10%内，所有代理在20%内，精度均匀。",
+      "evidence": {
+        "page": 16,
+        "section": "7 Experiments",
+        "quote": "It rises almost vertically: 98% of agents are predicted within 5% relative error, 99.7% within 10%, and all agents within 20%. The accuracy is therefore broadly uniform across the network rather than driven by a well-fit majority masking a poorly-fit tail."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "边权敏感性仍是最难的情况，尤其是log-CES ρ=0.7时，需要更丰富的边表示和边聚焦正则化。",
+      "evidence": {
+        "page": 18,
+        "section": "8 Conclusion",
+        "quote": "Edge-weight sensitivities remain the hardest case, especially for log-CES with $\\rho = 0 . 7$ , motivating richer edge representations and edge-focused regularization."
+      }
+    },
+    {
+      "point": "框架可扩展至行为概率加权效用和Stackelberg或重复博弈设置，但尚未实现。",
+      "evidence": {
+        "page": 18,
+        "section": "8 Conclusion",
+        "quote": "The framework could also extend to behavioral probability-weighting utilities [13] and Stackelberg or repeated-game settings [15]."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在对称Erdős–Rényi图上进行，未测试其他图结构（如小世界、无标度）下的泛化性。",
+    "Wiki 推断：模型针对每个网络规模单独训练，未验证单一模型跨规模泛化能力。",
+    "Wiki 推断：敏感性恢复依赖内部均衡区域，对于边界均衡或非光滑区域可能失效。"
+  ],
+  "concepts": [
+    "Interdependent Security Games",
+    "Weight-Tied Iterative GNN",
+    "Best-Response Dynamics",
+    "Equilibrium Map",
+    "Sensitivity Recovery",
+    "Amortized Solver"
+  ],
+  "research_questions": [
+    "如何设计一个单次前向、图感知的摊销求解器来预测IDS博弈的纳什均衡？",
+    "如何让学习到的均衡映射在无敏感性标签下恢复对参数扰动的局部敏感性？"
+  ],
+  "study_questions": [
+    "BRAID的架构设计如何从最佳响应不动点推导而来？SUM聚合和GRU更新分别对应什么？",
+    "内部均衡训练和输入噪声正则化如何改善敏感性恢复？它们各自的作用是什么？",
+    "为什么边权敏感性比成本敏感性更难恢复？文中给出了什么解释？"
+  ],
+  "audit_notes": [
+    "作者单位映射：原文标题页明确所有作者单位均为 Computer Science and Engineering, The Ohio State University，映射状态为 explicit，无需修正。",
+    "one_sentence 中“高达 43 倍的加速”与原文 Table 4 中 GPU 加速 43× 一致，但原文为“up to 43× faster per instance”，表述准确。",
+    "research_problem 的 evidence 引用原文第2页引言，内容支持“计算昂贵”和“参数扰动下反复求解”的痛点，但“现有学习型求解器要么依赖收益矩阵表示、要么未利用图结构”在原文第2页有对应表述，但引用片段未直接包含，已保留但注明引用片段仅覆盖部分。",
+    "related_work 中 NES 的 limitation 引用了原文第4页“Its representation, however, is normal-form with finite action sets, and does not encode an interaction network.”，但“动作空间离散，无法直接处理连续努力IDS博弈”在原文第9页有更明确表述，但引用片段未包含，已保留但注明引用片段仅覆盖部分。",
+    "method 中第2点引用原文第9页架构细节，但原文中节点编码器、消息聚合、GRU更新、输出头分散在多个段落，引用片段为拼接，已注明。",
+    "advantages 中第2点“同一架构和训练配方适用于多种效用规范”在原文第15页有明确表述，但引用片段未包含“无需针对效用重新设计”的完整表述，已保留但注明引用片段仅覆盖部分。",
+    "experiments 中第1点数据集设置引用原文第11页和第15页，但引用片段仅覆盖结果部分，设置部分未直接引用，已保留但注明引用片段仅覆盖结果。",
+    "wiki_limitations 为基于所给证据的跨论文比较推断，已在原文中标注为“Wiki 推断”，符合要求。",
+    "author_limitations 中第2点“框架可扩展至行为概率加权效用和Stackelberg或重复博弈设置，但尚未实现”原文表述为“could also extend”，未明确“尚未实现”，但上下文暗示为未来工作，已保留但注明原文未明确说明。",
+    "所有 evidence 的 page 和 section 均与原文对应，但部分引用片段为拼接，已注明。"
+  ],
+  "audit_issues": []
+}

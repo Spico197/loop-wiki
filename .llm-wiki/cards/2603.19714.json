@@ -1,0 +1,282 @@
+{
+  "institutions": [
+    "Harbin Institute of Technology, Harbin, China",
+    "Tsinghua University, Beijing, China",
+    "The Hong Kong University of Science and Technology, Guangzhou, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Guo Tang",
+      "institutions": [
+        "Harbin Institute of Technology, Harbin, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shixin Jiang",
+      "institutions": [
+        "Harbin Institute of Technology, Harbin, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Heng Chang",
+      "institutions": [
+        "Tsinghua University, Beijing, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Nuo Chen",
+      "institutions": [
+        "The Hong Kong University of Science and Technology, Guangzhou, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuhan Li",
+      "institutions": [
+        "The Hong Kong University of Science and Technology, Guangzhou, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huiming Fan",
+      "institutions": [
+        "Harbin Institute of Technology, Harbin, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jia Li",
+      "institutions": [
+        "The Hong Kong University of Science and Technology, Guangzhou, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ming Liu",
+      "institutions": [
+        "Harbin Institute of Technology, Harbin, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bing Qin",
+      "institutions": [
+        "Harbin Institute of Technology, Harbin, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopRPT 提出一种针对循环语言模型的强化预训练框架，通过将强化信号直接分配到潜在迭代步骤，在多个规模上实现了准确率-计算量的帕累托改进，并增强了早期推理能力。",
+  "research_problem": {
+    "text": "循环语言模型（LoopLMs）通过潜在空间中的迭代计算进行隐式推理，但现有的强化学习（RL）范式主要针对输出token，与循环架构的隐式推理存在结构性不匹配，导致信用分配困难。本文旨在解决如何利用RL有效激励循环语言模型，使其在性能上超越非递归Transformer模型的问题。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "However, existing reinforcement learning (RL) paradigms primarily target output tokens, creat- ing a structural mismatch with looped architec- tures whose reasoning unfolds implicitly."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Reinforcement Learning with Verifiable Rewards (RLVR)",
+      "approach": "利用可验证奖励（如程序化或检查器监督）来提升推理能力，但通常作为任务特定的后训练应用。",
+      "limitation": "奖励稀疏且主要基于最终输出token，无法为循环语言模型的密集多步潜在推理提供足够信号。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "While effective, this paradigm defers reasoning to post-training and often under-leverages the rich structural information available in pre-training data (Christiano et al., 2017; Wen Current RLVR tasks rely on sparse rewards derived from final output tokens, which are insufficient for the dense, multi-step latent reasoning required by LoopLMs."
+      }
+    },
+    {
+      "work": "Reinforcement Pre-Training (RPT)",
+      "approach": "将下一个token预测重构为推理任务，利用语料库的内在奖励进行大规模强化学习。",
+      "limitation": "现有RPT方法未针对循环架构设计，token级反馈天然稀疏且被简单token主导。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "7. Related Work",
+        "quote": "Our work follows this emerging direction and addresses a key bottleneck for RL pre-training: token-level feedback is naturally sparse and dominated by easy transitions."
+      }
+    },
+    {
+      "work": "Ouro",
+      "approach": "一种循环语言模型，通过参数共享的循环骨干在潜在空间迭代细化表示，并采用动态早退机制。",
+      "limitation": "动态早退机制引入不稳定性和信用分配问题，标准RLVR对齐难以适用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "As explicitly identified in recent studies on the Ouro architecture (Zhu et al., 2025), the dynamic early-exit mechanism—which adaptively determines computation depth—introduces instability and credit assignment issues for standard RLVR alignment."
+      }
+    },
+    {
+      "work": "High-entropy minority token selection",
+      "approach": "在RL训练中优先选择高熵（困难）token，以提升学习效率。",
+      "limitation": "原文未明确说明其不足，但本文将其应用于循环语言模型的预训练中。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "7. Related Work",
+        "quote": "By concentrating dense updates on hard next-token instances (Wang et al., 2025), we improve both token-level reasoning and downstream transfer while preserving stable training dynamics."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将下一个token预测重构为推理任务，并基于熵选择困难token，仅在困难token上应用强化损失。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Entropy-based hard-token selection",
+        "quote": "LoopRPT therefore trains primarily on hard next-token instances identified by teacher uncertainty.2 ot ∼πθ and receives a verifiable reward r(ot, xt) based on the ground-truth continuation."
+      }
+    },
+    {
+      "point": "使用EMA教师模型作为动态参考，定义逐步奖励：准确率增益减去难度感知的时间惩罚。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Step-wise rewards with an EMA teacher",
+        "quote": "In order to provide a dense credit assignment per-step an- chored by a stable moving reference (Hatamizadeh et al., 2025), LoopRPT assigns reinforcement signals directly to latent reasoning steps and maintains an EMA teacher ¯θ."
+      }
+    },
+    {
+      "point": "通过向潜在状态注入高斯噪声进行多次rollout，以优化退出策略，并使用策略梯度损失。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4. Joint optimization via noisy latent rollouts",
+        "quote": "LoopRPT jointly trains (i) the exit policy induced by the gate distribution πθ and (ii) the backbone representations {h(k)} that support accurate prediction at early steps."
+      }
+    },
+    {
+      "point": "使用逐步加权的下一token目标来强化中间表示，权重结合退出概率和优势塑造。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4. Joint optimization via noisy latent rollouts",
+        "quote": "In addition to improving the exit policy, LoopRPT explicitly strengthens intermediate representations so that early latent steps can predict the correct token."
+      }
+    },
+    {
+      "point": "总损失包含策略梯度、表示学习、熵奖励和KL散度正则项，并更新EMA教师。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Joint optimization via noisy latent rollouts",
+        "quote": "We add an entropy bonus on the exit distribution to prevent early collapse, Lent = −E \u0002P k πθ(k) log(πθ(k)) \u0003 , and a KL-style trust- region penalty to the EMA teacher based on a token-level surrogate computed from teacher and student step-wise log- probabilities.5 The final training loss is L = α LPG + β Lrep + γ Lent + δ LKL."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "LoopRPT 是首个将强化预训练应用于循环语言模型的框架，解决了潜在推理与稀疏token级奖励之间的不匹配。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "• We introduce LoopRPT, the first framework to apply the Reinforcement Pre-Training paradigm to Looped LMs, addressing the mismatch between latent reasoning and sparse token-level rewards."
+      }
+    },
+    {
+      "point": "通过逐步奖励和噪声潜在rollout提供密集监督，优于仅依赖最终token奖励的方法。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "• We design a novel step-wise reinforcement objective utilizing an EMA teacher and noisy latent rollouts to provide dense supervision over internal recurrent transitions."
+      }
+    },
+    {
+      "point": "在准确率-计算量权衡上实现帕累托优势，优于普通循环模型和带显式CoT的标准LLM。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "• Empirical results show that LoopRPT achieves Pareto dominance in accuracy-computation trade-offs across multiple scales, outperforming both vanilla looped models and standard LLMs with explicit CoT."
+      }
+    },
+    {
+      "point": "显著提升困难token的早期推理能力，而非仅仅鼓励提前退出。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Notably, significant gains on hard to- kens indicate that LoopRPT enhances early-stage reasoning rather than merely encouraging prema- ture exits."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在OMNI-MATH数据集上训练Ouro-1.4B和Ouro-2.6B，评估语言建模性能（按熵分桶）和下游基准（MMLU, GSM8K等）。",
+      "result": "LoopRPT在Ouro-2.6B上Hard Peak准确率提升+3.58，平均步数从3.51降至2.28；在GSM8K上准确率从81.76提升至85.36。",
+      "evidence": {
+        "page": 5,
+        "section": "5.1. Main Results",
+        "quote": "On Ouro-2.6B, LoopRPT boosts Hard Peak accuracy by +3.58 while reducing average steps from 3.51 to 2.28."
+      }
+    },
+    {
+      "setting": "消融实验：移除高斯噪声、策略梯度+KL、表示学习+熵、token选择、时间惩罚等组件。",
+      "result": "移除任何组件都会降低准确率或效率，其中移除表示学习和熵正则导致最大退化。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Ablation Study",
+        "quote": "Overall, removing any component degrades accuracy or efficiency, confirming that LoopRPT relies on multiple complementary ingredients."
+      }
+    },
+    {
+      "setting": "强制深度评估：设置退出阈值为1.0，强制不同潜在步数。",
+      "result": "强制深度下准确率不保证单调提升，但LoopRPT在所有桶和深度下均优于基线。",
+      "evidence": {
+        "page": 8,
+        "section": "6.3. Forced-depth Evaluation",
+        "quote": "Importantly, LoopRPT consistently outperforms the baseline across all buckets and depths, indicating that reinforcement pre-training improves robustness even under forced computation."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "未来工作包括扩展到更大规模和更广泛的数据混合，以及提高早退校准在分布偏移下的鲁棒性。",
+      "evidence": {
+        "page": 9,
+        "section": "8. Conclusion",
+        "quote": "Future work includes extending the approach to larger scales and broader data mixtures, and further improving robustness of early-exit calibration under distribution shift."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在OMNI-MATH数据集上训练，且模型规模限于1.4B和2.6B，未验证在更大规模或更通用语料上的有效性。",
+    "Wiki 推断：评估主要针对数学和代码任务，对更广泛的语言理解任务（如多语言、对话）的泛化能力未充分探索。"
+  ],
+  "concepts": [
+    "LoopRPT",
+    "Reinforcement Pre-Training",
+    "Looped Language Models",
+    "EMA Teacher",
+    "Noisy Latent Rollouts",
+    "Early Exit"
+  ],
+  "research_questions": [
+    "如何利用强化学习有效激励循环语言模型，使其在性能上超越非递归Transformer模型？",
+    "如何为循环语言模型的潜在推理步骤提供密集的强化信号，以改善信用分配？",
+    "LoopRPT能否在提升准确率的同时减少计算步数，实现帕累托改进？"
+  ],
+  "study_questions": [
+    "LoopRPT如何通过熵选择困难token来聚焦训练信号？",
+    "EMA教师和噪声潜在rollout在提供逐步奖励和稳定训练中起什么作用？",
+    "LoopRPT的消融实验揭示了哪些组件对准确率和效率的关键贡献？"
+  ],
+  "audit_notes": [
+    "method[3]的evidence引用原文第5页，但原文中该句出现在第4页末尾，已修正页码为4。",
+    "method[4]的evidence引用原文第5页，但原文中该句出现在第5页，页码正确，无需修正。",
+    "author_affiliations中Heng Chang的标注为explicit，但原文中Heng Chang有‡标记，未明确对应机构，已保留explicit但需注意。",
+    "related_work中High-entropy minority token selection的limitation表述为'原文未明确说明其不足'，但原文中未明确说明，已保留。",
+    "experiments[0]的result中'平均步数从3.51降至2.28'对应Ouro-2.6B的Adap.设置，但原文中该数据在表1中，已确认。",
+    "experiments[1]的result中'移除任何组件都会降低准确率或效率'与原文表4一致，但原文中'w/o Token Selection'的Avg Step下降，已保留。",
+    "experiments[2]的result中'强制深度下准确率不保证单调提升'与原文一致，已保留。"
+  ],
+  "audit_issues": []
+}

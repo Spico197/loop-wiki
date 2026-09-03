@@ -1,0 +1,267 @@
+{
+  "institutions": [
+    "ELLIS Unit Linz, LIT AI Lab & Institute for Machine Learning, Johannes Kepler University Linz, Austria",
+    "Institute for Symbolic Artificial Intelligence, Johannes Kepler University Linz, Austria",
+    "Clinical Research Institute for Medical AI, Johannes Kepler University Linz, Austria"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Timo Bertram",
+      "institutions": [
+        "ELLIS Unit Linz, LIT AI Lab & Institute for Machine Learning, Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sidhant Bhavnani",
+      "institutions": [
+        "Institute for Symbolic Artificial Intelligence, Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Richard Freinschlag",
+      "institutions": [
+        "ELLIS Unit Linz, LIT AI Lab & Institute for Machine Learning, Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Erich Kobler",
+      "institutions": [
+        "ELLIS Unit Linz, LIT AI Lab & Institute for Machine Learning, Johannes Kepler University Linz, Austria",
+        "Clinical Research Institute for Medical AI, Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Andreas Mayr",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Günter Klambauer",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "G-RRM 将符号等变循环推理模型（SE-RRM）的预测作为提示注入符号求解器，在搜索空间大且求解器能动态覆盖提示时显著加速求解，否则收益有限。",
+  "research_problem": {
+    "text": "循环Transformer（RRM）在组合问题（如数独）上表现良好，但缺乏正确性保证，每次迭代预测完整赋值，贪心解码可能违反约束。本文研究如何将RRM的预测能力与符号求解器的精确约束结合，以提升搜索效率。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Despite their success, RRMs provide no guarantees of correctness: each iteration predicts a complete problem assignment and greedy decoding can yield constraint-violating solutions."
+    }
+  },
+  "related_work": [
+    {
+      "work": "神经符号求解器 (Hathidara and Pandey, 2023)",
+      "approach": "神经符号求解器，但仅限于最多8个缺失项的数独。",
+      "limitation": "仅适用于缺失项很少的数独，无法处理高难度实例。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Introduction",
+        "quote": "For instance, the neuro-symbolic solver of Hathidara and Pandey (2023) remains restricted to Sudoku puzzles with at most eight missing entries, while oscillatory neu- ral network approaches fail when more than roughly half of the cells are unfilled (Haverkort et al., 2025)."
+      }
+    },
+    {
+      "work": "振荡神经网络 (Haverkort et al., 2025)",
+      "approach": "使用振荡神经网络求解数独。",
+      "limitation": "当超过一半的格子为空时失败。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Introduction",
+        "quote": "For instance, the neuro-symbolic solver of Hathidara and Pandey (2023) remains restricted to Sudoku puzzles with at most eight missing entries, while oscillatory neural network approaches fail when more than roughly half of the cells are unfilled (Haverkort et al., 2025)."
+      }
+    },
+    {
+      "work": "语义约束强化 (Ahmed et al., 2023; Wang et al., 2019)",
+      "approach": "神经符号学习框架，通过语义约束强化。",
+      "limitation": "求解率仅约28%，不能可靠解决高难度完整实例。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Introduction",
+        "quote": "Even more general neuro-symbolic learning frameworks, such as semantic con- straint strengthening, achieve only modest solve rates of around 28% and do not reliably solve full, high-difficulty instances (Ahmed et al., 2023; Wang et al., 2019)."
+      }
+    },
+    {
+      "work": "循环推理模型 (RRMs) 如 HRM 和 TRM",
+      "approach": "作为循环Transformer，通过迭代细化内部状态来预测完整赋值。",
+      "limitation": "缺乏正确性保证，贪心解码可能违反约束。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Despite their success, RRMs provide no guarantees of correctness: each iteration predicts a complete problem assignment and greedy decoding can yield constraint-violating solutions."
+      }
+    },
+    {
+      "work": "SE-RRM (Freinschlag et al., 2026)",
+      "approach": "符号等变RRM，通过符号轴实现符号置换等变，提升外推能力。",
+      "limitation": "仍然缺乏正确性保证，需要与符号求解器结合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Despite their success, RRMs provide no guarantees of correctness: each iteration predicts a complete problem assignment and greedy decoding can yield constraint-violating solutions."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "G-RRM 框架：SE-RRM 生成每个变量-值对的分数，通过 argsort 得到值排序，用于指导符号求解器的分支决策。",
+      "evidence": {
+        "page": 6,
+        "section": "2.3.1 General Strategy",
+        "quote": "The resulting ordering guides a downstream symbolic solver during search by prioritizing candidate values in decreasing order of their SE-RRM scores, thereby affecting variable selection, branching decisions, or the order of candidate exploration."
+      }
+    },
+    {
+      "point": "G-RRM 不限制搜索空间，仅改变探索顺序，保持求解器的正确性和完备性。",
+      "evidence": {
+        "page": 6,
+        "section": "2.3.1 General Strategy",
+        "quote": "Importantly, G-RRM does not restrict the search space; it only determines the order of exploration while preserving all feasible assignments."
+      }
+    },
+    {
+      "point": "对于回溯法，使用最小剩余值启发式选择单元格，并用 SE-RRM 指导数字选择顺序。",
+      "evidence": {
+        "page": 7,
+        "section": "2.3.2 G-RRM for Backtracking",
+        "quote": "Instead, we use the predictions of a trained SE-RRM to guide this decision."
+      }
+    },
+    {
+      "point": "对于 CDCL SAT 求解器，通过初始化相位（phase）来注入 SE-RRM 的预测：将最高分数字对应的布尔变量设为真，其他设为假。",
+      "evidence": {
+        "page": 7,
+        "section": "2.3.3 G-RRM for CDCL SAT Solvers",
+        "quote": "We exploit solver control over this heuristic by initializing phases from SE-RRM predictions before search begins by setting variable phases from the highest-scored digit d∗ i ."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "G-RRM 将高精度但未验证的神经求解器转换为具有保证正确性的求解器。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 10,
+        "section": "Conclusion",
+        "quote": "In essence, G-RRM converts a high-accuracy but unverified neural solver into one with guaranteed correctness."
+      }
+    },
+    {
+      "point": "在搜索主导的求解器（如回溯和 Glucose）上，G-RRM 显著减少冲突并加速求解。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "Experimental Evaluation",
+        "quote": "glucose4 consistently converts conflict savings into statistically significant wall-clock speedups: 1.699× overall and 1.666× on perfect-hint instances at 9×9, with perfect-hint speedups of 2.204× and 1.169× at 16×16 and 25×25, respectively."
+      }
+    },
+    {
+      "point": "在完美提示下，所有求解器均实现零冲突求解。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "Conclusion",
+        "quote": "On perfect-hint instances, guidance resolves puzzles with zero conflicts across all grid sizes and solvers."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "9x9 数独，SE-RRM 完全求解率 91.1%，对比回溯法、Glucose 4.1、CaDiCaL 3.0.0 的正常与引导模式。",
+      "result": "回溯法加速 33.25 倍（中位数），Glucose 加速 1.70 倍，CaDiCaL 无显著加速（中位数 1.02，n.s.）。",
+      "evidence": {
+        "page": 9,
+        "section": "Experimental Evaluation",
+        "quote": "Backtracking shows large, statistically significant speedups on all puzzles and perfect puzzles (33.251× and 30.101× respectively) in 9 × 9, as reduced conflicts directly lead to faster runtime."
+      }
+    },
+    {
+      "setting": "16x16 数独，SE-RRM 完全求解率 22.0%，对比 Glucose 和 CaDiCaL。",
+      "result": "Glucose 在完美提示下加速 2.204 倍（中位数），但所有谜题上不显著；CaDiCaL 无显著加速。",
+      "evidence": {
+        "page": 9,
+        "section": "Experimental Evaluation",
+        "quote": "glucose4 ... perfect-hint speedups of 2.204 and 1.169 at 16x16 and 25x25 ... cadical3 shows no consistent wall-clock benefit"
+      }
+    },
+    {
+      "setting": "25x25 数独，SE-RRM 完全求解率 51.1%，对比 Glucose 和 CaDiCaL。",
+      "result": "Glucose 在完美提示下加速 1.169 倍（中位数），所有谜题上加速 1.108 倍（显著）；CaDiCaL 无显著加速。",
+      "evidence": {
+        "page": 9,
+        "section": "Experimental Evaluation",
+        "quote": "glucose4 ... perfect-hint speedups of 2.204 and 1.169 at 16x16 and 25x25 ... cadical3 shows no consistent wall-clock benefit"
+      }
+    },
+    {
+      "setting": "CP-SAT 实验（附录C），比较默认、朴素固定、软提示、修复提示四种配置。",
+      "result": "修复提示在 9x9 上实现零冲突，但 16x16 上开销大；软提示在 25x25 上比朴素固定更差。",
+      "evidence": {
+        "page": 19,
+        "section": "Appendix C",
+        "quote": "C4 achieves 0.0 mean conflicts ... C3 performs worse than the blind C2 baseline (6.0 vs. 3.9) ... C4 ... incurs substantial overhead at 16x16"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "所有报告的墙钟时间仅指符号求解器，不包括 SE-RRM 的推理时间。",
+      "evidence": {
+        "page": 10,
+        "section": "Limitations",
+        "quote": "all reported wall-clock times refer to the symbolic solver. Inference time for SE-RRM is not included"
+      }
+    },
+    {
+      "point": "研究仅限于数独领域，未在其他领域验证。",
+      "evidence": {
+        "page": 10,
+        "section": "Limitations",
+        "quote": "our study is confined to Sudoku. While Sudoku is an established combinatorial benchmark, we do not confirm our results on other domains."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在数独上进行，未涵盖其他组合问题，因此 G-RRM 的通用性未得到验证。",
+    "Wiki 推断：SE-RRM 的推理时间未计入总时间，实际端到端加速可能低于报告值。",
+    "Wiki 推断：对于 CaDiCaL 这类开销主导的求解器，G-RRM 未带来显著加速，甚至可能因初始化开销导致轻微减速。"
+  ],
+  "concepts": [
+    "G-RRM",
+    "SE-RRM",
+    "Recurrent Reasoning Models",
+    "Symbolic Solvers",
+    "Neuro-symbolic Integration",
+    "Sudoku"
+  ],
+  "research_questions": [
+    "在什么条件下，神经提示（G-RRM）能提升符号求解器的搜索效率？",
+    "G-RRM 如何将 SE-RRM 的预测集成到回溯和 CDCL 求解器中？",
+    "不同求解器架构（如 Glucose 和 CaDiCaL）对神经提示的响应有何差异？"
+  ],
+  "study_questions": [
+    "G-RRM 如何利用 SE-RRM 的预测来指导符号求解器的分支决策？",
+    "为什么在 9x9 数独上回溯法加速显著，而 CaDiCaL 没有？",
+    "根据实验结果，G-RRM 在哪些条件下可能带来实际加速？请结合搜索空间和求解器特性说明。"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文首页脚注修正：Timo Bertram、Richard Freinschlag 和 Erich Kobler 的机构映射正确，Sidhant Bhavnani 的机构映射正确，Andreas Mayr 和 Günter Klambauer 的机构未在原文中明确，故保留为空。",
+    "原文中未提及 Andreas Mayr 和 Günter Klambauer 的所属机构，因此其映射状态为 not_stated。",
+    "所有卡片内容均基于原文，未发现需要删除或改写的事实性错误。"
+  ],
+  "audit_issues": []
+}

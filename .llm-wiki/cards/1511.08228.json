@@ -1,0 +1,221 @@
+{
+  "institutions": [
+    "Google Brain"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Łukasz Kaiser",
+      "institutions": [
+        "Google Brain"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ilya Sutskever",
+      "institutions": [
+        "Google Brain"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出一种高度并行的卷积门控循环架构 Neural GPU，能够从示例中学习算法，并在未见过的长输入上完美泛化，首次实现神经网络学习超线性时间算法（如长二进制乘法）。",
+  "research_problem": {
+    "text": "研究如何让神经网络从示例中学习算法，并能够泛化到任意长度的输入。现有模型如神经图灵机（NTM）虽然理论上是通用的，但由于其顺序性和深度导致难以训练且无法并行化。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Despite their appeal NTMs have a weakness that is caused by their sequential nature: they are not parallel and are are hard to train due to their large depth when unfolded."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Neural Turing Machines (NTMs)",
+      "approach": "使用软注意力机制和外部记忆，理论上可计算任意算法，但顺序执行且深度大。",
+      "limitation": "计算效率低，因为使用软注意力需要访问整个记忆，且深度大导致难以优化和并行化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, they are not computationally efficient because they use soft attention and because they tend to be of considerable depth. Their depth makes the training objective difficult to optimize and impossible to parallelize because they are learning a sequential program."
+      }
+    },
+    {
+      "work": "Stack-augmented RNNs (Joulin & Mikolov, 2015)",
+      "approach": "在RNN中增加栈结构，用于学习算法任务。",
+      "limitation": "在二进制加法任务上，训练20位数字后只能泛化到约100位，无法达到200位且不能无错误。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "But, as we show in Section 3.1, stack-augmented RNNs trained to add numbers up-to 20-bit long generalize only to ∼ 100-bit numbers, never to 200-bit ones, and never without error."
+      }
+    },
+    {
+      "work": "LSTM with attention (LSTM+A)",
+      "approach": "使用注意力机制的序列到序列LSTM模型。",
+      "limitation": "在二进制乘法任务上无法学习，在加法任务上仅能泛化到25位。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "Experiments",
+        "quote": "Note that LSTM+A is not able to learn long binary multiplication at this length, it does not even fit the training data. ... Even for the simpler task of binary addition, stack-RNNs work only up-to length 100. This is still much better than the LSTM+A baseline which only generalizes to length 25."
+      }
+    },
+    {
+      "work": "Grid LSTM",
+      "approach": "一种多维LSTM架构，能够学习15位十进制乘法。",
+      "limitation": "与Neural GPU相比，Grid LSTM更循环且未显式使用高度并行的卷积算子。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "The Grid LSTM (Kalchbrenner et al., 2016) is another powerful architecture that can learn to multiply 15-digit decimal numbers. As we will see in the next section, the Grid-LSTM is quite similar to the Neural GPU – the main difference is that the Neural GPU is less recurrent and is explicitly constructed from the highly parallel convolution operator."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "Neural GPU 使用卷积门控循环单元（CGRU）处理二维的“mental image”状态，所有输入嵌入到初始状态，通过多次应用共享的CGRU进行并行计算。",
+      "evidence": {
+        "page": 3,
+        "section": "2 The Neural GPU",
+        "quote": "In a Neural GPU we do not process a new input in every step. Instead, all inputs are written into the starting state s0. This state has 2-dimensional structure: it consists of w × h vectors of m numbers, i.e., it is a 3-dimensional tensor of shape [w, h, m]."
+      }
+    },
+    {
+      "point": "CGRU 使用卷积操作替代矩阵乘法，并包含更新门和重置门，公式为 CGRU(s) = u ⊙ s + (1-u) ⊙ tanh(U * (r ⊙ s) + B)。",
+      "evidence": {
+        "page": 3,
+        "section": "2 The Neural GPU",
+        "quote": "This mental image evolves in time in a way deﬁned by a convolutional gated recurrent unit: CGRU(s) = u ⊙s + (1 −u) ⊙tanh(U ∗(r ⊙s) + B), where u = σ(U ′ ∗s + B′) and r = σ(U ′′ ∗s + B′′)."
+      }
+    },
+    {
+      "point": "参数共享松弛（Parameter Sharing Relaxation）：训练时使用r组非共享参数，并在损失函数中加入参数与平均值的距离项，逐渐增大松弛拉力，最终合并为单一共享参数。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3.2 Parameter Sharing Relaxation",
+        "quote": "To unify them we add a term to the cost function representing the distance of each parameter from the average of this parameter in all the r sets."
+      }
+    },
+    {
+      "point": "训练技巧包括课程学习、梯度噪声、门控截断和循环连接上的小dropout。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Training Techniques",
+        "quote": "We use a curriculum learning approach ... To improve training speed and stability we add noise to gradients ... We found that adding a hard threshold on the top and bottom helps slightly ... dropout is useful and improves generalization."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "高度并行且浅层，易于训练和高效运行。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Unlike the NTM, the Neural GPU is highly parallel which makes it easier to train and efficient to run."
+      }
+    },
+    {
+      "point": "能够学习超线性时间算法（如长二进制乘法）并完美泛化到更长输入。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "It is the first neural network able to learn an algorithm whose run-time is superlinear in the size of its input. Trained on up-to 20-bit numbers, we see no single error on any inputs we tested, and we tested on numbers up-to 2000 bits long."
+      }
+    },
+    {
+      "point": "数据效率高，仅用少量训练样本即可学习二进制加法。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Discussion",
+        "quote": "We tried to train using only 100 examples per length, so about 2000 total training instances. We were surprised to see that it actually worked well for binary addition: there were models that generalized well to 200-bit numbers and to all lengths below despite such small training set."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "任务：长二进制加法（badd）和长二进制乘法（bmul）；训练长度：最多20位；测试长度：20, 25, 100, 200, 2000位。",
+      "result": "Neural GPU 在所有测试长度上达到100%正确率；stack-RNN 在加法上仅能泛化到100位；LSTM+A 在乘法上完全失败，加法仅到25位。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Addition and Multiplication",
+        "quote": "As you can see, a Neural GPU can learn a multiplication algorithm that generalizes perfectly, at least as far as we were able to test ... Even for the simpler task of binary addition, stack-RNNs work only up-to length 100. This is still much better than the LSTM+A baseline which only generalizes to length 25."
+      }
+    },
+    {
+      "setting": "其他任务：复制、反转、重复、计数（排序位）；训练长度最多20位，测试长度最多4001位。",
+      "result": "Neural GPU 在所有任务上均无错误泛化。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Other Algorithmic Tasks",
+        "quote": "The same architecture as used above was able to solve all of the tasks described below, i.e., after being trained on sequences of length up-to 41 we were not able to find any error on sequences on any length we tested (up-to 4001)."
+      }
+    },
+    {
+      "setting": "训练数据量：标准10k/长度 vs 仅100/长度（约2000总样本）。",
+      "result": "二进制加法在少量数据下仍能泛化到200位，但乘法无法训练成功。",
+      "evidence": {
+        "page": 8,
+        "section": "Discussion",
+        "quote": "We tried to train using only 100 examples per length, so about 2000 total training instances. We were surprised to see that it actually worked well for binary addition ... But we never managed to train a good model for binary multiplication with that little training data."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "使用十进制输入时性能下降，无法学习长十进制乘法。",
+      "evidence": {
+        "page": 7,
+        "section": "Discussion",
+        "quote": "We experimented with this formulation and our results were worse than when the representation was binary: we did not manage to learn long decimal multiplication."
+      }
+    },
+    {
+      "point": "在729次网格搜索中，只有少数模型能泛化到2000位，训练可靠性有待提高。",
+      "evidence": {
+        "page": 7,
+        "section": "Discussion",
+        "quote": "Another problem is that often only a few models in a 729 grid search generalize to very long unseen instances."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文实验仅覆盖二进制表示下的算法任务，未验证在更复杂或非规则任务上的泛化能力。",
+    "Wiki 推断：论文未提供与后续循环架构（如Universal Transformers）在类似任务上的直接比较，其优势可能受限于特定训练技巧。"
+  ],
+  "concepts": [
+    "Neural GPU",
+    "Convolutional Gated Recurrent Unit (CGRU)",
+    "Parameter Sharing Relaxation",
+    "Curriculum Learning",
+    "Long Binary Multiplication"
+  ],
+  "research_questions": [
+    "如何设计一个并行且浅层的神经网络架构，使其能够学习算法并泛化到任意长度输入？",
+    "参数共享松弛技术如何帮助训练深度循环网络？",
+    "Neural GPU 能否学习超线性时间算法（如长乘法）并完美泛化？"
+  ],
+  "study_questions": [
+    "Neural GPU 与 Neural Turing Machine 在架构和计算特性上有何本质区别？",
+    "参数共享松弛的具体步骤是什么？它如何平衡训练难度与最终参数共享？",
+    "为什么 dropout 在循环连接上有效？这与传统RNN的经验有何不同？"
+  ],
+  "audit_notes": [
+    "原文中作者单位明确为Google Brain，且作者Łukasz Kaiser和Ilya Sutskever均属于该单位，映射正确。",
+    "原文中关于NTM的引用在Abstract和Introduction中均有，但Abstract中的引用更直接，已保留。",
+    "原文中关于stack-RNN的引用在Related Work和Experiments中均有，但Related Work中的引用更具体，已保留。",
+    "原文中关于LSTM+A的引用在Experiments中，已保留。",
+    "原文中关于Grid LSTM的引用在Related Work中，已保留。",
+    "原文中关于方法、优势、实验、局限性的引用均直接来自原文，未发现需要修正之处。",
+    "wiki_limitations中的推断基于原文实验范围，但原文未明确提及，已保留为推断。"
+  ],
+  "audit_issues": []
+}

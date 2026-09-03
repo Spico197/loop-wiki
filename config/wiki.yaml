@@ -1,0 +1,34 @@
+source_repo: https://github.com/huskydoge/Awesome-Loop-Models.git
+source_commit: 4b4eafafe466737eec359f559b6aff7f0e603ccd
+language: zh-CN
+card_target_chars: [700, 1200]
+relation_auto_threshold: 0.82
+external_stub_min_mentions: 3
+external_stub_min_relations: 2
+deepseek:
+  base_url: https://api.deepseek.com
+  card_model: deepseek-chat
+  relation_model: deepseek-chat
+  reasoning_model: deepseek-reasoner
+jina:
+  base_url: https://api.jina.ai/v1
+  embedding_model: jina-embeddings-v4
+  reranker_model: jina-reranker-v2-base-multilingual
+  dimensions: 1024
+  batch_size: 32
+retrieval:
+  bm25_limit: 30
+  dense_limit: 30
+  rerank_limit: 20
+  answer_evidence_limit: 8
+pilot_ids:
+  - "1603.08983"
+  - "1807.03819"
+  - "1909.01377"
+  - "2502.05171"
+  - "2510.25741"
+  - "2604.12946"
+  - "2606.04438"
+  - "2507.02199"
+  - "2602.07845"
+  - "2506.21734"

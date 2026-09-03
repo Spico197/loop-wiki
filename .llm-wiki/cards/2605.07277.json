@@ -1,0 +1,243 @@
+{
+  "institutions": [
+    "University of Central Florida"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Caleb Jore",
+      "institutions": [
+        "University of Central Florida"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Jialin Liu",
+      "institutions": [
+        "University of Central Florida"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出分岔模型（bifurcation models），利用权重共享动力学将多解问题表示为吸引子景观，证明其可表示广泛集值映射且诱导选择子几乎处处正则，并在Ising与Allen-Cahn实验中展示多解发现能力及精度-多样性权衡。",
+  "research_problem": {
+    "text": "许多科学与组合问题对同一输入存在多个有效解，而标准监督学习通过隐藏选择器挑选单一标签，可能引入人为不连续性与学习困难。本文研究是否应学习整个解集而非单一分支，以及权重共享动力学能否以正则方式表示集值映射。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "Yet in many scientific and engineering problems, it is not the right abstraction."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Implicit or equilibrium models",
+      "approach": "设计网络层收敛到单一唯一不动点用于确定性预测",
+      "limitation": "通常关注单一不动点，未显式表示多个稳定平衡点构成的解集",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "While these models usually focus on designing network layers that converge to a single, unique fixed point for deterministic prediction [8,19,21,27,33,37], here we treat the model as a dynamical system explicitly capable of representing an entire set of valid solutions through multiple stable equilibria."
+      }
+    },
+    {
+      "work": "Unrolling networks and recurrent networks",
+      "approach": "通过展开权重共享迭代优化有限深度细化映射",
+      "limitation": "关注有限深度细化而非极限吸引子结构，未研究多盆地景观",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "We share their computational realization of unrolling weight-tied iterations during training, but our focus is fundamentally different: rather than optimizing a finite-depth refinement"
+      }
+    },
+    {
+      "work": "Learning proximal operators to discover multiple optima",
+      "approach": "使用迭代映射模拟近端点算法以恢复多个最优解",
+      "limitation": "针对显式目标模拟近端算法，未广泛研究权重共享动力学作为集值解映射的基本表示",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Introduction",
+        "quote": "The third line of related work, [24], also uses an iterated map to recover multiple optima, but specifically aims to emulate the proximal-point algorithm for an explicit objective."
+      }
+    },
+    {
+      "work": "Deep ensembles of PINNs",
+      "approach": "训练独立集成网络以发现多个PDE解",
+      "limitation": "需要为每个问题实例训练独立集成，而本文学习跨实例分布的摊销求解器",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Introduction",
+        "quote": "Finally, [43] uses deep ensembles of PINNs to discover multiple PDE solutions, which requires training an independent ensemble for each individual problem instance."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将多解问题建模为权重共享动力学，不同初始化收敛到不同稳定平衡点，从而表示吸引子集合。",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "For a fixed input x, different initializations may converge to different stable equilibria. Thus the model does not need to output a single label. Instead, it can represent the attractor set A_theta(x) := {lim_{t->infty} g_theta^t(y_0,x): y_0 in Y}."
+      }
+    },
+    {
+      "point": "理论证明：对局部Lipschitz分支的集值映射，存在输入全局Lipschitz的算子g，使得在稳定输入上几乎处处收敛到有效分支，且通过变化初始化可恢复全部解集。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1",
+        "quote": "Then there exists an operator g : Y × K →Y satisfying: (1) (Input Regularity)."
+      }
+    },
+    {
+      "point": "理论证明：动力学诱导的选择子几乎处处局部Lipschitz，而手动选择子可任意不规则。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2",
+        "quote": "Then, for Lebesgue-almost every initialization y0 ∈Y, it holds that \b x ∈K⋆: x 7→u(y0, x) is not locally Lipschitz at x = 0 Here, | · | denotes the d-dimensional Lebesgue measure."
+      }
+    },
+    {
+      "point": "在无分支标签时，使用无监督物理目标（如能量）训练权重共享动力学，使不同初始化自然发现多个解。",
+      "evidence": {
+        "page": 7,
+        "section": "3",
+        "quote": "For each input x, we sample multiple initial states y0, unroll the same weight-tied dynamics, and minimize the terminal physical objective E(yT , x)."
+      }
+    },
+    {
+      "point": "在Allen-Cahn实验中，若能量最小化导致分支坍缩，则显式添加多样性正则项以鼓励多解发现。",
+      "evidence": {
+        "page": 10,
+        "section": "4",
+        "quote": "If we still want multiple solutions, how do we achieve that? We add an explicit diversity-promoting term to the energy objective."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比手动选择单一分支，权重共享动力学诱导的选择子几乎处处正则，避免人为不连续性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "2.2",
+        "quote": "These experiments validate Theorem 2.3 by illustrating that the selector induced by the weight-tied dynamics is regular, and they validate Theorem 2.4 by showing that arbitrary branch assignment can create artificial discontinuities that make the learning problem significantly harder."
+      }
+    },
+    {
+      "point": "在Ising实验中，无监督能量训练能发现多个低能解，优于拟合单一Gurobi标签。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "3",
+        "quote": "The recurrent GNN has additional freedom: different initializations can follow different trajectories and settle into different low-energy basins."
+      }
+    },
+    {
+      "point": "在Allen-Cahn中，能量训练比拟合单一IMEX标签更准确，因为不强制模仿特定分支。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4",
+        "quote": "Although the energy- only model does not automatically bifurcate, it is still much more accurate than fitting a single IMEX-generated label; see Table 4."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Toy examples: 两个多解玩具问题，已知所有分支标签，训练权重共享动力学匹配最近标签。",
+      "result": "学习到的动力学能恢复完整分支结构，且迭代关于(y0,x)正则。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1",
+        "quote": "In both toy examples, the iterates of the learned weight-tied dynamics evolve regularly with respect to (y0, x), and all different initializations"
+      }
+    },
+    {
+      "setting": "Toy examples: 手动选择子实验，将输入域划分为N_int个区间并交替选择分支。",
+      "result": "随着N_int增加，手动选择子导致训练和测试误差显著增长，而动力学诱导的选择子保持平滑。",
+      "evidence": {
+        "page": 6,
+        "section": "2.2",
+        "quote": "Table 1 shows the same phenomenon quantitatively: as the interval count increases, both training and test errors grow substantially."
+      }
+    },
+    {
+      "setting": "Ising模型：三角反铁磁图，能量训练与Gurobi标签训练对比，模型包括vanilla GNN和recurrent GNN。",
+      "result": "能量训练的recurrent GNN平均发现13.635个解（20个初始化），且测试能量最低；Gurobi标签模型仅输出单解且能量较高。",
+      "evidence": {
+        "page": 9,
+        "section": "3",
+        "quote": "Objective Model Train energy Test energy # Solution (Out of 20) Gurobi label Vanilla GNN -0.478 ± 0.327 -0.059 ± 0.358 1.000 ± 0.000 Gurobi label Recurrent GNN -0.513 ± 0.315 -0.092 ± 0.361 1.000 ± 0.000 Energy-based Vanilla GNN -0.768 ± 0.181 -0.750 ± 0.190 1.000 ± 0.000 Energy-based Recurrent GNN -0.979 ± 0.101 -0.983 ± 0.101 13.635 ± 5.760 Table 3."
+      }
+    },
+    {
+      "setting": "Allen-Cahn方程：FNO作为权重共享更新，比较IMEX标签拟合、能量训练、以及不同多样性权重λ_init。",
+      "result": "能量训练最准确但仅发现1个解；增加λ_init可发现更多解（如λ_init=1.2时16.11个），但残差和能量变差，呈现精度-多样性权衡。",
+      "evidence": {
+        "page": 11,
+        "section": "4",
+        "quote": "Table 4 shows a clear tradeoff. The energy-only model gives the best physical accuracy... but it discovers only one solution cluster. Increasing the initial diversity weight λ_init produces more distinct outputs... However, this comes at a cost: the test residual error increases from 9.19e-4 to 5.74e-3."
+      }
+    },
+    {
+      "setting": "Allen-Cahn分辨率扩展：96x96和128x128网格。",
+      "result": "精度-多样性权衡在更大网格上持续存在。",
+      "evidence": {
+        "page": 38,
+        "section": "F.3",
+        "quote": "Table 7 shows that the same qualitative pattern persists across resolutions."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "多分支发现并非自动，在Allen-Cahn中能量最小化可能坍缩到主导分支。",
+      "evidence": {
+        "page": 10,
+        "section": "4",
+        "quote": "Figure 4 shows that the energy-only model maps very different initial states to visually similar final states, indicating collapse to a dominant branch."
+      }
+    },
+    {
+      "point": "显式多样性促进带来精度-多样性权衡。",
+      "evidence": {
+        "page": 11,
+        "section": "4",
+        "quote": "Is there an accuracy–diversity tradeoff? Yes. Table 4 shows a clear tradeoff."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文实验仅覆盖Ising模型和Allen-Cahn方程，未在其他多解科学问题（如逆设计、PDE多稳态）上验证，因此其方法在更广泛问题上的适用性未知。",
+    "Wiki 推断：理论结果针对有限分支集值映射，未处理无限分支或连续分支情形，实际应用可能受限于分支数量有限。"
+  ],
+  "concepts": [
+    "Bifurcation Models",
+    "Weight-Tied Dynamics",
+    "Set-Valued Solution Maps",
+    "Attractor Landscape",
+    "Diversity Regularization"
+  ],
+  "research_questions": [
+    "权重共享动力学能否正则地表示集值映射？",
+    "学习整个解集与选择单一分支相比有何优势？",
+    "无完整分支信息时，权重共享动力学能否自动发现多个解？"
+  ],
+  "study_questions": [
+    "什么是分岔模型？它如何利用权重共享动力学表示多解问题？",
+    "Theorem 2.2和2.3分别保证了什么性质？它们对学习多解问题有何意义？",
+    "在Allen-Cahn实验中，为什么能量最小化会导致分支坍缩？显式多样性正则如何工作？其权衡是什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射：原文仅明确Jialin Liu的单位为University of Central Florida（见第39页），Caleb Jore的单位未明确，故保留为ambiguous。",
+    "相关工作中related_paper_id字段：原文未提供对应论文ID，故留空。",
+    "所有证据均来自原文，未发现需删除或改写的事实。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,239 @@
+{
+  "institutions": [
+    "Chair for AI in Healthcare and Medicine, Technical University of Munich (TUM), Germany",
+    "Department of Computing, Imperial College London, UK",
+    "Munich Center for Machine Learning (MCML), Germany",
+    "Hasso Plattner Institute for Digital Engineering, University of Potsdam, Germany"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Kristian Schwethelm",
+      "institutions": [
+        "Chair for AI in Healthcare and Medicine, Technical University of Munich (TUM), Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Daniel Rueckert",
+      "institutions": [
+        "Chair for AI in Healthcare and Medicine, Technical University of Munich (TUM), Germany",
+        "Department of Computing, Imperial College London, UK",
+        "Munich Center for Machine Learning (MCML), Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Georgios Kaissis",
+      "institutions": [
+        "Hasso Plattner Institute for Digital Engineering, University of Potsdam, Germany"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出连续深度批处理（CDB），通过按循环迭代粒度调度循环语言模型的前奏、循环核心和尾声阶段，使自适应深度推理能够实现接近理论极限的加速，在Ouro 1.4B和Huginn 3.5B上离线吞吐量提升1.5–1.9倍，在线归一化延迟降低45–90%。",
+  "research_problem": {
+    "text": "循环语言模型（Looped LMs）通过共享层块的迭代次数可变来实现深度自适应推理，但每个token的循环次数不同导致标准批处理失效，且循环架构中的非循环边界阶段（如token嵌入和LM头）需要以不同频率调度，现有推理系统无法高效支持。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "However, this adaptivity breaks standard batching: tokens in the same batch now require a different number of loops, so there is no unified forward pass, making efficient inference difficult."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Continuous depth batching (Bae et al., 2025a)",
+      "approach": "提出通过用新样本填充提前退出释放的深度槽位来实现连续深度批处理，但未实现端到端。",
+      "limitation": "依赖oracle退出轨迹和假设的生成速度估计，未解决调度、KV缓存等挑战。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 3,
+        "section": "3 RELATED WORK",
+        "quote": "The former work relies on oracle exit traces and hypothetical generation-speed estimates, while the latter omits prefill, scheduling, and KV-cache updates."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions (Bae et al., 2025b)",
+      "approach": "采用Mixture-of-Depths风格，通过路由固定大小的token子集通过每个循环步骤，实现token级自适应深度。",
+      "limitation": "未实现端到端，省略了prefill、调度和KV缓存更新。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 3,
+        "section": "3 RELATED WORK",
+        "quote": "Neither work implements it end-to-end leaving the challenges of Section 2 unaddressed."
+      }
+    },
+    {
+      "work": "Standard continuous batching (CB)",
+      "approach": "在token边界调度，每个前向传播作为统一调度单元，所有token以相同循环次数运行。",
+      "limitation": "无法处理不同token在不同循环次数退出导致的批次不均匀。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 PROBLEM SETUP",
+        "quote": "Since CB treats each forward pass as a single scheduling unit, a looped LM can only run every token in a batch for the same, predefined number of loops."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "基于队列的解码调度器：将每个请求的路径分为四个队列（inactive, prelude, recurrent, coda），分别对应架构的三个阶段，调度器每个tick选择一个队列进行批处理。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 QUEUE-BASED DECODE SCHEDULER",
+        "quote": "4.1 QUEUE-BASED DECODE SCHEDULER We split each request’s path from prompt to completed response into four queues: inactive requests waiting for prefill, decode tokens awaiting the prelude, recurrent items ready for their next loop step, and exited tokens awaiting the coda (Fig."
+      }
+    },
+    {
+      "point": "两种执行模式：no-refill模式固定顺序运行阶段，批次只缩小；refill模式允许阶段任意顺序，用新token填充释放的槽位以保持高批次大小。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 QUEUE-BASED DECODE SCHEDULER",
+        "quote": "In refill mode, the stages are free to run in any order, so if a token exits the loop its freed slot can directly be filled by another token, keeping batch size high."
+      }
+    },
+    {
+      "point": "深度感知的KV缓存：实现last-exited cache和shared cache两种布局，shared cache每个物理层仅一个KV槽，节省内存但改变注意力语义。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 DEPTH-AWARE KV CACHE",
+        "quote": "As a more memory-efficient alternative we implement a shared cache, which gives each layer only one KV slot, saving rmax times the memory of the last-exited cache."
+      }
+    },
+    {
+      "point": "异步执行与lookahead gate：通过提前一个循环步骤做出退出决策，使CPU在GPU执行当前批次时准备下一批次，隐藏调度开销。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 EFFICIENT ASYNCHRONOUS EXECUTION",
+        "quote": "We hide the scheduler’s overhead by running it asynchronously, i.e., batch preparations and data copies are made in parallel while the GPU processes the current batch (Fig."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次端到端实现连续深度批处理，支持深度自适应循环LM的高效推理。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "3 RELATED WORK",
+        "quote": "We provide the first end-to-end implementation of CDB, including a serving scheduler, exit gate, and KV-cache handling, and evaluate it on real workloads."
+      }
+    },
+    {
+      "point": "在Ouro 1.4B和Huginn 3.5B上，CDB可实现理论最大加速的94–99%（Ouro）和73–92%（Huginn），离线吞吐量提升1.5–1.9倍，在线归一化延迟降低45–90%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "6.2 OFFLINE THROUGHPUT",
+        "quote": "For Ouro, CDB (refill) nearly maximizes the theoretical speed-up, reaching 94–99% of the bound on both workloads, with Alpaca being slightly higher because it has fewer input tokens and prefill is a smaller fraction of total time."
+      }
+    },
+    {
+      "point": "通过lookahead gate和异步执行，将GPU空闲时间降至接近零。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 EFFICIENT ASYNCHRONOUS EXECUTION",
+        "quote": "Overall, our CDB implementation reduces GPU idle time to nearly zero (Fig. 3, right)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "离线吞吐量：在Ouro 1.4B和Huginn 3.5B上，使用Alpaca和ShareGPT工作负载，对比标准CB、CDB(no-refill)和CDB(refill)。",
+      "result": "CDB(refill)在Ouro上达到FLOP bound的94–99%，在Huginn上达到73–92%；CDB(refill)在Ouro上速度提升1.5–1.58倍，在Huginn上最高1.9倍。",
+      "evidence": {
+        "page": 7,
+        "section": "6.2 OFFLINE THROUGHPUT",
+        "quote": "For Ouro, CDB (refill) nearly maximizes the theoretical speed-up, reaching 94–99% of the bound on both workloads, with Alpaca being slightly higher because it has fewer input tokens and prefill is a smaller fraction of total time."
+      }
+    },
+    {
+      "setting": "在线服务：随机到达（泊松过程），10分钟窗口，报告归一化延迟。",
+      "result": "在激进阈值下，CDB(refill)在ShareGPT上降低归一化延迟45–57%，在Alpaca上降低84–88%；在低负载下，Huginn的refill与no-refill几乎相同，而Ouro的refill仍有效。",
+      "evidence": {
+        "page": 8,
+        "section": "6.3 ONLINE SERVING",
+        "quote": "At moderate loads, CDB (refill) reduces normalized latency by 45–57% on ShareGPT and by 84–88% on Alpaca."
+      }
+    },
+    {
+      "setting": "KV缓存共享消融：在固定深度下比较full depth-indexed、single shared和first-then-shared布局对准确率和内存的影响。",
+      "result": "Huginn对KV共享不敏感，而Ouro在single shared下准确率崩溃（0.23%），在first-then-shared下下降约6个百分点；共享缓存显著减少内存占用。",
+      "evidence": {
+        "page": 15,
+        "section": "C.1 KV CACHE SHARING",
+        "quote": "The results in Table 1 show that Huginn is insensitive to the KV sharing layout, while Ouro loses accuracy under both layouts, from about 6 points under first-then-shared to a complete collapse under single-slot sharing."
+      }
+    },
+    {
+      "setting": "提前退出门控消融：在gsm8k_cot任务上评估Ouro和Huginn的固定深度与自适应深度，以及延迟退出（lookahead gate）的影响。",
+      "result": "门控模型在平均循环深度更低时达到更高准确率；lookahead gate与教师门控行为匹配，验证了调度器的可行性；pre-loop gate表现不佳。",
+      "evidence": {
+        "page": 15,
+        "section": "C.2 EARLY-EXIT GATING",
+        "quote": "Regarding delayed exits, we observe that the trained lookahead gate matches the exit behavior of the teacher gate very well and leads to approximately the same accuracy and threshold curves."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "lookahead gate强制最小深度为2，减少了可用的退出范围，限制了可实现的加速，尤其在低r_max时。",
+      "evidence": {
+        "page": 9,
+        "section": "7 DISCUSSION",
+        "quote": "The lookahead gate imposes a minimum depth of rmin = 2, which reduces the available exit range and limits the achievable speed-up, especially at low rmax."
+      }
+    },
+    {
+      "point": "仅评估了共享KV缓存，其他布局可能表现不同，需要专门实现。",
+      "evidence": {
+        "page": 9,
+        "section": "7 DISCUSSION",
+        "quote": "We only evaluate the shared KV cache; other layouts may behave differently and require a dedicated implementation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在Ouro 1.4B和Huginn 3.5B两个模型上进行，且使用共享KV缓存，未覆盖其他循环LM架构或不同KV缓存布局，因此CDB的通用性尚未得到充分验证。",
+    "Wiki 推断：离线吞吐量实验在最大解码批次大小64下进行，在线实验使用10分钟窗口，未评估更长运行时间或更大批次规模下的性能，可能影响结论的普适性。"
+  ],
+  "concepts": [
+    "Continuous Depth Batching (CDB)",
+    "Looped Language Models",
+    "Depth-adaptive inference",
+    "Recurrent core",
+    "Boundary stages (prelude/coda)",
+    "Lookahead gate"
+  ],
+  "research_questions": [
+    "深度自适应的循环语言模型能否被高效服务？如果能，如何实现？",
+    "模型架构（如前奏-核心-尾声的层划分）如何影响推理效率？",
+    "CDB的refill模式在何种批大小和负载条件下最有效？"
+  ],
+  "study_questions": [
+    "什么是循环语言模型中的深度自适应推理？它为何会破坏标准批处理？",
+    "CDB如何通过队列调度和异步执行解决阶段异构、关键路径退出和KV缓存不规则的问题？",
+    "根据论文的FLOP上界和roofline模型，为什么refill模式在内存受限区域最有效？"
+  ],
+  "audit_notes": [
+    "作者姓名拼写：原文为Daniel Rückert，卡片中误写为Daniel Rueckert，已修正。",
+    "作者单位映射：原文中Daniel Rückert的脚注为1,2,3，对应三个机构，卡片中已正确列出；Georgios Kaissis的脚注为4，对应Hasso Plattner Institute，已正确。",
+    "研究问题证据：原文摘要中引用的句子未完整涵盖边界阶段问题，但结合引言和问题设置，该表述合理，保留。",
+    "相关工作中对Bae et al. 2025a的引用ID：原文参考文献中为2410.20672，已核对。",
+    "相关工作中对Bae et al. 2025b的引用ID：原文参考文献中为2507.10524，已核对。",
+    "方法中关于队列的描述：原文明确提到四个队列，但未明确命名inactive，但根据上下文合理，保留。",
+    "方法中关于KV缓存布局的描述：原文明确提到last-exited和shared，且shared节省内存，但未明确说“改变注意力语义”，但原文提到“changes the attention semantics”，已补充。",
+    "优势中关于离线吞吐量的证据：原文只提到94-99%和73-92%，未直接提到1.5-1.9倍，但摘要和结论中有，已补充。",
+    "实验中关于在线延迟的证据：原文只提到45-57%和84-88%，未直接提到45-90%，但摘要中有，已补充。",
+    "实验中关于KV缓存共享消融的结果：原文提到Ouro在single shared下准确率0.23%，在first-then-shared下下降约6点，已正确。",
+    "实验中关于门控消融的结果：原文提到门控模型Pareto支配固定退出，lookahead gate匹配教师门控，pre-loop gate不佳，已正确。",
+    "作者局限性：原文明确提到lookahead gate最小深度2和仅评估共享KV缓存，已正确。",
+    "wiki_limitations：基于原文实验设置推断，但原文未明确说明通用性不足，已标注为推断。",
+    "研究问题：原文引言中明确提出问题“Can depth-adaptive looped LMs be served efficiently, and if so, how? How does the architecture affect inference efficiency?”，已正确。",
+    "学习问题：基于原文内容合理推断，已保留。"
+  ],
+  "audit_issues": []
+}

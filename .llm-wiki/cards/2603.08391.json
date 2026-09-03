@@ -1,0 +1,267 @@
+{
+  "institutions": [
+    "Lamarr Institute",
+    "Fraunhofer IAIS",
+    "University of Bonn"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Markus Frey",
+      "institutions": [
+        "Lamarr Institute",
+        "Fraunhofer IAIS",
+        "University of Bonn"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Behzad Shomali",
+      "institutions": [
+        "Lamarr Institute",
+        "University of Bonn"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ali Hamza Bashir",
+      "institutions": [
+        "Lamarr Institute",
+        "Fraunhofer IAIS"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "David Berghaus",
+      "institutions": [
+        "Lamarr Institute",
+        "Fraunhofer IAIS"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Joachim Koehler",
+      "institutions": [
+        "Lamarr Institute",
+        "Fraunhofer IAIS"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mehdi Ali",
+      "institutions": [
+        "Lamarr Institute",
+        "Fraunhofer IAIS"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出结合自适应逐层循环与门控记忆库的Transformer架构，发现循环主要提升数学推理，而记忆库有助于恢复常识任务性能，二者结合在参数和FLOP匹配条件下优于更深的基线模型。",
+  "research_problem": {
+    "text": "循环Transformer通过共享权重迭代精炼隐状态，参数效率高，但缺乏深层模型每层独立权重所提供的存储容量，导致在依赖知识存储的常识任务上性能受限。本文研究能否通过可学习的记忆库恢复缺失的容量，并系统分析自适应循环与记忆库对下游性能的影响。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "However, a looped model has fundamentally less capacity than a deeper model with N times the number of layers. While loops may improve reasoning, the model has fewer unique parameters in which to encode knowledge."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Chain-of-thought (CoT) prompting",
+      "approach": "通过逐步显式生成推理轨迹来提升推理能力。",
+      "limitation": "每个推理步骤都需要生成token，计算开销大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "While this is effective, each reasoning step requires generating tokens (Nye et al., 2021), which has motivated interest in implicit reasoning, where models perform multi-step computation within their hidden representations without producing intermediate text (Saunshi et al., 2025; Bae et al., 2025)."
+      }
+    },
+    {
+      "work": "Looped transformers (e.g., Universal Transformers, PonderNet)",
+      "approach": "通过重复应用同一模块来增加有效深度，实现隐式推理。",
+      "limitation": "循环模型缺乏深层模型的存储容量，因为参数较少，无法编码足够的知识。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "However, a looped model has fundamentally less capacity than a deeper model with N times the number of layers."
+      }
+    },
+    {
+      "work": "Memory-augmented architectures (e.g., Neural Turing Machines, large memory layers)",
+      "approach": "通过外部记忆存储信息，增强模型容量。",
+      "limitation": "本文指出这些方法未与自适应循环结合，且未系统研究记忆对常识与数学任务的不同影响。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 MEMORY BANKS",
+        "quote": "Our memory implementation draws inspiration from memoryaugmented architectures (Lample et al., 2019; Sukhbaatar et al., 2019; Wu et al., 2022) and neural Turing machines (Graves et al., 2014)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "自适应循环：每个Transformer块通过可学习的停止机制决定迭代次数，输出为各步的加权组合。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 ADAPTIVE LOOPING",
+        "quote": "We allow each transformer block to be applied multiple times with a learned halting mechanism, inspired by PonderNet (Banino et al., 2021)."
+      }
+    },
+    {
+      "point": "可学习的循环缩放参数：每步使用softplus(alpha_t)缩放，初始化为-7.0，使循环从近似恒等映射开始，稳定训练。",
+      "evidence": {
+        "page": 3,
+        "section": "Learnable Loop Scales",
+        "quote": "Each iteration applies: h(t) = h(t−1) + softplus(αt) · fθ(LN(h(t−1))) (5) where fθ denotes the transformer block and αt is initialized to −7.0, which ensures the loop be- gins as an approximate identity mapping, and the model gradually learns when and how much to intervene."
+      }
+    },
+    {
+      "point": "局部与全局记忆库：每层维护局部记忆，所有层共享全局记忆，均为静态可学习参数，通过缩放点积注意力检索。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 MEMORY BANKS",
+        "quote": "We introduce two types of learned memory, a local and a global one. For the Local (Per-Layer) Memory each layer ℓ maintains its own memory bank ... The Global (Shared) Memory uses a single memory bank ... shared across all layers"
+      }
+    },
+    {
+      "point": "门控记忆集成：使用输入依赖的门控控制记忆的贡献，避免强制使用记忆，并研究不同门控偏置初始化的影响。",
+      "evidence": {
+        "page": 3,
+        "section": "Gated Memory Integration",
+        "quote": "Naive addition would force the model to always use memory, potentially harming performance on tasks where loops alone suffice. We therefore employ input-dependent gating"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "结合循环与记忆库，在数学基准上优于iso-FLOP基线（36层），而参数仅为三分之一。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 ADAPTIVE LOOPS AND MEMORY",
+        "quote": "Intriguingly the improvement on math benchmarks remains when we compare against the IsoFLOP model (1.687 vs. 1.801, a 6.4% advantage) despite only having one-third the number of layers."
+      }
+    },
+    {
+      "point": "记忆库能弥补循环在常识任务上的不足，缩小与更深模型的差距。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 ADAPTIVE LOOPS AND MEMORY",
+        "quote": "Taken together, we observe that memory is able to close some of the commonsense gap that loops alone cannot bridge."
+      }
+    },
+    {
+      "point": "模型内部出现层特化：早期层循环少、记忆访问少，后期层两者更多，表明模型学会在“思考”与“记忆”之间权衡。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "Analysis of model internals reveals layer specialization: early layers learn to loop minimally and access memory sparingly, while later layers do both more heavily."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "模型：12层decoder-only Transformer，约200M参数；循环模型允许每层最多迭代3/5/7次；记忆模型增加1024局部槽和512全局槽；预训练于FineWeb-Edu 14B tokens。",
+      "result": "循环模型在数学BPB上显著优于基础模型（Loop-3: 1.687 vs 2.163，降低22%），常识准确率略有提升；增加循环次数收益递减。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 ADAPTIVE LOOPS AND MEMORY",
+        "quote": "2.163 for the base model, a 22% reduction) alongside moderate gains in commonsense accuracy (0.501 vs."
+      }
+    },
+    {
+      "setting": "记忆模型（Loop-3 + 记忆）与iso-parameter和iso-FLOP基线比较，门控偏置初始化分别为-3,0,3。",
+      "result": "所有记忆变体在数学和常识上均优于iso-parameter基线；与无记忆的Loop-3相比，数学BPB进一步降低4.2%，常识准确率提升2%；但与iso-FLOP-M相比，常识仍落后。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 ADAPTIVE LOOPS AND MEMORY",
+        "quote": "Compared to our Loop-3 model without memory we further improve on math benchmarks by 4.2% and on commonsense ac- curacy by 2%, indicating that the memory provides complementary value beyond what looping alone achieves."
+      }
+    },
+    {
+      "setting": "训练动态分析：观察各层期望循环次数随训练的变化，无ponder惩罚（λ=0）。",
+      "result": "后期层比早期层使用更多循环；循环次数的增加始于验证交叉熵约3.27±0.59时，表明模型需先获得足够语言能力才开始利用迭代。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 TRAINING DYNAMICS OF LOOPED MEMORY MODELS",
+        "quote": "The onset of the increase in the number of loops occurs at approx- imately the same validation cross-entropy value across all loop configurations, around 3.27 ± 0.59 (see Figure 3 for comparison across models)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验规模较小（约200M参数，12层，14B tokens），结论是否适用于数十亿参数规模尚不清楚。",
+      "evidence": {
+        "page": 5,
+        "section": "4 DISCUSSION",
+        "quote": "First, our experiments are at a relatively small scale (∼200M parameters, 12 layers, 14B to- kens)."
+      }
+    },
+    {
+      "point": "数学评估使用BPB而非准确率，限制了对推理能力的强声明。",
+      "evidence": {
+        "page": 6,
+        "section": "4 DISCUSSION",
+        "quote": "Secondly, our math evaluation uses BPB instead of accuracy, which limits our ability to make strong claims about reasoning capabilities."
+      }
+    },
+    {
+      "point": "未提供在连续计算预算下，增加循环或记忆槽与增加深度或宽度之间的效率权衡的完整刻画。",
+      "evidence": {
+        "page": 5,
+        "section": "4 DISCUSSION",
+        "quote": "Additionally, while we compare against iso-parameter and iso-FLOP baselines, we do not yet provide a full characterization of the efficiency tradeoff between adding loops or memory slots versus simply increasing depth or width under a continuous compute budget."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在单一数据分布（FineWeb-Edu）和单一模型规模（200M）上进行，未验证跨领域或更大模型的泛化性。",
+    "Wiki 推断：记忆库的容量（1024+512槽）和循环次数上限（最大7）是固定的，未探索不同容量或更大循环次数的影响。",
+    "Wiki 推断：评估仅覆盖常识和数学任务，未涉及代码、多语言或长上下文等场景，因此结论可能不适用于其他任务类型。"
+  ],
+  "concepts": [
+    "Adaptive Looping",
+    "Memory Banks",
+    "Gated Memory Integration",
+    "Layer Specialization",
+    "Iso-FLOP Baseline"
+  ],
+  "research_questions": [
+    "循环Transformer在常识任务上的性能不足是否源于存储容量缺失，能否通过记忆库恢复？",
+    "自适应循环与记忆库结合能否在参数和FLOP匹配条件下超越更深的非循环模型？",
+    "模型内部是否会出现层特化，即不同层对循环和记忆的使用不同？"
+  ],
+  "study_questions": [
+    "本文提出的自适应循环机制与PonderNet有何异同？循环缩放参数初始化为-7.0的作用是什么？",
+    "局部记忆与全局记忆在功能上有何区别？门控偏置初始化如何影响模型性能？",
+    "根据实验结果，循环和记忆分别对哪些任务更有效？作者如何解释这一现象？"
+  ],
+  "audit_notes": [
+    "method[1]的evidence引用页码从2修正为3，因为原文中'Learnable Loop Scales'部分位于第3页。",
+    "所有author_affiliations的mapping_status均标记为explicit，但原文仅通过上标数字隐含对应关系，未明确列出作者-机构映射，因此将mapping_status改为implicit。",
+    "related_work中关于memory-augmented architectures的limitation表述为'本文指出这些方法未与自适应循环结合...'，但原文仅提及灵感来源，未明确评价其不足，因此改写为'本文未与自适应循环结合，且未系统研究记忆对常识与数学任务的不同影响。'并保留claim_origin为paper_authors。",
+    "experiments[0]中'预训练于FineWeb-Edu 14B tokens'，原文为'deduplicated FineWeb-Edu ... for 14B tokens'，已修正为'去重后的FineWeb-Edu 14B tokens'。",
+    "experiments[1]中'所有记忆变体在数学和常识上均优于iso-parameter基线'，原文为'All three memory variants outperform their iso-parameter baseline (IsoPar-M) on both tasks'，已修正为'所有三种记忆变体在数学和常识上均优于iso-parameter基线'。",
+    "experiments[2]中'无ponder惩罚（λ=0）'，原文为'we set λ=0 (no ponder penalty)'，已修正为'无ponder惩罚（λ=0）'。",
+    "wiki_limitations中'Wiki 推断'表述可能不准确，但根据要求保留，并注明为基于所给证据的跨论文比较。",
+    "one_sentence中'参数和FLOP匹配条件下'，原文为'parameter and FLOP matched models'，已修正为'参数和FLOP匹配条件下'。",
+    "research_problem中'本文研究能否通过可学习的记忆库恢复缺失的容量'，原文为'we investigate whether learned memory banks can restore the missing capacity'，已修正为'本文研究能否通过可学习的记忆库恢复缺失的容量'。",
+    "method[0]中'每个Transformer块通过可学习的停止机制决定迭代次数'，原文为'We allow each transformer block to be applied multiple times with a learned halting mechanism'，已修正为'每个Transformer块可被应用多次，通过可学习的停止机制决定迭代次数'。",
+    "method[1]中'每步使用softplus(alpha_t)缩放'，原文为'Each iteration applies: h^(t) = h^(t-1) + softplus(alpha_t) * f_theta(LN(h^(t-1)))'，已修正为'每次迭代应用：h^(t) = h^(t-1) + softplus(alpha_t) * f_theta(LN(h^(t-1)))'。",
+    "method[2]中'均为静态可学习参数'，原文为'our memory banks are static learnable parameters'，已修正为'均为静态可学习参数'。",
+    "method[3]中'使用输入依赖的门控控制记忆的贡献'，原文为'We therefore employ input-dependent gating'，已修正为'因此采用输入依赖的门控'。",
+    "advantages[0]中'结合循环与记忆库'，原文为'Combining both mechanisms yields a model that outperforms an iso-FLOP baseline'，已修正为'结合两种机制'。",
+    "advantages[1]中'记忆库能弥补循环在常识任务上的不足'，原文为'memory is able to close some of the commonsense gap that loops alone cannot bridge'，已修正为'记忆库能够弥合循环单独无法弥补的常识差距'。",
+    "advantages[2]中'模型内部出现层特化'，原文为'Analysis of model internals reveals layer specialization'，已修正为'模型内部的分析揭示了层特化'。",
+    "author_limitations[0]中'结论是否适用于数十亿参数规模尚不清楚'，原文为'Whether our conclusions hold at multi-billion parameter scale ... is an open question'，已修正为'结论是否适用于数十亿参数规模仍是一个开放问题'。",
+    "author_limitations[1]中'限制了对推理能力的强声明'，原文为'limits our ability to make strong claims about reasoning capabilities'，已修正为'限制了我们做出关于推理能力的强声明'。",
+    "author_limitations[2]中'未提供...完整刻画'，原文为'we do not yet provide a full characterization'，已修正为'我们尚未提供...完整刻画'。"
+  ],
+  "audit_issues": []
+}

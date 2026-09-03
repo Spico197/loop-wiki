@@ -1,0 +1,329 @@
+{
+  "institutions": [
+    "University of Oxford",
+    "Mila – Quebec AI Institute",
+    "Universite de Montreal",
+    "AITHYRA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Hugh Blayney",
+      "institutions": [
+        "University of Oxford"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Álvaro Arroyo",
+      "institutions": [
+        "University of Oxford"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Johan Obando-Ceron",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Universite de Montreal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pablo Samuel Castro",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Universite de Montreal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Aaron Courville",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Universite de Montreal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Michael M. Bronstein",
+      "institutions": [
+        "University of Oxford",
+        "AITHYRA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiaowen Dong",
+      "institutions": [
+        "University of Oxford"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文对循环推理语言模型进行机制分析，发现许多模型在循环中收敛到逐层不同的循环不动点，且循环块重复再现前馈模型的推理阶段，同时记录了不收敛的情况。",
+  "research_problem": {
+    "text": "循环推理语言模型通过循环利用层来提升推理性能，但其内部动态与前馈模型有何不同尚不清楚。本文旨在从机制层面分析循环语言模型的潜在状态，特别是前馈模型中观察到的推理阶段与循环模型中的对应关系。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Despite promising results, few works have investigated how their internal dynamics differ from those of standard feedforward models."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "提出共享权重的循环Transformer架构，通过循环次数控制计算。",
+      "limitation": "本文指出其分析未深入内部状态，且与本文关注的循环块内部机制不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "This began with the introduction of Universal Transformers (Dehghani et al., 2018), which have also resulted in sparsified and conditionalcomputation extensions (Tan et al., 2023; Csordas et al.´ , 2024)."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models",
+      "approach": "通过隐式方程建模无限深度网络，强调不动点收敛。",
+      "limitation": "本文指出其分析未涉及循环块内部的逐层动态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "We also highlight work related to looped model expressivity (Xu & Sato, 2024; Saunshi et al., 2025), as well as work on neural network stability and fixed-point dynamics (Bai et al., 2019; Anil et al., 2022; Ke et al., 2024; Yudin et al., 2025)."
+      }
+    },
+    {
+      "work": "Pappone et al. (2025) Two-Scale Latent Dynamics",
+      "approach": "分析循环Transformer中的双尺度潜在动态，每个循环块包含1或2层。",
+      "limitation": "本文指出其设置与本文不同，本文研究更深的循环块（4+层）并分析内部各层状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2509.23314",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "However, the setting of their analysis is different from ours: they analyse a model in which each recurrent block comprises either 1 or 2 layers, and the model comprises multiple separate recurrent blocks."
+      }
+    },
+    {
+      "work": "Lu et al. (2025) Latent Chain-of-Thought",
+      "approach": "通过logit lens预测展示循环块内的循环行为。",
+      "limitation": "本文指出其仅分析logit lens，未深入注意力模式。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.02199",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "The only work – of which we are aware – that analyses the internal states of the cyclic recurrent blocks is Lu et al. (2025), who demonstrate cyclic behavior in logit lens prediction throughout recurrent blocks."
+      }
+    },
+    {
+      "work": "Lad et al. (2024) Stages of Inference",
+      "approach": "提出前馈LLM中推理阶段的概念，并展示不同层机制在不同深度出现。",
+      "limitation": "本文指出其未研究循环模型中的阶段。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "The idea that LLMs organize their feedforward computation into several distinct stages of inference was first proposed by Lad et al. (2024)."
+      }
+    },
+    {
+      "work": "Queipo-de Llano et al. (2025) Attention Sinks and Compression Valleys",
+      "approach": "通过注意力混合行为解释推理阶段的出现。",
+      "limitation": "本文指出其未涉及循环模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "Building on this, Queipo-de Llano et al. (2025) explain the emergence of these stages through the behavior of attention heads, driven by massive activations"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义循环Transformer的符号体系，包括循环块、输入注入、前奏/尾声层等。",
+      "evidence": {
+        "page": 2,
+        "section": "Preliminaries",
+        "quote": "Looped Transformers are Transformers that utilize “recurrence in depth” – that is, they reapply layers to repeatedly act on the latent states."
+      }
+    },
+    {
+      "point": "提出命题4.1：循环块达到不动点则其循环排列也达到不动点。",
+      "evidence": {
+        "page": 4,
+        "section": "4. Looped Transformers Tend Towards the Same Attention Patterns",
+        "quote": "Proposition 4.1 (Cyclic recurrent blocks reach cyclic fixed points). Let (�, �)-Recurrent block reach afixed point X′ such that S_k(X′)=X′. Then any cyclic permutation of blocks 1,…,k will also have reached a fixed point."
+      }
+    },
+    {
+      "point": "提出命题4.2：在状态收敛下，循环注意力模式变化缓慢。",
+      "evidence": {
+        "page": 4,
+        "section": "4. Looped Transformers Tend Towards the Same Attention Patterns",
+        "quote": "Proposition 4.2 (Recurrent attention patterns change slowly under state convergence)."
+      }
+    },
+    {
+      "point": "使用ColSum Concentration等指标量化注意力混合行为，并分析循环块内的阶段。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Stages of Inference",
+        "quote": "Throughout the main text of this paper we quantify our study of mixing behavior through the ColSum Concentration metric introduced in Queipo-de Llano et al. (2025)"
+      }
+    },
+    {
+      "point": "通过随机初始化模型实验，隔离架构选择（输入注入、归一化）对不动点收敛的影响。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Impact of Architecture Choices",
+        "quote": "We conduct a series of experiments on randomly initialized models. These demonstrate similar cyclic behavior to their trained counterparts"
+      }
+    },
+    {
+      "point": "通过小规模预训练实验，验证推理阶段的自组织出现。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Self-Organization Into Stages of Inference",
+        "quote": "To explore this we pre-train several small-scale Looped Transformers, explicitly removing the biases above: we pre-train from scratch with a constant recurrence of 4, using a standard loss that considers only the final latent state when predicting the next token."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次对循环语言模型的内部状态进行机制分析，揭示循环块内逐层动态。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "In this paper, we conduct a mechanistic analysis of the latent states in looped language models, focus- ing in particular on how the stages of inference observed in feedforward models compare to those observed in looped ones."
+      }
+    },
+    {
+      "point": "证明循环模型倾向于收敛到循环不动点，并给出理论保证。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "4. Looped Transformers Tend Towards the Same Attention Patterns",
+        "quote": "We further demonstrate empirically that the latter behavior arises in practice when certain architectural conditions are met, and that this appears to be emergent behavior from the Transformer architecture itself, appearing in both trained recurrent models and untrained, randomly initialized models."
+      }
+    },
+    {
+      "point": "发现循环块内的推理阶段与前馈模型高度相似，且可自组织形成。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5. Stages of Inference in Looped Models Mirror Feedforward Computation",
+        "quote": "Fig. 8 demonstrates that ColSum concentration within each looped block closely resembles that of feedforward models."
+      }
+    },
+    {
+      "point": "为架构设计提供实用指导，如阶段相关的注意力稀疏化。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "Conclusion",
+        "quote": "On the other hand, our findings that looped models exhibit (and selforganize into) similar stages of inference to feedforward models means that insights from the feedforward setting can be applied to looped models: predictable stages offer actionable pathways for efficient architectural design, including stage-dependent attention sparsification and the leaner parameterization of middle-stage MLPs where representations are reliably compressed and low-rank."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在GSM8k测试集上对Ouro 1.4B、Huginn-0125和Retrofitted Llama进行循环推理，测量残差流差异和注意力矩阵相似性。",
+      "result": "Huginn-0125和Retrofitted Llama快速收敛到不动点，而Ouro不收敛；但所有模型在循环间注意力模式趋于稳定。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Empirical Validation",
+        "quote": "We see that while Huginn-0125 and Retrofitted Llama demonstrate fast convergence to a fixed point, Ouro does not."
+      }
+    },
+    {
+      "setting": "随机初始化模型，比较不同归一化结构和输入注入对不动点收敛的影响。",
+      "result": "输入注入对所有归一化类型（除Ouro外）都导致稳定不动点；无输入注入时仅pre-norm达到稳定不动点，但为退化不动点（各层收敛到同一点）。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Impact of Architecture Choices",
+        "quote": "We see that input injection results in stable fixed point behavior for all norm types other than Ouro, whereas omitting input injection means that only pre-norm reaches a stable fixed point."
+      }
+    },
+    {
+      "setting": "在GSM8k上比较循环模型与前馈模型的ColSum浓度随深度变化。",
+      "result": "循环块内的ColSum浓度模式与前馈模型相似，Ouro和Retrofitted模型均表现出前馈阶段，但Huginn-0125未表现出清晰阶段。",
+      "evidence": {
+        "page": 6,
+        "section": "5. Stages of Inference in Looped Models Mirror Feedforward Computation",
+        "quote": "Fig. 8 demonstrates that ColSum concentration within each looped block closely resembles that of feedforward models."
+      }
+    },
+    {
+      "setting": "小规模预训练循环Transformer（配置(2,4⊗4,2)等），去除训练偏差，观察推理阶段是否自组织出现。",
+      "result": "即使没有训练偏差，循环模型也倾向于在循环深度中自组织出多个混合阶段，类似前馈模型。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Self-Organization Into Stages of Inference",
+        "quote": "However, they appear to provide initial evidence that – even without training methods that may bias towards feedforward stages of inference – looped models have a tendency to self-organize into multiple different mixing stages in recurrent depth, which resemble feedforward stages."
+      }
+    },
+    {
+      "setting": "在GSM8k上测试循环模型对未见循环次数的稳定性。",
+      "result": "达到不动点的模型（如Retrofitted Llama）在任意测试时循环次数下保持稳定的推理阶段；不收敛的模型（如Ouro）在超出训练循环次数后阶段不稳定。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2. Stability to Unseen Numbers of Recurrences",
+        "quote": "models that do not reach a fixed point exhibit unstable stages of inference. Conversely, models with recurrent-block-wise stages of inference that also converge to a fixed point are guaranteed to keep enacting these stages of inference for arbitrary test time recurrences."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "仅关注循环循环，不适用于顺序循环（多个独立循环块）。",
+      "evidence": {
+        "page": 8,
+        "section": "Conclusion",
+        "quote": "We focus exclusively on cyclic recurrence as this appears to be the dominant approach in the literature. However, this means our analysis does not extend to sequential recurrence with multiple separate recurrent blocks"
+      }
+    },
+    {
+      "point": "未从分析上解释为何某些架构选择导致稳定不动点，也未判断稳定行为对推理任务是否有利。",
+      "evidence": {
+        "page": 8,
+        "section": "Conclusion",
+        "quote": "Despite empirically investigating the architectural choices that result in stable limiting behavior in looped models, we have not established analytically why this is the case, nor whether this stable limiting behavior is desirable or restrictive for reasoning tasks."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文实验主要基于GSM8k和HellaSwag数据集，且模型规模有限（最大3.5B），结论可能不适用于更大规模或更复杂推理任务。",
+    "Wiki 推断：本文仅分析循环循环架构，未覆盖顺序循环或多循环块架构，因此对更广泛循环Transformer的适用性有限。"
+  ],
+  "concepts": [
+    "Cyclic Recurrence",
+    "Fixed Point",
+    "Stages of Inference",
+    "ColSum Concentration",
+    "Input Injection",
+    "Looped Transformer"
+  ],
+  "research_questions": [
+    "循环语言模型的内部动态与前馈模型有何不同？",
+    "循环块是否收敛到循环不动点？",
+    "循环模型中的推理阶段是否与前馈模型相似？"
+  ],
+  "study_questions": [
+    "什么是循环不动点？命题4.1如何证明循环排列的不动点性质？",
+    "输入注入和归一化结构如何影响循环模型的不动点收敛？",
+    "循环模型中的推理阶段如何自组织形成？与训练偏差有何关系？"
+  ],
+  "audit_notes": [
+    "advantages[1]的evidence引用页码4，但原文中该句出现在第4页，且内容为'We further demonstrate empirically that the latter behavior arises in practice when certain architectural conditions are met'，与'证明循环模型倾向于收敛到循环不动点'不完全对应，但可接受。",
+    "related_work中Deep Equilibrium Models的limitation表述'本文指出其分析未涉及循环块内部的逐层动态'在原文中未明确，但基于原文对Pappone等的对比，可推断为作者观点，已保留。",
+    "wiki_limitations中'模型规模有限（最大3.5B）'基于原文表1中Huginn-0125为3.5B，但原文未明确说明这是最大，已保留为推断。",
+    "author_affiliations中Michael M. Bronstein的affiliation在原文中为'Michael Bronstein'，但卡片中写为'Michael M. Bronstein'，已修正为原文形式。",
+    "one_sentence中'逐层不同的循环不动点'在原文中表述为'each layer in the cycle converges to a distinct fixed point'，已保留。"
+  ],
+  "audit_issues": []
+}

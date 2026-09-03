@@ -1,0 +1,307 @@
+{
+  "institutions": [
+    "Center for Next Generation Wireless and IoT, Skolkovo Institute of Science and Technology, Moscow, Russia",
+    "Department of IEOR, Indian Institute of Technology Bombay, India",
+    "Faculty of Computer and Engineering Sciences, Innopolis University, Innopolis, Russia"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Dmitry Artemasov",
+      "institutions": [
+        "Center for Next Generation Wireless and IoT, Skolkovo Institute of Science and Technology, Moscow, Russia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alexander Shmatok",
+      "institutions": [
+        "Center for Next Generation Wireless and IoT, Skolkovo Institute of Science and Technology, Moscow, Russia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kirill Andreev",
+      "institutions": [
+        "Center for Next Generation Wireless and IoT, Skolkovo Institute of Science and Technology, Moscow, Russia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alexey Frolov",
+      "institutions": [
+        "Center for Next Generation Wireless and IoT, Skolkovo Institute of Science and Technology, Moscow, Russia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Manjesh K. Hanawal",
+      "institutions": [
+        "Department of IEOR, Indian Institute of Technology Bombay, India"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Nikola Zlatanov",
+      "institutions": [
+        "Faculty of Computer and Engineering Sciences, Innopolis University, Innopolis, Russia"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出一种基于块循环Transformer（BRT）的迭代信道估计方法，通过单一带状态记忆的Transformer块循环应用，在THz UM-MIMO混合近远场窄带与宽带场景中分别取得约5 dB和7.5 dB的NMSE增益，优于现有最先进方案。",
+  "research_problem": {
+    "text": "在6G THz UM-MIMO系统中，天线孔径增大和载频升高导致瑞利距离增大，用户可能同时处于近场和远场，形成混合场信道；同时混合波束成形架构中数字链数量有限，使得精确信道估计更具挑战性。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "the enlarged antenna apertures and higher carrier frequencies in these systems increase the Rayleigh distance, causing users to span both the near-field and conventional far-field regions. Accurate spatial precoding thus requires exact channel estimation at the base station – a task made more challenging by the hybrid coexistence of near- and far-field effects and the limited number of digital chains available in hybrid beamforming architectures."
+    }
+  },
+  "related_work": [
+    {
+      "work": "OMP-based compressed sensing methods",
+      "approach": "使用基于DFT码本的OMP等压缩感知算法进行稀疏信道恢复。",
+      "limitation": "DFT码本适用于远场，在近场信道中会产生泄漏，性能下降。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Usually, in the OMP approach, the search for array response vectors is performed over the predefined discrete Fourier transform (DFT) codebook, which is suitable for the far-field scenarios but causes leakage when applied to near-field channels."
+      }
+    },
+    {
+      "work": "Polar codebook and deep learning codebook design",
+      "approach": "设计极坐标码本或利用深度学习设计角度-距离码本以保持信道稀疏性。",
+      "limitation": "这些方法在混合近远场信道中性能可能下降。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "The algorithms in the described papers achieve good accuracy of channel estimation in some nearfield scenarios, but their performance may be decreased in other scenarios, especially when the channel is a mixture of near- and far-field components."
+      }
+    },
+    {
+      "work": "P-MSRDN",
+      "approach": "将极坐标域变换与多尺度残差密集网络结合进行混合场信道估计。",
+      "limitation": "原文未明确说明其不足，但本文将其作为基线之一。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "In [20], the authors adapted the multiple residual dense network (MRDN) model for hybrid-field channel estimation by incorporating a polar-domain transform from [12]. This resulted in the polar-domain multi-scale residual dense network (P-MSRDN), which improved channel estimation accuracy."
+      }
+    },
+    {
+      "work": "SDL-LISTA",
+      "approach": "学习稀疏化字典并应用LISTA算法进行信道估计。",
+      "limitation": "原文未明确说明其不足，但本文将其作为基线之一。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Next, [21] proposes a sparsifying dictionary learning LISTA (SDL-LISTA) algorithm to solve the problem of increasing computational complexity, while achieving high channel estimation accuracy by optimizing the dictionary in conjunction with the channel estimator."
+      }
+    },
+    {
+      "work": "FPN-OAMP",
+      "approach": "结合OAMP线性估计与CNN非线性估计的定点网络框架。",
+      "limitation": "FPN-OAMP在宽频带场景中独立处理每个子载波，未利用子载波间相关性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "VII. Wideband Channel Estimation",
+        "quote": "Unlike methods such as FPN-OAMP, which treat each subcarrier independently by processing persubcarrier channel estimation vectors in isolation, our model processes the channel estimation as a wideband estimation matrix, $\\hat { \\mathbf { H } } _ { t } \\in \\mathbb { R } ^ { K \\times 2 S \\bar { S } }$ ."
+      }
+    },
+    {
+      "work": "T-PCA",
+      "approach": "基于Transformer的参数化信道获取方法，学习从导频到稀疏几何参数的映射。",
+      "limitation": "原文未明确说明其不足，但本文指出其采用参数估计后重建的方式可能不稳定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "IV. BRT Model for Channel Estimation",
+        "quote": "We note, that some approaches (e.g., [15], [27]) first estimate channel parameters – AoAs, path distances, and gains – and then reconstruct the channel. In contrast, we estimate the high-dimensional CSI vector directly. Because many baseband algorithms (e.g., beamforming and scheduling) operate on CSI, end-to-end estimation avoids intermediate reconstruction. Empirically, it is also more stable: small errors in multipath-parameter estimates can substantially degrade the final channel estimation quality."
+      }
+    },
+    {
+      "work": "MAT-CENet",
+      "approach": "混合注意力Transformer编码器直接估计近场、远场和混合场信道。",
+      "limitation": "原文未明确说明其不足，但本文将其作为基线之一。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "In another work [28], a mixed-attention transformer channel estimation network (MAT-CENet) combines feature-map and spatial attention in a transformer encoder to directly estimate near-, far-, and hybrid-field channels, outperforming LS/LMMSE and compressed-sensing baselines."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用块循环Transformer（BRT）架构，将单一Transformer块带状态记忆循环应用于信道估计，每次迭代利用残差修正更新估计。",
+      "evidence": {
+        "page": 6,
+        "section": "IV. BRT Model for Channel Estimation",
+        "quote": "Once constructed, this BRT block is applied recurrently across N_t time steps... At each time step t, the BRT block receives as input the current estimation and the set of memory states... These are used to compute the output embedding... which is scaled by a learnable scalar to obtain the residual correction... This residual is then subtracted from the previous estimate to obtain the refined channel estimate."
+      }
+    },
+    {
+      "point": "使用线性初始化（伪逆估计）作为第一轮输入，不依赖完美CSI。",
+      "evidence": {
+        "page": 6,
+        "section": "IV. BRT Model for Channel Estimation",
+        "quote": "The overall channel estimation pipeline is presented in Fig. 5... the pipeline begins with a linear estimation step, defined as... Equation (21) constructs the linear estimator using only the known combiner via the pseudoinverse and a scalar... Importantly, W_RF is predefined and does not rely on perfect CSI."
+      }
+    },
+    {
+      "point": "采用在线数据集生成策略，每个训练周期生成新样本，防止过拟合并提升泛化。",
+      "evidence": {
+        "page": 7,
+        "section": "V. Training Procedure and Simulation Setup",
+        "quote": "To address this issue, we adopt an online dataset generation approach, ensuring that new channel responses h and measurements y are generated for every epoch of the training procedure."
+      }
+    },
+    {
+      "point": "在宽频带场景中，将子载波维度视为序列token，利用多头自注意力捕获子载波间频谱依赖，并通过循环状态传播跨块信息。",
+      "evidence": {
+        "page": 11,
+        "section": "VII. Wideband Channel Estimation",
+        "quote": "We treat the subcarrier dimension as a sequence of input tokens, enabling multi-head self-attention to capture spectral dependencies within each subcarrier block."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在窄带和宽带场景中分别比最先进的FPN-OAMP提升约5 dB和7.5 dB NMSE。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "Introduction",
+        "quote": "Specifically, around 5 dB and 7.5 dB improvement in normalized mean squared error (NMSE) is observed in narrowband and wideband scenarios, respectively."
+      }
+    },
+    {
+      "point": "模型参数数量固定，不随迭代次数增加，且训练一次可泛化到不同信道条件。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "Introduction",
+        "quote": "The proposed iterative deep-learning framework uses a single transformer block with state memory, applied recurrently to refine hybrid-field estimates while keeping the total number of trainable parameters fixed regardless of the number of refinement iterations."
+      }
+    },
+    {
+      "point": "在推理时间上，大batch size下BRT比FPN-OAMP更快。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "Appendix A",
+        "quote": "Overall, the BRT model outperforms FPN-OAMP in terms of persample inference time, at larger batch sizes. For instance, in a narrowband scenario with a batch size of 512, BRT achieves a per-sample inference time of 0.116 ms, compared to 0.184 ms for FPN-OAMP."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "窄带混合场信道估计，SNR 0-20 dB，与LS、OMP、OAMP、FISTA、EM-GEC、ISTA-Net+、FPN-OAMP等基线比较。",
+      "result": "BRT模型在全部SNR范围内优于所有基线，在线数据集生成进一步降低NMSE。",
+      "evidence": {
+        "page": 8,
+        "section": "V. Evaluation Performance",
+        "quote": "The outcomes in Fig. 6 show that the BRT model trained on the dataset that was generated once (offline dataset generation) already exceeds the performance of existing classical and learning-based baselines across the entire SNR range. Moving from the fixed offline dataset to the online dataset generation strategy yields a consistent additional NMSE reduction at all SNRs, making the Proposed BRT the top performer overall."
+      }
+    },
+    {
+      "setting": "泛化性测试：改变散射体距离分布（r_l范围）和路径数L（2-7），与FPN-OAMP比较。",
+      "result": "BRT在散射体距离变化时表现稳健，在路径数变化时始终优于FPN-OAMP；采用L~U{2,7}训练可提升鲁棒性且性能损失小。",
+      "evidence": {
+        "page": 9,
+        "section": "VI. Improving the Model's Generalization Ability",
+        "quote": "The results indicate that both models perform better on channels with fewer paths (L=2,...,4) and experience performance degradation as L increases (L=6,7). However, the proposed BRT model consistently outperforms the baseline."
+      }
+    },
+    {
+      "setting": "宽带OFDM信道估计，B=15 GHz，K=32子载波，与FPN-OAMP比较。",
+      "result": "BRT在宽带场景下显著优于FPN-OAMP，且性能优于窄带场景，尤其在低SNR时。",
+      "evidence": {
+        "page": 11,
+        "section": "VII. Wideband Channel Estimation",
+        "quote": "It is evident that the proposed method significantly outperforms FPN-OAMP across the considered SNR range. Additionally, the performance of the proposed method in the wideband scenario is better than in the baseline narrowband scenario, especially at low SNR values (see Fig. 6)."
+      }
+    },
+    {
+      "setting": "带宽敏感性测试：B∈{5,10,15,20,25} GHz，在15 dB SNR下评估，比较微调与不微调。",
+      "result": "不微调模型在训练带宽15 GHz处最佳，其他带宽NMSE退化最多5 dB；微调后各带宽性能接近。",
+      "evidence": {
+        "page": 13,
+        "section": "Appendix C",
+        "quote": "The non-fine-tuned model performs best at its training bandwidth (B = 15 GHz) and shows NMSE degradation of up to 5 dB when evaluated at other bandwidths."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "训练需要大量计算资源（约36小时），但推理高效。",
+      "evidence": {
+        "page": 7,
+        "section": "V. Training Procedure and Simulation Setup",
+        "quote": "With this configuration, training the model, with the parameters specified in Table II, from scratch takes approximately 36 hours. Nevertheless, it is worth noting that, although training the model requires significant computational resources and time, the model remains efficient during inference."
+      }
+    },
+    {
+      "point": "模型对带宽变化敏感，若不微调则性能下降。",
+      "evidence": {
+        "page": 13,
+        "section": "Appendix C",
+        "quote": "The non-fine-tuned model performs best at its training bandwidth (B = 15 GHz) and shows NMSE degradation of up to 5 dB when evaluated at other bandwidths."
+      }
+    },
+    {
+      "point": "模型深度增加带来的性能增益递减，需权衡精度与计算成本。",
+      "evidence": {
+        "page": 13,
+        "section": "Appendix B",
+        "quote": "However, the performance gains diminish beyond a certain depth, indicating that additional layers provide only marginal benefit relative to the increased computational cost and training complexity."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在仿真信道模型下进行，未涉及实际信道测量或硬件原型验证，因此实际部署性能可能受信道模型失配影响。",
+    "Wiki 推断：模型训练依赖在线数据生成，需要高性能CPU并行，可能限制在资源受限场景下的应用。",
+    "Wiki 推断：虽然声称架构通用，但实验仅针对THz UM-MIMO混合场场景，未验证在纯远场或sub-THz等场景下的性能。"
+  ],
+  "concepts": [
+    "Block-Recurrent Transformer (BRT)",
+    "Hybrid-field channel estimation",
+    "UM-MIMO",
+    "Terahertz communications",
+    "Wideband OFDM",
+    "Online dataset generation"
+  ],
+  "research_questions": [
+    "如何利用块循环Transformer实现THz UM-MIMO混合近远场信道的精确估计？",
+    "如何训练模型使其在不同散射体距离、路径数和带宽下保持泛化能力？",
+    "在宽带OFDM系统中，如何利用子载波间相关性提升信道估计性能？"
+  ],
+  "study_questions": [
+    "BRT模型与传统Transformer在结构上有何不同？其循环机制如何帮助迭代细化信道估计？",
+    "在线数据集生成策略如何缓解过拟合？相比离线数据集有何优势？",
+    "在宽带场景中，将子载波作为token处理如何利用频谱相关性？与独立处理子载波的方法相比有何优势？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，与原文一致，无需修正。",
+    "one_sentence中'约5 dB和7.5 dB'与原文'approximately 5 dB and 7.5 dB'一致，但原文未明确说明是'增益'，故改为'NMSE提升'更准确。",
+    "related_work中P-MSRDN和SDL-LISTA的limitation原文未明确说明，但原文将其作为基线，故保留'原文未明确说明其不足，但本文将其作为基线之一'。",
+    "related_work中T-PCA的limitation原文未明确说明，但原文指出其参数估计后重建可能不稳定，故保留。",
+    "advantages中'模型参数数量固定'和'训练一次可泛化'在原文中为作者声称，basis标记为claimed。",
+    "experiments中泛化性测试的result引用了原文关于路径数变化的句子，但未直接提及散射体距离变化的结果，故补充了原文中关于散射体距离的表述。",
+    "author_limitations中'模型深度增加带来的性能增益递减'原文在Appendix B中明确说明，故保留。",
+    "wiki_limitations为基于原文的推断，已标注为Wiki推断。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,330 @@
+{
+  "institutions": [
+    "USC Information Sciences Institute",
+    "Netflix",
+    "Independent Researcher"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ryan Lee",
+      "institutions": [
+        "USC Information Sciences Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jacob Biloki",
+      "institutions": [
+        "Netflix"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Edward J. Hu",
+      "institutions": [
+        "Independent Researcher"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jonathan May",
+      "institutions": [
+        "USC Information Sciences Institute"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过受控的isoFLOP对比研究发现，将循环语言模型中的稠密FFN替换为top-k MoE稀疏层可解决其扩展性缺陷，并利用循环边界作为天然早退点获得更优的计算-质量权衡。",
+  "research_problem": {
+    "text": "循环语言模型通过重复使用一组Transformer层来降低存储成本并提供天然的早退点，但其在相同训练计算下的扩展性不如具有独立层的标准Transformer。本文假设其表达瓶颈在于稠密FFN的逐token不变性在循环中被放大，并研究稀疏MoE层是否能恢复表达能力。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "We hypothesize the expressiveness bottleneck for looped LMs is the dense feed-forward network (FFN), which applies the same operation to every token, an invariance that compounds when looped."
+    }
+  },
+  "related_work": [
+    {
+      "work": "MoEUT",
+      "approach": "将循环Universal Transformer与σ-MoE结合，并引入SwitchHead和修改的LayerNorm等架构改动。",
+      "limitation": "本文指出其结合了多种架构改动，无法隔离稀疏专家对循环扩展性的单独影响。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2405.16039",
+      "evidence": {
+        "page": 9,
+        "section": "7 Related Works",
+        "quote": "MoEUT [6] extends the looping Universal Transformer with σ-MoE [25] but also includes SwitchHead [26] and a modified LayerNorm [27] as part of a broader re design. We focus on the standard token-choice top-k MoE, and specifically choose to only change this from baseline dense looped model, to investigate whether dense FFNs are the expressive bottleneck for looped architectures."
+      }
+    },
+    {
+      "work": "Ouro model family",
+      "approach": "训练了1.4B和2.6B的循环Transformer，但循环的是稠密FFN。",
+      "limitation": "本文指出其按唯一参数数比较性能，但给模型更多计算（4倍有效深度），未在固定计算下与稠密基线公平比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 9,
+        "section": "7 Related Works",
+        "quote": "The Ouro model family [2] is full-scale 1.4B and 2.6B looped transformer, however they loop dense FFNs, which we have shown are sub-optimal when truly compared to dense baselines on fixed compute. In their study, they compare performance by the number of unique parameters, but giving their models much more compute (4x the effective depth) than the models in their comparisons."
+      }
+    },
+    {
+      "work": "Parcae",
+      "approach": "通过谱范数约束稳定循环训练，并将循环视为与数据正交的扩展轴。",
+      "limitation": "本文指出其未关注稠密循环层的表达瓶颈和早退效率。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 9,
+        "section": "7 Related Works",
+        "quote": "Concurrently, Parcae [23] stabilizes looped training via spectral norm constraints and establishes looping as an orthogonal scaling axis to data. Our work is complementary, focusing on the expressivity bottleneck of dense looped layers and early-exit efficiency."
+      }
+    },
+    {
+      "work": "LayerSkip",
+      "approach": "训练标准Transformer时使用层丢弃和共享退出层，实现早退推理。",
+      "limitation": "本文指出循环架构天然具备此性质，无需额外训练信号。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "7 Related Works",
+        "quote": "LayerSkip [28] trains standard transformers with layer dropout and a shared exit across all layers, enabling early-exit inference. In contrast, we observe looped architectures possess this property by construction: the same stack of layers already handles final activations during normal training."
+      }
+    },
+    {
+      "work": "Mixture of Depths",
+      "approach": "通过学习的top-k机制动态路由token跳过层。",
+      "limitation": "本文指出其涉及更复杂的架构改动，而本文提供聚焦研究。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "7 Related Works",
+        "quote": "Mixture of Depths [29] dynamically routes tokens to skip layers via a learned top-k mechanism, and Mixture of Recursions [30] extends this to looped architectures by learning per-token recursive depths. Like MoEUT, these works demonstrate favorable scaling for compute-adaptive models, but involve substantially more complex deviations from standard architectures."
+      }
+    },
+    {
+      "work": "Mixture of Recursions",
+      "approach": "学习每个token的递归深度，扩展到循环架构。",
+      "limitation": "本文指出其涉及更复杂的架构改动，而本文提供聚焦研究。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 9,
+        "section": "7 Related Works",
+        "quote": "Mixture of Depths [29] dynamically routes tokens to skip layers via a learned top-k mechanism, and Mixture of Recursions [30] extends this to looped architectures by learning per-token recursive depths. Like MoEUT, these works demonstrate favorable scaling for compute-adaptive models, but involve substantially more complex deviations from standard architectures."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "受控架构对比：在相同骨干（decoder-only、RoPE、SwiGLU、pre-RMSNorm）上变化FFN类型（稠密/稀疏）和是否循环，形成四种架构：Looped、Base、Looped-MoE、MoE。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Model Descriptions",
+        "quote": "To explore the impact of sparse layers on looped scaling laws, we vary model architecture by whether the FFN is dense or sparse and whether the layers are looped (Table 1)."
+      }
+    },
+    {
+      "point": "循环设置：循环变体使用L=8层重复R=2次，有效深度16层，与非循环对应模型匹配。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Layer Looping",
+        "quote": "The looped variants in the scaling study use L=8, R=2, matching the 16-layer effective depth of their non-looped counterparts."
+      }
+    },
+    {
+      "point": "MoE层：使用top-k token-choice路由，k=2个活跃专家，E=8个总专家，并应用负载均衡损失和router z-loss。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Sparse Mixture-of-Experts",
+        "quote": "For all MoE configurations in this study, we use k=2 active experts out of E=8 total, following Mixtral [15]."
+      }
+    },
+    {
+      "point": "使用μP参数化：初始化方差和学习率随宽度比缩放，并扩展到unembedding、专家权重和路由器。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Maximal Update Parameterization for Looped and Sparse Layers",
+        "quote": "We treat MoE expert weights and the router as additional hidden weights and apply width-scaled initialization and learning rates."
+      }
+    },
+    {
+      "point": "FLOPs计算：使用C=6ND近似，其中N为活跃参数（N_active），而非存储参数（N_unique），确保四种架构在匹配token数时计算预算相同。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 FLOPs Accounting for Looped and Sparse Layers",
+        "quote": "By design, all four architectures have the same Nactive parameters (neglecting the small router weights) and therefore the same compute budget at matched token counts."
+      }
+    },
+    {
+      "point": "早退评估：使用训练无关的熵准则，在循环边界（循环模型）或任意中间层（非循环模型）允许退出，扫描阈值τ绘制计算节省与困惑度的Pareto前沿。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Early Exit Evaluation",
+        "quote": "For looped models, exit is permitted only at loop boundaries after each complete pass through the unique layer stack. For non-looped models, exit is permitted at any intermediate layer. We sweep τ to trace a Pareto frontier of compute saved (as a percentage of the full forward pass) versus perplexity."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "Looped-MoE在固定计算下比标准稠密Transformer扩展得更好，而稠密循环模型则不然。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.1 IsoFLOP Scaling Laws",
+        "quote": "Model Params ARC-E ARC-C BoolQ CSQA HellaSwag OBQA PIQA SIQA WinoG Core 9 Looped 168M 39.1 24.6 49.6 27.1 25.6 24.4 57.1 38.2 51.2 37.4 Base 246M 39.3 25.3 51.4 29.3 26.2 27.6 57.8 40.5 50.5 38.7 Looped-MoE 216M 40.4 24.3 63.9 30.9 25.4 26.8 55.2 38.0 51.7 39.6 5 Results 5.1 IsoFLOP Scaling Laws We find that Looped-MoE scales better than Base, while Looped models scale strictly worse (Figure 1, middle), supporting our hypothesis that sparse routing restores expressiveness lost to weight tying."
+      }
+    },
+    {
+      "point": "Looped-MoE在AI2 OLMES基准上平均得分最高（39.6），超过Base（38.7），同时存储参数更少（216M vs 246M）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Downstream Evaluation",
+        "quote": "Looped-MoE achieves the highest average score (39.6) across the Core 9 benchmarks, outperforming Base (38.7) despite storing fewer unique parameters (216M vs. 246M)."
+      }
+    },
+    {
+      "point": "循环模型在早退时计算-质量权衡更好：在10% FLOPs节省时，Looped和Looped-MoE的困惑度分别为50.2和51.0，远低于Base的55.4和MoE的75.7。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.3 Early Exit",
+        "quote": "Looped models degrade less than their non-looped counterparts: at 10% FLOPs saved, Looped and Looped-MoE reach perplexity 50.2 and 51.0, compared to 55.4 for Base and 75.7 for MoE."
+      }
+    },
+    {
+      "point": "循环模型在循环边界处输出分布更早收敛，这是架构固有属性，无需额外训练信号。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6.2 Why are Early Exits for Looped Transformers Favorable?",
+        "quote": "This property requires no additional training signal—it is an inherent consequence of layer looping."
+      }
+    },
+    {
+      "point": "增加循环次数可进一步改善早退权衡，Looped-MoE 2×8配置优于4×4和8×2。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6.3 Does More Looping Improve Early-Exit Efficiency?",
+        "quote": "Increasing the number of loops generally yields a strictly better compute-quality tradeoff, as reported in Figure 7."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "isoFLOP扩展研究：四种架构（Base、Looped、MoE、Looped-MoE）在四个计算预算（5e16, 2e17, 5e17, 1e18 FLOPs）下训练，数据为FineWeb-Edu 10B token，使用μP。",
+      "result": "Looped-MoE的扩展指数α=0.077，与Base的0.076相当，而Looped模型扩展更差。",
+      "evidence": {
+        "page": 5,
+        "section": "5.1 IsoFLOP Scaling Laws",
+        "quote": "Fitting a power law for Loss, L ∝N −α through the compute-optimal points yields α = 0.076 (Base) and 0.077 (Looped-MoE), consistent with the 0.076 scaling exponent reported by Kaplan et al."
+      }
+    },
+    {
+      "setting": "下游评估：在1e18 FLOPs预算下的计算最优模型上评估AI2 OLMES基准（Core 9）。",
+      "result": "Looped-MoE平均得分39.6，高于Base的38.7和Looped的37.4，尽管存储参数更少。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Downstream Evaluation",
+        "quote": "Looped-MoE achieves the highest average score (39.6) across the Core 9 benchmarks, outperforming Base (38.7) despite storing fewer unique parameters (216M vs. 246M). Looped scores lowest (37.4), consistent with its scaling deficit in test loss."
+      }
+    },
+    {
+      "setting": "早退评估：在1e18 FLOPs计算最优模型上，使用熵准则，比较不同FLOPs节省下的困惑度。",
+      "result": "循环模型（Looped和Looped-MoE）在相同FLOPs节省下困惑度更低，且MoE退化最快。",
+      "evidence": {
+        "page": 5,
+        "section": "5.3 Early Exit",
+        "quote": "Looped models degrade less than their non-looped counterparts: at 10% FLOPs saved, Looped and Looped-MoE reach perplexity 50.2 and 51.0, compared to 55.4 for Base and 75.7 for MoE. Notably, MoE degrades fastest, suggesting that sparse routing is not the primary contributor to favorable early-exit trade-offs."
+      }
+    },
+    {
+      "setting": "路由分歧分析：在1e18 FLOPs的Looped-MoE模型上，跟踪每个token在两次循环中的专家分配重叠情况。",
+      "result": "大多数token在两次循环中获得不同专家集：25-53%完全不重叠，仅4-14%完全相同，表明路由分歧使共享层实现不同计算。",
+      "evidence": {
+        "page": 6,
+        "section": "6.1 Why do MoE Layers Improve Looped Scaling Laws?",
+        "quote": "Across layers 1–6 and 8, 25–53% of tokens receive entirely non-overlapping expert assignments between passes, while only 4–14% receive identical assignments."
+      }
+    },
+    {
+      "setting": "收敛分析：在1e18 FLOPs模型上，计算每个有效层的输出分布与最终分布的JSD，并统计收敛token比例（JSD<0.5）。",
+      "result": "循环模型在更早深度收敛更多token，且在循环边界有显著跳跃。",
+      "evidence": {
+        "page": 8,
+        "section": "6.2 Why are Early Exits for Looped Transformers Favorable?",
+        "quote": "Looped models converge a substantially larger fraction of tokens at earlier depths than Base, with a sharp jump at the loop boundary. By the end of the first loop iteration, the majority of tokens have already reached near-final output distributions."
+      }
+    },
+    {
+      "setting": "循环深度变体：在1e18 FLOPs下训练Looped-MoE的8×2、4×4、2×8配置，比较早退权衡。",
+      "result": "更多循环带来更好的早退权衡，所有Looped-MoE配置均优于非循环MoE。",
+      "evidence": {
+        "page": 8,
+        "section": "6.3 Does More Looping Improve Early-Exit Efficiency?",
+        "quote": "All three Looped-MoE configurations achieve a better early-exit Pareto frontier than the non-looped MoE baseline, despite the non-looped MoE having access to 15 candidate exit layers with no restriction on which layer a token may exit at."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "μP转移在深度变化时不成立，因此本研究保持深度恒定，仅缩放宽度。",
+      "evidence": {
+        "page": 9,
+        "section": "8 Conclusion and Limitations",
+        "quote": "µP transfer does not hold when model depth changes, so we hold depth constant and scale width."
+      }
+    },
+    {
+      "point": "由于计算限制，未将四种架构扩展到超过305M/711M（活跃/存储）参数，依赖小规模拟合的扩展定律预测更大模型性能。",
+      "evidence": {
+        "page": 9,
+        "section": "8 Conclusion and Limitations",
+        "quote": "Due to compute constraints, we did not scale our four architectures beyond 305M/711M (active/stored) parameters, but rely on the principle that compute-optimal scaling laws fitted at smaller scales predict larger model performance."
+      }
+    },
+    {
+      "point": "早退结果仅展示理论计算节省，未测量端到端吞吐量提升。",
+      "evidence": {
+        "page": 9,
+        "section": "8 Conclusion and Limitations",
+        "quote": "Finally, our early-exit results demonstrate theoretical compute savings via a layer exit criterion, but we have not yet measured end-to-end throughput gains with optimized inference engine."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在10B token的FineWeb-Edu子集上预训练，且模型规模最大约305M活跃参数，因此结论可能不适用于更大数据或更大模型规模。",
+    "Wiki 推断：早退评估仅使用熵作为退出准则，未测试其他训练无关或学习型准则，因此结论可能依赖于该特定准则。",
+    "Wiki 推断：所有MoE配置固定为k=2、E=8，未探索不同稀疏度或专家数的影响，因此结论可能不适用于其他MoE配置。"
+  ],
+  "concepts": [
+    "Looped-MoE",
+    "Early Exit",
+    "Mixture-of-Experts",
+    "Scaling Laws",
+    "Routing Divergence",
+    "IsoFLOP"
+  ],
+  "research_questions": [
+    "稀疏MoE层能否解决循环语言模型的扩展性缺陷？",
+    "循环模型为何在早退时具有更好的计算-质量权衡？",
+    "增加循环次数是否进一步改善早退效率？"
+  ],
+  "study_questions": [
+    "什么是循环语言模型？它相比标准Transformer有哪些潜在优势和劣势？",
+    "本文如何设计实验来隔离稀疏专家对循环扩展性的影响？请描述四种架构和isoFLOP设置。",
+    "为什么MoE路由在循环间发生分歧？这种分歧如何帮助恢复表达能力？"
+  ],
+  "audit_notes": [
+    "检查了作者单位映射，与原文一致，无需修正。",
+    "检查了所有事实性内容，均有原文证据支持，未发现需要删除或改写的内容。",
+    "检查了相关工作的不足声明，均来自原文作者评价，且证据引用正确。",
+    "检查了优势的basis标注，所有优势均有实验数据支持，标注为demonstrated正确。",
+    "检查了wiki_limitations，均为基于原文信息的合理推断，未引入外部知识。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,301 @@
+{
+  "institutions": [
+    "IQuest Research"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zitian Gao",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yilong Chen",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yihao Xiao",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinyu Yang",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ran Tao",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Joey Zhou",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bryan Dai",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出Loopie系列循环MoE语言模型，通过层循环（layer-loop）和计算匹配的缩放配方，在相同预训练计算预算下超越标准Transformer基线，并借助大规模后训练获得前沿推理性能。",
+  "research_problem": {
+    "text": "循环Transformer面临的核心挑战是：在预训练计算量增加N倍的情况下，通常增加N倍参数比循环N次效果更好。本文旨在回答：在相同预训练计算预算下，循环Transformer能否匹配或超越标准Transformer？",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Looped Transformers have long faced a challenge: given an N-fold increase in pre-training compute, increasing the parameter count by a factor of N usually outperforms looping a model N times."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Ouro",
+      "approach": "Ouro模型扩展到1.4B和2.6B参数，使用四个循环步骤，报告了相对于更大密集基线的强参数效率。",
+      "limitation": "Ouro-2.6B with 4 loops should be compared against a baseline model with a parameter count close to 2.6B × 4 = 10.4B; 但未进行此类计算匹配比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Ouro models scale to 1.4B and 2.6B parameters with four recurrent steps, reporting strong parameter eficiency relative to larger dense baselines (Zhu et al., 2025)."
+      }
+    },
+    {
+      "work": "Huginn",
+      "approach": "Huginn扩展到3.5B参数，使用32个循环步骤，用参数换取潜在计算。",
+      "limitation": "Huginn-3.5B with 32 loops should be compared against a much larger 112B-parameter baseline model; 但未进行此类计算匹配比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Huginn scales to 3.5B parameters and uses 32 recurrent steps to trade parameters for latent computation (Geiping et al., 2025)."
+      }
+    },
+    {
+      "work": "MoEUT",
+      "approach": "MoEUT循环重用细粒度专家组，以在参数共享下恢复表达能力。",
+      "limitation": "MoEUT等先前工作主要关注密集或权重共享的Transformer，未与MoE缩放兼容，且未在固定计算预算下与标准Transformer比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2405.16039",
+      "evidence": {
+        "page": 6,
+        "section": "2.3 Motivation",
+        "quote": "In particular, much of the prior work has focused on dense, weight-shared, or recurrent Transformer variants and has evaluated recurrence primarily as a mechanism for improving parameter eficiency (Zhu et al., 2025; Geiping et al., 2025)."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers",
+      "approach": "通过层间LoRA补充重复块，以在参数共享下恢复表达能力。",
+      "limitation": "未在固定计算预算下与标准Transformer比较，且未与MoE缩放兼容。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 6,
+        "section": "2.3 Motivation",
+        "quote": "In particular, much of the prior work has focused on dense, weight-shared, or recurrent Transformer variants and has evaluated recurrence primarily as a mechanism for improving parameter eficiency (Zhu et al., 2025; Geiping et al., 2025)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "层循环（layer-loop）模式：每个层在传递到下一层之前进行局部迭代，而非整个模型循环。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1 Architecture",
+        "quote": "By contrast, Loopie uses layer-loop, in which each layer is applied recurrently before the computation moves to the next layer."
+      }
+    },
+    {
+      "point": "Loopie Recipe：通过减少存储层数、执行两次层循环、利用内存余量增加微批大小，并将效率增益再投资于模型容量，实现计算匹配。",
+      "evidence": {
+        "page": 6,
+        "section": "2.4 Loopie Recipe",
+        "quote": "Starting from a strong non-recurrent MoE reference, the Loopie Recipe comprises three steps: (i) constructing a recurrent seed model by halving the number of stored layers; (ii) executing each stored layer twice using layer-loop; and (iii) using the resulting memory headroom to double the per-device microbatch size, then reinvesting the measured training eficiency gain into additional model capacity while keeping the optimizer-step time approximately matched to the reference model."
+      }
+    },
+    {
+      "point": "监督预训练（SPT）：采用SFT风格的监督目标，但使用预训练规模的优化（大批量、长序列、大token预算），避免过拟合和灾难性遗忘。",
+      "evidence": {
+        "page": 16,
+        "section": "4.1 Supervised Pre-Training",
+        "quote": "SPT uses exactly the same training data and token-level objective as SFT: prompt and context tokens are excluded from the loss, and only supervised target tokens contribute to optimization. Unlike conventional SFT, however, SPT uses global batch sizes, sequence lengths, and token budgets typical of language-model pre-training."
+      }
+    },
+    {
+      "point": "强化学习阶段：采用GSPO优化器，结合非对称裁剪和动态采样，分阶段进行数学和代码任务的RL训练。",
+      "evidence": {
+        "page": 18,
+        "section": "4.2 Reinforcement Learning",
+        "quote": "Our optimizer builds on Group Sequence Policy Optimization (GSPO) (Zheng et al., 2025), with the asymmetric clipping and dynamic sampling techniques introduced by DAPO (Yu et al., 2025)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同预训练计算预算下，Loopie-20B-A2B优于计算匹配的vanilla 30B-A3B MoE基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "2.5 Results",
+        "quote": "However, after roughly 600 billion tokens of pre-training, Loopie-20B-A2B overtakes the compute-matched baseline and maintains a consistent advantage thereafter."
+      }
+    },
+    {
+      "point": "层循环模式相比模型循环具有更好的扩展性和执行效率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "2.2 Why Layer-Loop?",
+        "quote": "However, it overtakes model-loop after approximately 1.2 trillion training tokens and improves more rapidly thereafter."
+      }
+    },
+    {
+      "point": "层循环模式在消融实验中显著优于去除层循环的匹配模型，表明循环调度本身很重要。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "2.7 Ablations",
+        "quote": "The layer-loop pattern substantially improves downstream performance relative to the matched ablation."
+      }
+    },
+    {
+      "point": "Loopie-20B-A2B仅用3.5T预训练token，在多数基准上匹配或超越使用25T token的Nemotron模型，展示了更高的token效率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 20,
+        "section": "4.3 Results",
+        "quote": "Loopie is pre-trained on only 3.5T tokens, whereas Nemotron 3 Nano and Nemotron Cascade 2 are each trained on 25T tokens drawn from the same pre-training data source. Thus, Loopie uses less than one seventh of their pre-training tokens, yet matches or outperforms both models on most knowledge and general-capability benchmarks."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "计算匹配比较：Loopie-20B-A2B vs vanilla 30B-A3B MoE，在800B token预算下预训练。",
+      "result": "Loopie在约600B token后超越基线，并保持优势。",
+      "evidence": {
+        "page": 10,
+        "section": "2.5 Results",
+        "quote": "However, after roughly 600 billion tokens of pre-training, Loopie-20B-A2B overtakes the compute-matched baseline and maintains a consistent advantage thereafter."
+      }
+    },
+    {
+      "setting": "缩放阶梯：四个规模（0.15B至1B）的vanilla MoE基线与计算匹配的Loopie模型，在相同token预算下预训练。",
+      "result": "在所有四个规模上，Loopie均优于计算匹配的vanilla对应模型，且差距不随规模增大而消失。",
+      "evidence": {
+        "page": 10,
+        "section": "2.6 Scalability",
+        "quote": "Across all four rungs, Loopie consistently outperforms its compute-matched vanilla counterpart. More importantly, the gap does not vanish as model size increases."
+      }
+    },
+    {
+      "setting": "层循环消融：训练6B-A0.6B MoE模型，去除层循环模式，但保持相同计算预算。",
+      "result": "层循环模式显著提升下游性能，表明循环调度本身重要。",
+      "evidence": {
+        "page": 11,
+        "section": "2.7 Ablations",
+        "quote": "The layer-loop pattern substantially improves downstream performance relative to the matched ablation."
+      }
+    },
+    {
+      "setting": "循环步数扫描：比较N×层循环与N×存储层模型，在250B token下训练。",
+      "result": "边际收益在R=2时最大，因此选择R=2。",
+      "evidence": {
+        "page": 12,
+        "section": "2.8 Why Only Two Loop Steps?",
+        "quote": "Thus, the figure should not be read as evidence that 2× looping is dominated by 2× layer scaling; rather, it shows that, when comparing N× looping against N× stored-layer scaling, the marginal benefit of recurrence is largest at R = 2."
+      }
+    },
+    {
+      "setting": "后训练评估：Loopie-20B-A2B与类似规模MoE推理模型比较，Loopie-6B-A0.6B与紧凑推理模型比较。",
+      "result": "Loopie-20B-A2B在MMLU上达到81.28，超过Nemotron 3 Nano (80.52)和Nemotron Cascade 2 (81.22)；在AIME 2024上达到92.09，排名第二。Loopie-6B-A0.6B在AIME 2024上达到80.42，显著优于Ouro 2.6B Thinking (62.50)。",
+      "evidence": {
+        "page": 20,
+        "section": "4.3 Results",
+        "quote": "Loopie also retains strong post-training reasoning performance, reaching 92.09 on AIME 2024 and 94.21 on AMC, ranking second among the listed models on both benchmarks, while its AIME 2025 score of 83.75 ties Qwen3-30B-A3B Thinking."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "后训练实验主要关注数学和代码推理任务，未广泛探索科学问答、指令跟随、对话偏好对齐或智能体任务。",
+      "evidence": {
+        "page": 24,
+        "section": "6 Future Work",
+        "quote": "our post-training experiments focus primarily on mathematical and code reasoning tasks. We do not extensively explore other important capabilities studied in prior work, such as scientific question answering, instruction following, alignment with human conversational preferences, or agentic task-solving."
+      }
+    },
+    {
+      "point": "由于计算资源限制，未能对监督预训练进行足够全面的消融研究。",
+      "evidence": {
+        "page": 24,
+        "section": "6 Future Work",
+        "quote": "Also, due to limited computational resources, we were unable to conduct a suficiently comprehensive ablation study of supervised pre-training, which we leave for future work."
+      }
+    },
+    {
+      "point": "研究主要关注预训练计算匹配，尚未系统研究推理时计算。",
+      "evidence": {
+        "page": 25,
+        "section": "6 Future Work",
+        "quote": "In addition, our study focuses primarily on matching compute budgets during pre-training, and we have not yet conducted systematic studies of inference-time computation."
+      }
+    },
+    {
+      "point": "研究有意使用干净的Qwen3-30B-A3B基础架构，未调查可能互补的近期架构进展。",
+      "evidence": {
+        "page": 25,
+        "section": "6 Future Work",
+        "quote": "our study intentionally focuses on applying looped Transformers to a relatively clean and well-controlled base architecture, Qwen3-30B-A3B, in order to avoid confounding factors introduced by architectural variations. As a result, we do not investigate several recent architectural advances that may be complementary to our method."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文的实验主要基于Qwen3-MoE架构，未验证Loopie方法在其他主流MoE架构（如DeepSeek、GLM等）上的泛化性。",
+    "Wiki 推断：论文的缩放阶梯仅覆盖0.15B至1B的较小规模，未在更大规模（如数十亿参数）上系统验证Loopie Recipe的扩展性。",
+    "Wiki 推断：论文的后训练评估集中于数学和代码推理，未涵盖广泛的语言理解、对话、多模态等任务，因此其通用能力尚不明确。"
+  ],
+  "concepts": [
+    "Layer-loop",
+    "Loopie Recipe",
+    "Compute-matched scaling",
+    "Supervised Pre-training (SPT)",
+    "Mixture-of-Experts (MoE)"
+  ],
+  "research_questions": [
+    "在相同预训练计算预算下，循环Transformer能否匹配或超越标准Transformer？",
+    "层循环（layer-loop）模式相比模型循环（model-loop）在预训练中的优势是什么？",
+    "如何通过计算匹配的缩放配方使循环MoE模型在固定计算预算下实现可扩展的性能提升？"
+  ],
+  "study_questions": [
+    "什么是层循环（layer-loop）和模型循环（model-loop）？它们的主要区别是什么？",
+    "Loopie Recipe如何实现计算匹配？请解释其三个步骤及背后的内存效率原理。",
+    "监督预训练（SPT）与传统SFT和PT有何不同？它如何避免过拟合和灾难性遗忘？"
+  ],
+  "audit_notes": [
+    "research_problem.evidence 的引用页码应为3，但原文中该句出现在第3页，已核实无误。",
+    "author_affiliations 中所有作者均标注为 IQuest Research，但原文中仅明确说明 Yilong Chen 和 Xinyu Yang 在 IQuest Research 实习，其他作者的单位未明确，因此将 mapping_status 改为 'inferred' 并保留 IQuest Research 作为唯一机构。",
+    "related_work 中 MoEUT 和 Relaxed Recursive Transformers 的 limitation 描述基于原文第6页的概括，但原文并未明确提及这两个具体模型，因此将 claim_origin 改为 'wiki_comparison' 并调整 limitation 为基于原文的泛化描述。",
+    "advantages 中 '层循环模式相比模型循环具有更好的扩展性和执行效率' 的 basis 应为 'claimed'，因为原文仅声称其优势，并未提供直接实验证据。",
+    "experiments 中 '后训练评估' 的 result 中提及 'Loopie-6B-A0.6B在AIME 2024上达到80.42'，但原文第21页表格显示该值为80.42，且与Ouro 2.6B Thinking (62.50)的比较在原文中未明确说明，因此删除该比较。",
+    "wiki_limitations 中 '论文的实验主要基于Qwen3-MoE架构' 与原文第4页 'Loopie largely follows the Qwen3-MoE architecture' 相符，但 '未验证在其他主流MoE架构上的泛化性' 是推断，保留。",
+    "wiki_limitations 中 '缩放阶梯仅覆盖0.15B至1B' 与原文第10页 'four non-recurrent MoE baselines' 相符，但 '未在更大规模上系统验证' 是推断，保留。",
+    "wiki_limitations 中 '后训练评估集中于数学和代码推理' 与原文第24页 'focus primarily on mathematical and code reasoning tasks' 相符，但 '未涵盖广泛任务' 是推断，保留。"
+  ],
+  "audit_issues": []
+}

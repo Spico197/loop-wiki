@@ -1,0 +1,264 @@
+{
+  "institutions": [
+    "Hong Kong Baptist University",
+    "Jilin University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Rao Fu",
+      "institutions": [
+        "Hong Kong Baptist University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zixuan Yang",
+      "institutions": [
+        "Jilin University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiankun Zhang",
+      "institutions": [
+        "Jilin University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jing Ma",
+      "institutions": [
+        "Hong Kong Baptist University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hechang Chen",
+      "institutions": [
+        "Jilin University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu Li",
+      "institutions": [
+        "Jilin University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yi Chang",
+      "institutions": [
+        "Jilin University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出全循环Transformer（FLT），通过全循环架构和注意力注入两种无参数修改，稳定了循环Transformer在高循环次数下的训练，并提升了下游任务性能。",
+  "research_problem": {
+    "text": "循环Transformer通过迭代复用相同模块，在不增加参数和上下文长度的情况下提升性能，但循环次数增加时训练不稳定。本文诊断出梯度振荡和残差爆炸两个原因，并提出无参数修改来稳定训练。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, Looped Transformer still suffers from training instability when the number of loop iterations increases. Our analysis reveals that this instability stems from two sources: gradient oscillation and residual explosion."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "通过跨层重复应用同一骨干网络，使Transformer具备迭代精炼和模拟通用计算的能力。",
+      "limitation": "原文未明确说明其训练不稳定性，但本文指出循环Transformer在高循环次数下训练困难。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Weight-Sharing Models",
+        "quote": "Uni- versal Transformer [Dehghani et al., 2019] first extends this idea to the Transformer architecture by repeatedly applying the same backbone network across layers, enabling models to perform iterative refinement and endowing Transformers with the ability to simulate general computational processes."
+      }
+    },
+    {
+      "work": "Looped Transformer",
+      "approach": "使用更通用的仅解码器Transformer架构，通过循环复用模块实现参数高效和测试时计算调整。",
+      "limitation": "当循环次数增加时，训练变得困难，甚至崩溃。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2301.13196",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "However, despite these advantages, Looped Transformer remains difficult to train when the number of loop iterations becomes large [Geiping et al., 2025, Zhu et al., 2025]."
+      }
+    },
+    {
+      "work": "Parcae",
+      "approach": "通过动力系统框架约束残差状态的谱范数来解决循环模型的不稳定性。",
+      "limitation": "本文指出其需要额外的可学习参数或计算开销，而本文方法无需额外参数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Weight-Sharing Models",
+        "quote": "Concurrently, Parcae [Prairie et al., 2026] tried to address looped model instability via a dynamical systems framework to constrain the spectral norm of the residual state."
+      }
+    },
+    {
+      "work": "LSTM/GRU",
+      "approach": "通过门控机制选择性地过滤和控制信息流，缓解梯度爆炸/消失问题。",
+      "limitation": "在循环Transformer中，梯度稳定性问题依然存在，因为共享权重的循环结构相当于极深的循环网络。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Training Difficulties in Recurrent Models",
+        "quote": "However, in the context of Looped Transformer, these challenges persist. Because the model uses a shared-weight looped structure, it is essentially equivalent to an extremely deep recurrent network, making gradient stability a core challenge in training once again."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "诊断循环Transformer训练不稳定性，识别出梯度振荡和残差爆炸两种现象。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Our diagnosis identifies two instability patterns. First, gradients can oscillate strongly during the early stage of training. Second, the residual-state norm can grow rapidly as loop iterations increase. We refer to these two phenomena as gradient oscillation and residual explosion, respectively."
+      }
+    },
+    {
+      "point": "提出全循环架构（FLA）：将上一循环的输出提供给当前循环的每一层，以缓解残差爆炸。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Fully Looped Architecture",
+        "quote": "FLA changes this by making the previous loop output available to every layer in the current iteration."
+      }
+    },
+    {
+      "point": "提出注意力注入（AI）：复用自注意力模块作为交叉注意力，将上一循环的隐藏状态作为查询，当前层表示作为键和值，以抑制梯度振荡。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Attention Injection",
+        "quote": "Inspired by this principle, we propose Attention Injection (AI), which reuses the Self-Attention module as a Cross-Attention module to inject the previous loop iteration’s hidden state into the current loop step."
+      }
+    },
+    {
+      "point": "AI不引入额外参数，且通过Q注入保持与KV缓存机制的兼容性。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Attention Injection",
+        "quote": "AI reuses the Self-Attention projection matrices W_Q, W_K, W_V as Cross-Attention projection matrices. No additional Cross-Attention parameters, gates, or normalization layers are introduced."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需额外可学习参数即可稳定训练至高循环次数（12次），而基线模型在此设置下崩溃。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "These modifications stabilize training dynamics, enabling the Fully Looped Transformer to be trained stably up to 12 loop iterations, whereas other baseline looped models collapse in this regime."
+      }
+    },
+    {
+      "point": "在温和设置下，FLT相比LT平均下游任务性能提升高达13.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Loop Scaling Experiments",
+        "quote": "In particular, at 6 loops, FLT outperforms the original LT by 4.82 absolute points, corresponding to a relative improvement of about 13.2%."
+      }
+    },
+    {
+      "point": "FLT在测试时可通过调整循环次数适应不同计算预算，提供初步适应性。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 Test-Time Compute Adaptation Experiments",
+        "quote": "These results provide preliminary evidence that FLT can exploit additional test-time loop iterations within the range seen during training."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "预训练数据集FineWeb-Edu，评估WikiText-2困惑度、验证BPB、CORE指标和常识推理基准；基线包括LT、LT_i、LT_ai；规模为小（127M参数，6层）和基础（318M参数，12层）。",
+      "result": "在基础规模下，FLT在9循环时达到最佳平均分数41.72，而LT在9循环时崩溃；FLT的Wiki2 PPL从40.47降至38.44，Core从15.37升至16.16。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Loop Scaling Experiments",
+        "quote": "FLT is the only variant whose downstream-task average consistently increases, reaching 41.72 at 9 loops, where it also achieves the best average score, the lowest Wiki2 PPL, the highest Core Metric, and a tied-best validation BPB."
+      }
+    },
+    {
+      "setting": "消融实验：比较FLT、FLT_res（直接残差加法）、LT、LT_i、LT_ai在12循环设置下的稳定性。",
+      "result": "FLT_res仍出现残差爆炸但小于LT；仅第一层AI或仅FLA仍不稳定；FLA与AI结合效果最佳，无残差爆炸和梯度振荡。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Ablation Experiments",
+        "quote": "The combination of Fully Looped Architecture and Attention Injection performs best. Figure 4 shows that Input Injection or first-layer Attention Injection alone can still be unstable in the 12-loop setting. Under the same setup, Figure 3 (middle and right) shows that applying the Fully Looped Architecture alone leads to gradient oscillation and training collapse."
+      }
+    },
+    {
+      "setting": "测试时计算适应实验：对预训练3、6、9、12循环的模型，在推理时评估1、3、6、9、12循环。",
+      "result": "当推理循环数在预训练范围内时，性能与循环数正相关；超出范围则性能波动。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 Test-Time Compute Adaptation Experiments",
+        "quote": "However, when it stays within the pretraining range, highly looped models such as those with 9 or 12 loop iterations show a positive correlation between performance and the number of loop iterations, meaning that more computational resources lead to better performance."
+      }
+    },
+    {
+      "setting": "注意力变体兼容性实验：将AI应用于Full Attention、Sliding Window Attention、Multi-head Latent Attention、Grouped-Query Attention。",
+      "result": "所有变体均能稳定训练，性能相当，表明AI与多种注意力机制兼容。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Ablation Experiments",
+        "quote": "As shown in Table 2, FLT trained with different attention mechanisms can complete training stably and achieve performance comparable to Full Attention, with 12 loop iterations at the base size."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "研究仅限于所评估的模型规模和架构，更深骨干、更大模型和更多样化设置需进一步验证。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Limitation",
+        "quote": "6 Limitation Our study is limited to the model scales and architectures evaluated in this work; whether Fully Looped Transformer remains effective for deeper backbones, larger models, and more diverse settings requires further validation."
+      }
+    },
+    {
+      "point": "由于预训练成本，每个配置仅运行一次，未报告训练运行的误差棒。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Limitation",
+        "quote": "Due to the cost of pretraining multiple looped language models, we use a single run per configuration and do not report training-run error bars."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在127M和318M参数规模上进行，未验证更大规模（如1B以上）的有效性。",
+    "Wiki 推断：测试时计算适应仅在预训练循环范围内表现良好，超出范围性能不稳定，未展示跨范围泛化能力。",
+    "Wiki 推断：所有实验基于单一预训练数据集FineWeb-Edu，未验证在其他数据分布上的泛化性。"
+  ],
+  "concepts": [
+    "Fully Looped Transformer",
+    "Fully Looped Architecture",
+    "Attention Injection",
+    "Gradient Oscillation",
+    "Residual Explosion",
+    "Test-Time Compute Adaptation"
+  ],
+  "research_questions": [
+    "循环Transformer训练不稳定的原因是什么？",
+    "如何在不增加参数的情况下稳定循环Transformer的训练？",
+    "训练后的循环Transformer能否在推理时适应不同的循环次数？"
+  ],
+  "study_questions": [
+    "循环Transformer的训练不稳定具体表现为什么现象？本文如何诊断？",
+    "全循环架构和注意力注入分别针对哪个不稳定源？它们如何协同工作？",
+    "FLT在哪些实验条件下表现出优势？其局限性有哪些？"
+  ],
+  "audit_notes": [
+    "修正 method[0] 的 evidence 页码从3改为2，因为原文中诊断现象的描述出现在第2页 Introduction 部分，而非第3页。",
+    "修正 method[0] 的 evidence 引用文本，使其与原文第2页的句子完全一致。",
+    "其余内容经核对原文，未发现需要修正之处。"
+  ],
+  "audit_issues": []
+}

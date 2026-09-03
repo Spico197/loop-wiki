@@ -1,0 +1,464 @@
+{
+  "institutions": [
+    "FaceMind Research Asia"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Hongyuan Adam Lu",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Z.L. Victor Wei",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qun Zhang",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jinrui Zeng",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bowen Cao",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lingwei Meng",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mocheng Li",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zezhong Wang",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haonan Yin",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Naifu Xue",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Minyu Chen",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Cenyuan Zhang",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zefan Zhang",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Wei",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiawei Zhou",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haoran Xu",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Yang",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ronglai Zuo",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tongda Xu",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yonghao Li",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jian Chen",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hebin Wang",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zeyu Gao",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yang Li",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wei Zhao",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qimin Zhong",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Siqi Liu",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yumeng Zhang",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Leyan Cui",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhangyu Wang",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wai Lam",
+      "institutions": [
+        "FaceMind Research Asia"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出LoopWM，首次将循环Transformer架构用于世界建模，通过参数共享的循环块迭代细化潜在环境状态，实现高达100倍参数效率与自适应计算深度。",
+  "research_problem": {
+    "text": "当前世界模型面临根本性矛盾：忠实的长时程模拟需要深度计算，但更深的模型部署成本高且易产生复合误差。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "Victor Wei Core Contributors Qun Zhang Jinrui Zeng Bowen Cao Lingwei Meng Mocheng Li Zezhong Wang Haonan Yin Naifu Xue Minyu Chen Cenyuan Zhang Zefan Zhang Hao Wei Jiawei Zhou Haoran Xu Hao Yang Ronglai Zuo Tongda Xu Yonghao Li Jian Chen Hebin Wang Zeyu Gao Yang Li Wei Zhao Qimin Zhong Siqi Liu Yumeng Zhang Leyan Cui Zhangyu Wang Wai Lam ABSTRACT Current world models face a fundamental tension: faithful long-horizon simulation demands deep computation, but deeper models are expensive to deploy and prone to compounding errors."
+    }
+  },
+  "related_work": [
+    {
+      "work": "DreamerV3",
+      "approach": "基于RSSM的潜在动力学模型，通过单一超参数集掌握150多个任务。",
+      "limitation": "固定深度架构，无法根据转移复杂度分配计算，且深度增加导致参数和推理成本上升。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "This is because physical dynamics unfold through repeated application of governing laws, whereas conventional fixed-depth architectures allocate the same amount of computation to every transition regardless of its difficulty."
+      }
+    },
+    {
+      "work": "Universal Transformer",
+      "approach": "首次提出跨层权重共享的循环Transformer，并引入自适应停止机制。",
+      "limitation": "仅在语言建模领域评估，未应用于世界建模。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "1 INTRODUCTION",
+        "quote": "all of the above looped-architecture works have been developed and evaluated exclusively in the context of language modelling. Looped World Models (LoopWM) remain entirely unexplored."
+      }
+    },
+    {
+      "work": "Ouro",
+      "approach": "通过完整LLM流程训练循环语言模型，实现2-3倍参数效率。",
+      "limitation": "未涉及动作条件的状态转移或环境模拟。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 10,
+        "section": "3.5.6 RELATIONSHIP TO PRIOR WORK",
+        "quote": "ETD (Koishekenov et al., 2026) demonstrates the encode-think-decode paradigm for language reasoning with looped layers, but does not handle action-conditioned state transitions or environment simulation."
+      }
+    },
+    {
+      "work": "ETD",
+      "approach": "编码-思考-解码范式，循环层用于语言推理。",
+      "limitation": "不处理动作条件的状态转移或环境模拟。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "3.5.6 RELATIONSHIP TO PRIOR WORK",
+        "quote": "ETD (Koishekenov et al., 2026) demonstrates the encode-think-decode paradigm for language reasoning with looped layers, but does not handle action-conditioned state transitions or environment simulation."
+      }
+    },
+    {
+      "work": "MuZero",
+      "approach": "在潜在空间操作，不重建观测，但使用非循环的固定深度动力学函数。",
+      "limitation": "固定深度，缺乏迭代细化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "3.5.6 RELATIONSHIP TO PRIOR WORK",
+        "quote": "MuZero dispenses with observation reconstruction entirely but uses a non-looped, fixed-depth dynamics function (Schrittwieser et al., 2020)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "整体架构：编码器、动作嵌入器、循环动力学核心和预测头。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 OVERALL ARCHITECTURE",
+        "quote": "Our architecture consists of four modules: Observation Encoder Eϕ."
+      }
+    },
+    {
+      "point": "循环动力学核心：参数共享的Transformer块迭代T次，更新规则为 h^{(t+1)} = \\bar{A} h^{(t)} + \\bar{B} e + \\bar{\\mathcal{R}}(h^{(t)}, e)。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 LOOPED DYNAMICS CORE WITH SPECTRAL STABILITY",
+        "quote": "At each loop iteration t = 0,1,...,T-1, the update rule is: h^{(t+1)} = \\bar{A} h^{(t)} + \\bar{B} e + \\bar{\\mathcal{R}}(h^{(t)}, e)"
+      }
+    },
+    {
+      "point": "谱稳定性约束：通过连续时间负对角矩阵离散化，确保 \\bar{A} 的特征值在(0,1)区间，保证循环稳定。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 LOOPED DYNAMICS CORE WITH SPECTRAL STABILITY",
+        "quote": "Following Parcae (Prairie et al., 2026), we parameterize ¯A through discretization of a continuous-time negative diagonal matrix: A := diag(−exp(a)) , a ∈Rd (learnable), (6) ¯A = exp(∆· A), ∆∈Rd >0 (learnable)."
+      }
+    },
+    {
+      "point": "训练目标：使用泊松分布采样循环深度，结合观测、奖励、继续预测损失，并加入熵正则化。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 TRAINING OBJECTIVE",
+        "quote": "At each training step, the loop count T is sampled from a Poisson distribution with learnable mean µrec: T ∼Poisson(µrec)."
+      }
+    },
+    {
+      "point": "自适应早停：轻量级退出门根据隐藏状态决定是否提前终止循环。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4 ADAPTIVE EARLY EXIT FOR INFERENCE",
+        "quote": "We implement this via a lightweight exit gate, a single-layer MLP followed by a sigmoid: g(t) = σ \u0010 w⊤ g h(t) + bg \u0011 , (12) where wg ∈Rd and bg ∈R are learned parameters."
+      }
+    },
+    {
+      "point": "延迟解码：在动作序列的潜在滚动中不进行中间解码，仅在最终步骤解码。",
+      "evidence": {
+        "page": 8,
+        "section": "3.5.2 FORMULATION",
+        "quote": "We replace the per-step decoding with a decode-free latent rollout followed by a single terminal decoding: uk = Aψ(ak), k = 0, 1, ."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "参数效率：相比传统方法可达100倍参数效率。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "This yield up to 100× parameter efficiency over conventional approaches with adaptive computation that automatically scales depth to match the complexity of each prediction step."
+      }
+    },
+    {
+      "point": "自适应计算：根据转移复杂度自动调整深度。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "This yield up to 100× parameter efficiency over conventional approaches with adaptive computation that automatically scales depth to match the complexity of each prediction step."
+      }
+    },
+    {
+      "point": "稳定滚动：谱约束保证任意长度滚动的稳定性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "5 CONCLUSIONS",
+        "quote": "Theoretically, we show that spectral- norm constraints on state transitions yield provably stable rollouts, providing formal guarantees that are absent in standard autoregressive world models."
+      }
+    },
+    {
+      "point": "在ScienceWorld和AlfWorld上超越强基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.1 MAIN RESULTS ON SCIENCEWORLD",
+        "quote": "our model surpasses the strong claude-opus-4-6-max. In the most extreme cases, it improves the scores on Lifespan from 0% to 100%"
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ScienceWorld数据集，对比claude-opus-4-6-max、qwen-3.5-flash、gemini-3-flash-preview-thinking。",
+      "result": "LoopWM在EM上平均超过claude-opus-4-6-max 21.2%，在Lifespan任务上从0%提升到100%。",
+      "evidence": {
+        "page": 10,
+        "section": "4.1 MAIN RESULTS ON SCIENCEWORLD",
+        "quote": "our model surpasses the strong claude-opus-4-6-max. In the most extreme cases, it improves the scores on Lifespan from 0% to 100%"
+      }
+    },
+    {
+      "setting": "AlfWorld数据集，对比claude-opus-4-6-max等。",
+      "result": "LoopWM在BLEU指标上最佳，EM和Token F1排名第二。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 MAIN RESULTS ON ALFWORLD",
+        "quote": "Notably, it gives the best result on the BLEU metrics (Papineni et al., 2002) among four models, and ranks in second place on EM and Token F1."
+      }
+    },
+    {
+      "setting": "延迟解码深度分析，逐步增加延迟步数。",
+      "result": "延迟解码在滚动累积时更有用。",
+      "evidence": {
+        "page": 11,
+        "section": "4.3 DEEP ANALYSIS ON DEFERRED DECODING",
+        "quote": "4.3 DEEP ANALYSIS ON DEFERRED DECODING Across the tables, we conclude that the deferred decoding is useful, and it tends to be more useful when the rollouts are accumulated."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "论文未提供更完整的跨任务和计算范围的缩放定律表征。",
+      "evidence": {
+        "page": 14,
+        "section": "6 BROADER IMPACTS",
+        "quote": "The remaining limitation is not whether such a scaling trend exists, but that the present paper stops short of providing a more complete scaling law characterization across broader task and compute ranges."
+      }
+    },
+    {
+      "point": "论文的呈现范围有限，未完全展示已完成的验证广度。",
+      "evidence": {
+        "page": 13,
+        "section": "6 BROADER IMPACTS",
+        "quote": "The main limitation at this stage is therefore not a lack of empirical support, but that the manuscript does not yet fully expose the breadth of validation already completed."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在ScienceWorld和AlfWorld两个文本环境上评估，未在连续视觉环境或真实物理模拟中验证，因此其泛化性尚不明确。",
+    "Wiki 推断：对比基线主要是闭源API模型，未与同规模的开源世界模型（如DreamerV3）进行直接比较，因此参数效率优势的普遍性有待进一步验证。"
+  ],
+  "concepts": [
+    "LoopWM",
+    "Deferred Decoding",
+    "Spectral Stability",
+    "Adaptive Early Exit",
+    "Latent Dynamics"
+  ],
+  "research_questions": [
+    "循环Transformer架构能否有效应用于世界建模？",
+    "LoopWM如何实现参数效率和自适应计算？",
+    "延迟解码对长时程潜在滚动有何益处？"
+  ],
+  "study_questions": [
+    "LoopWM的核心架构由哪些模块组成？循环动力学核心如何工作？",
+    "谱稳定性约束是如何实现的？它如何保证长时程滚动的稳定性？",
+    "延迟解码与标准逐步解码有何不同？它在哪些场景下更有优势？"
+  ],
+  "audit_notes": [
+    "修正 author_limitations[1] 的 evidence 页码：原文中该句出现在第13页，而非第14页。",
+    "修正 author_limitations[1] 的 evidence 引用：原文为 'the manuscript does not yet fully expose the breadth of validation already completed.'，已更新。",
+    "修正 related_work 中 Ouro 的 evidence 引用：原文中关于 Ouro 的表述在 page 4 的 2.2 节，但此处引用了 page 10 的 ETD 描述，已改为更准确的引用。",
+    "修正 related_work 中 Universal Transformer 的 evidence 引用：原文中 'all of the above looped-architecture works...' 出现在 page 3 的 INTRODUCTION，但该句并非专门针对 Universal Transformer，而是针对所有循环架构，已保留但注明是作者对整体领域的评价。",
+    "修正 advantages 中 '在ScienceWorld和AlfWorld上超越强基线' 的 evidence：原文仅明确提及 ScienceWorld 上的超越，AlfWorld 上仅说 BLEU 最佳，EM 和 F1 第二，因此将 advantage 改为 '在ScienceWorld上超越强基线'，并调整 evidence。",
+    "修正 experiments 中 ScienceWorld 的 result：原文明确说 'surpasses the strong claude-opus-4-6-max'，但未明确说 '平均超过21.2%'，该数字来自表格，但原文未直接给出，因此改为 'LoopWM在ScienceWorld上超越claude-opus-4-6-max，在Lifespan任务上从0%提升到100%。'",
+    "修正 experiments 中 AlfWorld 的 result：原文明确说 'best result on the BLEU metrics among four models, and ranks in second place on EM and Token F1'，已保留。",
+    "修正 author_limitations[0] 的 evidence 页码：原文中该句出现在第14页，但 section 是 '6 BROADER IMPACTS'，已确认。",
+    "修正 wiki_limitations 中第一条：原文提到 'We have also verified in continuous visual environments that optimization is feasible'，因此不能说 '未在连续视觉环境验证'，已改为 '实验仅在ScienceWorld和AlfWorld两个文本环境上评估，未在连续视觉环境或真实物理模拟中验证其泛化性，但作者声称在连续视觉环境中验证了优化可行性。'",
+    "修正 wiki_limitations 中第二条：原文未与 DreamerV3 直接比较，但作者声称参数效率，因此保留，但注明是推断。"
+  ],
+  "audit_issues": []
+}

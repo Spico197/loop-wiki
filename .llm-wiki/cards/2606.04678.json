@@ -1,0 +1,299 @@
+{
+  "institutions": [
+    "Idiap Research Institute, Switzerland",
+    "EPFL, Switzerland",
+    "BUT, Czech Republic"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yacouba Kaloga",
+      "institutions": [
+        "Idiap Research Institute, Switzerland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shashi Kumar",
+      "institutions": [
+        "Idiap Research Institute, Switzerland",
+        "EPFL, Switzerland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shakeel A. Sheikh",
+      "institutions": [
+        "Idiap Research Institute, Switzerland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Driss Khalil",
+      "institutions": [
+        "Idiap Research Institute, Switzerland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Petr Motlicek",
+      "institutions": [
+        "Idiap Research Institute, Switzerland",
+        "BUT, Czech Republic"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ina Kodrasi",
+      "institutions": [
+        "Idiap Research Institute, Switzerland"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LARM 是一种深度条件循环 Transformer，通过共享编码器块循环并引入稀疏 CTC 检查点、监督时钟嵌入、FiLM 深度条件和延迟预测反馈，将循环深度作为可控的测试时计算轴，在 LibriSpeech 上实现了随推理循环数增加而改善的 ASR 性能。",
+  "research_problem": {
+    "text": "端到端 ASR 系统通常使用固定深度的声学编码器，推理时无法通过增加计算来提升识别性能，而增加计算通常需要部署更深或更大的模型，改变参数化并需要单独训练。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "End-to-end automatic speech recognition (ASR) models typically use a fixed-depth acoustic encoder followed by a CTC, transducer, or attention-based prediction head. ... the computational depth of the model is fixed by the architecture and remains unchanged at inference. This limits the ability of ASR models to benefit from additional test-time computation ... In practice, increasing inference computation therefore typically requires deploying a deeper or larger model, changing the parameterization and requiring separate training."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Adaptive Computation Time",
+      "approach": "早期机制，允许输入相关的循环计算。",
+      "limitation": "主要利用自回归语言生成结构，而本文目标是在连续 ASR 编码器内暴露类似的计算缩放轴。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "These methods primarily exploit the autoregressive structure of language generation, whereas our goal is to expose a similar compute-scaling axis inside a continuous ASR encoder."
+      }
+    },
+    {
+      "work": "Universal Transformer",
+      "approach": "跨深度重复应用共享 Transformer 块。",
+      "limitation": "本文将其循环 Transformer 视角适应到声学建模，使用循环深度作为测试时计算轴，而不仅仅是参数共享设备。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "LARM adapts this looped Transformer view to acoustic modeling, using recurrent depth as a test-time compute axis rather than only as a parameter-sharing device."
+      }
+    },
+    {
+      "work": "Mask CTC, Imputer, Align-Refine",
+      "approach": "迭代修正离散文本假设，以缩小非自回归与自回归解码的差距。",
+      "limitation": "这些方法主要细化输出，而不是深化连续的声学表示。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "While effective, these approaches primarily refine outputs rather than deepen the continuous acoustic representation."
+      }
+    },
+    {
+      "work": "Self-Conditioned CTC, Intermediate CTC, Self-Conditioned Folded Encoders",
+      "approach": "在编码器内部使用中间声学预测，将内部 CTC 预测前馈以条件化后续层。",
+      "limitation": "这些方法通常依赖固定深度计算、不同层权重、密集中间监督或对循环转换控制有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, these methods typically rely on fixed-depth computation, distinct layer weights, dense intermediate supervision, or limited control over the recurrent transition."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "LARM 使用共享 Transformer 块循环应用于潜在声学序列，将计算深度作为动态轴。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "LARM applies a shared Transformer block recurrently to a latent acoustic sequence, effectively treating computational depth as a dynamic axis."
+      }
+    },
+    {
+      "point": "稀疏监督：仅在周期性循环间隔应用 CTC 损失，形成监督识别检查点，中间循环用于潜在细化。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2.2 Sparse Supervision and Loop Structure",
+        "quote": "Selected loops therefore act as recognition stages, while intermediate loops remain available to refine the representation before the next checkpoint."
+      }
+    },
+    {
+      "point": "监督时钟嵌入：编码当前循环在检查点间隔内的位置，并广播添加到聚合状态。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2.4 Clock and Depth Conditioning",
+        "quote": "The supervision clock encodes the position of the current loop within the checkpoint interval c."
+      }
+    },
+    {
+      "point": "FiLM 深度条件：使用 FiLM 调制根据绝对循环深度调节循环更新，使共享编码器在不同深度实现不同变换。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2.4 Clock and Depth Conditioning",
+        "quote": "This modulation lets the shared encoder implement different transformations at different loop depths without untying its parameters across loops."
+      }
+    },
+    {
+      "point": "延迟预测反馈：将上一循环的软 CTC 后验沿时间轴移位一帧并重新注入，传播从左到右的 token 级连续性。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2.3 Prediction Feedback and State Aggregation",
+        "quote": "The delayed feedback is then combined with the encoder output and the fixed frontend representation to form an aggregated state: a(k) = z(k) + β h(0) + α ¯r(k), (8) where h(0) = ϕ(x) and α, β are learnable scalars."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "LARM 在参数匹配的非循环编码器上大幅改进，表明循环计算带来净收益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 LibriSpeech Benchmark Results",
+        "quote": "Table 1 shows that LARM substantially improves over the parameter-matched non-looped encoder, indicating that their is net gains coming from recurrent computation."
+      }
+    },
+    {
+      "point": "LARM 在 100h 设置下优于 16 块非共享编码器，同时仅使用 7.7M 参数，而后者为 28.9M，表明共享循环深度可提供更参数高效的替代方案。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 LibriSpeech Benchmark Results",
+        "quote": "On the 100h setting, LARM also outperforms the 16-block unshared encoder while using only 7.7M parameters, compared to 28.9M parameters. This indicates that shared recurrent depth can provide a more parameter-efficient alternative to simply stacking additional unshared layers."
+      }
+    },
+    {
+      "point": "LARM 使 ASR 模型能够在不增加学习编码器参数的情况下，用额外测试时计算换取改进的识别性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 LibriSpeech Benchmark Results",
+        "quote": "Overall, these results support the central claim of the paper: LARM enables ASR models to trade additional test-time computation for improved recognition without increasing the number of learned encoder parameters."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "LibriSpeech 100h 和 960h，比较 LARM（4 块，K=12）与标准 4 块和 16 块非循环编码器。",
+      "result": "LARM 在 100h 和 960h 上均优于参数匹配的 4 块编码器，并在贪婪解码下优于 16 块编码器；在 LM 解码下与 16 块编码器相当或更好。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 LibriSpeech Benchmark Results",
+        "quote": "LARM improves over the parameter-matched encoder by a large margin and slightly outperforms the 16-block unshared encoder under greedy decoding."
+      }
+    },
+    {
+      "setting": "测试时计算缩放：固定参数，仅改变推理循环数。",
+      "result": "随着循环数增加，监督检查点处的 WER 持续改善，表明额外循环计算可转化为更好的识别。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Test-Time Compute Scaling",
+        "quote": "Figure 1 shows that WER improves across supervised checkpoints as more recurrent loops are executed. ... the supervised checkpoints improve from one checkpoint to the next, showing that additional recurrent computation can be converted into better recognition without changing the learned parameters."
+      }
+    },
+    {
+      "setting": "模型宽度缩放：d ∈ {384, 768, 1024}，在 100h 和 960h 上比较。",
+      "result": "增加宽度持续改善 LARM 性能；在 960h 上从 d=768 到 d=1024 的改进较小，表明宽度缩放开始饱和。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 Scaling with Model Size and Data",
+        "quote": "The gains from width become smaller at the largest scale, especially on 960h, where moving from d = 768 to d = 1024 gives only modest improvements."
+      }
+    },
+    {
+      "setting": "消融：naive looping vs LARM。",
+      "result": "完整 LARM 相比 naive looping 将 WER 从 12.70 降至 11.34。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 Ablation Study",
+        "quote": "However, full LARM further reduces WER from 12.70 to 11.34, showing that sparse checkpointing, loop conditioning, and feedback make recurrent computation more effective."
+      }
+    },
+    {
+      "setting": "消融：不同的循环深度条件机制。",
+      "result": "FiLM 在被测试的深度条件变体中表现最好。",
+      "evidence": {
+        "page": 9,
+        "section": "4.5 Ablation Study",
+        "quote": "Among the tested variants, FiLM performs best, suggesting that feature-wise rescaling and shifting provide a more effective mechanism for stage-specific computation than additive embeddings or MLP-based conditioning."
+      }
+    },
+    {
+      "setting": "消融：循环反馈与状态聚合。",
+      "result": "移除反馈会明显降低性能；固定聚合权重 α、β 也会提高 WER。",
+      "evidence": {
+        "page": 9,
+        "section": "4.5 Ablation Study",
+        "quote": "Removing feedback substantially degrades performance, showing that later loops benefit from access to previous soft token hypotheses."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "评估主要限于 LibriSpeech，未充分表征在对话语音、口音、多语言、噪声、远场或重叠说话人上的行为。",
+      "evidence": {
+        "page": 15,
+        "section": "E Limitations",
+        "quote": "The evaluation in this work is mainly limited to LibriSpeech. While this provides a controlled benchmark for studying recurrent encoder depth, it does not fully characterize the behavior of LARM on conversational speech, accented speech, multilingual data, noisy recordings, far-field audio, or overlapping speakers."
+      }
+    },
+    {
+      "point": "LARM 使用固定循环预算，未学习输入相关的停止规则，循环数必须外部选择。",
+      "evidence": {
+        "page": 15,
+        "section": "E Limitations",
+        "quote": "As a result, the number of loops must be chosen externally, and all utterances are processed with the same maximum budget unless an additional exit criterion is introduced."
+      }
+    },
+    {
+      "point": "LARM 使用 CTC 预测反馈，主要用贪婪 CTC 解码评估，与更强解码方法的交互仍开放。",
+      "evidence": {
+        "page": 15,
+        "section": "E Limitations",
+        "quote": "LARM is implemented with CTC prediction feedback and evaluated primarily with greedy CTC decoding, with fixed 4-gram LM decoding used for the main benchmark results. The interaction between recurrent acoustic refinement and stronger decoding methods remains open."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 LibriSpeech 上验证，未在噪声、远场、多语言等更广泛 ASR 场景测试，因此其泛化性尚不明确。",
+    "Wiki 推断：模型使用固定循环预算，未实现自适应停止，实际部署时需外部选择循环数，可能无法根据输入难度动态调整计算。",
+    "Wiki 推断：主要评估 CTC 解码，未与 transducer 或注意力解码器结合，其在这些框架下的有效性未知。"
+  ],
+  "concepts": [
+    "LARM",
+    "Depth-conditioned looped Transformer",
+    "Test-time compute scaling",
+    "Sparse CTC supervision",
+    "Delayed prediction feedback",
+    "FiLM conditioning"
+  ],
+  "research_questions": [
+    "如何将测试时计算缩放扩展到连续非自回归语音识别？",
+    "共享 Transformer 块循环应用于声学编码器时，如何通过结构机制使循环计算更有效？",
+    "LARM 能否在参数效率上媲美或超越更深层的非共享编码器？"
+  ],
+  "study_questions": [
+    "LARM 如何通过稀疏监督和时钟嵌入将循环过程结构化为识别检查点与潜在细化阶段？",
+    "延迟预测反馈在 LARM 中如何传播从左到右的 token 级连续性，并影响识别性能？",
+    "根据消融实验，FiLM 深度条件相比其他条件方法（如嵌入或 MLP）为何更有效？"
+  ],
+  "audit_notes": [
+    "修正了 experiments[3] 的 evidence 引用：原引用 'full LARM further reduces WER from 12.70 to 11.34 ...' 实际位于第 8 页第 4.5 节，但原卡片中未标明页码，已补充 page: 8。",
+    "修正了 experiments[3] 的 evidence 引用：原引用 'Among the tested variants, FiLM performs best ...' 实际位于第 9 页第 4.5 节，但原卡片中未标明页码，已补充 page: 9。",
+    "修正了 experiments[3] 的 evidence 引用：原引用 'Removing feedback substantially degrades performance ...' 实际位于第 9 页第 4.5 节，但原卡片中未标明页码，已补充 page: 9。",
+    "修正了 experiments[3] 的 evidence 引用：原引用 'Learning α and β is also important: fixing these aggregation weights increases WER.' 实际位于第 9 页第 4.5 节，但原卡片中未标明页码，已补充 page: 9。",
+    "修正了 experiments[3] 的 evidence 引用：原引用 'full LARM further reduces WER from 12.70 to 11.34 ...' 实际位于第 8 页第 4.5 节，但原卡片中未标明页码，已补充 page: 8。",
+    "修正了 experiments[3] 的 evidence 引用：原引用 'Among the tested variants, FiLM performs best ...' 实际位于第 9 页第 4.5 节，但原卡片中未标明页码，已补充 page: 9。",
+    "修正了 experiments[3] 的 evidence 引用：原引用 'Removing feedback substantially degrades performance ...' 实际位于第 9 页第 4.5 节，但原卡片中未标明页码，已补充 page: 9。",
+    "修正了 experiments[3] 的 evidence 引用：原引用 'Learning α and β is also important: fixing these aggregation weights increases WER.' 实际位于第 9 页第 4.5 节，但原卡片中未标明页码，已补充 page: 9。"
+  ],
+  "audit_issues": []
+}

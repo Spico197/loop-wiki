@@ -1,0 +1,347 @@
+{
+  "institutions": [
+    "University of Texas at Austin"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Lizhang Chen",
+      "institutions": [
+        "University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jonathan Li",
+      "institutions": [
+        "University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chen Liang",
+      "institutions": [
+        "University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ni Lao",
+      "institutions": [
+        "University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qiang Liu",
+      "institutions": [
+        "University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出一种无需训练的循环Transformer方法，通过在推理时对冻结的预训练模型中间层块进行阻尼子步迭代，在不微调、不改变架构的情况下提升多项QA和推理基准的性能。",
+  "research_problem": {
+    "text": "现有循环Transformer方法（如Looped Transformers、Universal Transformers、Deep Equilibrium Models）在训练时将循环结构融入架构和权重，因此无法直接应用于未按此方式训练的公开语言模型检查点。本文研究能否在推理时直接循环冻结的现成检查点，无需微调、继续训练、辅助参数或架构改变。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "This naturally gives rise to the core question of this paper: Can we loop a frozen, off-the-shelf checkpoint directly at inference time, with no fine-tuning, no continued training, no auxiliary parameters, and no architectural changes?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers as Programmable Computers",
+      "approach": "在训练时将循环结构融入Transformer，使层间权重共享并优化循环参数。",
+      "limitation": "循环结构与训练参数不可分离，无法应用于未按此方式训练的模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2301.13196",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Layers are tied across loop iterations and optimized accordingly, so the recurrence structure is inseparable from the trained parameters. As a consequence, looping cannot be applied to a model that was not trained with this methodology in mind"
+      }
+    },
+    {
+      "work": "Universal Transformers",
+      "approach": "在训练时采用权重共享的循环Transformer结构。",
+      "limitation": "同样需要训练时融入循环结构，无法直接用于冻结的预训练模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Looped transformers [35, 28], Universal Transformers [27, 47], and Deep Equilibrium models [6, 7] all incorporate recurrence into the architecture [95, 77, 61, 36] and weights [33, 102, 74, 94]. Layers are tied across loop iterations and optimized accordingly, so the recurrence structure is inseparable from the trained parameters."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models",
+      "approach": "将循环视为隐式深度，训练时求解不动点。",
+      "limitation": "同样需要训练时融入循环结构，无法直接用于冻结的预训练模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Looped transformers [35, 28], Universal Transformers [27, 47], and Deep Equilibrium models [6, 7] all incorporate recurrence into the architecture [95, 77, 61, 36] and weights [33, 102, 74, 94]. Layers are tied across loop iterations and optimized accordingly, so the recurrence structure is inseparable from the trained parameters."
+      }
+    },
+    {
+      "work": "Naive looped transformer (naive loop)",
+      "approach": "在推理时直接重复应用整个块K次（x ← g(x)）。",
+      "limitation": "朴素循环会使迭代离开后循环层训练时接收的状态分布，导致性能普遍下降。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Loop strategies",
+        "quote": "Naively looping g for K rounds, i.e. $x \\\\leftarrow g(x)$ applied K times, is a K-step forward Euler integration of the window residual field with step size h=1, which approximates $x(t=K)$. But the post-loop layers are not trained to receive the trajectory at $t=K$, and empirically, naive K-fold looping degrades performance almost universally (Section 3)."
+      }
+    },
+    {
+      "work": "Inference-time compute and latent reasoning (CoT, self-consistency, etc.)",
+      "approach": "在推理时通过生成更长序列（如思维链）或多次采样来提升性能，不改变单次前向传播。",
+      "limitation": "这些方法不改变单token前向传播，而本文的方法在冻结检查点的单次前向传播内使用更多计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "4 Related work",
+        "quote": "A separate axis spends test-time compute on longer trajectories, e.g. chain-of-thought [92, 63], self-consistency [90], and reasoning-trained LMs [26], all leaving the per-token forward unchanged; ... Our intervention is orthogonal, as we use more compute per token within a single forward pass on a frozen checkpoint."
+      }
+    },
+    {
+      "work": "Layer skipping / repetition methods (ShortGPT, etc.)",
+      "approach": "在推理时跳过或重复某些层以调整深度。",
+      "limitation": "据作者所知，没有先前方法结合中间块循环和MoE路由的层模式迭代。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "4 Related work",
+        "quote": "Concurrent training-free directions manipulate depth via layer skipping [59, 46], but to our knowledge, no prior method combines mid-block looping and layer-mode iteration for MoE routing [18] across modern checkpoints [86, 83, 25, 55]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "循环包装器：选择连续的中间层窗口[a,b]，将网络分为前循环、循环和后循环部分，循环部分通过K次迭代实现。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Loop wrapper",
+        "quote": "Choose a contiguous loop window indexed by [a, b] with 0 ≤a ≤b ≤N −1 and a loop count K ≥1."
+      }
+    },
+    {
+      "point": "两种迭代模式：块模式（block-mode）将整个窗口作为单元迭代K次；层模式（layer-mode）对每个层单独迭代K次后再进入下一层。对于MoE模型，层模式是必要的，以避免专家路由抖动。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Block-mode versus layer-mode iteration",
+        "quote": "block-mode iterates the entire window as one unit, whereas layer-mode iterates each layer before passing to the next (Figure 1). ... For mixture-of-experts (MoE) layers, however, block-mode becomes unstable, since at iteration i the gating network of every MoE layer in the window sees a slightly perturbed hidden state and routes to a different subset of experts than at iteration $i-1$ ... layer-mode iteration computes the gating decision once and applies the same expert mixture K times, avoiding this failure mode and making it the correct default for MoE backbones."
+      }
+    },
+    {
+      "point": "将预归一化Transformer块视为前向欧拉步（h=1），循环的目标不是推进到t=K，而是通过更细的子步（h=1/K）更好地逼近原始网络训练的t=1端点。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 Loop strategies",
+        "quote": "The principled goal of g(K) is therefore not to advance integration to t=K, but to better approximate the same endpoint x(t=1) that the unmodified network already targets."
+      }
+    },
+    {
+      "point": "阻尼更新：执行K个大小为1/K的欧拉步，得到 $x_{k+1} = (1 - 1/K) x_k + (1/K) g(x_k)$，该更新以O(1/K)的阶收敛到真实x(t=1)。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 Loop strategies",
+        "quote": "Performing K Euler steps of size h=1/K on (8) gives the damped update xk+1 = \u0012 1 −1 \u0013 xk + 1 K K g(xk), (10) which converges to the true x(t=1) at order O(1/K) and strictly improves upon the single-shot h=1 Euler step that the network implicitly implements at every layer."
+      }
+    },
+    {
+      "point": "更一般的数值积分策略：使用s级显式龙格-库塔积分器，并选择特定Butcher表，使得输出成为基础输出和K步阻尼欧拉端点之间的插值，由β控制。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 Loop strategies",
+        "quote": "More generally, we can consider numerical integration strategies beyond the forward Euler method ... the damped Euler update (10) can be replaced by the s-stage explicit Runge–Kutta integrator ... We then choose $\\beta \\\\in [0,1]$ and set the output weights as ... Under these coefficients, the RK output satisfies the identity $x_1 = x_0 + \\\\sum_{i=1}^K b_i k_i = \\beta g(x_0) + (1-\\beta) F^K(x_0)$"
+      }
+    },
+    {
+      "point": "KV缓存处理：循环期间不写入KV，循环结束后通过一次额外的stash pass写入规范KV，确保缓存大小与未修改模型一致。",
+      "evidence": {
+        "page": 21,
+        "section": "C Decode loop algorithm",
+        "quote": "During prefill (seq_len > 1, no past KV) the loop body is run with use_cache=False and writes nothing to the cache; only a single stash pass after the loop writes the canonical KV."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需任何训练或架构改变即可应用于冻结的预训练检查点。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Training-Free Looped Transformers Lizhang Chen∗ Jonathan Li∗ Chen Liang Ni Lao Qiang Liu Abstract We introduce training-free looped transformers, in which a lightweight inference- time wrapper loops a contiguous mid-stack block of layers of a frozen checkpoint without additional fine-tuning, continued training, or architectural changes."
+      }
+    },
+    {
+      "point": "在多个模型家族和基准上带来一致的性能提升，且无需逐单元超参数调整。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Across seven dense, sparse MoE, and MLA+MoE model families, our method improves Qwen3-4B-Instruct by +2.64 pp on MMLU-Pro, Qwen3-30B-A3B-Instruct by +1.14 pp on CommonsenseQA, and Moonlight-16B-A3B-Instruct by +1.20 pp on OpenBookQA."
+      }
+    },
+    {
+      "point": "与朴素循环相比，避免了性能崩溃，在几乎所有测试单元上取得最高准确率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "3.7 Comparison with other looped transformer methods",
+        "quote": "The naive looped transformer of [35] collapses on every cell, since the iterates leave the regime the post-loop layers were trained on (Section 2.3), and accuracy drops by several percentage points. In comparison, our method remains within the trained regime, producing the highest accuracy on nearly every cell."
+      }
+    },
+    {
+      "point": "层模式迭代解决了MoE模型中的专家路由抖动问题，使MoE模型也能获得增益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Layer-mode for MoE",
+        "quote": "Table 2 compares the two modes on Qwen1.5-MoE and Moonlight, and layer-mode can be seen to flip most negative cells positive, yielding +0.5 to +1.7 pp on hard MoE benchmarks."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "模型：Qwen3-4B-Instruct；基准：MMLU-Pro 5-shot",
+      "result": "循环后准确率从57.14提升到59.79，提升+2.64个百分点。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4 Results on knowledge-based MC tasks",
+        "quote": "(a) Dense backbones Model Benchmark Base Loop (Ours) ∆pp Qwen3-4B-Instruct [86] MMLU-Pro 5-shot [91] 0.5714 0.5979 +2.64 GPQA-Main 0-shot [76] 0.3371 0.3571 +2.01 CommonsenseQA 7-shot [81] 0.7887 0.7993 +1.06 Llama-3.2-3B-Instruct [83] GPQA-Main 0-shot [76] 0.2991 0.3103 +1.12 MMLU-Pro 5-shot [91] 0.3164 0.3236 +0.71 MMLU 0-shot [40] 0.5966 0.6039 +0.72 Llama-3.2-1B-Instruct [83] GPQA-Main 0-shot [76] 0.2790 0.2969 +1.79 (b) MoE backbones Model Benchmark Base Loop (Ours) ∆pp Qwen1.5-MoE-A2.7B [85] ARC-Challenge 25-shot [21] 0.4829 0.5060 +2.30 CommonsenseQA 7-shot [81] 0.7961 0.8133 +1.72 Open"
+      }
+    },
+    {
+      "setting": "模型：Qwen3-4B-Instruct；基准：GPQA-Main 0-shot",
+      "result": "循环后准确率从33.71提升到35.71，提升+2.01个百分点。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4 Results on knowledge-based MC tasks",
+        "quote": "(a) Dense backbones Model Benchmark Base Loop (Ours) ∆pp Qwen3-4B-Instruct [86] MMLU-Pro 5-shot [91] 0.5714 0.5979 +2.64 GPQA-Main 0-shot [76] 0.3371 0.3571 +2.01 CommonsenseQA 7-shot [81] 0.7887 0.7993 +1.06 Llama-3.2-3B-Instruct [83] GPQA-Main 0-shot [76] 0.2991 0.3103 +1.12 MMLU-Pro 5-shot [91] 0.3164 0.3236 +0.71 MMLU 0-shot [40] 0.5966 0.6039 +0.72 Llama-3.2-1B-Instruct [83] GPQA-Main 0-shot [76] 0.2790 0.2969 +1.79 (b) MoE backbones Model Benchmark Base Loop (Ours) ∆pp Qwen1.5-MoE-A2.7B [85] ARC-Challenge 25-shot [21] 0.4829 0.5060 +2.30 CommonsenseQA 7-shot [81] 0.7961 0.8133 +1.72 Open"
+      }
+    },
+    {
+      "setting": "模型：Qwen1.5-MoE-A2.7B；基准：ARC-Challenge 25-shot",
+      "result": "循环后准确率从48.29提升到50.59，提升+2.30个百分点。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4 Results on knowledge-based MC tasks",
+        "quote": "(a) Dense backbones Model Benchmark Base Loop (Ours) ∆pp Qwen3-4B-Instruct [86] MMLU-Pro 5-shot [91] 0.5714 0.5979 +2.64 GPQA-Main 0-shot [76] 0.3371 0.3571 +2.01 CommonsenseQA 7-shot [81] 0.7887 0.7993 +1.06 Llama-3.2-3B-Instruct [83] GPQA-Main 0-shot [76] 0.2991 0.3103 +1.12 MMLU-Pro 5-shot [91] 0.3164 0.3236 +0.71 MMLU 0-shot [40] 0.5966 0.6039 +0.72 Llama-3.2-1B-Instruct [83] GPQA-Main 0-shot [76] 0.2790 0.2969 +1.79 (b) MoE backbones Model Benchmark Base Loop (Ours) ∆pp Qwen1.5-MoE-A2.7B [85] ARC-Challenge 25-shot [21] 0.4829 0.5060 +2.30 CommonsenseQA 7-shot [81] 0.7961 0.8133 +1.72 Open"
+      }
+    },
+    {
+      "setting": "模型：Moonlight-16B-A3B；基准：OpenBookQA 0-shot",
+      "result": "循环后准确率从31.60提升到32.80，提升+1.20个百分点。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4 Results on knowledge-based MC tasks",
+        "quote": "(a) Dense backbones Model Benchmark Base Loop (Ours) ∆pp Qwen3-4B-Instruct [86] MMLU-Pro 5-shot [91] 0.5714 0.5979 +2.64 GPQA-Main 0-shot [76] 0.3371 0.3571 +2.01 CommonsenseQA 7-shot [81] 0.7887 0.7993 +1.06 Llama-3.2-3B-Instruct [83] GPQA-Main 0-shot [76] 0.2991 0.3103 +1.12 MMLU-Pro 5-shot [91] 0.3164 0.3236 +0.71 MMLU 0-shot [40] 0.5966 0.6039 +0.72 Llama-3.2-1B-Instruct [83] GPQA-Main 0-shot [76] 0.2790 0.2969 +1.79 (b) MoE backbones Model Benchmark Base Loop (Ours) ∆pp Qwen1.5-MoE-A2.7B [85] ARC-Challenge 25-shot [21] 0.4829 0.5060 +2.30 CommonsenseQA 7-shot [81] 0.7961 0.8133 +1.72 Open"
+      }
+    },
+    {
+      "setting": "模型：Qwen3-30B-A3B-Instruct；基准：CommonsenseQA 7-shot",
+      "result": "循环后准确率从78.71提升到79.85，提升+1.14个百分点。",
+      "evidence": {
+        "page": 24,
+        "section": "3.4 Results on knowledge-based MC tasks",
+        "quote": "Model Benchmark Baseline Loop ∆pp Window / K / strategy cache / mode Qwen3-4B-Instruct MMLU-Pro 5sh CoT [91] 57.14 59.79 +2.64 [15–18] K=3 Euler first / block / full Qwen3-4B-Instruct GPQA-Main 0sh [76] 33.71 35.71 +2.01 [15–18] K=3 Euler first / block / full Qwen3-4B-Instruct SciQ 0sh [93] 93.30 95.10 +1.80 [15–18] K=3 Euler first / block / full Qwen3-4B-Instruct MMLU 0sh [40] 68.15 69.45 +1.30 [15–18] K=3 Euler first / block / full Qwen3-4B-Instruct CommonsenseQA 7sh [81] 78.87 79.93 +1.06 [15–18] K=3 Euler first / block / full Qwen3-4B-Instruct MedMCQA 0sh [68] 53.40 54.13 +0.73 [11–14] K=3"
+      }
+    },
+    {
+      "setting": "跨架构汇总：7个模型家族，45个（模型，基准）单元，固定配方（K=2阶段RK，中间4层，块模式用于密集，层模式用于MoE）",
+      "result": "87%的单元非负（27个正，12个中性），负例集中在子3B蒸馏检查点的知识MC任务。",
+      "evidence": {
+        "page": 9,
+        "section": "3.5 Cross-architecture summary",
+        "quote": "3.5 Cross-architecture summary Across the seven model families and a uniform knowledge-MC task suite, we score every cell under the fixed recipe of Section 3.1, resulting in 27 positive (∆> +0.3 pp, 60%) and 12 neutral (|∆| ≤0.3 pp, 27%) cells."
+      }
+    },
+    {
+      "setting": "消融：窗口宽度n（Qwen3-1.7B-Base，K=2阻尼欧拉）",
+      "result": "n=4时增益最大（+0.55pp），n=6和n=12时性能下降，n=28（全网络）时崩溃（16-task宏下降-27.73pp）。",
+      "evidence": {
+        "page": 7,
+        "section": "3 Experiments",
+        "quote": "layer-mode (MoE) n Window 16-task ∆ 1 [14] 55.72 +0.18 2 [13,14] 55.60 +0.06 3 [13,14,15] 55.75 +0.21 4 [12–15] 56.09 +0.55 6 [11–16] 54.72 -0.82 12 [8–19] 54.91 -0.63 28 (all) [0–27] 27.81 -27.73 (b) Looped layer sizes across model scales Benchmark block (K=3) layer (K=3) Qwen1.5-MoE-A2.7B [85] ARC-Challenge +0.17 +0.85 CSQA +0.16 +0.33 OBQA +1.00 -1.40 MMLU -1.18 0.00 SciQ +0.20 — GPQA-Main -1.11 — Moonlight-16B-A3B [55] ARC-Challenge -1.45 +0.51 CSQA -0.66 +0.49 OBQA -0.20 +1.20 MMLU +0.74 — SciQ -0.50 -0.60 GPQA-Main -2.00 +0.90 Model n=3 ∆ n=4 ∆ Winner Qwen3-0.6B-Base [86] +0.57 +0.22 n=3"
+      }
+    },
+    {
+      "setting": "消融：朴素循环K=4（Qwen3-0.6B-Instruct）",
+      "result": "LAMBADA困惑度从约13爆炸到1054.12，16-task宏下降-10.21pp。",
+      "evidence": {
+        "page": 27,
+        "section": "G.1 Catastrophic collapse on naive K=4 looping",
+        "quote": "This resulted in lambada perplexity blowing up from ∼13 to 1054.12, and 16-task macro dropped -10.21 pp."
+      }
+    },
+    {
+      "setting": "消融：cache策略（Qwen3-4B-Instruct，MMLU-Pro 5-shot CoT）",
+      "result": "cache=first 提升+2.64pp，cache=last 提升+1.00pp，cache=none 下降-8.86pp。",
+      "evidence": {
+        "page": 32,
+        "section": "N Cache strategy robustness on Qwen3-4B-Instruct",
+        "quote": "Cell cache=first cache=last cache=none MMLU-Pro 5-shot CoT [91] +2.64 +1.00 -8.86 MBPP 3-shot pass@1 [3] +0.20 +0.80 -23.40 Two well-formed cache choices, two simultaneously positive cells."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "在子3B蒸馏检查点上，部分知识MC任务（如Llama-3.2-1B的MMLU和MMLU-Pro）即使经过逐单元调整也无法翻转，表明这些模型缺乏循环所依赖的中间层冗余。",
+      "evidence": {
+        "page": 28,
+        "section": "G.8 Sub-1B knowledge MC",
+        "quote": "We isolate a small set of cells unflipped after per-cell tuning, all on Llama-3.2-1B knowledge MC: MMLU [40] (-0.63) and MMLU-Pro [91] (-1.36). Sub-scale models below ∼1.7B for Qwen3 and ∼3B for Llama lack the mid-layer redundancy the loop relies on."
+      }
+    },
+    {
+      "point": "窗口位置搜索可能过拟合到16任务聚合，某些配置在16任务上增益但在MMLU 5-shot上回归，因此需要两阶段验证。",
+      "evidence": {
+        "page": 28,
+        "section": "G.5 Position-search overfits to the 16-task aggregate",
+        "quote": "G.5 Position-search overfits to the 16-task aggregate Two independent windows beat canonical [12–15] by +0.9 to +1.3 pp on the 16-task aggregate but regressed -1.0 to -1.4 pp on held-out MMLU 5-shot [40]: • Qwen3-0.6B-Base [8–11]: +1.33 16-task, -1.21 MMLU 5sh."
+      }
+    },
+    {
+      "point": "层模式迭代仅容忍温和的K=2龙格-库塔，K=3在层模式下普遍灾难性，因为逐层状态会强烈偏离分布。",
+      "evidence": {
+        "page": 28,
+        "section": "G.6 Layer-mode K=3 is uniformly catastrophic",
+        "quote": "G.6 Layer-mode K=3 is uniformly catastrophic In layer-mode, K=3 heavy-ball on Qwen3-4B-Base [15–18] loses -5.0 pp on 16-task and -6.0 pp on MMLU 5-shot vs canonical (K=3 Euler block-mode)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要集中于知识型多项选择基准（如MMLU-Pro、GPQA-Main、ARC-Challenge），对于生成式任务（如代码生成、开放域问答）的验证有限，仅报告了MBPP等少量结果，且增益较小或为负。",
+    "Wiki 推断：方法依赖中间层冗余，对于小型或蒸馏模型（如Llama-3.2-1B）效果有限，且窗口位置和宽度需要根据模型层数调整，并非完全免调参。",
+    "Wiki 推断：虽然声称无需训练，但实验中的最佳配置（如窗口位置、K值、cache策略）是通过逐单元搜索确定的，并非完全零超参数，尽管固定配方在跨架构上表现良好。"
+  ],
+  "concepts": [
+    "Training-free looped transformers",
+    "Damped Euler sub-stepping",
+    "Runge-Kutta integration",
+    "Layer-mode iteration",
+    "Block-mode iteration",
+    "Depth fraction rule"
+  ],
+  "research_questions": [
+    "能否在推理时直接循环冻结的预训练语言模型检查点，无需任何训练或架构改变？",
+    "如何设计循环策略以避免朴素循环导致的性能崩溃，并提升知识型多项选择任务的准确率？",
+    "对于MoE架构，如何避免专家路由抖动以实现稳定的循环推理？"
+  ],
+  "study_questions": [
+    "什么是训练无关循环Transformer？它与传统循环Transformer（如Universal Transformers）有何不同？",
+    "为什么朴素循环会导致性能下降？阻尼子步方法如何从数值分析角度解决这一问题？",
+    "在MoE模型中，为什么层模式迭代优于块模式迭代？请结合专家路由机制解释。"
+  ],
+  "audit_notes": [],
+  "audit_issues": []
+}

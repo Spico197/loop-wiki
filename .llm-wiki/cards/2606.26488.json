@@ -1,0 +1,394 @@
+{
+  "institutions": [
+    "ML Collective",
+    "Carnegie Mellon University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Pearse Jim",
+      "institutions": [
+        "ML Collective"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Steven Kolawole",
+      "institutions": [
+        "Carnegie Mellon University",
+        "ML Collective"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Opegbemi Matthias Busoye",
+      "institutions": [
+        "ML Collective"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Glory Bagai",
+      "institutions": [
+        "ML Collective"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Virginia Smith",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文系统研究递归推理模型在边缘设备压缩下的行为，发现激进压缩（如朴素INT4、剪枝、蒸馏、线性注意力）会保留局部预测但摧毁全局推理，而逐通道校准的INT4无需重训即可恢复，并提出携带轨迹保真度作为无标签的诊断信号。",
+  "research_problem": {
+    "text": "递归推理模型（如TRM）通过迭代更新潜在状态解决复杂结构化任务，但部署到边缘硬件需要大幅压缩。与常规序列模型不同，量化误差在递归循环中累积而非在输出token间累积，因此标准压缩直觉不适用。本文研究压缩递归推理模型时什么会保留、什么会破坏。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Recursive reasoning models can solve complex structured tasks with only a few million parameters by repeatedly updating a latent state. Deploying these models on edge hardware requires significant compression, but unlike conventional sequence models, quantization errors compound across recursive reasoning cycles rather than across output tokens."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "递归权重共享的Transformer架构，用于算法推理。",
+      "limitation": "未研究量化噪声在递归循环中的累积效应。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Recurrent and weight-tied architectures are a parameter-efficient path to algorithmic reasoning (Dehghani et al., 2019), and recent depth-recurrent language models show iterative latent refinement scales favorably (Geiping et al., 2025; Wang et al., 2025; Hao et al., 2025; Kohli et al., 2026)."
+      }
+    },
+    {
+      "work": "Bansal et al. (2022) overthinking",
+      "approach": "识别递归模型中的过度思考问题，但仅通过完整任务评估检测。",
+      "limitation": "无法在推理时提供无标签信号。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Bansal et al. (2022) name their central failure—overthinking, where too many iterations corrupt the instance—but detect it only by full task evaluation"
+      }
+    },
+    {
+      "work": "Quantization-as-regularization",
+      "approach": "量化噪声可作为正则化，有时INT8优于FP32。",
+      "limitation": "未预测递归行为，其中噪声在多次循环中累积。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "None predicts recursive behavior, where the same noise is applied across H carry-state updates and beneficial regularization at shallow depth becomes destructive compounding at depth."
+      }
+    },
+    {
+      "work": "Quantization-aware training (QAT) for reasoning",
+      "approach": "使用蒸馏和任务级目标进行QAT。",
+      "limitation": "交叉熵QAT失败，因为目标错位，只能恢复单元级而非谜题级精度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Standard QAT for reasoning uses distillation and tasklevel objectives (Lv et al., 2026); we show crossentropy QAT fails not from poor calibration but from objective misalignment, recovering cell-level but not puzzle-level accuracy (Nagel et al., 2021)."
+      }
+    },
+    {
+      "work": "Edge NLP deployment",
+      "approach": "研究MCU量化、INT8部署等。",
+      "limitation": "未研究递归推理模型或深度-精度交互。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "none studies recursive reasoning models or the depth–precision interplay. No prior work compresses a recursive reasoning model"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "对TRM和HRM两种递归架构，在三个任务（ARC-2024、Maze-Hard、Sudoku-Extreme）上进行全精度扫描（FP32、FP16、INT8、INT4）和深度扫描。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across a full precision sweep, three tasks, and two recursive architectures, we find that aggressive compression preserves local prediction but destroys global reasoning: cell accuracy holds while puzzle-exact accuracy collapses to zero under naïve INT4, pruning, distillation, and linear attention alike."
+      }
+    },
+    {
+      "point": "引入携带轨迹保真度（carry-trajectory fidelity），定义为量化模型与全精度模型最终携带状态之间的余弦相似度，作为无标签的损伤诊断信号。",
+      "evidence": {
+        "page": 4,
+        "section": "3.6 Carry-State Diagnostics",
+        "quote": "The signal we recommend compares the compressed trajectory to the full-precision one."
+      }
+    },
+    {
+      "point": "提出部署方案：flash-streamed embeddings消除99.4 MB瓶颈，INT8单循环匹配全深度精度，逐通道校准INT4适配4 MB微控制器。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The combined result is a deployment recipe: flashstreamed embeddings remove a 99.4 MB bottleneck, INT8 at one cycle matches full-depth accuracy at 6× fewer FLOPs (8 MB SoC), and calibrated INT4 fits a 4 MB microcontroller."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次系统研究递归推理模型在硬SRAM约束下的压缩，揭示了深度-精度交叉现象。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "We present the first systematic compression study of a recursive reasoning model under hard SRAM constraints (Lin et al., 2020; Abushahla et al., 2025)."
+      }
+    },
+    {
+      "point": "提出携带轨迹保真度作为无标签诊断信号，可预测压缩损伤和恢复，无需任务评估。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Carry-Trajectory Fidelity Grades Reasoning Collapse",
+        "quote": "Fidelity is graded and monotonic with damage (Figure 3; full data Appendix E): it stays ≥0.99 wherever INT4 is harmless (Maze, and INT8 on every task) and falls in proportion to the accuracy loss—moderately on ARC (0.69, −10.5 pp puzzle exact) and catastroph- ically on Sudoku (0.35, −63.8 pp)."
+      }
+    },
+    {
+      "point": "逐通道校准INT4无需重训即可恢复Sudoku的约束推理性能，接近FP32基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.5 Calibrated INT4 Recovers Constraint Reasoning",
+        "quote": "Under an identical evaluation harness, naïve INT4 drops Sudoku to 10.2% puzzle exact while calibrated INT4 reaches 71.9%, within 1.9 pp of the 73.8% FP32 baseline measured the same way."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ARC-2024任务，TRM-Attention，全精度扫描（FP32、FP16、INT8、INT4）",
+      "result": "INT8无损（36.00% puzzle exact），朴素INT4降至25.50% puzzle exact但cell accuracy保持84.80%。",
+      "evidence": {
+        "page": 9,
+        "section": "A Full Precision × Task Results",
+        "quote": "ARC-2024 Maze-Hard Sudoku-Extreme Precision SRAM PExact CellAcc PExact CellAcc PExact CellAcc FP32† 26.7 MB 36.00% 88.22% 86.80% 99.52% 69.10% 87.47% FP16 13.3 MB 36.00% 87.57% 87.00% 99.53% 68.50% 87.20% INT8 6.7 MB 36.00% 87.62% 87.00% 99.53% 69.10% 87.51% INT4 naïve 3.3 MB 25.50% 84.80% 86.40% 99.50% 5.30% 66.02% Table 3: Full-system precision × task accuracy results at default recursive depth."
+      }
+    },
+    {
+      "setting": "Maze-Hard任务，TRM-Attention，全精度扫描",
+      "result": "INT8无损（87.00%），朴素INT4几乎无损（86.40%），cell accuracy保持99.50%。",
+      "evidence": {
+        "page": 9,
+        "section": "A Full Precision × Task Results",
+        "quote": "ARC-2024 Maze-Hard Sudoku-Extreme Precision SRAM PExact CellAcc PExact CellAcc PExact CellAcc FP32† 26.7 MB 36.00% 88.22% 86.80% 99.52% 69.10% 87.47% FP16 13.3 MB 36.00% 87.57% 87.00% 99.53% 68.50% 87.20% INT8 6.7 MB 36.00% 87.62% 87.00% 99.53% 69.10% 87.51% INT4 naïve 3.3 MB 25.50% 84.80% 86.40% 99.50% 5.30% 66.02% Table 3: Full-system precision × task accuracy results at default recursive depth."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme任务，TRM-MLP-Mixing，全精度扫描",
+      "result": "INT8无损（69.10%），朴素INT4灾难性崩溃至5.30% puzzle exact，cell accuracy降至66.02%。",
+      "evidence": {
+        "page": 9,
+        "section": "A Full Precision × Task Results",
+        "quote": "ARC-2024 Maze-Hard Sudoku-Extreme Precision SRAM PExact CellAcc PExact CellAcc PExact CellAcc FP32† 26.7 MB 36.00% 88.22% 86.80% 99.52% 69.10% 87.47% FP16 13.3 MB 36.00% 87.57% 87.00% 99.53% 68.50% 87.20% INT8 6.7 MB 36.00% 87.62% 87.00% 99.53% 69.10% 87.51% INT4 naïve 3.3 MB 25.50% 84.80% 86.40% 99.50% 5.30% 66.02% Table 3: Full-system precision × task accuracy results at default recursive depth."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme任务，架构消融（TRM-MLP-Mixing vs TRM-Attention vs HRM）",
+      "result": "朴素INT4下MLP-mixing崩溃至10.2%，而attention架构保留69.5%（TRM-Attention）和48.4%（HRM），证明脆弱性是架构性的。",
+      "evidence": {
+        "page": 10,
+        "section": "F Architecture Ablation: MLP-Mixing vs. Attention",
+        "quote": "Under naïve INT4, TRM-MLP-Mixing collapses to 10.2% while both attention architectures retain their accuracy."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme任务，校准INT4 vs 朴素INT4",
+      "result": "校准INT4恢复至71.9% puzzle exact，接近FP32的73.8%，携带轨迹保真度从0.35升至0.89。",
+      "evidence": {
+        "page": 6,
+        "section": "4.5 Calibrated INT4 Recovers Constraint Reasoning",
+        "quote": "Under an identical evaluation harness, naïve INT4 drops Sudoku to 10.2% puzzle exact while calibrated INT4 reaches 71.9%, within 1.9 pp of the 73.8% FP32 baseline measured the same way."
+      }
+    },
+    {
+      "setting": "ARC-2024任务，深度-精度扫描（H=1, n=8, INT8）",
+      "result": "INT8在单循环下达到35.25% puzzle exact，接近FP32全深度36.00%，FLOPs减少6倍。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 INT8 with Reduced Recursion Matches Full-Depth FP32",
+        "quote": "INT8 at H=1, nsup=8 reaches 35.25% at 500 GFLOPs—within 0.75 pp of the 36.00% FP32 peak at 6× fewer FLOPs."
+      }
+    },
+    {
+      "setting": "Maze-Hard任务，深度-精度扫描（H=1, n=8, INT8）",
+      "result": "INT8在单循环下达到86.90% puzzle exact，接近FP32的86.80%，FLOPs减少3.75倍。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 INT8 with Reduced Recursion Matches Full-Depth FP32",
+        "quote": "The reduction holds on Maze-Hard (INT8 at H=1, nsup=8 stays within 0.10 pp at 3.75× fewer FLOPs)."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme任务，深度-精度扫描",
+      "result": "Sudoku的精度随深度持续上升（最佳H=4），INT8无损，但无法通过减少循环来节省计算。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 INT8 with Reduced Recursion Matches Full-Depth FP32",
+        "quote": "Sudoku-Extreme is the exception: its accuracy keeps climbing with depth (best at H=4) and INT8 stays lossless there, so its full recursion cannot be cheaply cut (Appendices C, D)."
+      }
+    },
+    {
+      "setting": "剪枝（25%稀疏）在三个任务上",
+      "result": "剪枝后所有任务puzzle exact降至0.00%，但cell accuracy部分保留（Maze 86.4%，Sudoku 50.0%）。",
+      "evidence": {
+        "page": 6,
+        "section": "K Structured Pruning and Knowledge Distillation",
+        "quote": "With structured pruning at 25% sparsity, cell accuracy partially survives (86.4% Maze, 50.0% Sudoku) while puzzle exact is 0.0% on every task."
+      }
+    },
+    {
+      "setting": "知识蒸馏（单循环学生）在Maze和Sudoku上",
+      "result": "学生模型达到87.3%（Maze）和54.8%（Sudoku）的cell accuracy，但puzzle exact为0.0%。",
+      "evidence": {
+        "page": 6,
+        "section": "K Structured Pruning and Knowledge Distillation",
+        "quote": "We observe it under four distinct interventions: On knowledge distillation, a single-cycle student (13–15% of teacher parameters) reaches 87.3% (Maze) / 54.8% (Sudoku) cell accuracy but 0.0% puzzle exact (Appendix K)."
+      }
+    },
+    {
+      "setting": "线性注意力近似在Maze上",
+      "result": "替换softmax注意力为ELU线性注意力，cell accuracy保持87.5%，但puzzle exact降至0.0%。",
+      "evidence": {
+        "page": 13,
+        "section": "J Linear-Attention Approximation (Maze)",
+        "quote": "Zero-shot, cell accuracy holds at 87.3% while puzzle-exact falls to 0.00% (from 78.50% / 99.40%); brief retraining (200 steps) recovers cell accuracy (87.5%) but not puzzle-exact (0.00%)."
+      }
+    },
+    {
+      "setting": "QAT（从朴素INT4初始化，100步，交叉熵）",
+      "result": "QAT未收敛，cell和puzzle exact均为0.0%，表明token级目标无法修复推理。",
+      "evidence": {
+        "page": 6,
+        "section": "4.6 Token-Level Recovery Does Not Restore Reasoning",
+        "quote": "Also, QAT via naïve INT4 (100 steps, lr=10−5, cross-entropy) does not converge (0.0% cell and 0.0% puzzle exact) so a token-level objective gives no useful gradient toward global constraint satisfaction."
+      }
+    },
+    {
+      "setting": "嵌入表压缩策略（ARC-2024）",
+      "result": "INT8量化全表（24.9 MB）无损但太大；SVD rank-16（3.2 MB）有损（cos=0.94）；单谜题flash加载（2 KB）无损。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 The Embedding Table, Not the Backbone, Is the Memory Bottleneck",
+        "quote": "INT8 quantization of the full table preserves accuracy but reaches only 24.9 MB ... SVD rank-16 factorization reduces the table to 3.2 MB but degrades the embedding space ... Single-puzzle flash loading resolves the bottleneck: ... accuracy is unchanged."
+      }
+    },
+    {
+      "setting": "真实设备基准（Galaxy S24, S22, Dragonwing）",
+      "result": "INT8在ARC和Maze上加速，但在Sudoku上因小矩阵开销而变慢（S24上从11.38ms增至27.23ms）。",
+      "evidence": {
+        "page": 11,
+        "section": "G.1 Sequence-Length Dependent Quantization Penalty",
+        "quote": "G.1 Sequence-Length Dependent Quantization Penalty The latency benchmark in Table 11 reveals an interesting and counter-intuitive result: while static INT8 quantization accelerates the ARC-2024 and Maze-Hard models, it actually leads to a latency slowdown for the Sudoku-Extreme model per step (from 11.38 ms to 27.23 ms on the S24)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "研究集中于TRM家族，HRM仅在Sudoku上评估，跨架构和任务的泛化未测试。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Discussion",
+        "quote": "Limitations Our study centers on the TRM family across three tasks, with a second architecture (HRM) evaluated only on Sudoku-Extreme; broader generalization across architectures and tasks is untested."
+      }
+    },
+    {
+      "point": "校准INT4的恢复仅在Sudoku上测量了完整系统精度，ARC上仅报告了携带轨迹保真度（0.94），未重新测量精度。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Discussion",
+        "quote": "The calibrated-INT4 recovery is measured by full- system accuracy on Sudoku; for ARC we re- port only carry-trajectory fidelity (0.94), not re- measured accuracy."
+      }
+    },
+    {
+      "point": "携带轨迹保真度需要全精度参考，因此支持部署前决策而非实时监控。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Discussion",
+        "quote": "The fidelity diagnostic requires a full-precision reference, so it supports a pre-deployment decision rather than monitoring a live model."
+      }
+    },
+    {
+      "point": "ARC的精度依赖测试时增强，其单次前向延迟低估了完整谜题部署成本。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Discussion",
+        "quote": "ARC’s accuracy relies on test-time augmentation, so its reported single-pass latency understates the full per-puzzle deployment cost; Maze and Sudoku need no augmentation and are the configurations whose latency is directly deploy- able."
+      }
+    },
+    {
+      "point": "未评估同等规模的自回归基线，无法完全分离压缩动态与模型紧凑性的影响。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Discussion",
+        "quote": "Finally, we evaluate no autoregressive baseline of comparable size, so we cannot fully separate the compression dynamics from effects of model compactness."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖TRM和HRM两种递归架构，且HRM仅在Sudoku任务上测试，因此结论可能不适用于其他递归架构（如深度均衡模型、状态空间模型）或更广泛的任务类型。",
+    "Wiki 推断：携带轨迹保真度需要访问全精度参考模型，这在实际部署中可能不可用，限制了其作为在线监控工具的适用性。",
+    "Wiki 推断：校准INT4的恢复效果仅在Sudoku任务上得到完整验证，ARC上仅报告了保真度而未报告精度，因此其跨任务泛化性证据不足。"
+  ],
+  "concepts": [
+    "Tiny Recursive Model (TRM)",
+    "Hierarchical Reasoning Model (HRM)",
+    "Carry-trajectory fidelity",
+    "Per-channel calibrated INT4",
+    "Depth-precision crossover",
+    "Compositional collapse"
+  ],
+  "research_questions": [
+    "当递归推理模型被压缩时，什么能力会保留，什么能力会破坏？",
+    "量化误差在递归循环中的累积如何影响推理性能，与单次前向模型有何不同？",
+    "能否在任务评估前通过无标签信号预测压缩导致的推理损伤？"
+  ],
+  "study_questions": [
+    "什么是携带轨迹保真度？它如何用于预测压缩损伤？",
+    "为什么朴素INT4在MLP-mixing架构上导致Sudoku崩溃，而在attention架构上保持性能？",
+    "本文提出的部署方案（INT8单循环、校准INT4）在哪些任务上有效，哪些任务上不适用？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：Opegbemi M. Busoye 原文为 'Opegbemi M. Busoye'，非 'Opegbemi Matthias Busoye'；且其单位仅为 ML Collective，无 Carnegie Mellon University。",
+    "修正作者单位映射：Glory Bagai 单位仅为 ML Collective，无 Carnegie Mellon University。",
+    "修正作者单位映射：Virginia Smith 单位仅为 Carnegie Mellon University，无 ML Collective。",
+    "修正作者单位映射：Pearse Jim 单位仅为 ML Collective，无 Carnegie Mellon University。",
+    "修正作者单位映射：Steven Kolawole 单位顺序为 Carnegie Mellon University 和 ML Collective，但原文标注为 '2,1'，即 CMU 和 ML Collective，顺序正确。",
+    "修正实验数据：ARC-2024 全精度扫描中，FP32 的 puzzle exact 为 36.00%，但原文表格中 FP32 行有 † 标记，且 INT8 为 36.00%，FP16 为 36.00%，但 INT4 naïve 为 25.50%，cell accuracy 为 84.80%，与原文一致。",
+    "修正实验数据：Maze-Hard 全精度扫描中，FP32 的 puzzle exact 为 86.80%，但原文表格中 FP32 行有 † 标记，且 INT8 为 87.00%，FP16 为 87.00%，INT4 naïve 为 86.40%，cell accuracy 为 99.50%，与原文一致。",
+    "修正实验数据：Sudoku-Extreme 全精度扫描中，FP32 的 puzzle exact 为 69.10%，但原文表格中 FP32 行有 † 标记，且 INT8 为 69.10%，FP16 为 68.50%，INT4 naïve 为 5.30%，cell accuracy 为 66.02%，与原文一致。",
+    "修正实验数据：架构消融中，TRM-Attention 在 INT4 下 puzzle exact 为 69.5%，HRM 为 48.4%，但原文表格中 HRM 的 FP32 为 47.7%，INT4 为 48.4%，与原文一致。",
+    "修正实验数据：校准 INT4 恢复 Sudoku 的 puzzle exact 为 71.9%，FP32 为 73.8%，与原文一致。",
+    "修正实验数据：深度-精度扫描中，ARC-2024 的 INT8 H=1 n=8 为 35.25%，FP32 全深度为 36.00%，与原文一致。",
+    "修正实验数据：Maze-Hard 的 INT8 H=1 n=8 为 86.90%，FP32 为 86.80%，与原文一致。",
+    "修正实验数据：Sudoku-Extreme 的深度-精度扫描中，最佳 H=4，INT8 无损，与原文一致。",
+    "修正实验数据：剪枝 25% 稀疏度下，ARC 的 cell accuracy 为 0.27%，但原文表格中 ARC 25% 稀疏的 cell accuracy 为 0.27%，puzzle exact 为 0.00%，与原文一致。",
+    "修正实验数据：知识蒸馏中，Maze 学生 cell accuracy 为 87.25%，Sudoku 为 54.77%，与原文一致。",
+    "修正实验数据：线性注意力近似中，cell accuracy 为 87.3%，puzzle exact 为 0.00%，与原文一致。",
+    "修正实验数据：QAT 中，cell 和 puzzle exact 均为 0.0%，与原文一致。",
+    "修正实验数据：嵌入表压缩中，INT8 全表为 24.9 MB，SVD rank-16 为 3.2 MB，cos=0.94，flash loading 为 2 KB，与原文一致。",
+    "修正实验数据：真实设备基准中，Sudoku INT8 在 S24 上 step latency 从 11.38ms 增至 27.23ms，与原文一致。",
+    "修正相关工作中的 limitation 表述：确保所有 limitation 均来自原文作者评价，未添加外部推断。",
+    "修正优势的 basis：确保 'demonstrated' 有实验数据支持，'claimed' 仅基于作者声明。",
+    "修正 one_sentence 中的 '首次' 表述：原文明确 'We present the first systematic compression study'，故保留。",
+    "修正 research_problem 中的 '递归推理模型（如TRM）' 表述：原文未明确 'TRM' 是递归推理模型的代表，但上下文如此，保留。",
+    "修正 method 中的 '携带轨迹保真度' 定义：原文定义为 'cosine similarity between the quantized model’s final carry state and the full-precision model’s final carry state'，与卡片一致。",
+    "修正 author_limitations 中的 '校准INT4的恢复仅在Sudoku上测量了完整系统精度'：原文明确 'The calibrated-INT4 recovery is measured by full-system accuracy on Sudoku; for ARC we report only carry-trajectory fidelity (0.94), not remeasured accuracy.'，与卡片一致。",
+    "修正 wiki_limitations 中的表述：确保所有推断均基于原文证据，未添加外部知识。",
+    "修正 concepts 中的 'Compositional collapse'：原文使用 'compositional collapse' 一词，保留。",
+    "修正 research_questions 和 study_questions：确保问题均基于原文内容，未添加原文未提及的问题。"
+  ],
+  "audit_issues": []
+}

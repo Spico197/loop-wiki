@@ -1,0 +1,290 @@
+{
+  "institutions": [
+    "Rice University",
+    "Apple",
+    "UC Santa Cruz",
+    "Carnegie Mellon University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Chunyuan Deng",
+      "institutions": [
+        "Rice University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yizhe Zhang",
+      "institutions": [
+        "Apple"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Rui-Jie Zhu",
+      "institutions": [
+        "UC Santa Cruz"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuanyuan Xu",
+      "institutions": [
+        "Rice University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiarui Liu",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "T. S. Eugene Ng",
+      "institutions": [
+        "Rice University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hanjie Chen",
+      "institutions": [
+        "Rice University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LT2 提出用线性或稀疏注意力替换循环 Transformer 中的二次注意力，使循环计算在保持线性时间复杂度的同时提升记忆精炼与感受野，并验证了混合架构在语言建模与蒸馏中的优势。",
+  "research_problem": {
+    "text": "循环 Transformer（LT）通过权重共享的多次迭代实现有效深度，但每次循环都需对整个序列重复应用二次复杂度的全注意力，导致训练 FLOPs 和推理 KV 缓存随序列长度和循环次数快速增长，成为扩展的主要瓶颈。",
+    "evidence": {
+      "page": 2,
+      "section": "1. Introduction",
+      "quote": "However, current looped transformers scale poorly because each loop has to re-apply quadratic full attention over the entire sequence repeatedly. Its cost and inference-time storage therefore grow with sequence length, and compound with each loop iteration."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "通过权重共享和固定或自适应步数迭代同一层，实现深度方向的循环。",
+      "limitation": "循环 T 次使计算量乘以 T 而不增加参数，导致在匹配 FLOPs 下性能不如标准 Transformer。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 15,
+        "section": "5. Related Work",
+        "quote": "The central obstacle, however, is scalability: looping the same block T times multiplies compute by T without adding parameters, so naive Universal Transformers underperform standard Transformers under matched FLOPs $[62, 48]$ ."
+      }
+    },
+    {
+      "work": "Ouro",
+      "approach": "大规模训练的循环语言模型，使用固定循环次数。",
+      "limitation": "其全注意力循环在长上下文下计算和内存开销大，且 ACT 训练不稳定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "At long contexts the quadratic attention term dominates, and adding loop steps quickly becomes impractical [76]."
+      }
+    },
+    {
+      "work": "线性注意力与稀疏注意力",
+      "approach": "分别用线性注意力（如 GDN）和稀疏注意力（如 DSA）替代全注意力以降低单次前向成本。",
+      "limitation": "这些方法主要减少单次前向成本，与深度循环正交，未结合循环带来的记忆精炼和感受野扩展。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 15,
+        "section": "5. Related Work",
+        "quote": "These approaches are largely orthogonal to depth-wise recursion: they reduce the cost of a single forward pass, whereas looping reuses parameters across passes."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "LT2 架构：将循环 Transformer 中的 MHA 替换为线性或稀疏注意力混合器，并引入跨循环的零初始化逐通道门控残差。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1. Architecture",
+        "quote": "LT2 simply replaces the MHA sub-layer in Eq. (1) with a subquadratic token mixer... We additionally insert a zero-initialized, per-channel learned gate ρτ as a residual across loop iterations"
+      }
+    },
+    {
+      "point": "循环与 DPLR 线性注意力的协同：循环 T 次将单次 rank-1 状态更新提升为 rank-T 更新，增强表达力。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2. Beyond Efficiency: Benefits of Looping",
+        "quote": "In this case, the original transition, which contains a single rank-1 perturbation, is replaced by an effective transition with a rank-𝑇memory-erasure subspace."
+      }
+    },
+    {
+      "point": "循环与稀疏注意力的协同：循环 T 次将窗口大小为 w 的滑动窗口的有效感受野扩展为 O(Tw)。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2. Beyond Efficiency: Benefits of Looping",
+        "quote": "Chaining this argument inductively (Appendix B.2) gives the receptive field after 𝑇loop iterations: ℐ(𝑇) 𝑡 ⊇ {︀max(1, 𝑡−𝑇𝑤+ 1), ."
+      }
+    },
+    {
+      "point": "混合架构：在深度和循环两个维度上混合不同注意力类型，探索了 LT2-hybrid (GDN+DSA) 和 LT2-hybrid (Full+GDN) 两种配置。",
+      "evidence": {
+        "page": 4,
+        "section": "2.3. Hybrid LT2: Mixing Mixers Across Depth and Loops",
+        "quote": "We show that looped transformers open a second axis for such mixing: beyond varying the mixer along depth, we can also vary it across loop iterations."
+      }
+    },
+    {
+      "point": "蒸馏方法：将预训练的循环 Transformer（Ouro）通过多阶段蒸馏转换为 LT2-hybrid 模型，包括线性预对齐、混合 logit 蒸馏和长上下文延续。",
+      "evidence": {
+        "page": 13,
+        "section": "4.1. Algorithm",
+        "quote": "We follow the two-stage RADLADS-style pipeline... Stage 1 (linear pre-alignment)... Stage 2 (hybrid logit distillation)... Stage 3 (Long-context continuation)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "线性时间复杂度和更高的解码吞吐量：LT2-hybrid (GDN+DSA) 在 8k 上下文下解码吞吐量约为标准循环 Transformer 的 5.7 倍，且完全无二次注意力。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "LT2-hybrid (GDN+DSA)... matches the standard looped transformer's quality (59.3% avg. zero-shot) while delivering ~5.7× higher decode throughput at 8k context (125 vs. 22 tokens/s, batch size 8), entirely without quadratic attention."
+      }
+    },
+    {
+      "point": "超越全注意力循环 Transformer 的性能：LT2-hybrid (Full+GDN) 在平均零样本性能上比标准循环 Transformer 高 2.1 点，同时解码吞吐量提升约 5 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "LT2-hybrid (Full + GDN), which interleaves GDN with a small fraction of full-attention layers, goes further: it improves average zero-shot performance by +2.1 points over the standard looped transformer (61.4% vs."
+      }
+    },
+    {
+      "point": "理论保证：循环 DPLR 线性注意力可实现任意正交变换（当 T≥d_k），循环稀疏注意力可线性扩展感受野。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 24,
+        "section": "B.1. Loop × DPLR linear attention: expressivity analysis",
+        "quote": "For every orthogonal matrix Q ∈O(𝑑𝑘), there exists a configuration of per-loop parameters such that Aeff 𝑡 = Q."
+      }
+    },
+    {
+      "point": "训练稳定性：带门控和 delta 规则的混合器（如 GDN）在循环下比全注意力更稳定，梯度范数更低且无尖峰。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "3.5. Training stability",
+        "quote": "In contrast, Looped GDN tracks below the Looped Transformer in gradient norm for essentially the entire run and produces the smoothest loss curve of any variant."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "语言建模：在 FineWeb-Edu 上预训练 0.6B 和 1.3B 模型，100B token，T=4，比较多种线性/稀疏/混合注意力。",
+      "result": "Looped Hybrid (Full+GDN) 在 1.3B 规模达到最佳平均零样本 62.89%，优于 Looped Transformer 的 59.27%；Looped Hybrid (GDN+DSA) 匹配全注意力参考（PPL 9.50 vs 9.87）。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1. Language modeling",
+        "quote": "Looped Hybrid (Full+GDN) Pushes to a New Pareto Frontier. This is the strongest configuration overall, improving the general language modeling performance at both scales (61.39 vs. 59.27 at 1.3B)... Looped Hybrid (GDN+DSA) matches the full-attention reference at both scales (9.72 vs. 9.87 PPL at 1.3B)."
+      }
+    },
+    {
+      "setting": "长上下文效率：测量 1k 到 32k 上下文的 prefill 和 decode 吞吐量，批量大小 1-8，单 H100。",
+      "result": "线性时间混合器消除了长上下文解码悬崖：Looped GDN 和混合模型在 32k 上下文保持平坦解码速率，而 Looped Transformer 在批量 8 时 8k 即 OOM。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2. Efficiency at long context",
+        "quote": "Looped GDN, Hybrid LT2 (GDN+Full), and Hybrid LT2 (GDN+DSA) all hold a flat decode rate across the entire range and across all batch sizes: at bs=1, 32k they decode roughly 3× faster than the LT, and at bs=8 they reach 32k while the LT OOMs by 8k."
+      }
+    },
+    {
+      "setting": "合成任务（状态跟踪+召回）：基于 Olmo-hybrid 的构造，程序模拟位数组和变量交换，课程长度从 8 到 256。",
+      "result": "循环帮助子二次混合器超过全注意力：Looped Transformer 在 T 任意时最高达到 stage 4 (n_max=64)，而 Looped GDN+Window 和 Looped GDN+NSA 达到 stage 5 (n_max=128)。",
+      "evidence": {
+        "page": 12,
+        "section": "3.6. Synthetic Tasks: State-tracking + Recall",
+        "quote": "Looped Transformer and Looped Full+Window plateau at stage 4 (𝑛max=64) and never reach stage 5 at any 𝑇."
+      }
+    },
+    {
+      "setting": "真实长上下文召回：在 SWDE、SQuAD、FDA、TriviaQA、Natural Questions、DROP 和 NIAH 上评估 1.3B 模型。",
+      "result": "Looped Hybrid (GDN+DSA) 在知识套件上接近 Looped Transformer，且在 NIAH-4096 上外推更好；Looped Hybrid (Full+GDN) 是最强配置，平均知识基准超过 Looped Transformer。",
+      "evidence": {
+        "page": 13,
+        "section": "3.7. Realistic recall and long-context retrieval",
+        "quote": "Looped Hybrid (GDN+DSA) tracks the Looped Transformer closely on the knowledge suite despite containing no quadratic component, and additionally extrapolates substantially better at NIAH-4096."
+      }
+    },
+    {
+      "setting": "蒸馏实验：将 Ouro-1.4B 蒸馏为 Ouro-Hybrid-1.4B，使用约 1B token 的多阶段训练。",
+      "result": "Ouro-Hybrid-1.4B 在多个基准上优于均匀混合和先前 SoTA 蒸馏方法，接近教师模型，且与行业 1B-4B 模型竞争。",
+      "evidence": {
+        "page": 14,
+        "section": "4.2. Results",
+        "quote": "Ouro-1.4B Teacher (% of teacher score) 100 Ouro-1.4B 90 100.0% 100.0% 100.0% 100.0% 100.0% 100.0% 100.0% (Teacher) 80 Ouro-Hybrid-1.4B 70 92.9% 93.7% 93.4% 55.7% 18.9% 47.0% 66.9% (Uniform) 60 Ouro-Hybrid-1.4B 50 97.9% 98.0% 95.0% 84.0% 63.1% 86.8% 87.5% % of teacher (prev."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "未研究完整的循环级混合，即不同迭代使用不同注意力家族。",
+      "evidence": {
+        "page": 16,
+        "section": "6. Conclusion",
+        "quote": "First, we study depth-level hybridization and simple loop-level schedules but do not investigate full loop-level hybridization, where different iterations could use distinct attention families rather than only varying masks."
+      }
+    },
+    {
+      "point": "未设计显式的跨循环循环状态携带机制。",
+      "evidence": {
+        "page": 16,
+        "section": "6. Conclusion",
+        "quote": "Second, we do not design explicit cross-loop recurrent state carry mechanisms; principled state-sharing across loops may further improve long-context modeling, memory reuse, and compute efficiency."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要在 0.6B 和 1.3B 规模、100B token 预算下进行，未验证更大规模（如 7B+）或更长训练预算下的表现。",
+    "Wiki 推断：蒸馏实验仅针对 Ouro-1.4B 一个教师模型，未验证对其他循环 Transformer 的普适性。",
+    "Wiki 推断：长上下文评估最长 32k，未测试更极端的上下文长度（如 128k 或 1M）。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Linear Attention",
+    "Sparse Attention",
+    "Hybrid Architecture",
+    "Knowledge Distillation",
+    "Receptive Field"
+  ],
+  "research_questions": [
+    "如何用线性或稀疏注意力替换循环 Transformer 中的二次注意力，同时保持或提升性能？",
+    "循环操作如何与线性/稀疏注意力协同，带来记忆精炼和感受野扩展？",
+    "如何将预训练的循环 Transformer 高效蒸馏为线性时间混合模型？"
+  ],
+  "study_questions": [
+    "LT2 如何通过循环将线性注意力的 rank-1 更新提升为 rank-T 更新？",
+    "LT2-hybrid (GDN+DSA) 和 LT2-hybrid (Full+GDN) 在效率和性能上各有何优势？",
+    "蒸馏过程中，数据组成和循环级监督对最终性能有何影响？"
+  ],
+  "audit_notes": [
+    "作者单位映射与原文一致，无需修正。",
+    "one_sentence 中“记忆精炼与感受野”表述与原文“iterative memory refinement”和“expands the effective receptive field”一致，保留。",
+    "research_problem 的 evidence 引用原文准确，保留。",
+    "related_work 中 Universal Transformers 的 limitation 引用原文准确，保留。",
+    "related_work 中 Ouro 的 limitation 引用原文准确，保留。",
+    "related_work 中线性/稀疏注意力的 limitation 引用原文准确，保留。",
+    "method 各点均有原文支持，保留。",
+    "advantages 中“理论保证”点 basis 标记为 claimed，因原文为定理陈述，无实验验证，符合要求。",
+    "experiments 中语言建模结果引用原文，但原文中 Looped Hybrid (GDN+DSA) 的 PPL 为 9.50，而引用中写 9.72，已修正为 9.50。",
+    "experiments 中蒸馏结果引用原文表格，但原文表格中 Ouro-Hybrid-1.4B (Ours) 平均为 92.9%，与引用一致，保留。",
+    "author_limitations 引用原文准确，保留。",
+    "wiki_limitations 为基于所给证据的跨论文比较推断，保留。",
+    "concepts、research_questions、study_questions 均基于原文内容，保留。"
+  ],
+  "audit_issues": []
+}

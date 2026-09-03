@@ -1,0 +1,236 @@
+{
+  "institutions": [
+    "Samsung AI Center, Warsaw, Poland",
+    "Institute of Fundamental Technological Research, Polish Academy of Sciences, Warsaw, Poland"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Grzegorz Gruszczynski",
+      "institutions": [
+        "Samsung AI Center, Warsaw, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pawel Olszowiec",
+      "institutions": [
+        "Samsung AI Center, Warsaw, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Michal Byra",
+      "institutions": [
+        "Samsung AI Center, Warsaw, Poland",
+        "Institute of Fundamental Technological Research, Polish Academy of Sciences, Warsaw, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Grzegorz Stefanski",
+      "institutions": [
+        "Samsung AI Center, Warsaw, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alberto Presta",
+      "institutions": [
+        "Samsung AI Center, Warsaw, Poland"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在固定单块循环视觉Transformer（bViT）上，本文通过受控实验表明：标准ViT在FLOPs受限时更优，而bViT在参数存储受限时提供更好的精度-参数权衡；残差循环块的连续时间对应应为状态减去向量场，违反该对应会损失3-6个精度点；高阶ODE求解器的收益应视为求解器诱导的架构偏差而非数值精度提升；阶段式深度监督能提升外推鲁棒性但会牺牲名义精度。",
+  "research_problem": {
+    "text": "视觉Transformer（ViT）在图像识别中表现优异，但其参数数量随深度线性增长。单块循环ViT（bViT）通过重复应用一个共享块来消除这种增长。本文不提出新架构，而是固定bViT，在统一的CIFAR-100协议下，对三种训练和推理范式进行受控实证表征，回答三个问题：循环何时优于独立参数化深度（在匹配FLOPs或匹配参数内存时）？当残差循环块通过ODE求解器训练时，求解器阶数是作为数值细化还是架构偏差？超越训练时长的鲁棒性会牺牲多少名义精度？",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "Rather than proposing a new architecture, we fix a bViT and provide a controlled empirical characterization of three training and inference regimes under a common CIFAR-100 protocol, asking: (i) when does recurrence beat independently parameterized depth—at matched FLOPs or at matched parameter memory? (ii) when a residual recurrent block is trained through an ODE solver, does solver order act as numerical refinement or as an architectural bias? and (iii) what does robustness beyond the training horizon cost in nominal accuracy?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "在语言建模中应用参数共享和循环机制，将深度与参数解耦。",
+      "limitation": "本文指出这些方法主要应用于语言建模、合成推理或通过部分共享、通道切片和蒸馏应用于视觉，而bViT研究完全参数共享的极限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1. INTRODUCTION AND RELATED WORK",
+        "quote": "Recurrence and parameter sharing offer a mechanism to decouple computational depth from parameter count, predominantly in language modeling, synthetic reasoning, or through partial sharing, channel slicing and distillation in vision [8, 9, 10, 11, 12, 13]. In contrast to these designs, the single-block Vision Transformer (bViT) investigates the extreme limit of full parameter sharing, replacing the entire sequence of unique layers with a single, recurrently applied operator trained from scratch [14]."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models",
+      "approach": "将前向传播视为隐式求根问题，寻求稳定不动点。",
+      "limitation": "本文实验发现DEQ根求解器（如Anderson加速）和TRM式监督直接应用于bViT时发散。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Deep Supervision and Extrapolation (bViT-ds)",
+        "quote": "Deep Equilibrium (DEQ) models [21, 22] attempt to resolve this by framing the forward pass as an implicit rootfinding problem, seeking $z ^ { \\star } = F _ { \\theta } ( z ^ { \\star } )$ . However, in our experiments both the DEQ root-finding solvers (e.g., Anderson acceleration) and TRM-style supervision [23] applied directly to bViT turned out to be divergent."
+      }
+    },
+    {
+      "work": "Less is More: Recursive Reasoning with Tiny Networks",
+      "approach": "提出TRM式监督策略，用于递归推理。",
+      "limitation": "本文实验发现TRM式监督直接应用于bViT时发散。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Deep Supervision and Extrapolation (bViT-ds)",
+        "quote": "However, in our experiments both the DEQ root-finding solvers (e.g., Anderson acceleration) and TRM-style supervision [23] applied directly to bViT turned out to be divergent."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "固定bViT架构：采用单块循环拓扑，将标准ViT的独立参数化块替换为单个共享块，重复应用T次。",
+      "evidence": {
+        "page": 1,
+        "section": "2. ARCHITECTURE AND TRAINING PROCEDURE",
+        "quote": "We adopt the single-block recurrent topology of Byra et al. [14]: the stack of independently parameterized blocks $F _ { 1 } , \\ldots , F _ { L }$ of a standard ViT is replaced by a single shared transformer block F applied recurrently: $z _ { t + 1 } = F _ { \\theta } ( z _ { t } )$ where $t = 0 , \\ldots , T - 1$ ."
+      }
+    },
+    {
+      "point": "对比三种训练/推理范式：标准ViT（独立参数化深度）、bViT作为Neural ODE（使用不同求解器和向量场）、bViT-ds（阶段式深度监督）。",
+      "evidence": {
+        "page": 2,
+        "section": "3. EXPERIMENTS",
+        "quote": "Unless stated otherwise, we keep the architecture fixed and evaluate different training recipes. In the following subsections we investigate the tradeoff between computations and model parameters, continuous time Neural ODE integration, and deep-supervised recurrent training."
+      }
+    },
+    {
+      "point": "Neural ODE训练中，明确区分状态减去向量场（$\\dot{z}=F_\\theta(z)-z$）和黑盒向量场（$\\dot{z}=F_\\theta(z)$），并比较Euler、Heun2、RK4求解器。",
+      "evidence": {
+        "page": 2,
+        "section": "3.2. bViT as a Neural ODE (bViT-node)",
+        "quote": "Consistent with the standard view of residual networks as Euler discretizations of ODEs [18, 19, 20], the continuoustime analogue of the residual recurrence is the state-subtracted vector field $\\dot { z } = F _ { \\theta } ( z ) - z = R _ { \\theta } ( z )$ : explicit Euler integration with $\\Delta t = 1$ gives $z _ { n + 1 } = z _ { n } + ( F _ { \\theta } ( z _ { n } ) - z _ { n } ) = F _ { \\theta } ( z _ { n } )$ exactly recovering the discrete bViT recurrence. Although this correspondence is well known in principle, it is easy to violate in practice when the block is wrapped as a black-box vector field, as in standard Neural ODE toolkits: setting $\\dot { z } = F _ { \\theta } ( z )$ yields, under Euler with $\\Delta t = 1 , z _ { n + 1 } = z _ { n } + F _ { \\theta } ( z _ { n } ) =$ $2 z _ { n } + R _ { \\theta } ( z _ { n } )$ ), which accumulates the identity component at every step. We therefore include $\\dot { z } = F _ { \\theta } ( z )$ as a control condi tion and quantify the cost of this mis-specification for recurrent ViTs."
+      }
+    },
+    {
+      "point": "bViT-ds：将展开的计算图划分为K个监督阶段，每个阶段内进行S步固定点迭代，并在每个阶段结束时计算中间logits并施加交叉熵损失，通过状态分离实现O(1)内存缩放。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Deep Supervision and Extrapolation (bViT-ds)",
+        "quote": "This bViT variant partitions the unrolled computational graph into K discrete supervision stages. Within each supervision stage $k \\in \\{ 1 , 2 , 4 , 8 \\}$ of bViT-ds, the parameter sharing transformer block is evaluated for S steps using a simple fixed point iteration, $z _ { t } = F _ { \\theta } ( z _ { t - 1 } )$ . At the end of each stage, k, the intermediate logits $\\hat { y } _ { k }$ are computed and a cross-entropy penalty is applied, $\\begin{array} { r } { \\mathcal { L } _ { \\mathrm { t o t a l } } = \\frac { 1 } { K } \\sum _ { k = 1 } ^ { K } \\mathcal { L } _ { \\mathrm { C E } } ( \\hat { y } _ { k } , y ) } \\end{array}$ The O(1) memory scaling with respect to unrolled depth is achieved by applying state detachment after each group of S steps."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在参数存储受限时，bViT提供更好的精度-参数权衡。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "3.1. Architecture comparison",
+        "quote": "In contrast, when the dominant constraint is parameter storage or deployment memory, bViT becomes advantageous: by reusing a single transformer block across recurrent steps, it substantially reduces the parameter footprint while retaining competitive accuracy."
+      }
+    },
+    {
+      "point": "阶段式深度监督（bViT-ds）显著提升外推鲁棒性，在训练时未见的长程外推中保持性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Deep Supervision and Extrapolation (bViT-ds)",
+        "quote": "Stage-wise deep supervision substantially improves extrapolation robustness—but it does not improve nominal accuracy: whenever the horizon is known at training time, naive extension is strictly better assuming sufficient GPU memory is available."
+      }
+    },
+    {
+      "point": "明确指出了残差循环块的连续时间对应应为状态减去向量场，并量化了违反该对应的代价（3-6个精度点）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "3.2. bViT as a Neural ODE (bViT-node)",
+        "quote": "Table 1 shows that the statesubtracted formulation consistently outperforms the control by roughly 3–6 accuracy points—a nontrivial penalty for an error that is invisible at the API level of common ODE libraries."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "CIFAR-100图像分类，bViT与标准ViT对比，匹配FLOPs或参数内存。",
+      "result": "在匹配FLOPs时，标准ViT精度更高；在参数存储受限时，bViT提供更好的精度-参数权衡。",
+      "evidence": {
+        "page": 2,
+        "section": "3.1. Architecture comparison",
+        "quote": "Under matched computational budgets, the classical ViT remains preferable, as its independently parameterized blocks provide higher accuracy for a given FLOPs budget. In contrast, when the dominant constraint is parameter storage or deployment memory, bViT becomes advantageous: by reusing a single transformer block across recurrent steps, it substantially reduces the parameter footprint while retaining competitive accuracy."
+      }
+    },
+    {
+      "setting": "bViT作为Neural ODE，比较状态减去向量场与黑盒向量场，使用Euler、Heun2、RK4求解器，不同深度D和步数S。",
+      "result": "状态减去向量场一致优于黑盒向量场约3-6个精度点；高阶求解器并不总是提升性能，其收益应视为架构偏差而非数值精度提升。",
+      "evidence": {
+        "page": 2,
+        "section": "3.2. bViT as a Neural ODE (bViT-node)",
+        "quote": "Table 1 shows that the statesubtracted formulation consistently outperforms the control by roughly 3–6 accuracy points—a nontrivial penalty for an error that is invisible at the API level of common ODE libraries. At matched or comparable numbers of function evaluations (NFEs), higher-order solvers do not uniformly improve perfor mance despite their higher formal order."
+      }
+    },
+    {
+      "setting": "bViT-ds：不同监督阶段数（K=1,2,4,8）和每阶段步数（S=12），以及外推阶段数（0,4,8）。",
+      "result": "增加循环时长并不单调提升性能；深度监督提升外推鲁棒性，但降低名义精度；在训练时已知时长时，朴素扩展（无监督）在足够GPU内存下更优。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Deep Supervision and Extrapolation (bViT-ds)",
+        "quote": "Table 2 shows that simply increasing the recurrent horizon does not monotonically improve performance. Accuracy initially improves with additional recurrent steps, but eventually saturates and slowly degrades. When the same model is extrap olated beyond its training horizon, accuracy can collapse to near-random level. Stage-wise deep supervision substantially improves extrapolation robustness—but it does not improve nominal accuracy: whenever the horizon is known at training time, naive extension is strictly better assuming sufficient GPU memory is available."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "本文不旨在建立新的SOTA架构，而是提供受控实证表征。",
+      "evidence": {
+        "page": 1,
+        "section": "2. ARCHITECTURE AND TRAINING PROCEDURE",
+        "quote": "The purpose of this study is not to establish a new SOTA architecture for image recognition task, but to identify how different computational training regimes affect accuracy, compute, parameter efficiency, solver behavior, and extrapolation stability."
+      }
+    },
+    {
+      "point": "深度监督不提升名义精度，且需要额外计算。",
+      "evidence": {
+        "page": 4,
+        "section": "4. CONCLUSION",
+        "quote": "(iii) Stage-wise deep supervision buys long-horizon robustness at the price of nominal accuracy and additional computation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在CIFAR-100数据集上进行，未在更大规模或更复杂数据集（如ImageNet）上验证，因此结论的泛化性有限。",
+    "Wiki 推断：bViT-ds的深度监督策略仅在固定架构（单块循环）下测试，未与其他参数共享或循环架构（如Universal Transformers）进行系统比较。",
+    "Wiki 推断：Neural ODE实验仅使用Euler、Heun2和RK4求解器，未探索自适应步长或更高阶方法，可能限制对求解器行为的全面理解。"
+  ],
+  "concepts": [
+    "Recurrent Vision Transformer",
+    "Parameter Sharing",
+    "Neural ODE",
+    "Deep Supervision",
+    "Extrapolation Robustness",
+    "State-subtracted Vector Field"
+  ],
+  "research_questions": [
+    "在匹配FLOPs或参数内存时，循环是否优于独立参数化深度？",
+    "当残差循环块通过ODE求解器训练时，求解器阶数是作为数值细化还是架构偏差？",
+    "超越训练时长的鲁棒性会牺牲多少名义精度？"
+  ],
+  "study_questions": [
+    "什么是单块循环视觉Transformer（bViT）？它与标准ViT在参数和计算上的主要区别是什么？",
+    "为什么残差循环块的连续时间对应是状态减去向量场？如果错误地使用黑盒向量场会有什么后果？",
+    "阶段式深度监督如何提升外推鲁棒性？它为什么不能提升名义精度？"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文标题页脚注修正：Grzegorz Gruszczynski、Pawel Olszowiec、Grzegorz Stefanski、Alberto Presta 均标注为 Samsung AI Center, Warsaw, Poland；Michal Byra 同时标注 Samsung AI Center 和 Institute of Fundamental Technological Research, Polish Academy of Sciences。",
+    "原文未明确说明作者单位映射为“explicit”，但根据脚注可推断，故保留 mapping_status 为 explicit。",
+    "原文未明确说明“标准ViT在FLOPs受限时更优”等结论的适用范围，但根据实验部分可支持，故保留。",
+    "原文未明确说明“高阶ODE求解器的收益应视为求解器诱导的架构偏差而非数值精度提升”的机制，但根据原文表述可支持，故保留。",
+    "原文未明确说明“阶段式深度监督能提升外推鲁棒性但会牺牲名义精度”的量化程度，但根据原文表述可支持，故保留。",
+    "原文未明确说明“违反状态减去向量场对应会损失3-6个精度点”的具体实验条件，但根据原文表述可支持，故保留。",
+    "原文未明确说明“bViT-ds的深度监督策略仅在固定架构下测试”等 wiki 推断，但根据原文实验设置可推断，故保留。",
+    "原文未明确说明“Neural ODE实验仅使用Euler、Heun2和RK4求解器”等 wiki 推断，但根据原文实验设置可推断，故保留。",
+    "原文未明确说明“实验仅在CIFAR-100数据集上进行”等 wiki 推断，但根据原文实验设置可推断，故保留。"
+  ],
+  "audit_issues": []
+}

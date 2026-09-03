@@ -1,0 +1,436 @@
+{
+  "institutions": [],
+  "author_affiliations": [
+    {
+      "author": "Mark Shapiro",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "本文通过将预训练的 Qwen2.5-0.5B 模型改造为带权重共享循环块的架构，在两种参数预算下成功安装了可泛化的迭代潜在计算机制，并系统评估了其外推、迁移和保持能力。",
+  "research_problem": {
+    "text": "研究问题：能否将预训练的、经过指令微调的稠密语言模型通过外科手术式改造转换为循环深度系统，使其恢复稳定的迭代机制，并在奖励深度的任务上超越注册的稠密基线，同时不损害基础模型的通用能力，以及需要多少参数成本。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "The question here is whether the capability can be installed instead: Can a pretrained, instruction-tuned dense language model be surgically converted into a recurrent-depth system, recover a stable iterative mechanism, and outperform registered dense recipes on tasks that reward depth, without damaging the base model's general capability, and at what parameter cost?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Adaptive Computation Time",
+      "approach": "让循环网络学习在输出前执行多少内部步骤。",
+      "limitation": "本文未直接指出其不足，但本文采用显式循环迭代而非学习步数，且关注改造预训练模型。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Recurrent depth and adaptive computation",
+        "quote": "2.1 Recurrent depth and adaptive computation Adaptive Computation Time lets recurrent networks learn how many internal steps to take before emitting an output [Graves, 2016]."
+      }
+    },
+    {
+      "work": "Universal Transformers",
+      "approach": "在深度上循环应用自注意力变换，并加入动态逐位置停止。",
+      "limitation": "本文未直接指出其不足，但本文采用序列级概率停止而非逐位置停止，且关注改造预训练模型。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Recurrent depth and adaptive computation",
+        "quote": "Universal Transformers apply a self-attentive transition recurrently over depth and add dynamic per-position halting [Dehghani et al., 2018]."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models",
+      "approach": "直接求解无限权重共享网络的固定点。",
+      "limitation": "本文未直接指出其不足，但本文使用显式循环迭代而非根求解器。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Recurrent depth and adaptive computation",
+        "quote": "Deep Equilibrium Models solve directly for the fixed point of an efectively infinite weight-tied network [Bai et al., 2019]."
+      }
+    },
+    {
+      "work": "Teaching Pretrained Language Models to Think Deeper with Retrofitted Recurrence",
+      "approach": "通过循环课程将预训练的非循环语言模型转换为循环执行。",
+      "limitation": "本文指出其与本文在分裂桥接重入设计、精确中间状态监督目标以及适配器预算上的差异。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.07384",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Recurrent depth and adaptive computation",
+        "quote": "The present work difers in the split-bridge re-entry design, the exact intermediate-state supervision objective, and the demonstration that the retrofit also installs at an adapter budget over frozen base weights (Section 6.2)."
+      }
+    },
+    {
+      "work": "LoRA",
+      "approach": "冻结预训练权重并添加低秩可训练矩阵。",
+      "limitation": "本文指出其通常用于在固定架构内引导行为，而本文将其用于安装新的计算机制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Retrofitting pretrained transformers",
+        "quote": "The adapter configuration thus uses low-rank adaptation not in its usual role of steering behavior within a fixed architecture, but to install a new computational mechanism through one."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers",
+      "approach": "使用逐层 LoRA 将预训练 transformer 转换为递归共享块。",
+      "limitation": "本文指出其配置与本文不同，本文共享一个 rank-16 适配器跨重复执行的外科隔离块。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Retrofitting pretrained transformers",
+        "quote": "Prior work has converted pretrained transformers to recursively shared blocks with layer-wise low-rank adapters [Bae et al., 2024], and the configuration here difers in sharing one rank-16 adapter across repeated executions of the surgically isolated block, jointly with the split bridge and the intermediate-state curriculum."
+      }
+    },
+    {
+      "work": "Scratchpad / Chain-of-Thought",
+      "approach": "将中间步骤写成文本。",
+      "limitation": "本文指出其作为序列化稠密控制，在超出学习范围后崩溃。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 15,
+        "section": "9.2 Aggregate and tail results",
+        "quote": "The scratchpad ran at or near ceiling through depth 9 and held 127/128 at depth 10, then fell to 13/128 at depth 11 and to zero at depths 12 through 14, 2.5% over the tail where the recurrent system retained 53.1%."
+      }
+    },
+    {
+      "work": "Coconut",
+      "approach": "在课程学习下将最终隐藏状态作为输入嵌入反馈，逐步替换思维链 token。",
+      "limitation": "本文指出其与本文在四个测量轴上的差异：垂直权重共享深度而非水平状态反馈、安装的逐步潜在监督而非仅答案课程、强制和单独研究的深度选择而非固定思维预算、以及特征化的支持相关外推边界。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Latent iterative and stochastic computation",
+        "quote": "The recurrence here difers on four measured axes: vertical weight-tied depth rather than horizontal state feedback, installed per-step latent supervision rather than answer-only curricula, forced and separately studied depth selection rather than fixed thought budgets, and a characterized supportdependent extrapolation frontier."
+      }
+    },
+    {
+      "work": "GRAM",
+      "approach": "将递归推理建模为随机潜在轨迹上的分布，并训练条件先验以匹配目标条件后验。",
+      "limitation": "本文未直接指出其不足，但本文仅评估确定性基底研究。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "2605.19376",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Latent iterative and stochastic computation",
+        "quote": "GRAM, extending the HRM and TRM line of small from-scratch recursive reasoners [Wang et al., 2025; Jolicoeur-Martineau, 2025], models recursive reasoning as a distribution over stochastic latent trajectories and trains a conditional prior against a target-conditioned posterior [Baek et al., 2026]. This manuscript evaluates the deterministic substrate study only."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将预训练模型分割为 Prelude、Recurrent Block 和 Coda 三个区域，并添加可训练的重入桥接，实现权重共享的循环深度。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Prelude, Recurrent Block, and Coda",
+        "quote": "3.1 Prelude, Recurrent Block, and Coda Let the pretrained transformer contain ordered layers split at indices (a, b): tokens -> Prelude[0:a] -> Recurrent Block[a:b] -> Coda[b:L] -> LM head 4"
+      }
+    },
+    {
+      "point": "采用精确中间状态监督：每个循环步骤都针对正确的中间目标进行交叉熵损失，并在后续阶段移除中间标签，仅对最终答案进行监督。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Exact intermediate-state supervision",
+        "quote": "Intermediate-state supervision is exactly that grading: for loop t, the decoded state receives cross-entropy against the registered intermediate target, loop 1 against Max, loop 2 against Eve, and so on. Outcome-only rows grade only the final state."
+      }
+    },
+    {
+      "point": "在两种参数预算下训练：全块微调（180.6M 前向激活参数）和冻结基座的 rank-16 LoRA 适配器（6.01M 前向激活参数）。",
+      "evidence": {
+        "page": 11,
+        "section": "6.2 LoRA fine-tuning",
+        "quote": "6.2 LoRA fine-tuning The same mechanism installs with the pretrained base weights untouched: rank-16 LoRA over all block projections plus the bridge, 6,007,425 forward-active trainable parameters (7,613,953 optimizer-marked: the diference is the bypassed legacy projection of Section 3.5, and the accounting reconciles exactly with the matched build of Section 9.4)."
+      }
+    },
+    {
+      "point": "采用冻结的同一读取器协议，确保中间和最终正确性在同一表面上测量，并通过模拟完美执行器进行校准。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Frozen same-reader evaluation",
+        "quote": "First, one reader everywhere: the same-reader protocol holds the prompt surface, output symbol vocabulary, row IDs, and decoder constant across loop counts and systems, so intermediate and final correctness are measured on the surface the model was trained to produce."
+      }
+    },
+    {
+      "point": "通过强制深度评估来分离机制能力和深度选择问题，所有实验均使用强制循环次数。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Halting and forced-depth evaluation",
+        "quote": "Mechanism experiments use forced loop counts throughout this paper, separating two questions: can the block execute a useful transition at depth t, and can a router select the appropriate depth."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在冻结基座上以 6M 适配器预算成功安装机制，而无需更新预训练权重。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "6.2 LoRA fine-tuning",
+        "quote": "The same mechanism installs with the pretrained base weights untouched: rank-16 LoRA over all block projections plus the bridge, 6,007,425 forward-active trainable parameters ... The configuration passed the depth-1-through-4 installation gate, first crossing at 4,000 cumulative steps and finishing at 64/64, 64/64, 60/64, and 53/64, with the base-weight hash unchanged at run end"
+      }
+    },
+    {
+      "point": "在支持深度外推方面，机制可外推到监督深度的约 1.5 倍，且比例在多种支持度下保持稳定。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "8.1 The cross-support frontier",
+        "quote": "The frontier tracked support at a near-constant ratio across a threefold change in support and a change of alphabet (Figure 3). Teaching the operation to depth d buys reliable execution to roughly 1.5d, and the surplus is proportional to the training, not fixed"
+      }
+    },
+    {
+      "point": "与序列化 scratchpad 相比，循环模型在深度超过 10 后保持准确性，而 scratchpad 崩溃，且循环模型速度更快。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 15,
+        "section": "9.2 Aggregate and tail results",
+        "quote": "The scratchpad ran at or near ceiling through depth 9 and held 127/128 at depth 10, then fell to 13/128 at depth 11 and to zero at depths 12 through 14, 2.5% over the tail where the recurrent system retained 53.1%."
+      }
+    },
+    {
+      "point": "在安装机制后，模型在 ARC 基准上保持非劣性，表明通用能力未受明显损害。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "7 General-Capability Preservation Under Installation",
+        "quote": "Every promoted checkpoint was non-inferior, and all eight comparisons passed the margin."
+      }
+    },
+    {
+      "point": "安装的机制在移除中间标签后仍持续存在，表明学到的是可复用的过程而非终端答案查找。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 Persistent chain after scafold removal",
+        "quote": "The post-anneal checkpoint retained: ... 625 of 640 still held the correct intermediate answer, showing that the model solved problems step by step even when only answers were rewarded."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 Qwen2.5-0.5B 上，使用合成规则表任务，深度 1-14，每深度 128 行，共 1792 行。",
+      "result": "全块循环模型总体准确率 84.04%，适配器模型 83.76%，两者在统计上无显著差异；但适配器在深度 1-11 略优，全块在深度 12-14 更优。",
+      "evidence": {
+        "page": 15,
+        "section": "9.2 Aggregate and tail results",
+        "quote": "Arm Correct / 1,792 Accuracy Depths 11-14 Tail accuracy A, recurrent 0.5B (full block) 1,506 84.04% 272/512 53.13% E, recurrent 0.5B (adapter, 6.0M) 1,501 83.76% 247/512 48.24% B, dense 0.5B direct 496 27.68% 60/512 11.72% C, dense 0.5B scratchpad 1,292 72.10% 13/512 2.54% D, dense 1.5B direct 656 36.61% 58/512 11.33% 9 Registered Comparison Against Dense Baselines This section reports the preregistered comparison between the recurrent system and the practical dense alternatives."
+      }
+    },
+    {
+      "setting": "在相同任务上，比较循环模型与稠密基线（直接 SFT、序列化 scratchpad、1.5B 直接 SFT）。",
+      "result": "循环模型总体准确率 84.04%，优于 scratchpad 的 72.10% 和直接模型的 27.68%/36.61%；在深度 11-14，循环模型保持 53.13% 准确率，而 scratchpad 仅 2.54%。",
+      "evidence": {
+        "page": 15,
+        "section": "9.2 Aggregate and tail results",
+        "quote": "Arm Correct / 1,792 Accuracy Depths 11-14 Tail accuracy A, recurrent 0.5B (full block) 1,506 84.04% 272/512 53.13% E, recurrent 0.5B (adapter, 6.0M) 1,501 83.76% 247/512 48.24% B, dense 0.5B direct 496 27.68% 60/512 11.72% C, dense 0.5B scratchpad 1,292 72.10% 13/512 2.54% D, dense 1.5B direct 656 36.61% 58/512 11.33% 9 Registered Comparison Against Dense Baselines This section reports the preregistered comparison between the recurrent system and the practical dense alternatives."
+      }
+    },
+    {
+      "setting": "在支持深度 4、6、8（N16 字母表）和 12（N24 字母表）上训练，评估外推前沿。",
+      "result": "前沿与支持深度之比约为 1.44-1.50，且该比例在多种支持度下稳定；但存在尾部上限，深度 22 时准确率降至 10.9%。",
+      "evidence": {
+        "page": 13,
+        "section": "8.1 The cross-support frontier",
+        "quote": "The frontier tracked support at a near-constant ratio across a threefold change in support and a change of alphabet (Figure 3). Teaching the operation to depth d buys reliable execution to roughly 1.5d"
+      }
+    },
+    {
+      "setting": "在 N24 字母表上，深度 1-22 的冻结集上评估最终检查点。",
+      "result": "深度 10-18 准确率从 97.7% 降至 70.3%，深度 20 降至 46.1%，深度 22 降至 10.9%，表明外推存在尾部上限。",
+      "evidence": {
+        "page": 14,
+        "section": "8.2 The N24 frontier and its ceiling",
+        "quote": "Depth Accuracy 10 97.7% 12 97.7% 14 91.4% 16 85.9% 18 70.3% 20 46.1% 22 10.9% 8.2 The N24 frontier and its ceiling The N24 program evaluated every depth from 1 through 22 on a frozen set."
+      }
+    },
+    {
+      "setting": "在受控自然语言表面（relay 和 pointer）上评估全块循环模型的迁移能力。",
+      "result": "在 step 6000 时，relay 准确率 86.0%，pointer 79.0%；但深度尾部下降，relay 深度 12 降至 32.0%，pointer 深度 12 降至 19.5%。",
+      "evidence": {
+        "page": 18,
+        "section": "10 Controlled Natural-Surface Transfer",
+        "quote": "Surface Correct / 1,536 Accuracy Relay 1,321 86.0% Pointer 1,213 79.0% arm, so a depth-1 answer takes 28.8 and 42.1 ms respectively, while a depth-14 answer takes 301.8 and 488.4 ms."
+      }
+    },
+    {
+      "setting": "在适配器预算下，比较从已安装机制开始的 verbal 训练与从零开始的训练。",
+      "result": "已安装机制在每一步都加速学习，最后匹配检查点优势为 18.6 个百分点，且在保留的 pointer 表面上优势同样明显。",
+      "evidence": {
+        "page": 19,
+        "section": "10.1 Matched verbal training at the adapter budget",
+        "quote": "The p values are from the two-sided exact McNemar test of Section 4.2, which pairs the two arms row by row and tests whether the rows they disagree on split evenly: At the last matched checkpoint the advantage was 18.6 percentage points, with 763 rows that only the installed arm answered correctly against 193 for the fresh control."
+      }
+    },
+    {
+      "setting": "在 ARC-Easy 和 ARC-Challenge 基准上，对四个提升检查点进行循环 1 的非劣效性测试。",
+      "result": "所有八个比较均通过非劣效性边界（3 个百分点），表明通用能力在安装过程中未受明显损害。",
+      "evidence": {
+        "page": 12,
+        "section": "7 General-Capability Preservation Under Installation",
+        "quote": "Every promoted checkpoint was non-inferior, and all eight comparisons passed the margin."
+      }
+    },
+    {
+      "setting": "在冻结的 N24 机制上训练有监督的停止头，以学习深度选择。",
+      "result": "停止头仅正确选择 70/768 行（9.11%），而 PonderNet 目标崩溃为总是选择最大深度，表明现有控制器无法学习深度选择。",
+      "evidence": {
+        "page": 21,
+        "section": "12 Boundary Findings and Future Directions",
+        "quote": "Over the frozen N24 mechanism, whose forced-depth accuracy is 759/768 (98.83%) on held-out rows, a halting head trained with supervised cross-entropy to the stated depth selected correctly on only 70/768 rows (9.11%), and the original PonderNet objective, with no depth supervision, collapsed to always choosing the maximum depth (64/768, exactly 1/12, with zero Spearman correlation to the true depth)."
+      }
+    },
+    {
+      "setting": "在适配器预算下，尝试学习反向操作同时保持前向机制。",
+      "result": "在 100 步内硬停止，反向获取仅 2/64，前向保持崩溃，自然表面检查下降 4.30 点，表明获取-保持边界在适配器预算下同样存在。",
+      "evidence": {
+        "page": 21,
+        "section": "11.4 The retention probe at the adapter budget",
+        "quote": "The run hard-stopped at step 100 with the boundary intact. Inverse acquisition reached only 2/64 agains the 46/64 requirement, the synthetic forward guardrail's minimum stratum collapsed to 0.09375 against the 0.93 floor, and the natural-surface check fell to 49/256, a drop of 4.30 points past the 3-point tolerance."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "结果集中在 Qwen2.5-0.5B 和受控合成或生成表面。",
+      "evidence": {
+        "page": 23,
+        "section": "14 Limitations",
+        "quote": "• Results center on Qwen2.5-0.5B and controlled synthetic or generated surfaces."
+      }
+    },
+    {
+      "point": "Phase A 未匹配训练 token、优化器历史、FLOPs、延迟或推理计算。",
+      "evidence": {
+        "page": 23,
+        "section": "14 Limitations",
+        "quote": "• Phase A does not match training tokens, optimizer history, FLOPs, latency, or inference compute."
+      }
+    },
+    {
+      "point": "N24 深度前沿是单种子结果，适配器预算臂也是单训练种子。",
+      "evidence": {
+        "page": 23,
+        "section": "14 Limitations",
+        "quote": "The N24 depth frontier is a single-seed result. Seed variance in consolidation speed was measured at a smaller support. The adapter-budget arm is likewise a single training seed."
+      }
+    },
+    {
+      "point": "适配器臂的远尾缺陷未在秩、冻结基座几何、桥容量和优化之间归因，未进行秩扫描。",
+      "evidence": {
+        "page": 23,
+        "section": "14 Limitations",
+        "quote": "The adapter arm's far-tail deficit is not attributed among rank, frozen-base geometry, bridge capacity, and optimization. No rank sweep was run."
+      }
+    },
+    {
+      "point": "零样本口头迁移在两个预算的基线上都很小。",
+      "evidence": {
+        "page": 23,
+        "section": "14 Limitations",
+        "quote": "• Zero-shot verbal transfer is minimal at both budgets' baselines."
+      }
+    },
+    {
+      "point": "安装顺序未变化：保留边界仅针对前向优先安装进行表征，反向优先安装未测试。",
+      "evidence": {
+        "page": 23,
+        "section": "14 Limitations",
+        "quote": "• Installation order was not varied: the retention boundary is characterized for forward-first installation only, and inverse-first installation is untested."
+      }
+    },
+    {
+      "point": "适配器保留探针是单种子和单一排练配置，未测试每操作模块化适配器。",
+      "evidence": {
+        "page": 23,
+        "section": "14 Limitations",
+        "quote": "The adapter retention probe is a single seed and a single rehearsal configuration. Peroperation modular adapters were not tested."
+      }
+    },
+    {
+      "point": "强制深度评估将转换机制与学习深度选择分开，有界选择器实验将现有控制器作为负面结果关闭。",
+      "evidence": {
+        "page": 23,
+        "section": "14 Limitations",
+        "quote": "Forced-depth evaluation measures the transition mechanism separately from learned depth selection. The bounded selector experiment closed the existing controller as a negative (Section 12)."
+      }
+    },
+    {
+      "point": "全块解冻使用大量 182M 参数适应预算。",
+      "evidence": {
+        "page": 23,
+        "section": "14 Limitations",
+        "quote": "• Full-block unfreezing uses a substantial 182M-parameter adaptation budget."
+      }
+    },
+    {
+      "point": "外部基准如 GPQA Diamond、ARC-AGI、数学和编码尚未建立优越性声明。",
+      "evidence": {
+        "page": 23,
+        "section": "14 Limitations",
+        "quote": "• External benchmarks such as GPQA Diamond, ARC-AGI, mathematics, and coding have not established a superiority claim."
+      }
+    },
+    {
+      "point": "自然表面是受控渲染，不能替代广泛的语言理解。",
+      "evidence": {
+        "page": 24,
+        "section": "14 Limitations",
+        "quote": "• The natural surfaces are controlled renderings and do not substitute for broad language understanding."
+      }
+    },
+    {
+      "point": "保留边界在两个测试预算上复制，但可能随规模、路由、每操作模块化适配器或不同课程而移动。",
+      "evidence": {
+        "page": 24,
+        "section": "14 Limitations",
+        "quote": "• The retention boundary replicated at both tested budgets, but it may still move with scale, routing, per-operation modular adapters, or a diferent curriculum."
+      }
+    },
+    {
+      "point": "引导随机宽度在单独的注册研究中评估，本文不做出宽度声明。",
+      "evidence": {
+        "page": 24,
+        "section": "14 Limitations",
+        "quote": "Guided stochastic width is evaluated in a separate registered study. This paper makes no width claim in either direction."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在单一模型（Qwen2.5-0.5B）上进行，未验证在其他规模或架构上的可迁移性。",
+    "Wiki 推断：自然语言迁移仅在受控模板化表面上测试，未在开放域或复杂推理基准上验证。",
+    "Wiki 推断：深度选择机制未能学习，限制了模型在需要自适应计算场景中的实用性。",
+    "Wiki 推断：保留边界表明模型难以同时学习多个操作，可能限制其在持续学习或多任务场景中的应用。"
+  ],
+  "concepts": [
+    "Recurrent Depth",
+    "Weight Tying",
+    "Intermediate-State Supervision",
+    "Retrofit",
+    "Extrapolation Frontier",
+    "Catastrophic Interference"
+  ],
+  "research_questions": [
+    "能否将预训练的稠密语言模型转换为循环深度系统，并成功安装可复用的迭代机制？",
+    "安装的机制在深度外推、任务迁移和通用能力保持方面表现如何？",
+    "在两种参数预算下，安装机制的能力和限制有何差异？"
+  ],
+  "study_questions": [
+    "本文提出的循环深度改造架构由哪三个主要部分组成？重入桥接的作用是什么？",
+    "作者如何证明模型学到的是可复用的过程而非终端答案查找？请列举至少两个实验证据。",
+    "在适配器预算下，安装机制对后续口头任务学习有何影响？这一结果说明了什么？"
+  ],
+  "audit_notes": [
+    "作者单位未在原文中声明，保留 not_stated。",
+    "所有卡片内容均基于原文，未发现需要修正的事实性错误。"
+  ],
+  "audit_issues": []
+}

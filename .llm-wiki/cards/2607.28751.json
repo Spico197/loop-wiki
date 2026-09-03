@@ -1,0 +1,247 @@
+{
+  "institutions": [
+    "Institute of Automation, Chinese Academy of Sciences",
+    "Tsinghua University",
+    "AI Platform, evermind"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Shijie Wang",
+      "institutions": [
+        "Institute of Automation, Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiangzhao Hao",
+      "institutions": [
+        "Institute of Automation, Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yueti Li",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Guangyu Cao",
+      "institutions": [
+        "Institute of Automation, Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinyu Tang",
+      "institutions": [
+        "AI Platform, evermind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haiyun Guo",
+      "institutions": [
+        "Institute of Automation, Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "ReLoop-UME通过将计算沿模型深度扩展而非沿token维度扩展，在固定token工作空间内循环复用检索形成层并引入可学习检索寄存器，从而在通用多模态嵌入中实现更优的检索精度与效率权衡。",
+  "research_problem": {
+    "text": "通用多模态嵌入（UME）将异构多模态输入映射到共享嵌入空间，现有方法要么单次前向编码，要么通过显式推理token或潜在自回归状态增加计算，但token扩展会增加延迟并使最终嵌入依赖生成的中间状态。本文提出一个问题：能否在保持token工作空间固定的同时，沿模型深度扩展有用计算？",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "This raises a diferent question: can useful computation be expanded along model depth while keeping the token workspace fixed?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "VLM2Vec, GME, LamRA, VLM2Vec-V2, BToks",
+      "approach": "通过单次前向编码生成每个表示，效率高但计算固定。",
+      "limitation": "固定计算可能不足以处理复杂查询意图和细粒度跨模态匹配。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "This paradigm is efficient, but its fixed computation can be insufficient for complex query intent and fine-grained cross-modal matching."
+      }
+    },
+    {
+      "work": "UME-R1, TRACE, PLUME",
+      "approach": "通过显式推理轨迹或潜在自回归状态在嵌入读出前增加计算。",
+      "limitation": "这些方法沿token维度扩展计算，串行生成增加检索延迟，重复调用完整模型，并使最终嵌入依赖生成的中间状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "However, these methods still expand computation along the token dimension. Serial generation increases retrieval latency, repeatedly invokes the full model, and makes the final embedding depend on generated intermediate states."
+      }
+    },
+    {
+      "work": "Universal Transformer, looped Transformers",
+      "approach": "引入深度方向参数共享，重复应用增加有效计算而不增加模型规模。",
+      "limitation": "本文未明确批评，但指出将其应用于通用多模态检索时，需要选择循环阶段。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "The Universal Transformer introduced depth-wise parameter sharing, while looped Transformers showed that repeated application increases efective computation without model growth."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "阶段定位：通过逐层正负相似性分离分析，将网络划分为前缀理解、检索形成和嵌入映射三个阶段，并确定检索形成区间。",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "A contiguous middle-to-late interval then produces the largest sustained increase in separation, forming the Retrieval For- mation Stage."
+      }
+    },
+    {
+      "point": "局部循环：仅对检索形成层进行参数共享的循环重用，前缀和后缀只执行一次。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "The understanding layers form a prefix, the retrieval-forming layers form a parametershared recurrent block, and the mapping layers form a sufix."
+      }
+    },
+    {
+      "point": "可学习检索寄存器：在输入序列后附加少量可训练状态，用于跨循环累积和交换检索证据，最终寄存器作为嵌入读出。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "We therefore introduce Learnable Retrieval Registers, a small set of trainable states appended to the multimodal sequence."
+      }
+    },
+    {
+      "point": "终端对比训练：仅在最终循环后应用InfoNCE损失，中间状态通过展开计算获得梯度但不要求独立可用。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Terminal Contrastive Training",
+        "quote": "zT (x) := norm2 ρx The loss is applied only to the embeddings produced after the terminal loop."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在保持token工作空间固定的同时扩展计算，避免token扩展带来的延迟和中间状态依赖。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Unlike explicit or latent reasoning tokens, the registers are not generated step by step and do not grow with recurrent depth; they form a fixed-size retrieval workspace that complements the refined content features."
+      }
+    },
+    {
+      "point": "在MMEB-V2上达到更高All分数，同时比UME-R1快44.9倍，比PLUME快1.5倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Eficiency and Accuracy–Eficiency Tradeof",
+        "quote": "It reduces per-sample latency from 9023 ms for UME-R1 to 201 ms, corresponding to a 44.9× speedup, and is 1.5× faster than PLUME."
+      }
+    },
+    {
+      "point": "通过消融验证了阶段定位、适度循环深度和紧凑寄存器工作空间的有效性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Ablation Studies",
+        "quote": "Together, the ablations close the loop from observation to design: localize the retrieval-forming stage, recurrently refine it for a moderate number of steps, and preserve evidence in a compact fixed-size workspace."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "MMEB-V2基准，包含78个任务（36图像、18视频、24视觉文档），对比单次前向编码和token扩展方法。",
+      "result": "2B规模ReLoop-UME达到63.2 All，超过PLUME和UME-R1分别1.6和3.1点；7B规模达到65.9 All，超过UME-R1 1.4点。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results on MMEB-V2",
+        "quote": "At approximately 2B parameters, ReLoop-UME achieves 63.2 All, outperforming PLUME and UME-R1 by 1.6 and 3.1 points, with Image, Video, and VisDoc averages Table 2 provides a quantitative breakdown of inference costs."
+      }
+    },
+    {
+      "setting": "零样本迁移到MRMR基准，7B模型仅在MMEB-V2上训练。",
+      "result": "ReLoop-UME在Knowledge和Theorem组领先，但Contradiction组不领先，整体提升有限。",
+      "evidence": {
+        "page": 7,
+        "section": "4.5 Generalization Experiments",
+        "quote": "ReLoop-UME leads Knowledge (71.6), Theorem (39.1), and Avg. (48.6), 0.5 points above Ops-MM-Embedding. It does not lead on Contradiction, however, and the overall margin is modest."
+      }
+    },
+    {
+      "setting": "不同骨干网络（Qwen2-VL-2B, Qwen3-VL-2B, Qwen3.5-2B）应用相同配方。",
+      "result": "所有骨干均获得提升，增益在2.2到2.6点之间。",
+      "evidence": {
+        "page": 7,
+        "section": "4.5 Generalization Experiments",
+        "quote": "The gains support the recipe beyond Qwen2-VL. This suggests that the recipe can transfer across diferent Qwen-VL backbones and model scales."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "视频任务上表现不如某些基线，可能因为循环重用未充分强调跨帧时间信息。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results on MMEB-V2",
+        "quote": "Video remains a limitation: ReLoop-UME scores 40.5 at 2B, below PLUME (44.1) and UME-R1 (42.2), and 42.9 at 7B, below UME-R1 (47.5)."
+      }
+    },
+    {
+      "point": "阶段定位的适用范围有限，当骨干、数据混合、读出或目标改变时需要重新运行。",
+      "evidence": {
+        "page": 22,
+        "section": "J.1 Scope of Stage Localization",
+        "quote": "J Remaining Limitations and Future Directions J.1 Scope of Stage Localization Stage localization should be rerun when the backbone, data mixture, readout, or objective changes."
+      }
+    },
+    {
+      "point": "固定循环深度T=4可能不是最优，自适应停止规则可能改善效率。",
+      "evidence": {
+        "page": 22,
+        "section": "J.2 Adaptive Depth and Training Cost",
+        "quote": "J.2 Adaptive Depth and Training Cost A query-dependent stopping rule could improve on fixed T = 4."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在Qwen-VL系列骨干上验证，未覆盖其他架构（如基于CLIP或纯文本的UME），因此方法对更广泛骨干的适用性未知。",
+    "Wiki 推断：零样本MRMR评估仅使用7B模型，且未与所有可能基线（如Qwen3-VL-Embedding）进行受控比较，因此跨数据集泛化结论的强度有限。",
+    "Wiki 推断：定性失败案例表明方法在时间证据缺失、时间边界平滑和局部细节稀释方面存在不足，但未提供这些失败类型的频率统计。"
+  ],
+  "concepts": [
+    "Universal Multimodal Embedding",
+    "Recurrent Depth",
+    "Learnable Retrieval Registers",
+    "Retrieval Formation Stage",
+    "Terminal Contrastive Training"
+  ],
+  "research_questions": [
+    "能否在保持token工作空间固定的同时，沿模型深度扩展计算以改善通用多模态嵌入？",
+    "检索判别特征在UME模型深度中如何分布，能否定位出最适合循环重用的阶段？",
+    "可学习检索寄存器能否在循环中有效累积和交换检索证据，从而提升最终嵌入质量？"
+  ],
+  "study_questions": [
+    "ReLoop-UME如何通过层分析确定检索形成阶段？其边界选择规则是什么？",
+    "可学习检索寄存器与显式推理token或潜在自回归状态有何本质区别？",
+    "为什么循环深度T=4比T=8效果更好？这说明了什么关于计算分配的原则？"
+  ],
+  "audit_notes": [
+    "作者单位映射与原文一致，无需修正。",
+    "所有事实性内容均有原文证据支持，未发现无依据的陈述。",
+    "相关工作的不足均标注为paper_authors，符合原文作者评价。",
+    "优势标注basis为claimed或demonstrated，与原文证据相符。",
+    "wiki_limitations为基于所给证据的跨论文比较，标注为wiki_comparison，但原卡片中未明确标注claim_origin，已保留为wiki推断。",
+    "未发现需要删除或改写的内容。"
+  ],
+  "audit_issues": []
+}

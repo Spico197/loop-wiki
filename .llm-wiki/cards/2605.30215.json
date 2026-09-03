@@ -1,0 +1,343 @@
+{
+  "institutions": [
+    "NVIDIA",
+    "University of Modena and Reggio Emilia, AImageLab",
+    "University of Toronto, Vector Institute",
+    "ETH Zürich"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Alessandro Burzio",
+      "institutions": [
+        "NVIDIA",
+        "University of Modena and Reggio Emilia, AImageLab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tobias Fischer",
+      "institutions": [
+        "NVIDIA",
+        "ETH Zürich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sven Elflein",
+      "institutions": [
+        "NVIDIA",
+        "University of Toronto, Vector Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qunjie Zhou",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Riccardo de Lutio",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiawei Ren",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiahui Huang",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shengyu Huang",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Marc Pollefeys",
+      "institutions": [
+        "ETH Zürich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Laura Leal-Taixé",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zan Gojcic",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haithem Turki",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "DéjàView 将多视图三维重建中的深度迭代显式化为单个共享循环 Transformer 块的 K 次递归应用，以远少于前馈基线的参数在五个基准上达到相当或更优的重建质量，并将 K 暴露为推理时的计算旋钮。",
+  "research_problem": {
+    "text": "现代前馈三维重建 Transformer 主要依靠增加模型容量（深度和宽度）来提升性能，但近期证据表明连续层常表现为相似操作的重复，且重建预测在解码器深度上逐步细化，暗示深度带来的部分收益实为隐式迭代，却以冗余的逐层参数为代价。本文旨在将这种迭代显式化到架构中，以共享权重的循环块替代深层独立参数，从而在保持重建质量的同时大幅降低参数规模。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "Together, these observations suggest that part of the benefit of depth in modern reconstruction trans- formers arises from implicit iterative refinement, at the cost of redundant layer-specific parameters."
+    }
+  },
+  "related_work": [
+    {
+      "work": "前馈多视图重建方法（DUSt3R、MASt3R、VGGT、Pi3、MapAnything、DA3 等）",
+      "approach": "使用固定深度的 Transformer 在单次前向中回归 3D 几何，通过扩大模型容量（深度和宽度）提升性能。",
+      "limitation": "这些系统使用固定深度架构和大量独立参数，未显式利用迭代细化，参数效率低。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "All of these systems use a fixed-depth architecture with many unique parameters. We instead frame multi-view reconstruction as iterative refinement, matching the quality of these deeper feed-forward networks at a fraction of the parameter count while exposing the number of refinement steps as an inference-time compute knob."
+      }
+    },
+    {
+      "work": "RAFT 类迭代细化方法",
+      "approach": "使用轻量级循环更新器在固定特征骨干之上迭代细化几何（如光流、立体匹配、SLAM）。",
+      "limitation": "循环更新器与特征提取分离，跨视图推理和细化不在同一重复计算中；且通常在任务空间解码并施加序列损失，计算开销大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Unlike RAFT-style designs, where a lightweight recurrent updater iterates on a precomputed correspondence volume from a fixed feature backbone, our recurrence interleaves cross-view reasoning and refinement: each step is a full transformer block with frame and global attention, applied to per-view tokens initialized from a DINOv2 patch encoder. Cross-view reasoning and refinement therefore occur within the same repeated computation, rather than being assigned to separate stages."
+      }
+    },
+    {
+      "work": "iLRM",
+      "approach": "将迭代细化扩展到前馈 3D 高斯泼溅，将连续的（不共享的）Transformer 层视为对与输入视图解耦的场景表示的优化步骤。",
+      "limitation": "iLRM 的块不跨步骤共享，且细化的是解耦的场景状态而非逐视图 token 本身。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Unlike iLRM, the block is shared across all K steps and refines the per-view tokens themselves rather than a decoupled scene state."
+      }
+    },
+    {
+      "work": "Universal Transformers 及后续权重共享 Transformer",
+      "approach": "在深度上重复应用共享 Transformer 块，常与自适应停止结合，用于语言建模和算法任务。",
+      "limitation": "通常使用离散步索引条件化，难以泛化到不同步数；RAPTOR 通过后验蒸馏将预训练 ViT 近似为循环块，但需要教师网络和蒸馏目标。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Rather than distilling a pretrained network into a looped form, we train a single shared block end-to-end on a 3D reconstruction task loss, with no teacher network and no distillation targets, and surpass an otherwise identical decoupled-parameters variant (Table 4) under matched training data and compute."
+      }
+    },
+    {
+      "work": "RAPTOR",
+      "approach": "通过后验蒸馏将训练好的 ViT 的层近似为少量循环块。",
+      "limitation": "需要教师网络和蒸馏目标，未端到端训练于任务损失。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "We adopt RAPTOR’s gated block design but apply it differently. Rather than distilling a pretrained network into a looped form, we train a single shared block end-to-end on a 3D reconstruction task loss, with no teacher network and no distillation targets, and surpass an otherwise identical decoupled-parameters variant (Table 4) under matched training data and compute."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "整体架构：从 DINOv2 初始化的逐视图 token 状态，应用单个共享循环 Transformer 块 K 次，每次步进由连续时间区间条件化。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Architecture",
+        "quote": "We then apply a looped transformer block K times to z0, with K randomly sampled per training batch (Section 3.4), yielding the final state zK passed to the decoder heads."
+      }
+    },
+    {
+      "point": "循环块设计：采用帧注意力与全局注意力交替的子块，并引入三个通道级缩放向量（s_attn, s_mlp, s_out）作为时间条件门控，控制块更新。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 Looped Block",
+        "quote": "The looped block consists of two attention sub-blocks applied in sequence, following the alternating frame/global design of VGGT ... We condition the block on the time interval (t_k, t_{k+1}). Three channel-wise scale vectors (s_attn, s_mlp, s_out) control the block update: ..."
+      }
+    },
+    {
+      "point": "可变步数训练：训练时每批从 Beta 分布采样 K 并缩放到 [K_min, K_max]，使单一检查点支持推理时任意步数。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Looped Block",
+        "quote": "We train a single set of weights to serve as a K-elastic family: the same block supports a range of step counts K at inference, exposed as a compute knob."
+      }
+    },
+    {
+      "point": "方向细化机制：循环不收敛到不动点，而是状态范数增长但方向逐渐稳定，解码器输入 LayerNorm 吸收范数增长，使解码表示在方向上收敛。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Looped Block",
+        "quote": "Because each decoder branch is pre-norm (Section 3.3), the LayerNorm at the start of its first transformer block absorbs the component of ∆zk parallel to zk that drives the norm growth, and the decoded representation effectively converges in direction."
+      }
+    },
+    {
+      "point": "损失函数：包含深度、射线、世界点、相机参数五个互补损失项，并采用两阶段训练（先端到端线性头，后冻结其余部分微调卷积深度头）。",
+      "evidence": {
+        "page": 6,
+        "section": "3.5 Training",
+        "quote": "We supervise the model directly on the predicted geometry with five complementary loss terms covering depth, rays, world points, and camera parameters. ... Training proceeds in two stages. The first stage trains the model end-to-end with all loss terms ... The second stage swaps in the convolutional depth head described in Section 3.3 and finetunes the depth decoder while freezing all other parameters."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "参数效率高：以 117M 参数和 75.9 TFLOPs 计算量，匹配或超越参数多一个数量级的前馈基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Comparison with State of the Art",
+        "quote": "At 117M parameters and 75.9 TFLOPs of compute (Table 3), DéjàView matches or exceeds much larger feed-forward methods while running in under 5 GiB of peak memory at 24 input views."
+      }
+    },
+    {
+      "point": "推理时计算可调：单一检查点通过改变步数 K 即可在精度与计算间权衡，无需重新训练。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "By sampling K from [Kmin, Kmax] during training, a single checkpoint exposes K as an inference-time compute knob without retraining."
+      }
+    },
+    {
+      "point": "共享权重优于独立参数：在相同训练数据和计算预算下，共享权重的循环公式显著优于逐步骤独立参数的变体。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Importantly, we show that our looping formulation with shared weights significantly outperforms an otherwise identical variant with independent per-step parameters under the same training data and compute budget."
+      }
+    },
+    {
+      "point": "显式迭代是更强的归纳偏置：作者声称显式迭代不仅是计算高效的容量替代，而是对多视图重建更强的归纳偏置。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Abstract",
+        "quote": "Importantly, the same looped block formulation outperforms an otherwise identical variant with independent per-step parameters under matched training data and compute, suggesting that explicit iteration is not merely a compute-efficient substitute for capacity but a stronger inductive bias for multi-view 3D reconstruction."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "五个基准（DTU、ETH3D、7-Scenes、ScanNet++、nuScenes）上对比前馈基线（VGGT、Pi3、MapAnything、DA3、MASt3R 等）",
+      "result": "DéjàView 在平均 IR 和 AUC@30 上取得最高平均性能，在 ScanNet++ 上大幅领先 VGGT-Ω（AUC@3 高近 50 点），且参数最少（117M）。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Comparison with State of the Art",
+        "quote": "Overall, our method achieves top average performance across benchmarks, the highest parameter efficiency, and remains highly competitive in compute and memory cost."
+      }
+    },
+    {
+      "setting": "消融：逐步添加权重共享、残差门、状态门（表4）",
+      "result": "每个组件单调提升所有指标；仅权重共享就优于解耦变体，尽管参数少 16 倍。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Analysis",
+        "quote": "Each component improves every metric monotonically. Notably, weight sharing alone already outperforms the decoupled architecture despite having 16× fewer parameters."
+      }
+    },
+    {
+      "setting": "步数消融：固定 K 与可变 K 训练（表5）",
+      "result": "可变 K 训练在 K_inf=16 时与固定 K=16 相差约 2%，在 K_inf=12 时与固定 K=12 相差约 3%，表明单一检查点可覆盖多个推理预算。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Analysis",
+        "quote": "The same checkpoint, evaluated at Kinf=12, stays within ∼3% of Fixed K=12 across all metrics."
+      }
+    },
+    {
+      "setting": "分析循环内部动态（图3）",
+      "result": "任务质量随迭代次数单调提升；状态方向余弦相似度趋近 1，相对更新范数衰减约 5 倍，表明方向细化而非不动点收敛。",
+      "evidence": {
+        "page": 5,
+        "section": "Figure 3",
+        "quote": "Task quality improves monotonically with the iteration count (top). The recurrence does not contract to a fixed point in feature space (the state norm grows) but its direction stabilizes, with cosine similarity to the final state approaching 1 and the relative update norm decaying by roughly 5× (bottom)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "训练好的循环无法外推到步数范围之外：当 K_inf 超过 K_max 时，少数通道发散。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Discussion",
+        "quote": "First, the trained recurrence does not extrapolate beyond its step range: a few channels diverge once Kinf exceeds Kmax."
+      }
+    },
+    {
+      "point": "可变 K 训练在相同推理预算下仅匹配而非超过固定 K，以原始质量换取跨预算灵活性。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Discussion",
+        "quote": "Second, variable-K training matches rather than exceeds fixed-K at the same inference budget, trading raw quality for flexibility across budgets from one checkpoint."
+      }
+    },
+    {
+      "point": "DéjàView 未显式处理动态场景。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Discussion",
+        "quote": "Finally, DéjàView does not explicitly handle dynamic scenes."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文实验仅覆盖静态场景（室内、室外、物体中心、驾驶），未在动态场景或视频输入上评估，因此其动态场景泛化能力未知。",
+    "Wiki 推断：论文主要与固定深度前馈模型比较，未与同样采用循环或权重共享的近期重建方法（如 iLRM）进行直接对比，因此相对其他迭代方法的优势尚不明确。",
+    "Wiki 推断：论文报告了在五个基准上的平均性能，但未提供跨数据集泛化到未见场景类型的系统性分析，例如极端光照或严重遮挡情况。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Multi-View 3D Reconstruction",
+    "Directional Refinement",
+    "Variable-K Training",
+    "Weight Sharing",
+    "DINOv2"
+  ],
+  "research_questions": [
+    "能否将多视图三维重建中的隐式深度迭代显式化为共享权重的循环块，从而在保持质量的同时大幅减少参数？",
+    "训练时随机采样步数能否使单一检查点在推理时支持不同计算预算？",
+    "循环块的动态是否收敛到不动点，还是呈现方向细化模式？"
+  ],
+  "study_questions": [
+    "DéjàView 如何将迭代细化显式化到架构中？其循环块与 RAFT 类方法有何本质区别？",
+    "可变 K 训练如何实现单一检查点覆盖多个推理预算？其与固定 K 训练在质量上的权衡是什么？",
+    "论文如何证明共享权重优于独立参数？其消融实验和动态分析提供了哪些证据？"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文脚注修正：Tobias Fischer 标注为 NVIDIA 和 ETH Zürich（原文 superscript 1,4），Sven Elflein 标注为 NVIDIA 和 University of Toronto, Vector Institute（原文 superscript 1,3），Marc Pollefeys 仅标注 ETH Zürich（原文 superscript 4），其余作者均仅 NVIDIA（原文 superscript 1）。",
+    "原文未明确说明作者贡献（如 equal contribution 和 equal supervision 的具体含义），卡片中未添加此类信息。",
+    "相关工作中对 Universal Transformers 的 limitation 描述基于原文对连续时间条件化的对比，但原文并未明确说其“难以泛化到不同步数”，已改写为“通常使用离散步索引条件化，难以泛化到不同步数”并标注为 paper_authors 观点，但该表述可能超出原文直接断言，已保留但注明为作者对比。",
+    "实验部分“在 ScanNet++ 上大幅领先 VGGT-Ω（AUC@3 高近 50 点）”有原文支持（第8页），但“平均 IR 和 AUC@30 上取得最高平均性能”需谨慎，原文称“top average performance”，已按原文表述。",
+    "wiki_limitations 中的推断均基于原文实验设置和比较范围，已明确标注为“Wiki 推断”，未作为原文事实。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,253 @@
+{
+  "institutions": [
+    "Department of Computer Science, Princeton University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jonathan Williams",
+      "institutions": [
+        "Department of Computer Science, Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Esin Tureci",
+      "institutions": [
+        "Department of Computer Science, Princeton University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 RLTT，一种将奖励分配到循环语言模型完整潜在思维轨迹上的强化学习目标，在数学与非数学推理基准上显著优于仅奖励最终潜在状态的 GRPO。",
+  "research_problem": {
+    "text": "循环语言模型（LoopLM）在生成每个 token 前进行多步潜在推理，在较小参数规模下优于传统 LLM，但此前用强化学习（如 GRPO）进一步提升其推理能力失败，因为标准目标只对最终潜在状态分配奖励，与模型内部多步计算不匹配。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, attempts to further improve LoopLM reasoning with reinforcement learning have failed—standard objectives such as Group Relative Policy Optimization (GRPO) only assign credit to the final latent state, creating a fundamental mismatch with the model’s internal computation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Ouro LoopLM",
+      "approach": "通过共享权重 transformer 块循环多次进行潜在推理，实现测试时计算扩展。",
+      "limitation": "作者指出，对 Ouro 应用 RLVR 后训练未能成功，因为标准策略梯度目标（如 GRPO）只奖励最终潜在状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Prior attempts to apply reinforcement learning with verifiable rewards (RLVR) post-training to LoopLMs have not succeeded (Zhu et al., 2025b)."
+      }
+    },
+    {
+      "work": "LSRL",
+      "approach": "通过解码每个中间潜在状态并用 GPT-4.1 nano 评分，为循环深度 LLM Huginn 提供逐深度过程奖励。",
+      "limitation": "作者指出，将中间潜在状态解码为文本并调用外部评分模型带来显著的计算和实现开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "However, decoding intermediate latent states into text and API calling an external grader model introduces significant computational and implementation overhead."
+      }
+    },
+    {
+      "work": "GRPO",
+      "approach": "一种标准策略梯度目标，仅对最终潜在状态分配奖励。",
+      "limitation": "作者指出，GRPO 与 LoopLM 的多步潜在计算不匹配，导致强化学习无法有效提升推理。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "We posit that these attempts failed because standard policy-gradient objectives such as GRPO only reward the last latent state before token emission, implicitly assuming a single-step decision process."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "RLTT 将奖励分配到整个潜在思维轨迹，通过加权求和所有循环的 next-token 分布来构造策略梯度。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. RLTT Policy Gradient",
+        "quote": "RLTT instead distributes credit across the entire latent thought trajectory by replacing the single log-probability log P (Tmax) θ with a weighted sum over loops: 4.1."
+      }
+    },
+    {
+      "point": "RLTT 提供三种循环权重策略：退出概率、渐进式、均匀式。",
+      "evidence": {
+        "page": 3,
+        "section": "4.1. Loop Weighting Strategies",
+        "quote": "Loop Weighting Strategies # |yi| X Tmax X g X ∇θJRLTT PG(θ) = Ex∼D, {yi}g i=1∼πθ(·|x) \" 1 g 1 |yi| t=1 ωt ∇θ log P (t) θ \u0000 yi,j | x, yi,<j \u0001 ˆAi j=1 i=1 (4) RLTT requires only a choice of loop weights {ωt}Tmax t=1 , which determine how strongly each latent thought distribu- tion is credited."
+      }
+    },
+    {
+      "point": "RLTT 目标包含参考策略 KL 正则化以保持语言能力。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. RLTT Policy Gradient",
+        "quote": "To pre- serve the general language abilities of πθ, we include a KL-divergence regularization term in the final RLTT objec- tive: This weighting ensures that later loops receive more weight, reflecting the intuition that later refinements are closer to the true next token distribution."
+      }
+    },
+    {
+      "point": "RLTT 可直接替代 GRPO，仅需提取每个 token 的潜在思维轨迹并映射为分布。",
+      "evidence": {
+        "page": 3,
+        "section": "4. Method",
+        "quote": "RLTT serves as a direct GRPO alternative for LoopLMs. It only assumes that the latent thought trajectory ... can be extracted and mapped to a latent thought distribution trajectory"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "RLTT 在数学推理基准上显著优于 GRPO，平均准确率提升 +5.8%（1.4B）和 +10.9%（2.6B）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across extensive experiments with Ouro-1.4B/2.6B-Thinking under identical training and inference conditions, RLTT yields statistically significant improvements over GRPO on challenging mathematical reasoning benchmarks, improving mean accuracy over MATH-500, AIME24/26, and BeyondAIME by +5.8% on the 1.4B scale, and +10.9% on the 2.6B scale."
+      }
+    },
+    {
+      "point": "RLTT 在非数学推理基准上也有迁移提升，尽管仅用数学数据训练。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Despite being trained exclusively on mathematics, RLTT also transfers effectively to nonmathematical reasoning benchmarks, demonstrating the effectiveness of trajectory-level credit assignment for reinforcement learning in LoopLMs."
+      }
+    },
+    {
+      "point": "RLTT 的核心优势是 token 效率更高，理论证明其最优解码长度不高于 GRPO。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6. Why Does RLTT Work?",
+        "quote": "Theorem A.5 RLTT selects weakly smaller optimal length."
+      }
+    },
+    {
+      "point": "RLTT 在受限推理预算下更鲁棒，例如 MATH-500 在 1024 token 预算下 RLTT 准确率 78.4%，而 GRPO 仅 42.4%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "A.1. Analysis of Decode Token Budget Robustness",
+        "quote": "Under a heavily constrained 1024-token budget, RLTT retains high MATH-500 accuracy (78.4%), whereas GRPO and SFT degrade sharply, indicating strong sensitivity to truncation."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 Ouro-1.4B/2.6B-Thinking 上，与 GRPO 在相同训练和推理条件下比较，数学基准包括 MATH-500、AIME24/26、BeyondAIME、GSM8K。",
+      "result": "RLTT 在数学基准上平均准确率提升 +5.8%（1.4B）和 +10.9%（2.6B），且在 AIME24/26 和 BeyondAIME 上提升显著。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across extensive experiments with Ouro-1.4B/2.6B-Thinking under identical training and inference conditions, RLTT yields statistically significant improvements over GRPO on challenging mathematical reasoning benchmarks, improving mean accuracy over MATH-500, AIME24/26, and BeyondAIME by +5.8% on the 1.4B scale, and +10.9% on the 2.6B scale."
+      }
+    },
+    {
+      "setting": "非数学基准：ARC-C、MMLU-ST、GPQA、MBPP，零样本评估。",
+      "result": "RLTT 在 2.6B 规模上分别提升 +0.7%、+3.5%、+18.7%、+3.3%；在 1.4B 规模上分别提升 +1.2%、+2.7%、+12.1%、+5.1%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3. Non-Math Benchmarks",
+        "quote": "Despite being trained exclusively under mathematical supervision, RLTT consistently outperforms both GRPO, achieving gains of +0.7% on ARC-C, +3.5% on MMLU-ST, +18.7% on GPQA, and +3.3% on MBPP on the 2.6B scale, and +1.2% on ARC-C, +2.7% on MMLU-ST, +12.1% on GPQA, and +5.1% on MBPP on the 1.4B scale."
+      }
+    },
+    {
+      "setting": "训练动态分析：奖励演化、响应长度演化、熵演化。",
+      "result": "RLTT 获得更高奖励、更短响应，且熵降低但未崩溃（Pass@k 分析支持）。",
+      "evidence": {
+        "page": 4,
+        "section": "5.1. Training Dynamics",
+        "quote": "RLTT achieves consistently higher reward than GRPO ... RLTT steadily converges to shorter responses over training ... entropy smoothly decreases in tandem with the reward increase/response length decrease"
+      }
+    },
+    {
+      "setting": "解码预算鲁棒性实验：MATH-500 上 1024 到 4096 token 预算。",
+      "result": "RLTT 在所有预算下均优于 GRPO，尤其在 1024 token 下 RLTT 78.4% vs GRPO 42.4%。",
+      "evidence": {
+        "page": 13,
+        "section": "A.1. Analysis of Decode Token Budget Robustness",
+        "quote": "Under a heavily constrained 1024-token budget, RLTT retains high MATH-500 accuracy (78.4%), whereas GRPO and SFT degrade sharply, indicating strong sensitivity to truncation."
+      }
+    },
+    {
+      "setting": "循环级性能分析：在 MATH-500、GSM8K、AIME24、BeyondAIME 上改变评估时循环数（1-4）。",
+      "result": "RLTT 在每个循环数下均优于 GRPO，尤其在 1-2 循环时差距最大。",
+      "evidence": {
+        "page": 19,
+        "section": "A.6. Analysis of Loop-Level Performance",
+        "quote": "Across all benchmarks, RLTT consistently outperforms GRPO at every loop count for which non-zero accuracy is achieved."
+      }
+    },
+    {
+      "setting": "统计显著性分析：使用温度 0.2 和 10 个随机种子进行采样评估。",
+      "result": "RLTT 在 2.6B 规模上 8/9 基准、1.4B 规模上 7/9 基准上显著优于 GRPO。",
+      "evidence": {
+        "page": 14,
+        "section": "A.2. Statistical Significance Analysis",
+        "quote": "RLTT achieves statistically significant gains over GRPO on 8/9 benchmarks on the 2.6B scale, and 7/9 benchmarks on the 1.4B scale."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "RLTT 需要保留每循环的 log-probabilities，增加内存占用，限制每 GPU 可打包的 token 数。",
+      "evidence": {
+        "page": 8,
+        "section": "7. Conclusion",
+        "quote": "Retaining per-loop log-probabilities increases memory footprint, limiting per-GPU token packing, and the method remains specialized to looped architectures rather than standard non-looped architectures."
+      }
+    },
+    {
+      "point": "RLTT 仅适用于循环架构，不适用于标准非循环架构。",
+      "evidence": {
+        "page": 8,
+        "section": "7. Conclusion",
+        "quote": "Retaining per-loop log-probabilities increases memory footprint, limiting per-GPU token packing, and the method remains specialized to looped architectures rather than standard non-looped architectures."
+      }
+    },
+    {
+      "point": "实验使用固定循环深度，牺牲了 Ouro 自适应早退的能力。",
+      "evidence": {
+        "page": 9,
+        "section": "7. Conclusion",
+        "quote": "In addition, our experiments use a fixed loop depth during training and inference, which sacrifices Ouro’s native ability to adaptively choose when to early-exit and allocate fewer (or more) latent iterations per token based on input difficulty."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：RLTT 仅在 Ouro 模型上验证，且 Ouro 是作者声称当时唯一开源 LoopLM，因此其泛化到其他循环架构（如 Huginn）尚未被本文实验支持。",
+    "Wiki 推断：RLTT 的训练数据仅来自 MATH，虽然非数学基准有提升，但未在非数学数据上训练，可能限制其在更广泛任务上的表现。",
+    "Wiki 推断：RLTT 在 GSM8K 上的 GSNR 显著下降，作者解释为梯度饱和，但未提供额外证据，可能表明在简单任务上 RLTT 的梯度信号质量不如 GRPO。"
+  ],
+  "concepts": [
+    "RLTT",
+    "LoopLM",
+    "latent reasoning",
+    "credit assignment",
+    "GRPO",
+    "trajectory-level reward"
+  ],
+  "research_questions": [
+    "如何为循环语言模型的强化学习设计合适的奖励分配机制？",
+    "轨迹级奖励分配能否提升循环语言模型的推理性能？",
+    "轨迹级奖励分配为何能提升 token 效率和推理鲁棒性？"
+  ],
+  "study_questions": [
+    "RLTT 与 GRPO 在奖励分配上的核心区别是什么？",
+    "RLTT 的三种循环权重策略分别是什么？它们对性能有何影响？",
+    "RLTT 在受限推理预算下为何更鲁棒？请结合理论分析说明。"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对：原文脚注明确两位作者均属于 Princeton University，映射正确。",
+    "所有证据均来自原文，未发现需要删除或改写的事实。",
+    "相关工作的不足均标注为 paper_authors，符合原文作者评价。",
+    "优势均标注为 demonstrated，有实验或理论支持。",
+    "wiki_limitations 为基于原文的推断，已保留。"
+  ],
+  "audit_issues": []
+}

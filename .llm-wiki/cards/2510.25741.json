@@ -1,0 +1,611 @@
+{
+  "institutions": [
+    "ByteDance Seed",
+    "UC Santa Cruz",
+    "Princeton University",
+    "Mila - Quebec AI Institute",
+    "University of Montreal",
+    "Peking University",
+    "Carnegie Mellon University",
+    "University of Pennsylvania",
+    "Conscium",
+    "University of Manchester",
+    "M-A-P"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Rui-Jie Zhu",
+      "institutions": [
+        "ByteDance Seed",
+        "UC Santa Cruz"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zixuan Wang",
+      "institutions": [
+        "ByteDance Seed",
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kai Hua",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tianyu Zhang",
+      "institutions": [
+        "ByteDance Seed",
+        "Mila - Quebec AI Institute",
+        "University of Montreal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziniu Li",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haoran Que",
+      "institutions": [
+        "ByteDance Seed",
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Boyi Wei",
+      "institutions": [
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zixin Wen",
+      "institutions": [
+        "ByteDance Seed",
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fan Yin",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "He Xing",
+      "institutions": [
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lu Li",
+      "institutions": [
+        "University of Pennsylvania"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiajun Shi",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kaijing Ma",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shanda Li",
+      "institutions": [
+        "ByteDance Seed",
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Taylor Kergan",
+      "institutions": [
+        "UC Santa Cruz",
+        "Conscium"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Andrew Smith",
+      "institutions": [
+        "UC Santa Cruz",
+        "Conscium"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xingwei Qu",
+      "institutions": [
+        "ByteDance Seed",
+        "University of Manchester"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mude Hui",
+      "institutions": [
+        "UC Santa Cruz"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bohong Wu",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qiyang Min",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hongzhi Huang",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xun Zhou",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wei Ye",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiaheng Liu",
+      "institutions": [
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jian Yang",
+      "institutions": [
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yunfeng Shi",
+      "institutions": [
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chenghua Lin",
+      "institutions": [
+        "University of Manchester"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Enduo Zhao",
+      "institutions": [
+        "M-A-P"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tianle Cai",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ge Zhang",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenhao Huang",
+      "institutions": [
+        "ByteDance Seed"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yoshua Bengio",
+      "institutions": [
+        "Mila - Quebec AI Institute",
+        "University of Montreal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jason Eshraghian",
+      "institutions": [
+        "UC Santa Cruz"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出并开源了在预训练阶段引入潜在空间迭代计算与自适应深度分配的 Looped Language Model 家族 Ouro，其 1.4B 与 2.6B 模型在多数基准上可匹配 4B 与 8B 标准 Transformer，表明循环深度可作为继参数规模与数据之后的第三条扩展轴。",
+  "research_problem": {
+    "text": "现代 LLM 主要通过显式文本生成（如思维链）进行‘思考’，这推迟了推理到后训练阶段，且未充分利用预训练数据；本文探索第三条路径：通过架构创新在固定参数预算内实现动态计算，即递归应用共享参数形成 Looped Language Model (LoopLM)，并研究其在大规模预训练下的扩展行为。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "Modern LLMs are trained to “think” primarily via explicit text generation, such as chain-of-thought (CoT), which defers reasoning to post-training and under-leverages pre-training data. ... We explore a third pathway based on architectural innovation: achieving dynamic computation within a fixed parameter budget."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "seminal work on looped transformers, reusing parameters across depth",
+      "limitation": "prior studies explored LoopLM at modest scales, whether they translate into frontier-level gains at practically meaningful scales is unproven",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "An extensive range of prior studies have explored LoopLM at modest scales [7–14], from the seminal Universal Transformer [15] to recursive Transformers [16] and latent reasoning approaches [17–19]. Yet whether Looped Language Models translate into frontier-level gains at practically meaningful scales is unproven."
+      }
+    },
+    {
+      "work": "Recurrent depth approach (Geiping et al.)",
+      "approach": "adopts a 'recurrent depth' to scale test-time computation in latent space",
+      "limitation": "not explicitly stated as limitation, but the paper positions itself as scaling to multi-trillion tokens beyond prior work",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Works",
+        "quote": "[17] adopts a “recurrent depth” to scale test-time computation in latent space."
+      }
+    },
+    {
+      "work": "Looped transformers (Saunshi et al.)",
+      "approach": "demonstrates that looped transformers can match deeper non-looped models on reasoning tasks",
+      "limitation": "not explicitly stated, but the paper extends to multi-trillion-token training regimes",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Works",
+        "quote": "[7] demonstrates that “looped transformers” can match the performance of much deeper non-looped models on reasoning tasks, formally connecting looping to the generation of latent thoughts."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers",
+      "approach": "converts standard models into recursive transformers with a common base block and unique LoRA adapters across steps",
+      "limitation": "not explicitly stated, but the paper focuses on parameter sharing with adapters, not on scaling to 7.7T tokens",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Works",
+        "quote": "The approach is refined by converting standard models into “Relaxed Recursive Transformers” with a common base block while injecting unique LoRA adapters across recursive steps [16]."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions",
+      "approach": "combines recursive parameter efficiency with adaptive, token-level routing",
+      "limitation": "not explicitly stated, but the paper does not scale to 7.7T tokens",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Works",
+        "quote": "More advanced variants, such as Mixture-of-Recursions [22] combine recursive parameter efficiency with adaptive, token-level routing."
+      }
+    },
+    {
+      "work": "ALBERT",
+      "approach": "parameter sharing for model efficiency, combining parameter re-use with embedding factorization",
+      "limitation": "not explicitly stated, but the paper focuses on compression rather than reasoning",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Works",
+        "quote": "The most prominent example in the modern transformer era is ALBERT [23], which combines parameter re-use with embedding factorization to drastically reduce the total parameter count."
+      }
+    },
+    {
+      "work": "Coconut",
+      "approach": "inserts a 'continuous thought' token derived from previous step's last-layer hidden state to ponder in latent space",
+      "limitation": "explicit feedback loops contrast with implicit LoopLM variants where thought process is contained within hidden states",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Works",
+        "quote": "These explicit feedback loops contrast with implicit LoopLM variants, where the entire thought process is contained within the evolution of hidden states from previous recurrent step to current."
+      }
+    },
+    {
+      "work": "CoTFormer",
+      "approach": "interleaves activations back into the input before reapplying the augmented sequence to shared layers",
+      "limitation": "explicit feedback loop, not implicit",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2310.10845",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Works",
+        "quote": "CoTFormer interleaves activations back into the input before reapplying this augmented sequence to the shared layers [28]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "LoopLM 架构：将同一组深度为 L 的 Transformer 层堆叠递归应用 t 次，形成循环深度 t 的模型，t=1 时退化为非循环模型。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 LoopLM Architecture",
+        "quote": "The looped model F (t) reuses the same depth-L layer stack t times: F (t)(·) = lmhead ◦ML ◦ML ◦· · · ◦ML | {z } t iterations ◦emb(·)."
+      }
+    },
+    {
+      "point": "自适应计算门控：在每个循环步骤 t 并行运行退出门，输出即时退出概率 λ_t，并定义生存概率 S_t 与首次退出分布。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Adaptive Computation via Gating Mechanism",
+        "quote": "3.2 Adaptive Computation via Gating Mechanism To enable adaptive computation, we add an exit gate that runs in parallel with the LM head at each step t ≤Tmax (Figure 3)."
+      }
+    },
+    {
+      "point": "熵正则化目标：采用均匀先验的 KL 正则化，防止退出分布坍缩到浅层或过度使用长循环，实现无偏深度探索。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Alternative perspective: variational inference with a uniform prior",
+        "quote": "With a uniform prior πt = 1/Tmax, the KL becomes KL \u0000 pϕ(· | x) ∥π \u0001 = −H(pϕ(· | x)) + log Tmax, so minimizing the ELBO is equivalent (up to the constant log Tmax) to the objective in Equation (4)."
+      }
+    },
+    {
+      "point": "第二阶段聚焦自适应门训练：冻结 LM 参数，仅训练退出门，基于每步损失改进量 I_i^{(t)} 生成理想继续概率标签，并用二元交叉熵损失训练门控。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4 Stage II: Focused Adaptive Gate Training",
+        "quote": "3.4 Stage II: Focused Adaptive Gate Training In this stage, we freeze the LM parameters and train only the exit gate to make termination decisions based on realized performance gains."
+      }
+    },
+    {
+      "point": "推理时采用 Q-exit 准则：计算退出分布的累积分布函数，当 CDF(t) 超过阈值 q 时退出，q 作为部署时控制计算-精度权衡的超参数。",
+      "evidence": {
+        "page": 17,
+        "section": "5.4.1 Early Exit Strategies",
+        "quote": "During inference, we apply the Q-exit criterion: at each step t, we compute the cumulative distribution function CDF(t) = Pt i=1 p(i|x) and exit when CDF(t) exceeds the threshold q ∈[0, 1]."
+      }
+    },
+    {
+      "point": "KV 缓存共享：在解码阶段，仅保留最后一步或平均的 KV 缓存，可将内存减少 4 倍且性能损失极小。",
+      "evidence": {
+        "page": 18,
+        "section": "5.4.2 KV Cache Sharing for Inference Efficiency",
+        "quote": "During the decoding phase ... we discover that KV cache reuse becomes viable. ... Last-step reuse: Only maintain KV cache from the final (4th) recurrent step ... Both last-step and averaged strategies achieve minimal performance loss while reducing memory by 4×."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "参数效率：1.4B 和 2.6B 的 LoopLM 在多数基准上匹配 4B 和 8B 标准 Transformer，实现 2-3 倍参数效率提升。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "By pre-training on 7.7T tokens, we demonstrate that 1.4B and 2.6B parameter LoopLMs match 4B and 8B standard transformers on most benchmarks, yielding 2-3× parameter-efficiency gains that are critical for deployment in resource constrained environments (Figure 1 and Figure 2)."
+      }
+    },
+    {
+      "point": "自适应计算：通过熵正则化目标实现无偏深度探索，避免退出坍缩，并在推理时通过 Q-exit 阈值控制计算-精度权衡。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 17,
+        "section": "5.4.1 Early Exit Strategies",
+        "quote": "The Ponder gate with specialized adaptive exit training achieves the best accuracy at every computational budget, demonstrating that the loss improvement-based training signal described in Section 3.4 provides clear benefits over standard entropy regularization."
+      }
+    },
+    {
+      "point": "机制理解：循环不增加知识存储容量（约 2 bits/参数），但显著增强知识操纵能力，如事实组合和多跳推理。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 19,
+        "section": "6.1 LoopLMs does not increase knowledge capacity",
+        "quote": "Models with and without loops all attain around a similar capacity ratio ≈2 bits/parameter."
+      }
+    },
+    {
+      "point": "安全性与忠实性：LoopLM 在 HEx-PHI 上降低有害性，且随循环步数增加（包括外推步数）安全性提升；与 CoT 相比，潜在推理轨迹与最终输出更对齐。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "LoopLM reduces harmfulness on HEx-PHI [20], with safety improving as recurrent steps increase (including extrapolated steps). Compared to CoT, our iterative latent updates produce reasoning traces that are better aligned with final outputs, indicating greater causal faithfulness rather than post-hoc rationalization."
+      }
+    },
+    {
+      "point": "理论优势：LoopLM 在知识图搜索任务上可将顺序计算步数从 O(n^2) 降至 O(log D)，实现更高效的潜在推理。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 22,
+        "section": "6.3 Discussion",
+        "quote": "We claim that the universal transformers maximize the parallelism in exploring all-pair connectivity and reduce the sequential computation steps exponentially from O(n2) to O(log D), making the latent reasoning much more efficient than the traditional CoT view of looping [7] and continuous CoT [71]."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "基础模型评估：Ouro 1.4B 和 2.6B（4 循环步）与 Qwen2.5、Qwen3、Gemma3、Llama3.1/3.2 等基础模型对比，在 MMLU、MMLU-Pro、BBH、GSM8K、MATH500 等基准上评估。",
+      "result": "1.4B 模型在多数基准上与 4B Qwen3-Base 相当，在 BBH、GSM8K、MATH500 上超过；2.6B 模型在推理密集型基准上超过 8B 模型。",
+      "evidence": {
+        "page": 13,
+        "section": "5.1 Base Model Evaluation",
+        "quote": "Our 1.4B parameter Ouro model (with 4 recurrent steps) achieves performance comparable to the 4B Qwen3-Base across most benchmarks. Notably, it matches or exceeds the 4B model on challenging reasoning tasks such as BBH (71.02 vs 70.95), GSM8K (78.92 vs 72.86) and MATH500 (82.40 vs 59.60)"
+      }
+    },
+    {
+      "setting": "推理模型评估：Ouro-Thinking 与 Qwen3-1.7B/4B/8B、DeepSeek-Distill 等对比，在 AIME、OlympiadBench、GPQA、BeyondAIME 等基准上评估。",
+      "result": "1.4B 模型在 OlympiadBench 上接近 Qwen3-4B，在 BeyondAIME 上超过；2.6B 模型在 OlympiadBench 和 BeyondAIME 上超过 Qwen3-8B。",
+      "evidence": {
+        "page": 15,
+        "section": "5.2 Reasoning Model Evaluation",
+        "quote": "The 1.4B Ouro model with 4 recurrent steps reaches 71.55 on OlympiadBench (vs. 73.18 for Qwen3-4B) and 34.0 on BeyondAIME (vs. 31.0 for Qwen3-4B). The 2.6B with 4 recurrent steps variant scores 76.44 on OlympiadBench (vs. 75.25 for Qwen3-8B) and 39.0 on BeyondAIME (vs. 38.0 for Qwen3-8B)."
+      }
+    },
+    {
+      "setting": "循环深度外推实验：Ouro 1.4B 和 2.6B 基础模型在训练最大深度 4 步下，测试 5-8 步的外推性能。",
+      "result": "性能在训练深度 T=4 时达到峰值，随后略有下降，但外推步数仍保持较高性能。",
+      "evidence": {
+        "page": 15,
+        "section": "5.3 Performance by Recurrent Depth and Extrapolation",
+        "quote": "Performance peaks at the trained depth (T = 4) and then degrades."
+      }
+    },
+    {
+      "setting": "早期退出策略对比：静态退出、隐藏状态差异阈值、学习门控（未训练与专门训练）在 MMLU 上的精度-效率权衡。",
+      "result": "专门训练的门控在每个计算预算下达到最佳精度；未训练门控优于静态基线；隐藏状态差异阈值接近门控性能。",
+      "evidence": {
+        "page": 17,
+        "section": "5.4.1 Early Exit Strategies",
+        "quote": "The Ponder gate with specialized adaptive exit training achieves the best accuracy at every computational budget ... Even without specialized training, the Ponder gate from standard pre-training substantially outperforms the static baseline ... The hidden state difference threshold strategy performs surprisingly competitively"
+      }
+    },
+    {
+      "setting": "KV 缓存共享策略：在解码阶段比较全缓存、仅首步、仅末步、平均缓存四种策略在 GSM8K 和 MATH500 上的性能与内存。",
+      "result": "仅末步和平均缓存策略几乎无性能损失，内存减少 4 倍；仅首步缓存导致性能崩溃。",
+      "evidence": {
+        "page": 19,
+        "section": "5.4.2 KV Cache Sharing for Inference Efficiency",
+        "quote": "In contrast, both the last-step and averaged reuse strategies achieve nearly identical performance (within 0.3 points on GSM8K) to the full cache baseline, while successfully reducing memory requirements by 4×."
+      }
+    },
+    {
+      "setting": "知识容量实验：在合成传记数据集 bioS(N) 上训练不同规模的 GPT-2 风格模型（1M-40M），比较循环与非循环模型的 bits/parameter。",
+      "result": "循环不增加知识容量，所有模型约 2 bits/parameter。",
+      "evidence": {
+        "page": 19,
+        "section": "6.1 LoopLMs does not increase knowledge capacity",
+        "quote": "Models with and without loops all attain around a similar capacity ratio ≈2 bits/parameter."
+      }
+    },
+    {
+      "setting": "知识操纵实验：在 Mano 任务（模块算术）和多跳 QA 任务上比较循环模型与非循环 iso-parameter 和 iso-flop 模型的样本效率。",
+      "result": "循环模型在更少样本下达到 100% 准确率，样本效率更高。",
+      "evidence": {
+        "page": 21,
+        "section": "6.2 (implied)",
+        "quote": "The results in Figure 7 show that looped models generally learn the multi-hop QA task with fewer examples compared to both the non-looped iso-parameter model when the training budget is the same."
+      }
+    },
+    {
+      "setting": "安全评估：在 HEx-PHI 数据集上评估 Ouro 1.4B 和 2.6B 在不同循环步数（1-8）下的有害性分数。",
+      "result": "随着循环步数增加，有害性降低；Thinking 模型进一步降低有害率。",
+      "evidence": {
+        "page": 22,
+        "section": "7.1 Safety",
+        "quote": "Notably, while our models were trained with only 4 recurrent steps, both models show their extrapolation capability by extending recurrence steps to 5-8 during inference."
+      }
+    },
+    {
+      "setting": "忠实性实验：在 Quora 问题对数据集上训练线性探针，比较 Ouro 与 Qwen3-4B-Thinking 的中间状态与最终答案的关联。",
+      "result": "Ouro 的中间步骤预测与最终答案不完全一致，表明推理过程是因果的而非事后合理化。",
+      "evidence": {
+        "page": 25,
+        "section": "7.2 Faithfulness",
+        "quote": "Crucially, probes on the preceding representation (layer 24(i−1)) do not reliably predict the step-i decision for i ∈{2, 3, 4}, showing that the new recurrent pass performs additional computation that can revise a provisional choice."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "RLVR 对齐尝试未带来显著性能提升，主要原因是动态早期退出机制与现有推理基础设施不兼容。",
+      "evidence": {
+        "page": 12,
+        "section": "4.5 Reinforcement Learning Attempts",
+        "quote": "These attempts did not yield significant performance gains over the final SFT checkpoint. The primary issue stemmed from the model's dynamic early-exit mechanism."
+      }
+    },
+    {
+      "point": "循环深度外推性能在训练深度之后下降，模型未学会在超过训练步数时继续递归推理。",
+      "evidence": {
+        "page": 15,
+        "section": "5.3 Performance by Recurrent Depth and Extrapolation",
+        "quote": "Performance peaks at the trained depth (T = 4) and then degrades."
+      }
+    },
+    {
+      "point": "在预填充阶段无法复用 KV 缓存，否则性能显著下降。",
+      "evidence": {
+        "page": 18,
+        "section": "5.4.2 KV Cache Sharing for Inference Efficiency",
+        "quote": "Attempting to reuse KV caches during prefilling leads to performance degradation (>10 points on GSM8K)."
+      }
+    },
+    {
+      "point": "小规模实验中，当模型容量不足时，浅层步损失随训练数据增加而上升，表明需要更大模型才能保持正常损失趋势。",
+      "evidence": {
+        "page": 49,
+        "section": "D.3",
+        "quote": "Thus, to ensure that the trend of step-wise loss remains normal, a larger model size may be more effective for LoopLM."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要基于 1.4B 和 2.6B 参数模型，未验证更大规模（如 10B+）下的扩展行为，因此结论可能不适用于更大模型。",
+    "Wiki 推断：循环深度外推仅在训练深度 4 步附近测试，未探索更大训练深度（如 8 或 16）下的外推能力，因此对更深循环的泛化性有限。",
+    "Wiki 推断：RLVR 对齐实验未成功，且作者承认基础设施限制，因此该架构在强化学习对齐方面的潜力尚未充分验证。"
+  ],
+  "concepts": [
+    "Looped Language Model (LoopLM)",
+    "Ouro",
+    "Adaptive Computation",
+    "Entropy Regularization",
+    "Latent Reasoning",
+    "Knowledge Manipulation"
+  ],
+  "research_questions": [
+    "LoopLM 相比非递归 Transformer 模型是否展现出更有利的扩展行为（在能力、效率和安全性方面）？",
+    "递归重用权重是否带来通常通过增加非共享权重深度获得的能力提升？",
+    "LoopLM 的增益是否随循环次数单调增加？影响这一趋势的因素是什么？"
+  ],
+  "study_questions": [
+    "什么是 LoopLM？它如何通过共享参数实现动态计算？",
+    "熵正则化目标如何防止退出分布坍缩，并实现无偏深度探索？",
+    "为什么 LoopLM 能提升知识操纵能力而不增加知识容量？请结合合成实验解释。"
+  ],
+  "audit_notes": [
+    "作者单位映射与原文一致，无需修正。",
+    "所有事实性内容均有原文证据支持，未发现需要删除或改写的内容。",
+    "相关工作的不足均标注为 paper_authors，符合原文作者评价。",
+    "优势均标注为 demonstrated 或 claimed，符合原文证据。",
+    "wiki_limitations 为基于所给证据的跨论文比较，已明确标注。"
+  ],
+  "audit_issues": []
+}

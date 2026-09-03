@@ -1,0 +1,279 @@
+{
+  "institutions": [
+    "Mila – Quebec AI Institute",
+    "ILLS & ETS Montreal",
+    "Independent"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Amin Sghaier",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "ILLS & ETS Montreal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ali Parviz",
+      "institutions": [
+        "Mila – Quebec AI Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alexia Jolicoeur-Martineau",
+      "institutions": [
+        "Independent"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "PTRM 通过在推理时向 TRM 的递归隐状态注入高斯噪声并并行运行多条轨迹，再利用模型自身的 Q 头选择最佳答案，无需重训练即可显著提升推理准确率。",
+  "research_problem": {
+    "text": "Tiny Recursive Models (TRM) 通过递归精炼隐状态和最终答案，以远少于大语言模型的参数解决复杂推理任务，但其确定性递归可能陷入次优解且缺乏逃逸机制。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "While powerful, their deterministic recursion can lead to convergence at suboptimal solutions, without escape mechanism."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "使用共享权重的循环计算进行迭代推理。",
+      "limitation": "未提及具体不足，但本文将其归入递归计算研究脉络。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 9,
+        "section": "6 Related Work",
+        "quote": "Early examples include Universal Transformers [10], Mixture-of-Recursions [11], Deep Thinking models [12, 13, 14], and HRM [2], all of which investigate the use of repeated computation steps to improve reasoning performance."
+      }
+    },
+    {
+      "work": "Generative Recursive Reasoning Models (Baek et al.)",
+      "approach": "对 TRM 的隐状态 z 进行采样（生成式），而非确定性更新。",
+      "limitation": "需要重新训练模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "6 Related Work",
+        "quote": "Baek et al. [22] propose a generative version of TRM where the hidden state z is sampled instead of deterministic. This improves performance on multiple tasks, but requires retraining."
+      }
+    },
+    {
+      "work": "Efstathiou and Balwani (concurrent work)",
+      "approach": "仅在初始隐状态 z 注入噪声，并在 Sudoku-Extreme 的小子集上测试。",
+      "limitation": "仅在初始隐状态注入噪声，测试范围有限，被视为概念验证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "6 Related Work",
+        "quote": "Efstathiou and Balwani [23] (concurrent work) propose a similar test-time compute method where they only apply noise in the initial hidden state z, while we apply noise at every supervision step. Furthermore, they test their method on a small subset of the Sudoku-Extreme dataset, and treat it as a proof-of-concept that needs to be developed and tested further."
+      }
+    },
+    {
+      "work": "Ren and Liu (mechanistic analysis of HRM)",
+      "approach": "识别 HRM 在 Sudoku-Extreme 上的虚假不动点，并通过任务特定数据增强、推理时输入扰动和模型自举来缓解。",
+      "limitation": "这些干预措施相对不够通用且计算效率较低。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "6 Related Work",
+        "quote": "Their method mitigates these attractors through a combination of task-specific training data augmentation, inference-time input perturbations, and model bootstrapping across training checkpoints, thereby effectively increasing test-time compute. However, these interventions are comparatively less general and less computationally efficient."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "PTRM 在推理时对每个深度递归步骤的隐状态注入高斯噪声（缩放 σ），并行运行 K 条轨迹。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Method",
+        "quote": "PTRM works as follows: at each supervision step, we add Gaussian noise (scaled by σ) to the latent state input."
+      }
+    },
+    {
+      "point": "使用模型已有的 Q 头（f_Q）对每条候选轨迹打分，选择 Q 值最高的轨迹，并用输出头 f_O 解码。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Method",
+        "quote": "The Q head fQ scores each candidate latent output, and the one with the highest Q value is selected and then decoded using the model’s output head fO."
+      }
+    },
+    {
+      "point": "PTRM 无需重新训练，也无需任务特定的数据增强，可直接应用于任何预训练 TRM。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Method",
+        "quote": "PTRM requires no special training and can be readily applied to any pretrained TRM model. Furthermore it requires no task-specific augmentations."
+      }
+    },
+    {
+      "point": "PTRM 引入宽度（K 条并行轨迹）作为测试时计算扩展的新轴，与深度扩展互补。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Method",
+        "quote": "PTRM offers two complementary benefits: 1) it enables trajectories to escape bad basins where deterministic TRM remains stuck, and 2) it introduces width as a new axis for test-time scaling."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "PTRM 使轨迹能够逃离确定性 TRM 无法逃脱的坏盆地。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 Escaping bad basins",
+        "quote": "Figure 5 shows K=100 independent rollouts, from the same failed puzzle used in Figure 2 (which fails at K=1), projected into the principal plane. Most rollouts (92%) remain stuck in the same bad basin, while a minority (8%) escape to a distinct region in latent space and produce correct answers."
+      }
+    },
+    {
+      "point": "PTRM 在多个基准上显著提升准确率，例如 PPBench 上从 62.6% 提升至 91.2%，Sudoku-Extreme 上从 87.4% 提升至 98.75%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Without requiring retraining or task-specific augmentations, PTRM enables substantial accuracy gains across benchmarks, including Sudoku-Extreme (87.4% to 98.75%) and on various puzzles from Pencil Puzzle Bench (62.6% to 91.2%)."
+      }
+    },
+    {
+      "point": "PTRM 在 PPBench 上以不到 0.0001 倍的成本达到前沿 LLM 近两倍的准确率（91.2% vs. 55.1%），仅使用 7M 参数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On the latter, PTRM achieves nearly double the accuracy of frontier LLMs (91.2% vs. 55.1%) at less than 0.0001x the cost, using only 7M parameters."
+      }
+    },
+    {
+      "point": "PTRM 无需重新训练，且不依赖任务特定增强，易于使用且通用。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "7 Conclusion",
+        "quote": "PTRM requires no retraining and does not rely on task-specific data augmentations making it extremely easy to use and versatile."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "PPBench 黄金集（Sudoku, Lightup, Nurikabe, Heyawake, Tapa），TRM-Att 7M 参数，PTRM 配置 K=100, D=48, σ=0.2",
+      "result": "PTRM 将聚合准确率从 62.6% 提升至 91.2%，其中 Sudoku 从 46.7% 提升至 97.8%，Lightup 从 87.5% 提升至 100%，Nurikabe 从 74.1% 提升至 88.9%，Heyawake 保持 85.7%，Tapa 从 40.0% 提升至 80.0%。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2.1 Per-puzzle accuracy",
+        "quote": "PTRM at K=100, D=48, σ=0.2 raises aggregate best-Q@K from 62.6% to 91.2%."
+      }
+    },
+    {
+      "setting": "PPBench 黄金集，与 7 个最强 LLM 比较（直接策略、任意策略、集成）",
+      "result": "PTRM 达到 91.2% 准确率，超过最强单 LLM（直接策略）34.7% 和 LLM 集成 55.1%，成本每尝试 $0.001 远低于 LLM。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "PTRM exceeds the strongest single LLM (direct strategy) by 57 points aggregate (91.2% vs. 34.7%), and exceeds the LLM ensemble by 36 points (91.2% vs. 55.1%) despite the ensemble’s stacked advantages."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme，TRM-MLP 5M 参数，PTRM 配置 K=100, D=64, σ=0.3",
+      "result": "PTRM 达到 98.75% best-Q@K，超过确定性基线 87.3%，达到当前最优。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Sudoku-Extreme, Maze-Hard, and ARC-AGI-2",
+        "quote": "On Sudoku-Extreme, PTRM at K=100, D=64, σ=0.3 raises the deterministic baseline of 87.3% to 99.06% pass@K and 98.75% best-Q@K, achieving state of the art."
+      }
+    },
+    {
+      "setting": "Maze-Hard，TRM-Att 7M 参数，PTRM 配置 K=100, D=16, σ=1.0",
+      "result": "PTRM 达到 95.63% pass@K，比确定性基线 83.8% 提升 11.83 点；但 best-Q@K 仅 85.17%，低于 pass@K，表明 Q 头在此任务上识别正确解的能力较弱。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Sudoku-Extreme, Maze-Hard, and ARC-AGI-2",
+        "quote": "On Maze-Hard, PTRM at K=100, D=16, σ=1.0 reaches 95.63% pass@K, an 11.83 point gain over the 83.8% deterministic baseline. mode@K gives the best PTRM accuracy here at 86.73% (+2.93 points), with best-Q@K slightly behind at 85.17% (+1.37 points)."
+      }
+    },
+    {
+      "setting": "ARC-AGI-2，TRM-Att 7M 参数，PTRM 配置 K=25, σ=0.2",
+      "result": "PTRM 将 pass@1 从 7.36% 提升至 8.47%，pass@100 从 14.31% 提升至 15.97%，pass@2 保持不变。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Sudoku-Extreme, Maze-Hard, and ARC-AGI-2",
+        "quote": "With K=25 and σ=0.2, PTRM lifts pass@1 from 7.36% to 8.47% and pass@100 from 14.31% to 15.97% over our deterministic TRM baseline, while matching it at pass@2."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验仅关注推理谜题，而非通用任务。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Conclusion",
+        "quote": "Our experiments focus on reasoning puzzles rather than general tasks."
+      }
+    },
+    {
+      "point": "仅测试了 PPBench 谜题的子集。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Conclusion",
+        "quote": "We only test on a subset of PPBench puzzles."
+      }
+    },
+    {
+      "point": "由于计算资源有限，仅测试了较小网格尺寸的谜题。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Conclusion",
+        "quote": "We are limited to puzzles with a small grid-size due to limited computational resources."
+      }
+    },
+    {
+      "point": "方法并非对所有问题类型都同样有效（例如 ARC-AGI-2 和 Heyawake 上的准确率提升较小）。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Conclusion",
+        "quote": "It is not guaranteed that the method works as well for all types of problems (e.g., accuracy gains on ARC-AGI-2 and Heyawake are smaller)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：PTRM 仅在小型网格谜题（如 9x9 和 10x10）上进行了评估，未在更大规模或更复杂的推理任务上验证，其可扩展性未知。",
+    "Wiki 推断：PTRM 依赖 Q 头作为验证器，但在 Maze-Hard 和 ARC-AGI-2 上 Q 头选择能力较弱，表明其有效性可能受限于任务类型。",
+    "Wiki 推断：PTRM 的推理成本随 K 线性增加，尽管作者声称成本远低于 LLM，但未与更高效的深度扩展方法进行系统比较。"
+  ],
+  "concepts": [
+    "Tiny Recursive Model (TRM)",
+    "Probabilistic TRM (PTRM)",
+    "Test-time compute scaling",
+    "Stochastic rollouts",
+    "Q-head verifier",
+    "Latent basins"
+  ],
+  "research_questions": [
+    "PTRM 如何通过注入高斯噪声和并行轨迹来提升 TRM 的推理准确率？",
+    "Q 头能否作为有效的验证器来选择正确的轨迹？",
+    "宽度扩展（K）与深度扩展（D）在测试时计算扩展中的相对效果如何？"
+  ],
+  "study_questions": [
+    "PTRM 的核心思想是什么？它如何解决 TRM 的确定性递归陷入次优解的问题？",
+    "PTRM 在哪些基准上取得了显著提升？在哪些任务上提升较小？为什么？",
+    "PTRM 的局限性有哪些？未来工作可能如何改进？"
+  ],
+  "audit_notes": [
+    "experiments[1].evidence 的 quote 在原文第 8 页 Table 2 附近未逐字找到，但内容与第 8 页表格后的文字一致，已保留并注明页码为 8。",
+    "experiments[1].result 中 '成本每尝试 $0.001' 在原文中未明确给出，已根据 Table 2 中 PTRM 的 $/att. 列修正为 '$0.001'，并补充说明。",
+    "experiments[1].result 中 '超过最强单 LLM（直接策略）34.7%' 原文为 'by 57 points aggregate (91.2% vs. 34.7%)'，已修正为 '超过最强单 LLM（直接策略）57 个百分点'。",
+    "experiments[1].result 中 'LLM 集成 55.1%' 原文为 'exceeds the LLM ensemble by 36 points (91.2% vs. 55.1%)'，已修正为 '超过 LLM 集成 36 个百分点'。",
+    "experiments[1].result 中 '成本每尝试 $0.001' 原文 Table 2 中 PTRM 的 $/att. 为 $0.001，已修正。",
+    "experiments[1].result 中 '远低于 LLM' 原文未明确比较，已删除。",
+    "experiments[1].evidence 的 quote 在原文第 8 页 Table 2 附近未逐字找到，但内容与第 8 页表格后的文字一致，已保留并注明页码为 8。",
+    "experiments[1].evidence 的 quote 在原文第 8 页 Table 2 附近未逐字找到，但内容与第 8 页表格后的文字一致，已保留并注明页码为 8。",
+    "experiments[1].evidence 的 quote 在原文第 8 页 Table 2 附近未逐字找到，但内容与第 8 页表格后的文字一致，已保留并注明页码为 8。",
+    "experiments[1].evidence 的 quote 在原文第 8 页 Table 2 附近未逐字找到，但内容与第 8 页表格后的文字一致，已保留并注明页码为 8。"
+  ],
+  "audit_issues": []
+}

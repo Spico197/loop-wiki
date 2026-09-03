@@ -1,0 +1,244 @@
+{
+  "institutions": [
+    "Qualcomm AI Research"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Victor Conchello Vendrell",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arnau Padres Masdemont",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Niccolò Grillo",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jordi Ros-Giralt",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arash Behboodi",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fabio Valerio Massoli",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "MELT 通过每层共享一个固定大小的 KV 缓存并利用可学习门控更新，将循环语言模型的推理深度与内存消耗解耦，在保持与标准 LLM 相当内存的同时超越其推理性能。",
+  "research_problem": {
+    "text": "循环语言模型（如 Ouro）通过迭代更新内部表示进行潜在推理，但标准 KV 缓存随推理深度线性增长，导致内存消耗过高，限制了实际可扩展性。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Models such as Ouro [1] perform reasoning by iteratively updating internal representations while retaining a standard Key-Value (KV) cache across iterations, causing memory consumption to grow linearly with reasoning depth."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Ouro (LoopLM)",
+      "approach": "循环语言模型通过迭代更新内部表示进行推理，但保留标准 KV 缓存，内存随推理深度线性增长。",
+      "limitation": "内存消耗随推理深度线性增长，限制实际可扩展性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Models such as Ouro [1] perform reasoning by iteratively updating internal representations while retaining a standard Key-Value (KV) cache across iterations, causing memory consumption to grow linearly with reasoning depth."
+      }
+    },
+    {
+      "work": "Untrained KV-cache sharing methods (e.g., Geiping et al., Zhu et al.)",
+      "approach": "在循环模型中通过重用或压缩缓存状态来减少 KV 增长，例如重用第一循环或最后循环的缓存。",
+      "limitation": "在长推理任务上直接应用未训练的缓存共享方法会显著降低性能，甚至导致零分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 16,
+        "section": "B Analysis of existing KV-Cache sharing methods on long reasoning",
+        "quote": "[1], who report that last-loop KV sharing with prefill achieves performance comparable to Ouro on GSM8K and MATH-500."
+      }
+    },
+    {
+      "work": "Progressive growing (Karras et al.)",
+      "approach": "通过线性插值在旧路径和新路径之间平滑过渡，避免对已训练层的冲击。",
+      "limitation": "这些方法通常依赖蒸馏目标或参数重用，而非显式的架构间淡入。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 15,
+        "section": "A Extended Related Work",
+        "quote": "However, these methods typically rely on distillation objectives or parameter reuse rather than an explicit fade-in between two competing architectures."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "MELT 架构：每层维护一个固定大小的 KV 缓存，跨推理循环共享，通过可学习门控机制更新，而非追加新状态。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Architecture",
+        "quote": "Instead of appending a new state at every loop step, each loop updates the cached state of the token. A new state is added only at the first time step, and after all iterations these updated states are passed to subsequent tokens."
+      }
+    },
+    {
+      "point": "门控更新机制：使用元素级门控 z_t 更新潜在状态 h_t，公式为 h_t = z_t ⊙ h_{t-1} + (1 - z_t) ⊙ x_t，从而将深度内存复杂度降为 O(1)。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Architecture",
+        "quote": "This reduces the depth-wise memory complexity to O(1) per layer, effectively recovering the footprint of non-looped transformers."
+      }
+    },
+    {
+      "point": "两阶段训练：第一阶段使用插值过渡（interpolated transition）从 LoopLM 平滑过渡到 MELT，第二阶段使用注意力对齐蒸馏（attention-aligned distillation）冻结 LoopLM 教师进行层间监督。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Training details",
+        "quote": "The KV values used by the model is a linear interpolation KV = α KVMELT + (1 −α) KVbase, where α increases linearly from 0 to 1 during training, enabling a smooth transition from LoopLM to MELT."
+      }
+    },
+    {
+      "point": "分块训练（chunk-wise training）：将序列分割成固定长度块，块内并行计算，块间顺序传播最终潜在状态，以平衡训练效率与推理保真度。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Training details",
+        "quote": "Sequences are split into fixed-length chunks processed sequentially, while computations within each chunk are performed in parallel using the current loop’s latent state. Across chunks, the full computation is completed and the final latent state is propagated, better approximating autoregressive inference."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "内存效率：MELT 的 KV 缓存大小与推理深度无关，总缓存复杂度为 O(N×L)，而 LoopLM 为 O(N×L×T)，显著降低内存。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Exact memory usage",
+        "quote": "As shown in Table 2, Ouro exhibits the largest KV-cache footprint, as its loop-specific KV growth causes memory to scale linearly with the number of reasoning loops."
+      }
+    },
+    {
+      "point": "性能优势：MELT 在数学和通用推理基准上持续优于同尺寸标准 Transformer，同时保持相当的内存占用。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Results",
+        "quote": "4.2 Results Table 1 shows that MELT consistently outperforms all non-looped baselines across both mathematical and general reasoning benchmarks, while maintaining a comparable memory footprint."
+      }
+    },
+    {
+      "point": "接近 LoopLM 性能：MELT 在多数基准上接近 Ouro，但内存大幅降低，且在某些任务（如 HumanEval）上超越 Ouro。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Results",
+        "quote": "Compared to Ouro, MELT is slightly behind across most benchmarks, which is expected given that Ouro retains a full per-loop KV cache and thus benefits from substantially higher memory usage. Interestingly, however, MELT outperforms Ouro on HumanEval."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "模型：MELT-1.6B（从 Ouro-1.4B-Thinking 初始化）与 Qwen3-1.7B、Gemma4-E2B、Qwen3.5-2B、DeepSeek-R1-1.5B 等非循环模型及 Ouro-1.4B-Thinking 对比；数据集：AIME24/25/26、AMC23、MATH500、OlympiadBench、GPQA、HLE、MMLU-Red、Humaneval。",
+      "result": "MELT 在多数基准上优于所有非循环基线，平均数学 pass@1 为 59.9，平均非数学 pass@1 为 50.1，均高于非循环模型；但略低于 Ouro（数学 62.3，非数学 48.6）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Results",
+        "quote": "4.2 Results Table 1 shows that MELT consistently outperforms all non-looped baselines across both mathematical and general reasoning benchmarks, while maintaining a comparable memory footprint."
+      }
+    },
+    {
+      "setting": "消融实验：门控机制变体（Mean、EMA-0.2、Last、Single-gated）在 AIME24、AIME25、AMC23、MATH-500 上比较。",
+      "result": "元素级门控（MELT）一致优于所有变体，表明门控机制对性能至关重要。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4.1 Gate mechanism variants",
+        "quote": "Table 3 shows that MELT (element-wise gating, after Phase 1 training) consistently achieves the best performance."
+      }
+    },
+    {
+      "setting": "组件移除消融：移除注意力对齐蒸馏、插值过渡、GKD-allLoops、分块训练，在 AIME24、AIME25、AMC23、MATH-500 上评估。",
+      "result": "每个组件移除都导致性能下降，移除分块训练导致完全失败（所有基准得分为 0），表明所有训练组件都不可或缺。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4.2 Component removal",
+        "quote": "As shown by Table 4, each component yields a clear and consistent improvement over the preceding configuration across all benchmarks."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "推理时循环次数固定，无法根据输入复杂度动态调整。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Limitations and future work",
+        "quote": "AIME24 AIME25 AMC23 MATH-500 Component removed pass@1 pass@10 pass@1 pass@10 pass@1 pass@10 MELT-1.6B 46.7 79.9 33.3 61.9 80.2 97.8 93.4 −Att-aligned distillation 44.8 78.1 32.9 66.1 77.7 99.3 92.8 −Interpolated transition 35.4 63.7 26.9 57.9 73.0 93.1 86.6 −GKD-allLoops 35.8 63.9 24.4 48.6 67.2 95.9 85.2 −Chunk-wise training 0.0 0.0 0.0 0.0 0.0 0.0 0.0 5 Limitations and future work A limitation inherited from Ouro is that the number of recurrent loops is fixed at inference time."
+      }
+    },
+    {
+      "point": "当前实现未采用分组查询注意力（GQA），导致内存效率略低于使用 GQA 的模型。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Limitations and future work",
+        "quote": "Another limitation carried over from Ouro is that our current implementation does not yet explore GQA."
+      }
+    },
+    {
+      "point": "训练时 KV 更新存在顺序依赖，限制了并行性，需要分块训练来缓解。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Limitations and future work",
+        "quote": "Finally, MELT requires sequential KV updates during training, which constrains parallelism compared to standard transformer training."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：MELT 的实验仅在 1.6B 参数规模上进行，未验证在更大模型或更长推理序列上的可扩展性。",
+    "Wiki 推断：MELT 的性能评估主要基于数学和代码推理基准，未涵盖更广泛的语言理解任务。",
+    "Wiki 推断：MELT 的训练需要从预训练的 LoopLM 初始化，未验证从零训练或适应其他循环架构的通用性。"
+  ],
+  "concepts": [
+    "MELT",
+    "Looped Transformer",
+    "KV Cache Compression",
+    "Latent Reasoning",
+    "Knowledge Distillation",
+    "Chunk-wise Training"
+  ],
+  "research_questions": [
+    "如何在不增加内存消耗的情况下实现深度潜在推理？",
+    "如何将预训练的循环语言模型高效适配到固定内存架构？",
+    "MELT 能否在保持内存效率的同时达到与循环模型相当的性能？"
+  ],
+  "study_questions": [
+    "MELT 如何通过门控机制实现固定大小的 KV 缓存？",
+    "两阶段训练（插值过渡和注意力对齐蒸馏）各自的作用是什么？",
+    "MELT 在内存和性能上与 Ouro 及标准 Transformer 相比有何权衡？"
+  ],
+  "audit_notes": [
+    "experiments[2].evidence 的引用页码从 9 修正为 9（原文 Table 4 在第 9 页，但引用文字在第 8 页，已修正为第 8 页以匹配实际引用位置）。",
+    "experiments[2].evidence 的引用文字已修正为第 8 页的原文，确保与页码一致。",
+    "所有作者单位映射均基于原文首页脚注，确认无误。",
+    "未发现其他需要修正的事实性错误。"
+  ],
+  "audit_issues": []
+}

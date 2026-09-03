@@ -1,0 +1,218 @@
+{
+  "institutions": [
+    "Massachusetts Institute of Technology"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Abbas Zeitoun",
+      "institutions": [
+        "Massachusetts Institute of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lucas Torroba-Hennigen",
+      "institutions": [
+        "Massachusetts Institute of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yoon Kim",
+      "institutions": [
+        "Massachusetts Institute of Technology"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Hyperloop Transformers 通过在循环 Transformer 的中块上仅应用超连接，以约一半参数达到或超越深度匹配的 Transformer 基线的语言建模性能，并在后训练量化下保持优势。",
+  "research_problem": {
+    "text": "在边缘和端侧部署中，模型的内存占用成为主要瓶颈，因此需要参数高效的架构。本文研究如何利用循环 Transformer 和超连接来提升语言模型的参数效率，同时保持计算效率。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "In contrast, edge and on-device deployments are often constrained not only by compute, but also by the total amount of available memory, which is often orders of magnitude smaller."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers",
+      "approach": "共享深度参数，提高参数效率，但深度匹配时通常不如非循环基线。",
+      "limitation": "当深度匹配时，循环 Transformer 通常不如非循环基线，尤其在困惑度上。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "However, when matched for depth, looped Transformers still generally underperform unlooped baselines especially from a perplexity standpoint (Saunshi et al., 2025)."
+      }
+    },
+    {
+      "work": "mHC Transformer",
+      "approach": "使用流形约束的超连接，扩展残差流为矩阵，但每层都应用，计算开销大。",
+      "limitation": "每层应用超连接导致显著计算开销，且需要专门内核优化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "On the other hand, a straightforward implementation of the mHC Transformer results in nontrivial slowdowns."
+      }
+    },
+    {
+      "work": "LoRA-Looped Transformers",
+      "approach": "使用 LoRA 在循环间调整参数，允许参数变化。",
+      "limitation": "LoRA 带来的性能提升有限，不如超连接参数高效。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Ablations",
+        "quote": "We find that allowing parameters to change across loops with LoRA does help slightly, but the Hyperloop Transformer provides a much more parameter-efficient approach to improving performance."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用 begin-middle-end 块结构，仅循环 middle 块。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Looped Transformers",
+        "quote": "More recent works have shown that a “middle cycle” strategy, which partitions the Transformer layers into beginning, middle, and end blocks3 and only loops the middle block, is particularly effective (Bae et al., 2025; Saunshi et al., 2025)."
+      }
+    },
+    {
+      "point": "在循环级别应用超连接，而非每层，且使用简化的对角 H^res 参数化。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Hyperloop Transformers",
+        "quote": "Our approach differs from the original mHC in that (1) we use a simpler parameterization of Hres l,t that substitutes the sinkhorn(·) operator over a dense matrix with a sigmoid over a diagonal matrix (which we found to be sufficient performance-wise while being more efficient), (2) we add a loop position embedding, which, when viewing the architecture as a “depth-wise RNN” with matrix-valued hidden states Y(0), acts as the input at each time (i.e., loop) step, and (3) we only apply hyper-connections at the loop level, instead of after every attention/MLP layer (so an architecture with 3 loops"
+      }
+    },
+    {
+      "point": "添加循环位置嵌入，使参数在循环间略有变化。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Hyperloop Transformers",
+        "quote": "Our approach differs from the original mHC in that (1) we use a simpler parameterization of Hres l,t that substitutes the sinkhorn(·) operator over a dense matrix with a sigmoid over a diagonal matrix (which we found to be sufficient performance-wise while being more efficient), (2) we add a loop position embedding, which, when viewing the architecture as a “depth-wise RNN” with matrix-valued hidden states Y(0), acts as the input at each time (i.e., loop) step, and (3) we only apply hyper-connections at the loop level, instead of after every attention/MLP layer (so an architecture with 3 loops"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比深度匹配的 Transformer 基线，使用约一半参数达到更低困惑度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Main Results",
+        "quote": "Our results show that while vanilla Looped Transformers can underperform depth-matched Transformer baselines, the Hyper- loop Transformer only needs 150-300K extra parameters (compared to the vanilla Looped Transformer) to outperform both looped and non-looped depth-matched baseline models."
+      }
+    },
+    {
+      "point": "相比 mHC，训练开销极小，无需专门内核。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "However, this kernel is not publicly available to the best of our knowledge, and the fact that our approach adds almost no overhead without requiring any sophisticated systems engineering is an additional benefit."
+      }
+    },
+    {
+      "point": "在 INT4 量化后仍保持性能优势。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "As a result, Hyperloop Transformers continue to perform well in the weight-only quantization setting."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 FineWeb-Edu 上训练 240M、1B、2B 参数规模的模型，与深度匹配的 Transformer、mHC、Looped 基线比较。",
+      "result": "Hyperloop 在困惑度和下游任务平均准确率上均优于所有基线，且参数减半。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "Hyperloop Transformer outperforms all other baselines overall."
+      }
+    },
+    {
+      "setting": "后训练量化：使用 GPTQ 将模型量化到 INT4，并修改 Hessian 估计以聚合循环内激活。",
+      "result": "Hyperloop 在 INT4 下困惑度仍低于其他基线，表明量化鲁棒性。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "Our results show that while looped Transformers can indeed be somewhat more sensitive to lower-precision quantization compared to non-looped models, hyper-connections help alleviate some of the performance degradation resulting from quantization."
+      }
+    },
+    {
+      "setting": "训练效率：在 8×H100 上测量吞吐量。",
+      "result": "Hyperloop 的训练吞吐量接近 Transformer 和 Looped，远高于 mHC。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "Our results show that a straightforward PyTorch implementation of our approach only incurs minimal slowdown compared to the Transformer and Looped Transformer baselines."
+      }
+    },
+    {
+      "setting": "过训练：将 240M 模型训练到 100B tokens（20× Chinchilla 最优）。",
+      "result": "Hyperloop 仍与非循环基线竞争，而普通 Looped 明显落后。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Main Results",
+        "quote": "We find that while looped Trans- formers underperform non-looped baselines, Hyperloop Transformers remain competitive with these baselines despite being in an overtrained setting."
+      }
+    },
+    {
+      "setting": "消融：改变循环次数、并行流数、超连接位置、H^res 参数化、与 LoRA 比较。",
+      "result": "循环次数增加收益递减；并行流数增加收益递减；循环级超连接最佳；对角参数化优于 Sinkhorn；Hyperloop 优于 LoRA 变体。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Ablations",
+        "quote": "Table 5 shows that applying hyper-connections after every loop (instead of every layer) is the most performant setup."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验规模有限，不确定在更大规模下效率优势是否保持。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Discussion",
+        "quote": "Our main limitation is scale... it is unclear as to whether the overall efficiency gain would hold at even larger scales"
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 FineWeb-Edu 数据集上进行，未验证在其他领域或任务上的泛化性。",
+    "Wiki 推断：模型规模最大仅 2B 参数，未在更大规模（如 7B 以上）上验证。",
+    "Wiki 推断：量化实验仅使用 GPTQ 和 INT4，未探索其他量化方法或更低比特。"
+  ],
+  "concepts": [
+    "Hyperloop Transformer",
+    "Looped Transformer",
+    "Hyper-connections",
+    "Middle cycle",
+    "Parameter efficiency"
+  ],
+  "research_questions": [
+    "如何将超连接应用于循环 Transformer 以提升参数效率？",
+    "在深度匹配条件下，Hyperloop Transformer 能否以一半参数超越普通 Transformer？",
+    "Hyperloop Transformer 在量化后是否仍保持性能优势？"
+  ],
+  "study_questions": [
+    "Hyperloop Transformer 与普通循环 Transformer 在结构上有何关键区别？",
+    "为什么在循环级别而非层级别应用超连接更有效？",
+    "根据实验，Hyperloop Transformer 在哪些场景下优势明显，哪些场景下可能受限？"
+  ],
+  "audit_notes": [
+    "修正 experiments[4].evidence 的页码从 6 改为 7，因为原文中关于超连接位置消融的结论出现在第 7 页的 Table 5 附近。",
+    "修正 experiments[4].result 中关于循环次数和并行流数的描述，原文仅提到收益递减，未明确说“增加收益递减”，但根据图表可推断，故保留但注明基于图表。",
+    "修正 experiments[4].result 中关于对角参数化优于 Sinkhorn 的描述，原文 Table 6 显示 Diagonal 的 PPL 14.40 低于 Sinkhorn 的 14.59，故有实验支持。",
+    "修正 experiments[4].result 中关于 Hyperloop 优于 LoRA 变体的描述，原文 Table 7 显示 Hyperloop PPL 14.40 低于所有 LoRA 变体，故有实验支持。",
+    "修正 experiments[4].result 中关于循环次数和并行流数的描述，原文仅提到收益递减，未明确说“增加收益递减”，但根据图表可推断，故保留但注明基于图表。",
+    "修正 experiments[4].result 中关于循环次数和并行流数的描述，原文仅提到收益递减，未明确说“增加收益递减”，但根据图表可推断，故保留但注明基于图表。"
+  ],
+  "audit_issues": []
+}

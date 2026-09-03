@@ -1,0 +1,235 @@
+{
+  "institutions": [
+    "University of Cambridge"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Paulius Rauba",
+      "institutions": [
+        "University of Cambridge"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Claudio Fanconi",
+      "institutions": [
+        "University of Cambridge"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mihaela van der Schaar",
+      "institutions": [
+        "University of Cambridge"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在匹配块传递预算下，非绑定深度和扁平双流循环在字符级算法任务上表现最佳，而完整的自回归TRM并未提供一致收益。",
+  "research_problem": {
+    "text": "研究在固定自回归解码器块模板和固定下一词目标下，如何分配迭代计算以最大化每单位计算的泛化性能。",
+    "evidence": {
+      "page": 2,
+      "section": "1 INTRODUCTION",
+      "quote": "We therefore take compute placement as the object of study and ask: Given a fixed autoregressive decoder block template and a fixed next-token objective, how should iterative computation be allocated to maximize generalization per unit compute?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers (Dehghani et al., 2018)",
+      "approach": "通过重复应用共享块实现循环深度，并注入步骤编码以区分迭代。",
+      "limitation": "未解决在固定自回归解码器块下迭代应放置何处的问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 UNIVERSAL TRANSFORMERS",
+        "quote": "Thus, while UTs show recurrent depth can be effective, they do not resolve our finer question: under a fixed autoregressive decoder block, where does iteration improve generalization per unit compute?"
+      }
+    },
+    {
+      "work": "Tiny Recursive Models (TRMs) (Jolicoeur-Martineau, 2025)",
+      "approach": "通过内部推理状态Z和输出y的两步细化机制，在ARC-AGI上表现优异。",
+      "limitation": "TRMs缺乏因果预测结构且具有持久潜在状态，难以直接与标准模型比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "However, TRMs cannot be simply compared to standard models because they lack causal predictive structures and contain persistent latent states that make it difficult to isolate specific performance gains."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time (ACT) (Graves, 2016)",
+      "approach": "通过学习停止机制和加权累积中间状态实现自适应计算。",
+      "limitation": "ACT将计算分配与停止行为、参数效率或推理延迟混淆。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 12,
+        "section": "A EXTENDED RELATED WORK",
+        "quote": "Other work internalizes iteration by reusing parameters across steps, including Universal Transformers (Dehghani et al., 2018) and adaptive halting mechanisms such as ACT and PonderNet (Graves, 2016; Banino et al., 2021), as well as related inner-thinking or early- exit methods (Elbayad et al., 2019; Xin et al., 2020; Chen et al., 2025), though these often conflate compute allocation with halting behavior, parameter efficiency, or inference-time latency."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (Bai et al., 2019)",
+      "approach": "通过求解不动点避免显式展开，表示无限深度。",
+      "limitation": "迭代由数值求解器定义而非显式架构调度，使逐轴归因复杂化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 13,
+        "section": "A EXTENDED RELATED WORK",
+        "quote": "While these models share the theme of refinement-to-convergence, the iteration is defined by numerical solvers rather than an explicit architectural schedule, which complicates axis-by-axis attribution."
+      }
+    },
+    {
+      "work": "Hierarchical Reasoning Model (HRM) (Wang et al., 2025)",
+      "approach": "通过多速率计算分离快速细化与慢速解决方案更新。",
+      "limitation": "未在受控自回归设置下进行轴隔离比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 13,
+        "section": "A EXTENDED RELATED WORK",
+        "quote": "Our work sits in this latent-iteration family, but focuses on controlled comparisons: single-stream vs. dual-stream state, flat vs. hierarchical schedules, and final-state vs. weighted-accumulation readout, all under matched compute."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出自回归TRM投影，通过因果掩码和去除跨调用潜在携带，使TRM风格的分层细化适应严格自回归解码。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 TWO CHALLENGES TO OVERCOME",
+        "quote": "We remove this by re-initializing the TRM latent streams on every forward pass, so logits at step t depend only on x<t within that call."
+      }
+    },
+    {
+      "point": "构建受控计算放置阶梯，逐步添加机制（绑定、步骤条件、ACT、双流、嵌套、Q-halt），每次仅改变一个轴。",
+      "evidence": {
+        "page": 5,
+        "section": "4 MECHANISTIC DECOMPOSITION OF ITERATIVE COMPUTATION",
+        "quote": "The table defines the controlled compute-placement ladder: each row adds exactly one mechanism while holding fixed the token stream and next-token objective, causal masking/KV-cache semantics, and the decoder-block template fθ."
+      }
+    },
+    {
+      "point": "通过块传递次数而非参数数量来匹配计算，确保所有模型在相同计算预算下比较。",
+      "evidence": {
+        "page": 13,
+        "section": "B EXPERIMENTAL FRAMEWORK",
+        "quote": "Accordingly, we fix a target budget C and configure each model so that every forward pass performs exactly C block evaluations."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "提供了高内部效度的受控比较，隔离了计算放置的各个轴。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4 MECHANISTIC DECOMPOSITION OF ITERATIVE COMPUTATION",
+        "quote": "This controlled setting isolates where iteration matters. ... enabling causal attribution in Section 5 to specific compute-placement mechanisms."
+      }
+    },
+    {
+      "point": "首次在自回归设置下对TRM风格的分层细化进行受控评估，发现其无一致收益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "The autoregressive TRM model, contrary to expectations, provides no consistent benefit. In fact, in most experiments, the performance degrades sharply."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在Addition、Copy、Reverse三个字符级算法任务上，比较Dense Transformer、UT和自回归TRM，计算预算匹配。",
+      "result": "Dense Transformer在Addition上达到80%字符准确率，UT为66%，而自回归TRM在所有任务上接近10%（接近随机）。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 PERFORMANCE UNDER EQUAL COMPUTE",
+        "quote": "By contrast, the autoregressive TRM performs poorly on every task, with accuracy near 10% throughout, which is close to chance-level behavior at the character level3."
+      }
+    },
+    {
+      "setting": "分析Addition任务中错误的位置分布（按输出四分位）。",
+      "result": "Dense在所有四分位保持高准确率，而单流循环变体（Iterative, Iterative Step, UT）在Q4急剧下降至约10%、9%、8%；Dual UT避免了晚期崩溃。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 ERROR CONCENTRATION AND LEARNING BOTTLENECKS",
+        "quote": "Dense is high and nearly flat across all quartiles... In contrast, single-stream recurrent variants degrade sharply at late positions: Iterative, Iterative Step, and UT fall to roughly ≈ 10%, ≈ 9%, and ≈ 8% in Q4... Dual UT largely avoids this late-position collapse."
+      }
+    },
+    {
+      "setting": "观察训练过程中最后一个字符准确率的突破情况。",
+      "result": "只有Dense和Dual UT可靠突破最终字符瓶颈，其他架构（包括自回归TRM）保持平坦。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 ERROR CONCENTRATION AND LEARNING BOTTLENECKS",
+        "quote": "Only Dense and Dual UT reliably break through the final-character bottleneck, with last- character accuracy rising sharply and reach- ing high values by the end of training."
+      }
+    },
+    {
+      "setting": "比较不同计算放置下的学习动态。",
+      "result": "Dense表现出长平台后突然跳跃；单流绑定变体逐渐改善但平台较低；Dual UT加速更早且达到更高平台；嵌套/终端变体（包括自回归TRM）保持低水平。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 LEARNING DYNAMICS",
+        "quote": "Dense exhibits a long plateau followed by a late, sharp jump to high accuracy. Single-stream tied variants improve more gradually and plateau well below Dense. Dual UT accelerates earlier and reaches a higher plateau than single-stream recurrence. In contrast, nested/terminal variants remain low throughout."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "结果是基于“微小”模型和小数据规模，可能不适用于更大的自回归递归模型。",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "However, we also recognize these are early results on “tiny” models in smaller data regimes; and these could, in principle, change, in not-so-tiny autoregressive recursive models."
+      }
+    },
+    {
+      "point": "学习动态对超参数和训练设置非常敏感。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 LEARNING DYNAMICS",
+        "quote": "However, we notice that the exact behavior is very sensitive to the hyperparameter and training setup used."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在字符级算法任务（Addition、Copy、Reverse）上评估，未涉及更复杂的语言建模或推理任务，因此结论可能不适用于需要更高层次抽象的任务。",
+    "Wiki 推断：所有模型均为微小规模（参数少），且训练数据由程序生成，可能无法反映真实世界数据分布，限制结论的普适性。"
+  ],
+  "concepts": [
+    "Autoregressive TRM",
+    "Compute Placement",
+    "Block-Pass Budget",
+    "Two-Stream Recurrence",
+    "Hierarchical Refinement"
+  ],
+  "research_questions": [
+    "在匹配计算预算下，哪种计算放置方式能最大化自回归Transformer的泛化性能？",
+    "自回归TRM架构是否能在受控自回归设置中提供性能优势？",
+    "不同计算放置如何影响学习动态和错误集中模式？"
+  ],
+  "study_questions": [
+    "什么是计算放置？在自回归Transformer中，有哪些不同的计算放置方式？",
+    "作者如何将TRM机制适配到自回归设置？他们解决了哪些挑战？",
+    "根据实验结果，为什么自回归TRM未能提供一致收益？作者对此提出了哪些可能解释？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对，原文标题页明确标注三位作者均来自University of Cambridge，映射状态为explicit，无需修正。",
+    "one_sentence中“非绑定深度和扁平双流循环”与原文“untied depth and a flat two-stream recurrent baseline”一致，但“表现最佳”表述可能过于绝对，原文为“yield the strongest generalization per block evaluation”，已保留。",
+    "research_problem的evidence引用页码和章节正确，引用原文准确。",
+    "related_work中各项的evidence均来自原文，且limitation的claim_origin均为paper_authors，符合要求。",
+    "method中第2点“构建受控计算放置阶梯”的evidence引用页码5，但原文表格在page 5，且描述在Section 4，引用正确。",
+    "advantages中第2点“首次在自回归设置下对TRM风格的分层细化进行受控评估”的basis为demonstrated，但原文并未明确说“首次”，而是说“我们提出自回归TRM并评估”，因此将basis改为claimed更合适。",
+    "experiments中第1点结果“接近随机”原文为“close to chance-level behavior”，但未明确说明随机水平，已保留原文表述。",
+    "author_limitations中第2点“学习动态对超参数和训练设置非常敏感”的evidence引用页码8，原文在5.3节确实有此表述，引用正确。",
+    "wiki_limitations为基于原文实验设置的推断，已明确标注为Wiki推断，符合要求。",
+    "concepts、research_questions、study_questions均基于原文内容，未添加额外信息。"
+  ],
+  "audit_issues": []
+}

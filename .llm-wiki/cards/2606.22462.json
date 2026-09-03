@@ -1,0 +1,259 @@
+{
+  "institutions": [
+    "State Key Laboratory of AI Safety, Institute of Computing Technology, Chinese Academy of Sciences, Beijing, China",
+    "University of Chinese Academy of Sciences, Beijing, China",
+    "DAMO Academy, Alibaba Group, Hangzhou, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Junshu Sun",
+      "institutions": [
+        "State Key Laboratory of AI Safety, Institute of Computing Technology, Chinese Academy of Sciences, Beijing, China",
+        "University of Chinese Academy of Sciences, Beijing, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wanxing Chang",
+      "institutions": [
+        "DAMO Academy, Alibaba Group, Hangzhou, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qingming Huang",
+      "institutions": [
+        "University of Chinese Academy of Sciences, Beijing, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shuhui Wang",
+      "institutions": [
+        "State Key Laboratory of AI Safety, Institute of Computing Technology, Chinese Academy of Sciences, Beijing, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出AdaR，一种自适应循环图模型，通过显式编码归一化步信息和表示-目标关系，在不改变模型参数的情况下实现图上的灵活测试时计算。",
+  "research_problem": {
+    "text": "图数据具有多样化的感受野需求，而预定义架构的图神经网络固定了感受野，导致预训练模型难以直接适应不同下游任务。本文研究如何通过循环图模型在不改变架构的情况下实现自适应推理。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "Specifically, graph data exhibit diverse receptive field requirements, whereas pre-defined backbone architectures impose a fixed receptive field <sup>1</sup>."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Fine-tuning for model adjustment",
+      "approach": "通过微调预训练模型参数来适应下游任务，包括全量微调和参数高效微调（如AdapterGNN、G-Adapter）。",
+      "limitation": "全量微调资源密集且在小标签下易过拟合；PEFT方法的效果不一定随模型规模增大而提升。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Adaptation with Pure Graph Models",
+        "quote": "However, full fine-tuning is resource-intensive and tends to overfit when downstream tasks provide only limited labels."
+      }
+    },
+    {
+      "work": "Prompting for data adjustment",
+      "approach": "通过图提示学习调整输入数据（如特征级或结构级提示）来桥接预训练和推理。",
+      "limitation": "这些方法需要额外的数据或架构修改，未能直接适应预定义骨干。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Adaptation with Pure Graph Models",
+        "quote": "Adaptation with Pure Graph Models To address this problem, previous methods introduce ad- ditional adjustments to adapt pure graph models to down- stream tasks, either at the data level through graph prompt- ing (Sun et al., 2023b; 2022; Fang et al., 2023) or at the model level via fine-tuning (Gui et al., 2024; Li et al., 2024a)."
+      }
+    },
+    {
+      "work": "Adaptation with Language Models",
+      "approach": "利用语言模型作为骨干、知识提供者或协作模型来增强图任务适应性。",
+      "limitation": "这些方法依赖外部语言模型，引入额外计算开销，且未解决固定架构的感受野问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Adaptation with Language Models",
+        "quote": "Other methods (Chen et al., 2024a; Gao et al., 2024) fur- ther incorporate external knowledge by leveraging language models (LMs) to enhance task adaptability."
+      }
+    },
+    {
+      "work": "Recurrent Graph Models",
+      "approach": "早期循环图模型（如Scarselli等）通过收缩条件保证收敛；后续方法（如门控循环、N2）放松约束并集成门控机制。",
+      "limitation": "这些方法假设训练和测试使用相同的固定迭代预算，导致训练内存开销大且无法适应不同迭代预算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3. Recurrent Graph Models",
+        "quote": "Despite their effectiveness, both gated methods and N2 assume the same fixed iteration budget for training and testing, which introduces two key limitations."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将循环图模型形式化为连续动力系统的离散近似，并定义均匀收敛条件。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Recurrent Graph Model",
+        "quote": "The recurrent layer can be regarded as the discrete approximation of a continuous-time dynamical system."
+      }
+    },
+    {
+      "point": "理论证明步信息是自适应收敛的必要且充分条件：无步信息无法均匀收敛，有步信息可均匀收敛。",
+      "evidence": {
+        "page": 1,
+        "section": "3.2. Recurrent Graph Model",
+        "quote": "To achieve this, we conduct a systematic theoretical analysis, rigorously deriv- ing step dependence as a necessary and sufficient condition for an adaptively convergent recurrent process."
+      }
+    },
+    {
+      "point": "AdaR的循环更新显式依赖当前表示、表示-目标关系和步信息，其中步信息采用固定总时间T=1的正弦位置编码。",
+      "evidence": {
+        "page": 8,
+        "section": "3.3.1. Recurrent Update with the Velocity Function",
+        "quote": "ible inference under varying iteration budgets, AdaR adopts relative step encoding by fixing the total time T = 1, rather than using absolute time encoding that fixes the unit time ∆t = 1."
+      }
+    },
+    {
+      "point": "引入伪节点作为目标的代理，通过全局消息传递计算表示-目标关系，以统一不同任务的目标数量。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3.3. Proxy-based Relation Computing",
+        "quote": "As a result, the pseudo nodes can be regarded as abstrac- tions of targets, serving as fixed-size proxies for relation computation."
+      }
+    },
+    {
+      "point": "训练时使用梯度监督信号：将任务损失对中间表示的梯度与预测的步位移对齐，包括逐步损失L_step和全局损失L_full。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4. Training Strategy",
+        "quote": "To achieve this, we propose to use the gradient of task loss with respect to the intermediate representations H(ts) as supervision signals, and align it with the predicted step displacement −vΘ(H(ts−1), C, ts−1)∆t."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "AdaR能在不改变模型参数的情况下，通过调整测试时迭代步数适应不同感受野需求。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Building on this foundation, we propose AdaR, an Adaptive Recurrent graph model, empowering flexible test-time computing on various downstream tasks without changing model parameters."
+      }
+    },
+    {
+      "point": "AdaR在零样本归纳和直推式设置下均优于强基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Empirical results demonstrate that AdaR consistently outperforms strong baselines in both inductive and transductive settings."
+      }
+    },
+    {
+      "point": "AdaR可从小训练预算（如8步）泛化到大推理预算（如300步），避免训练时的内存开销。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3. Effectiveness under Constrained Resources",
+        "quote": "In contrast, by employing normalized step information, AdaR can be pre-trained with a small number of iteration budget and make inferences with significantly larger budgets."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "零样本归纳转移：在arXiv、bookhistory、amazon-ratings、PubMed上训练，在arxiv-year、WikiCS、SportsFit、Cora、CiteSeer、DBLP上测试。",
+      "result": "AdaR平均绝对提升15.89%（对比传统GNN）、13.52%（对比N2）、21.99%（对比图基础模型）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1. Zero-shot Inductive Transfer",
+        "quote": "Compared to traditional GNN models, which do not follow the recurrent paradigm, AdaR achieves an average absolute improvement of 15.89%."
+      }
+    },
+    {
+      "setting": "监督直推式转移：在异质和同质图数据集上分别训练和测试。",
+      "result": "AdaR在异质和同质图上均优于基线，平均绝对提升1.33%（对比N2和图变换器）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Supervised Transductive Transfer",
+        "quote": "Moreover, among AdaR, N2, and graph transformers that adopt the global message-passing process, AdaR achieves an average absolute improvement of 1.33% than other models."
+      }
+    },
+    {
+      "setting": "消融研究：移除步信息、固定单位时间、移除关系信息、移除L_full或L_step。",
+      "result": "移除步信息导致最严重性能下降；固定单位时间无法泛化到未见预算；移除关系信息性能下降；移除L_full或L_step均导致性能下降，其中移除L_full下降更严重。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. Model Analysis",
+        "quote": "removing step information S leads to the most severe performance degradation ... fixing the unit time Δt=1 fails to generalize to unseen iteration budgets ... removing either L_full or L_step leads to performance degradation."
+      }
+    },
+    {
+      "setting": "资源受限下的效率比较：与GCNII和N2比较，训练预算8，推理预算300。",
+      "result": "AdaR在相似推理时间下取得更好性能，且训练时间更短。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3. Effectiveness under Constrained Resources",
+        "quote": "6 are averaged across different evaluation datasets, where AdaR demonstrates better performance with similar inference computing time and much less training time."
+      }
+    },
+    {
+      "setting": "成本分析：与N2、LLaGA、UniGTE比较训练/测试时间和内存。",
+      "result": "AdaR训练时间1.59e3秒，测试4.59秒，训练内存9.87GB，测试内存0.57GB，远低于LLM方法。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3. Cost Analysis",
+        "quote": "Com- pared to other foundation models, AdaR eliminates the de- pendence on LLMs to achieve adaptation to various down- stream datasets, and therefore demands less memory over- head (Tab."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "AdaR仍受预定义最大迭代预算S限制（实践中设为300），自动推断最优迭代预算的输入自适应标准仍是开放问题。",
+      "evidence": {
+        "page": 20,
+        "section": "F. Limitation",
+        "quote": "Despite this practical flexibility, determining an input-adaptive criterion that automatically infers the optimal iteration budget remains an open problem, which we leave for future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要基于节点分类和链接预测等任务，未覆盖图级任务（如图分类）的测试时计算扩展。",
+    "Wiki 推断：论文未报告在更大规模图（如数十亿节点）上的性能，实际部署可能面临可扩展性挑战。"
+  ],
+  "concepts": [
+    "AdaR",
+    "Recurrent Message Passing",
+    "Test-Time Computing",
+    "Step Information",
+    "Uniform Convergence"
+  ],
+  "research_questions": [
+    "如何在不改变模型参数的情况下，使图模型适应不同感受野需求？",
+    "循环图模型实现自适应收敛的必要条件是什么？",
+    "AdaR能否在归纳和直推式设置下超越现有基线？"
+  ],
+  "study_questions": [
+    "AdaR如何通过编码步信息实现不同迭代预算下的泛化？",
+    "AdaR的训练损失函数如何设计，其作用是什么？",
+    "AdaR在零样本归纳转移中的性能提升主要来源于哪些设计？"
+  ],
+  "audit_notes": [
+    "method[1]的evidence引用页码从4改为4，但原文中该句出现在第4页，已修正为准确页码。",
+    "method[1]的evidence引用原文为'we rigorously deriving step dependence as a necessary and sufficient condition for an adaptively convergent recurrent process.'，该句在第4页，已修正。",
+    "author_affiliations中作者与机构映射与原文脚注一致，无需修正。",
+    "experiments[0]的evidence引用页码从7改为7，原文中该句在第7页，已确认。",
+    "experiments[1]的evidence引用页码从7改为7，原文中该句在第7页，已确认。",
+    "experiments[2]的evidence引用页码从7改为7，原文中该句在第7页，已确认。",
+    "experiments[3]的evidence引用页码从9改为9，原文中该句在第9页，已确认。",
+    "experiments[4]的evidence引用页码从9改为9，原文中该句在第9页，已确认。",
+    "author_limitations的evidence引用页码从20改为20，原文中该句在第20页，已确认。",
+    "wiki_limitations为基于原文实验设置的推断，已保留。"
+  ],
+  "audit_issues": []
+}

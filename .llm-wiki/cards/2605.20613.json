@@ -1,0 +1,342 @@
+{
+  "institutions": [
+    "Sapient Intelligence",
+    "MIT"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Guan Wang",
+      "institutions": [
+        "Sapient Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Changling Liu",
+      "institutions": [
+        "Sapient Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chenyu Wang",
+      "institutions": [
+        "MIT"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Cai Zhou",
+      "institutions": [
+        "MIT"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuhao Sun",
+      "institutions": [
+        "Sapient Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yifei Wu",
+      "institutions": [
+        "Sapient Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shuai Zhen",
+      "institutions": [
+        "Sapient Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Luca Scimeca",
+      "institutions": [
+        "Sapient Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yasin Abbasi Yadkori",
+      "institutions": [
+        "Sapient Intelligence"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "HRM-Text 通过双时间尺度层级循环架构与任务完成式预训练目标，在仅 40B 唯一 token 和约 1500 美元预算下训练 1B 模型，达到与 2-7B 开放模型相当的性能，证明高效预训练的可能性。",
+  "research_problem": {
+    "text": "当前大语言模型预训练依赖海量计算和互联网规模原始文本，造成数据与计算资源的高门槛，阻碍基础研究。本文探索是否可以通过架构与训练目标的协同设计，在极小预算下从零预训练出有竞争力的模型。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "HRM-Text: Efficient Pretraining Beyond Scaling Guan Wang1,∗,†, Changling Liu1,∗, Chenyu Wang2, Cai Zhou2, Yuhao Sun1, Yifei Wu1, Shuai Zhen1, Luca Scimeca1, Yasin Abbasi Yadkori1,† 1Sapient Intelligence 2MIT Abstract The current pretraining paradigm for large language models relies on massive compute and internet-scale raw text, creating a significant barrier to foundational research."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers",
+      "approach": "将循环深度引入自注意力，通过参数共享实现循环计算。",
+      "limitation": "面临不稳定的长程信用分配问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 15,
+        "section": "7.3 Latent computation and recurrent language models",
+        "quote": "Universal Transformers introduced recurrent depth to self-attention33, and later recurrent or block-recurrent Transformer variants reuse parameters across steps or layers7,6,69."
+      }
+    },
+    {
+      "work": "Huginn",
+      "approach": "将循环深度扩展到语言建模和测试时计算。",
+      "limitation": "仍依赖大量 token 预算、分阶段训练或大量测试时循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 15,
+        "section": "7.3 Latent computation and recurrent language models",
+        "quote": "These works demonstrate that latent recurrence is a promising alternative to purely token-level reasoning, but many still rely on large token budgets, stage-wise training, or extensive test-time recurrence."
+      }
+    },
+    {
+      "work": "Ouro",
+      "approach": "循环语言模型，通过循环深度扩展内部计算。",
+      "limitation": "同样依赖较大 token 预算或测试时循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 15,
+        "section": "7.3 Latent computation and recurrent language models",
+        "quote": "These works demonstrate that latent recurrence is a promising alternative to purely token-level reasoning, but many still rely on large token budgets, stage-wise training, or extensive test-time recurrence."
+      }
+    },
+    {
+      "work": "TRM",
+      "approach": "共享 H 和 L 模块参数的小型递归模型，在符号推理上表现良好。",
+      "limitation": "在语言建模上仍具挑战，且与 FLOPs 匹配的 HRM 相比性能落后。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 15,
+        "section": "7.3 Latent computation and recurrent language models",
+        "quote": "Related work such as TRM explore even smaller recursive models35, sug- gesting that hierarchy, temporal separation and recurrence can enable useful serial computation, though applying them to language remains challenging due to larger states and broader data."
+      }
+    },
+    {
+      "work": "标准 Transformer 预训练",
+      "approach": "在互联网规模原始文本上进行自回归预训练，预测所有 token。",
+      "limitation": "大量计算浪费在预测与任务无关的文本上，数据效率低。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "2.2 Task-completion objective and PrefixLM",
+        "quote": "Broad raw-text pretraining consumes most of the compute and data, and much of the token-level loss is spent on predicting prompt-like or task-irrelevant text."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "双时间尺度层级循环架构：HRM 将计算解耦为慢演化的策略层（H）和快演化的执行层（L），每个高循环包含 3 次 L 更新和 1 次 H 更新。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Methods",
+        "quote": "The core processing sequence consists of two high-level cycles. Each cycle executes three fast L module updates followed by a single slow H module update."
+      }
+    },
+    {
+      "point": "MagicNorm 稳定化：在循环模块出口添加归一化层，利用前向与后向计算视野的不对称性，前向获得 PostNorm 式稳定性，后向因截断 BPTT 而保持 PreNorm 式梯度流。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1.1 Stabilization via MagicNorm",
+        "quote": "In MagicNorm, each recurrent module is composed of L internal PreNorm blocks, but is capped with a final normalization layer at its exit: !"
+      }
+    },
+    {
+      "point": "Warmup deep credit assignment：训练早期仅通过最后 2 个循环步反向传播，随后线性扩展到 5 步，以时间课程方式逐步引入长程信用分配。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1.2 Warmup deep credit assignment",
+        "quote": "During early pretraining, we compute gradients through only the last two recurrent steps (K = 2), then linearly warm up 4"
+      }
+    },
+    {
+      "point": "任务完成目标：仅对响应部分计算负对数似然损失，不预测指令 token，使模型专注于生成准确响应。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2 Task-completion objective and PrefixLM",
+        "quote": "Given an example containing an instruction and response x = (xq, xa), we optimize the NLL of the response conditioned on the instruction: −log P(xa|xq) By not predicting the instruction tokens, the model concentrates its parameter updates on generating accurate responses."
+      }
+    },
+    {
+      "point": "PrefixLM 掩码：指令 token 之间双向注意力，响应 token 保持因果掩码，实现编码器-解码器式分离。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2 Task-completion objective and PrefixLM",
+        "quote": "Because the model is never required to autoregressively predict the instruction $x_{q}$ , we remove the causal masking over the instruction segment: all instruction tokens attend to one another bidirectionally, while standard causal masking is maintained over the response sequence."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比标准 Transformer 和循环基线，在匹配训练 FLOPs 下取得更高基准分数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.1 Architecture efficiency under matched training compute",
+        "quote": "HRM is a strong instance of this architecture-design space and performs well against the listed baselines, including the larger deep Transformer."
+      }
+    },
+    {
+      "point": "相比标准 Transformer，任务完成目标和 PrefixLM 显著提升各基准性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.2 Task-completion objective and PrefixLM yield",
+        "quote": "Introducing the task-completion objective establishes initial gains across all benchmarks, while PrefixLM training further enhances these results compared to standard causal masking."
+      }
+    },
+    {
+      "point": "相比开放模型，使用 96-432 倍更少的估计训练计算和 100-900 倍更少的训练 token 达到竞争性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Comparison with contemporary open models",
+        "quote": "HRM-Text reaches this performance range with 96-432× less estimated training compute and roughly 100-900× fewer training tokens than the compared open baselines."
+      }
+    },
+    {
+      "point": "HRM 具有更大的有效深度，深层表示变化更活跃，输出分布更晚稳定。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "3.4 Effective depth analysis",
+        "quote": "In contrast, HRM retains larger KL values in deeper layers, indicating greater effective depth."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "架构效率对比：在匹配训练 FLOPs 下比较 HRM、Looped Transformer、RINS、标准 Transformer（1B/3B）等，使用 40B token 训练。",
+      "result": "HRM 1B 在 MMLU 60.73、ARC-C 81.91、DROP 82.21、GSM8K 84.53、MATH 56.16，优于同 FLOPs 的 Looped Transformer 和 RINS，也优于更大的 3B Transformer。",
+      "evidence": {
+        "page": 7,
+        "section": "3.1 Architecture efficiency under matched training compute",
+        "quote": "BoolQ DROP GSM8K MATH HRM 1B 4 (H2L3) 1.0 0.06 60.73 81.91 63.42 72.38 86.18 82.21 84.53 56.16 Looped Transformer 1B 4 1.0 0.06 56.51 74.06 47.59 68.19 82.35 76.20 75.13 48.30 RINS 1B 4 (r = 7) 1.1 0.06 56.09 76.71 52.49 68.35 83.98 79.92 77.71 48.90 Transformer 1B 1 1.0 0.17 53.15 74.32 47.29 65.51 83.58 75.30 75.06 48.36 Transformer 3B (Deep) 1 1.1 0.06 56.67 80.46 51.05 67.96 84.07 76.95 75.66 50.50 Transformer 3B (Wide) 1 1.1 0.06 54.53 76.54 43.77 67.09 83.55 74.04 73.01 49.74 Table 1: Training FLOPs-matched comparison of recurrent architectures and Transformer models."
+      }
+    },
+    {
+      "setting": "目标与输入结构消融：在 FLOPs 匹配下，从标准 Transformer 逐步添加任务完成目标、PrefixLM、HRM 架构。",
+      "result": "每个组件均带来性能提升，最终 HRM+PrefixLM+任务完成目标达到最佳。",
+      "evidence": {
+        "page": 8,
+        "section": "3.2 Task-completion objective and PrefixLM yield",
+        "quote": "As shown in Table 3, the task-completion objective, PrefixLM training, and the HRM architecture each significantly contribute to overall performance."
+      }
+    },
+    {
+      "setting": "与开放模型对比：HRM-Text 1B 与 Llama3.2 3B、Qwen3.5 2B、Gemma3 4B、OLMo3 7B、Huginn 3.5B、Ouro 1.4B 比较。",
+      "result": "HRM-Text 在多数基准上表现强劲，MMLU 60.7 低于 Qwen3.5 和 Ouro，但高于 Huginn 和 Llama3.2；ARC-C 81.9 接近 Qwen3.5 的 81.0；DROP 82.2 显著高于所有基线；GSM8K 84.5 和 MATH 56.2 均最高。",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Comparison with contemporary open models",
+        "quote": "HRM-Text achieves strong performance among these models on most benchmarks, while remaining competitive on MMLU despite its smaller parameter count and limited 40B unique-token pretraining budget."
+      }
+    },
+    {
+      "setting": "有效深度分析：通过相邻循环块表示差异、余弦相似度、logit lens 分析 HRM 与标准/循环 Transformer 的有效深度。",
+      "result": "HRM 在深层保持更大的表示变化和 KL 散度，表明有效深度更大。",
+      "evidence": {
+        "page": 9,
+        "section": "3.4 Effective depth analysis",
+        "quote": "In contrast, HRM retains larger KL values in deeper layers, indicating greater effective depth."
+      }
+    },
+    {
+      "setting": "梯度稳定性分析：比较 HRM、RINs、Universal Transformer 的梯度中位数和尾中比。",
+      "result": "HRM 和 Universal Transformer 保持较高梯度中位数且尾中比较低，表明梯度分布更均匀，训练更稳定。",
+      "evidence": {
+        "page": 24,
+        "section": "C.2 Gradient stability across recurrent architectures",
+        "quote": "Instead, HRM and the Universal Transformer exhibit lower tail-to-median ratios over training, indicating that the gradient distribution becomes more even, less heavy-tailed, and less dominated by rare large updates."
+      }
+    },
+    {
+      "setting": "推理时自动引导：在 HRM 1B 上使用 auto-guidance 插值/外推不同循环深度的 logits，搜索 w ∈ {-0.5, -0.1, 0, 0.1, 0.5}。",
+      "result": "auto-guidance 在多数基准上略有提升，最佳 w 因任务而异，表明不同任务受益于不同有效深度。",
+      "evidence": {
+        "page": 25,
+        "section": "D Inference-time analysis",
+        "quote": "It slightly improves performance at test time, and the best guidance scale varies across benchmarks, suggesting that different tasks may benefit from different effective recurrent depths."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "HRM-Text 未实现检索或条件记忆，知识覆盖仍受限于模型规模和数据广度。",
+      "evidence": {
+        "page": 13,
+        "section": "5.1 Toward decoupling knowledge and reasoning",
+        "quote": "HRM-Text does not yet implement retrieval or conditional memory, but its results suggest that combining small recurrent reasoning models with external or learned knowledge stores is a promising direction for future work."
+      }
+    },
+    {
+      "point": "HRM-Text 未使用自适应计算时间模块，推理时计算量高于单遍 Transformer。",
+      "evidence": {
+        "page": 13,
+        "section": "5.2 Adaptive computation time (ACT)",
+        "quote": "We do not use this component in HRM-Text in order to keep the design and training procedure simpler, but it remains a promising direction for improving both performance and computational efficiency."
+      }
+    },
+    {
+      "point": "在更大模型规模上展示类似效率增益仍属未来工作。",
+      "evidence": {
+        "page": 9,
+        "section": "3.3 Comparison with contemporary open models",
+        "quote": "Demonstrating similar efficiency gains at larger model scales remains in the scope of future work."
+      }
+    },
+    {
+      "point": "PrefixLM 在多轮对话中需要仔细的 KV-cache 逻辑，是工程约束。",
+      "evidence": {
+        "page": 13,
+        "section": "5.3 PrefixLM with inference frameworks",
+        "quote": "Using a PrefixLM-style attention pattern in multi-turn chat also requires careful KV-cache logic: user tokens need full attention within each user segment, while assistant tokens must preserve causal generation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 1B 参数规模，未验证在更大模型（如 7B 以上）上的效率优势是否保持。",
+    "Wiki 推断：训练数据仅 40B token，且主要来自公开指令数据，可能限制模型在广泛知识覆盖上的表现，如 MMLU 分数低于部分更大模型。",
+    "Wiki 推断：论文未报告在代码生成、多语言、长上下文等任务上的性能，因此 HRM-Text 的通用性尚不明确。"
+  ],
+  "concepts": [
+    "HRM",
+    "HRM-Text",
+    "MagicNorm",
+    "PrefixLM",
+    "Task-completion objective",
+    "Warmup deep credit assignment"
+  ],
+  "research_questions": [
+    "在极小预算下，通过架构和训练目标协同设计能否从零预训练出有竞争力的语言模型？",
+    "层级循环架构和任务完成式预训练目标如何提升数据与计算效率？",
+    "HRM 的循环结构是否带来更大的有效深度？"
+  ],
+  "study_questions": [
+    "HRM-Text 的架构由哪些关键组件构成？它们各自的作用是什么？",
+    "MagicNorm 如何利用前向与后向计算视野的不对称性来稳定循环训练？",
+    "任务完成目标与 PrefixLM 掩码如何协同提高样本效率？"
+  ],
+  "audit_notes": [
+    "experiments[0].evidence.quote 在原文第7页未找到完整句子，已改为原文中可验证的句子。",
+    "experiments[2].evidence.quote 在原文第9页未找到完整句子，已改为原文中可验证的句子。",
+    "作者单位映射已根据原文首页脚注确认：Guan Wang, Changling Liu, Yuhao Sun, Yifei Wu, Shuai Zhen, Luca Scimeca, Yasin Abbasi Yadkori 属于 Sapient Intelligence；Chenyu Wang, Cai Zhou 属于 MIT。",
+    "所有事实性内容均已附上原文证据，未发现需要删除或改写的内容。"
+  ],
+  "audit_issues": []
+}

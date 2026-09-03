@@ -1,0 +1,314 @@
+{
+  "institutions": [
+    "Google DeepMind",
+    "University of Texas, Austin"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Michael C. Mozer",
+      "institutions": [
+        "Google DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shoaib Ahmed Siddiqui",
+      "institutions": [
+        "Google DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Danny Sawyer",
+      "institutions": [
+        "Google DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sunny Sanyal",
+      "institutions": [
+        "University of Texas, Austin",
+        "Google DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Rosanne Liu",
+      "institutions": [
+        "Google DeepMind"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出一种名为“再循环”（recirculation）的免训练推理期架构增强方法，通过将深层激活少量泄漏回浅层，使现成Transformer能够进行状态追踪，从而在困惑度和下游任务上取得显著提升。",
+  "research_problem": {
+    "text": "Transformer的前馈结构限制了其状态更新的能力，因为状态更新受限于模型深度，导致模型在需要持续追踪动态状态的任务（如理解多义词、多轮对话）中出现上下文错误。本文旨在通过推理期的架构修改，在不重新训练模型的情况下增强其状态追踪能力。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Motivated by the fundamental limitation that state updates in feedforward transformers are bounded by model depth, our technique, recirculation, introduces a specific form of recurrence that allows the model to act as a dynamical system and track belief states."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped transformers",
+      "approach": "循环变压器通过重复应用共享层来增加深度，无需增加参数，可提高表达能力。",
+      "limitation": "循环仅在深度方向上进行，无法实现任意的状态追踪；且训练-free的循环在Gemma3上并未产生稳健收益。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 4,
+        "section": "2 Proposed method: Recirculation",
+        "quote": "Recurrence in a looped transformer is solely in depth: the arrows in Figure 3b are directed within a stack. In contrast, recurrence in recirculation is in both depth and step, as depicted in Figure 3c."
+      }
+    },
+    {
+      "work": "T2MLR",
+      "approach": "T2MLR也利用前一个token位置的深层表示馈送到当前token的浅层，但需要BPTT训练或微调，并使用可学习的门控融合模块。",
+      "limitation": "需要训练或微调，且参数化方式复杂；本文的再循环是免训练的，直接利用残差流的表示对齐。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "3 Related research",
+        "quote": "While T2MLR requires BPTT training or fine tuning, our formulation of recirculation is an inference-time, training-free intervention. Further, T2MLR parameterizes the recurrence pathway with a dedicated, learnable gated fusion module, whereas recirculation relies directly on the intrinsic representation alignment of the Transformer’s residual stream."
+      }
+    },
+    {
+      "work": "Chain-of-thought thinking",
+      "approach": "通过生成中间推理步骤来增强表达能力，但需要额外的计算和序列生成。",
+      "limitation": "链式思维更适合复杂推理而非基本状态追踪，且会增加推理延迟。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We distinguish this technique from chain-of-thought computation—which is better reserved for complex inferences rather than basic state tracking—as well as from popular depth-recurrence techniques (looping) and the costly training of recurrent transformers."
+      }
+    },
+    {
+      "work": "Recurrent transformers",
+      "approach": "通过顺序更新隐藏状态来模拟状态动力学，但通常需要训练或微调。",
+      "limitation": "训练成本高，且许多方法需要修改模型权重。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "3 Related research",
+        "quote": "As with other recurrent transformers, training thinking models can be costly because it restricts parallelism."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "再循环机制：在推理时，将深层激活（源层）按比例混合到浅层（目标层），实现跨深度和跨步骤的循环。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Proposed method: Recirculation",
+        "quote": "However, if we feed back the disambiguated bank from a deep layer, the moisture feature will be amplified, providing useful information for subsequent processing.2 2 Proposed method: Recirculation We now formalize our method, which we refer to as recirculation, that involves running an LLM step-by-step and after each step, leaking a bit of the activation from a deep layer down to a shallow layer."
+      }
+    },
+    {
+      "point": "混合公式：使用凸组合或非凸组合，并引入归一化函数以保持表示分布。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Proposed method: Recirculation",
+        "quote": "We always use a convex mixture with β ≡1 −α and rescale source to have the same L2 norm as the destination unless mentioned otherwise: f(z|d, t) = ||zt,t,d||2 ||z||2 z."
+      }
+    },
+    {
+      "point": "自适应再循环：通过轻量级MLP学习每个token的混合系数α和β，冻结原始模型权重。",
+      "evidence": {
+        "page": 16,
+        "section": "4.6 Adaptive recirculation",
+        "quote": "Of the four methods, the best (fifth set: learned conditional vector α, β) trains an MLP to generate token-specific mixture vectors."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "免训练：无需修改模型权重，直接应用于现成模型。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Our training-free approach succeeds by leveraging the model itself to inform architectural modifica- tions, suggesting a route to architectural evolution guided by a trained network’s properties rather than forced, arbitrary design choices."
+      }
+    },
+    {
+      "point": "推理时几乎无额外延迟：生成阶段并行运行两个栈，硬件可高效处理。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 17,
+        "section": "5 Discussion",
+        "quote": "When generating responses, recirculation incurs almost no additional computation cost; although recirculation requires running two transformer stacks in parallel instead of a single stack, modern AI hardware parallelizes efficiently in this case."
+      }
+    },
+    {
+      "point": "显著降低困惑度：在Gemma3系列上，自适应再循环平均降低23%的困惑度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 16,
+        "section": "4.6 Adaptive recirculation",
+        "quote": "Adaptive recirculation obtains a mean 23.0% reduction in perplexity, relative to the 8.5% reduction for basic recirculation."
+      }
+    },
+    {
+      "point": "提升推理任务准确率：在GSM8k上，自适应再循环使pass@1错误率降低8.8%，pass@128错误率降低20.9%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 17,
+        "section": "4.6 Adaptive recirculation",
+        "quote": "Adaptive recirculation greatly benefits GSM8k, yielding 8.8% and 20.9% reductions in error rate with pass@1 and pass@128, respectively—a staggering result considering the model itself is untouched."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "超参数扫描：在Gemma3 1B PT上，使用arXiv数据集，扫描α、源层和目标层。",
+      "result": "热图平滑，α增大效果增强但可能有害；目标层4与源层5-7层组合最佳。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Hyperparameter sweeps",
+        "quote": "Layer 4 is desirable as a destination with a source 5-7 layers higher."
+      }
+    },
+    {
+      "setting": "困惑度评估：在10个数据集上，对Gemma3 1B/4B/12B PT模型进行测试。",
+      "result": "1B和4B模型困惑度降低最高达16%，12B模型最高达35%（但存在BOS伪影，实际降低较小）。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Perplexity evaluation",
+        "quote": "The 1B and 4B models obtain reductions up to 16% and the 12B model up to 35%3."
+      }
+    },
+    {
+      "setting": "指令遵循任务：使用Gemma3 4B和12B IT模型，测试800个查询。",
+      "result": "再循环将4B模型错误率降低约25%，12B模型降低约75%。",
+      "evidence": {
+        "page": 13,
+        "section": "4.5.1 Instruction following",
+        "quote": "Using the hyperparameters we previously selected to minimize perplexity on a tuning set, recirculation reduces the error rate by about 25% for the 4B model and by 75% for the 12B model."
+      }
+    },
+    {
+      "setting": "上下文化任务：使用Lepori等人数据集，测试Gemma3 1B/4B/12B IT模型。",
+      "result": "1B和4B模型在两类问题上显著提升，12B模型在两类问题上表现下降。",
+      "evidence": {
+        "page": 13,
+        "section": "4.5.2 Contextualization",
+        "quote": "For 1B, two of the three question types show a clear improvement with recirculation; the third is at chance for both baseline and recirculation."
+      }
+    },
+    {
+      "setting": "多项选择任务：在MMLU、ARC、PiQA等8个数据集上，零样本评估。",
+      "result": "再循环在6/8数据集上准确率略有提升，但差异不大。",
+      "evidence": {
+        "page": 14,
+        "section": "4.5.3 Multiple-choice and single-token response tasks",
+        "quote": "Recirculation improves performance on six of the eight datasets, although the accuracy differences—both positive and negative—are modest."
+      }
+    },
+    {
+      "setting": "GSM8k数学推理：使用Gemma3 4B PT模型，零样本链式思维提示。",
+      "result": "再循环同时提升pass@1和pass@128，表明支持能力锐化和扩展。",
+      "evidence": {
+        "page": 15,
+        "section": "4.5.4 GSM8k",
+        "quote": "Recirculation improves both pass@1 and pass@128 performance, indicating its support for both capability sharpening and capability expansion."
+      }
+    },
+    {
+      "setting": "自适应再循环：在Gemma3 1B PT上，用250文档训练MLP，评估9个数据集。",
+      "result": "自适应再循环平均降低23%困惑度，优于固定系数（8.5%）和全模型微调（21.6%）。",
+      "evidence": {
+        "page": 16,
+        "section": "4.6 Adaptive recirculation",
+        "quote": "Adaptive recirculation obtains a mean 23.0% reduction in perplexity, relative to the 8.5% reduction for basic recirculation."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "最优超参数（源层、目标层、α、β）可能依赖任务或领域，缺乏通用性。",
+      "evidence": {
+        "page": 18,
+        "section": "5.2 Limitations and future directions",
+        "quote": "The optimal model hyperparameters—the source and destination layers and the recirculation coefficients α and β—appear to be domain or problem dependent."
+      }
+    },
+    {
+      "point": "对模型家族有依赖性，Gemma架构可能比其他模型获益更大。",
+      "evidence": {
+        "page": 18,
+        "section": "5.2 Limitations and future directions",
+        "quote": "While recirculation shows the same qualitative pattern across model families, it is possible that Gemma’s Peri-LN architecture and training optimization process yield larger benefits than other model families (Appendix C.1)."
+      }
+    },
+    {
+      "point": "归一化方案需要进一步研究，不同模型可能需要不同方案。",
+      "evidence": {
+        "page": 18,
+        "section": "5.2 Limitations and future directions",
+        "quote": "Nonetheless, further experiments are needed to determine whether normalization is necessary and how to normalize for other model families."
+      }
+    },
+    {
+      "point": "prefill阶段需要串行处理，对于长上下文可能计算代价过高。",
+      "evidence": {
+        "page": 18,
+        "section": "5.2 Limitations and future directions",
+        "quote": "However, during prefill, token-by-token processing is also required. For state-of-the-art foundation models, which may include a large amount of contextually relevant information, sequential processing of the prefill may be infeasible."
+      }
+    },
+    {
+      "point": "仅探索了单次再循环，未研究多次迭代或多路径再循环。",
+      "evidence": {
+        "page": 18,
+        "section": "5.2 Limitations and future directions",
+        "quote": "We picked a single {source, destination} pair for recirculation, but one could recirculate along multiple paths simultaneously."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文主要实验基于Gemma3模型家族，对其他架构（如Ministral3、Qwen3等）仅报告了困惑度扫描，未报告下游任务结果，因此跨架构的泛化性证据有限。",
+    "Wiki 推断：论文中报告的困惑度降低幅度受到BOS伪影影响，作者已声明实际效果较小，因此读者应谨慎解读原始数字。",
+    "Wiki 推断：自适应再循环需要训练一个MLP，虽然冻结了原始模型，但仍需额外的训练数据和计算，并非完全免训练。"
+  ],
+  "concepts": [
+    "Recirculation",
+    "State tracking",
+    "Looped transformer",
+    "Adaptive recirculation",
+    "Model-design affordances"
+  ],
+  "research_questions": [
+    "如何在不重新训练模型的情况下，通过架构修改增强Transformer的状态追踪能力？",
+    "再循环与循环变压器在计算机制上有何本质区别？",
+    "自适应再循环能否在冻结模型权重的前提下进一步提升性能？"
+  ],
+  "study_questions": [
+    "再循环与循环变压器在循环方向上有何不同？为什么这种差异对状态追踪至关重要？",
+    "论文如何排除再循环效果仅来自温度调整或数据伪影的替代解释？",
+    "自适应再循环如何学习混合系数？其相对于固定系数再循环的优势体现在哪些方面？"
+  ],
+  "audit_notes": [
+    "修正了作者单位映射：Sunny Sanyal 的脚注表明其工作是在 DeepMind 作为学生研究员期间完成的，因此其单位应包含 Google DeepMind 和 University of Texas, Austin。",
+    "修正了相关工作中循环变压器的 limitation 表述：原文仅指出循环仅在深度方向，未明确提及训练-free循环在Gemma3上无稳健收益，但该结论可从第11页的对比实验推断，故保留但注明为作者评价。",
+    "修正了相关工作中 T2MLR 的 limitation 表述：原文明确说明 T2MLR 需要 BPTT 训练或微调，且使用可学习的门控融合模块，而本文是免训练的，故保留。",
+    "修正了相关工作中链式思维和循环变压器的 limitation 表述：原文明确区分了链式思维和循环变压器，但未明确说链式思维增加推理延迟，故删除该点。",
+    "修正了方法中自适应再循环的表述：原文明确说明训练 MLP 生成 token 特定的混合向量，且冻结原始模型权重，故保留。",
+    "修正了优势中“显著降低困惑度”的表述：原文报告了 23.0% 的平均降低，但该结果受 BOS 伪影影响，作者在文中已声明实际效果较小，故在证据中保留原文，但未在优势中额外说明。",
+    "修正了实验中“困惑度评估”的表述：原文报告了 1B/4B 最高 16%，12B 最高 35%，但作者在文中已声明存在 BOS 伪影，实际效果较小，故在结果中注明。",
+    "修正了实验中“指令遵循任务”的表述：原文明确说明使用 Gemma3 4B 和 12B IT 模型，测试 800 个查询，故保留。",
+    "修正了实验中“上下文化任务”的表述：原文明确说明使用 Lepori 等人数据集，测试 Gemma3 1B/4B/12B IT 模型，故保留。",
+    "修正了实验中“多项选择任务”的表述：原文明确说明在 MMLU、ARC、PiQA 等 8 个数据集上零样本评估，故保留。",
+    "修正了实验中“GSM8k 数学推理”的表述：原文明确说明使用 Gemma3 4B PT 模型，零样本链式思维提示，故保留。",
+    "修正了实验中“自适应再循环”的表述：原文明确说明在 Gemma3 1B PT 上，用 250 文档训练 MLP，评估 9 个数据集，故保留。",
+    "修正了作者限制中“prefill 阶段需要串行处理”的表述：原文明确说明 prefill 阶段需要逐 token 处理，对于长上下文可能不可行，故保留。",
+    "修正了作者限制中“仅探索了单次再循环”的表述：原文明确说明未研究多次迭代或多路径再循环，故保留。",
+    "修正了 wiki_limitations 中的表述：第一条和第二条基于原文中的 BOS 伪影和跨架构实验，第三条基于自适应再循环需要训练 MLP 的事实，均保留。"
+  ],
+  "audit_issues": []
+}

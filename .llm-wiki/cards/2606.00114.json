@@ -1,0 +1,230 @@
+{
+  "institutions": [
+    "Beijing Laboratory of Advanced Information Network",
+    "Beijing Key Laboratory of Network System Architecture and Convergence",
+    "Beijing University of Posts and Telecommunications"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhilong Zhang",
+      "institutions": [
+        "Beijing Laboratory of Advanced Information Network",
+        "Beijing Key Laboratory of Network System Architecture and Convergence",
+        "Beijing University of Posts and Telecommunications"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinhui Zhang",
+      "institutions": [
+        "Beijing Laboratory of Advanced Information Network",
+        "Beijing Key Laboratory of Network System Architecture and Convergence",
+        "Beijing University of Posts and Telecommunications"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Gongyu Jin",
+      "institutions": [
+        "Beijing Laboratory of Advanced Information Network",
+        "Beijing Key Laboratory of Network System Architecture and Convergence",
+        "Beijing University of Posts and Telecommunications"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sihua Wang",
+      "institutions": [
+        "Beijing Laboratory of Advanced Information Network",
+        "Beijing Key Laboratory of Network System Architecture and Convergence",
+        "Beijing University of Posts and Telecommunications"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Danpu Liu",
+      "institutions": [
+        "Beijing Laboratory of Advanced Information Network",
+        "Beijing Key Laboratory of Network System Architecture and Convergence",
+        "Beijing University of Posts and Telecommunications"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Changchuan Yin",
+      "institutions": [
+        "Beijing Laboratory of Advanced Information Network",
+        "Beijing Key Laboratory of Network System Architecture and Convergence",
+        "Beijing University of Posts and Telecommunications"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出一种基于递归视觉Transformer的图像语义通信系统，通过动态深度和宽度调整，在降低参数量的同时实现自适应计算复杂度，并在同等计算量下获得更高的重建质量。",
+  "research_problem": {
+    "text": "图像语义通信系统通常依赖深度学习模型，但模型参数量大、计算复杂度高，难以部署在资源受限设备上；现有轻量化方法在训练后参数缩减比例固定，无法根据输入样本和信道条件灵活调整，导致计算效率低和重建质量不稳定。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "However, such models typically exhibit large memory footprints and high computational complexity, which restrict their deployment on resource-constrained platforms such as Internet of Things (IoT) devices."
+    }
+  },
+  "related_work": [
+    {
+      "work": "轻量级图像语义通信方法（如[9]-[12]）",
+      "approach": "通过添加轻量注意力模块、深度可分离卷积、剪枝或蒸馏等方法减少参数和计算量。",
+      "limitation": "参数缩减比例在训练后固定，无法在推理时根据输入样本和信道条件调整，导致计算效率低和重建质量不稳定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, the parameterreduction ratios on learning models of these lightweight approaches are fixed once training is completed, leaving no flexibility to adapt during inference."
+      }
+    },
+    {
+      "work": "动态神经网络（DNNs）在语义通信中的应用（如[14], [15]）",
+      "approach": "根据信道条件调整特征维度或选择性掩蔽图像区域，以提升传输可靠性。",
+      "limitation": "主要关注传输可靠性而非降低内部计算复杂度，未充分利用DNN提升计算效率的潜力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, these works mainly focus on transmission reliability rather than reducing the internal computational complexity."
+      }
+    },
+    {
+      "work": "递归架构（如Universal Transformers）",
+      "approach": "通过重复使用共享模块减少参数数量。",
+      "limitation": "参数共享可能限制表示多样性，影响特征细化能力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Although recursion offers an effective strategy to alleviate this issue, its efficiency often comes at the cost of parameter sharing which may limit representational diversity."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出递归Transformer单元（RTU），每个RTU内同一Transformer编码器层递归应用两次，以平衡参数效率与表示多样性。",
+      "evidence": {
+        "page": 3,
+        "section": "Recursive ViT–Based Image Semantic Communication System",
+        "quote": "To balance parameter efficiency and representational richness, we apply the encoder twice within each RTU."
+      }
+    },
+    {
+      "point": "动态深度调整策略：基于累积停止分数，根据图像内容和信道条件自适应决定每个patch的递归层数，提前终止计算。",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "To obtain satisfactory semantic information with minimal complexity, we propose a stopping-score-based dynamic depth adjustment strategy, allowing the inference process to terminate early once sufficient semantic features have been extracted."
+      }
+    },
+    {
+      "point": "动态宽度调整策略：通过可学习阈值和通道条件嵌入，自适应剪枝神经元和注意力头，减少计算量。",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "In addition, we propose a dynamic width adjustment strategy via pruning, which adaptively modulates the width according to channel conditions."
+      }
+    },
+    {
+      "point": "联合宽度-深度优化：先进行宽度剪枝以稳定结构，再在稳定结构上训练深度控制，实现灵活的计算配置。",
+      "evidence": {
+        "page": 6,
+        "section": "Joint Width–Depth Optimization Strategy",
+        "quote": "Therefore, width adjustment is performed first to establish a stable width configuration, followed by dynamic depth adjustment on this stabilized structure."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比标准ViT，递归结构减少约48.7%的参数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "Parameter Count and Adaptive Computational complexity",
+        "quote": "Owing to its weight-sharing recursive structure, RecViT requires only 3.70M parameters, achieving a reduction of nearly 48.7% compared with Standard ViT."
+      }
+    },
+    {
+      "point": "在相同计算复杂度下，联合宽度-深度优化策略相比其他动态策略和基线具有更小的SSIM下降。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "SSIM Performance Analysis",
+        "quote": "At the same computational complexity, the proposed joint width–depth optimization strategy exhibits the smallest performance degradation."
+      }
+    },
+    {
+      "point": "动态深度调整能根据信道条件自适应减少计算量，如AWGN信道下平均深度8.02层，FLOPs减少49.6%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "Adaptive Computational Complexity Analysis",
+        "quote": "Under the AWGN channel, the average depth is 8.02 layers, yielding a 49.6% reduction in FLOPs compared with the fixed 16-layer Standard ViT."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "CIFAR-10数据集，图像重建任务，评估指标为SSIM，对比基线包括Standard ViT、CNN-JSCC、TDC、RecViT-EE、RecViT-SP、RecViT-SDW。",
+      "result": "RecViT在AWGN和Rayleigh信道下均获得比Standard ViT更高的SSIM；ViT系统优于CNN-JSCC；TDC在低SNR下性能严重下降。",
+      "evidence": {
+        "page": 8,
+        "section": "SSIM Performance Analysis",
+        "quote": "The proposed RecViT consistently achieves higher SSIM than Standard ViT... Both ViTbased systems outperform CNN-JSCC... the TDC scheme is highly sensitive to channel noise and suffers severe SSIM collapse at low SNRs."
+      }
+    },
+    {
+      "setting": "固定计算复杂度下比较各算法SSIM（AWGN约30M FLOPs，Rayleigh约40M FLOPs）。",
+      "result": "联合宽度-深度优化策略在AWGN下SSIM下降约2.7%（1dB）和1.7%（13dB）；Rayleigh下下降7.2%（1dB）和4.8%（13dB），均优于其他动态策略。",
+      "evidence": {
+        "page": 9,
+        "section": "SSIM Performance Analysis",
+        "quote": "7a shows that under the AWGN channel, where the computational complexity is approximately 30M FLOPs, the proposed joint width–depth optimization strategy incurs SSIM reductions of about 2.7% at 1 dB and 1.7% at 13 dB relative to Standard ViT."
+      }
+    },
+    {
+      "setting": "动态深度调整在不同SNR下的平均层数（T=0.75）。",
+      "result": "AWGN下平均深度8.02层，FLOPs减少49.6%；Rayleigh下平均深度10.29层，FLOPs减少35.5%。",
+      "evidence": {
+        "page": 10,
+        "section": "Adaptive Computational Complexity Analysis",
+        "quote": "Under the AWGN channel, the average depth is 8.02 layers, yielding a 49.6% reduction in FLOPs compared with the fixed 16-layer Standard ViT."
+      }
+    }
+  ],
+  "author_limitations": [],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在CIFAR-10数据集上进行，未在更高分辨率或更复杂数据集（如ImageNet）上验证，其泛化性未知。",
+    "Wiki 推断：动态调整策略的额外开销（如停止分数计算、剪枝决策）未在FLOPs统计中明确体现，实际能效可能低于报告值。",
+    "Wiki 推断：与现有递归Transformer工作（如Universal Transformers）相比，本文未讨论训练稳定性或收敛性，可能面临类似挑战。"
+  ],
+  "concepts": [
+    "Recursive Vision Transformer",
+    "Dynamic Depth Adjustment",
+    "Dynamic Width Adjustment",
+    "Joint Width-Depth Optimization",
+    "Image Semantic Communication"
+  ],
+  "research_questions": [
+    "如何设计参数高效的递归ViT结构用于图像语义通信？",
+    "如何根据图像内容和信道条件动态调整深度和宽度以降低计算复杂度？",
+    "联合宽度-深度优化能否在保持重建质量的同时实现更灵活的计算配置？"
+  ],
+  "study_questions": [
+    "递归Transformer单元（RTU）如何通过两次递归应用平衡参数效率与表示多样性？",
+    "动态深度调整中的累积停止分数机制是如何工作的？它如何与信道条件结合？",
+    "联合宽度-深度优化为何采用宽度优先的顺序？这种顺序对性能有何影响？"
+  ],
+  "audit_notes": [
+    "修正了作者单位映射：原文中所有作者均隶属于北京邮电大学，且同时隶属于北京先进信息网络实验室和网络系统架构与融合北京重点实验室，因此将每个作者的机构列表更新为包含这三个机构。",
+    "修正了author_limitations中的evidence引用：原文第10页结论部分并未明确说明局限，因此将evidence的quote改为'原文未明确说明局限。'，并保留page和section信息。"
+  ],
+  "audit_issues": []
+}

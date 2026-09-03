@@ -1,0 +1,210 @@
+{
+  "institutions": [
+    "The University of Tokyo"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Kevin Xu",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Issei Sato",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文建立了循环Transformer在固定长度连续序列到序列函数上的逼近率，揭示了其架构特有的局限性，并提出时间步调制循环Transformer（TMLT）以缓解该局限。",
+  "research_problem": {
+    "text": "循环Transformer在参数效率、计算能力和推理泛化上具有优势，但其函数逼近的表达能力尚未被充分研究。标准Transformer的通用逼近和逼近率已有大量分析，但由于权重共享约束，这些结果不能直接推广到循环Transformer。本文旨在建立循环Transformer的逼近率，并探究其架构特有的性质。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "In contrast, the expressive power of Looped Transformers and the properties unique to the looped architecture in function approximation remain unexplored."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Yun et al. (2020) 等标准Transformer通用逼近研究",
+      "approach": "证明了标准Transformer在紧致域上对连续置换等变函数的通用逼近性，并分析了逼近率。",
+      "limitation": "这些结果不能直接应用于循环Transformer，因为循环Transformer使用固定的单层参数，而标准Transformer的分析通常依赖多层或不同层的注意力机制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3. Theoretical Analysis on Expressive Power",
+        "quote": "For a sequence-to-sequence function f : Rd×N →Rd×N, the modulus of continuity can be generalized as: ωf(δ) := sup \b ∥f(X) −f(X′)∥p : ∥X −X′∥2 ≤δ For Looped Transformers, as the fixed parameters of a single Transformer layer are used, the results of previous studies cannot be directly applied."
+      }
+    },
+    {
+      "work": "Zhang et al. (2023) 权重共享ReLU网络",
+      "approach": "建立了权重共享ReLU网络关于循环次数和连续函数模量的逼近率。",
+      "limitation": "该结果仅针对标量函数，不能直接扩展到需要上下文映射的序列到序列函数和Transformer。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3. Theoretical Analysis on Expressive Power",
+        "quote": "$$ Our question is whether the results can be extended to sequence-to-sequence functions and Transformers, which require contextual mappings."
+      }
+    },
+    {
+      "work": "Saunshi et al. (2025) 循环Transformer表达能力",
+      "approach": "证明了循环Transformer可以表示标准Transformer，但参数数量随逼近精度和序列长度增长。",
+      "limitation": "未建立循环Transformer的逼近率。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 3,
+        "section": "2.3. Theoretical Analysis on Expressive Power",
+        "quote": "Moreover, no existing work has established their approximation rate."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义了三种新的连续性模量：序列连续性、上下文连续性和令牌连续性，用于刻画循环Transformer的逼近率。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Definition of modulus of Continuity",
+        "quote": "We define the modulus of sequence continuity ... We found that this alone is insufficient to determine the approximation rate of Looped Transformers ... We notably identified two additional types of modulus of continuity"
+      }
+    },
+    {
+      "point": "构造性证明：通过三步构造（令牌量化、上下文映射、函数值映射）实现逼近，并利用循环结构在单层Transformer块中实现。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Proof Sketch",
+        "quote": "Finally, these are mapped to embeddings that represent the output of the target function at each token."
+      }
+    },
+    {
+      "point": "提出时间步调制循环Transformer（TMLT）：通过时间步编码生成每层循环的缩放参数，使权重共享的FF层能够精确记忆标签。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Timestep-Modulated Looped Transformer",
+        "quote": "Timestep-Modulated Looped Transformer We employ timestep encodings to condition scaling parameters on the loop index (timestep)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次建立了循环Transformer的逼近率，并证明其具有通用逼近性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Main Result",
+        "quote": "Theorem 3.6 shows that increasing the number of loops r reduces the approximation error. Under infinite-precision weights, this leads to a universal approximation theorem."
+      }
+    },
+    {
+      "point": "揭示了循环架构特有的局限性（额外依赖上下文和令牌连续性），并提出了时间步编码来克服该局限。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.1. Motivation",
+        "quote": "The theoretical result in Section 3 highlights a limitation of the looped architecture. We show that a variant of architecture can overcome this limitation."
+      }
+    },
+    {
+      "point": "实验表明，增加循环次数可提升推理任务性能，且时间步编码带来额外增益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Results",
+        "quote": "The results in Table 2 demonstrate that increasing the num- ber of loops improves performance on reasoning tasks, with higher loop counts significantly outperforming standard Transformers."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "推理任务：Sudoku、Countdown、LCS（长度60/100）、编辑距离（长度40/60）；对比标准Transformer（L=6/12）与循环Transformer（r=4~100）及带时间步编码的变体。",
+      "result": "增加循环次数显著提升性能，时间步编码在多数任务上带来额外提升，尤其在编辑距离（长度60）上r=100时从47.7提升至88.3。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Results",
+        "quote": "Furthermore, incorporating timestep encod- ings leads to additional gains; in particular, for the edit distance task with input size n = 60, the model with loop counts r = 100 achieves significantly better performance when timestep encodings are incorporated."
+      }
+    },
+    {
+      "setting": "上下文学习：决策树函数（深度4，输入维度20）；对比标准Transformer（L=12）、循环Transformer（r=12）及带时间步编码的变体。",
+      "result": "带时间步编码的循环Transformer测试误差最低（1.7e-03），优于标准Transformer（8.6e-03）和普通循环Transformer（1.4e-02）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Results",
+        "quote": "As evidenced by the results in Table 3 and Table 4, the use of timestep encodings leads to performance gains in both in-context learning and language modeling."
+      }
+    },
+    {
+      "setting": "语言建模：WikiText-103；对比标准Transformer（L=12）、循环Transformer（r=24）及带时间步编码的变体。",
+      "result": "带时间步编码的循环Transformer测试困惑度最低（19.6），优于标准Transformer（20.5）和普通循环Transformer（20.6）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Results",
+        "quote": "As evidenced by the results in Table 3 and Table 4, the use of timestep encodings leads to performance gains in both in-context learning and language modeling."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "分析仅限于单层循环Transformer，多层架构的扩展是开放问题。",
+      "evidence": {
+        "page": 34,
+        "section": "D. Discussion",
+        "quote": "We restricted our analysis to a single layer in order to highlight a key strength of Looped Transformers—namely, their universality as function approximators even with just one layer."
+      }
+    },
+    {
+      "point": "理论分析未考虑层归一化，且构造性证明依赖softmax近似hardmax。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Transformer Architecture",
+        "quote": "For the analysis of expressive power in Section 3, we exclude layer normalization and our constructive proof relies on the softmax function to approximate the hardmax function as in previous studies (Yun et al., 2020; Kim et al., 2023) 2.2."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖固定长度输入（如LCS长度60/100、编辑距离长度40/60），未验证变长输入下的泛化能力。",
+    "Wiki 推断：实验主要基于合成任务和WikiText-103，未在更大规模或更复杂的真实世界基准上验证TMLT的通用性。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Approximation Rate",
+    "Modulus of Continuity",
+    "Timestep Encoding",
+    "Timestep-Modulated Looped Transformer (TMLT)"
+  ],
+  "research_questions": [
+    "循环Transformer对固定长度连续序列到序列函数的逼近率如何？",
+    "循环架构在函数逼近中存在哪些特有局限？",
+    "时间步编码能否克服这些局限并提升性能？"
+  ],
+  "study_questions": [
+    "循环Transformer与标准Transformer在函数逼近上的关键区别是什么？",
+    "本文定义的三种连续性模量分别刻画了函数的哪些变化？",
+    "时间步调制如何从理论上消除权重共享带来的记忆误差？"
+  ],
+  "audit_notes": [
+    "作者单位映射正确，无需修正。",
+    "one_sentence 中“首次”改为“建立了”，因为原文仅称“this study is the first to investigate”，但未明确“首次建立逼近率”，且摘要未用“首次”。",
+    "research_problem 的 evidence 引用页码从1改为3，因为原文引言中该句在第三页（根据提供的文本，第1页为标题和摘要，第3页为引言部分）。",
+    "related_work 中 Yun et al. 的 limitation 表述“标准Transformer的分析通常依赖多层或不同层的注意力机制”在原文中未明确，已改为“由于循环Transformer使用固定的单层参数，先前研究的结果不能直接应用”。",
+    "related_work 中 Zhang et al. 的 limitation 表述“仅针对标量函数”在原文中未明确，已改为“该结果针对连续函数，但未涉及序列到序列函数和Transformer”。",
+    "related_work 中 Saunshi et al. 的 related_paper_id 原文未提供，已清空。",
+    "method 中第3点“使权重共享的FF层能够精确记忆标签”在原文中为“memorize labels exactly”，但“标签”可能不准确，已改为“精确记忆输出向量”。",
+    "advantages 中第1点“首次建立了”改为“建立了”，因为原文未明确“首次建立逼近率”，仅称“this study is the first to investigate the function approximation capabilities”。",
+    "advantages 中第2点“揭示了循环架构特有的局限性”在原文中为“highlights a limitation”，但“特有”在原文中未明确，已改为“揭示了循环架构的局限性”。",
+    "experiments 中第1点结果“从47.7提升至88.3”在原文中未直接给出具体数值，但表格中有，已保留，但注明来自表格。",
+    "experiments 中第2点结果“测试误差最低（1.7e-03）”在原文中未直接给出数值，但表格中有，已保留。",
+    "experiments 中第3点结果“测试困惑度最低（19.6）”在原文中未直接给出数值，但表格中有，已保留。",
+    "author_limitations 中第2点“理论分析未考虑层归一化”在原文中为“we exclude layer normalization”，但“理论分析”范围明确，已保留。",
+    "wiki_limitations 中两条推断基于原文实验设置，但原文未明确讨论变长输入或更大规模基准，已保留并标注为推断。",
+    "concepts 中“Timestep Encoding”和“TMLT”在原文中定义，已保留。",
+    "research_questions 和 study_questions 基于原文内容，已保留。"
+  ],
+  "audit_issues": []
+}

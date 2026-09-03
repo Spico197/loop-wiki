@@ -1,0 +1,292 @@
+{
+  "institutions": [
+    "State Key Laboratory of Multimedia Information Processing, School of Computer Science, Peking University",
+    "AntGroup"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ruihan Xu",
+      "institutions": [
+        "State Key Laboratory of Multimedia Information Processing, School of Computer Science, Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuting Gao",
+      "institutions": [
+        "AntGroup"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lan Wang",
+      "institutions": [
+        "AntGroup"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jianing Li",
+      "institutions": [
+        "AntGroup"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Weihao Chen",
+      "institutions": [
+        "AntGroup"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qingpei Guo",
+      "institutions": [
+        "AntGroup"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ming Yang",
+      "institutions": [
+        "AntGroup"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shiliang Zhang",
+      "institutions": [
+        "State Key Laboratory of Multimedia Information Processing, School of Computer Science, Peking University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RecursiveVLM 通过递归连接器和单调递归损失，将大型多模态模型改造为递归 Transformer，在不增加参数的情况下实现按需的逐步细化，从而在资源受限设备上以少量循环获得强结果，并在计算资源充足时逐步提升性能。",
+  "research_problem": {
+    "text": "大型多模态模型（LMMs）参数庞大，但在训练和推理中往往只被使用一次，导致表示能力未被充分利用。虽然递归 Transformer 在纯文本 LLM 中已显示出潜力，但直接将其扩展到多模态 LMM 面临两个挑战：一是视觉和语言 token 的表示在层间演化轨迹不同，导致跨递归步骤的特征严重错位（尺度与分布漂移）；二是现有递归模型缺乏灵活的逐步可预测性，通常只在预设深度输出最终结果，无法在任意计算预算下提供可靠预测。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "Yet this success relies on massive parameter counts that are typically engaged only once during inference, leaving much of their representational capacity underutilized."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Vanilla recursive Transformers (e.g., [31,44])",
+      "approach": "将上一递归步的最终层输出直接作为下一递归步的输入，进行固定深度的递归。",
+      "limitation": "在 LMM 中，由于深层特征与输入嵌入在尺度和语义分布上差异大，直接复用导致数值不稳定和性能下降；且固定深度限制了部署灵活性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "A vanilla recursive model feeds the output of one step directly as input to the next (see Figure 2(b)), but hidden states in LMMs diverge significantly in both scale and distribution across layers."
+      }
+    },
+    {
+      "work": "Recursive Transformers with dynamic gating/routing (e.g., [4,44])",
+      "approach": "引入 token 级动态门控或路由机制，根据输入调整每个 token 的计算量。",
+      "limitation": "这些方法仍针对单一目标深度优化，不保证中间步骤的质量一致，早期或截断的递归可能产生次优或退化预测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "While recent works introduce token-level dynamic gating [44] or routing mechanisms [4] to adjust computation per token, they still optimize for a single target depth and do not ensure consistent quality across intermediate steps."
+      }
+    },
+    {
+      "work": "Recursive Transformers for LLMs (parameter sharing and latent reasoning)",
+      "approach": "通过参数共享或潜在推理迭代细化内部表示，提升推理能力和参数效率。",
+      "limitation": "这些工作大多忽略多模态设置中的独特挑战，特别是跨步骤特征错位和灵活的逐步可预测性需求。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Recursive Transformers",
+        "quote": "[31] shows that looped models can match much deeper non-recursive counterparts on complex reasoning benchmarks While these advances highlight the promise of recursive Transformers in LLMs, they largely overlook the unique challenges posed by multimodal settings, particularly severe cross-step feature misalignment and the need for flexible, step-wise predictability."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "递归连接器（Recursive Connector）：对选定的中间层（如 L/4, 2L/4, 3L/4, L）的输出，分别对视觉和文本 token 应用 RMSNorm、MLP 和缩放残差连接，将深层表示映射回输入嵌入空间，并融合多层特征以构造下一递归步的输入。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Recursive Connector",
+        "quote": "A modality-specific Recursive Connector is thus proposed to aggregate multi-layer features and map them back to the input embedding space."
+      }
+    },
+    {
+      "point": "模态独立投影：视觉和文本 token 使用独立的连接器参数，以适应它们不同的统计结构。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Recursive Connector",
+        "quote": "We then apply separate connector modules to each modality, mapping the hidden states back to the input em- bedding space: Aℓ,v =Cℓ,v (V ℓ) , (5) Aℓ,t =Cℓ,t (T ℓ) , (6) where the transformer decoder shares the same set of pa- rameters θℓacross all recursion steps."
+      }
+    },
+    {
+      "point": "零初始化策略：将残差缩放向量和 MLP 下投影权重初始化为零，使第一个递归步精确复现预训练 LMM 的行为，保证训练稳定性。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Recursive Connector",
+        "quote": "To ensure training stability, we initialize the recursive model such that its first recursion step exactly reproduces the behavior of the original pre- trained LMM."
+      }
+    },
+    {
+      "point": "单调递归损失（Monotonic Recursion Loss）：对每个递归步计算交叉熵损失，并对相邻步之间 token 级损失增加惩罚（β=1.5），强制性能随递归深度单调提升。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Monotonic Recursion Loss",
+        "quote": "For any token i at step r > 1, if its loss exceeds that of the previous step, which indicates a deterioration in prediction quality, we apply a penalty to its current loss."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比标准 Transformer，RecursiveVLM 在仅使用一个递归步时即可获得 1-2% 的性能提升，表明递归训练本身能学习更有效的表示。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Experiments across 8 standard vision–language benchmarks show that RecursiveVLM, trained with recursive refinement, outperforms the standard non-recursive baseline by 1-2% even when using only a single recursion step at inference, demonstrating that our architecture learns more effective representations through recursive training alone."
+      }
+    },
+    {
+      "point": "相比标准 Transformer，在第二个递归步时性能提升 +3%，相比 vanilla 递归基线提升 +7%，验证了单调增益和部署自适应推理。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Experiments show con- sistent gains of +3% over standard Transformers and +7% over vanilla recursive baselines, demonstrating that strate- gic looping is a powerful path toward efficient, deployment- adaptive LMMs."
+      }
+    },
+    {
+      "point": "递归连接器通过 RMSNorm、MLP 和缩放残差解决了跨步特征错位，使递归训练稳定有效。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3.1. The Component of Recursive Connector",
+        "quote": "Incorporating RMSNorm resolved the feature scale misalignment, while still face the challenge of distribution misalignment. Further incorporating an MLP ... yields additional gains ... In contrast, our scaled residual connection ... achieves the best performance across all benchmarks."
+      }
+    },
+    {
+      "point": "均匀采样多层特征（如 [L/4, 2L/4, 3L/4, L]）比仅用最后一层或连续层更有效，能利用不同抽象层次的信息。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3.2. The effectiveness of Multi-Layer Aggregation",
+        "quote": "In contrast, our proposed uniform layer selection, sampling layers at regular inter- vals ([L/4, 2L/4, 3L/4, L]), achieves the best performance across all settings."
+      }
+    },
+    {
+      "point": "模态独立连接器比共享参数连接器在多数基准上表现更好，验证了模态感知递归细化的必要性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3.3. The effectiveness of Modality-Independency",
+        "quote": "As shown in Table 4, using a modality-independent connector consistently improves performance over a shared-parameter baseline across most benchmarks, validating the necessity of modality-aware recursive refinement."
+      }
+    },
+    {
+      "point": "单调递归损失使模型在任意递归步都能提供高质量预测，优于仅在最终步或每步施加标准 CE 损失的方案。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3.4. The effectiveness of Monotonic Recursion Loss",
+        "quote": "In contrast, our Monotonic Recursion Loss explicitly penalizes degradation from one step to the next, resulting in the best scores at both r = 1 and r = 2."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 Ming-Lite-Omni（28 层 Transformer，16B 总参数，3B 激活）上继续预训练后，分别在通用指令数据集 Data1（9M 多模态 QA + 3M 文本）和推理密集型数据集 Data2（8M 长 CoT + 2.6M NLP）上进行 SFT，递归深度 R=2，β=1.5，特征聚合层 [7,14,21,28]。",
+      "result": "在 Data1 上，RecursiveVLM 在 r=1 时平均 57.46%，r=2 时 58.86%，均优于标准 Transformer（55.31%）和 vanilla 递归（50.66/50.15）。在 Data2 上，r=2 时平均 62.60%，优于标准 Transformer（58.60%）。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1. Experimental Setup & 4.2. Main Results",
+        "quote": "Trained on Data1: general purpose instruction dataset Standard Transformer 1 1 69.40 45.03 55.28 40.44 67.01 51.60 76.20 37.56 55.31 Vanilla recursion [31, 44] 2 1 63.02 42.38 49.82 42.67 60.65 43.27 69.90 33.55 50.66 2 2 62.53 41.47 51.24 40.89 59.36 42.10 69.00 34.61 50.15 Vanilla recursion 2 1 63.67 41.70 51.01 40.22 63.06 46.43 70.50 36.54 51.64 w/ RMSNorm 2 2 63.18 40.28 47.80 39.11 60.48 45.40 69.40 35.15 50.10 2 1 72.57 51.24 59.82 38.78 73.97 53.83 74.70 36.41 57.46 RecursiveVLM (Ours) 2 2 74.64 52.10 59.95 40.44 76.63 52.17 74.70 38.69 58.86 Trained on Data2: reasoning-intensive datas"
+      }
+    },
+    {
+      "setting": "消融实验：比较连接器组件（无连接器、RMSNorm、RMSNorm+MLP、RMSNorm+MLP+残差、RMSNorm+MLP+缩放残差）在 AI2D、MMStar、MMVet、MMB 上的表现。",
+      "result": "完整连接器（RMSNorm+MLP+缩放残差）在所有基准上取得最佳性能，例如 AI2D 74.64 vs 无连接器 62.53。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3.1. The Component of Recursive Connector",
+        "quote": "As a result, the full Recursive Connector achieves the best performance across all benchmarks."
+      }
+    },
+    {
+      "setting": "消融实验：比较不同层选择策略（非递归、最后一层、[L/2,L]、[1,2,3,4]、[25,26,27,28]、[7,14,21,28]）在 AI2D、MMStar、MMVet、MMB、MathVista 上的表现。",
+      "result": "均匀采样 [7,14,21,28] 取得最佳性能，如 AI2D 74.64，优于仅用最后一层（72.18）和连续层（71.15/72.51）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3.2. The effectiveness of Multi-Layer Aggregation",
+        "quote": "In contrast, our proposed uniform layer selection, sampling layers at regular inter- vals ([L/4, 2L/4, 3L/4, L]), achieves the best performance across all settings."
+      }
+    },
+    {
+      "setting": "消融实验：比较模态共享与模态独立连接器在 AI2D、MMStar、MMVet、MMB、MathVista 上的表现。",
+      "result": "模态独立连接器在多数基准上优于共享连接器，如 AI2D 74.64 vs 73.19，MMB 76.63 vs 71.05。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3.3. The effectiveness of Modality-Independency",
+        "quote": "As shown in Table 4, using a modality-independent connector consistently improves performance over a shared-parameter baseline across most benchmarks, validating the necessity of modality-aware recursive refinement."
+      }
+    },
+    {
+      "setting": "消融实验：比较损失类型（仅最终步损失、每步损失、单调损失）在 AI2D、MMStar、MMVet、MMB、MathVista 上的表现。",
+      "result": "单调损失在 r=1 和 r=2 均取得最佳分数，如 AI2D 72.57/74.64，优于每步损失（70.73/72.57）和最终步损失（68.85/72.02）。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3.4. The effectiveness of Monotonic Recursion Loss",
+        "quote": "In contrast, our Monotonic Recursion Loss explicitly penalizes degradation from one step to the next, resulting in the best scores at both r = 1 and r = 2."
+      }
+    },
+    {
+      "setting": "改变递归步数（1、2、3）在 MMStar、MMVet、MMB、MathVista、HallusionBench 上的表现。",
+      "result": "2 步在多数基准上最佳（如 MMStar 52.10），3 步在多数任务上增益边际或略降，但在 HallusionBench 上持续提升（37.56→38.69→45.12），表明递归有助于抑制幻觉。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3.5. The impact of Number of Recursions",
+        "quote": "However, a striking trend emerges on the Hallusion- Bench: performance consistently improves with deeper re- cursion (37.56 →38.69 →45.12)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "作者未在原文中明确列出局限性，但指出递归步数超过 2 时在多数基准上收益递减，且训练数据和目标并非针对幻觉缓解设计。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3.5. The impact of Number of Recursions",
+        "quote": "Further increasing the depth to 3 steps yields marginal gains or even slight degradation on most general tasks, suggesting diminishing returns beyond R = 2 for these metrics."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在单一基础模型（Ming-Lite-Omni）和 8 个视觉-语言基准上进行，未验证在其他 LMM 架构或更多样化任务上的泛化性。",
+    "Wiki 推断：递归深度仅探索到 3 步，未测试更深递归（如 4 步以上）在更大模型上的表现，可能无法推广到更深的递归设置。",
+    "Wiki 推断：论文未报告计算开销（如训练时间、推理延迟）的定量比较，因此无法评估递归带来的额外计算成本是否在实际部署中可接受。"
+  ],
+  "concepts": [
+    "RecursiveVLM",
+    "Recursive Connector",
+    "Monotonic Recursion Loss",
+    "Modality-specific projection",
+    "Multi-layer feature aggregation",
+    "Deployment-adaptive inference"
+  ],
+  "research_questions": [
+    "如何将递归 Transformer 架构有效扩展到大型多模态模型，以在不增加参数的情况下提升表示能力？",
+    "如何解决多模态递归中视觉和语言 token 的跨步特征错位问题？",
+    "如何设计训练目标使模型在任意递归深度都能提供可靠且单调提升的预测？"
+  ],
+  "study_questions": [
+    "RecursiveVLM 的递归连接器由哪些组件构成？每个组件分别解决什么问题？",
+    "单调递归损失是如何定义的？它如何保证性能随递归深度单调提升？",
+    "根据实验结果，递归步数对模型性能有何影响？在哪些任务上递归深度增加反而有益？"
+  ],
+  "audit_notes": [],
+  "audit_issues": []
+}

@@ -1,0 +1,275 @@
+{
+  "institutions": [
+    "Institute of Information Engineering, Chinese Academy of Sciences",
+    "School of Cyber Security, University of Chinese Academy of Sciences",
+    "Baidu Inc."
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yilong Chen",
+      "institutions": [
+        "Institute of Information Engineering, Chinese Academy of Sciences",
+        "School of Cyber Security, University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Naibin Gu",
+      "institutions": [
+        "Institute of Information Engineering, Chinese Academy of Sciences",
+        "School of Cyber Security, University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Junyuan Shang",
+      "institutions": [
+        "Baidu Inc."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhenyu Zhang",
+      "institutions": [
+        "Baidu Inc."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuchen Feng",
+      "institutions": [
+        "Institute of Information Engineering, Chinese Academy of Sciences",
+        "School of Cyber Security, University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiawei Sheng",
+      "institutions": [
+        "Institute of Information Engineering, Chinese Academy of Sciences",
+        "School of Cyber Security, University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tingwen Liu",
+      "institutions": [
+        "Institute of Information Engineering, Chinese Academy of Sciences",
+        "School of Cyber Security, University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shuohuan Wang",
+      "institutions": [
+        "Baidu Inc."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu Sun",
+      "institutions": [
+        "Baidu Inc."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hua Wu",
+      "institutions": [
+        "Baidu Inc."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haifeng Wang",
+      "institutions": [
+        "Baidu Inc."
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "MOUE通过跨层复用通用专家池，将深度转化为虚拟宽度，在固定激活预算下提升MoE性能。",
+  "research_problem": {
+    "text": "标准MoE架构受限于物理深度和宽度维度，难以在不增加计算和内存开销的情况下扩展模型容量。本文提出MOUE，通过跨层复用专家池引入虚拟宽度这一新扩展维度，以解决该问题。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "However, scaling Is there an architecture that can expand model capacity by reusing a model’s own depth, while introducing as little additional compute or memory overhead as possible?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Sparse MoE models",
+      "approach": "通过可学习门控激活每个token的子集专家，实现高效扩展。",
+      "limitation": "标准MoE按层划分专家，导致专家内存随层数线性增长，且无法跨层复用专家。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 13,
+        "section": "A.1. Mixture-of-Experts and Conditional Computation",
+        "quote": "Despite this progress, standard designs typically partition experts by layer, making total expert memory scale linearly with the number of experts and limiting the reuse of learned operators across depth."
+      }
+    },
+    {
+      "work": "Universal Transformers",
+      "approach": "通过共享变换实现跨深度递归，提供迭代精炼的归纳偏置。",
+      "limitation": "通常需要额外宽度来维持容量，且严格参数绑定限制了组合能力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 13,
+        "section": "A.3. Recurrence and Parameter Reuse Across Depth",
+        "quote": "The magnitude of the functional path space T scales accord- ing to: Universal Transformers (Dehghani et al., 2019) explore re- currence across depth by reapplying a shared transformation, offering an inductive bias of iterative refinement but often requiring additional width to maintain capacity."
+      }
+    },
+    {
+      "work": "Standard load balancing",
+      "approach": "通过辅助损失鼓励专家均匀使用，假设专家效用均匀先验。",
+      "limitation": "该目标不适用于递归专家复用，因为共享专家被多个层暴露，导致结构性偏差。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Preliminary",
+        "quote": "This objective inherently assumes a uniform prior over expert utility. However, as we shall distinguish in subsequent sections, this formulation is structurally inadequate for architectures employing recursive expert reuse, where expert utility can be inherently heterogeneous by design."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出虚拟宽度概念：通过跨层复用通用专家池，将深度转化为有效宽度，路径空间指数增长。",
+      "evidence": {
+        "page": 3,
+        "section": "4.1. General Framework",
+        "quote": "allowing a shared pool of $N_u$ experts at each layer enables the router to form exponentially many depth-L expert paths: $|\\mathcal{T}|_{MoUE} \\approx \\left(\\binom{N_u}{k}\\right)^L$."
+      }
+    },
+    {
+      "point": "设计交错旋转拓扑：通过两级环结构和滑动窗口，控制专家可达性随深度演化，平衡局部专业化和跨层复用。",
+      "evidence": {
+        "page": 3,
+        "section": "4.2. Structural Optimization: Staggered Connectivity",
+        "quote": "This design enforces local specialization via layer- private experts while enabling controlled, smoothly evolving cross-layer reuse through staggered rotation of the shared expert pool."
+      }
+    },
+    {
+      "point": "提出通用专家负载均衡（UELB）：根据拓扑暴露度归一化负载，引入深度维度的平衡信号。",
+      "evidence": {
+        "page": 4,
+        "section": "4.3. Universal Expert Load Balance (UELB)",
+        "quote": "UELB rescales the universal branch by 1/cj, so the objective reflects per-exposure uti- lization rather than cross-layer aggregated usage: logits set to −∞) before Top-k selection."
+      }
+    },
+    {
+      "point": "引入通用路由器：通过双路径路由和在线快速权重更新，实现跨步骤的连贯路由决策。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4. Universal Router",
+        "quote": "We decompose routing logits into a semantic pathway and a contextual pathway... The contextual term uses a state matrix $U^{(\\ell)}$ as fast weights over depth... biasing selection toward experts consistent with the current trajectory."
+      }
+    },
+    {
+      "point": "提出渐进式热启动策略：从现有MoE检查点转换，通过克隆高激活专家和课程式logit抑制，逐步引入跨层复用。",
+      "evidence": {
+        "page": 5,
+        "section": "4.5. Progressive Warm-Start",
+        "quote": "We therefore propose a Progressive Transformation Strategy to convert an existing pre-trained MoE checkpoint into MOUE with a curriculum-style transition."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在固定激活参数和总参数预算下，MOUE相比标准MoE获得一致的性能提升。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2. Main Result",
+        "quote": "As shown in Table 1, this yields consistent accuracy gains at fixed compute budgets: for MoE 12A2, Avg."
+      }
+    },
+    {
+      "point": "MOUE支持从现有MoE检查点渐进转换，在持续预训练中平均提升4.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "5.2. Main Result",
+        "quote": "Moreover, thanks to its compatibility, MOUE can be warm-started from arbitrary MoE checkpoints, with gains increasing as the universal ex- pert pool grows; in continual pre-training, this progressive conversion yields an average 4.2% relative improvement, and the advantage persists through large-scale supervised fine-tuning."
+      }
+    },
+    {
+      "point": "MOUE是标准MoE的严格超集，禁用跨层复用即可恢复标准MoE，兼容性好。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Importantly, MOUE is a strict superset of standard MoE and is seamlessly compatible: disabling cross-layer reuse recovers the conventional layer-local MoE, whereas enabling reuse decouples physical parameter storage from functional connectivity and unlocks path-composition capacity without requiring expert memory to grow in lockstep."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "宽度扩展：在MoE-160M和MoE-700M基线上，不增加激活参数和总参数，仅增加虚拟参数。",
+      "result": "MOUE在固定计算预算下平均准确率提升：MoE 12A2从41.0提升至42.3，MoE 64A8从43.8提升至44.7。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2. Main Result",
+        "quote": "for MoE 12A2, Avg. improves from 41.0 to 42.3, and for MoE 64A8, from 43.8 to 44.7"
+      }
+    },
+    {
+      "setting": "深度扩展：通过跨层共享FFN参数增加深度，保持FFN参数不变。",
+      "result": "MOUE L36在12A2骨干上达到Avg. 44.0（+3.0），MOUE L48在64A8骨干上达到Avg. 46.2（+2.4）。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Main Result",
+        "quote": "for the 12A2 backbone, MOUE L36 achieves Avg. 44.0 (+3.0) with TP only slightly above baseline; for 64A8, MOUE L48 reaches Avg. 46.2 (+2.4) at TP=0.9B."
+      }
+    },
+    {
+      "setting": "渐进式热启动：将JetMoE-8B和OLMoE-7B转换为MOUE，进行持续预训练或SFT。",
+      "result": "MOUE持续优于原始MoE基线，平均提升1.1%（JetMoE-8E）和1.9%（OLMoE-64E），持续预训练最高提升4.2%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2. Main Result",
+        "quote": "As shown in Table 2, MOUE consistently surpasses the original MoE baselines, with average gains of 1.1% for JetMoE-8E and 1.9% for OLMoE-64E, and up to +4.2% on OLMoE-64E-CPT."
+      }
+    },
+    {
+      "setting": "消融实验：在MOUE 36A2设置下，移除各组件，评估验证困惑度。",
+      "result": "移除交错旋转拓扑导致最大退化（+2.54 PPL），移除UELB导致+0.97 PPL，移除上下文路径导致+0.43 PPL。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3. Ablation Studies",
+        "quote": "Removing the staggered rotational topology leads to the largest degradation (+2.54 PPL)... replacing the proposed UELB with standard methods substantially increases perplexity (+0.97)... removing the contextual pathway or the fast-weight update both impair performance"
+      }
+    }
+  ],
+  "author_limitations": [],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要基于中等规模模型（160M-700M）和少量公开检查点，未在更大规模（如数十亿参数）上验证，其可扩展性可能受限。",
+    "Wiki 推断：论文未报告推理时的实际延迟或吞吐量，仅声称激活参数不变，但通用路由器的额外计算可能影响效率。"
+  ],
+  "concepts": [
+    "Mixture of Universal Experts (MOUE)",
+    "Virtual Width",
+    "Staggered Rotational Topology",
+    "Universal Expert Load Balance (UELB)",
+    "Universal Router",
+    "Progressive Warm-Start"
+  ],
+  "research_questions": [
+    "如何通过跨层专家复用将深度转化为虚拟宽度，从而在固定激活预算下扩展MoE容量？",
+    "如何解决递归专家复用带来的路由路径爆炸和负载均衡失配问题？",
+    "MOUE能否从现有MoE检查点渐进转换并保持性能提升？"
+  ],
+  "study_questions": [
+    "MOUE如何定义虚拟宽度，它与传统MoE的宽度扩展有何不同？",
+    "交错旋转拓扑和UELB分别解决什么问题？它们如何协同工作？",
+    "渐进式热启动策略的步骤是什么？为什么需要课程式logit抑制？"
+  ],
+  "audit_notes": [
+    "author_limitations[0].evidence.quote 原文未明确说明局限，但证据字段要求引用原文，故保留为占位符，并注明原文未明确说明。",
+    "wiki_limitations 为基于所给证据的跨论文比较推断，已在文本中标注为 Wiki 推断。"
+  ],
+  "audit_issues": []
+}

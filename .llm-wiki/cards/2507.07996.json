@@ -1,0 +1,198 @@
+{
+  "institutions": [
+    "Department of Computer Science, University of Maryland, College Park"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ziyue Li",
+      "institutions": [
+        "Department of Computer Science, University of Maryland, College Park"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yang Li",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Tianyi Zhou",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "本文提出Chain-of-Layers (CoLa)，通过蒙特卡洛树搜索在测试时为每个样本动态跳过或重复预训练LLM的层，从而在无需微调的情况下同时提升推理准确率和效率。",
+  "research_problem": {
+    "text": "预训练LLM在推理时对所有样本使用固定深度架构，未考虑样本难度差异，导致简单任务计算冗余、困难任务深度不足。本文研究能否在测试时通过跳过、重复和重排层来动态调整模型深度，以提升泛化能力和效率。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Modern Transformer architectures, such as large language models (LLMs), have demonstrated unprecedented generalization capabilities on diverse downstream tasks such as reading comprehension and reasoning [18]. However, their architectures always stay the same during inference for all different tasks and test samples, despite their difference in difficulty, complexity, and distribution gap from the training task/data [17, 6]."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Layer Pruning and Early-Exit Neural Networks",
+      "approach": "静态剪枝或动态提前退出，如LayerDrop、FastBERT、DeeBERT等，通过跳过层或提前停止来加速推理。",
+      "limitation": "这些方法只允许跳过层，不允许重复使用层，且通常需要特殊训练或微调。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "These early-exit networks achieve significant speedups on NLP tasks by adaptively reducing depth per input."
+      }
+    },
+    {
+      "work": "Looped Transformer and Recurrent Depth",
+      "approach": "通过循环或重复层来使Transformer深度自适应，如Universal Transformer、Looped Transformer等。",
+      "limitation": "这些方法需要特殊架构设计和从头训练，而本文关注纯测试时适应。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Unlike our approach, they require special architecture design and training from scratch, whereas our work focuses on pure test-time adaptation."
+      }
+    },
+    {
+      "work": "Dynamic Routing and Modular Inference",
+      "approach": "将网络视为模块集合，通过门控或路由动态选择路径，如MoE、Routing Experts等。",
+      "limitation": "这些方法通常需要学习路由或专家，而本文发现预训练层即使未经专门训练也能作为模块使用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Interestingly, our work suggests that transformer layers can function effectively as modules even without being specifically trained for that purpose."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "CoLa将预训练LLM的每一层视为可独立操作的模块，通过跳过或重复层来构建每个样本的自定义层链。",
+      "evidence": {
+        "page": 3,
+        "section": "3 MCTS for Optimizing CoLa with Adaptive Depths",
+        "quote": "3 MCTS for Optimizing CoLa with Adaptive Depths Our approach, Chain-of-Layers (CoLa), treats a pretrained LLM's layers as building blocks to be composed dynamically per input."
+      }
+    },
+    {
+      "point": "使用蒙特卡洛树搜索（MCTS）来探索层路径空间，平衡利用与探索，并加入路径长度惩罚以鼓励紧凑路径。",
+      "evidence": {
+        "page": 4,
+        "section": "3 MCTS for Optimizing CoLa with Adaptive Depths",
+        "quote": "To explore this space efficiently, we frame path construction as a symbolic search problem and use MCTS to discover optimal execution plans per input."
+      }
+    },
+    {
+      "point": "MCTS的状态是部分或完整的层序列，动作包括跳过或重复连续块（k层，k∈{1,2,3,4}），最终路径长度受限。",
+      "evidence": {
+        "page": 4,
+        "section": "3 MCTS for Optimizing CoLa with Adaptive Depths",
+        "quote": "Each action modifies a contiguous block of layers: skipping k layers or repeating a block of k layers r times, where k, r ∈{1, 2, 3, 4}."
+      }
+    },
+    {
+      "point": "搜索目标使用UCB分数，包含利用项、探索项和长度惩罚项，以平衡准确率和效率。",
+      "evidence": {
+        "page": 4,
+        "section": "3 MCTS for Optimizing CoLa with Adaptive Depths",
+        "quote": "We define the UCB score for node selection as: s +c UCB(P) = Q(P) ln V v(P) − λ||P|| N | {z } Length Penalty v(P) | {z } Exploitation where Q(P) is the cumulative reward for path P, v(P) is the visit count, V is the total simulations, c balances exploration, λ scales the path-length penalty, and ||P|| is the number of layers used."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "与静态固定深度模型相比，CoLa允许为不同输入提供更灵活的动态架构，结合快速路径（跳过）和慢速路径（重复）。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Compared to a static model of a fixed depth, CoLa allows shortcut paths (fast thinking), recurrence of the same layer(s) (slow thinking), and combining both, offering more flexible, dynamic architectures for different inputs."
+      }
+    },
+    {
+      "point": "实验证明CoLa在多个数据集和模型上显著提升准确率，尤其在困难任务上，且无需训练任何参数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Layer Composition in CoLa Enhances Both Generalization and Efficiency",
+        "quote": "Our full method, which searches over both skipping and recurrence decisions, consistently achieves the highest accuracy on all datasets and models."
+      }
+    },
+    {
+      "point": "CoLa能纠正原始模型的错误，且纠正后的路径往往更短，表明存在大量冗余计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Layer Composition in CoLa Enhances Both Generalization and Efficiency",
+        "quote": "CoLa’s error correction often leads to even fewer layers than keeping originally correct predictions, indicating severe “overthinking” in depth."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "模型：LLaMA-3-3B/8B（基础版和指令微调版）、OLMoE-1B-7B（基础版和指令微调版）；数据集：ARC-Easy、ARC-Challenge、DART-Math（难度1-5）；零样本设置，冻结权重。",
+      "result": "CoLa（跳过+重复）在所有数据集和模型上均取得最高准确率，例如LLaMA-3-8B-Instruct在DART-2上从25.2%（仅跳过）和22.0%（仅重复）提升到66.2%。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Layer Composition in CoLa Enhances Both Generalization and Efficiency",
+        "quote": "These gains are especially large on harder DART-Math datasets: for example, on DART-2, the LLaMA-3-8B-Instr model improves from 25.2% (skip-only) and 22.0% (recurrence-only) to 66.2% with the full space—nearly a threefold increase."
+      }
+    },
+    {
+      "setting": "分析CoLa路径深度：比较C→C（正确到正确）和W→C（错误到正确）的平均深度。",
+      "result": "W→C路径通常比C→C更短，且两者都显著低于全模型深度，表明纠正错误不需要更多计算，而是重新配置路径。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Layer Composition in CoLa Enhances Both Generalization and Efficiency",
+        "quote": "Interestingly, W→C paths tend to be shorter than C→C ones—both in total and non-recurrent depth."
+      }
+    },
+    {
+      "setting": "分析层使用模式：不同模型规模（3B vs 8B）和任务难度下的层选择、跳过率和重复次数。",
+      "result": "3B模型层使用呈V形（早期和晚期层主导），8B模型更平滑且更均匀；任务越难，层使用越均匀。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Layer Engagement: Selection, Skipping, and Recurrence",
+        "quote": "In the 3B model, layer usage follows a clear V-shape: early and late layers dominate, while middle layers are suppressed."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "作者未明确列出局限性，但提到OLMoE的绝对改进较小，可能因为其已有稀疏专家选择。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Layer Composition in CoLa Enhances Both Generalization and Efficiency",
+        "quote": "Although the absolute improvement from CoLa is somewhat smaller compared to dense models, this is likely due to the fact that OLMoE already employs sparse expert selection at each layer, leaving less room for further compression or expansion."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在数学和常识推理基准（ARC、DART-Math）上评估，未涵盖其他任务类型（如代码、翻译、对话），因此CoLa的泛化性可能受限于这些领域。",
+    "Wiki 推断：搜索使用每输入200次模拟，计算开销可能较大，实际部署时可能不划算，尤其对于实时推理场景。",
+    "Wiki 推断：方法依赖MCTS搜索，对于每个测试样本都需要搜索，可能无法直接扩展到大规模推理或流式处理。"
+  ],
+  "concepts": [
+    "Chain-of-Layers (CoLa)",
+    "Monte Carlo Tree Search (MCTS)",
+    "Test-Time Depth Adaptation",
+    "Layer Skipping",
+    "Layer Recurrence",
+    "Adaptive Computation"
+  ],
+  "research_questions": [
+    "预训练LLM能否在测试时通过跳过或重复层来动态调整深度，从而提升准确率和效率？",
+    "MCTS能否有效搜索CoLa路径，找到比原始模型更优的层组合？",
+    "不同模型规模和任务难度下，层使用模式如何变化？"
+  ],
+  "study_questions": [
+    "CoLa方法的核心思想是什么？它如何利用预训练模型的层来构建动态架构？",
+    "MCTS在CoLa搜索中扮演什么角色？其UCB目标函数如何平衡准确率和路径长度？",
+    "实验结果表明CoLa在哪些任务上提升最大？为什么跳过和重复的组合优于单独使用？"
+  ],
+  "audit_notes": [],
+  "audit_issues": []
+}

@@ -1,0 +1,386 @@
+{
+  "institutions": [
+    "Aleph Alpha Research, Heidelberg, Germany",
+    "Lab1141, Germany",
+    "Technical University of Munich, Germany",
+    "Research Group Social Computing, Technical University of Munich, Germany",
+    "Computer Science Department, TU Darmstadt, Germany",
+    "Hessian.AI, Germany"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jonas Knupp",
+      "institutions": [
+        "Aleph Alpha Research",
+        "Lab1141",
+        "Technical University of Munich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jan Hendrik Metzen",
+      "institutions": [
+        "Aleph Alpha Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jeremias Bohn",
+      "institutions": [
+        "Research Group Social Computing, Technical University of Munich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Georg Groh",
+      "institutions": [
+        "Research Group Social Computing, Technical University of Munich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kristian Kersting",
+      "institutions": [
+        "Computer Science Department, TU Darmstadt",
+        "Hessian.AI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出深度循环注意力混合（Dreamer）框架，通过结合序列注意力、深度注意力和稀疏专家注意力，缓解深度循环模型中的隐藏尺寸瓶颈，从而在语言推理任务上以更少的训练数据和计算资源取得优于强基线的准确率。",
+  "research_problem": {
+    "text": "深度循环（DR）通过跨深度共享参数实现潜在推理，但存在两个主要瓶颈：层尺寸瓶颈（密集DR模型难以扩展）和隐藏尺寸瓶颈（恒定隐藏状态限制复杂潜在推理）。现有工作缺乏FLOP、参数和内存匹配的基线，且未充分利用深度循环。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract and Introduction",
+      "quote": "However, prior work lacks combined FLOP-, parameter-, and memory-matched baselines, underutilizes depthrecurrence due to partially fixed layer stacks, and ignores the bottleneck of constant hidden-sizes that restricts many-step latent reasoning."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers (Dehghani et al., 2018)",
+      "approach": "引入深度循环Transformer，奠定基础。",
+      "limitation": "缺乏FLOP匹配测试，使用密集DR核心，扩展困难。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "(2018) While laying the groundwork, they miss FLOP-matched tests and use a dense DR core, making scaling intractable."
+      }
+    },
+    {
+      "work": "Sparse Universal Transformer (Tan et al., 2023)",
+      "approach": "使用稀疏MoE解决DR的可扩展性。",
+      "limitation": "缺乏FLOP匹配和自然语言推理测试。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "However, they still lack FLOP-matching and testing of natural language reasoning."
+      }
+    },
+    {
+      "work": "MoEUT (Csordas et al., 2024)",
+      "approach": "进行更严格和更大规模的稀疏DR实验。",
+      "limitation": "缺乏稀疏基线进行公平比较，且依赖多层DR核心。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2405.16039",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "However, they lack sparse baselines for fair comparisons. Moreover, they rely on multi-layer DR cores, in contrast to our minimal, modular single-layer architecture."
+      }
+    },
+    {
+      "work": "ReXMoE (Tan et al., 2025) and Megrez2 (Li et al., 2025)",
+      "approach": "重用MoE专家跨部分相邻深度，形成部分/块状DR。",
+      "limitation": "部分DR阻止深度泛化和开放式潜在推理。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "However, the partial DR prevents depth-generalized and open-ended latent reasoning."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers (Bae et al., 2025)",
+      "approach": "使用深度特定的LoRA适配器作为松弛。",
+      "limitation": "同样受限于部分DR。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "The same limitation applies to work of Bae et al. (2025), exploring DR with depth-specific LoRA-adapters as relaxation."
+      }
+    },
+    {
+      "work": "Scaling up Test-Time Compute with Latent Reasoning (Geiping et al., 2025)",
+      "approach": "在DR核心周围使用专用编码器/解码器。",
+      "limitation": "使用密集模型，且未解决隐藏尺寸瓶颈。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "In contrast, we show that purely a single-layer DR core is sufficient."
+      }
+    },
+    {
+      "work": "Perceiver (Jaegle et al., 2021)",
+      "approach": "通过交叉注意力将输入序列与潜在循环维度解耦。",
+      "limitation": "训练不能沿输出序列朴素并行化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "However, training is not naively parallelizable across the output sequence."
+      }
+    },
+    {
+      "work": "Coconut (Hao et al., 2024)",
+      "approach": "在序列维度生成连续潜在token。",
+      "limitation": "不支持序列并行训练，且增加序列长度导致内存和计算开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "However, this neither supports naive sequence-parallel training nor leverages knowledge-reuse across depths. Moreover, latent steps extend the sequence length, thus increase memory and compute requirements."
+      }
+    },
+    {
+      "work": "DenseNet (Huang et al., 2017)",
+      "approach": "探索所有层之间的跳跃连接。",
+      "limitation": "仅用于浅层视觉卷积网络，不是深度注意力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "As precursor to depth attention (DA), Huang et al. (2017) explores skip connections between all layers, although only for shallow convolution networks for vision."
+      }
+    },
+    {
+      "work": "DenseFormer (Pagliardini et al., 2024)",
+      "approach": "用固定学习权重平均前层隐藏状态。",
+      "limitation": "不是真正的点积深度注意力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "A different approach by Pagliardini et al. (2024) averages hidden-states from previous layers, weighted by fixed learned weights. ... All these methods still do not resemble proper dot-product attention along the depth."
+      }
+    },
+    {
+      "work": "Layer Attention (Fang et al., 2023) and AILA (Claster et al., 2025)",
+      "approach": "使用真正的深度注意力。",
+      "limitation": "仅探索小模型，且缺乏严格匹配的消融。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "In contrast, Fang et al. (2023) and Claster et al. (2025) do use such proper DA. However, they only explore small models for vision, timeseries, or sentiment analysis. Moreover, these works do not provide tightly FLOP-, parameter-, and memory-matched ablations."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出深度循环注意力混合（Dreamer）框架，统一序列注意力（SA）、深度注意力（DA）和稀疏专家注意力（EA）为注意力混合。",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "After formulating MoEs as expert attention (EA), we arrive at a unified view of SA, DA, and EA as an attention mixture over sequence, depth, and experts."
+      }
+    },
+    {
+      "point": "深度注意力（DA）沿深度维度应用注意力，缓解隐藏尺寸瓶颈，类似于序列注意力缓解RNN的隐藏尺寸瓶颈。",
+      "evidence": {
+        "page": 3,
+        "section": "Methods",
+        "quote": "Similar to how SA in standard Transformers alleviates the hidden-size bottleneck of RNNs in the sequence direction, DA alleviates the hidden- size bottleneck in the depth direction."
+      }
+    },
+    {
+      "point": "专家注意力（EA）将MoE视为注意力，使用可学习的固定键，并采用稀疏TopK和深度位置编码。",
+      "evidence": {
+        "page": 3,
+        "section": "Methods",
+        "quote": "We instantiate a third attention variant, now operating over MLP experts, hence the name expert attention (EA)."
+      }
+    },
+    {
+      "point": "采用完全深度循环的单层架构，对残差流应用RMSNorm，并将注意力投影和聚合转化为轻量稀疏MoE以保持深度循环。",
+      "evidence": {
+        "page": 4,
+        "section": "Methods",
+        "quote": "To mitigate this, while still maintaining a fully depth-recurrent architecture, we turn each fused query/key/value projection and each multi-head attention aggregation into a lightweight, sparse MoE, similar to EA."
+      }
+    },
+    {
+      "point": "通过双变量坐标下降进行FLOP和参数匹配，确保公平比较。",
+      "evidence": {
+        "page": 5,
+        "section": "Methods",
+        "quote": "To achieve this, we follow a bivariate coordinate descent approach. First, we adjust the intermediate MLP sizes of EA via binary search, until FLOPs are as close as possible to a baseline. Then, we adjust the number of experts of EA via binary search, until the total parameter count is as close as possible to the baseline."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比SOTA MoE，在相同FLOP、参数和内存下，达到相同准确率所需训练token减少2-8倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across language reasoning benchmarks, our models require 2 to 8× fewer training tokens for the same accuracy as FLOP-, parameter-, and memory-matched SOTA, and outperform ca."
+      }
+    },
+    {
+      "point": "在相同训练token下，性能优于约2倍大的SOTA模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "and outperform ca. 2× larger SOTA models with the same training tokens."
+      }
+    },
+    {
+      "point": "深度注意力（DA）在深度增加时带来更大增益，缓解隐藏尺寸瓶颈。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Experiments",
+        "quote": "But with depth 32, DR+DA strongly outperforms not only LA but also DR. Contrary to pure DR, DR+DA yields even larger gains over LA when depth increases."
+      }
+    },
+    {
+      "point": "DR+DA在深度16时即可在推理基准上超越深度32的LA，实现近2倍的参数、FLOP和内存减少。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Experiments",
+        "quote": "DR+DA with depth 16 even outperforms LA with depth 32 in all reasoning benchmarks (contrary to pure DR). This means nearly a 2× reduction of parameter count, FLOPs, and memory usage."
+      }
+    },
+    {
+      "point": "专家选择多样性比SOTA MoE大2-11倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We further present insights into knowledge usage across depths, e.g., showing 2 to 11× larger expert selection diversity than SOTA MoEs."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在深度16（约1B参数）和深度32（约2B参数）下，比较LA（非DR基线）、DR（无DA）和DR+DA，所有模型均使用稀疏MoE，并严格匹配FLOP、参数和内存。",
+      "result": "DR和DR+DA在所有规模和测试上均优于LA；DR+DA在深度32时平均准确率最高（51.4%），相比LA（39.5%）提升显著。",
+      "evidence": {
+        "page": 6,
+        "section": "Experiments",
+        "quote": "32 24 16 query depth Table 2 and Figure 3 show a strong benefit of both DR and DR+DA over the classically layered baseline (LA) at all scales and tests."
+      }
+    },
+    {
+      "setting": "训练数据约100B tokens，来自公开指令数据集，去除CoT痕迹，进行清洗、去重和去污染。",
+      "result": "模型在数学推理基准（GSM8K、MATH、MMLU数学子集、MathQA）上评估，DR+DA在深度32时平均准确率51.4%，优于LA的39.5%。",
+      "evidence": {
+        "page": 5,
+        "section": "Experiments",
+        "quote": "As training data, we use ca. 100B tokens from a mix of openly available instruction datasets (Table 4). ... We test reasoning accuracy on common natural language math benchmarks ..."
+      }
+    },
+    {
+      "setting": "分析DR+DA深度32模型在1000个随机序列上的DA和EA行为。",
+      "result": "DA显示出非平凡的注意力模式，早期深度回顾前几个深度，后期深度回顾中间深度；EA分析显示约22%的专家偏好一个或两个深度，且最后深度拥有最多单深度专家，表明深度专用和泛化专家的分布。",
+      "evidence": {
+        "page": 6,
+        "section": "Experiments",
+        "quote": "Figure 4 shows the average attention scores of DA. ... it reveals nontrivial patterns. ... Depths ≥50% use almost all of the highly depth-specialized experts. This results in ca. 22% of experts preferring one or two depths ≥50%."
+      }
+    },
+    {
+      "setting": "比较DR和LA的专家使用情况，通过Lorenz曲线分析。",
+      "result": "DR使用2-11倍更多的专家，且全局Gini系数约0.075，表明专家平衡良好。",
+      "evidence": {
+        "page": 7,
+        "section": "Experiments",
+        "quote": "We further observe that DR uses 2–11× more experts than what LA can use."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "对于浅层模型（深度≤16），DR可能优于DR+DA，DA在更深模型中更有效，但需要更严格的缩放定律。",
+      "evidence": {
+        "page": 6,
+        "section": "Experiments",
+        "quote": "8 1 1 8 16 24 32 key depth These results suggest that for shallow models (depth ≤16), DR without DA may be preferable in some cases, while DA especially shines in deeper models."
+      }
+    },
+    {
+      "point": "DA存在内存移动开销，但通过使用单头DA保持较小。",
+      "evidence": {
+        "page": 8,
+        "section": "Discussion",
+        "quote": "Nevertheless, there remains a memory movement overhead for DA. In our experiments, we keep this overhead small by using a single DA head."
+      }
+    },
+    {
+      "point": "动态深度的详细研究留待未来工作。",
+      "evidence": {
+        "page": 8,
+        "section": "Discussion",
+        "quote": "Nonetheless, we made sure that our architecture in principle already allows dynamic depth. A detailed investigation of this aspect is left for future work."
+      }
+    },
+    {
+      "point": "深度泛化（超出训练深度）是未充分探索的关键问题。",
+      "evidence": {
+        "page": 8,
+        "section": "Discussion",
+        "quote": "We think that reliably generalizing DR beyond the trained depth regime is a critical and still underexplored problem."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在数学推理和语言建模基准上评估，未涵盖其他任务（如代码、常识推理等），因此Dreamer的泛化能力在其他领域尚未验证。",
+    "Wiki 推断：模型规模仅测试了约1B和2B参数，未在更大规模（如10B以上）上验证，其扩展性在更大模型上可能不同。",
+    "Wiki 推断：训练数据仅约100B tokens，且去除了CoT痕迹，可能限制了模型在需要显式推理步骤的任务上的表现。"
+  ],
+  "concepts": [
+    "Depth-Recurrent Attention Mixture (Dreamer)",
+    "Depth Attention (DA)",
+    "Expert Attention (EA)",
+    "Sparse Mixture of Experts (MoE)",
+    "Latent Reasoning",
+    "FLOP/Parameter/Memory Matching"
+  ],
+  "research_questions": [
+    "如何通过结合序列、深度和专家注意力来缓解深度循环模型中的隐藏尺寸瓶颈？",
+    "深度注意力（DA）在深度循环模型中是否比纯深度循环（DR）带来更大的性能提升？",
+    "在严格匹配FLOP、参数和内存的条件下，Dreamer相比传统分层MoE在语言推理任务上的数据效率和准确率如何？"
+  ],
+  "study_questions": [
+    "Dreamer框架中的三种注意力（SA、DA、EA）分别沿什么维度操作？它们如何统一为注意力混合？",
+    "深度注意力（DA）如何缓解隐藏尺寸瓶颈？其实现中如何利用KV缓存和RoPE？",
+    "论文如何确保FLOP、参数和内存的公平比较？这种匹配对结论有何影响？"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文脚注修正：Jonas Knupp 对应 Aleph Alpha Research、Lab1141、Technical University of Munich（原文标注为“Work started at Technical University of Munich”），Jan Hendrik Metzen 对应 Aleph Alpha Research，Jeremias Bohn 和 Georg Groh 对应 Research Group Social Computing, Technical University of Munich，Kristian Kersting 对应 Computer Science Department, TU Darmstadt 和 Hessian.AI。",
+    "原文未明确说明作者单位映射的“explicit”状态，但根据脚注可推断，故保留。",
+    "所有证据均来自原文，未发现需要删除或改写的事实。",
+    "相关工作的不足均标注为 paper_authors，符合原文作者评价。",
+    "优势均标注为 demonstrated，因为均有实验支持。",
+    "wiki_limitations 为基于原文实验设置的推断，已明确标注为“Wiki 推断”。"
+  ],
+  "audit_issues": []
+}

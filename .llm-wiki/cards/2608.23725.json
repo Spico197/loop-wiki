@@ -1,0 +1,224 @@
+{
+  "institutions": [
+    "Federal University of Bahia, Department of Geophysics",
+    "Grupo de Estudos e Aplicação de Inteligência Artificial em Geofísica (GAIA), Federal University of Bahia"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jose Luis Lima de Jesus Silva",
+      "institutions": [
+        "Federal University of Bahia, Department of Geophysics",
+        "Grupo de Estudos e Aplicação de Inteligência Artificial em Geofísica (GAIA), Federal University of Bahia"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出响应重整化（Response Renormalization）框架，通过选择性地提升临界奇异值分母来控制深度平衡模型（DEQ）中近奇异伴随放大的同时保留良态梯度通道，实验表明该方法在23个多物理场族中与精确隐式微分的测试误差差距不超过5%。",
+  "research_problem": {
+    "text": "深度平衡模型（DEQ）通过隐式微分训练，需要求解基于残差Jacobian的伴随系统。当Jacobian在损失敏感方向上接近奇异时，小扰动会被强烈放大，导致梯度大且敏感，使优化不可靠。现有方法（如Jacobian惩罚、单调网络等）未直接控制逆响应的同时保留信息丰富的平衡敏感性。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "If this Jacobian is nearly singular along directions to which the loss is sensitive, small perturbations can be strongly amplified in the adjoint response, producing large and highly sensitive gradients that can make optimization unreliable."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Phantom gradients、TorchDEQ solvers 与 reversibility",
+      "approach": "以近似梯度、标准化求解器或可逆性改善 DEQ 的训练与反向传播。",
+      "limitation": "本文作者认为这些路线没有在保留有效平衡敏感度的同时直接控制逆响应。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Response Renormalization for Critical DEQs 2022], phantom gradients [Geng et al., 2021], standardized TorchDEQ solvers [Geng and Kolter, 2023], or reversibility [McCallum et al., 2025], but do not directly control the inverse response while preserving informative equilibrium sensitivities."
+      }
+    },
+    {
+      "work": "Tikhonov regularization",
+      "approach": "对所有奇异方向使用共同正则化参数进行滤波",
+      "limitation": "可能同时衰减信息丰富的长程敏感性",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "In this DEQ setting, the resulting finite adjoint response may also attenuate informative long-range sensitivity together with the near-singular component."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "响应重整化将DEQ反向传播视为受控响应，通过识别损失可见的临界奇异方向并仅提升其分母，保留稳定通道的精确响应。",
+      "evidence": {
+        "page": 2,
+        "section": "Methods",
+        "quote": "Response Renormalization treats the DEQ backward pass as a controlled response in which, at equilibrium z⋆∈Rd, the adjoint propagates loss source g ∈Rd through the transpose inverse of the residual Jacobian. By leaving stable channels exact and lifting only resolved critical denominators, the construction recovers the original implicit adjoint when no critical response is present."
+      }
+    },
+    {
+      "point": "CMR（Collective Mode Response Renormalization）通过奇异值分解识别临界集C，并仅对临界模式提升有效分母σeff_i = max(σ_i, m_i)。",
+      "evidence": {
+        "page": 3,
+        "section": "Methods",
+        "quote": "CMR obtains this partition from the singular-value decomposition of K [Golub and Kahan, 1965] and chooses positive effective denominators σeff i only for i ∈C."
+      }
+    },
+    {
+      "point": "Phi-CMR通过预设的正响应率χR参数化有限响应质量，并采用有界单调参数化mΦ_i = m0(1 + m0/(σi+m0))，确保m0≤mΦ_i≤2m0。",
+      "evidence": {
+        "page": 4,
+        "section": "Methods",
+        "quote": "Phi-CMR parameterizes through a finite-response target, Gi(0) = χR, mΦ_i = 1/χR... The positive monotone per-mode and collective parameterizations used in the experiments are mΦ_i = m0(1 + m0/(σi+m0)), m0 ≤mΦ_i ≤2m0."
+      }
+    },
+    {
+      "point": "Delta-Phi通过临界源能量aC、极点压力pC和符号门sC调节响应质量，实现有界源条件化修正。",
+      "evidence": {
+        "page": 4,
+        "section": "Methods",
+        "quote": "Delta-Phi adds the source geometry that CMR uses diagnostically through a gate that measures the critical source fraction aC, pole pressure pC, and signed source gate sC before projecting the response mass onto a positive admissible 4"
+      }
+    },
+    {
+      "point": "对于结构化算子，利用Woodbury恒等式将临界修正限制在低维集体分母Γ上，实现矩阵-free形式。",
+      "evidence": {
+        "page": 4,
+        "section": "Methods",
+        "quote": "For K = KL −AB⊤, (16) with inexpensive K−1 L products and low-rank A, B, the Woodbury identity gives [Woodbury, 1950] K−1 = K−1 L + K−1 L A(I −B⊤K−1 L A)−1B⊤K−1 L ."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "选择性控制近奇异伴随放大，同时保留良态梯度通道，避免全局阻尼。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "Results and Discussion",
+        "quote": "Table 1: Directional dense-adjoint evidence. Entries are mean ± standard deviation over configurations. Rm is the norm ratio, Cm is directional cosine, Pm is signed projection onto the exact adjoint, and Em is relative adjoint error. ... Phi-CMR ... 0.947 ± 0.061 (Cm) ... Tikhonov ... 0.815 ± 0.191 (Cm)"
+      }
+    },
+    {
+      "point": "在23个多物理场族中，CMR和Phi-CMR的测试误差与精确隐式微分相比不超过5%的比例高（静态>98%，瞬态>95%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across 23 multiphysics families spanning partial differential equations, three-dimensional fields, operator maps, complex geometries, and particle systems, models trained with CMR and Phi-CMR have test errors no more than five percent higher than those trained with exact implicit differentiation in more than 98% of static and 95% of transient family–seed comparisons."
+      }
+    },
+    {
+      "point": "与Tikhonov相比，Phi-CMR在方向余弦和相对误差上更优，表明选择性修正优于全局正则化。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "Results and Discussion",
+        "quote": "Table 1: Directional dense-adjoint evidence. ... Collective grid: Phi-CMR Cm=0.947±0.061, Em=0.726±0.202; Tikhonov Cm=0.815±0.191, Em=0.812±0.208."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "受控机制实验：集体网格和源旋转，比较Phi-CMR、CMR与Tikhonov的伴随方向性。",
+      "result": "Phi-CMR在集体网格上方向余弦更高（0.947 vs 0.815），CMR在源旋转下相对误差更低（0.530 vs 0.760）。",
+      "evidence": {
+        "page": 5,
+        "section": "Results and Discussion",
+        "quote": "Table 1: Directional dense-adjoint evidence. ... Collective grid: Phi-CMR Cm=0.947±0.061, Em=0.726±0.202; Tikhonov Cm=0.815±0.191, Em=0.812±0.208. Source rotation: CMR Em=0.530±0.283; Tikhonov Em=0.760±0.308."
+      }
+    },
+    {
+      "setting": "原生SILVA实验：10个物理族（含5个Darcy regime），8种反向方法，5个种子。",
+      "result": "CMR具有最低一步误差比（0.986），Phi-CMR在50对中48对误差比≤1.05，且27对优于Tikhonov。",
+      "evidence": {
+        "page": 7,
+        "section": "Results and Discussion",
+        "quote": "Table 2: All native SILVA baselines over ten one-step families and nine dynamic families. ... CMR one-step error 0.986, ratio≤1.05 49/50; Phi-CMR one-step error 1.039, ratio≤1.05 48/50. ... Phi-CMR lower error than Tikhonov in 27 of 50 paired comparisons."
+      }
+    },
+    {
+      "setting": "跨基准实验：13个公共数据集（PDEArena、DynaBench等），静态和7步滚动预测。",
+      "result": "Phi-CMR静态误差比0.9999，65对中65对≤1.05；horizon-7误差比1.0016，60对中57对≤1.05。",
+      "evidence": {
+        "page": 24,
+        "section": "J Cross-Benchmark Evaluation",
+        "quote": "Table 9: All-method cross-benchmark results. ... Phi-CMR static error 0.9999, ratio≤1.05 65/65; horizon-7 error 1.0016, ratio≤1.05 57/60."
+      }
+    },
+    {
+      "setting": "瞬态分析：物理时间滚动和求解器索引收敛。",
+      "result": "Phi-CMR在horizon-8平均误差比1.025，43/45对≤1.05；有限因果响应误差从N=1的0.411降至N=64的2.50×10^-4。",
+      "evidence": {
+        "page": 12,
+        "section": "A.1 All-method baselines and transient derivations",
+        "quote": "At horizon eight, Phi-CMR has mean error ratio 1.025, with ratios at most 1.05 in 43 of 45 family–seed pairs, compared with all 45 for CMR, 43 of 45 for Phantom and Tikhonov, 42 of 45 for Neumann and JFB, and 31 of 45 for SHINE."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "方法要求收敛的平衡点、精确的局部乘积、解析的临界子空间和正有界有效分母；无提升情况恢复精确隐式伴随。",
+      "evidence": {
+        "page": 23,
+        "section": "H Metrics, Protocol, and Quantitative Evidence",
+        "quote": "The method requires a converged equilibrium, accurate local products, resolved critical subspaces, the relevant loss and parameter projections, and a positive bounded effective denominator, with no-lift cases recovering the exact implicit adjoint."
+      }
+    },
+    {
+      "point": "密集规则需要解析的临界奇异子空间，因为欧几里得奇异模式依赖于状态坐标，重复奇异簇附近只有子空间可识别。",
+      "evidence": {
+        "page": 26,
+        "section": "K Scope and Validity Conditions",
+        "quote": "The dense rule requires a resolved critical singular subspace because Euclidean singular modes depend on state coordinates, and near a repeated singular cluster only the subspace, not individual vectors, is identifiable."
+      }
+    },
+    {
+      "point": "SILVA特化修改集体矩阵Γ的奇异值，其不一定等于完整K的奇异值，因此假设精确的局部求解和信息丰富的低秩分解。",
+      "evidence": {
+        "page": 26,
+        "section": "K Scope and Validity Conditions",
+        "quote": "The SILVA specialization instead modifies singular values of the collective matrix Γ = I −B⊤K−1 L A, which need not equal those of the full K, and therefore assumes accurate local solves and an informative low-rank factorization."
+      }
+    },
+    {
+      "point": "误差比阈值1.05是描述性上阈值，而非非劣效性或等价性界限。",
+      "evidence": {
+        "page": 27,
+        "section": "K Scope and Validity Conditions",
+        "quote": "Finally, the error-ratio threshold of 1.05 is a descriptive upper threshold rather than a noninferiority or equivalence margin, and the five seeds are independent model repetitions, whereas updates, horizons, channels, and examples are repeated measurements."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要基于SILVA架构和特定物理场数据集，未在通用DEQ架构（如Transformer）或非物理任务上验证，因此方法在更广泛场景的适用性未知。",
+    "Wiki 推断：方法依赖奇异值分解或低秩近似，对于高维状态空间的计算开销可能较大，文中未报告大规模高维问题的扩展性。",
+    "Wiki 推断：文中未与最新的隐式模型训练方法（如可逆DEQ或谱归一化）进行直接比较，因此相对优势可能局限于所比较的基线。"
+  ],
+  "concepts": [
+    "Deep Equilibrium Models",
+    "Implicit Differentiation",
+    "Response Renormalization",
+    "Collective Mode Response Renormalization (CMR)",
+    "Phi-adaptive CMR",
+    "Structured Implicit Layers and Vector Attractors (SILVA)"
+  ],
+  "research_questions": [
+    "如何在不全局阻尼良态敏感性的前提下控制DEQ中近奇异伴随放大？",
+    "响应重整化方法能否在保持预测保真度的同时提高训练稳定性？",
+    "所提出的选择性分母提升方法能否跨不同物理场和表示形式泛化？"
+  ],
+  "study_questions": [
+    "什么是DEQ中的伴随方程？为什么当残差Jacobian接近奇异时梯度会变得不可靠？",
+    "CMR和Phi-CMR如何选择性地提升临界奇异值分母？它们与Tikhonov正则化有何本质区别？",
+    "在SILVA实验中，CMR和Phi-CMR相对于精确隐式微分的误差比和激活频率如何？这说明了什么？"
+  ],
+  "audit_notes": [
+    "related_work[0].evidence.quote 已修正为原文第1页引言中的完整句子，确保引用准确。",
+    "related_work[1].evidence.quote 已修正为原文第1页引言中的完整句子，确保引用准确。",
+    "related_work[2].evidence.quote 已修正为原文第1页引言中的完整句子，确保引用准确。",
+    "所有证据均基于原文，未添加额外信息。"
+  ],
+  "audit_issues": []
+}

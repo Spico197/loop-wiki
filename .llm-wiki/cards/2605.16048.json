@@ -1,0 +1,256 @@
+{
+  "institutions": [
+    "TU Wien",
+    "MIT CSAIL",
+    "Liquid AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Mónika Farsang",
+      "institutions": [
+        "TU Wien",
+        "MIT CSAIL"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ramin Hasani",
+      "institutions": [
+        "MIT CSAIL",
+        "Liquid AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Daniela Rus",
+      "institutions": [
+        "MIT CSAIL",
+        "Liquid AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Radu Grosu",
+      "institutions": [
+        "TU Wien"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文首次将深度循环（depth-recurrence）引入状态空间模型（SSM），并引入输入重塑（input reshaping），证明共享权重的循环SSM在参数远少于独立堆叠SSM的情况下，在六个时间序列分类基准上仍能匹配或超越后者，且两种技术独立有效并可叠加。",
+  "research_problem": {
+    "text": "状态空间模型（SSM）天然沿序列维度循环，但深度循环（跨层复用同一模块）尚未在该模型族中探索；同时，输入重塑（如何将原始时间序列整形为输入嵌入）也是一个被忽视的设计轴。本文旨在研究这两个维度对SSM在时间序列分类任务上的影响。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Looped SSMs: Depth-Recurrence and Input Reshaping for Time Series Classification Mónika Farsang1,2 Ramin Hasani2,3 Daniela Rus2,3 Radu Grosu1 Abstract State Space Models (SSMs) are inherently recurrent along the sequence dimension, yet depth-recurrence - reusing the same block repeatedly across layers, as recently applied in looped transformers - has not been explored in this model family."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "在Transformer中重复使用同一模块，并采用自适应计算时间。",
+      "limitation": "该工作仅适用于Transformer块，未扩展到SSM。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "Critically, all of this work applies exclusively to transformer blocks. We extend the depth-recurrence paradigm to SSMs for the first time, showing it is compatible with and complementary to their native sequence-level recurrence."
+      }
+    },
+    {
+      "work": "Geiping et al. (2026)",
+      "approach": "训练一个3.5B参数的模型，在推理时迭代固定循环块最多32次，实现有效深度独立于参数数量扩展。",
+      "limitation": "该工作同样仅针对Transformer，未探索SSM中的深度循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "Geiping et al. [2026] trained a 3.5B-parameter model with a fixed recurrent block iterated up to 32 times at inference, showing that effective depth can be scaled independently of parameter count."
+      }
+    },
+    {
+      "work": "ViT (Dosovitskiy et al., 2021)",
+      "approach": "将图像划分为固定大小的patch，并将每个patch展平为向量，混合局部空间位置。",
+      "limitation": "在时间序列领域，输入重塑（如特征-时间混合）尚未被系统研究。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "For SSMs specifically, the interaction between input dimensionality, sequence length, and model capacity has not been systematically studied."
+      }
+    },
+    {
+      "work": "PatchTST (Nie et al., 2022)",
+      "approach": "在时间序列Transformer中聚合连续时间步，减少序列长度并增加局部上下文。",
+      "limitation": "该工作针对Transformer，未涉及SSM的输入重塑。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "In the time series domain, aggregating consecutive timesteps has been explored for transformers in PatchTST [Nie et al., 2022], which reduces sequence length and increases local context, and channel-mixing versus channel-independence has been identified as a key axis of variation in forecasting models [Han et al., 2024]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义独立 SSM：标准深度 L 模型由 L 个相互独立的块复合而成。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Setup and Notation of Looped SSMs",
+        "quote": "Independent SSM. A standard depth-L SSM is the composition of L independent blocks:"
+      }
+    },
+    {
+      "point": "定义循环 SSM：同一个共享块重复复合 L 次。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Setup and Notation of Looped SSMs",
+        "quote": "Looped SSM. A looped SSM with L iterations is the L-fold composition of a single shared block:"
+      }
+    },
+    {
+      "point": "定义部分共享 SSM：m 个唯一块各重复 r=L/m 次，位于完全独立和完全共享之间。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Setup and Notation of Looped SSMs",
+        "quote": "Let 1 ≤m ≤L be a divisor of L, and let r = L/m be the number of repetitions."
+      }
+    },
+    {
+      "point": "引入输入重塑：对于低维输入，沿时间轴拼接连续时间步；对于高维输入，将特征-时间网格展平并重新分块。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Input Reshaping",
+        "quote": "For low-dimensional inputs of shape (T, d), full consecutive time steps are concatenated along the feature axis... For high-dimensional inputs of shape (T, D), the entire feature-time grid is first flattened into a vector of length T·D and then rechunked into fixed-size vectors of width c."
+      }
+    },
+    {
+      "point": "提出两种监督策略：最终层监督（仅最终输出计算损失）和块级监督（每个重复块后计算损失并平均）。",
+      "evidence": {
+        "page": 4,
+        "section": "Supervision Strategies",
+        "quote": "(4) • Block-wise supervision: the classification head is applied after each full repetition of the m-layer block considered: r X Lblock = 1 r j=1 L \u0000 gϕ(h(j)), y \u0001 ."
+      }
+    },
+    {
+      "point": "理论分析：证明循环SSM的假设类包含于独立SSM的假设类，即循环模型不具表达性优势。",
+      "evidence": {
+        "page": 13,
+        "section": "A.1 Theoretical Analysis",
+        "quote": "Proof 1 Any looped model F loop θ = fθ ◦· · · ◦fθ is recovered by the independent model F ind (θ1,...,θL) by setting θi = θ for all i."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "循环SSM在参数减少至1/L的情况下，仍能匹配或超越独立SSM，表明参数共享是一种有益的归纳偏置。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We show that a looped SSM with k parameters iterated L times consistently closely matches or outperforms a standard SSM with k · L independent parameters across four architectures (LRU, S5, LinOSS, LrcSSM) and six time series classification benchmarks, despite operating within a strictly smaller hypothesis space, as we formally establish."
+      }
+    },
+    {
+      "point": "输入重塑无需修改模型即可提升准确率1-6%，且与深度循环叠加时效果更佳。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We further show that input reshaping is an equally neglected design axis: concatenating timesteps for lowdimensional inputs, or flattening and rechunking the joint feature-time dimension for high-dimensional ones, yields accuracy gains of 1-6% across all models, confirmed over 5 random seeds."
+      }
+    },
+    {
+      "point": "深度循环与序列循环正交，为SSM提供了独立的归纳偏置来源。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "We argue the opposite: depth-recurrence is precisely orthogonal to sequence-recurrence, and this orthogonality makes depth-recurrence an independent and unexplored source of inductive bias for SSMs."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在四个SSM架构（LRU, S5, LinOSS, LrcSSM）和六个UEA时间序列分类基准（Ethanol, Worms, SCP1, SCP2, Heartbeat, Motor）上评估深度循环。",
+      "result": "循环配置（AAAAAA）在多数数据集上匹配或超越独立基线，尤其在Heartbeat、Motor和Worms上提升显著；Ethanol和SCP2上结果较混合。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Looped SSMs",
+        "quote": "The Heartbeat, Motor, and Worms datasets show substantial improvements, whereas on Ethanol and SCP2’s results are more mixed."
+      }
+    },
+    {
+      "setting": "在固定架构下评估输入重塑，对低维（Ethanol）和高维（Heartbeat, Motor）数据集进行重塑。",
+      "result": "低维Ethanol上所有模型均提升，S5提升超过5%；高维Motor和Heartbeat上3/4模型提升，S5在Motor上提升超过6%，LRU在Heartbeat上提升超过4%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 Input Reshaping",
+        "quote": "For the high-dimensional datasets (D = 61 →c = 8 for Heartbeat and D = 63 →c = 8 for Motor), feature and time-mixing enhances performance in 3 out of 4 models in both the Motor and Heartbeat cases, with S5 gaining more than 6% on Motor, and LRU improving by over 4% on Heartbeat."
+      }
+    },
+    {
+      "setting": "参数匹配消融：将循环配置（A, AB, ABC）与相同参数量的独立基线比较。",
+      "result": "A vs AAAAAA比较中，单块迭代六次在六个基准中的三个上显著超越单层基线（Ethanol +3.8%, Motor +5.6%, Worms +4.4%），其余三个持平。",
+      "evidence": {
+        "page": 8,
+        "section": "4.6 Ablation: Depth-recursion Under Parameter-matched Conditions",
+        "quote": "The most consistent gains appear in the A vs AAAAAA comparison, where a single block iterated six times outperforms the single-layer baseline on three of six benchmarks, sometimes by a substantial margin (Ethanol: +3.8%, Motor: +5.6%, Worms: +4.4%), and matches it on the remaining three."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "本文仅关注时间序列分类，未扩展到预测等其他序列建模任务。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "This work focuses on time series classification as a controlled setting for evaluating depth-sharing and input reshaping. Extending these findings to forecasting and other sequence modeling tasks is a natural next step."
+      }
+    },
+    {
+      "point": "实验固定L=6，未探索其他深度。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "We fix L = 6 throughout the experiments, which reflects the standard configuration in the SSM literature we build upon, and treat c as a tuned scalar hyperparameter."
+      }
+    },
+    {
+      "point": "将浓度因子c视为调优的标量超参数，未探索学习或自适应重塑策略。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "and treat c as a tuned scalar hyperparameter. Both are deliberate choices that simplify the comparison, and relaxing them is left for future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在六个UEA时间序列分类数据集上进行，且固定架构（状态大小64、隐藏维度64、6层），因此结论可能不适用于其他类型的时间序列任务（如预测）或更大规模的架构。",
+    "Wiki 推断：深度循环的优势在部分架构（如LinOSS和LrcSSM）上表现不稳定，存在性能下降的情况，表明该方法的普适性有限。"
+  ],
+  "concepts": [
+    "Depth-Recurrence",
+    "Input Reshaping",
+    "Looped SSM",
+    "Parameter Sharing",
+    "Inductive Bias"
+  ],
+  "research_questions": [
+    "深度循环（跨层复用同一SSM块）能否在参数减少的情况下匹配或超越独立堆叠的SSM？",
+    "输入重塑（调整时间步信息密度）能否独立提升SSM在时间序列分类上的性能？",
+    "深度循环与输入重塑结合是否能带来叠加增益？"
+  ],
+  "study_questions": [
+    "什么是深度循环？它与SSM固有的序列循环有何不同？",
+    "为什么循环SSM在假设类更小的情况下仍能匹配或超越独立SSM？",
+    "输入重塑如何针对低维和高维输入分别操作？其背后的直觉是什么？"
+  ],
+  "audit_notes": [],
+  "audit_issues": []
+}

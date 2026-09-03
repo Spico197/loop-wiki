@@ -1,0 +1,186 @@
+{
+  "institutions": [
+    "UNITES Lab, University of North Carolina at Chapel Hill"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yu-Chao Huang",
+      "institutions": [
+        "UNITES Lab, University of North Carolina at Chapel Hill"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haochen Zhang",
+      "institutions": [
+        "UNITES Lab, University of North Carolina at Chapel Hill"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Nicholas Konz",
+      "institutions": [
+        "UNITES Lab, University of North Carolina at Chapel Hill"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tianlong Chen",
+      "institutions": [
+        "UNITES Lab, University of North Carolina at Chapel Hill"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "CAIR 是一种两阶段插补-细化框架，通过联合训练的双向 GRU 插补器和三遍迭代 Transformer 细化器，在真实缺失机制下实现生理时间序列的最优插补，其优势随缺失难度增加而扩大。",
+  "research_problem": {
+    "text": "生理时间序列（如连续血糖监测、动脉血压）在临床数据中普遍存在缺失，但现代插补方法在真实缺失模式下表现不佳，甚至线性插值优于所有学习的插补器。本文指出这是因为生理缺失的两个特性：缺失由机制驱动（MAR/NMAR）而非随机（MCAR），且缺失长度跨越数量级。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "Yet modern imputation methods perform poorly in this domain: a recent benchmark found that simple linear interpolation outperformed every learned imputer on real-world clinical signals with realistic gaps."
+    }
+  },
+  "related_work": [
+    {
+      "work": "线性插值、PCHIP、akima 等经典插值方法",
+      "approach": "基于端点或局部过程确定性地填充缺失值，无拟合成本，在短间隙上准确。",
+      "limitation": "其填充由端点或边际分布预先决定，无法适应下游模型，且无法表达多小时的波动。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "Both families share the property CAIR targets: what they place inside a gap is determined in advance, either by the two endpoints or by a marginal distribution, and cannot be adapted to the model that consumes it."
+      }
+    },
+    {
+      "work": "SAITS",
+      "approach": "使用两个对角掩蔽的自注意力块，先估计再重估计，并监督中间估计。",
+      "limitation": "其第一阶段是自注意力块而非信息受限的循环插补器，且未使用共享权重的细化器，也未标记自身填充。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "Related Work",
+        "quote": "Closest to CAIR, SAITS (Du et al., 2022) estimates with one diagonally-masked self-attention block, writes those estimates back into the input, and re-estimates with a second, supervising both; we retain that structure but make the first stage an information-restricted recurrent interpolator, unroll a single tied-weight refiner over it, and mark the model’s own fills with a provenance code at every pass."
+      }
+    },
+    {
+      "work": "Toye et al. (2025) 的基准",
+      "approach": "在真实临床信号上评估了 11 种插补器，发现线性插值优于所有方法。",
+      "limitation": "该结果仅针对通用插补器，而非学习插补本身；本文通过采用其协议并展示 CAIR 的改进来反驳。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "Related Work",
+        "quote": "We adopt their protocol verbatim as our hardest evaluation, and show that their result is a statement about generic imputers rather than about learned imputation in general."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "两阶段架构：第一阶段是双向 GRU 学习基础曲线，第二阶段是 Transformer 编码器通过三次迭代细化基础曲线。",
+      "evidence": {
+        "page": 3,
+        "section": "Method",
+        "quote": "Stage 1 is a bidirectional GRU (Cho et al., 2014; Schuster & Paliwal, 1997) that predicts a base curve at every position from the observed values and the mask."
+      }
+    },
+    {
+      "point": "训练使用信号无关的随机间隙课程，混合散点丢失和连续块，以覆盖实际缺失模式。",
+      "evidence": {
+        "page": 5,
+        "section": "Training Objective",
+        "quote": "3.3 Training Objective CAIR is trained from scratch under a signal-agnostic random-gap curriculum: at each step a mixture of scattered points and contiguous blocks (∼20% of observed samples) is held out and reconstructed."
+      }
+    },
+    {
+      "point": "细化器使用共享权重，并在每次传递中通过来源代码标记模型自身的填充。",
+      "evidence": {
+        "page": 4,
+        "section": "Related Work",
+        "quote": "Closest to CAIR, SAITS (Du et al., 2022) estimates with one diagonally-masked self-attention block, writes those estimates back into the input, and re-estimates with a second, supervising both; we retain that structure but make the first stage an information-restricted recurrent interpolator, unroll a single tied-weight refiner over it, and mark the model’s own fills with a provenance code at every pass."
+      }
+    },
+    {
+      "point": "损失函数包括三个细化传递的加权重建损失和辅助的 Stage-1 监督损失。",
+      "evidence": {
+        "page": 5,
+        "section": "Training Objective",
+        "quote": "An auxiliary term supervises the Stage-1 output directly so it learns a smooth base rather than collapsing into the refiner: 3 X L = k=1 wk (bx(k) −x) ⊙e 2 + λaux (y0 −x) ⊙e 2, (3.3) with w = (0.15, 0.35, 0.50) and λaux=0.7."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在所有缺失机制下，CAIR 的 RMSE 最低，且相对于线性插值的优势随难度增加而扩大（MCAR 9%，MAR 16%，NMAR 19%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "Main Results",
+        "quote": "• Empirically, across two clinical domains, CGM from AI-READI (AI-READI Consortium, 2024) and arterial pressure from MIMIC-III (Johnson et al., 2016), CAIR attains the lowest reconstruction error of every method we evaluate under all three mechanisms, and its margin over the strongest baseline grows with difficulty: 9% under MCAR, 16% under MAR, and 19% under NMAR."
+      }
+    },
+    {
+      "point": "CAIR 是唯一在重建误差和临床负担恢复两个轴上都排名最佳的方法。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "Downstream Clinical Metrics",
+        "quote": "CAIR is the only method that ranks among the best on both axes."
+      }
+    },
+    {
+      "point": "训练间隙分布比架构更重要：使用信号无关的随机间隙课程优于针对特定信号生理的掩码。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "MIMIC-III",
+        "quote": "Under the hand- designed glucose-physiological masks the identical model is less accurate than linear (MCAR 5.47, NMAR 12.10 mmHg); under the signal-agnostic random-gap curriculum of Sec."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 AI-READI CGM 和 MIMIC-III 动脉血压上，比较 CAIR 与 20 种基线，按缺失机制（MCAR/MAR/NMAR）和缺失率（5%-30%）评估。",
+      "result": "CAIR 在所有机制下 RMSE 最低，优于线性插值 9%-19%。",
+      "evidence": {
+        "page": 3,
+        "section": "Main Results",
+        "quote": "• Empirically, across two clinical domains, CGM from AI-READI (AI-READI Consortium, 2024) and arterial pressure from MIMIC-III (Johnson et al., 2016), CAIR attains the lowest reconstruction error of every method we evaluate under all three mechanisms, and its margin over the strongest baseline grows with difficulty: 9% under MCAR, 16% under MAR, and 19% under NMAR."
+      }
+    },
+    {
+      "setting": "在 AI-READI 心率和呼吸信号上，比较单变量和多变量 CAIR 与线性插值等基线，按间隙长度（15-60分钟）评估。",
+      "result": "单变量 CAIR 不如线性插值，但多变量 CAIR 在所有间隙长度上 RMSE 最低，改善 15-34%。",
+      "evidence": {
+        "page": 7,
+        "section": "Heart Rate and Respiration",
+        "quote": "Univariate CAIR is worse than linear at every gap length on both signals; the multivariate variant reverses this, attaining the lowest RMSE everywhere and improving on the strongest classical baseline by 20–34% on heart rate and 15–28% on respiration."
+      }
+    },
+    {
+      "setting": "在 MIMIC-III 动脉血压上，比较 CAIR 与线性插值等，按缺失机制评估，并进行 Wilcoxon 符号秩检验。",
+      "result": "CAIR 在所有机制下 RMSE 最低，且差异显著（p < 3e-3）。",
+      "evidence": {
+        "page": 8,
+        "section": "MIMIC-III",
+        "quote": "However, on arterial pressure CAIR is the most accurate of every method we evaluate under every mechanism (Table 6); a paired Wilcoxon signed-rank test against linear interpolation is significant in its favor under all three (p < 3 × 10−3)."
+      }
+    }
+  ],
+  "author_limitations": [],
+  "concepts": [],
+  "research_questions": [],
+  "study_questions": [],
+  "wiki_limitations": [],
+  "audit_notes": [
+    "修正了实验部分重复的条目，仅保留一个 MIMIC-III 实验。",
+    "修正了 method[3] 的 evidence 引用，改为原文第5页的公式。",
+    "补充了缺失的顶层键：author_limitations、concepts、research_questions、study_questions、wiki_limitations，并设为空数组。",
+    "确认作者单位映射与原文一致，无需修改。"
+  ],
+  "audit_issues": []
+}

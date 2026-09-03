@@ -1,0 +1,43 @@
+---
+type: research-questions
+topic: memory-efficiency
+---
+
+# memory-efficiency · 研究问题
+
+- 如何直接求解无限深度权重共享网络的平衡点，并利用隐式微分进行训练？ — [[Papers/1909.01377|Deep Equilibrium Models]]
+- DEQ能否在保持常数内存的同时，在大规模序列建模任务上达到与现有深度网络相当的性能？ — [[Papers/1909.01377|Deep Equilibrium Models]]
+- DEQ的表示能力是否足以替代传统深度堆叠？ — [[Papers/1909.01377|Deep Equilibrium Models]]
+- 隐式模型能否扩展到具有多尺度结构的大规模视觉任务？ — [[Papers/2006.08656|Multiscale Deep Equilibrium Models]]
+- 如何设计一个同时求解多个分辨率平衡点的隐式网络？ — [[Papers/2006.08656|Multiscale Deep Equilibrium Models]]
+- MDEQ能否在图像分类和语义分割上达到与显式深度网络竞争的性能？ — [[Papers/2006.08656|Multiscale Deep Equilibrium Models]]
+- 如何通过潜在迭代推理实现VLA模型的自适应测试时计算扩展？ — [[Papers/2602.07845|Recurrent-Depth VLA: Implicit Test-Time Compute Scaling of Vision-Language-Action Models via Latent Iterative Reasoning]]
+- 自适应计算策略能否在保持性能的同时降低推理成本？ — [[Papers/2602.07845|Recurrent-Depth VLA: Implicit Test-Time Compute Scaling of Vision-Language-Action Models via Latent Iterative Reasoning]]
+- 潜在循环推理在真实世界机器人操作中是否有效？ — [[Papers/2602.07845|Recurrent-Depth VLA: Implicit Test-Time Compute Scaling of Vision-Language-Action Models via Latent Iterative Reasoning]]
+- 如何将超连接应用于循环 Transformer 以提升参数效率？ — [[Papers/2604.21254|Hyperloop Transformers]]
+- 在深度匹配条件下，Hyperloop Transformer 能否以一半参数超越普通 Transformer？ — [[Papers/2604.21254|Hyperloop Transformers]]
+- Hyperloop Transformer 在量化后是否仍保持性能优势？ — [[Papers/2604.21254|Hyperloop Transformers]]
+- 如何在不增加内存消耗的情况下实现深度潜在推理？ — [[Papers/2605.07721|Memory-Efficient Looped Transformer: Decoupling Compute from Memory in Looped Language Models]]
+- 如何将预训练的循环语言模型高效适配到固定内存架构？ — [[Papers/2605.07721|Memory-Efficient Looped Transformer: Decoupling Compute from Memory in Looped Language Models]]
+- MELT 能否在保持内存效率的同时达到与循环模型相当的性能？ — [[Papers/2605.07721|Memory-Efficient Looped Transformer: Decoupling Compute from Memory in Looped Language Models]]
+- 压缩循环Transformer的推理能力是否受限于其持久循环状态大小，而非循环步数？ — [[Papers/2605.30757|Chain-of-Thought and Compressed Looped Transformers: A Memory-Budget Separation]]
+- 在标准复杂性假设下，压缩循环与链式思维在P完全任务上是否存在条件分离？ — [[Papers/2605.30757|Chain-of-Thought and Compressed Looped Transformers: A Memory-Budget Separation]]
+- 全序列状态循环与压缩循环在记忆丰富性上有何本质区别？ — [[Papers/2605.30757|Chain-of-Thought and Compressed Looped Transformers: A Memory-Budget Separation]]
+- PLT的最佳循环数是多少？为什么？ — [[Papers/2606.18023|LoopCoder-v2: Only Loop Once for Efficient Test-Time Computation Scaling]]
+- 每个循环在内部贡献了什么？CLP偏移如何影响循环的有用性？ — [[Papers/2606.18023|LoopCoder-v2: Only Loop Once for Efficient Test-Time Computation Scaling]]
+- 显式链式思维与潜在循环推理是互补还是冗余？ — [[Papers/2606.18023|LoopCoder-v2: Only Loop Once for Efficient Test-Time Computation Scaling]]
+- 当递归推理模型被压缩时，什么能力会保留，什么能力会破坏？ — [[Papers/2606.26488|What Survives When You Compress a Recursive Reasoner for the Edge?]]
+- 量化误差在递归循环中的累积如何影响推理性能，与单次前向模型有何不同？ — [[Papers/2606.26488|What Survives When You Compress a Recursive Reasoner for the Edge?]]
+- 能否在任务评估前通过无标签信号预测压缩导致的推理损伤？ — [[Papers/2606.26488|What Survives When You Compress a Recursive Reasoner for the Edge?]]
+- 循环 Transformer 的 KV 缓存中哪个轴最可压缩？ — [[Papers/2607.15456|Looped Latent Attention: Cross-Loop KV Compression for Looped Transformers]]
+- 如何设计跨循环潜在编解码器以在匹配缓存预算下保持模型质量？ — [[Papers/2607.15456|Looped Latent Attention: Cross-Loop KV Compression for Looped Transformers]]
+- 同策略细化能否改善长生成稳定性？ — [[Papers/2607.15456|Looped Latent Attention: Cross-Loop KV Compression for Looped Transformers]]
+- 在相同预训练计算预算下，循环Transformer能否匹配或超越标准Transformer？ — [[Papers/2607.16051|Loop the Loopies!]]
+- 层循环（layer-loop）模式相比模型循环（model-loop）在预训练中的优势是什么？ — [[Papers/2607.16051|Loop the Loopies!]]
+- 如何通过计算匹配的缩放配方使循环MoE模型在固定计算预算下实现可扩展的性能提升？ — [[Papers/2607.16051|Loop the Loopies!]]
+- 在匹配FLOPs或参数内存时，循环是否优于独立参数化深度？ — [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
+- 当残差循环块通过ODE求解器训练时，求解器阶数是作为数值细化还是架构偏差？ — [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
+- 超越训练时长的鲁棒性会牺牲多少名义精度？ — [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
+- 如何设计一种循环深度Transformer，在解耦深度与参数的同时避免表示坍缩？ — [[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]
+- 在isoFLOPs和isoPARAMS两种约束下，GRT能否同时改善损失与参数效率？ — [[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]
+- 门控机制如何实现逐token的计算分配和早期退出？ — [[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]

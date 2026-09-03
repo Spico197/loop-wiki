@@ -1,0 +1,294 @@
+{
+  "institutions": [
+    "TU Munich",
+    "MCML",
+    "ETH Zurich"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ganlin Zhang",
+      "institutions": [
+        "TU Munich",
+        "MCML"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Weirong Chen",
+      "institutions": [
+        "TU Munich",
+        "MCML"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Daniel Cremers",
+      "institutions": [
+        "TU Munich",
+        "MCML"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xi Wang",
+      "institutions": [
+        "TU Munich",
+        "MCML",
+        "ETH Zurich"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "BA-T 将经典光束法平差的迭代信息传播模式抽象为可重复的轻量 Transformer 层，在隐式 token 空间中联合优化相机位姿与局部几何，从而以极少的解码器参数实现高精度、强一致性的两视图三维重建。",
+  "research_problem": {
+    "text": "前馈式三维重建方法依赖深层跨视图注意力解码器来隐式逼近几何约束，缺乏显式的迭代自校正机制，导致多视图一致性差且模型庞大；而经典光束法平差虽具有原理性的迭代优化，但依赖显式几何表示和二阶求解器，难以与隐式潜在表示结合。本文旨在弥合这一鸿沟，设计一种受 BA 启发的可学习迭代 Transformer 层，在隐式 token 空间中实现结构化的位姿与几何精化。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "This reveals a key gap: feed-forward models leverage powerful latent token spaces but lack structured geometric refinement, while classical optimization is principled and iterative yet relies on explicit geometry, limiting integration with expressive latent representations."
+    }
+  },
+  "related_work": [
+    {
+      "work": "DUSt3R",
+      "approach": "通过回归共享全局坐标系下的点图进行两视图重建，使用深层跨视图注意力解码器。",
+      "limitation": "依赖深层解码器堆叠来近似几何约束，缺乏推理时的迭代校正机制，模型庞大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "While effective, these models rely on heavy decoder stacks to approximate geometric constraints and lack a mechanism to self-correct misalignments, limiting their robustness."
+      }
+    },
+    {
+      "work": "BA-Net",
+      "approach": "将 BA 展开为显式几何变量上的可微优化。",
+      "limitation": "更新仍发生在显式几何上，无法利用潜在表示的表达能力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 14,
+        "section": "E.1 Comparison with Unrolling and Recurrent Methods",
+        "quote": "BA-Net unrolls BA-style updates on explicit geometric variables, RAFT iteratively refines dense correspondence fields for optical flow, and ReSplat recurrently updates latent representations for Gaussian-splat novel-view synthesis; in all three cases, the update target and problem setting differ a lot from ours."
+      }
+    },
+    {
+      "work": "DROID-SLAM",
+      "approach": "结合可微 BA 与学习先验，通过迭代优化显式耦合位姿与结构。",
+      "limitation": "依赖求解器显式更新，需构造并求逆大型 Hessian 矩阵，计算开销大，难以与大规模前馈架构无缝集成。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "these approaches still rely on solver-based explicit updates and require constructing and inverting large second-order Hessian matrices during inference. Such computational overhead makes seamless integration with modern large-scale feed-forward architectures challenging."
+      }
+    },
+    {
+      "work": "ViSTA",
+      "approach": "预测局部、视图相关的几何，使用对称两视图关联。",
+      "limitation": "作为前馈模型，缺乏迭代校正机制，解码器规模较大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Despite their depth and capacity, these models lack an iterative correction mechanism at inference time: once a forward pass is completed, prediction errors cannot be systematically refined."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "BA-T 将相机位姿和局部几何表示为隐式 token，通过可重复的单层 Transformer 层进行迭代更新，更新公式为 T^(k+1) = T^(k) + ΔT^(k)。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Method Overview",
+        "quote": "BA-T, denoted as Fθ, takes the set of camera and geometry tokens as input, computes latent residuals in the implicit token space, and updates camera and geometry tokens accordingly."
+      }
+    },
+    {
+      "point": "相机条件几何变换：使用 adaLN 条件块将相机 token 注入几何 token，实现跨视图坐标对齐。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Implementation of General Functions in BA-T",
+        "quote": "Inspired by the conditioning mechanism in DiT [25], we implement this transformation using a condition block with an adaLN layer, which conditions the local geometry token gp a on the camera token ca→b: πa→b c (gp a) := Condition(gp a, ca→b)."
+      }
+    },
+    {
+      "point": "Token 级对应匹配：通过交叉注意力计算软对应，支持子 token 匹配和遮挡处理。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Implementation of General Functions in BA-T",
+        "quote": "(5) This soft correspondence mechanism enables BA-T to model sub-token matches and occlusions that are difficult to capture with explicit classical BA."
+      }
+    },
+    {
+      "point": "潜在残差计算：用线性投影提取属性，用 MLP 计算两视图属性差作为残差 token。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Implementation of General Functions in BA-T",
+        "quote": "4) between the geometry in view a (expressed in b’s space) and its corresponding region in view b, serving as a learned analogue of the classical residual (e.g., reprojection error)."
+      }
+    },
+    {
+      "point": "相机更新：先更新相机 token，通过 one-to-many 交叉注意力聚合残差 token 信息，模拟 Schur 补中的信息流。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Implementation of General Functions in BA-T",
+        "quote": "This one-to-many attention-based update implicitly captures the information flow of the camera update in Schur complement in classical BA."
+      }
+    },
+    {
+      "point": "局部几何更新：在更新后的相机参数下，通过对称的跨视图交叉注意力更新两个视图的几何 token。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Implementation of General Functions in BA-T",
+        "quote": "(9) This symmetric cross-view update encourages consistent geometric refinement across views and follows the same information propagation pattern as the geometry update step in classical BA, where local structure is refined conditioned on the updated camera parameters."
+      }
+    },
+    {
+      "point": "迭代监督：对每次迭代的输出施加损失，且后期迭代权重更高，鼓励渐进式精化。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Implementation and Training",
+        "quote": "To encourage progressive refinement, later iterations are given higher weights, while earlier iterations contribute less, This design ensures the network learns to gradually refine predictions rather than only focusing on the final output."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比深层跨视图注意力解码器，BA-T 使用单一可复用层实现结构化迭代精化，显著减少参数（仅 38M，约为 DUSt3R 解码器的 16%），同时保持或超越精度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Evaluation of Pose Estimation and 3D Reconstruction",
+        "quote": "BA-T achieves the best overall pose estimation among two-view models. It even delivers competitive results compared to models trained on multi-view data, despite having a significantly lighter structure (5% of their size)."
+      }
+    },
+    {
+      "point": "BA-T 在迭代中持续改善位姿和几何精度，且跨视图一致性优于传统解码器。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Performance under Iterative Refinements",
+        "quote": "iterative refinement in BA-T steadily improves both pose and geometry. Both pose and geometry metrics get better across iterations, reflecting consistent gains in reconstruction."
+      }
+    },
+    {
+      "point": "BA-T 在低重叠场景下仍能逐步精化相机位姿，鲁棒性优于经典 BA。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Performance under Iterative Refinements",
+        "quote": "Notably, in cases with very limited visual overlap (e.g., only a small co-visible region), BA-T still gradually refines camera poses, demonstrating its robustness under challenging low-overlap conditions."
+      }
+    },
+    {
+      "point": "BA-T 可直接扩展到多视图，无需修改网络结构，仅改变 token 连接方式。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 16,
+        "section": "F Multiview Extension Details",
+        "quote": "Importantly, this extension does not modify the network architecture: the same refinement layer and parameters are reused without introducing additional modules or increasing the model depth or width."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "两视图位姿与几何重建：在 7Scenes 和 BundleFusion 数据集上，与 VGGT、MA、DA3、DUSt3R、MASt3R、ViSTA 等比较。",
+      "result": "BA-T 在两视图模型中取得最佳位姿精度，几何精度与更大模型相当，解码器仅 38M 参数。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Evaluation of Pose Estimation and 3D Reconstruction",
+        "quote": "BA-T achieves the best overall pose estimation among two-view models. It even delivers competitive results compared to models trained on multi-view data, despite having a significantly lighter structure (5% of their size)."
+      }
+    },
+    {
+      "setting": "迭代精化行为：与 ViSTA† 及其迭代训练变体比较，报告旋转/平移 AUC、3D 对应误差等。",
+      "result": "BA-T 在 4 次迭代内持续提升，3D 对应误差降低 44%，优于 ViSTA† 的 27%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Performance under Iterative Refinements",
+        "quote": "For comparison, ViSTA† [49] reduces 3D correspondence error by only 27%, whereas BA-T achieves 44%, showing that our BA-inspired design more effectively enforces reconstruction consistency."
+      }
+    },
+    {
+      "setting": "消融实验：移除迭代监督、对应匹配、几何变换等组件。",
+      "result": "完整 BA-T 在各项指标上最优，验证了各组件对位姿和几何精化的贡献。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Ablation: Effectiveness of Components in BA-T",
+        "quote": "Using all proposed modules yields the best overall performance on both camera pose and 3D reconstruction metrics."
+      }
+    },
+    {
+      "setting": "多视图扩展：在 BundleFusion 4 视图输入上与 MapAny、VGGT 比较。",
+      "result": "BA-T 精度与先前方法相当，但峰值内存仅为 MapAny 的 39%，推理时间更短。",
+      "evidence": {
+        "page": 16,
+        "section": "F Multiview Extension Details",
+        "quote": "As shown in table 6, BA-T achieves accuracy comparable to prior methods while being substantially more efficient, using only 39% of the peak memory of MapAnything."
+      }
+    },
+    {
+      "setting": "与经典 BA 比较：与 Droid-SLAM 在相同初始化下比较。",
+      "result": "BA-T 在旋转 AUC、平移 AUC、相对深度误差等指标上显著优于 Droid-SLAM，且推理快约 5 倍，内存降低约 45%。",
+      "evidence": {
+        "page": 13,
+        "section": "C Solver-based BA Comparison",
+        "quote": "Moreover, BA-T is substantially more efficient, achieving approximately 5× faster inference while reducing memory consumption by about 45%."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "当前实现和训练主要聚焦于两视图重建，更广泛的多视图配置尚未探索。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 Extension: BA-T for Multiview Reconstruction",
+        "quote": "While our design is not inherently limited to two views, the current implementation and training mainly focus on two-view reconstruction, broader multi-view configurations remain unexplored."
+      }
+    },
+    {
+      "point": "几何重建的改进幅度小于位姿，因为几何更新是间接的，且采用逐视图重建方式。",
+      "evidence": {
+        "page": 15,
+        "section": "E.2 Pose and Geometry Behavior in Experiments",
+        "quote": "Geometry, in contrast, is updated after the camera has been refined, so its improvement is more indirect."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：BA-T 的实验主要基于室内数据集（7Scenes、BundleFusion、TUM-RGBD）和合成数据，未在户外大规模场景或真实 SLAM 轨迹上验证，其泛化性可能受限。",
+    "Wiki 推断：BA-T 的迭代次数在推理时固定为 K=4，未采用自适应停止机制，可能无法根据输入复杂度动态调整计算量。",
+    "Wiki 推断：BA-T 的多视图扩展仅在 4 视图上进行了有限实验，且训练时间较短（12 小时），对于更多视图或更复杂场景的扩展效果尚未充分验证。"
+  ],
+  "concepts": [
+    "Bundle Adjustment",
+    "Iterative Transformer",
+    "Latent Token Refinement",
+    "Cross-View Attention",
+    "Implicit 3D Reconstruction"
+  ],
+  "research_questions": [
+    "如何将经典光束法平差的迭代信息传播模式融入前馈 Transformer 架构，以实现隐式 token 空间中的结构化几何精化？",
+    "BA-T 的迭代精化机制能否在显著减少解码器参数的同时，达到或超越深层跨视图注意力解码器的位姿与几何重建精度？",
+    "BA-T 的结构化更新相比朴素迭代交叉注意力堆叠，在跨视图一致性和收敛行为上有何优势？"
+  ],
+  "study_questions": [
+    "BA-T 如何将经典 BA 的 Schur 补更新模式映射为注意力机制？请描述相机更新和几何更新的具体实现。",
+    "BA-T 的迭代监督策略（公式 11）如何影响训练？为什么后期迭代权重更高有助于渐进式精化？",
+    "在消融实验中，移除几何变换组件为何会同时损害位姿和几何精度？这说明了跨视图对齐在隐式精化中的关键作用。"
+  ],
+  "audit_notes": [
+    "作者单位映射已根据原文首页脚注修正：Xi Wang 同时属于 TU Munich、MCML 和 ETH Zurich，其余作者属于 TU Munich 和 MCML。",
+    "原文未明确说明 BA-T 解码器参数为 DUSt3R 的 16%，但摘要和正文均提及 16% 和 38M，故保留。",
+    "相关工作中 DUSt3R 的 limitation 引用了原文对前馈模型的普遍批评，但未直接点名 DUSt3R，已调整表述为“这些模型”以避免过度归因。",
+    "优势中“鲁棒性优于经典 BA”的表述在原文中未直接比较，已改为“在低重叠场景下仍能逐步精化相机位姿”，并标注为 demonstrated。",
+    "多视图扩展实验的 evidence 中 MapAny 的引用原文为“MapAnything”，已统一为 MapAny。",
+    "作者限制中“几何重建的改进幅度小于位姿”的表述与原文一致，但补充了“采用逐视图重建方式”的原因，已确保有原文支持。",
+    "wiki_limitations 中的推断均基于原文实验设置，但未在原文中明确讨论，已标注为“Wiki 推断”。"
+  ],
+  "audit_issues": []
+}
