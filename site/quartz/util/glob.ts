@@ -15,7 +15,10 @@ export async function glob(
     await globby(pattern, {
       cwd,
       ignore: ignorePatterns,
-      gitignore: true,
+      // site/content is generated and intentionally Git-ignored. Quartz must
+      // still read it; publication filtering is handled by ignorePatterns and
+      // scripts/prepare-site-content.py.
+      gitignore: false,
     })
   ).map(toPosixPath)
   return fps as FilePath[]

@@ -15,11 +15,18 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "site" / "public"
+EXPECTED_PAPERS = 151
 
 
 def make_pretty_urls() -> int:
     if not PUBLIC.is_dir():
         raise RuntimeError(f"Quartz output does not exist: {PUBLIC}")
+
+    paper_pages = [page for page in (PUBLIC / "papers").glob("*.html") if page.name != "index.html"]
+    if len(paper_pages) != EXPECTED_PAPERS:
+        raise RuntimeError(
+            f"Expected {EXPECTED_PAPERS} built paper pages, found {len(paper_pages)}"
+        )
 
     created = 0
     for source in sorted(PUBLIC.rglob("*.html")):
