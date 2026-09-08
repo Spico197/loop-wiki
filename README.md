@@ -10,6 +10,10 @@
 
 OpenCode 由 `scripts/opencode-vault` 启动，只在进程运行时读取本地 `.env`。API Key 不写入 Obsidian 插件配置、Markdown 或日志。当前 OpenCode 的 DeepSeek provider 使用可用的 `deepseek-v4-flash`；卡片生成仍使用 DeepSeek API 的 `deepseek-chat`，复杂关系语义审计使用 `deepseek-reasoner`。
 
+## 可复用 Paper Wiki Skill
+
+[`skills/paper-wiki`](skills/paper-wiki/SKILL.md) 把本 Vault 的方法提炼成面向任意研究方向的可复用 skill，覆盖论文解析、MinerU 适配、重要前后向文献发现、综述写作、增量维护、Obsidian 语法检查和 Quartz/GitHub Pages 发布。它默认不建立 embedding 或向量数据库，并通过 `copilot/skills/paper-wiki` 暴露给 Vault 内的 OpenCode/Copilot Agent。
+
 ## 数据职责
 
 - `Sources/PDF/`：原始论文，仅本地保存。
