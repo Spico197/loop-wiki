@@ -1,0 +1,405 @@
+{
+  "institutions": [
+    "MOE Key Laboratory of Computational Linguistics, School of Computer Science, Peking University",
+    "Institute for Computational and Mathematical Engineering, Stanford University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jia Liang",
+      "institutions": [
+        "Institute for Computational and Mathematical Engineering, Stanford University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xi Jin",
+      "institutions": [
+        "MOE Key Laboratory of Computational Linguistics, School of Computer Science, Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Liangming Pan",
+      "institutions": [
+        "MOE Key Laboratory of Computational Linguistics, School of Computer Science, Peking University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文机制性地比较两种循环 Transformer 训练配置（MR-Loop 与 DR-Loop），发现前者在固定读出位置更新状态、后者传播推进的计算前沿，二者在超出训练深度后分别因读出/进度线索退化与状态传播可靠性下降而失效，且长度泛化并不等于忠实的逐步推理。",
+  "research_problem": {
+    "text": "循环 Transformer 能在比训练更长的推理链上泛化，但支撑该行为、并最终限制其范围的计算机制尚不清楚；仅凭行为准确率无法回答“训练视野之外复用了什么计算、为何最终崩溃”，也不清楚不同循环架构是否通过共同机制实现长度泛化，以及成功外推是否意味着忠实执行逐步计算。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "Under review BEYOND THE TRAINING HORIZON: MECHANISMS AND LIMITS OF LENGTH GENERALIZATION IN LOOPED TRANSFORMERS Jia Liang2 Xi Jin1 Liangming Pan1∗ 1MOE Key Laboratory of Computational Linguistics, School of Computer Science, Peking University 2Institute for Computational and Mathematical Engineering, Stanford University jialiang2015@gmail.com jinxi26@stu.pku.edu.cn liangmingpan@pku.edu.cn § Looped-Transformer-Mechanism-LengthGen ABSTRACT Looped Transformers can generalize to reasoning chains longer than those en- countered during training, but the computations enabling this behavior and limiti"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers / Universal Transformers 类循环深度架构",
+      "approach": "重复应用共享 Transformer 块，使计算深度可随实例增长而不增加参数，并通过构造性模拟迭代算法、学习迭代更新的归纳偏置与理论表达力结果确立其潜力。",
+      "limitation": "这些工作留下一个未解问题：额外的循环计算是否真能让模型解决需要比训练时更多计算步的问题；任务层面实现与丧失长度泛化的机制仍不清楚。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 RELATED WORK",
+        "quote": "A natural question is whether this additional recurrent computation enables models to solve problems requiring more computational steps than encountered during training."
+      }
+    },
+    {
+      "work": "Fan et al. (2025) 的循环 Transformer 长度泛化训练方案（本文称 MR-Loop）",
+      "approach": "在每次循环中重新注入输入嵌入，并将循环深度与输入长度耦合（K = T = n），从 [EQ] 分隔符读出答案。",
+      "limitation": "本文指出该配置在极长视野下会退化：固定读出状态与进度线索随深度衰减，且缺乏有效自纠错，局部错误会持续并累积。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2409.15647",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 LOOPED TRANSFORMERS",
+        "quote": "the prescribed recurrence depth is coupled to input length (K = T = n in our notation). The answer is read from an [EQ] delimiter."
+      }
+    },
+    {
+      "work": "Kohli et al. (2026) 的解耦循环深度方案（本文称 DR-Loop）",
+      "approach": "输入只嵌入一次，循环深度在训练时与输入长度独立采样、推理时可单独选择，答案从填充输出位置读出。",
+      "limitation": "本文发现其传播的中间状态在更大深度上可靠性下降，且行为成功与中间状态恢复之间的分离更明显，在多种任务配置下泛化不如 MR-Loop 稳健。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 LOOPED TRANSFORMERS",
+        "quote": "recurrent depth is sampled independently of input length during training and can be chosen separately at inference time. The answer is read from a padded output position."
+      }
+    },
+    {
+      "work": "Blayney et al. (2026) 与 Labovich (2026) 的循环模型机制分析",
+      "approach": "前者研究循环模型中逐层的不动点行为，后者分析不动点几何、输入依赖、召回与归一化如何影响稳定外推，主要刻画循环动力学。",
+      "limitation": "本文认为仍不清楚循环 Transformer 实现——并最终丧失——长度泛化的任务级机制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.11791",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "What remains unclear is the task-level mechanism by which looped Transformers realize—and eventually lose—length generalization."
+      }
+    },
+    {
+      "work": "标准前馈 Transformer 上的长度泛化研究",
+      "approach": "在标准前馈 Transformer 中广泛研究长度泛化，并提出位置耦合等利用任务结构的方法。",
+      "limitation": "标准 Transformer 在该情形下常常吃力，因为所需顺序操作数增长而其计算深度固定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "Standard Transformers often struggle in this regime because the required number of sequential operations grows while their computational depth remains fixed (Hahn, 2020; Zhou et al., 2024b)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "形式化区分任务视野 H（真实转移次数）与循环深度 K（共享堆栈被应用的次数），二者不必一致：一次循环同时更新所有序列位置，通常不对应一次任务转移。",
+      "evidence": {
+        "page": 3,
+        "section": "3 PRELIMINARIES",
+        "quote": "These quantities need not coincide: one recurrent pass updates all sequence positions simultaneously and does not in general correspond to one task transition."
+      }
+    },
+    {
+      "point": "对比两种既有循环配置：MR-Loop 每轮重新注入输入嵌入（h^(t+1)=B_θ(h^(t)+e)）且 K=T=n；DR-Loop 只嵌入一次（h^(0)=e）且循环深度与长度解耦。二者名称只是完整模型—训练配置的描述性简称，并非受控的仅循环消融。",
+      "evidence": {
+        "page": 2,
+        "section": "3.1 LOOPED TRANSFORMERS",
+        "quote": "These labels are descriptive shorthand for the complete model–training configurations, not a controlled recurrence ablation; other architectural differences are detailed in Section 3.1 and Appendix A."
+      }
+    },
+    {
+      "point": "在三个受控迭代任务族上评测：多项式迭代、有限状态函数复合（FSC）、多跳知识图谱遍历；随 H 增长需要更多次应用同一转移规则，且完整真值状态轨迹可用于机制分析。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 SEQUENTIAL COMPOSITION TASKS",
+        "quote": "Thus, increasing H requires additional applications of the same task-level transition rule, while the complete ground-truth state trajectory remains available for mechanistic analysis."
+      }
+    },
+    {
+      "point": "模型只在最终答案上受监督，中间状态不参与训练，从而在无步级监督下考察学到的循环计算。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 SEQUENTIAL COMPOSITION TASKS",
+        "quote": ", sH−1 are available only for analysis and receive no training supervision."
+      }
+    },
+    {
+      "point": "结合三类手段：注意力权重分析追踪信息路由、logit lens 解码各残差位置的中间状态、状态交换/激活替换等因果干预验证机制。",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "Across task families, we vary task-specific structural parameters and combine attention analysis, intermediate- state decoding, and causal interventions to study the following three key questions: RQ1 (Mech- anism): How do looped transformers achieve length generalization?"
+      }
+    },
+    {
+      "point": "提出“计算状态（computational status）”概念：循环状态不仅编码任务相关内容，还编码该内容是否仍处于可支持后续计算的形式，并以 live–consumed 与 fresh–aged 两对可迁移残差方向加以操作化。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 A COMMON PRINCIPLE: SEMANTIC CONTENT IS NOT SUFFICIENT FOR RECURRENT REUSE",
+        "quote": "4.3 A COMMON PRINCIPLE: SEMANTIC CONTENT IS NOT SUFFICIENT FOR RECURRENT REUSE Although MR-Loop and DR-Loop implement different recurrent algorithms, both reveal a common representational principle: successful reuse depends not only on what information a state represents, but also on whether that state remains computationally usable."
+      }
+    },
+    {
+      "point": "借助 Liang & Pan (2026) 的任务级可压缩性框架作为解释性对照：若剩余转移复合 G_t 非单射，则区分某些中间状态对最终答案不必要，允许有损的充分表示。",
+      "evidence": {
+        "page": 9,
+        "section": "6 RQ3",
+        "quote": "If Gt(u) = Gt(v) for two possible states u ̸= v, then distinguishing u from v is unnecessary for predicting the final answer: a representation of their suffix-induced equivalence class can suffice."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次在任务层面机制性地刻画两种循环 Transformer 实现长度泛化的不同循环算法：MR-Loop 为固定累加器加推进的算子选择，DR-Loop 为推进的状态前沿。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "7 CONCLUSION",
+        "quote": "MR-Loop and DR-Loop achieve length generalization through distinct recurrent algorithms—a fixed accumulator with advancing operator selection versus a propagating state frontier—yet reveal a common requirement: representing the correct information is not enough; that information must remain in a computationally usable state for the next transition."
+      }
+    },
+    {
+      "point": "将“语义内容”与“计算可用性”分离，并用因果干预证明可迁移的 live–consumed 与 fresh–aged 残差方向能控制信息能否参与后续计算，包括在训练视野之外。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "Transferable live–consumed and fresh–aged residual directions causally control whether represented information can participate in subsequent computation, including beyond the training horizon."
+      }
+    },
+    {
+      "point": "指出长度泛化不必依赖忠实的逐步推理：模型可利用任务结构捷径，在不显式表示每个中间状态的情况下给出正确外推答案。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "We further show that length generalization need not rely on faithful step-by-step reasoning, as Looped Transformers can exploit task structure without explicitly representing every intermediate state."
+      }
+    },
+    {
+      "point": "把极端长度失败归因于两个耦合来源——支撑循环计算的状态退化与有限的自纠错——而非单纯的计算预算不足。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 7,
+        "section": "5 RQ2",
+        "quote": "Our knowledge-graph experiments identify two coupled causes of extreme-length failure: recurrent state propagation becomes less reliable at extreme lengths, while the learned dynamics provide limited recovery from disrupted computation."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "主机制分析使用知识图谱遍历任务，3 层、每层 2 个注意力头、残差维度 256、无位置嵌入的检查点，训练输入长度至多 n=12，在更长序列上评测外推。",
+      "result": "MR-Loop 在 [EQ] 处以 1.00 准确率解码中间实体 e_{t+1}，而 r_t 与 r_{t+1} 处接近零；该对齐在长度 15 的输入上仍保持完美解码。",
+      "evidence": {
+        "page": 16,
+        "section": "C.2 MR-LOOP INTERMEDIATE VALUE TRACKING",
+        "quote": "The [EQ] readout predicts et+1 correctly on the evaluated passes with accuracy 1.00."
+      }
+    },
+    {
+      "setting": "MR-Loop 的 live–consumed 方向迁移实验：方向由位置 k=5,…,11 估计，在长度 20 输入的 k=14 处施加干预。",
+      "result": "consumed 状态替换把正确跳准确率降到 9.4%，加回 v_s 恢复到 93.8%（与原生性能相当），同范数随机方向仍为 9.4%。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 MR-Loop learns a shared recurrent circuit",
+        "quote": "At k = 14 on length-20 inputs, the consumed-state replacement reduces correct-hop accuracy to 9.4%."
+      }
+    },
+    {
+      "setting": "MR-Loop 相邻关系 token 注意力消融：在 n=20 上移除关系位置 q 到 q−1 的注意力边，仅限 q>11。",
+      "result": "L1H1 指针在 t=11 首次偏离超过一个位置，11≤t≤18 的平均中间状态准确率从 84.0% 降到 0.6%，而 t≤10 仅从 97.9% 降到 94.0%。",
+      "evidence": {
+        "page": 20,
+        "section": "C.3 MR-LOOP STATE-SWAP EXPERIMENTS",
+        "quote": "Mean intermediate-state accuracy over 11 ≤t ≤18 falls from 84.0% to 0.6%."
+      }
+    },
+    {
+      "setting": "MR-Loop 的 [EQ] 跨样本替换：在 n=20 上把接收者的 [EQ] 残差替换为另一样本同轮残差，关系键状态不变。",
+      "result": "反事实准确率在 k=11 为 93.8%、k=14 为 95.2%，且 L1H1 指针仍停在接收者下一关系，说明 [EQ] 提供被作用的实体。",
+      "evidence": {
+        "page": 20,
+        "section": "C.3 MR-LOOP STATE-SWAP EXPERIMENTS",
+        "quote": "On n = 20, counterfactual accuracy is 93.8% at the training boundary k = t + 1 = 11 and 95.2% at k = 14, evaluated on examples where this target differs from the recipient’s native next entity."
+      }
+    },
+    {
+      "setting": "DR-Loop 的 logit lens 分析：训练至多 12 长度，评测 64 条长度 15 的查询、15 次循环。",
+      "result": "强可解码区域随循环向更后位置推进；训练范围内 e_k 峰值概率约 0.95–1.00，未见位置 e_12、e_13 仍达约 0.90–0.92。",
+      "evidence": {
+        "page": 23,
+        "section": "E.2 DR-LOOP LOGIT-LENS ANALYSIS",
+        "quote": "At unseen positions, e12 and e13 remain strongly decodable, reaching approximately 0.90–0.92."
+      }
+    },
+    {
+      "setting": "DR-Loop 因果移植：把供体位置 5 的残差移植到接收者，测量位置 6 与位置 14 的反事实实体。",
+      "result": "位置 6 原实体概率从 0.720 降到 0.058、反事实概率 0.582（argmax 58/64）；位置 14 反事实概率 0.592（46/64），最终 PAD 预测反事实答案 47/64。",
+      "evidence": {
+        "page": 23,
+        "section": "E.3 DR-LOOP: CAUSAL TESTS OF RECURRENT STATE PROPAGATION",
+        "quote": "Transplanting position 5 reduces the original-entity probability at position 6 from 0.720 to 0.058, while the counterfactual probability reaches 0.582, with an argmax rate of 58/64 (90.6%)."
+      }
+    },
+    {
+      "setting": "DR-Loop fresh–aged 方向实验：同一 source-2 供体与固定方向 v 用于 29 跳游走的多个前沿 F=5,8,11,12,14,16。",
+      "result": "aged 供体在 F=5 的下一跳得分 0.038、fresh 为 0.650、加 v 后 0.698；F=12 时接收关系目标概率 0.555 而供体原目标仅 0.056，续算在 F=12 为 0.354 并随深度下降。",
+      "evidence": {
+        "page": 25,
+        "section": "F DR-LOOP: EVIDENCE FOR A LOCAL COMPOSITION RULE REUSED ACROSS HOP INDICES",
+        "quote": "At F = 12, the recipient target receives probability 0.555, compared with 0.056 for the donor target."
+      }
+    },
+    {
+      "setting": "MR-Loop 极端长度失败：n=20 与 n=30 各 64 条自然游走，R=n 次循环，统计首次中间解码错误后的恢复情况。",
+      "result": "n=20 时 21/64 出现首次错误，仅 2/21 之后有正确中间态、0/21 持续恢复、1/21 最终答案正确；n=30 时 64/64 均出错、最终答案 0/64 正确。",
+      "evidence": {
+        "page": 30,
+        "section": "G.4 NATIVE RECOVERY AFTER THE FIRST MR-LOOP ERROR",
+        "quote": "Among first-error trajectories, 2/21 have a later correct intermediate, 0/21 satisfy sustained recovery, 1/21 has a correct prescribed final answer, and 0/21 follows the exact next transition from its erroneous argmax."
+      }
+    },
+    {
+      "setting": "MR-Loop 进度线索退化：64 条长度 30 游走，用位置 5–11 构造 live-vs-unread 与 live-vs-consumed 线性探针并固定方向与阈值迁移到更后位置。",
+      "result": "沿早期方向投影从 k=11 的 28.0 降到 k=23 的 9.1；位置 13–18 平衡准确率约 99%，位置 19–25 降至 49.8%（live vs unread）与 73.1%（live vs consumed）。",
+      "evidence": {
+        "page": 28,
+        "section": "G.1.2 PROGRESS-CUE DEGRADATION",
+        "quote": "The projection decreases from 28.0 at k = 11 to 9.1 at k = 23, indicating weaker separation along the same direction at greater depth."
+      }
+    },
+    {
+      "setting": "DR-Loop 中间状态随深度退化：512 条 29 跳游走、30 次循环，比较上游置信度与下游续算得分。",
+      "result": "平均上游得分从 F=5 的 0.982 降到 F=12/14/16 的 0.927/0.864/0.713；F=16 时全体续算得分 0.547，而上游≥0.8 的 349 例为 0.776。",
+      "evidence": {
+        "page": 29,
+        "section": "G.2 DR-LOOP INTERMEDIATE QUALITY DECREASES WITH DEPTH",
+        "quote": "The mean upstream score Eb[ub,F ] de- creases from 0.982 at F = 5 to 0.927, 0.864, and 0.713 at F = 12, 14, 16, respectively."
+      }
+    },
+    {
+      "setting": "行为长度泛化扫描（3 层 2 头默认架构）：多项式模数 m∈{11,19,25,29,30,35,40,50}、FSC 的 8/16 函数与 16/32 状态、KG 的六种配置。",
+      "result": "MR-Loop 在所有复合模数与 m=11 上泛化、其余素数模数失败；FSC 全部配置成功；KG 六种配置全部成功。DR-Loop 在素数模数失败、复合模数部分成功，FSC 在 16 函数设置全部失败，KG 仅三种成功。",
+      "evidence": {
+        "page": 33,
+        "section": "I.1 BEHAVIORAL LENGTH GENERALIZATION ACROSS TASK CONFIGURATIONS",
+        "quote": "On KG traversal, MR-Loop successfully extrapolates in all six tested configurations, while DR-Loop succeeds in three."
+      }
+    },
+    {
+      "setting": "中间状态恢复与行为成功的对照：对 MR-Loop 在多项式 m=50、较难 FSC 配置，以及 DR-Loop 在 S=16、F=8、α=0.5 的 FSC 上做 logit lens。",
+      "result": "模型可在早期真值中间态仅弱可解码的情况下给出正确外推答案，DR-Loop 的分离更明显，正确概率主要在计算末段才集中到最终目标。",
+      "evidence": {
+        "page": 34,
+        "section": "I.2 INTERMEDIATE-STATE RECOVERY ACROSS TASKS",
+        "quote": "This result provides a concrete example in which successful final-answer prediction does not require a fully recoverable step-by-step intermediate trajectory."
+      }
+    },
+    {
+      "setting": "机制跨任务/跨检查点复现：MR-Loop 另训 KG、多项式、双射 FSC 检查点；DR-Loop 另训 KG-8 与 KG-12 两个配置。",
+      "result": "MR-Loop 各检查点均复现固定 [EQ] 累加器加推进输入选择及 live–consumed 因果路由；DR-Loop 两个额外 KG 检查点复现推进前沿与 fresh–aged 依赖，但具体头、循环偏移与方向随检查点变化。",
+      "evidence": {
+        "page": 35,
+        "section": "J GENERALITY OF THE IDENTIFIED RECURRENT MECHANISMS",
+        "quote": "Across the tested MR-Loop checkpoints, we find a fixed accumulator at [EQ] coupled to advancing input selection, together with live–consumed residual-state distinctions that causally affect routing."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "MR-Loop 与 DR-Loop 是完整模型—训练配置的描述性简称，并非受控的仅循环消融；两者在输入重注入、归一化、掩码与读出细节上另有差异。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 LOOPED TRANSFORMERS",
+        "quote": "They refer to the complete model–training configurations, not to a controlled recurrence-only ablation; the models additionally differ in input reinjection, normalization, masking, and readout details $( \\mathsf { A p } \\cdot$ pendix A)."
+      }
+    },
+    {
+      "point": "整残差替换可能同时转移语义内容、计算状态与其他上下文信息，因此需要针对性反事实、控制干预与互补表示分析来区分。",
+      "evidence": {
+        "page": 15,
+        "section": "B",
+        "quote": "State swaps provide causal evidence that the patched residual state influences downstream compu- tation, but a whole-residual replacement may transfer multiple properties simultaneously, including semantic content, computational status, and other contextual information."
+      }
+    },
+    {
+      "point": "DR-Loop 的机制复现只在额外 KG 配置上进行，因为多项式与 FSC 设置并不总能呈现清晰可解码、与任务对齐的中间轨迹；因此不能据此主张任务通用的 DR-Loop 机制。",
+      "evidence": {
+        "page": 35,
+        "section": "J GENERALITY OF THE IDENTIFIED RECURRENT MECHANISMS",
+        "quote": "We therefore use additional KG checkpoints to test recurrence of the specific advancing-frontier mechanism characterized in Section 4.2, and interpret these exper- iments as replication across KG configurations rather than evidence of a task-universal DR-Loop mechanism."
+      }
+    },
+    {
+      "point": "MR-Loop 的复现实验每个报告配置只用一个检查点、一个随机方向种子，且未对多项式与 FSC 做对应的跨样本供体—接收者复合测试。",
+      "evidence": {
+        "page": 37,
+        "section": "J.1 MR-LOOP: CROSS-TASK AND CROSS-CHECKPOINT REPLICATION",
+        "quote": "The experiments also use one checkpoint per reported configuration and one tested random-direction seed."
+      }
+    },
+    {
+      "point": "DR-Loop 的因果移植中，整残差补丁也会转移计算相位与其他前缀信息，且直接长程注意力路径仍然可用，因此不能确立精确的位置不变性或排他性的局部注意力通路。",
+      "evidence": {
+        "page": 24,
+        "section": "E.3 DR-LOOP: CAUSAL TESTS OF RECURRENT STATE PROPAGATION",
+        "quote": "However, whole-residual patches also transfer computational phase and other prefix information, and direct long-range attention paths remain available."
+      }
+    },
+    {
+      "point": "可压缩性只是对可用解空间的约束，并不决定行为成功或学到的算法；模型容量、优化、循环分配与任务难度同样重要。",
+      "evidence": {
+        "page": 32,
+        "section": "H.3 IMPLICATIONS FOR LEARNABILITY AND INTERMEDIATE-STATE FAITHFULNESS",
+        "quote": "Compressibility nevertheless does not determine either outcome."
+      }
+    },
+    {
+      "point": "未来工作应做循环 Transformer 的结构消融，并在更大规模与更自然的推理场景中检验这些原则。",
+      "evidence": {
+        "page": 10,
+        "section": "7 CONCLUSION",
+        "quote": "Future work should do looped Transformer structure ablation and test these principles at larger scales and in more naturalistic reasoning settings."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主实验模型规模很小（3 个共享块、2 个注意力头、宽度 256、无位置嵌入），结论能否迁移到大规模语言模型未在本文验证。",
+    "Wiki 推断：三个任务族均为合成或受控构造（模算术、随机函数库、随机置换关系图），未涉及自然语言推理数据。",
+    "Wiki 推断：机制分析主要依赖 logit lens 与整残差替换，前者是表示性证据而非因果证据，后者可能混淆多种被转移的属性。",
+    "Wiki 推断：MR-Loop 与 DR-Loop 的对比混合了循环调度之外的架构差异，因此无法把观察到的机制差异单独归因于循环方案本身。",
+    "Wiki 推断：DR-Loop 的推进前沿机制只在知识图谱配置上复现，其他任务族上的机制尚未刻画。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "length generalization",
+    "recurrent depth vs task horizon",
+    "computational status (live–consumed / fresh–aged)",
+    "advancing computational frontier",
+    "task-level compressibility"
+  ],
+  "research_questions": [
+    "循环 Transformer 通过什么任务级机制实现超出训练视野的长度泛化？",
+    "为什么长度泛化在极长视野下失效？",
+    "成功的长度泛化是否意味着模型忠实执行了逐步迭代计算？"
+  ],
+  "study_questions": [
+    "MR-Loop 与 DR-Loop 在循环调度和读出方式上的关键差别是什么，为什么作者强调这不是受控消融？",
+    "如何用注意力分析、logit lens 与状态交换干预三类证据共同支撑“固定累加器 + 推进选择”这一机制？",
+    "如果中间状态在语义上仍可解码却无法参与下一步计算，这对“更多测试时计算即更好推理”的假设意味着什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Jia Liang 为 Stanford 上标 2，Xi Jin 与 Liangming Pan 为 Peking University 上标 1），未作改动。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 的页码、章节与引文均可在原文中定位。",
+    "related_work 中 Kohli et al. (2026) 的 related_paper_id 原文未给出 arXiv 编号，保留为空字符串，未补充原文外信息。",
+    "wiki_limitations 均标注为 Wiki 推断，未混入原文事实，予以保留。"
+  ],
+  "audit_issues": []
+}

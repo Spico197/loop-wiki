@@ -1,0 +1,316 @@
+{
+  "institutions": [
+    "Qualcomm AI Research",
+    "MIT",
+    "University of Cambridge",
+    "Harvard University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Gerard Grau García",
+      "institutions": [
+        "Qualcomm AI Research",
+        "MIT"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arnau Padrés Masdemont",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Niccolò Grillo",
+      "institutions": [
+        "Qualcomm AI Research",
+        "University of Cambridge"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jordi Ros-Giralt",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arash Behboodi",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Victor Conchello Vendrell",
+      "institutions": [
+        "Qualcomm AI Research",
+        "Harvard University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LLoCoT 用权重共享的循环 Transformer 对 64 个潜在工作区槽位做并行迭代精炼，替代自回归潜在思维生成，在 EvalPlus 代码基准上与 Reasoning SFT 精度相当，并把首个答案 token 时间降低约 36 倍。",
+  "research_problem": {
+    "text": "链式思维（CoT）通过额外计算提升语言模型推理，但把推理计算绑定为严格从左到右的自回归 token 序列；潜在推理虽用连续状态替代文本，多数方法仍保留潜在向量之间的自回归依赖。本文要问：能否把潜在思维组织成一个可被反复精炼的共享工作区，从而在保留概率化潜在建模的同时消除串行生成瓶颈。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Latent reasoning replaces these tokens with compact continuous states, but most autoregressive latent-reasoning methods retain a left-to-right dependency among latent vectors."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Chain-of-thought prompting (Wei et al., 2023)",
+      "approach": "通过中间文本 token 分配额外计算，再生成最终答案。",
+      "limitation": "推理计算与自回归语言生成绑定，每个中间思维都必须以自然语言、按前序 token 顺序生成，增加推理就必须延长严格串行的轨迹。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "However, CoT ties reasoning computation to autoregressive language generation, as every intermediate thought must be expressed in natural language and generated after all preceding tokens."
+      }
+    },
+    {
+      "work": "Coconut (Hao et al., 2026)",
+      "approach": "把模型隐藏状态直接回馈为下一输入嵌入，是连续潜在推理的早期实例。",
+      "limitation": "原文将其列为早期范式实例，未单独指出其具体不足；本文整体针对的是潜在思维仍按自回归方式生成这一共性局限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Works",
+        "quote": "Coconut (Hao et al., 2026) introduced an early instance of this paradigm by feeding a model’s hidden state directly back as its next input embedding."
+      }
+    },
+    {
+      "work": "LaDiR (Kang et al., 2026)",
+      "approach": "用 VAE 编码推理轨迹，并以扩散方式迭代去噪潜在思维块，以非自回归精炼替代从左到右生成。",
+      "limitation": "原文将其视为替代性连续思维生成模型，未指出其不足；本文的差异在于用循环 Transformer 的均值反馈迭代精炼固定工作区，而非扩散去噪。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Works",
+        "quote": "LaDiR (Kang et al., 2026), for example, encodes reasoning traces with a variational autoencoder (VAE) and iteratively denoises blocks of latent thoughts using diffusion, replacing left-to-right generation with non-autoregressive refinement."
+      }
+    },
+    {
+      "work": "NF-CoT (Tu et al., 2026)",
+      "approach": "把显式推理轨迹编码为紧凑 VAE 表示，用归一化流构造连续思维上的可处理分布，保留概率采样与似然训练。",
+      "limitation": "其潜在思维仍是自回归生成的；本文保留其 VAE 与流的目标构造，但把顺序潜在生成替换为对固定潜在工作区的联合迭代精炼。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Works",
+        "quote": "NF-CoT preserves probabilistic sampling and likelihood-based training, but generates its latent thoughts autoregressively."
+      }
+    },
+    {
+      "work": "Looped transformers / HRM / TRM",
+      "approach": "对演化隐藏状态反复应用共享块，把计算深度与参数量解耦；HRM 与 TRM 用循环精炼求解 Sudoku、迷宫规划、ARC-AGI 等高度结构化问题。",
+      "limitation": "这些结果是在受限领域获得的；原文据此提出循环更新潜在状态对多步计算是有用的归纳偏置，但尚未在通用代码推理上验证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Works",
+        "quote": "Although these results are obtained in constrained domains, they suggest that repeatedly updating a latent state provides a useful inductive bias for multi-step computation."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "用 NF-CoT 式目标构造：冻结的 transformer VAE 编码器把推理轨迹 d 映射为 K 个潜在向量（取后验均值并 stopgrad），加各向同性去量化噪声（τ=0.3），再由条件浅层自回归流映射到 LLM 面对的最终潜在思维空间；VAE 与目标空间流只在训练时使用。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 NF-CoT-derived targets",
+        "quote": "A conditional shallow autoregressive flow then maps the perturbed VAE representation into the LLM-facing final-latent-thought space, u⋆ 1:K = Fϕ(ee⋆ 1:K; q) ∈RK×D."
+      }
+    },
+    {
+      "point": "工作区初始化与循环精炼：K 个与 prompt 无关的可训练槽向量作为初始隐藏状态，同一共享 Transformer 被重复应用 R 次，每次并行更新全部 K 个槽位；主配置 K=64、d_h=2048、D=2560、R=2，循环注意力掩码在槽位上为因果。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Looped hidden-state refinement and mean feedback",
+        "quote": "The same transformer parameters are reused across iterations, allowing the same latent slots to be progressively refined without introducing a separate transformer for each loop."
+      }
+    },
+    {
+      "point": "均值反馈：共享的逐槽高斯头输出均值与尺度；在每个非最终迭代后，把预测均值经共享投影 P_θ 映射回隐藏维度并加到精炼隐藏状态上，使后续循环能基于已含最终潜在估计的状态继续精炼；用均值而非采样以避免向精炼轨迹注入采样噪声。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Looped hidden-state refinement and mean feedback",
+        "quote": "Using the predicted mean rather than a sampled latent avoids injecting additional sampling noise into this refinement trajectory."
+      }
+    },
+    {
+      "point": "最终潜在思维与推理：最终高斯头定义跨槽位与维度的因子化分布，但参数来自联合精炼的隐藏状态，因此依赖 prompt；推理时一次性联合采样全部 K 个潜在思维（或取均值确定性解码），投影后条件化自回归答案解码器。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Final latent thoughts, training objective, and inference",
+        "quote": "The selected latent thoughts are projected into the decoder hidden dimension and used to generate the answer autoregressively."
+      }
+    },
+    {
+      "point": "训练目标：最终潜在似然（含目标空间流的三角 Jacobian 对数行列式）、对非最终高斯预测的辅助中间监督（权重 0.25，目标 stopgrad）、以及答案自回归交叉熵；两阶段训练，第一阶段冻结 Qwen 主干只训循环相关模块，第二阶段解冻主干。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Final latent thoughts, training objective, and inference",
+        "quote": "The complete training objective is L(θ, ϕ, ψ; ω) = λNF (Lfinal(θ, ϕ) + αintermediateLintermediate(θ, ϕ)) + λCELanswer(θ, ϕ, ψ), where ω is fixed and the remaining parameters are optimized according to the stage-specific training procedure described in Appendix A."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 HumanEval、HumanEval+、MBPP、MBPP+ 四项上取得最高均值 63.6，与显式 CoT 基线 Reasoning SFT（63.2）精度相当，并优于基座模型（57.3）、Base SFT（62.7）与 NF-CoT（62.0）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Accuracy results",
+        "quote": "LLoCoT achieves the highest four-benchmark mean of 63.6."
+      }
+    },
+    {
+      "point": "相对 Reasoning SFT，首个答案 token 时间约降低 36 倍、推理阶段延迟约降低 42 倍，端到端吞吐提升 9.2%。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Relative to Reasoning SFT, LLoCoT reduces time to the first answer token by approximately 36× and reasoning-phase latency by approximately 42×, while increasing endto-end throughput by 9.2%."
+      }
+    },
+    {
+      "point": "在全部四个基准上点估计均高于 NF-CoT，MBPP 与 MBPP+ 上分别高出 2.9 与 3.3 个百分点，说明共享潜在空间的迭代精炼是自回归潜在思维生成的有效替代。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Accuracy results",
+        "quote": "LLoCoT obtains higher point estimates than NF-CoT on all four benchmarks, with the largest gains appearing on MBPP and MBPP+ at 2.9 and 3.3 percentage points, respectively."
+      }
+    },
+    {
+      "point": "实测效率：首个答案 token 仅 0.09 秒（Reasoning SFT 3.17 秒、NF-CoT 2.01 秒），潜在精炼阶段 0.06 秒，端到端延迟 11.47 秒为所评估方法中最低，Transformer 前向调用次数也最少。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Inference efficiency",
+        "quote": "Its time to first answer token is only 0.09 seconds, compared with 3.17 seconds for Reasoning SFT and 2.01 seconds for NF-CoT, making it the fastest reasoning method and bringing its startup latency close to that of the base model, which performs no explicit reasoning."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "代码生成基准 HumanEval、HumanEval+、MBPP、MBPP+（EvalPlus），每任务 16 次采样、报告 pass@1 与 95% 固定任务采样区间；对比 Qwen3-1.7B-Base、Base SFT、Reasoning SFT、NF-CoT、无反馈 LLoCoT 与完整 LLoCoT。",
+      "result": "LLoCoT 均值 63.6 最高；Reasoning SFT 在 HumanEval/HumanEval+ 上最好，LLoCoT 在 MBPP/MBPP+ 上最好；完整配置较无反馈配置从 63.1 提升到 63.6。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Accuracy results",
+        "quote": "Overall, LLoCoT performs on par with Reasoning SFT and outperforms the base model, Base SFT, NF-CoT, and the no-feedback LLoCoT configuration."
+      }
+    },
+    {
+      "setting": "循环深度消融：无反馈 LLoCoT 取 R=1、2、3、4、6、8。",
+      "result": "性能对循环深度非单调，最强均值出现在较小循环数（R=3 为 63.2），更深配置未在两个基准族上一致提升，R=6 降至 61.2。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Selected ablations",
+        "quote": "Performance is not monotonic in loop depth: the strongest four-benchmark mean occurs at a relatively small number of loops, while deeper configurations do not consistently improve either benchmark family."
+      }
+    },
+    {
+      "setting": "反馈与条件化消融（固定因果工作区与两循环）：无反馈、Answer-mean、Auxiliary-NLL、Feedback-mean+辅助 NLL（最终 LLoCoT）、Feedback-sampled+辅助 NLL。",
+      "result": "直接用预测均值条件化答案解码器导致大幅下降（57.2，-5.9）；仅加辅助监督为 62.9；均值反馈加辅助监督最强（63.6，+0.5）；采样反馈降至 62.4。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Selected ablations",
+        "quote": "Conditioning the answer decoder directly on the predicted latent mean causes a large performance drop, suggesting a substantial mismatch between predicted and target latent representations."
+      }
+    },
+    {
+      "setting": "推理效率：128 条固定代码 prompt、batch size 1、单张 NVIDIA H100 80GB HBM3、bfloat16，每 prompt 预热 10 次后测 3 次；对比基座模型、Reasoning SFT、NF-CoT、LLoCoT。",
+      "result": "LLoCoT 首个答案 token 0.09 秒、端到端 11.47 秒、推理/潜在阶段 0.06 秒、总前向调用 403.1，均为最低；但峰值显存 6.3 GiB 与 NF-CoT 相同且高于 Reasoning SFT 的 3.3 GiB，解析 FLOPs 2.8×10^12 高于其他推理方法。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Inference efficiency",
+        "quote": "Thus, LLoCoT’s wall-clock advantage arises primarily from replacing serial latent generation with more parallelizable refinement, rather than from reducing total arithmetic computation."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "所有实验只使用 1.7B 参数主干，收益能否扩展到更大模型尚不清楚。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 Limitations",
+        "quote": "First, all experiments use a 1.7B-parameter backbone, so it remains unclear whether the observed benefits extend to larger models."
+      }
+    },
+    {
+      "point": "评估仅限代码生成任务，未证明对其他推理领域的泛化。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 Limitations",
+        "quote": "Second, the evaluation is limited to code-generation tasks and does not establish generalization to other reasoning domains."
+      }
+    },
+    {
+      "point": "峰值显存高于 Reasoning SFT、解析 FLOPs 高于其他推理方法，加速来自把串行推理换成更可并行的计算，而非降低总计算成本。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 Limitations",
+        "quote": "Third, LLoCoT uses more peak memory than Reasoning SFT and more analytical FLOPs than the other evaluated reasoning methods; its speedup therefore results from replacing serial reasoning with more parallelizable computation rather than reducing total computational cost."
+      }
+    },
+    {
+      "point": "工作区大小与精炼深度必须预先选定，不能按输入难度动态调整。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 Limitations",
+        "quote": "Finally, as with many latent-reasoning approaches, the workspace size and refinement depth must be selected in advance rather than adapted dynamically to the difficulty of each input."
+      }
+    },
+    {
+      "point": "潜在推理不暴露中间思维，可能降低可解释性，使模型推理更难检查或监控，部署需外部评估与安全控制。",
+      "evidence": {
+        "page": 9,
+        "section": "Ethics Statement",
+        "quote": "Unlike explicit chain-of-thought systems, latent reasoning does not expose its intermediate thoughts, which may reduce interpretability and make the model’s reasoning harder to inspect or monitor."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：精度结论仅覆盖 HumanEval/HumanEval+/MBPP/MBPP+ 四个代码基准，且均值是四个点估计的未加权算术平均、不带额外置信区间，不能外推到数学、常识或多模态推理。",
+    "Wiki 推断：与 Reasoning SFT 的“精度相当”基于单次配置与固定任务集，论文未报告跨训练种子的方差，因此不能据此断言统计显著优于或劣于 Reasoning SFT。",
+    "Wiki 推断：效率优势依赖 batch size 1 与单张 H100 的测量协议，且峰值显存与 NF-CoT 同为 6.3 GiB，显存受限场景下该加速未必成立。",
+    "Wiki 推断：循环深度消融显示性能对 R 非单调且 R=6 明显下降，说明方法对精炼深度这一超参数较敏感，缺少按输入自适应选择深度的机制。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Latent Reasoning",
+    "Chain-of-Thought",
+    "Normalizing Flow",
+    "Variational Autoencoder",
+    "Mean Feedback"
+  ],
+  "research_questions": [
+    "能否用对固定潜在工作区的循环迭代精炼替代潜在思维的自回归生成，同时保留概率化潜在建模与自回归答案解码？",
+    "这种非自回归潜在精炼在代码生成基准上能否达到显式 CoT 微调的精度？",
+    "把串行潜在生成换成可并行精炼，能把推理阶段延迟和首个答案 token 时间降低多少？"
+  ],
+  "study_questions": [
+    "LLoCoT 的推理流程中哪些模块只在训练时存在、哪些在推理时执行？请按 VAE、目标空间流、循环 Transformer、答案解码器分别说明。",
+    "均值反馈与辅助中间监督各自起什么作用？为什么用预测均值而不是采样值做反馈，而直接用预测均值条件化答案解码器反而大幅掉点？",
+    "从表 2 与表 4 出发，如何解释“循环更深不一定更好”以及“墙钟更快但 FLOPs 更高”这两个看似矛盾的现象？"
+  ],
+  "audit_notes": [
+    "程序预审指出 card.experiments[1].evidence 的 quote 未能在第 7 页验证；经核对原文第 7 页确实包含该句（“Performance is not monotonic in loop depth: the strongest four-benchmark mean occurs at a relatively small number of loops, while deeper configurations do not consistently improve either benchmark family.”），故保留该 evidence 不变，仅记录预审告警为误报。",
+    "作者单位映射经核对与原文第 1 页脚注一致：Gerard Grau García 为 1,2（Qualcomm AI Research, MIT），Arnau Padrés Masdemont 为 1，Niccolò Grillo 为 1,3（Qualcomm AI Research, University of Cambridge），Jordi Ros Giralt 为 1，Arash Behboodi 为 1，Victor Conchello Vendrell 为 1,4（Qualcomm AI Research, Harvard University），无需修正。",
+    "未发现无法由原文支持的事实性内容；未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

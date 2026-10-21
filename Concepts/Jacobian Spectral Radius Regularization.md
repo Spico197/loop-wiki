@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Jacobian Spectral Radius Regularization"
+concept: "Jacobian spectral radius regularization"
 ---
 
-# Jacobian Spectral Radius Regularization
+# Jacobian spectral radius regularization
 
-- [[Papers/2605.26733|Stabilizing Recurrent Dynamics for Test-Time Scalable Latent Reasoning in Looped Language Models]]
+- [[Papers/2609.39456|Mutual Equilibrium: Multimodal Representation Learning through Reciprocal Feedback]]

@@ -6,6 +6,8 @@ __pycache__/
 **/__pycache__/
 *.egg-info/
 .pytest_cache/
+.playwright-cli/
+output/playwright/
 tmp/
 .DS_Store
 .llm-wiki/catalog/
@@ -20,6 +22,7 @@ tmp/
 .llm-wiki/relation-pairs.json
 .llm-wiki/relation-version.json
 Sources/PDF/*.pdf
+Sources/PDF/*.part
 copilot/copilot-conversations/
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json

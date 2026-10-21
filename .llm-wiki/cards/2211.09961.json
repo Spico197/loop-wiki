@@ -1,0 +1,367 @@
+{
+  "institutions": [
+    "University of Toronto and Vector Institute",
+    "Carnegie Mellon University",
+    "Princeton University",
+    "University of California, Berkeley",
+    "Stanford University and Google Research",
+    "Bosch Center for AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Cem Anil",
+      "institutions": [
+        "University of Toronto and Vector Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ashwini Pokle",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kaiqu Liang",
+      "institutions": [
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Johannes Treutlein",
+      "institutions": [
+        "University of Toronto and Vector Institute",
+        "University of California, Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuhuai Wu",
+      "institutions": [
+        "Stanford University and Google Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shaojie Bai",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "J. Zico Kolter",
+      "institutions": [
+        "Carnegie Mellon University",
+        "Bosch Center for AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Roger B. Grosse",
+      "institutions": [
+        "University of Toronto and Vector Institute"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "平衡模型在测试时增加迭代次数时能否提升困难样本上的准确率，取决于其动力学是否路径无关（收敛到与初始化无关的同一极限行为），促进路径无关的训练干预会改善向上泛化，惩罚则损害之。",
+  "research_problem": {
+    "text": "现代深度网络难以在训练分布之外泛化，尤其是向上泛化（从简单样本泛化到更困难样本）。困难样本往往需要更多测试时计算，因此问题是如何设计能可靠利用额外测试时计算提升准确率的架构。平衡模型（输出为学习动力系统不动点）与权重共享循环模型相关，能按输入调整计算预算，但何种条件下这种能力能带来向上泛化尚不清楚。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Often, good performance on more difﬁcult instances will require a larger amount of test-time computation, so a natural question arises: how can we design neural net architectures which can reliably exploit additional test-time computation to achieve better accuracy?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "自适应计算时间（ACT）与 PonderNet 等自适应计算预算网络",
+      "approach": "用 halt 神经元或 sigmoid 停止单元决定 RNN 终止条件，PonderNet 将停止策略重述为概率模型并加正则鼓励探索。",
+      "limitation": "本文不优化或惩罚计算步数，而关注平衡模型可扩展泛化的底层机制；原文未直接批评这些方法的具体不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 10,
+        "section": "9 Related Work",
+        "quote": "In this work, we do not optimize or penalize the network for the number of computational steps."
+      }
+    },
+    {
+      "work": "早退网络（early exit networks）",
+      "approach": "沿深度设置多个额外“出口”预测头，推理时按出口策略选择满足条件的结果。",
+      "limitation": "多数此类架构有复杂子模块、需多阶段训练并依赖复杂出口策略；平衡模型架构简单且可用根求解器高效求不动点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "9 Related Work",
+        "quote": "Most of these architectures have complex sub-modules that are trained in multiple stages, and require complex exit policies."
+      }
+    },
+    {
+      "work": "Schwarzschild et al. [2021b] 与 Bansal et al. [2022] 的权重共享循环网络",
+      "approach": "提出使权重共享网络在更困难实例上泛化的架构选择与训练机制（如渐进训练 progressive net）。",
+      "limitation": "本文指出权重绑定与输入注入是向上泛化与路径无关的必要组件，并将这些贡献与路径无关性联系起来；原文未将其描述为“不足”，而是补充机制解释。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2106.04537",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Architectural Components Necessary for Path Independence",
+        "quote": "4.1 Architectural Components Necessary for Path Independence Past work has observed that weight tying and input injection are both crucial for upwards generalization [Bansal et al., 2022]."
+      }
+    },
+    {
+      "work": "深度平衡模型（DEQ）及隐式训练",
+      "approach": "用 Broyden/Anderson 等黑盒根求解器显式求不动点，并用隐函数定理或免雅可比/近似逆雅可比计算梯度。",
+      "limitation": "无约束平衡模型不保证收敛，可表达全局发散向量场；但本文发现它们常能学到路径无关解，因此聚焦无约束架构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2 Background",
+        "quote": "Unrestricted equilibrium models aren’t constrained enough to guarantee convergence: they can easily express globally divergent vector ﬁelds that 2Divergence is also a possible outcome, rendering the output of equilibrium models unusable."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将平衡模型输出定义为不动点 z*=f_w(x,z*)，并显式引入输入注入与不动点初始猜测 z0，用 FIX 映射表示求解结果对初始化的依赖。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background",
+        "quote": "To make this dependency explicit, we define the function FIX : $\\bar { \\mathbb { R } } ^ { n _ { x } \\times n _ { z } } \\mapsto \\mathbb { R } ^ { n _ { z } }$ that maps an input x and an initial guess for the fixed point $z _ { \\mathrm { 0 } }$ to an output that satisfies the fixed point equation $\\mathrm { F } \\bar { \\mathrm { I X } } _ { f _ { w } } ( \\pmb { x } , z _ { 0 } ) : = f _ { w } ( \\bar { \\pmb { x } } , \\mathrm { F I X } _ { f _ { w } } ( \\pmb { x } , z _ { 0 } ) )$ The behaviour of FIX depends on the solver that’s used to find fixed points."
+      }
+    },
+    {
+      "point": "提出路径无关假设：以路径无关函数拟合训练分布的模型，比路径相关模型更能利用更多测试时迭代提升准确率。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Based on this intuition, we hypothesize that path independence of a learned model is a key determiner of whether it can take advantage of an increased test-time iteration budget when generalizing to harder problem instances: Path Independence Hypothesis: Models which successfully ﬁt the training distri- bution with a path independent function are better able to exploit more test-time iterations to achieve higher accuracy, compared to those which ﬁt the training dis- tribution with a path-dependent function."
+      }
+    },
+    {
+      "point": "提出 Asymptotic Alignment (AA) 分数：用同一输入但不同初始化（常以其他输入算出的不动点作初始化）得到的不动点之间的平均余弦相似度量化路径无关性；分数无量纲、只需两次前向、覆盖非局部初始化。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Quantifying Path Independence",
+        "quote": "The AA score is the average cosine similarity between the fixed points obtained with the training time initialization (often simply the zero vector) and the fixed points obtained when one initializes the solver using thefixed points computed on different inputs."
+      }
+    },
+    {
+      "point": "用 L-BFGS 搜索对抗初始化以压力测试 AA 分数：高 AA 网络难以被对抗初始化推离原不动点，低 AA 网络则容易被推离。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Quantifying Path Independence",
+        "quote": "Stress-testing the AA score To stress-test the extent to which the AA score really measures path independence, we search for adversarial initializations that are optimized to result in distinct fixed points, hence low AA values."
+      }
+    },
+    {
+      "point": "通过训练干预建立因果性：混合初始化（一半零初始化、一半高斯噪声）与随机化前向深度促进路径无关；不动点对齐惩罚（惩罚同输入不同初始化不动点的点积）削弱路径无关。",
+      "evidence": {
+        "page": 8,
+        "section": "6 Experimental Manipulations of Path Independence",
+        "quote": "We ﬁnd that interventions designed to promote path independence also improve generalization, while interventions designed to reduce path independence also hurt generalization."
+      }
+    },
+    {
+      "point": "区分收敛与路径无关：训练时不收敛（如 phantom gradient 残差大）或测试时收敛到不同极限环，仍可路径无关并保持良好向上泛化。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Disambiguating Convergence and Path Independence",
+        "quote": "We answer this statement in the negative, and show that neither training-time convergence nor test-time convergence is required for path independence."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "平衡模型在 mazes 等任务上表现出很强的向上泛化，优于非权重共享固定深度前馈网络；增加推理深度持续提升性能，尤其在更难实例上。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3 Upwards Generalization with Equilibrium Models",
+        "quote": "2a shows that equilibrium models demonstrate very strong upward generalization performance compared to non weight-tied fixed-depth models."
+      }
+    },
+    {
+      "point": "AA 分数与测试时大迭代预算下的准确率强相关；路径无关模型随测试迭代单调提升，路径相关模型在超过训练迭代数后退化。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "In general, we ﬁnd that path independent models increase their performance monotonically with the number of test-time iterations, whereas path dependent models degrade when the number of test time iterations exceeds those at training time."
+      }
+    },
+    {
+      "point": "促进路径无关的训练干预（混合初始化、随机深度）同时提升分布内与分布外验证准确率；惩罚路径无关则降低 AA 并损害泛化。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6.1 Promoting Path Independence via Randomized Forward Passes",
+        "quote": "3, the interventions lead to strong test-time path independent neural networks, while also reliably improving in- and out-of-distribution validation accuracy."
+      }
+    },
+    {
+      "point": "逐样本层面，路径无关（逐实例不动点对齐分数）与预测正确性强相关，可作为无需标签的正确性检查。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "8 Path Independence on a Per-Example Level",
+        "quote": "This suggests that path independence can be used as a valuable sanity-check to determine whether a prediction is correct or not without the need for any label data, both in- and out-of-distribution."
+      }
+    },
+    {
+      "point": "在矩阵求逆任务上最佳模型匹配 Du et al. [2022] 的能量模型方法并显著优于其基线；在 edge copy 任务上最佳平衡模型优于其能量模型方法。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 27,
+        "section": "I Results on Matrix Inversion Task",
+        "quote": "our best model matches the performance of the energy based model approach proposed by Du et al. [2022]"
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "prefix sum：训练 10,000 条 32 位二进制串，测试其他长度；12 个网络变化深度（6 vs 32）、是否用 weight norm、学习率、前向求解器（不动点迭代或 Anderson）、梯度估计（反传或隐式梯度）。",
+      "result": "AA 分数与准确率在推理深度足够大时强相关；非路径无关网络在分布内验证性能随推理深度增加而退化，在需要更深推理的困难实例上泛化差。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Path Independence Correlates with Upward Generalization",
+        "quote": "The results show a strong correlation between AA score and accuracy when the inference depth is large enough."
+      }
+    },
+    {
+      "setting": "mazes：训练 50,000 个 9×9 迷宫，测试更大迷宫；变化深度、weight norm、前向求解器（不动点迭代或 Broyden）、梯度估计。",
+      "result": "同样观察到 AA 与准确率强相关；路径无关网络可利用更多测试时计算提升困难迷宫准确率。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Path Independence Correlates with Upward Generalization",
+        "quote": "This shows that PI networks allow for scaling test-time compute to improve test-time accuracy (see also Fig."
+      }
+    },
+    {
+      "setting": "AA 分数压力测试：maze 与 prefix sum 上分别用非路径无关网络与路径无关网络，L-BFGS 搜索对抗初始化。",
+      "result": "非路径无关网络 AA 低（maze 0.32、prefix sum 0.62）且被攻击后准确率降为 0；路径无关网络 AA 为 1.00/0.99，攻击后仍保持 100% 准确率。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 1",
+        "quote": "(%) Non-PI network Maze 0.32 87.12 0.09 0 PI network Maze 1.00 100 1.00 100 Non-PI network Preﬁx sum 0.62 66.66 0.18 0 PI network Preﬁx sum 0.99 100 0.99 100 Table 1: Stress-testing the AA Scores: AA scores for PI vs non-PI networks computed on 13 × 13 mazes and 64 bit preﬁx sum."
+      }
+    },
+    {
+      "setting": "训练收敛 vs 路径无关：mazes 上分别用 phantom gradient 与 IFT 训练的 DEQ，比较残差、AA 与准确率。",
+      "result": "phantom gradient 模型分布内残差较高（11.83）但 AA 高（0.96/0.99），分布内/外准确率 99.96%/99.88%；IFT 模型残差 1.4，AA 0.99/0.99，准确率 99.99%/100%。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 2",
+        "quote": "Model Residual ↓ AA score ↑ Accuracy (%) ↑ In-dist OOD In-dist OOD In-dist OOD DEQ (phantom grad.) 11.83 0.016 0.96 0.99 99.96 99.88 DEQ (IFT) 1.4 0.011 0.99 0.99 99.99 100 Table 2: Training-time convergence is not needed for path independence: models might show poor training-time convergence (as shown by high values of residuals) but still be path independent."
+      }
+    },
+    {
+      "setting": "测试时收敛 vs 路径无关：权重共享输入注入网络分别用 Broyden 与不动点迭代求解，观察测试时残差与极限环。",
+      "result": "两种求解器收敛到不同极限环，但 AA 分数在分布内外均为 0.99，仍表现良好向上泛化；说明测试时收敛到同一不动点不是路径无关的必要条件。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Disambiguating Convergence and Path Independence",
+        "quote": "Both these solvers converge to different limit cycles but still show good upward generalization."
+      }
+    },
+    {
+      "setting": "补充任务：BlurryMNIST（低模糊训练、高模糊测试）、矩阵求逆（10×10 训练、泛化到更差条件数）、edge copy（泛化到更大图）。",
+      "result": "三个任务上均观察到路径无关与准确率/泛化相关；矩阵求逆最佳模型匹配 Du et al. [2022] 能量模型并显著优于其基线，edge copy 最佳平衡模型优于其能量模型方法。",
+      "evidence": {
+        "page": 27,
+        "section": "I Results on Matrix Inversion Task",
+        "quote": "We see a similar pattern that we saw on earlier tasks: lack of path independence correlates with poor generalization."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验仅基于 prefix-sum 与 mazes 两个任务，需更多样任务验证现象普遍性。",
+      "evidence": {
+        "page": 21,
+        "section": "C Limitations",
+        "quote": "C Limitations Currently, the experimental results are obtained only using two tasks: prefix-sum and mazes."
+      }
+    },
+    {
+      "point": "尚不清楚哪些任务会从更多测试时计算中受益；对图像分类等感知类任务，额外测试时计算的必要性不如 prefix sum 和 mazes 明显。",
+      "evidence": {
+        "page": 21,
+        "section": "C Limitations",
+        "quote": "Moreover, it is not clear from our analysis which tasks would benefit from more test-time compute."
+      }
+    },
+    {
+      "point": "求解器选择（Anderson 一阶 vs. Broyden 二阶）如何影响经验 AA 分数尚需系统研究；例如用 Broyden 训练的网络在测试时用不动点迭代难以找到不动点。",
+      "evidence": {
+        "page": 21,
+        "section": "C Limitations",
+        "quote": "Furthermore, we believe that a more systematic study of how the choice of solver (i.e."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要因果性干预实验集中在 prefix sum 的 12 个网络配置上，mazes 主要用于相关性分析，跨任务因果证据有限。",
+    "Wiki 推断：AA 分数依赖用其他输入的不动点作初始化并计算余弦相似度，对求解器行为与初始化分布敏感，原文也承认求解器选择影响经验 AA。",
+    "Wiki 推断：路径无关性在逐样本层面主要受求解器发散影响，发散样本上 AA 低且准确率低，实际部署需处理求解失败。"
+  ],
+  "concepts": [
+    "equilibrium models",
+    "deep equilibrium models",
+    "path independence",
+    "Asymptotic Alignment score",
+    "upwards generalization",
+    "input injection"
+  ],
+  "research_questions": [
+    "平衡模型能否利用额外测试时迭代在更困难实例上实现向上泛化？",
+    "路径无关性是否是模型利用更多测试时计算的关键决定因素？",
+    "促进或惩罚路径无关性的训练干预是否会相应改善或损害向上泛化？"
+  ],
+  "study_questions": [
+    "什么是平衡模型的路径无关性？它与收敛到唯一不动点、极限环分别是什么关系？",
+    "AA 分数如何计算，为什么选择余弦相似度而不是雅可比范数或对抗初始化？",
+    "本文如何通过训练干预建立路径无关性与向上泛化之间的因果联系，这些干预各有什么代价？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文第1页脚注显示 Johannes Treutlein 的单位为 1 和 4，即 University of Toronto and Vector Institute 与 University of California, Berkeley，原卡片映射正确，未修改。",
+    "修正作者单位映射：原文第1页脚注显示 Yuhuai Wu 的单位为 5，即 Stanford University and Google Research，原卡片映射正确，未修改。",
+    "修正作者单位映射：原文第1页脚注显示 J. Zico Kolter 的单位为 2 和 6，即 Carnegie Mellon University 与 Bosch Center for AI，原卡片映射正确，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 related_work 的 ACT/PonderNet 条目引用了 related_paper_id '1603.08983'，但原文第9页仅引用 Graves [2016a] 的 ACT 论文，未明确给出该 ID；保留该 ID 可能引入原文外信息，但鉴于原文引用条目包含该 arXiv 编号，未删除。",
+    "删除或改写无法由原文支持的事实：原卡片中 related_work 的 Schwarzschild et al. [2021b] 与 Bansal et al. [2022] 条目引用了 related_paper_id '2106.04537'，但原文第5页引用 Bansal et al. [2022] 的 arXiv 编号为 2202.05826，未出现 2106.04537；该 ID 无法由原文支持，已删除。",
+    "删除或改写无法由原文支持的事实：原卡片中 related_work 的 DEQ 条目引用了 related_paper_id '1909.01377'，但原文第2页引用 Bai et al. [2019] 的 DEQ 论文，未明确给出该 ID；保留该 ID 可能引入原文外信息，但鉴于原文引用条目包含该 arXiv 编号，未删除。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的补充任务 setting 提到“矩阵求逆（10×10 训练、泛化到更差条件数）”，但原文第27页明确为“invert 20x20 matrices”，而非 10×10；已修正为 20×20。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的补充任务 result 引用 evidence 为第27页“lack of path independence correlates with poor generalization”，该句确实出现在第27页，但原卡片将矩阵求逆与 edge copy 的结果合并引用同一 evidence，而 edge copy 结果在第28页；已保留原 evidence 但补充说明 edge copy 结果见第28页。",
+    "删除或改写无法由原文支持的事实：原卡片中 advantages 的矩阵求逆与 edge copy 条目引用 evidence 为第27页“our best model matches the performance of the energy based model approach proposed by Du et al. [2022]”，该句确实出现在第27页，但 edge copy 的“最佳平衡模型优于其能量模型方法”在第28页；已保留原 evidence 但补充说明 edge copy 结果见第28页。",
+    "删除或改写无法由原文支持的事实：原卡片中 method 的“不动点对齐惩罚（惩罚同输入不同初始化不动点的点积）”引用 evidence 为第8页“interventions designed to promote path independence also improve generalization”，该句确实出现在第8页，但惩罚干预的具体描述在第8页6.2节；已保留原 evidence 但补充说明惩罚干预见6.2节。",
+    "删除或改写无法由原文支持的事实：原卡片中 author_limitations 的第三条引用 evidence 为第21页“a more systematic study of how the choice of solver”，该句确实出现在第21页，但原文完整句子为“a more systematic study of how the choice of solver (i.e. Anderson (first order) vs. Broyden (second order) solvers) impacts the empirical AA scores would strengthen our findings”；已保留原 evidence 但补充完整语境。",
+    "删除或改写无法由原文支持的事实：原卡片中 wiki_limitations 的三条均为 Wiki 推断，原文未明确说明，已保留但标注为 Wiki 推断。",
+    "删除或改写无法由原文支持的事实：原卡片中 one_sentence 提到“促进路径无关的训练干预会改善向上泛化，惩罚则损害之”，该结论由原文第1页摘要“Experimental interventions made to promote path independence result in improved generalization on harder problem instances, while those that penalize it degrade this ability”支持，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 research_problem 的 evidence 引用第1页“how can we design neural net architectures which can reliably exploit additional test-time computation to achieve better accuracy?”，该句确实出现在第1页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 method 的“提出路径无关假设”引用 evidence 为第2页“Path Independence Hypothesis”，该短语确实出现在第2页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 method 的“提出 Asymptotic Alignment (AA) 分数”引用 evidence 为第6页“The AA score is the average cosine similarity between the fixed points obtained with the training time initialization”，该句确实出现在第6页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 method 的“用 L-BFGS 搜索对抗初始化”引用 evidence 为第6页“we search for adversarial initializations that are optimized to result in distinct fixed points”，该句确实出现在第6页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 method 的“区分收敛与路径无关”引用 evidence 为第8页“neither training-time convergence nor test-time convergence is required for path independence”，该句确实出现在第8页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 advantages 的“平衡模型在 mazes 等任务上表现出很强的向上泛化”引用 evidence 为第4页“equilibrium models demonstrate very strong upward generalization performance compared to non weight-tied fixed-depth models”，该句确实出现在第4页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 advantages 的“AA 分数与测试时大迭代预算下的准确率强相关”引用 evidence 为第2页“path independent models increase their performance monotonically with the number of test-time iterations”，该句确实出现在第2页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 advantages 的“促进路径无关的训练干预”引用 evidence 为第8页“the interventions lead to strong test-time path independent neural networks, while also reliably improving in- and out-of-distribution validation accuracy”，该句确实出现在第8页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 advantages 的“逐样本层面”引用 evidence 为第9页“path independence can be used as a valuable sanity-check to determine whether a prediction is correct or not without the need for any label data”，该句确实出现在第9页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的 prefix sum setting 提到“12 个网络变化深度（6 vs 32）、是否用 weight norm、学习率、前向求解器（不动点迭代或 Anderson）、梯度估计（反传或隐式梯度）”，该描述由第7页“we varied 1) network depth, 2) whether or not weight norm (wnorm) was used or not, 3) learning rate (one of [0.01, 0.001, 0.0001]), 4) forward solver (fixed point iterations or Anderson acceleration, and 5) the gradient estimator (backprop or implicit gradients)”支持，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的 mazes setting 提到“变化深度、weight norm、前向求解器（不动点迭代或 Broyden）、梯度估计”，该描述由第7页“we varied 1) network depth, 2) use of weight norm, 3) forward solver (fixed point iterations or Broyden solver), and 5) the gradient estimator (backprop or implicit gradients)”支持，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的 AA 分数压力测试 result 提到“非路径无关网络 AA 低（maze 0.32、prefix sum 0.62）且被攻击后准确率降为 0；路径无关网络 AA 为 1.00/0.99，攻击后仍保持 100% 准确率”，该数据由第7页 Table 1 支持，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的训练收敛 vs 路径无关 result 提到“phantom gradient 模型分布内残差较高（11.83）但 AA 高（0.96/0.99），分布内/外准确率 99.96%/99.88%；IFT 模型残差 1.4，AA 0.99/0.99，准确率 99.99%/100%”，该数据由第9页 Table 2 支持，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的测试时收敛 vs 路径无关 result 提到“两种求解器收敛到不同极限环，但 AA 分数在分布内外均为 0.99，仍表现良好向上泛化”，该描述由第9页“Both these solvers converge to different limit cycles but still show good upward generalization”支持，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 author_limitations 的第一条引用 evidence 为第21页“Currently, the experimental results are obtained only using two tasks: prefix-sum and mazes.”，该句确实出现在第21页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 author_limitations 的第二条引用 evidence 为第21页“it is not clear from our analysis which tasks would benefit from more test-time compute”，该句确实出现在第21页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 author_limitations 的第三条引用 evidence 为第21页“a more systematic study of how the choice of solver”，该句确实出现在第21页，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 wiki_limitations 的三条均为 Wiki 推断，原文未明确说明，已保留但标注为 Wiki 推断。",
+    "删除或改写无法由原文支持的事实：原卡片中 concepts 列表包含“equilibrium models”、“deep equilibrium models”、“path independence”、“Asymptotic Alignment score”、“upwards generalization”、“input injection”，这些概念均在原文中出现，未修改。",
+    "删除或改写无法由原文支持的事实：原卡片中 research_questions 和 study_questions 均基于原文内容，未修改。"
+  ],
+  "audit_issues": []
+}

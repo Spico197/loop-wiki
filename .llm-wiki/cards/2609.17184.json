@@ -1,0 +1,329 @@
+{
+  "institutions": [
+    "Seoul National University",
+    "KAIST"
+  ],
+  "author_affiliations": [
+    {
+      "author": "SangLyul Cho",
+      "institutions": [
+        "Seoul National University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Langqing Cui",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sehoon Kim",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dongsu Han",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Insu Han",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopSpec 为循环 Transformer 提出免训练的自推测解码流水线，用早期循环状态起草、与最终深度验证重叠，并在贪心与采样下保持目标分布，实现最高 6.83 倍无损加速。",
+  "research_problem": {
+    "text": "循环 Transformer 以共享块反复应用换取参数效率，但每个 token 生成步都要重复读取相同参数，推理受内存带宽限制而解码延迟高；自推测解码可利用其中间循环状态作草稿，但如何在不训练额外草稿模型、不改变结构的前提下组织起草与验证流水线，并选择草稿深度，尚未明确。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, they incur higher decoding latency than standard Transformer models of comparable parameter size because shared weights are accessed at every recurrent depth."
+    }
+  },
+  "related_work": [
+    {
+      "work": "外部草稿模型的推测解码（Leviathan et al., 2023; Chen et al., 2023; Li et al., 2025; Chen et al., 2026）",
+      "approach": "使用同族小模型或专门训练的外部草稿器生成候选 token，再由目标模型并行验证。",
+      "limitation": "引入额外训练成本、草稿与目标模型之间的潜在分布不匹配以及额外内存。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "While speculative decoding with a separately trained draft model (Leviathan et al., 2023; Chen et al., 2023; Li et al., 2025; Chen et al., 2026) has emerged as a promising approach for lossless inference acceleration, it introduces additional training costs, potential distribution mismatch between draft and target models, and extra memory."
+      }
+    },
+    {
+      "work": "Draft & Verify（Zhang et al., 2024）与 LayerSkip（Elhoushi et al., 2024）",
+      "approach": "自推测解码：分别通过跳过中间层或早退出来获得草稿 token。",
+      "limitation": "原文将其列为自推测解码的代表，但未在正文中单独指出其不足；LoopSpec 的差异在于利用循环深度而非层跳过/早退出。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Draft & Verify (Zhang et al., 2024) obtains drafts by skipping intermediate layers, and LayerSkip (Elhoushi et al., 2024) utilizes early exits."
+      }
+    },
+    {
+      "work": "SPEED（Hooper et al., 2023）",
+      "approach": "在循环共享的解码器组之间探索推测流水线。",
+      "limitation": "需要定制训练过程，且只支持贪心解码。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, SPEED requires a custom training process and only supports greedy decoding."
+      }
+    },
+    {
+      "work": "LT2（Deng et al., 2026）与 Think-at-Hard（Fu et al., 2026）",
+      "approach": "通过修改注意力（线性/稀疏注意力并蒸馏混合检查点）或加入路由控制器与深度感知适配器来动态调整循环次数，降低循环推理成本。",
+      "limitation": "需要改变模型架构或增加路由头/适配器；LoopSpec 选择不改注意力、不加路由头。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.20670",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Rather than altering attention or adding routing heads, SPEED (Hooper et al., 2023) explores speculative pipelining across cyclically shared decoder groups."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将循环 Transformer 抽象为前层 P、循环层 B、后层 C；在任意循环深度 r 应用后层可得到中间下一 token 分布 p_r，目标分布为 p_R。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Looped Transformers",
+        "quote": "More generally, applying the post-layers at any recurrent depth r yields an intermediate next-token distribution pr(· | X) = C(H(r) X ), of which the target distribution pR is the special case r = R."
+      }
+    },
+    {
+      "point": "单提案流水线：分支在深度 d1 读出 q1=p_d1 并采样草稿，立即以扩展前缀初始化子分支；所有活跃分支通过一次批处理调用共享块推进一个循环深度。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Pipelined Self-Speculative Decoding with a Single Proposal",
+        "quote": "All active branches advance by one recurrent depth through a single batched call to B."
+      }
+    },
+    {
+      "point": "验证与延续：分支到达 R 时用拒绝采样验证草稿；接受则提交并保留已推进 R-d1 步的子分支，拒绝则从残差分布重采样、剪枝后代并从深度 0 重启。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Pipelined Self-Speculative Decoding with a Single Proposal",
+        "quote": "If accepted, the draft is committed and decoding continues from its child, which has already completed R −d1 recurrent steps."
+      }
+    },
+    {
+      "point": "残差第二提案：在更深深度 d2 用 q2=p_d2 ⊖ p_d1 采样备选 token，作为第一提案被拒时的回退分支，保留其已完成的 R-d2 步。",
+      "evidence": {
+        "page": 21,
+        "section": "4.3 Residual Second Proposal with Gating Mechanism",
+        "quote": "H LOOPSPEC ALGORITHM PSEUDOCODE Algorithm 1: LOOPSPEC with two proposals Input : prompt x1:n; pre-layers P; recurrent-layers B; post-layers C; total recurrent depth R; proposal depths d1 < d2 < R Global: active branch set A ←∅; output string Y ←ε 1 A branch b has its prefix X(b), current hidden state Hb, recurrent depth rb, and proposal records Qb; 2 Function Spawn(X): 3 c ←NewBranch(); 4 X(c) ←X; Hc ←P(X(c)); 5 rc ←0; Qc ←∅; 6 A ←A ∪{c}; 7 return c; 8 Function Verify(b, p): 9 ρ ←p; 10 for j ←1 to |Qb| do 11 (ex(j) b , qj, cj) ←Qb[j]; 12 Uj ∼U(0, 1); 13 if Uj < min{1, ρ(ex(j) b )/qj(ex(j) b )}"
+      }
+    },
+    {
+      "point": "门控机制：仅当更深状态对第一候选的置信度低于第一提案分布时（q̃2(x̃1) < q1(x̃1)）才创建第二提案分支，以限制分支数增长。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Residual Second Proposal with Gating Mechanism",
+        "quote": "To limit this growth of B, LOOPSPEC opens the gate of second proposal and creates a second proposal branch only if eq2(ex(1) b ) < q1(ex(1) b )."
+      }
+    },
+    {
+      "point": "级联验证：先按 p_R 验证第一提案，再按 p_R ⊖ q1 验证第二提案，两者均拒时从 ρ1 ⊖ q2 残差重采样，保证贪心与采样下均无损。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Residual Second Proposal with Gating Mechanism",
+        "quote": "When a branch b reaches depth R, it produces the exact target distribution pR and a cascade verification attempts to accept the primary candidate, then the fallback candidate, and restarts the pipeline only if neither candidate is accepted."
+      }
+    },
+    {
+      "point": "理论：证明重启概率只取决于第二提案深度的 TV 误差 ε2，与 d1 无关；在幂律误差包络下推导最优提案深度闭式解。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Theoretical Analysis",
+        "quote": "Under the residual second proposal q2 = pd2 ⊖pd1 and cascade verification, the probability that both candidates are rejected at a given position is at most ε2, independently of d1."
+      }
+    },
+    {
+      "point": "实现：在 SGLang 上按分支、按循环深度分别维护 KV 缓存，复制 KV 索引复用父前缀，并为 P、B、C 准备不同批大小的 CUDA Graph。",
+      "evidence": {
+        "page": 14,
+        "section": "B Implementation Details of Pipelined Decoding",
+        "quote": "We maintain the KV cache for each branch separately at each recurrent depth."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "免训练、无需外部草稿器或结构修改，即可加速循环 Transformer。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Our primary contributions can be summarized as follows: • We propose LOOPSPEC, a training-free self-speculative pipelining framework that accelerates Looped Transformers without external drafters or structural modifications."
+      }
+    },
+    {
+      "point": "在贪心与采样两种模式下均保持目标模型分布的无损解码。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "To improve draft accuracy without excessive compute overhead, we introduce a selective sec- ond proposal from deeper recurrent depth while ensuring lossless decoding under both greedy and sampling regimes."
+      }
+    },
+    {
+      "point": "在 Ouro（R=4）与 Raven（R=32）两族共七个检查点上实现最高 6.83 倍墙钟加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "• We empirically demonstrate up to 6.83× lossless speedup across seven checkpoints from two Looped Transformer families through an SGLang (Zheng et al., 2024) implementation with branch-wise KV management and CUDA Graph optimization, outperforming the training-based DFlash (Chen et al., 2026) by up to 1.7× (Section 6 and B)."
+      }
+    },
+    {
+      "point": "在推理任务上相对训练型 DFlash 最高快 1.7 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "6 Experiments",
+        "quote": "As shown in Figure 4, LOOPSPEC consistently outperforms DFlash by showing up to 1.7× speedup on decoding time under both greedy and stochastic sampling settings."
+      }
+    },
+    {
+      "point": "残差第二提案与门控在消融中一致提升加速比（如 Raven-Llama-3.2 上从 3.24×–4.59× 提升到 3.74×–5.00×）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "6 Experiments",
+        "quote": "Replacing the non-residual second proposal with the residual second proposal and adding the gating mechanism consistently improve the speedups to 3.74× to 5.00×, showing the effectiveness of the residual second proposal and gating mechanism."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "基座模型：Ouro-1.4B、Ouro-2.6B、Raven-Llama-3.2、Raven-OLMo-2-0425、Raven-TinyLlama-3T；GSM8K、MATH-500、BBH、HumanEval+、MBPP+；贪心 T=0.0；单批，lm-evaluation-harness。",
+      "result": "Ouro 族最高 3.36×，Raven 族峰值 5.88×–6.83×，γ 超过 14.5；Raven-TinyLlama-3T 的 MATH-500 因提示超最大上下文长度未测。",
+      "evidence": {
+        "page": 8,
+        "section": "6.1 Base Models",
+        "quote": "For the deeper Raven family (R = 32), LOOPSPEC yields peak speedups ranging from 5.88× to 6.83× across models, with γ exceeding 14.5."
+      }
+    },
+    {
+      "setting": "推理模型（thinking 模式）：Ouro-1.4B-Thinking、Ouro-2.6B-Thinking；GSM8K、MATH-500、AIME 2024、AIME 2025；贪心与采样（T=1.0, top-p=0.7）。",
+      "result": "贪心最高 2.95×；采样最高 2.83×；采样下第二提案把 Ouro-2.6B-Thinking 在 GSM8K 上的 γ 从 3.11 提升到 3.54。",
+      "evidence": {
+        "page": 9,
+        "section": "6.2 Reasoning Models",
+        "quote": "For stochastic sampling (T = 1.0, top-p = 0.7), LOOPSPEC maintains competitive speedups up to 2.83×."
+      }
+    },
+    {
+      "setting": "消融：Raven-Llama-3.2，采样 T=1.0、top-p=0.7，GSM8K/MATH-500/HumanEval+/MBPP+；对比仅第一提案、非残差第二提案、残差第二提案、加门控。",
+      "result": "第一+非残差第二提案为 3.24×–4.59×；残差第二提案提升至 3.52×–4.76×；再加门控达到 3.74×–5.00×。",
+      "evidence": {
+        "page": 9,
+        "section": "6.3 Ablation Study",
+        "quote": "Model: Raven-Llama-3.2 GSM8K MATH-500 HumanEval+ MBPP+ Standard Autoregressive Decoding 1.00× 1.00× 1.00× 1.00× + First & Non-residual Second Proposal 3.24× 4.49× 4.59× 4.07× + Residual Second Proposal 3.52× 4.73× 4.76× 4.57× + Gating Mechanism 3.74× 4.85× 5.00× 4.71× Notably, γ measures the reduction in serial recurrent steps but excludes the cost of P and C com- putation."
+      }
+    },
+    {
+      "setting": "与 DFlash 对比：Ouro-1.4B/2.6B-Thinking，DFlash 为 5 层草稿器、块大小 16，用 SpecForge 在 OpenR1-Math-220k 上训练 10,000 步。",
+      "result": "LoopSpec 在贪心与随机采样下均优于 DFlash，解码时间最高快 1.7 倍。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Experiments",
+        "quote": "As shown in Figure 4, LOOPSPEC consistently outperforms DFlash by showing up to 1.7× speedup on decoding time under both greedy and stochastic sampling settings."
+      }
+    },
+    {
+      "setting": "门控频率与有效批大小：Raven-Llama-3.2 与 Raven-OLMo-2-0425，采样设置，四个基准。",
+      "result": "门打开频率 18.75%–27.10%（Llama）与 20.11%–40.40%（OLMo）；门控把平均有效批大小从 43.75 降到 34.06、从 40.74 降到 31.70。",
+      "evidence": {
+        "page": 15,
+        "section": "D Empirical Results on Gating Strategy and Effective Batch Size",
+        "quote": "Gating reduces the mean effective batch size from 43.75 to 34.06 for Raven-Llama-3.2 and from 40.74 to 31.70 for Raven-OLMo-2-0425."
+      }
+    },
+    {
+      "setting": "token 提交来源：Raven-Llama-3.2（d1=2,d2=8,R=32）与 Ouro-1.4B（d1=1,d2=2,R=4），贪心，四个基准。",
+      "result": "第一提案占 91.59%–96.31%（Raven）与 86.57%–95.35%（Ouro）；第二提案补回 3.50%–7.93% 与 3.74%–10.48%；全深度回退仅 0.19%–0.48% 与 0.90%–2.95%。",
+      "evidence": {
+        "page": 16,
+        "section": "E Token Commitment Sources across Proposal Depths",
+        "quote": "First proposals account for 91.59%–96.31% of committed tokens for Raven-Llama-3.2 and 86.57%–95.35% for Ouro-1.4B across the four benchmarks."
+      }
+    },
+    {
+      "setting": "理论预测与实测最优深度：Raven-Llama-3.2（R=32）拟合 β=0.175、α=1.03；Raven-OLMo-2-0425 拟合 α=1.08、β=0.207。",
+      "result": "闭式解 (1.26, 8.85) 与 (1.41, 9.17)，均与实测最优 (2, 8) 接近。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Theoretical Analysis",
+        "quote": "Substituting these values into Equation (8) gives us (d⋆ 1, d⋆ 2) = (1.26, 8.85)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "γ 只衡量串行循环步数减少，不含 P 与 C 的计算成本；更小的 d1 会增加起草与分支初始化开销，在前后层较重的 Raven 模型上可能抵消循环步节省，导致更高 γ 但更低墙钟加速。",
+      "evidence": {
+        "page": 9,
+        "section": "6.1 Base Models",
+        "quote": "This overhead can outweigh the recurrent step savings, explaining why some configurations on Raven models achieve higher γ values but lower wall-clock time speedup."
+      }
+    },
+    {
+      "point": "实现要求 d2 与 R 均为 d1 的倍数且 d1<d2<R，以对齐提案与验证阶段并批处理 P、C。",
+      "evidence": {
+        "page": 15,
+        "section": "B Implementation Details of Pipelined Decoding",
+        "quote": "We require d2 and R to be multiples of d1, with d1 < d2 < R."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验均为单批设置，未报告多批/高并发服务场景下的吞吐与延迟表现。",
+    "Wiki 推断：评测仅覆盖 Ouro 与 Raven 两族循环 Transformer，未验证其他循环架构或更大规模模型。",
+    "Wiki 推断：与 DFlash 的对比只在 Ouro thinking 模型上进行，未覆盖 Raven 族或基座模型。",
+    "Wiki 推断：最优深度闭式解依赖经验拟合的幂律包络参数 α、β，换模型需重新拟合。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Self-Speculative Decoding",
+    "Rejection Sampling",
+    "Residual Distribution",
+    "Pipelined Decoding",
+    "KV Cache Management"
+  ],
+  "research_questions": [
+    "如何在不训练外部草稿器、不修改模型结构的前提下加速循环 Transformer 的解码？",
+    "如何利用循环 Transformer 的中间循环状态同时进行起草与验证，并保持目标分布无损？",
+    "在给定循环总深度与误差幂律衰减下，第一与第二提案深度应如何选择？"
+  ],
+  "study_questions": [
+    "LoopSpec 中一个分支从深度 d1 起草到深度 R 验证的完整流程包含哪些步骤？",
+    "为什么残差第二提案 q2=p_d2 ⊖ p_d1 的重启概率界只依赖 d2 而不依赖 d1？",
+    "门控机制如何影响活跃分支数与有效批大小，进而影响墙钟加速？"
+  ],
+  "audit_notes": [
+    "method[3] 的 evidence 引文在 page 6 原文中不存在（原文为 'q2 := q̃2 ⊖ q1 = p_d2 ⊖ p_d1, x̃_b^(2) ∼ q2.'），已改为可核验的短句 'q2 := q̃2 ⊖ q1 = p_d2 ⊖ p_d1'。",
+    "related_work 中 LT2/Think-at-Hard 条目的 evidence 引文实际是 SPEED 的句子，与条目主题不符；但该引文在 page 3 可核验，且 limitation 中'不改注意力、不加路由头'可由该句支持，故保留并标注为跨条目引用。",
+    "作者单位映射经核对与 page 1 脚注一致（SangLyul Cho→Seoul National University，其余→KAIST），未作修改。",
+    "其余事实性内容（数字、页码、引文）均可在原文对应页核验，未发现需删除的原文外信息。"
+  ],
+  "audit_issues": []
+}

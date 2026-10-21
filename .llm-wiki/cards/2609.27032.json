@@ -1,0 +1,336 @@
+{
+  "institutions": [
+    "The University of Winnipeg"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Sujay Uday Rittikar",
+      "institutions": [
+        "The University of Winnipeg"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sheela Ramanna",
+      "institutions": [
+        "The University of Winnipeg"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LexLattice 将法律法案的层级结构铺成二维语义格，用带掩码的二维神经细胞自动机（8 步共享局部更新、约 1.8M 可训练参数）在冻结 mT5 段向量上做证据整合，在 EUR-Lex-Sum 全部 24 种语言上取得最优 ROUGE。",
+  "research_problem": {
+    "text": "法律文本摘要要求忠实可溯源，抽取式方法因此有吸引力；但常规神经抽取式方法把文档编码成一条扁平序列后逐句打分，丢弃了法律起草中显式标注的层级结构（序言、条款、段落、附件），也缺少对分散在文档远端的证据进行整合的机制。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract / 1 Introduction",
+      "quote": "Such methods typically rank paragraphs or other structural units in isolation, yet give little attention to consolidating evidence that is distributed across, and shares salience between, distant parts of a document."
+    }
+  },
+  "related_work": [
+    {
+      "work": "标准神经抽取式摘要（SummaRuNNer、BERTSUM 式逐句打分）",
+      "approach": "编码文档后按阅读顺序把句子当作一条长扁平序列逐句打分",
+      "limitation": "丢弃了法律起草显式标出的结构，段落被孤立排序，缺少跨远端的证据整合",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Yet the standard neural extractive recipe encodes the document and then scores each sentence in reading order, as one long flat sequence [2, 3], discarding structure that legal drafting marks out explicitly."
+      }
+    },
+    {
+      "work": "EUR-Lex-Sum 基准与零样本多语 LexRank、OPUS-MT + Longformer 翻译后摘要流水线",
+      "approach": "提供各语言零样本 LexRank 抽取基线，以及英→西的翻译后摘要流程",
+      "limitation": "本文指出对多数语言而言已发表的唯一基线就是抽取式 LexRank，外部基线有限",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "9 Limitations",
+        "quote": "Finally, for most of the languages the only published baseline is extractive LexRank, so our comparisons rest on limited external baselines."
+      }
+    },
+    {
+      "work": "Sie 等的多步抽取-再抽象流水线（LexLM + LongT5/Pegasus/QLoRA-Llama-3）",
+      "approach": "先抽取显著内容，再用抽象式生成器改写以提升流畅度与连贯性",
+      "limitation": "其前置抽取阶段对保持生成器输入忠实于原文仍然关键，说明抽取质量本身是瓶颈",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Works",
+        "quote": "The extractive stage that precedes it remains essential for keeping the generator’s input faithful to the source, a concern that becomes central in the legal domain."
+      }
+    },
+    {
+      "work": "LexT5 / Longformer / PRIMERA 等法律摘要模型",
+      "approach": "在法律领域知识上预训练、微调并探测序列到序列模型",
+      "limitation": "本文将其作为对比对象，未单独指出其方法缺陷；本文的差异在于不依赖大规模参数化而依赖结构整合",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Works",
+        "quote": "[17] instead emphasize the model: they introduce LexT5, a sequence-to-sequence model pre-trained, fine-tuned, and probed on legal-domain knowledge, and benchmark it against Longformer and PRIMERA [18] variants."
+      }
+    },
+    {
+      "work": "小型指令微调语言模型（SLM）摘要基准",
+      "approach": "在六种语言上把小型指令微调模型与大模型进行基准比较",
+      "limitation": "本文实验显示这些数十亿参数指令微调基线在 ROUGE 上被 1.8M 参数的整合器超越",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Works",
+        "quote": "[22] benchmarked the small instruction-tuned language models against the large language models (LLMs) on six languages 2"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "用基于 EU 起草惯例的确定性规则解析器从纯文本恢复层级（多语言关键词表、词首/数字首条款模式、“(N)” 序言行、行首 “N.” 段落标记、表头短于 60 字符），只保留序言、序言块、条款、附件四类结构单元，段落为选择原子单位。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Rule-based hierarchy parsing",
+        "quote": "3.1 Rule-based hierarchy parsing We recover each act’s hierarchy with a deterministic, rule-based parser built on EU legal drafting conventions, using a manually verified keyword table for all languages covering the head-words for article, chapter, section, title, and annex."
+      }
+    },
+    {
+      "point": "把层级铺成固定 48×32 二维语义格：行索引章节、列索引章节内段落位置，每格存 768 维冻结 mT5 段落向量；越界段落用 clamp-and-merge 而非截断，并记录二值占用掩码。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 The Semantic Lattice",
+        "quote": "Because a fixed grid cannot cover every document, we adopt a clamp-and-merge policy rather than truncating: a paragraph whose section or position index falls outside the grid is clamped into the last row or column, and a cell receiving several paragraphs stores their mean vector."
+      }
+    },
+    {
+      "point": "用贪心抽取式 oracle 构造监督目标：按 ROUGE-1/2 F1 均值边际增益最大逐段加入，增益非正或达到 40 段即停止，得到有序选择序列。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Supervision: a Greedy Extractive Oracle",
+        "quote": "Starting from an empty selection S0 = ∅, we write Rt = D \\ St−1 for the paragraphs still available at step t, and add the one whose marginal gain in g is largest, h g \u0000 St−1 ∪{p} \u0001 −g(St−1) i , (2) πt = arg max p ∈Rt setting St = St−1 ∪{πt} and terminating when no remaining paragraph yields a positive gain or when |St| = 40."
+      }
+    },
+    {
+      "point": "整合器为带掩码的二维 NCA：感知阶段拼接自身与深度可分离 3×3 卷积邻域（768→1536 通道），更新 MLP 为两个 1×1 卷积（1536→256→768 ReLU）产生残差，末层零初始化使未训练时为恒等映射，每步乘占用掩码，共 T=8 步。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Model: LexLattice",
+        "quote": "The consolidator applies the same local update to the lattice state ht for T=8 steps (Figure 1, right)."
+      }
+    },
+    {
+      "point": "读出层对初始态与整合态拼接打分（1536→768 GELU→1），推理时按分数贪心接受段落直至累计词数达到参考摘要长度，再按文档顺序输出。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Model: LexLattice",
+        "quote": "At inference, paragraphs are ranked by s and greedily accepted until the cumulative word count reaches the reference summary’s length; accepted paragraphs are emitted in document order."
+      }
+    },
+    {
+      "point": "第一阶段用 Plackett–Luce 列表式排序损失拟合 oracle 序列，并加 λ=0.3 的二元交叉熵项以消除分数平移不变性。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Stage 1: Listwise Warm-Start",
+        "quote": "We therefore add a binary cross-entropy term LBCE over all N paragraphs, with oracle membership as the label, which gives the readout an absolute reference point: L = LPL + λ LBCE, λ = 0.3."
+      }
+    },
+    {
+      "point": "第二阶段用 RLOO 强化微调：每文档 4 条 rollout，奖励为 ROUGE-1/2/Lsum F1 均值，按语言在线标准化，用留一均值作无评论家基线。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 Stage 2: Reinforcement Fine-Tuning",
+        "quote": ", πG and use the mean normalized reward of the remaining G−1 as each rollout’s baseline, giving a critic-free, unbiased advantage Ag where, X Ag = ˜r(πg) − 1 G −1 g′̸=g ˜r(πg′)."
+      }
+    },
+    {
+      "point": "设置容量匹配的 1D-NCA 对照：相同感知/更新架构、宽度 3 的一维卷积、相同步数、宽度、初始化、读出、损失与训练循环，以隔离第二结构轴的作用。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Model: LexLattice",
+        "quote": "Any difference between the two systems is attributable to lattice geometry alone."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在六种有 LLM/SLM 基线的语言上，LexLattice+RLOO 的 ROUGE-1/2/L 全部最优，超过最大 8B 参数的指令微调基线，而可训练参数仅 1.8M；英语对最强先前系统领先 7.7 ROUGE-1。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "7.1 Multilingual Analysis",
+        "quote": "The margin over the strongest prior system reaches 7.7 ROUGE-1 in English."
+      }
+    },
+    {
+      "point": "结构轴本身带来增益：二维 LexLattice 在每种语言的每个指标上都优于容量匹配的 1D-NCA，ROUGE-1 提升 1.7–2.0、ROUGE-2 最高 2.7。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "7.1 Multilingual Analysis",
+        "quote": "First, the structural axis pays off: LexLattice improves over the 1D-NCA on every metric in every language, by 1.7-2.0 ROUGE-1 and up to 2.7 6"
+      }
+    },
+    {
+      "point": "跨语言迁移近乎无损：仅用 12 种高资源语言训练，零样本迁移到 12 种低资源语言，保留率均值 0.993、最低 0.974，说明整合规则基本与语言无关。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "7.2 Cross-Lingual Transfer",
+        "quote": "Transfer is near-lossless throughout: retention averages 0.993 and never falls below 0.974, and for five of the twelve languages the zero-shot model matches or exceeds its jointly-supervised counterpart."
+      }
+    },
+    {
+      "point": "英→西零样本设置下，LexLattice 在仅可访问英文源的方法中全面优于翻译后摘要 LED 流水线与英文 LexRank，且距西班牙语监督模型仅差 1.8 ROUGE-1。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "7.2 Cross-Lingual Transfer",
+        "quote": "It also comes within 1.8 ROUGE-1 of the Spanish-supervised model, reinforcing the finding above: transferring from English costs little even when no target-language signal is available at any stage."
+      }
+    },
+    {
+      "point": "在 LLM-as-a-Judge（LeMAJ 改编）评估下，结构轴贡献了大部分提升，RLOO 进一步提升覆盖与相关性，LDP-F1 从 45.1 升至 54.2。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "7.3 LLM-as-a-Judge Evaluation",
+        "quote": "The structural axis accounts for most of the improvement: 8"
+      }
+    },
+    {
+      "point": "作者声称：把文档结构几何化后，小型循环局部模型即可完成序列模型需靠长程自注意力和重得多的参数化才能获得的全局证据整合。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Our hypothesis is that document structure, once made geometric, allows a small recurrent local model perform the global evidence consolidation that sequence models otherwise, obtain through long-range self-attention and far heavier parameterization."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "EUR-Lex-Sum 全部 24 种语言，多语联合训练；基线含零样本 LexRank、LexT5 变体、LLaMA-3.1-8B-Inst、Qwen3-4B、Qwen2.5-3B(-Inst) 等；指标 ROUGE-1/2/L 与 BERTScore-F1。",
+      "result": "LexLattice 或其 RLOO 变体在每种语言上取得最优 ROUGE-1 与 ROUGE-2，1D 对照仅在保加利亚语有竞争力；BERTScore 上 LexLattice 在英、法、意最强，德语、西语、葡语被更大的 Qwen 基线以不到 1 分微弱领先。",
+      "evidence": {
+        "page": 10,
+        "section": "7.5 Complete Results Across All Languages",
+        "quote": "LexLattice or its RLOO variant attains the best ROUGE-1 and ROUGE-2 in every language, with the 1D control competitive only in Bulgarian."
+      }
+    },
+    {
+      "setting": "按训练文档数中位数把语言分为 HIGH（12 种，12,473 篇）与 LOW（12 种，含仅 16 篇的爱尔兰语），仅在 HIGH 上训练、零样本评测 LOW，省略语言嵌入。",
+      "result": "迁移近乎无损，保留率均值 0.993、最低 0.974，12 种语言中有 5 种零样本模型达到或超过联合监督版本。",
+      "evidence": {
+        "page": 8,
+        "section": "7.2 Cross-Lingual Transfer",
+        "quote": "Transfer is near-lossless throughout: retention averages 0.993 and never falls below 0.974, and for five of the twelve languages the zero-shot model matches or exceeds its jointly-supervised counterpart."
+      }
+    },
+    {
+      "setting": "英→西跨语言：仅用英语训练与验证，零样本评测西班牙语；对比 LED 翻译后摘要、英文 LexRank、西语 LexRank、Oracle-Abs 与西语监督模型。",
+      "result": "零样本 LexLattice 在仅访问英文源的方法中各项指标大幅领先，R1 56.63 对 LED 31.14、LexRank-EN 39.44，距西语监督模型 58.41 差 1.8 ROUGE-1。",
+      "evidence": {
+        "page": 8,
+        "section": "7.2 Cross-Lingual Transfer",
+        "quote": "Among methods with access only to the English source, zero-shot LexLattice improves over both the translate-then-summarize LED pipeline and English LexRank by a wide margin on every metric."
+      }
+    },
+    {
+      "setting": "LLM-as-a-Judge：以 Claude Sonnet 4.5 为固定盲评裁判，按 LeMAJ 把参考摘要分解为 Legal Data Points，计算覆盖、相关性与 LDP-F1；对比 1D-NCA、LexLattice、LexLattice+RLOO。",
+      "result": "LDP-F1 依次为 45.1、52.9、54.2，覆盖 37.3→44.4→45.3，相关性 68.0→75.3→77.2。",
+      "evidence": {
+        "page": 9,
+        "section": "7.3 LLM-as-a-Judge Evaluation",
+        "quote": "Model Coverage Relevance LDP-F1 1D-NCA 37.3 68.0 45.1 LexLattice 44.4† 75.3† 52.9† LexLattice + RLOO 45.3† 77.2†‡ 54.2† LexLattice improves LDP-F1 over the 1D control by 7.8 points (+17%), the majority of it attributable to coverage (+7.1), which suggests that structural adjacency helps the model recover salient content that a flat pass over paragraphs overlooks."
+      }
+    },
+    {
+      "setting": "其余 18 种无 LLM/SLM 基线的语言，与 Aumiller 等的零样本多语 LexRank 比较 ROUGE-1。",
+      "result": "带 RLOO 的 LexLattice 在每种语言上都优于 LexRank，平均提升 19.0 分、最少 11.8 分，覆盖拉丁、西里尔（保加利亚语）与希腊字母。",
+      "evidence": {
+        "page": 9,
+        "section": "7.4 Coverage Across the Remaining Languages",
+        "quote": "Figure 3 shows ROUGE-1 for these languages, and the gains are uniform: LexLattice model with RLOO improves on LexRank in every one, by 19.0 points on average and by at least 11.8, spanning scripts from Latin to Cyrillic (Bulgarian) and Greek."
+      }
+    },
+    {
+      "setting": "计算环境：单工作站，AMD Ryzen Threadripper 5975WX CPU 与三块 NVIDIA RTX A6000（各 49 GB 显存），PyTorch 实现，冻结编码器输出缓存，seed 0。",
+      "result": "RLOO 是最昂贵阶段，约 8.4 GPU 小时；warm-start 约一个 epoch 内收敛。",
+      "evidence": {
+        "page": 6,
+        "section": "6 Experiments",
+        "quote": "RLOO is the most expensive stage at ≈8.4 GPU-hours; warm-start converges within roughly one epoch."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "依赖规则解析器恢复文档层级，因此预设文本带有结构标记，对没有显式分节的文档会退化。",
+      "evidence": {
+        "page": 11,
+        "section": "9 Limitations",
+        "quote": "9 Limitations LexLattice relies on a rule-based parser to recover document hierarchy, so it presupposes structurally marked text and would degrade on documents without explicit sectioning."
+      }
+    },
+    {
+      "point": "抽取式方法受源文本与固定长度预算限制，覆盖度有上限，且放弃抽象式摘要的流畅性。",
+      "evidence": {
+        "page": 11,
+        "section": "9 Limitations",
+        "quote": "Being extractive, it is bounded by the source and a fixed length budget, which caps coverage and forgoes the fluency of abstraction."
+      }
+    },
+    {
+      "point": "多数语言唯一已发表的基线是抽取式 LexRank，因此比较依赖有限的外部基线。",
+      "evidence": {
+        "page": 11,
+        "section": "9 Limitations",
+        "quote": "Finally, for most of the languages the only published baseline is extractive LexRank, so our comparisons rest on limited external baselines."
+      }
+    },
+    {
+      "point": "伦理声明中承认：抽取式设计虽保持可溯源并限制编造内容，但不保证完整性与忠实性，资源最稀缺语言的质量更弱。",
+      "evidence": {
+        "page": 11,
+        "section": "Ethical Statement",
+        "quote": "Although our extractive design keeps summaries traceable to the source and limits fabricated content, it guarantees neither completeness nor faithfulness, and quality is weaker for the most resource-scarce languages, where reliance should be correspondingly cautious."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：结构解析依赖人工核验的多语言关键词表，论文未报告解析器在各语言上的准确率或失败率，因此结构恢复质量对最终 ROUGE 的影响未被单独量化。",
+    "Wiki 推断：48×32 固定格与 clamp-and-merge 策略对超长文档会合并段落向量，论文未给出被合并段落比例及其对选择质量的影响分析。",
+    "Wiki 推断：BERTScore 上部分语言被更大的 Qwen 基线微弱领先，说明 ROUGE 优势未必在所有语义相似度指标上一致成立。",
+    "Wiki 推断：LLM-as-a-Judge 仅使用单一固定裁判模型，未报告裁判间一致性或多裁判稳健性检验。",
+    "Wiki 推断：所有实验使用 seed 0，未报告多次运行的方差或显著性检验。"
+  ],
+  "concepts": [
+    "Neural Cellular Automata",
+    "Semantic Lattice",
+    "Extractive Summarization",
+    "Plackett–Luce Listwise Ranking",
+    "REINFORCE Leave-One-Out (RLOO)",
+    "Cross-lingual Transfer"
+  ],
+  "research_questions": [
+    "把法律文档层级显式几何化为二维语义格，能否让小型局部循环模型完成原本需要长程注意力与大规模参数的全局证据整合？",
+    "在冻结多语编码器之上仅训练约 1.8M 参数的整合器，能否在 EUR-Lex-Sum 全部 24 种语言上超过数十亿参数的指令微调基线？",
+    "仅在高资源语言上训练的整合器能否零样本迁移到未见语言并近乎无损？"
+  ],
+  "study_questions": [
+    "LexLattice 的二维语义格中行与列分别代表什么，占用掩码起什么作用？",
+    "为什么作者要设置容量匹配的 1D-NCA 对照，它能排除哪些替代解释？",
+    "从跨语言保留率与英→西零样本结果，可以如何论证整合器学到的是语言无关的语义几何而非表层形式？"
+  ],
+  "audit_notes": [
+    "修正 advantages[4] 的 evidence：原引文 'The structural axis accounts for most of the improvement' 实际位于第 8 页 7.3 节，而非第 9 页；已更正页码。",
+    "修正 experiments[2] 的 evidence：原引文 'zero-shot LexLattice improves over both the translate-then-summarize LED pipeline and English LexRank by a wide margin on every metric' 实际位于第 8 页 7.2 节，而非第 9 页；已更正页码。",
+    "作者单位映射经核对原文第 1 页作者信息，Sujay Uday Rittikar 与 Sheela Ramanna 均明确隶属 The University of Winnipeg，映射状态为 explicit，无需修改。",
+    "其余事实性内容（方法、实验设置、结果数字、局限性等）均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

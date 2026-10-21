@@ -1,9 +1,11 @@
 ---
 type: concept
-concept: "In-context learning"
+concept: "in-context learning"
 ---
 
-# In-context learning
+# in-context learning
 
-- [[Papers/2605.06609|Transformers Efficiently Perform In-Context Logistic Regression via Normalized Gradient Descent]]
-- [[Papers/2608.09888|BDH-CQ: In-Context Learning with Recurrent Latent Reasoning]]
+- [[Papers/2410.08292|Can Looped Transformers Learn to Implement Multi-step Gradient Descent for In-context Learning?]]
+- [[Papers/2410.21698|On the Role of Depth and Looping for In-Context Learning with Task Diversity]]
+- [[Papers/2610.07559|TAFFY: A Task-Adaptive Tabular Foundation Model with In-Context Diversity]]
+- [[Papers/2610.14998|Recurrent In-Context Learning for Tabular Foundation Models]]

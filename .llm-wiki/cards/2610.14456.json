@@ -1,0 +1,310 @@
+{
+  "institutions": [
+    "University of California, Los Angeles",
+    "Princeton University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Huitao Yang",
+      "institutions": [
+        "University of California, Los Angeles"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jianhao Huang",
+      "institutions": [
+        "University of California, Los Angeles"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zixuan Wang",
+      "institutions": [
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Baharan Mirzasoleiman",
+      "institutions": [
+        "University of California, Los Angeles"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "该论文证明在可交换训练分布与对称正初始化下，深度K训练的循环线性注意力块在全体图上收敛到由单一有效参数控制的更新规则，从而给出有限的测试时循环深度窗口，并证明浅到深外推可解更难的图。",
+  "research_problem": {
+    "text": "循环Transformer在训练后可以改变循环次数，但一个在固定深度K训练、随后冻结权重并在更深深度T>K展开的块，究竟能安全外推多远、何时额外循环反而有害，此前缺乏理论刻画。本文以全对图连通性为受控任务研究这一问题。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Learning to Extrapolate in Depth with Looped Transformers Huitao Yang1∗ Jianhao Huang1∗ Zixuan Wang2 Baharan Mirzasoleiman1 1University of California, Los Angeles 2Princeton University Abstract Looped transformers reuse a single block across iterations, raising a natural ques- tion: how far can a block trained at one depth be safely extrapolated to greater depths?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers / ALBERT 等参数共享深度模型",
+      "approach": "跨深度共享参数，循环Transformer可将块重复应用以解耦深度与参数量。",
+      "limitation": "这些工作确立了循环的经验前景，但未刻画训练后冻结块在超过训练深度展开时的行为。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "These works establish the empirical promise and limitations of additional computation; we instead characterize theoretically what a trained looped block does when it is frozen and unrolled beyond its training depth."
+      }
+    },
+    {
+      "work": "Giannou et al. [2023]、Back De Luca and Fountoulakis [2024] 的循环Transformer图算法模拟",
+      "approach": "构造循环Transformer执行通用程序与图算法，参数量与图规模无关。",
+      "limitation": "表达性结果只说明循环Transformer能表示什么，不刻画固定深度训练后继续展开的行为。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2402.01107",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "These expressivity results establish what a looped transformer can represent, but do not characterize the behavior of a block after it has been trained at a fixed depth and subsequently unrolled beyond that depth."
+      }
+    },
+    {
+      "work": "Ye et al. [2026] 关于图连通性的可学习性",
+      "approach": "证明简化L层Transformer可表示直径至多3^L的连通性，且仅当多数训练图落在其容量内时训练才能找到该解。",
+      "limitation": "固定深度K训练不一定恢复理想迭代规则；训练块在传播图信息与拟合深度K未解结构之间权衡，该权衡未被刻画。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "In particular, training at a fixed depth K need not recover an ideal iterative rule [Ye et al., 2026]."
+      }
+    },
+    {
+      "work": "Gatmiry et al. [2024]、Wu et al. [2026] 的循环Transformer训练动力学",
+      "approach": "证明线性循环Transformer学习多步预条件梯度下降，带层归一化时学习幂法，展开训练块即运行更多幂迭代。",
+      "limitation": "这些工作关注训练动力学本身，主要对象不是训练块在更难测试输入上超过训练深度的运行。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.00605",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "As in these works, symmetry reduces our full matrix dynamics to a few parameters; unlike them, our main object is the trained block run beyond its training depth on harder test inputs."
+      }
+    },
+    {
+      "work": "Schwarzschild et al. [2021]、Bansal et al. [2022] 的循环网络外推与过度思考",
+      "approach": "循环模型可通过分配更多计算解更难实例，但迭代过久性能会退化。",
+      "limitation": "这些工作给出经验上的承诺与局限，未从理论上刻画有限外推窗口的端点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2106.04537",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Recurrent models can also solve harder instances by allocating more computation [Schwarzschild et al., 2021], but performance can degrade when they are iterated too long [Bansal et al., 2022]; looped transformers with input-adaptive step counts have also shown length generalization on algorithmic tasks [Fan et al., 2025]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "任务与输入：在全对图连通性上训练单个共享注意力块；输入为归一化拉普拉斯构造的P_G=I-L_G/(2 max{1,d_max})，监督目标为分量指示投影Π_G，测试时冻结权重并运行T次循环，经对角归一化与阈值τ读出。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Problem Setting",
+        "quote": "A fixed input map produces N node tokens of width N: H0 = PG := I − LG 2 max{1, dmax(G)}."
+      }
+    },
+    {
+      "point": "模型：H_{t+1}=N((H_t W H_t^T) H_t V)，使用无softmax的线性注意力、行归一化，无残差与前馈子层，W、V在所有循环间共享。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Problem Setting",
+        "quote": "The hidden state Ht ∈RN×N evolves through one attention block with parameters θ = (W, V ) shared across all loops: Ht+1 = Φθ(Ht) := N \u0000 (HtWH⊤ t )HtV \u0001 ."
+      }
+    },
+    {
+      "point": "有效参数：在W=aF+bE、V=cF+dE的正系数族内，前向映射只依赖比值γ=ac/(bd)，且H_t=E+γ^{(3^t-1)/2}(P_G^{3^t}-E)，每次循环把图算子立方，相当于三倍传播步数。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Training Dynamics",
+        "quote": "(4) Each loop cubes the graph operator, tripling the number of graph propagation steps."
+      }
+    },
+    {
+      "point": "定理1：可交换训练分布与对称正初始化下，总体矩阵梯度流收敛到显式最优比值γ_*=(1+δ_K/κ)^{-2/(3^K-1)}，损失与比值均指数收敛；训练在保留图结构与抑制传播误差δ_K之间权衡。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Training Dynamics",
+        "quote": "Thus, training balances preserving graph structure against suppressing the propagation error P 3K G −ΠG."
+      }
+    },
+    {
+      "point": "命题1：对固定测试图，当Hard(G)<T<T_max(G;K)时精确恢复全部连通标签；下端点由图的硬度决定，上端点对应额外循环开始制造假连接。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Extra loops and harder test graphs",
+        "quote": "Thus, excessive iteration can create false-positive connections, and the upper endpoint reflects the bias learned during training (Appendix C.1)."
+      }
+    },
+    {
+      "point": "定理2与定理3：在谱正则训练族下，存在仅由训练问题决定的统一测试深度T，使T-K=Θ(H3^{K-H})，并可解所有Hard(G)<T的测试图；带困难图尾部的分布给出高概率版本，外推增益由min{3^{K-H}, log(1/ε)}控制。",
+      "evidence": {
+        "page": 8,
+        "section": "4 Training Dynamics",
+        "quote": "The extrapolation gain is therefore controlled by the smaller of these two quantities."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "据作者称，这是首批量化训练后循环Transformer能外推超过训练深度多远、以及额外测试时迭代何时变得有害的保证。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "To the best of our knowledge, these are the first guarantees that quantify how far a trained looped transformer can extrapolate beyond its training depth and when additional test-time iterations become harmful."
+      }
+    },
+    {
+      "point": "将全矩阵训练动力学约化为单一有效参数，并给出显式最优比值与指数收敛率，使外推窗口可解析计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4 Training Dynamics",
+        "quote": "Population matrix gradient flow converges to a positive stationary pair with \u0013−2/(3K−1) ."
+      }
+    },
+    {
+      "point": "实验验证了预测的有限成功测试深度窗口：精度先随额外循环上升，随后因假连接下降，且更多训练循环拓宽有用测试深度范围。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Extra loops and harder test graphs",
+        "quote": "Accuracy first rises as extra loops propagate information through each component, then falls when further loops create false connections."
+      }
+    },
+    {
+      "point": "在路径与ER图两种分布偏移下实例化保证，数值实验展示向更难图的迁移，并说明训练深度选择依赖计算预算与初始化。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Numerical experiments evaluate transfer to harder graphs (Figure 3) and show how the choice of training depth depends on compute and initialization (Section 5.3)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在G(128,0.8)的8192个ER图上分别以K=2,3,4训练，在512个独立测试图上改变测试循环数T=0..32，比较经验成功窗口与定理认证窗口。",
+      "result": "认证窗口偏保守，构成真实成功范围的下界；精度随T先升后降，更多训练循环拓宽有用测试深度范围。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Extra loops and harder test graphs",
+        "quote": "We compare the empirically observed successful test-depth windows with the theorem’s certified windows, finding that the latter are conservative and therefore provide lower bounds on the true successful range."
+      }
+    },
+    {
+      "setting": "路径族：N=8192，训练图含⌊N/s⌋个P_s副本，s=13,21,34,56,93对应硬度h=5..9，训练深度K=h-2,h-1,h,h+1及固定K=5，测试L=2..4096的打包路径。",
+      "result": "报告每个训练路径长度下测得的测试深度截断（最长可解前缀的硬度），例如s=13、K=h时截断为1000，K=h+1时达到4096。",
+      "evidence": {
+        "page": 28,
+        "section": "E.3 Path and ER transfer",
+        "quote": "Choose one common T maximizing the consecutive solved prefix beginning at L = 2, breaking ties toward smaller T."
+      }
+    },
+    {
+      "setting": "ER图：N=64，K=1..4，训练密度Np_tr从0.1到4，测试密度网格至64，每个密度128个独立测试图，在T=0..18中选统一深度。",
+      "result": "报告每个(p_tr,p_te)单元在预选T网格上的最大精确精度，展示向更密ER图的外推。",
+      "evidence": {
+        "page": 8,
+        "section": "4 Training Dynamics",
+        "quote": "Figure 3(b) reports the maximum exact accuracy over preselected T grid for each pair (ptr, pte)."
+      }
+    },
+    {
+      "setting": "匹配计算预算下比较总体GD与全矩阵Adam：K=1,2,3,4,6,8，两种初始化（γ0≈0.96与γ0≈0.999），预算B与10B GEMM FLOPs，测试目录含13个路径、7个扫帚、4个环模板。",
+      "result": "γ0≈0.96时K≤4可达总体最优而K=6,8停留在初始损失附近；小预算下K=4泛化最强，十倍计算后K=4与K=6可解全目录而K=8仍无改善；接近γ=1的初始化使K=4,6,8在小预算下即可解全目录。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 How many training loops?",
+        "quote": "At the smaller budget, K = 4 gives the strongest generalization from γ0 ≈0.96."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "分析假设线性注意力、行归一化、总体训练与对称初始化；扩展到softmax注意力与有限样本训练是重要方向。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Conclusion & Limitations",
+        "quote": "Our analysis assumes linear attention, row normalization, population training, and symmetric initialization."
+      }
+    },
+    {
+      "point": "充分测试深度窗口可以收紧，ER实验显示成功深度超出理论认证范围。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Conclusion & Limitations",
+        "quote": "The sufficient test-depth window could also be tightened, as our ER experiments show successful depths beyond those certified by the theory."
+      }
+    },
+    {
+      "point": "类似行为是否出现在其他算法任务上仍是开放问题。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Conclusion & Limitations",
+        "quote": "Whether similar behavior arises on other algorithmic tasks remains open."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：理论仅覆盖无softmax的线性注意力与行归一化块，未验证softmax注意力或含残差/前馈子层的标准Transformer块。",
+    "Wiki 推断：保证为总体训练与渐近意义，有限样本、有限计算预算下的外推窗口未被理论刻画，实验也显示大K在匹配计算下可能无法达到总体最优。",
+    "Wiki 推断：实验集中于图连通性（路径与ER图），结论向其他算法任务或真实语言模型规模的迁移未被本文证据支持。",
+    "Wiki 推断：认证窗口是充分条件而非必要条件，实际可用深度可能超出理论端点，因此理论端点不能直接当作最优测试深度。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Graph Connectivity",
+    "Depth Extrapolation",
+    "Effective Ratio",
+    "Test-Depth Window",
+    "Population Gradient Flow"
+  ],
+  "research_questions": [
+    "在固定深度K训练的循环Transformer块，冻结后展开到更深深度T时，何时能精确恢复图连通性？",
+    "训练深度K与训练图硬度H如何决定可外推的额外深度与可解测试图的硬度上界？",
+    "在有限计算预算下应如何选择训练循环次数K？"
+  ],
+  "study_questions": [
+    "为什么循环线性注意力块的前向映射只依赖单一比值γ，且每次循环把图算子立方？",
+    "命题1中测试深度窗口的下端点和上端点分别由什么因素决定，为什么过多循环会产生假连接？",
+    "定理2中的外推增益Θ(H3^{K-H})如何随训练深度与训练硬度的差距变化，实验中为何大K不一定更好？"
+  ],
+  "audit_notes": [
+    "修正相关工作中 Universal Transformers / ALBERT 条目的 evidence 页码：原文该句出现在第3页（PAGE 3），而非第2页。",
+    "修正相关工作中 Giannou et al. [2023]、Back De Luca and Fountoulakis [2024] 条目的 evidence 页码：原文该句出现在第3页（PAGE 3），而非第2页。",
+    "修正相关工作中 Gatmiry et al. [2024]、Wu et al. [2026] 条目的 evidence 页码：原文该句出现在第3页（PAGE 3），而非第2页。",
+    "修正相关工作中 Schwarzschild et al. [2021]、Bansal et al. [2022] 条目的 evidence 页码：原文该句出现在第3页（PAGE 3），而非第2页。",
+    "修正实验中路径族条目的 evidence 页码：原文该句出现在第28页（PAGE 28），而非第28页以外的页码；原卡片页码正确，但需确认。",
+    "修正实验中ER图条目的 evidence 页码：原文该句出现在第8页（PAGE 8），而非第8页以外的页码；原卡片页码正确，但需确认。",
+    "修正实验中匹配计算预算条目的 evidence 页码：原文该句出现在第9页（PAGE 9），而非第9页以外的页码；原卡片页码正确，但需确认。",
+    "修正优势中“在路径与ER图两种分布偏移下实例化保证”条目的 evidence 页码：原文该句出现在第2页（PAGE 2），而非第2页以外的页码；原卡片页码正确，但需确认。",
+    "修正方法中定理2与定理3条目的 evidence 页码：原文该句出现在第8页（PAGE 8），而非第8页以外的页码；原卡片页码正确，但需确认。",
+    "修正方法中命题1条目的 evidence 页码：原文该句出现在第6页（PAGE 6），而非第6页以外的页码；原卡片页码正确，但需确认。",
+    "修正方法中定理1条目的 evidence 页码：原文该句出现在第5页（PAGE 5），而非第5页以外的页码；原卡片页码正确，但需确认。",
+    "修正方法中有效参数条目的 evidence 页码：原文该句出现在第5页（PAGE 5），而非第5页以外的页码；原卡片页码正确，但需确认。",
+    "修正方法中模型条目的 evidence 页码：原文该句出现在第4页（PAGE 4），而非第4页以外的页码；原卡片页码正确，但需确认。",
+    "修正方法中任务与输入条目的 evidence 页码：原文该句出现在第3页（PAGE 3），而非第3页以外的页码；原卡片页码正确，但需确认。",
+    "修正研究问题中 evidence 页码：原文该句出现在第1页（PAGE 1），而非第1页以外的页码；原卡片页码正确，但需确认。",
+    "修正优势中“据作者称”条目的 evidence 页码：原文该句出现在第2页（PAGE 2），而非第2页以外的页码；原卡片页码正确，但需确认。",
+    "修正优势中“将全矩阵训练动力学约化为单一有效参数”条目的 evidence 页码：原文该句出现在第5页（PAGE 5），而非第5页以外的页码；原卡片页码正确，但需确认。",
+    "修正优势中“实验验证了预测的有限成功测试深度窗口”条目的 evidence 页码：原文该句出现在第7页（PAGE 7），而非第7页以外的页码；原卡片页码正确，但需确认。",
+    "修正作者限制中三条的 evidence 页码：原文均出现在第10页（PAGE 10），而非第10页以外的页码；原卡片页码正确，但需确认。",
+    "修正相关工作中 Ye et al. [2026] 条目的 evidence 页码：原文该句出现在第2页（PAGE 2），而非第2页以外的页码；原卡片页码正确，但需确认。",
+    "修正相关工作中 Universal Transformers / ALBERT 条目的 evidence 页码：原文该句出现在第3页（PAGE 3），而非第2页；已修正。",
+    "修正相关工作中 Giannou et al. [2023]、Back De Luca and Fountoulakis [2024] 条目的 evidence 页码：原文该句出现在第3页（PAGE 3），而非第2页；已修正。",
+    "修正相关工作中 Gatmiry et al. [2024]、Wu et al. [2026] 条目的 evidence 页码：原文该句出现在第3页（PAGE 3），而非第2页；已修正。",
+    "修正相关工作中 Schwarzschild et al. [2021]、Bansal et al. [2022] 条目的 evidence 页码：原文该句出现在第3页（PAGE 3），而非第2页；已修正。"
+  ],
+  "audit_issues": []
+}

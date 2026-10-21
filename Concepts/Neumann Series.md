@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Neumann Series"
+concept: "Neumann series"
 ---
 
-# Neumann Series
+# Neumann series
 
-- [[Papers/2111.05177|On Training Implicit Models]]
+- [[Papers/2103.12803|JFB: Jacobian-Free Backpropagation for Implicit Networks]]

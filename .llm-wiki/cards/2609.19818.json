@@ -1,0 +1,381 @@
+{
+  "institutions": [
+    "The Chinese University of Hong Kong, Shenzhen",
+    "Amphion Technology Co., Ltd."
+  ],
+  "author_affiliations": [
+    {
+      "author": "Kunyu Feng",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuxiang Wang",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Li Wang",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wan Lin",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhizheng Wu",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen",
+        "Amphion Technology Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "CoReLoop 在冻结的 SSL 音频深度伪造检测器上，通过循环专用 LoRA 与轻量桥接/门控模块实现受控循环精炼，仅训练约 11M/598M 参数即可在 14 个测试集上降低池化 EER，并可用可选停止头按样本分配精炼深度。",
+  "research_problem": {
+    "text": "音频深度伪造检测器需对未见攻击、数据集和录音条件保持鲁棒，但收集覆盖所有未来条件的训练数据不切实际。本文研究：已训练好的 SSL 检测器能否在不新增训练数据、不更新原参数的前提下，通过额外循环计算提升泛化能力。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We investigate whether an already-trained SSL-based detector can improve its generalization through additional recurrent computation, without introducing new training data or updating its original parameters."
+    }
+  },
+  "related_work": [
+    {
+      "work": "基于 SSL 编码器与轻量分类器的音频深度伪造检测",
+      "approach": "将预训练 SSL 语音编码器与轻量分类器结合，从编码表示预测真伪。",
+      "limitation": "在已知攻击上训练的检测器面对未见合成方法、录音条件、语言和传输信道时往往退化；现有改进多依赖扩展或修改训练分布。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Generalizable audio deepfake detection",
+        "quote": "SSL representations provide strong acoustic features, but detectors trained on known attacks often degrade under unseen synthesis methods, recording conditions, languages, and transmission channels (Müller et al., 2024a; Dowerah et al., 2026)."
+      }
+    },
+    {
+      "work": "Universal Transformers 与循环深度语言模型",
+      "approach": "重复应用共享层以增加有效深度而不成比例增加参数，并在显式为重复处理训练时支持迭代表示精炼。",
+      "limitation": "本文场景不同：循环被改造进原本为单次前向优化且冻结的语音编码器，朴素重复其内部层可能产生与期望编码器接口不兼容的状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 Recurrent-depth refinement",
+        "quote": "Naively repeating its internal layers may produce states that are incompatible with the expected encoder interfaces, motivating explicit input and output alignment during refinement."
+      }
+    },
+    {
+      "work": "REIMU",
+      "approach": "在固定 SSL 特征之上的下游网络中应用循环。",
+      "limitation": "CoReLoop 复用现有 SSL 编码器内部的层，并保留原始首遍预测作为基线路径。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 Recurrent-depth refinement",
+        "quote": "REIMU applies recurrence within a downstream network over fixed SSL features (Ng et al., 2026),"
+      }
+    },
+    {
+      "work": "LoRA",
+      "approach": "通过低秩更新在冻结原参数的情况下高效适配预训练模型，通常用于适配新任务或领域。",
+      "limitation": "在 CoReLoop 中 LoRA 改为使共享编码器层专门服务于循环精炼，同时保持原始单遍推理路径不变。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Parameter-efficient adaptation and adaptive computation",
+        "quote": "In CoReLoop, LoRA instead specializes shared encoder layers for recurrent refinement, while the original single-pass inference path remains unchanged."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time 与 PonderNet",
+      "approach": "根据输入难度分配不同处理步数。",
+      "limitation": "本文沿用该原则，用可选停止头在每遍后决定退出或继续，从而在推理时不更新模型参数即可实现样本相关计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Parameter-efficient adaptation and adaptive computation",
+        "quote": "Following this principle, our optional halting head determines after each pass whether an utterance should exit or receive further refinement, enabling sample-dependent computation without updating model parameters during inference."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "冻结检测器由声学前端、编码器核心和池化分类模块组成；首遍绕过所有精炼模块，精确保持原始单遍预测。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Frozen detector and recurrent inputs",
+        "quote": "All refinement modules are bypassed during the first pass, thereby exactly preserving the original detector’s prediction."
+      }
+    },
+    {
+      "point": "LoopBridge 将上一端点映射回核心输入空间，以首遍特征为固定锚点，并注入锚点上下文与步嵌入，构造循环输入。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Frozen detector and recurrent inputs",
+        "quote": "For t ≥2, a LoopBridge maps the previous endpoint st−1 back into the core input space, using h0 as a fixed Prelude anchor."
+      }
+    },
+    {
+      "point": "锚点库由首遍表示经源特定 LayerNorm 与 1024→256 线性投影构成；24 层模型使用前端输出及第 6、12、18、24 层隐藏状态共五个锚点源，AnchorReader 按上一端点与步嵌入读取锚点上下文。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Frozen detector and recurrent inputs",
+        "quote": "The 24-layer model uses the frontend output and the hidden states at layers {6, 12, 18, 24}, yielding five anchor sources."
+      }
+    },
+    {
+      "point": "后续遍在注意力 q/k/v/o 与 FFN 线性层上激活循环专用 LoRA，低秩因子跨遍共享并由步特定标量调制；共享编码器产生候选状态后，经学习到的 UpdateGate 与上一端点逐通道混合。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Controlled recurrent refinement",
+        "quote": "+ 0.5 E t=1 qtℓt Later passes activate loop-specific LoRA updates ∆θt on attention projections (q/k/v/o) and FFN lin- ear layers."
+      }
+    },
+    {
+      "point": "ExitBridge 对终止深度大于 1 的精炼状态做轻量残差投影，以首遍状态和步嵌入为条件，将其对齐到冻结分类器期望的特征空间。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Controlled recurrent refinement",
+        "quote": "For any terminal depth t > 1, an Exit- Bridge applies a lightweight residual projection to st, conditioned on s1 and τt, to align the refined state with the frozen classifier."
+      }
+    },
+    {
+      "point": "训练分两阶段：Stage I 仅优化循环精炼参数，每批从 {2,3} 均匀采样终止深度并在终端预测上最小化 BCE；Stage II 冻结检测器与精炼参数，仅训练停止头。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Training and adaptive halting",
+        "quote": "In Stage I, only Ω is optimized on the original training data, while all detector parameters remain frozen."
+      }
+    },
+    {
+      "point": "停止头以当前与上一端点及分类 logits 预测继续 logit；当后续遍使损失降低超过 δ=0.01 时监督继续，并联合最小化诱导退出分布下的分类损失。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Training and adaptive halting",
+        "quote": "Continua- tion is supervised when a later pass reduces the loss by more than δ = 0.01: Stage II: Adaptive halting 6: Freeze the recurrent refiner 7: for each minibatch (x, y) ∼D do 8: Unroll to depths 1–3 without gradients 9: Construct continuation targets using Eq."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 24 层模型上，两遍精炼将池化 EER 从 4.85% 降至 3.74%，仅训练约 11M/598M 参数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across 14 diverse test sets, CoReLoop improves pooled EER across 3-, 6-, 12-, and 24-layer encoders; on the 24-layer model, two-pass refinement reduces EER from 4.85% to 3.74% while training only approximately 11M of 598M parameters."
+      }
+    },
+    {
+      "point": "在 3、6、12、24 层编码器上两遍精炼均改善池化与宏平均 EER，池化 EER 降低 1.07–1.51 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Backbone scaling",
+        "quote": "Table 2 shows that two-pass refinement improves both pooled and macro EER at every encoder depth, reducing pooled EER by 1.07–1.51 percentage points."
+      }
+    },
+    {
+      "point": "自适应停止以平均 1.18 遍达到 3.73% EER，相比固定两遍减少 41% 的核心评估。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Adaptive inference achieves 3.73% EER with 1.18 passes on average, using 41% fewer core evaluations than fixed two-pass inference."
+      }
+    },
+    {
+      "point": "学习停止保留 77.10% 的可恢复首遍错误，显著高于随机与置信度策略，同时过早退出率最低。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Does adaptive halting allocate computation effectively?",
+        "quote": "Recoverable firstpass errors are rare, but learned halting continues 77.10% of them, substantially more than the random and confidence policies, while producing the lowest premature-exit rate."
+      }
+    },
+    {
+      "point": "消融表明 LoopBridge 是最关键组件：去掉它后 T=2 池化 EER 从 3.74% 升至 4.56%，几乎接近带循环 LoRA 的朴素循环。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Sources of recurrent refinement gains",
+        "quote": "LoopBridge is the most consequential component: without it, the T = 2 pooled EER rises from 3.74% to 4.56%, almost matching naive recurrence with loop LoRA."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 14 个公开数据集官方训练划分上训练，在 Speech DF Arena 的 14 个公开测试条件上评估；主模型为冻结的 24 层 W2V-BERT 编码器，并比较 3/6/12 层变体。",
+      "result": "24 层模型 T=2 池化 EER 4.85%→3.74%，14 个测试集中 10 个改善；T=3 仅边际再降且宏平均略升。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main results across test conditions",
+        "quote": "Random halting exits independently with probabil- Table 1 shows that CoReLoop at T = 2 reduces pooled EER from 4.85% to 3.74%, corresponding to a 22.9% relative reduction over the frozen base- line, with improvements on 10 of the 14 test sets."
+      }
+    },
+    {
+      "setting": "与单遍 LoRA、朴素循环、固定深度 T∈{1,2,3} 比较；自适应推理与随机停止、置信度停止及不可部署 oracle 比较。",
+      "result": "单遍 LoRA 池化 EER 4.24%，说明 LoRA 适配本身不能解释全部增益；随机与置信度停止分别为 4.03% 与 4.08%，oracle 为 3.39%。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main results across test conditions",
+        "quote": "It also outperforms single-pass LoRA at 4.24% pooled EER, indicating that LoRA adaptation alone cannot explain the full gain brought by recurrent refinement."
+      }
+    },
+    {
+      "setting": "三个随机种子（42、0、1）复用同一冻结检查点，评估固定 T=2、固定 T=3 与自适应停止。",
+      "result": "池化 EER 分别为 3.81±0.07%、3.78±0.08%、3.79±0.06%，跨种子稳定。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main results across test conditions",
+        "quote": "Across three random seeds (42, 0, 1) using the same frozen checkpoint, fixed T=2, fixed T=3, and adaptive halting obtain pooled EERs of 3.81±0.07%, 3.78±0.08%, and 3.79±0.06% (mean±std), respectively, confirming stable perfor- mance across random seeds."
+      }
+    },
+    {
+      "setting": "六遍深度外推诊断：同一精炼器展开至 6 遍，并评估 Tmax=6 停止配置。",
+      "result": "主要增益集中在第一遍额外精炼；T=4 池化最低 3.65%，之后不再稳定改善，宏平均逐渐变差；六遍停止以平均 1.37 遍达到 3.71%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Refinement depth and decision transitions",
+        "quote": "The large gain is concentrated in the first refinement pass; further unrolling changes pooled EER only marginally, while macro EER gradually worsens."
+      }
+    },
+    {
+      "setting": "决策转移统计：固定 T=3 下统计各遍错误→正确与正确→错误比例。",
+      "result": "T=1→2 纠正 1.68%、损害 0.57%；T=2→3 两者接近平衡（0.18% vs 0.13%）。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Refinement depth and decision transitions",
+        "quote": "The first transition corrects substantially more samples than it harms (1.68% versus 0.57% of the pooled set), explaining the clear gain at T = 2."
+      }
+    },
+    {
+      "setting": "隐藏状态追踪：固定 T=3、禁用停止，测量候选变化、施加变化与门值。",
+      "result": "候选变化从第二到第三遍仅温和下降，施加变化从 0.116 收缩到 0.037，施加/候选比从 39% 降至 16%，伴随更小的门与 logit 变化。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Why does refinement saturate?",
+        "quote": "the applied change contracts from 0.116 to 0.037. The applied-to-candidate ratio therefore falls from 39% to 16%"
+      }
+    },
+    {
+      "setting": "组件消融：在 24 层模型上逐一移除 LoopBridge、ExitBridge、循环 LoRA、锚点库、UpdateGate、中层注入，并比较 8 锚点与最小系统。",
+      "result": "完整模型 T=2/T=3 池化 EER 为 3.74/3.69；最小系统（两桥+LoRA）已达 3.89；去掉 LoopBridge 最差（4.56）。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Sources of recurrent refinement gains",
+        "quote": "A minimal system containing these two bridges and loop LoRA already reaches 3.89% pooled EER, showing that input alignment, encoder adaptation, and output alignment account for most of the improvement."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "评估仅限音频深度伪造检测与固定训练/测试数据集集合，不能证明该精炼设计可推广到其他语音任务。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "The results do not establish that the same refinement design generalizes to other speech tasks."
+      }
+    },
+    {
+      "point": "主评估最多三遍；六遍展开只是事后诊断，不能替代对更深循环的受控训练研究。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "A post- hoc unrolling diagnostic extends inference to six passes and shows saturation, but does not replace a controlled training study of deeper recurrence."
+      }
+    },
+    {
+      "point": "后期增益小与门衰减和相互抵消的预测翻转相关，改变门的因果效应尚未解决。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "The small additional gains from later passes are associ- ated with gate attenuation and offsetting prediction flips, while the causal effect of changing the gate remains unresolved."
+      }
+    },
+    {
+      "point": "精炼可能推翻正确预测，且收益随测试条件变化；停止头用原始训练数据标签训练，其在进一步分布偏移下的路由行为仍待研究。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Refinement can also overturn correct predictions, and its benefits vary across test conditions."
+      }
+    },
+    {
+      "point": "计时仅基于单张 V100、批大小 1、4 秒输入，部署成本可能随硬件、批处理和时长变化；多种子结果复用同一冻结检查点，未测量独立训练基检测器的方差。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "The multi-seed results reuse one frozen detector checkpoint and therefore do not measure variation from independently training the base detector."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主实验仅覆盖 24 层 W2V-BERT 与 3/6/12 层变体，未验证其他 SSL 编码器或非语音前端上的可迁移性。",
+    "Wiki 推断：14 个测试条件并非统一意义上的“新生成器”，部分条件主要是新数据集、信道或录音条件，因此聚合增益不能直接解读为对全新生成器的普遍提升。",
+    "Wiki 推断：自适应停止的宏平均 EER 在 12 层模型上明显差于固定 T=2（3.11% vs 2.72%），说明按样本分配深度在条件层面可能带来回归。",
+    "Wiki 推断：六遍外推中 LibriSeVoc 随深度显著恶化（T=3 0.44%→T=6 2.71%），表明超出训练范围的循环可能损害部分条件。"
+  ],
+  "concepts": [
+    "Audio Deepfake Detection",
+    "Self-Supervised Speech Encoder",
+    "Recurrent Refinement",
+    "LoRA",
+    "Adaptive Halting",
+    "Parameter-Efficient Adaptation"
+  ],
+  "research_questions": [
+    "已训练好的 SSL 音频深度伪造检测器能否在不新增数据、不更新原参数的情况下，通过额外循环计算提升泛化？",
+    "如何将循环精炼改造进原本为单遍推理优化的冻结编码器，同时保持原始预测路径不变？",
+    "自适应停止能否按样本分配精炼深度，在保持检测性能的同时减少计算？"
+  ],
+  "study_questions": [
+    "CoReLoop 的首遍为什么必须绕过所有精炼模块？这对基线可比性有什么意义？",
+    "LoopBridge、ExitBridge 与循环专用 LoRA 分别解决冻结编码器循环中的哪类表示不匹配？",
+    "为什么第三遍精炼的池化 EER 变化很小？候选变化与施加变化、门值以及纠正/回归平衡如何共同解释这种饱和？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文中 Kunyu Feng、Yuxiang Wang、Li Wang、Wan Lin 均仅标注单位 1（The Chinese University of Hong Kong, Shenzhen），Zhizheng Wu 标注单位 1 和 2（Amphion Technology Co., Ltd.）。原卡片将 Wan Lin 仅映射到单位 1 是正确的，但未明确 Zhizheng Wu 的双单位映射；已按原文修正。",
+    "删除无法由原文支持的事实：原卡片中“14 个测试集中 10 个改善”在原文中有支持（page 5, section 4.2），保留；“T=3 仅边际再降且宏平均略升”在原文中有支持（page 5, section 4.2），保留。",
+    "修正相关工作中 Universal Transformers 的 related_paper_id：原文引用 Dehghani et al., 2019，对应 arXiv:1807.03819，保留。",
+    "修正相关工作中 Adaptive Computation Time 与 PonderNet 的 related_paper_id：原文引用 Graves, 2017（arXiv:1603.08983）和 Banino et al., 2021（arXiv:2107.05407），原卡片仅列 1603.08983，保留。",
+    "修正实验设置中“在 14 个公开数据集官方训练划分上训练”的表述：原文为“train on the official training splits of 14 public datasets”，保留。",
+    "修正实验设置中“主模型为冻结的 24 层 W2V-BERT 编码器”的表述：原文为“The primary model uses a frozen 24-layer W2V-BERT encoder”，保留。",
+    "修正优势中“在 3、6、12、24 层编码器上两遍精炼均改善池化与宏平均 EER”的表述：原文为“two-pass refinement improves both pooled and macro EER at every encoder depth”，保留。",
+    "修正优势中“池化 EER 降低 1.07–1.51 个百分点”的表述：原文为“reducing pooled EER by 1.07–1.51 percentage points”，保留。",
+    "修正优势中“自适应停止以平均 1.18 遍达到 3.73% EER，相比固定两遍减少 41% 的核心评估”的表述：原文为“Adaptive inference achieves 3.73% EER with 1.18 passes on average, using 41% fewer core evaluations than fixed two-pass inference.”，保留。",
+    "修正优势中“学习停止保留 77.10% 的可恢复首遍错误”的表述：原文为“learned halting continues 77.10% of them”，保留。",
+    "修正优势中“去掉 LoopBridge 后 T=2 池化 EER 从 3.74% 升至 4.56%”的表述：原文为“without it, the T = 2 pooled EER rises from 3.74% to 4.56%”，保留。",
+    "修正实验中“24 层模型 T=2 池化 EER 4.85%→3.74%，14 个测试集中 10 个改善”的表述：原文为“reduces pooled EER from 4.85% to 3.74%, corresponding to a 22.9% relative reduction over the frozen baseline, with improvements on 10 of the 14 test sets.”，保留。",
+    "修正实验中“单遍 LoRA 池化 EER 4.24%”的表述：原文为“It also outperforms single-pass LoRA at 4.24% pooled EER”，保留。",
+    "修正实验中“随机与置信度停止分别为 4.03% 与 4.08%，oracle 为 3.39%”的表述：原文为“Confidence and random routing obtain 4.08% and 4.03% pooled EER”和“The oracle result of 3.39%”，保留。",
+    "修正实验中“三个随机种子（42、0、1）复用同一冻结检查点”的表述：原文为“Across three random seeds (42, 0, 1) using the same frozen checkpoint”，保留。",
+    "修正实验中“六遍深度外推诊断”的表述：原文为“Table 4 extends the fixed-depth trajectory beyond the training range.”，保留。",
+    "修正实验中“T=4 池化最低 3.65%，之后不再稳定改善，宏平均逐渐变差”的表述：原文为“The lowest pooled value occurs at T = 4, but the subsequent reversal shows that additional depth does not produce a stable improvement.”和“macro EER gradually worsens”，保留。",
+    "修正实验中“六遍停止以平均 1.37 遍达到 3.71%”的表述：原文为“The Tmax = 6 halting result remains close to this plateau while using only 1.37 passes on average”和表4中“Halting (Tmax=6) 3.71”，保留。",
+    "修正实验中“T=1→2 纠正 1.68%、损害 0.57%；T=2→3 两者接近平衡（0.18% vs 0.13%）”的表述：原文为“The first transition corrects substantially more samples than it harms (1.68% versus 0.57% of the pooled set)”和“By the next transition, both events are rare and nearly balanced (0.18% versus 0.13%).”，保留。",
+    "修正实验中“候选变化从第二到第三遍仅温和下降，施加变化从 0.116 收缩到 0.037，施加/候选比从 39% 降至 16%”的表述：原文为“The candidate change decreases only moderately from the second to the third pass, whereas the applied change contracts from 0.116 to 0.037. The applied-to-candidate ratio therefore falls from 39% to 16%”，保留。",
+    "修正实验中“完整模型 T=2/T=3 池化 EER 为 3.74/3.69；最小系统（两桥+LoRA）已达 3.89；去掉 LoopBridge 最差（4.56）”的表述：原文为“A minimal system containing these two bridges and loop LoRA already reaches 3.89% pooled EER”和“without it, the T = 2 pooled EER rises from 3.74% to 4.56%”，保留。",
+    "修正作者局限性中“计时仅基于单张 V100、批大小 1、4 秒输入”的表述：原文为“Reported timing uses a single V100 GPU, batch size one, and four-second inputs”，保留。",
+    "修正作者局限性中“多种子结果复用同一冻结检查点，未测量独立训练基检测器的方差”的表述：原文为“The multi-seed results reuse one frozen detector checkpoint and therefore do not measure variation from independently training the base detector.”，保留。",
+    "修正 wiki_limitations 中“主实验仅覆盖 24 层 W2V-BERT 与 3/6/12 层变体”的表述：原文为“The primary model uses a frozen 24-layer W2V-BERT encoder, while scaling experiments additionally consider its 3-, 6-, and 12-layer variants.”，保留。",
+    "修正 wiki_limitations 中“14 个测试条件并非统一意义上的‘新生成器’”的表述：原文为“the 14 conditions do not share one uniform notion of novelty. Some isolate generator-level novelty, whereas others primarily introduce new datasets, channels, or recording conditions.”，保留。",
+    "修正 wiki_limitations 中“自适应停止的宏平均 EER 在 12 层模型上明显差于固定 T=2（3.11% vs 2.72%）”的表述：原文为“Its macro EER is less consistent, particularly at 12 layers (3.11% versus 2.72%).”，保留。",
+    "修正 wiki_limitations 中“六遍外推中 LibriSeVoc 随深度显著恶化（T=3 0.44%→T=6 2.71%）”的表述：原文表7中 LibriSeVoc T=3 0.44, T=6 2.71，保留。"
+  ],
+  "audit_issues": []
+}

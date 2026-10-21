@@ -1,9 +1,10 @@
 ---
 type: concept
-concept: "Deep Equilibrium Models"
+concept: "deep equilibrium models"
 ---
 
-# Deep Equilibrium Models
+# deep equilibrium models
 
-- [[Papers/2605.09226|Quantum Injection Pathways for Implicit Graph Neural Networks]]
-- [[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
+- [[Papers/2207.00787|Object Representations as Fixed Points: Training Iterative Refinement Algorithms with Implicit Differentiation]]
+- [[Papers/2211.09961|Path Independent Equilibrium Models Can Better Exploit Test-Time Computation]]
+- [[Papers/2402.04029|Positive concave deep equilibrium models]]

@@ -1,0 +1,369 @@
+{
+  "institutions": [
+    "University of Zanjan"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Amin Najafgholizadeh",
+      "institutions": [
+        "University of Zanjan"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mohsen Afsharchi",
+      "institutions": [
+        "University of Zanjan"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在 SALSA-CLRS 的 BFS 任务上，循环算法推理器即使完全拟合全部训练 hint，仍会在深且稠密的图上过早宣布节点可达（premature flood）；该失败可由度输入尾部取值经隐藏状态漂移触发，也可由基准自带 GIN/PGN 的固定步数路径触发，而截断到 K=1、去掉度输入、钳制度输入或加入稠密训练图可消除 GRU 处理器的全部失败。",
+  "research_problem": {
+    "text": "神经算法推理器在小图上按步接受 hint 监督，再在大图上运行更多步。本文追问：拟合每一条训练 hint 是否足以保证学到的更新在数百跳深度上仍然正确；作者指出基准训练图很浅（99% 至多五跳），hint 只约束少数几步且只在类似训练的输入下，而大图带来更大的度与邻居求和。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Does fitting every training hint ensure that the learned update still works hundreds of hops deep?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "CLRS / SALSA-CLRS 基线（GIN、PGN、RecGNN）",
+      "approach": "在小图上用逐步 hint 训练消息传递处理器，测试时按实例的真实轨迹长度运行，隐状态在所有步内穿过 autograd。",
+      "limitation": "训练图浅，hint 只约束少数几步；本文发现其部分种子在深且稠密的图上从固定步数开始过早宣布节点可达。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2209.11142",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related work",
+        "quote": "The SALSA-CLRS baselines, GIN, PGN and RecGNN (Xu et al., 2019; Veličković et al., 2020; Grötschla et al., 2023), carry a latent state through all steps inside autograd and run, at test time, for the instance’s ground-truth trajectory length."
+      }
+    },
+    {
+      "work": "Bansal et al. (2022) 的 progressive loss / overthinking 补救",
+      "approach": "用 recall 连接与 progressive loss 从随机迭代重启循环并丢弃之前的梯度，以缓解超过训练迭代数后的退化。",
+      "limitation": "本文在其设置下仍有 5/23 种子出现 flood，且其消融未分离随机起点与被丢弃的梯度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2202.05826",
+      "evidence": {
+        "page": 11,
+        "section": "Randomizing the start",
+        "quote": "The progressive loss of Bansal et al. (2022) leaves the flood in 5 of 23 seeds"
+      }
+    },
+    {
+      "work": "Anil et al. (2022) 的随机初始状态",
+      "approach": "用随机初始状态促进路径无关的解。",
+      "limitation": "本文在其设置下仍有 1/23 种子出现 flood，23 个种子无法与任一规则区分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2211.09961",
+      "evidence": {
+        "page": 11,
+        "section": "Randomizing the start",
+        "quote": "(2022) leaves the flood in 5 of 23 seeds (p = 1 against BPTT’s 6 and p = 0.06 against K=1’s 0), and random initial states (Anil et al., 2022) leave it in 1 of 23, a rate that 23 seeds do not separate from either rule (p = 0.06 and 1)."
+      }
+    },
+    {
+      "work": "ForgetNet（Bohde et al., 2024）",
+      "approach": "去掉历史嵌入，主张历史状态损害分布外执行。",
+      "limitation": "本文的无状态块与其接近，但在 band 上介于 BPTT 与 K=1 之间，低于 K=1；且其评估在 n=64，晚发 flood 难以显现。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 24,
+        "section": "The stateless block",
+        "quote": "ForgetNet was evaluated on CLRS’s 30 algorithms at n=64, where a late flood has little room to show."
+      }
+    },
+    {
+      "work": "Mahdavi et al. (2023) 的度偏移研究",
+      "approach": "研究 CLRS 中分布外泛化，发现单独的度偏移对 BFS 无害。",
+      "limitation": "本文指出其测试图是浅的，因而未能暴露深且稠密图上的失败。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "In CLRS a shift in degree alone did not harm BFS (Mahdavi et al., 2023), but those test graphs were shallow."
+      }
+    },
+    {
+      "work": "Yehudai et al. (2021) 的尺寸泛化",
+      "approach": "指出当度等局部结构随尺寸变化时，GNN 存在在小图上好、在大图上失败的“坏”全局极小。",
+      "limitation": "本文把 flood 定位为循环推理器携带状态中的这类极小，但作者声明不对循环外推作一般性断言。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related work",
+        "quote": "When local structure such as degree changes with size, GNNs have “bad” global minima that do well on small graphs but fail on large graphs (Yehudai et al., 2021); the flood is such a minimum, in a recurrent reasoner’s carried state."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "任务与协议：沿用 SALSA-CLRS 的 BFS 不变，用基准采样器生成 6,000 张 Erdős–Rényi 训练图（n∈{4,7,11,13,16}），测试用基准 ER 与 Delaunay 族在 n∈{16,80,160,800}，并新增深且稠密的族。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Setup",
+        "quote": "We use BFS from SALSA-CLRS (Minder et al., 2023) unchanged."
+      }
+    },
+    {
+      "point": "处理器：一个约 20 万参数的消息传递步，消息经 SiLU 后送入 GRU 单元；输入含源标记与度特征 x_deg=deg(i)/8，以及可达掩码 f；线性读出给出节点本步可达的 logit。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Setup",
+        "quote": "The GRU processor is one message-passing step with about 200,000 parameters."
+      }
+    },
+    {
+      "point": "新增测试族：度受控 ER（n=800，平均度 9–33）、完美迷宫 mazek（度 2，偏心率 35–403）、blob16xl（l 个 16 节点团串联，偏心率 11–77），以同时检验深度与密度。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Setup",
+        "quote": "Blobs have the mean degree of the benchmark’s n=800 ER graphs (15) and are deeper, so a failure that needs both density and depth can show on them."
+      }
+    },
+    {
+      "point": "K=1 规则：每步都调用 backward 并 detach 隐藏状态，即窗口为一步的截断反传；与 BPTT 共享初始化与数据顺序，逐种子配对。",
+      "evidence": {
+        "page": 5,
+        "section": "Training",
+        "quote": "Under K=1, backward is called at every step, and h is detached."
+      }
+    },
+    {
+      "point": "漂移探针：在推理时改变度输入（switch 与 transplant 两种干预），把 flood 起点放在“漂移预测=0、计数预测=1”的尺度上，按预先固定的 0.75/0.25 阈值分类。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Counting or drift",
+        "quote": "We place each onset on a scale from drift’s prediction (0) to counting’s (1)."
+      }
+    },
+    {
+      "point": "评估指标：除基准的父指针节点准确率与图准确率外，另报 exact-timing radius（在距离 d 内至少 95% 节点在正确步被宣布可达的最大 d），以单独衡量时序。",
+      "evidence": {
+        "page": 5,
+        "section": "Statistics",
+        "quote": "Node accuracy does not show how far the search stays correct, so we also report the exact-timing radius: the largest distance d such that, at every distance up to d, at least 95% of the nodes are declared reached at the right step."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "揭示并命名 premature flood：模型可复现全部训练 hint，却在深图上过早宣布节点可达，且时序错误可在最终可达集完整时仍破坏解码的父指针。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On breadth-first search in SALSA-CLRS, we find that a reasoner can reproduce every training hint and still fail on deep graphs: after some exact steps, it declares nodes reached before the search gets there."
+      }
+    },
+    {
+      "point": "在 GRU 处理器中把 flood 定位到隐藏状态：推理时每四步清零 h（保留掩码）把 BPTT 从 17/23 修到 22/23，修复六个 flood 中的五个。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Where the flood is carried",
+        "quote": "Resetting every four steps takes BPTT from 17/23 to 22/23 perfect at both deep cells."
+      }
+    },
+    {
+      "point": "K=1 在带度特征的 GRU 处理器上消除 flood：0/23 对 BPTT 的 6/23，且在 ER n=800 与度 17 单元上节点准确率更高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4 Results",
+        "quote": "17 BPTT 17/23 23/23 0.581 0.413 truncated, K=2 16/23 23/23 0.587 0.425 BPTT, progressive loss 18/23 23/23 0.615 0.468 BPTT, random h0 22/23 23/23 0.538 0.346 K=1 23/23 23/23 0.771 0.722 stateless 23/23 23/23 0.690 0.585 BPTT, residual 0/23 22/23 0.379 0.307 K=1, residual 0/23 17/23 0.653 0.536 BPTT, no deg."
+      }
+    },
+    {
+      "point": "给出可操作的审计建议：审计每个输入与聚合的取值范围可捕获第一条路径，在深且含稠密的图上测试可同时捕获两条路径。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 11,
+        "section": "5 Discussion",
+        "quote": "An audit of the range of every input and aggregate under the size-extrapolation protocol catches the first route: a feature or sum growing with degree or size enters a thinly sampled part of its training distribution or goes beyond it, and a clamp or mean is a cheap control."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "深 blob 单元（blob16x32、blob16x64）上图准确率，23 个配对种子，比较 BPTT、K=2、K=1。",
+      "result": "BPTT 17/23、K=2 16/23、K=1 23/23；K=1 对 BPTT 的精确 McNemar p=0.031，Holm 校正后 0.16；在偏心率 403 的迷宫上三者均 23/23。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 The premature flood",
+        "quote": "4 Results 4.1 The premature flood At both deep blob cells, blob16x32 and blob16x64, BPTT reaches graph accuracy 1 in 17 of 23 seeds, truncated backpropagation with K=2 in 16 and K=1 in 23 (Table 1, per seed Figure 6; exact McNemar p = 0.031 against BPTT, 0.16 after Holm’s correction, Table 12)."
+      }
+    },
+    {
+      "setting": "在 6,000 张训练图上逐 hint 检查六个 flood 的 BPTT 模型。",
+      "result": "六个模型在每一步都复现每一条 hint；训练池 99% 图至多五跳深，无图超过八跳。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 The premature flood",
+        "quote": "On all 6,000 training graphs, each of the six models reproduces every hint at every step (Table 21)."
+      }
+    },
+    {
+      "setting": "推理时改变度输入（统一设为 v），在 blob16x64 的 20 张图上测 flood 起点。",
+      "result": "输入越高 flood 越早：种子 13 在 v=1.6 时 48 步、1.9 时 16 步、2.5 时 4 步、3.0 时 2 步；六个失败模型首次 flood 的 v 在 1.4–2.0，高于训练池 99 分位。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Counting or drift",
+        "quote": "Set to one value v at every node, a higher input brings the flood earlier: seed 13 floods after 48 steps at v=1.6, 16 at 1.9, 4 at 2.5 and 2 at 3.0."
+      }
+    },
+    {
+      "setting": "漂移/计数分类：六个失败 BPTT 模型与六个健康模型，switch 与 transplant 干预。",
+      "result": "没有模型被判为计数；三个漂移、三个介于两者之间，transplant 给出相同分类；对照在六个失败模型中全部成立。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Counting or drift",
+        "quote": "No model counts (Table 23). Three drift and three lie between"
+      }
+    },
+    {
+      "setting": "推理时把度特征钳制到 1.0 或 0.5，作用于 GRU 处理器的全部 46 个模型、21 个测试单元。",
+      "result": "任一钳制使每个模型在全部 21 个单元上精确，修复六个 flood、band 与高度数单元。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 What sets it off",
+        "quote": "Either clamp makes every model exact on all 21 test cells, the deep families together with new draws of the benchmark’s cells (the combined sample, Appendix B), which repairs the six floods, the band and the high-degree cells."
+      }
+    },
+    {
+      "setting": "把两个邻域均值换成求和并去掉度特征，23 个种子。",
+      "result": "BPTT 15/23、K=1 10/23 失败，而均值版本 0 失败；失败分两类：10 个 flood、14 个 stall；两规则间 p=0.30 不可分。",
+      "evidence": {
+        "page": 9,
+        "section": "4.5 Sums",
+        "quote": "This breaks the reasoner at the deep cells in 15 of 23 seeds under BPTT and 10 of 23 under K=1, where the means fail in none (exact McNemar p < 10−4 and p = 0.002; Table 1)."
+      }
+    },
+    {
+      "setting": "用基准代码训练其自带 GIN、PGN、RecGNN（各 10 种子，RecGNN 9 个），以及把 GIN 的 max 聚合换成 sum。",
+      "result": "三个未改模型复现发表准确率；在 blob16x64 上 GIN 3/7、PGN 1/10、RecGNN 0/8 的拟合种子过早宣布可达，且同一批种子在迷宫上从几乎相同步数 flood；GIN seed 42 在基准 Delaunay 1,600 节点上从第 18 或 19 步 flood（199/200 图）。",
+      "evidence": {
+        "page": 9,
+        "section": "4.6 The benchmark’s own models",
+        "quote": "Among seeds whose early and late-or-never fractions are each below 1% on the 16-node ER set, which we call fitting, GIN declares nodes reached early on blob16x64 in 3 of 7, PGN in 1 of 10 and RecGNN in none of 8."
+      }
+    },
+    {
+      "setting": "训练池补救：在 6,000 张训练图上分别加入 2,000 张 blob16x4、200 或 2,000 张 blob16x8、2,000 张 grid4x24、2,000 张 blob16x16。",
+      "result": "稠密池（blob16x4、blob16x8、blob16x16）使 BPTT 与 K=1 在全部 21 个单元上 23/23 完美；稀疏 grid4x24 池下 BPTT 仍 1/23 失败且 band 未闭合。",
+      "evidence": {
+        "page": 10,
+        "section": "4.7 Remedies",
+        "quote": "With a dense pool of 128- or 256- node blobs, BPTT floods in 0/23, against our prediction that a deeper pool would leave its rate unchanged, and both rules are perfect on every family, the band included."
+      }
+    },
+    {
+      "setting": "残差变体：用 LN(h+m) 替代 GRU 单元，两种规则各 23 种子。",
+      "result": "两种规则在两个深单元上均 23/23 失败，且无度特征时仍失败；其 BPTT flood 从第 2 或 3 步开始，每 2 或 4 步重置 h 也无法修复，因此不遵循两条已知路径。",
+      "evidence": {
+        "page": 10,
+        "section": "4.7 Remedies",
+        "quote": "With a layer-normalized residual update (Ba et al., 2016), h ←LN(h+m), in place of the GRU cell, both rules fail at both deep cells in 23 of 23 seeds with low logged training loss, and the variant fails even without the degree input (Appendix C)."
+      }
+    },
+    {
+      "setting": "学习率对照：K∈{1,2} 与三个学习率交叉，6 个种子。",
+      "result": "K=1 在每个学习率下都胜出，最佳 K=2 学习率未能追平差距，操作学习率下裁剪前梯度范数相差 7%，裁剪触发约 0.2% 或更少。",
+      "evidence": {
+        "page": 32,
+        "section": "D Truncation",
+        "quote": "K=1 wins at every rate, the best K=2 rate does not recover the gap, pre-clip gradient norms differ by 7% at the operating rate with K=1’s the smaller, and clipping fires on about 0.2% of steps or fewer."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "只测试 BFS 一个算法与作者自己的一族处理器；未测试 DFS、Dijkstra 或 eccentricity，且处理器只有一个训练预算，失败率不声称普适。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Limitations",
+        "quote": "6 Limitations The flood appears in our processor and, by a second route, in the benchmark’s own models, but we test one algorithm, BFS, and one family of our own processor."
+      }
+    },
+    {
+      "point": "对求和聚合，聚合规模不能解释全部失败，作者描述了 stall 但未解释，漂移探针对其 flood 也给不出单一读数。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Limitations",
+        "quote": "For sums, the size of the aggregate does not explain every failure, we describe the stalls without explaining them, and the drift probe gives no single reading for their floods."
+      }
+    },
+    {
+      "point": "残差变体在没有尾部输入时也失败，其 BPTT flood 在每 2 或 4 步重置 h 后仍存在，作者未解释。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Limitations",
+        "quote": "The residual variant fails without a tail input, and its BPTT floods survive resets of h every two or four steps; we do not explain them."
+      }
+    },
+    {
+      "point": "触发机制的解释只适用于 GRU 处理器；基准自带模型从几乎相同步数 flood，但作者未探测其状态携带什么。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Limitations",
+        "quote": "Our account of the trigger holds for the GRU processor: the benchmark’s own models flood from nearly the same step on blobs and mazes, and we did not probe what their state carries."
+      }
+    },
+    {
+      "point": "起点判据不能排除所有计数成分：只探测六个模型、使用合成均匀输入，未识别 h 内部什么在移动，六个中有三个介于漂移与计数之间。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Limitations",
+        "quote": "The onset criterion does not rule out every counting component."
+      }
+    },
+    {
+      "point": "文献补救各只在一个设置下、且仅在 BPTT 下测试；Holm 校正后只有求和对均值、以及两规则在 ER n=800 的比较保留，深单元上的规则比较（p=0.031，校正后 0.16）不保留。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Limitations",
+        "quote": "Over the main comparisons, Holm’s correction keeps only the comparisons of sums against means and of the two rules on ER n=800; the rule comparison at the deep cells (p = 0.031, 0.16 corrected) and the rest do not survive it (Table 12)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：结论建立在单一算法 BFS 与单一 GRU 处理器族上，向其他 SALSA-CLRS 任务或其他循环架构的外推未被实验覆盖。",
+    "Wiki 推断：K=1 的保护不具一般性——在求和聚合与残差更新下仍失败，因此不能作为通用补救方案。",
+    "Wiki 推断：基准自带模型的 flood 只在部分种子出现（GIN 3/7、PGN 1/10、RecGNN 0/8），且其状态机制未被探测，故第二条路径的因果解释弱于第一条。",
+    "Wiki 推断：主要规则比较在 Holm 校正后不显著，深单元上的 K=1 优势应视为探索性证据而非确证性结论。"
+  ],
+  "concepts": [
+    "premature flood",
+    "neural algorithmic reasoning",
+    "BFS",
+    "SALSA-CLRS",
+    "truncated backpropagation K=1",
+    "hidden-state drift"
+  ],
+  "research_questions": [
+    "拟合全部训练 hint 是否足以保证循环算法推理器在深图上正确执行 BFS？",
+    "过早 flood 是由隐藏状态计数步数引起，还是由尾部度输入引起的状态漂移？",
+    "哪些训练或推理干预能消除 flood，且这些干预是否具有跨聚合方式与跨状态更新的普适性？"
+  ],
+  "study_questions": [
+    "什么是 premature flood？它与普通的节点可达预测错误在时序上有何区别？",
+    "作者如何用 switch 与 transplant 干预区分“计数”与“漂移”两种机制，为什么结论是混合而非计数？",
+    "为什么 K=1 在 GRU 处理器上消除了 flood，却在求和聚合与残差更新下失效？这对“截断反传是通用补救”的说法意味着什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Amin Najafgholizadeh、Mohsen Afsharchi 均标注 University of Zanjan），无需修正。",
+    "one_sentence 中“该失败可由度输入尾部取值经隐藏状态漂移触发”与原文一致（Abstract、§4.3）；“也可由基准自带 GIN/PGN 的固定步数路径触发”与原文一致（Abstract、§4.6）；“截断到 K=1、去掉度输入、钳制度输入或加入稠密训练图可消除 GRU 处理器的全部失败”与原文一致（Abstract、§4.7）。",
+    "related_work 中 ForgetNet 的 limitation 引文位于第 24 页附录 C，原文确实如此表述，保留。",
+    "experiments 中“GIN seed 42 在基准 Delaunay 1,600 节点上从第 18 或 19 步 flood（199/200 图）”与原文 §4.6 一致，保留。",
+    "experiments 中“稠密池使 BPTT 与 K=1 在全部 21 个单元上 23/23 完美”与原文 §4.7 及 Table 7 一致，保留。",
+    "author_limitations 各条均可在第 11 页 §6 Limitations 找到对应原文，保留。",
+    "wiki_limitations 均为基于所给证据的跨论文/跨设置推断，已标注 Wiki 推断，保留。",
+    "未发现需要删除或改写的无法由原文支持的事实性内容。"
+  ],
+  "audit_issues": []
+}

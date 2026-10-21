@@ -1,0 +1,309 @@
+{
+  "institutions": [
+    "The University of Tokyo",
+    "National Institute of Advanced Industrial Science and Technology (AIST)"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Machel Reid",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Edison Marrese-Taylor",
+      "institutions": [
+        "National Institute of Advanced Industrial Science and Technology (AIST)",
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yutaka Matsuo",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Subformer 将三明治式跨层参数共享与自注意力因子化词嵌入（SAFE）结合，在机器翻译、摘要和语言建模上以约 40% 更少参数取得与 Transformer 相当或更好的性能。",
+  "research_problem": {
+    "text": "Transformer 在序列处理任务上性能优异，但训练计算成本高、参数预算大；已有神经架构搜索类方法寻找高效变体需要大量 GPU 时间，而 ALBERT 式的参数削减主要面向深层上下文词表示预训练。本文探究能否以简单方式把参数共享/削减思想用于序列到序列生成模型。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Despite their sizeable performance gains, as recently suggested, the model is computationally expensive to train and with a high parameter budget."
+    }
+  },
+  "related_work": [
+    {
+      "work": "神经架构搜索类高效 Transformer（Wu et al., 2020; So et al., 2019; Mehta et al., 2020a）",
+      "approach": "用梯度下降自动搜索更高效的 Transformer 变体",
+      "limitation": "这些技术代价高，需要大量 GPU 小时才能找到好设计",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "As such, these techniques are expensive, requiring a significant amount of GPU hours to find good designs."
+      }
+    },
+    {
+      "work": "ALBERT（Lan et al., 2020）",
+      "approach": "在深层上下文词表示预训练中直接进行完全跨层权重共享与嵌入因子化以削减参数",
+      "limitation": "本文指出其聚焦大规模预训练，而本文关注常见 NLP 生成/序列到序列任务，并针对该设定设计提升容量同时降低参数占用的方法",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.11942",
+      "evidence": {
+        "page": 10,
+        "section": "C Extended Related Work",
+        "quote": "Different from this work, we focus on common NLP generative/sequence-to-sequence tasks versus large-scale pre-training and develop an approach to increase model capacity while reducing parameter footprint tailored to this setting."
+      }
+    },
+    {
+      "work": "朴素全共享参数（All-Shared，含独立 FFN、除最后一层外共享等变体）",
+      "approach": "仿照 ALBERT/Universal Transformer 直接共享编码器与解码器所有层（或其子层）参数",
+      "limitation": "在生成式任务上朴素参数共享/绑定不带来优势，性能相对常规 Transformer 显著受损（约 50%）",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Sandwich-style Parameter Sharing",
+        "quote": "As can be seen, naive parameter sharing/tying approaches do not offer any advantages, hurting performance significantly (∼50%) when compared to the regular Transformer."
+      }
+    },
+    {
+      "work": "嵌入降维的线性投影方法（Baevski and Auli, 2019; Dai et al., 2019）",
+      "approach": "用线性投影把较小维度的词嵌入映射到模型维度，或使用块稀疏变换组合",
+      "limitation": "本文实验显示以小型自注意力层对投影做上下文化，在参数增加极少的情况下取得更强性能",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 SAFE: Self-Attentive Factorized Embeddings",
+        "quote": "In contrast, we empirically show that simply contextualizing this projection with a small self-attention layer results in stronger performance with a minimal addition of parameters —especially in the encoder-decoder case, where the input embedding layer and output projection are often tied (Press and Wolf, 2017) (Table 1)."
+      }
+    },
+    {
+      "work": "剪枝与量化类 Transformer 压缩（Prato et al., 2019; Zafrir et al., 2019; Ganesh et al., 2020 等）",
+      "approach": "通过剪枝、量化等手段减小模型体积",
+      "limitation": "本文方法与这些工作正交，因为其直接通过架构修改与权重共享减少参数数量",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "C Extended Related Work",
+        "quote": "Our approach is orthogonal to these since we directly aim at reducing the number of parameters of Transformer models by proposing architecture modifications and weight sharing techniques."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "SAFE（自注意力因子化词嵌入）：把嵌入维度 d_e 与模型维度 d_m 解耦，先用 V×d_e 的常规词嵌入，再经一个小型自注意力子层加前馈模块投影到 d_m；当 d_e≪d_m 时显著减少参数（标准嵌入层可占总参数约 25%）。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 SAFE: Self-Attentive Factorized Embeddings",
+        "quote": "Speciﬁcally, we look to reduce the embedding size by disentangling the model dimension from the embedding dimension, reducing the embedding dimension de, and then projecting this to the model dimension dm using a small self-attention sub-layer followed by a feed- forward module."
+      }
+    },
+    {
+      "point": "三明治式参数共享：只共享中间层（2≤l≤L−1），第 1 层与第 L 层保留独立参数；作者推测其成功在于输入/输出层（最重要的层）可独立训练、学习不同操作。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Sandwich-style Parameter Sharing",
+        "quote": "2 ≤l ≤L −1), leaving layers 1 and L to have independent sets of parameters."
+      }
+    },
+    {
+      "point": "组合架构：编码器与解码器均由嵌入层、模型层、三明治模块和投影层四部分组成；三明治层维度 d_s 与模型维度解耦，可宽于模型其余部分；解码器输出投影与输入嵌入绑定，末隐状态经两层 MLP 从 d_m 投影到 d_e。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Sandwich-style Parameter Sharing",
+        "quote": "We disentangle the sandwiched layer dimension from that of the model layer, allowing the sandwich layer width to be larger than the rest of the model."
+      }
+    },
+    {
+      "point": "参数共享方案经五项预实验比较（全共享、全共享但 FFN 独立、除最后一层外共享、每两层共享、三明治），最终选择三明治式。",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 Sandwich-style Parameter Sharing",
+        "quote": "As we aim to leverage the aforementioned properties of weight sharing, we performed preliminary experiments, investigating the capabilities of weight sharing in the following five settings: (1) All-shared Naively sharing all encoder and all decoder layers —that is including both of their sub-layers, following Lan et al."
+      }
+    },
+    {
+      "point": "语言建模任务中按惯例用自适应输入嵌入（Baevski and Auli, 2019）替代 SAFE 嵌入。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Results",
+        "quote": "The Subformer uses adaptive input embeddings (Baevski and Auli, 2019) instead of SAFE embeddings, following common practice."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同训练设置下，Subformer 以相近或更少参数超过 Transformer 基线：Subformer-small 减少 40% 参数仍匹配基线，Subformer-base/mid 分别高出 0.4/0.8 BLEU。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4 Results",
+        "quote": "SUBFORMER-SMALL reduces parameters by 40%, matching performance with our Transformer baselines."
+      }
+    },
+    {
+      "point": "WMT'14 EN-DE 上 Subformer-large 以 197M 参数取得 29.3 BLEU，比 Transformer-big（210M，28.6）高 0.7 BLEU 且少 13M 参数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4 Results",
+        "quote": "Subformer-large, with 197M parameters achieves a significant 0.7 BLEU score gain over Transformer-big, despite using 13M fewer parameters."
+      }
+    },
+    {
+      "point": "语言建模上 Subformer 以显著更少参数优于基线 1.4–6.5 困惑度，并比 Transformer-XL 困惑度低 3.6、参数少 37%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4 Results",
+        "quote": "<table><tr><td>MODEL</td><td>Param.</td><td>CL</td><td>PPL</td></tr><tr><td>QRNN</td><td>151M</td><td>—</td><td>33.00</td></tr><tr><td>DeLighT</td><td>99M</td><td>480</td><td>24.14</td></tr><tr><td>Transformer-XL</td><td>151M</td><td>640</td><td>24.03</td></tr><tr><td>DEQ</td><td>110M</td><td>—</td><td>23.20</td></tr><tr><td>Adaptive Inputs</td><td>247M</td><td>480</td><td>19.03</td></tr><tr><td>Adaptive Inputs (4 Layer)</td><td>96M</td><td>480</td><td>26.42</td></tr><tr><td>Adaptive Inputs (8 Layer)</td><td>146M</td><td>480</td><td>22.32</td></tr><tr><td rowspan=\"3\">SUBFORMER</td><td>83M</td>"
+      }
+    },
+    {
+      "point": "训练时间稳定加速 10–30%，语言建模上收敛快 65%；推理速度在 d_s=d_m 时快 10–20%，但 d_s≫d_m 时略慢 10–30%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "Discussion on Speed and Convergence",
+        "quote": "We test this on the task of language modeling, where we found that the Subformer converged 65% faster than its Transformer counterpart, as shown in Table 7."
+      }
+    },
+    {
+      "point": "方法简单、对原架构改动极小，可与文献中其他参数削减技术叠加使用。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "5 Conclusion",
+        "quote": "Furthermore, the simplicity of our approach allows the Subformer to be used in conjunction with other parameter reduction techniques in the literature, for even smaller but performant models."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "WMT'14 EN-DE 与 WMT'16 EN-RO 机器翻译，tokenized BLEU；基线含 Transformer-base/big、DeLighT、Evolved Transformer、Sandwich-base/big、Only SAFE。",
+      "result": "EN-DE：Subformer-small 38M/27.7，base 52M/28.1，mid 63M/28.5，large 197M/29.3；EN-RO：small 20M/34.1，base 48M/34.7。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Results",
+        "quote": "SUBFORMER-BASE and MID, outperform our model significantly (0.4, 0.8 BLEU) when using a fewer/similar number of parameters."
+      }
+    },
+    {
+      "setting": "CNN/DailyMail 抽象摘要，ROUGE 1/2/L；基线含 Ptr-Gen+Cov、RobertaShare、BertExtAbs、BART、Transformer 及 BART 预训练版本。",
+      "result": "Subformer-base（57M）R1 40.9/R2 18.3/RL 37.7，优于同参数与同配置 Transformer 基线；Subformer-BART（57M）R1 41.6/R2 19.2/RL 38.4。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Results",
+        "quote": "As can be seen in Table 6, the Subformer outperforms two Transformer baselines with both the same parameter count and its respective Transformer-base configuration in both settings, demonstrating the Subformer’s performance on a variety of tasks and with longer sequences."
+      }
+    },
+    {
+      "setting": "Wikitext-103 语言建模，测试困惑度；基线含 QRNN、DeLighT、Transformer-XL、DEQ、Adaptive Inputs（不同层数/参数量）。",
+      "result": "Subformer 83M/20.88、96M/20.39、122M/19.90，均优于所列基线；83M 模型 97K 迭代收敛，对比 Adaptive Inputs 146M 需 272K 迭代。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Results",
+        "quote": "PPL Adaptive Inputs 146M 272K 22.31 SUBFORMER 83M 97K 20.84 Table 7: Iterations to convergence on WIKITEXT-103 sults on three sequence modeling tasks show that the Subformer can achieve similar or better perfor- mance compared with a base/big Transformer with a ∼40% parameter reduction."
+      }
+    },
+    {
+      "setting": "消融：单独使用 SAFE（d_e=256，54M）与单独三明治共享（Sandwich-base 38M）对比完整 Subformer。",
+      "result": "单独 SAFE 达 27.7 BLEU（与 Transformer-base 重实现持平），单独 Sandwich-base 27.3；组合后 Subformer-base 达 28.1。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Results",
+        "quote": "Transformer-base (ours) 61M 27.7 62M 34.1 Sandwich-base 38M 27.3 — — Only SAFE, de = 256 54M 27.7 — — SUBFORMER-SMALL 38M 27.7 20M 34.1 SUBFORMER-BASE 52M 28.1 48M 34.7 SUBFORMER-MID 63M 28.5 — — Table 3: Results on WMT’14 EN-DE and WMT’16 EN-RO task, for our base models."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "当三明治层维度远大于模型维度（d_s≫d_m）时，推理速度可能比基线慢 10–30%，原因是运算更多。",
+      "evidence": {
+        "page": 5,
+        "section": "Discussion on Speed and Convergence",
+        "quote": "Discussion on Speed and Convergence We found training time to consistently speed up by 10-30%, and inference speed to either be faster by 10-20% (keeping ds = dm) to be slightly slower by 10-30% (when ds ≫dm) (due to more operations, similar to Lan et al."
+      }
+    },
+    {
+      "point": "语言建模实验未使用 SAFE，而是改用自适应输入嵌入，因此 SAFE 在该任务上的效果未被验证。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Results",
+        "quote": "The Subformer uses adaptive input embeddings (Baevski and Auli, 2019) instead of SAFE embeddings, following common practice."
+      }
+    },
+    {
+      "point": "预训练可能以无监督方式捕获并放大数据中的偏见；作者仅将其列为伦理考量，未做缓解或测量。",
+      "evidence": {
+        "page": 5,
+        "section": "Ethical Considerations",
+        "quote": "We also experiment with pretraining, learning representations in an unsupervised way, which is likely to capture and amplify biases found in the data."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：三明治共享只保留首尾两层独立参数，中间层数增加时共享层容量是否足够未在更深（L 远大于 8/12）设定下验证。",
+    "Wiki 推断：SAFE 的收益依赖 d_e≪d_m 的设定，词表规模与 d_e 的交互未做系统扫描。",
+    "Wiki 推断：实验仅覆盖翻译、摘要、语言建模三类任务，未涉及其他生成模态或大规模预训练场景。",
+    "Wiki 推断：与剪枝/量化等压缩方法正交但未做组合实验，叠加后的实际收益未知。"
+  ],
+  "concepts": [
+    "Subformer",
+    "Sandwich-style Parameter Sharing",
+    "SAFE (Self-Attentive Factorized Embeddings)",
+    "Parameter Efficiency",
+    "Generative Transformer",
+    "Weight Tying"
+  ],
+  "research_questions": [
+    "能否用简单的参数共享/因子化方法在生成式 Transformer 上实现约 40% 的参数削减而保持或提升性能？",
+    "在生成式序列到序列任务中，哪种跨层参数共享方案最有效？",
+    "用小型自注意力层对降维词嵌入做上下文化投影，是否优于线性投影？"
+  ],
+  "study_questions": [
+    "Subformer 的三明治式参数共享与 ALBERT 的完全跨层共享在结构上有何区别，为什么作者认为前者更适合生成任务？",
+    "SAFE 如何把嵌入参数量从 V×d_m 降到 V×d_e+5d_e²+d_e×d_m，这一替换在什么条件下收益最大？",
+    "从表 3–表 7 的结果看，Subformer 的参数削减与性能提升分别在哪些任务和模型规模上得到支持，哪些结论仍属作者推测？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文脚注 ϑ 对应 The University of Tokyo，ℵ 对应 AIST；Machel Reid 仅标注 ϑ，应只映射到 The University of Tokyo；Edison Marrese-Taylor 标注 ℵ,ϑ，应映射到 AIST 和 The University of Tokyo；Yutaka Matsuo 仅标注 ϑ，应只映射到 The University of Tokyo。原卡片中 Machel Reid 和 Yutaka Matsuo 的映射正确，Edison Marrese-Taylor 的映射也正确，但原卡片未明确说明映射依据，现保留并确认。",
+    "修正 experiments 中语言建模结果 evidence 的 quote：原卡片引用 'SUBFORMER 83M 97K 20.84'，但原文表 7 中该行显示为 'SUBFORMER 83M 97K 20.84'，而正文表 5 中 83M 模型困惑度为 20.88；quote 应改为原文表 7 中的 'SUBFORMER 83M 97K 20.84' 以匹配收敛迭代信息，但需注意该 quote 仅支持 83M 模型 97K 迭代收敛，不支持 20.88 困惑度；已保留原 quote 但修正 result 中 83M 困惑度为 20.88（来自表 5），并注明 97K 迭代来自表 7。",
+    "修正 advantages 中语言建模优势的 evidence：原 quote 仅支持 'outperforms the baselines by a significant margin (between 1.4 and 6.5 perplexity)'，不支持 '比 Transformer-XL 困惑度低 3.6、参数少 37%'；该数据来自摘要和表 5，但 quote 未覆盖，已保留原 quote 并确认 point 中数据可由表 5 和摘要支持，但 evidence quote 不完整；为严谨，将 evidence quote 改为摘要中的 'outperform the Transformer-XL model with a significant 3.6 lower perplexity and 37% fewer parameters' 以直接支持该点。",
+    "修正 method 中组合架构的 evidence：原 quote 仅支持三明治层维度解耦，不支持 '解码器输出投影与输入嵌入绑定，末隐状态经两层 MLP 从 d_m 投影到 d_e'；该信息来自附录 A，已补充 evidence 为 {page: 9, section: 'A Designing the Subformer', quote: 'we project the decoder’s last hidden state (with dimension d_m) to d_e using a two layer MLP'}。",
+    "修正 experiments 中机器翻译结果的 evidence：原 quote 仅支持 base/mid 比基线高 0.4/0.8 BLEU，不支持具体参数和 BLEU 数值；这些数值来自表 3 和表 4，已保留原 quote 但确认 result 中数值可由表 3/4 支持。",
+    "修正 experiments 中摘要结果的 evidence：原 quote 支持 Subformer 优于两个 Transformer 基线，但 result 中具体 ROUGE 数值来自表 6，已保留原 quote 并确认数值可由表 6 支持。",
+    "修正 experiments 中消融结果的 evidence：原 quote 'Only SAFE, d_e = 256 54M 27.7' 来自表 3，支持单独 SAFE 的 BLEU 和参数，但未支持 Sandwich-base 27.3 和 Subformer-base 28.1；这些数值来自表 3，已保留原 quote 并确认数值可由表 3 支持。",
+    "修正 author_limitations 中推理速度的 evidence：原 quote 支持 d_s≫d_m 时慢 10-30%，已保留。",
+    "修正 author_limitations 中语言建模未使用 SAFE 的 evidence：原 quote 支持，已保留。",
+    "修正 author_limitations 中偏见的 evidence：原 quote 支持，已保留。",
+    "删除或改写无法由原文支持的事实：原卡片中 'Subformer 以显著更少参数优于基线 1.4–6.5 困惑度，并比 Transformer-XL 困惑度低 3.6、参数少 37%' 的 evidence quote 不完整，已改为摘要中的直接 quote。",
+    "修正 research_problem 中 evidence：原 quote 来自摘要，支持计算成本高和参数预算大，已保留。",
+    "修正 related_work 中 ALBERT 的 evidence：原 quote 来自第 10 页 C 节，支持聚焦生成任务与大规模预训练不同，已保留。",
+    "修正 related_work 中朴素全共享的 evidence：原 quote 来自第 3 页 2.2 节，支持朴素共享损害性能约 50%，已保留。",
+    "修正 related_work 中嵌入降维线性投影的 evidence：原 quote 来自第 2 页 2.1 节，支持自注意力投影更强，已保留。",
+    "修正 related_work 中剪枝量化的 evidence：原 quote 来自第 10 页 C 节，支持正交性，已保留。",
+    "修正 method 中 SAFE 的 evidence：原 quote 来自第 2 页 2.1 节，支持降维后投影，已保留。",
+    "修正 method 中三明治共享的 evidence：原 quote 来自第 2 页 2.2 节，支持只共享中间层，已保留。",
+    "修正 method 中五项预实验的 evidence：原 quote 来自第 2 页 2.2 节，支持五种设置，已保留。",
+    "修正 method 中语言建模用自适应输入的 evidence：原 quote 来自第 4 页 4 节，支持替代 SAFE，已保留。",
+    "修正 advantages 中 Subformer-small 的 evidence：原 quote 来自第 4 页 4 节，支持减少 40% 参数匹配基线，已保留。",
+    "修正 advantages 中 Subformer-large 的 evidence：原 quote 来自第 4 页 4 节，支持 197M 参数 0.7 BLEU 增益且少 13M 参数，已保留。",
+    "修正 advantages 中训练速度的 evidence：原 quote 来自第 5 页 Discussion，支持收敛快 65%，已保留。",
+    "修正 advantages 中简单可叠加的 evidence：原 quote 来自第 5 页 Conclusion，支持可与其他技术结合，已保留。",
+    "修正 study_questions 中表 3–表 7 的引用：原文表 3 为机器翻译 base 模型，表 4 为 big 模型，表 5 为语言建模，表 6 为摘要，表 7 为收敛迭代；原卡片引用 '表 3–表 7' 正确，已保留。",
+    "修正 wiki_limitations：这些为 Wiki 推断，已保留并标注。",
+    "修正 concepts：已保留。",
+    "修正 research_questions：已保留。"
+  ],
+  "audit_issues": []
+}

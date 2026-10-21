@@ -1,0 +1,235 @@
+{
+  "institutions": [
+    "Department of Computer Science, University of Virginia"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ke Wan",
+      "institutions": [
+        "Department of Computer Science, University of Virginia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chen Chen",
+      "institutions": [
+        "Department of Computer Science, University of Virginia"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RAMP 依据“早期量化误差会被后续循环步衰减”的理论分析，在 Huginn-0125 的 32 步循环中前 24 步用 FP8、后 8 步恢复 BF16，无需重训练即可在 4K 上下文把 prefill NLL 偏差控制在 0.0001 量级，并在 H100 上取得最高 1.16 倍首轮 prefill 加速。",
+  "research_problem": {
+    "text": "循环深度语言模型通过反复施加共享网络来提升推理能力，但每个循环步都要重新处理整段输入，长上下文 prefill 的延迟开销尤为突出。权重-激活量化本可加速这一计算，然而在循环轨迹上反复注入低精度扰动会使量化轨迹逐步偏离全精度轨迹。因此核心问题是：在固定精度预算下，应把低精度计算放在循环深度的哪个位置，才能既加速又保持全精度循环的保真度。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Weight-and-activation quantization offers a natural way to accelerate this compu- tation through lower-precision arithmetic, yet repeatedly applying quantized computation introduces numerical perturbations that accumulate along the recurrent trajectory."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers 等循环/参数共享深度模型",
+      "approach": "引入跨 Transformer 深度的参数共享与自适应循环，后续工作研究弹性循环深度、循环稳定性与潜在推理行为。",
+      "limitation": "这些工作主要研究建模能力或循环动力学，而非循环深度 prefill 的推理成本。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Recurrent-Depth and Looped Language Models",
+        "quote": "In contrast to these works, which primarily study modeling capability or recurrent dynamics, we focus on the inference cost of recurrent-depth prefill and exploit depth-dependent numerical sensitivity to reduce this cost."
+      }
+    },
+    {
+      "work": "SmoothQuant / Atom / QServe / QuaRot / SpinQuant 等量化推理方法",
+      "approach": "通过缓解激活离群值、系统协同设计或旋转表示变换，降低权重与激活的数值精度以加速稠密算术。",
+      "limitation": "这些方法主要寻找一种可贯穿整个前馈模型统一施加的量化配置，没有把循环深度当作额外的精度分配维度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 Quantized Large Language Model Inference",
+        "quote": "These approaches primarily seek a quantization configuration that can be applied throughout a feed-forward model."
+      }
+    },
+    {
+      "work": "按层/算子/通道/张量分配精度的混合精度量化",
+      "approach": "依据敏感度或硬件成本，在不同网络组件之间分配不同数值精度。",
+      "limitation": "RAMP 的设定中同一循环块被反复执行，精度应沿循环时间而非沿不同网络组件分配，此前方法未覆盖这一维度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Mixed-Precision and Prefill-Efficient Inference",
+        "quote": "RAMP differs in that the same recurrent block is executed repeatedly, and precision is allocated across recurrent time rather than across distinct network components."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "把循环深度推理形式化为 h^(t+1)=F_θ(h^(t))，并定义精度调度 P=(p_0,…,p_{T-1})，区分统一量化与混合精度调度。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Recurrent-Depth Language Models",
+        "quote": ", T −1, (1) where Fθ is a shared recurrent block parameterized by θ, and T denotes the recurrent depth."
+      }
+    },
+    {
+      "point": "定理 3.1：在局部收缩（0≤ρ_t<1）与每步均匀扰动界 δ 下，最终偏差满足 e_T(q) ≤ δ Σ q_i Π_{j=i+1}^{T-1} ρ_j，即越早注入的扰动被越多后续步衰减。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Quantization Error Analysis",
+        "quote": "Consequently, earlier quantization errors experience more subsequent contraction, whereas errors introduced near the end of recurrence retain a larger fraction of their effect."
+      }
+    },
+    {
+      "point": "定理 3.2：在恰好 K 个量化步的固定预算下，低精度前置、高精度后置的调度使误差上界最小，反向调度最大，且 RAMP 的界严格优于全量化。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Quantization Error Analysis",
+        "quote": "(17) Thus, among all schedules with the same number of quantized recurrent steps, placing quantized computation as early as possible minimizes the theoretical final-error bound, while placing it as late as possible maximizes the bound."
+      }
+    },
+    {
+      "point": "RAMP 调度：p_t 在 t<K 时取低精度、t≥K 时取参考精度；实现上低精度为 FP8（权重与动态量化激活，原生低精度矩阵乘），参考精度为 BF16，隐藏状态、prelude、coda 及量化线性层之外的操作保持 BF16。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 FP8–BF16 Instantiation",
+        "quote": "During the low-precision phase, the eligible dense linear operations in the recurrent block use FP8 weights and dynamically quantized FP8 activations with native low-precision matrix multiplication, while the recurrent hidden representation and the surrounding operations remain in BF16."
+      }
+    },
+    {
+      "point": "默认配置 T=32、K=24，即 24 步 FP8 后接 8 步 BF16；方法免训练、不改变循环架构或循环深度，推理中只发生一次精度切换。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 FP8–BF16 Instantiation",
+        "quote": "RAMP requires no retraining, does not modify the recurrent architecture or recurrent depth, and introduces only a single precision transition during inference."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同 24-FP8/8-BF16 预算下，把高精度放在末端比放在前端显著降低表示与 logit 误差，说明收益来自精度放置位置而非预算本身。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "6.2 RAMP Preserves Full-Precision Prefill Quality Across Datasets",
+        "quote": "On both WikiText and PG19, placing BF16 computation before the quantized phase leaves the final trajectory close to uniform FP8 execution, whereas reserving the same high-precision budget for terminal refinement substantially reduces representation- and logit-level error."
+      }
+    },
+    {
+      "point": "前 24 个低精度步并非冗余计算：仅执行 8 步 BF16 的 BF16-8 控制组误差远大于全深度 RAMP。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "6.2 RAMP Preserves Full-Precision Prefill Quality Across Datasets",
+        "quote": "This behavior rules out the interpretation that only the final eight high-precision steps are responsible for RAMP’s fidelity."
+      }
+    },
+    {
+      "point": "在 4K 上下文保持接近全精度的 prefill 质量，同时在 H100 上取得最高 1.16 倍端到端首轮 prefill 加速（13.9% 延迟下降）。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across context lengths up to 4K, RAMP preserves near-full-precision prefill quality while achieving up to 1.16× end-to-end first-prefill speedup on an NVIDIA H100, corresponding to a 13.9% latency reduction."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "模型 Huginn-0125，默认循环深度 T=32；基线为 BF16-32（全精度参考）、BF16-8（降深度控制）、All-FP8（全量化）、Early-BF16（8 步 BF16 + 24 步 FP8，同预算反向放置）；数据集为冻结 WikiText 与 PG19，嵌套上下文 128–4096（PG19 为 512–4096），尾部 64 个预测目标固定。",
+      "result": "4K 上下文下 RAMP 的 WikiText ΔNLL 为 +0.00010、隐藏态 ℓ2 误差 2.65%、logit ℓ2 误差 1.34%、Top-1 一致率 98.73%；PG19 上 ΔNLL +0.00007、隐藏态误差 3.08%、Top-1 98.29%。All-FP8 与 Early-BF16 的隐藏态误差约 8.2%，BF16-8 的 ΔNLL 达 +0.12461。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 1",
+        "quote": "WikiText PG19 Schedule ∆NLL ↓ Hidden ℓ2 ↓ Logit ℓ2 ↓ Top-1 ↑ ∆NLL ↓ Hidden ℓ2 ↓ Logit ℓ2 ↓ Top-1 ↑ BF16-32 0 0 0 100.00% 0 0 0 100.00% BF16-8 +0.12461 36.14% 15.76% 83.25% +0.11260 37.68% 15.13% 79.79% All-FP8 +0.00516 8.18% 3.80% 96.63% +0.00233 8.45% 3.57% 95.61% Early-BF16 +0.00444 8.15% 3.78% 95.95% +0.00325 8.44% 3.58% 95.61% RAMP +0.00010 2.65% 1.34% 98.73% +0.00007 3.08% 1.35% 98.29% Quality metrics."
+      }
+    },
+    {
+      "setting": "固定预算精度放置实验：20 个冻结随机调度（各含 24 FP8 + 8 BF16），与 RAMP、Early-BF16 在固定 12 提示保真队列上比较最终隐藏态误差。",
+      "result": "随机调度平均隐藏态 ℓ2 误差 6.17%，Early-BF16 为 7.20%，RAMP 为 1.81%；BF16 步越靠后保真度越高。",
+      "evidence": {
+        "page": 10,
+        "section": "6.4 Precision Placement Matters",
+        "quote": "Schedule BF16 Placement Hidden ℓ2 ↓ Random-20 (mean) Random 6.17% Early-BF16 Steps 0–7 7.20% RAMP Steps 24–31 1.81% recurrent computation performed under FP8 does not lead to a corresponding growth in representation-level deviation over the evaluated long-context range."
+      }
+    },
+    {
+      "setting": "精度切换点消融：在 4K WikiText 上改变 FP8→BF16 步数（32→0、24→8、16→16、0→32），总循环深度固定。",
+      "result": "全 FP8 的 ΔNLL 为 +0.00516、隐藏态误差 8.18%；24→8 降至 +0.00010 与 2.65%；16→16 为 -0.00016 与 1.91%，继续延长 BF16 阶段带来的额外恢复较小。",
+      "evidence": {
+        "page": 11,
+        "section": "6.5 Precision-Switch Ablation",
+        "quote": "Uniform FP8 execution produces a clear deviation from the BF16 reference, whereas restoring BF16 for only the final eight recurrent steps removes most of this error."
+      }
+    },
+    {
+      "setting": "系统效率：NVIDIA H100 原生 FP8 权重-激活算术，单请求首轮 prefill 延迟，上下文 128–4096，与 BF16-32 对比，两者使用相同的空缓存优化 prefill 路径。",
+      "result": "128 与 256 上下文时 RAMP 反而更慢（0.7988×、0.7738×），交叉点出现在 256 与 512 之间；512 起为 1.0638×，1024 为 1.1449×，2048 为 1.1572×，4096 为 1.1617×（1103.444 ms → 949.847 ms）。",
+      "evidence": {
+        "page": 10,
+        "section": "6.3 End-to-End Long-Context Prefill Efficiency",
+        "quote": "At 4K context, first-prefill latency decreases from 1103.444 ms with BF16 to 949.847 ms with RAMP, corresponding to a 1.1617× speedup and a 13.9% reduction in latency."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "短上下文下低精度执行开销相对被加速的循环矩阵计算过大，RAMP 比 BF16 更慢，收益只在长上下文成立。",
+      "evidence": {
+        "page": 10,
+        "section": "6.3 End-to-End Long-Context Prefill Efficiency",
+        "quote": "At short contexts, RAMP is slower than BF16 because low-precision execution overhead is large relative to the recurrent matrix computation being accelerated."
+      }
+    },
+    {
+      "point": "PG19 上两种同预算调度的似然差异未被统计分辨，且 PG19 的 ΔNLL 随上下文变长呈轻微正向趋势。",
+      "evidence": {
+        "page": 9,
+        "section": "6.2 RAMP Preserves Full-Precision Prefill Quality Across Datasets",
+        "quote": "On PG19, the likelihood difference between the two matched-budget schedules is not statistically resolved, but the representation-level ordering remains pronounced."
+      }
+    },
+    {
+      "point": "误差分析依赖局部收缩假设（0≤ρ_t<1）与每步均匀扰动界 δ，而非循环算子的全局收缩，该条件仅在实验中经验检验。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Quantization Error Analysis",
+        "quote": "We require only local contraction of perturbations within the operating region relevant to quantized inference, rather than global contraction of the recurrent operator, and empirically examine this condition in our experiments."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：全部实验只在 Huginn-0125（T=32）与 WikiText、PG19 两个语言建模语料上完成，未验证其他循环深度模型、其他循环深度取值或其他任务（如推理基准）上的可迁移性。",
+    "Wiki 推断：效率结论仅来自单请求、单张 H100 的首轮 prefill 测量，未报告批量吞吐、解码阶段或非 H100 硬件上的表现。",
+    "Wiki 推断：方法只对循环块内“符合条件的稠密线性算子”做 FP8，隐藏状态与周边算子仍为 BF16，因此加速上限受限于这部分可量化计算所占比例。",
+    "Wiki 推断：K=24 是手工设定的单一精度切换点，论文未给出按输入或按上下文长度自适应选择 K 的机制。"
+  ],
+  "concepts": [
+    "recurrent-depth language model",
+    "weight-and-activation quantization",
+    "FP8/BF16 mixed precision",
+    "prefill latency",
+    "error propagation bound",
+    "training-free inference"
+  ],
+  "research_questions": [
+    "在循环深度模型中，量化误差如何随循环步传播并被后续步衰减？",
+    "在固定量化预算下，低精度与高精度计算应如何沿循环深度分配？",
+    "早期低精度、末端高精度的调度能否在长上下文 prefill 中同时保持保真度并降低延迟？"
+  ],
+  "study_questions": [
+    "为什么在循环深度模型里把同样的 FP8 预算放在前面比放在后面误差更小？",
+    "定理 3.1 的误差上界中，乘积项 Πρ_j 起什么作用，局部收缩假设为何重要？",
+    "RAMP 的 1.16 倍加速为何只在长上下文出现，短上下文变慢说明了什么系统层面的权衡？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Ke Wan、Chen Chen 均标注 Department of Computer Science, University of Virginia），无需修正。",
+    "未发现无法由原文支持的事实性内容：one_sentence、research_problem、method、advantages、experiments、author_limitations 的 evidence 均可在原文对应页/节找到。",
+    "advantages 中 1.16× 加速标注为 claimed，与原文 Abstract 表述一致；其余两条为 demonstrated，有 6.2 节实验支持。",
+    "wiki_limitations 均标注为 Wiki 推断，未混入原文事实，保留。",
+    "related_work 的 claim_origin 均为 paper_authors，与 5.1/5.2/5.3 节作者评价一致。"
+  ],
+  "audit_issues": []
+}

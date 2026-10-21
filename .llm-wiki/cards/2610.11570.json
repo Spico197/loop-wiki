@@ -1,0 +1,317 @@
+{
+  "institutions": [
+    "The Hong Kong Polytechnic University",
+    "Independent Researcher",
+    "Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences",
+    "Peng Cheng Laboratory",
+    "University of Chinese Academy of Sciences",
+    "ELLIS Institute Tubingen",
+    "Max Planck Institute for Intelligent Systems",
+    "Tubingen AI Center",
+    "Shenzhen University of Advanced Technology"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Pengxiang Li",
+      "institutions": [
+        "The Hong Kong Polytechnic University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dilxat Muhtar",
+      "institutions": [
+        "Independent Researcher"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Di He",
+      "institutions": [
+        "Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences",
+        "Peng Cheng Laboratory",
+        "University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Guinan Su",
+      "institutions": [
+        "ELLIS Institute Tubingen",
+        "Max Planck Institute for Intelligent Systems",
+        "Tubingen AI Center"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lu Yin",
+      "institutions": [
+        "Shenzhen University of Advanced Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shiwei Liu",
+      "institutions": [
+        "ELLIS Institute Tubingen",
+        "Max Planck Institute for Intelligent Systems",
+        "Tubingen AI Center"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "InfiLoop 用可学习的、带时间衰减的注意力残差替代循环推理器中的 carry-last 状态传递，以 O(d) 精确流式递推支持数万次测试时迭代，并在 Sudoku-Extreme 与 ARC-AGI-2 上取得 7M 参数下的领先结果。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复共享块增加测试时计算深度，但常用的 carry-last 规则只把最新块输出传给下一轮，导致深层循环中噪声更新覆盖正确的中间推理状态（作者称为 latent overthinking），准确率随深度先升后降。本文要解决的是：如何改变跨循环的状态组合方式，使更多迭代能持续带来有用计算而不破坏已解出的状态。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Scaling to Tens of Thousands of Test-Time Iterations with Loop-Native Attention Residuals Pengxiang Li1, Dilxat Muhtar2, Di He3,4,5, Guinan Su6,7,8, Lu Yin9, Shiwei Liu6,7,8,† 1The Hong Kong Polytechnic University, 2Independent Researcher, 3Shenzhen Institutes of Advanced Technology, Chinese Academy of Sciences, 4Peng Cheng Laboratory, 5University of Chinese Academy of Sciences, 6ELLIS Institute T¨ubingen, 7Max Planck Institute for Intelligent Systems, 8T¨ubingen AI Center, 9Shenzhen University of Advanced Technology †Corresponding author: sliu@tue.ellis.eu In this paper, we argue that Looped "
+    }
+  },
+  "related_work": [
+    {
+      "work": "Carry-last 循环推理器（TRM 等）",
+      "approach": "每轮把共享块的最新输出直接作为下一轮状态，早期计算只能通过最新状态保留。",
+      "limitation": "噪声或不良迭代会覆盖有用的中间表示，导致 latent overthinking 与已解状态被破坏。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 2,
+        "section": "2. Latent Overthinking",
+        "quote": "TRM overwrites correct predictions in later updates."
+      }
+    },
+    {
+      "work": "固定点阻尼/残差缩放方法（FPRM 等）",
+      "approach": "用 pre-norm、学习到的残差缩放和阻尼固定点更新控制残差增长与更新幅度。",
+      "limitation": "只调节每次更新对表示的影响强度，下一轮仍只接收最新循环状态，未改变状态替换这一架构选择。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.18206",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "These interventions address how strongly each update affects the representation, but leave a central architectural choice unchanged: the next loop still receives only the latest recurrent state."
+      }
+    },
+    {
+      "work": "Full Attention Residuals（Kimi Team et al., 2026）",
+      "approach": "每层用独立伪查询对之前所有层输出做注意力聚合。",
+      "limitation": "需要存储并关注全部历史表示，第 t 步内存与计算为 O(td)，循环次数不固定时无法直接套用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Computational and Memory Complexity",
+        "quote": "In contrast, Full Attention Residuals with iteration-specific queries stores and attends over all preceding representations, requiring O(td) memory and computation at step t (Kimi Team et al., 2026)."
+      }
+    },
+    {
+      "work": "Bansal et al. (2022) 的过思考处理",
+      "approach": "用输入召回（input recall）与渐进训练缓解过多迭代导致的退化。",
+      "limitation": "其召回连接保留的是原始问题实例，而 InfiLoop 聚合的是推理过程中产生的候选状态，作用信息不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2202.05826",
+      "evidence": {
+        "page": 15,
+        "section": "B. Related Work",
+        "quote": "Their recall connection preserves access to the original problem instance, while InfiLoop aggregates candidate states produced during reasoning."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "用对历史循环输出的注意力聚合替代 carry-last：每个候选 z_i 在产生时用共享伪查询 q 打分 s_i=q^T RMSNorm(z_i)，并以学习到的指数衰减 λ 折扣旧候选，归一化权重 α_{t,i} 加权求和得到下一轮状态 h_t。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Attention Residuals Across Recurrent Steps",
+        "quote": "h_t = sum_{i=0}^{t} alpha_{t,i} z_i, alpha_{t,i} = exp(s_i - lambda(t-i)) / sum_j exp(s_j - lambda(t-j))"
+      }
+    },
+    {
+      "point": "聚合可写成未归一化加权和 N_t 与归一化质量 D_t 的比值，并导出精确流式递推 N_t=βN_{t-1}+e_t z_t、D_t=βD_{t-1}+e_t（β=e^{-λ}），与注意力权重公式代数等价、无近似。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Exact Recurrence with Constant Memory",
+        "quote": "The recurrence is algebraically identical to Equation 2; no approximation to the attention weights is introduced."
+      }
+    },
+    {
+      "point": "该递推等价于自适应残差更新 h_t=h_{t-1}+γ_t(z_t-h_{t-1})，步长 γ_t=e_t/(βD_{t-1}+e_t)∈(0,1)，由新候选内容权重与衰减后的历史质量之比决定，可抑制低分候选、接受高分候选。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Interpretation as an Adaptive Residual Update",
+        "quote": "The learned scorer can therefore suppress low-scoring proposals while accepting high-scoring ones."
+      }
+    },
+    {
+      "point": "聚合状态位于候选状态的凸包内，范数不超过最大候选范数；每个 token 仅需 O(d) 持久内存与 O(d) 每轮计算，T 轮总聚合代价 O(Td)，内存不随循环数增长。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Computational and Memory Complexity",
+        "quote": "Computational and Memory Complexity Our aggregation stores only a vector Nt ∈Rd and a scalar Dt per token, requiring O(d) persistent memory and O(d) computation per iteration."
+      }
+    },
+    {
+      "point": "方法同时适用于标准循环 Transformer 与 TRM/HRM 式嵌套循环推理器：对每条循环轴独立应用同一规则，内/外状态各有独立的 (q, β) 与 (N, D)，每轴仅增加 d+1 个参数。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Interpretation as an Adaptive Residual Update",
+        "quote": "The inner and outer states each have a separate scorer–decay pair (q, β) and accumulators (N, D), adding d + 1 learned parameters per axis while keeping the aggregation state independent of the loop count."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 Sudoku-Extreme 上 7M 参数模型达到 97.9% 精确准确率，高于 FPRM 的 94.2% 与 TRM 的 74.7%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Reasoning performance across puzzle benchmarks",
+        "quote": "On Sudoku-Extreme, InfiLoop achieves 97.9% exact accuracy, surpassing FPRM at 94.2% and reported TRM-Att at 74.7%."
+      }
+    },
+    {
+      "point": "在 ARC-AGI-2 上达到 13.6% pass@2，接近 TRM 的 7.8% 的两倍，并高于 FPRM 的 6.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Reasoning performance across puzzle benchmarks",
+        "quote": "On the challenging ARC-AGI-2 benchmark, InfiLoop attains 13.6% pass@2, nearly doubling TRM-Att at 7.8% and outperforming FPRM at 6.2%."
+      }
+    },
+    {
+      "point": "测试时深度扩展下更省算力：1,872 层达到 90.9%，超过 FPRM 在 3,744 层的 90.1%，所需计算减半；且在 24,960 层仍持续提升至 92.74%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. Test-time depth and compute efficiency",
+        "quote": "At 1,872 layer evaluations, InfiLoop achieves 90.9% exact accuracy overall. This exceeds FPRM’s 90.1% accuracy at 3,744 layer evaluations, cutting the required computation in half."
+      }
+    },
+    {
+      "point": "精确递推保证任意长推理轨迹下状态组合的常数内存，持久聚合内存不随循环数增长。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Second, the exact recurrence guarantees constant-memory state combination across arbitrarily long reasoning trajectories."
+      }
+    },
+    {
+      "point": "学到的连接呈现自验证行为：求解前步长被压低，解出时步长激增，解出后冻结状态；对扰动保持稳定。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.5. What the connection learns to carry",
+        "quote": "At the exact update that completes the puzzle, the step size surges to 0.91, giving dominant weight to the newly found solution."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sudoku-Extreme、Maze-Hard、ARC-AGI-1、ARC-AGI-2 四个基准，7M 参数 InfiLoop 对比 TRM-Att、FPRM、HRM、Attractor Model、EqR、URM 及前沿 LLM。",
+      "result": "InfiLoop 在四个基准上均为 7M 配置最高：Sudoku-Extreme 97.9%、Maze-Hard 87.4%、ARC-AGI-1 49.1%、ARC-AGI-2 13.6%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Reasoning performance across puzzle benchmarks",
+        "quote": "Reasoning performance across puzzle benchmarks The complete InfiLoop reasoner achieves the highest performance among the 7M-parameter configurations listed in Table 1 across the four benchmarks."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme 测试时深度扩展，比较 InfiLoop、FPRM 与重训 TRM 在不同层评估数（至 24,960 层）下的准确率。",
+      "result": "24,960 层时 InfiLoop 92.74%、FPRM 91.63%、TRM 83.65%；InfiLoop 在 936 层的 86.5% 已超过 TRM 在 24,960 层的 83.65%。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. Test-time depth and compute efficiency",
+        "quote": "At 24,960 layer evaluations, exact accuracy is 92.74% for InfiLoop, 91.63% for FPRM, and 83.65% for TRM."
+      }
+    },
+    {
+      "setting": "按空格数（45–60）划分 Sudoku 难度，在匹配的 1,872 层评估下比较。",
+      "result": "52 个空格起 InfiLoop 相对 FPRM 领先 1.5–6.2 个百分点，相对 TRM 的领先从 4.2 扩大到 60 空格时的 23.4 个百分点。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. Test-time depth and compute efficiency",
+        "quote": "From 52 empty cells onward, the margin of InfiLoop over FPRM stays between 1.5 and 6.2 percentage points, while the margin over TRM rises from 4.2 percentage points at 52 empty cells to 23.4 at 60."
+      }
+    },
+    {
+      "setting": "消融：连接放置（仅内轴/仅外轴/双轴）与时间衰减初始化（固定 β 反向/均匀/前向，学习 β0=0.10/0.55/0.90），7,680 个 Sudoku 测试题。",
+      "result": "双轴最优（H3L6 82.1%，H32L6 89.7%）；学习前向衰减 β0=0.55 最佳，反向衰减仅 2.0%。",
+      "evidence": {
+        "page": 9,
+        "section": "4.6. Connection placement and decay initialization",
+        "quote": "Learning β from β0 = 0.55 gives the best accuracy, 82.1% at H3 L6 and 89.7% at H32 L6."
+      }
+    },
+    {
+      "setting": "移除内容分数（训练时 q=0、测试时 q=0、测试时 β=0）在 Sudoku-Extreme 1,872 层下评估。",
+      "result": "完整模型 90.9%，训练时去分数 84.1%，测试时去分数 84.8%，β=0 退化为 carry-last 仅 1.5%。",
+      "evidence": {
+        "page": 16,
+        "section": "D. Removing the Content Score",
+        "quote": "It reaches 84.1% against 90.9% for InfiLoop, so the content score is worth 6.8 percentage points when the model is trained with it."
+      }
+    },
+    {
+      "setting": "在第 36 次更新向循环状态注入相对扰动 ε∈[1e-4,0.3]，再展开 36 次更新。",
+      "result": "InfiLoop 在所有扰动尺度下保留 100% 已解谜题，TRM 即使无扰动也丢失 15–20% 解。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5. What the connection learns to carry",
+        "quote": "As shown in Figure 5a, InfiLoop retains 100% of its solved puzzles at update 72 across all tested perturbation scales, while TRM loses 15–20% of solutions even without perturbation."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "FLOP 与层评估计数不比较实测运行时间，且不计归一化、激活、旋转位置编码等逐元素运算与数据搬运。",
+      "evidence": {
+        "page": 14,
+        "section": "A. Compute and Persistent-State Accounting",
+        "quote": "These counts do not compare measured runtime."
+      }
+    },
+    {
+      "point": "聚合状态的统一范数界还要求候选状态范数本身有界，凸包性质只保证不放大到超过最大候选。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Interpretation as an Adaptive Residual Update",
+        "quote": "A uniform bound over arbitrarily many iterations additionally requires the candidate norms to remain bounded."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验集中在 7M 参数的嵌套循环推理器与符号/视觉推理基准，未给出在语言模型规模或开放域任务上的验证。",
+    "Wiki 推断：与 Full Attention Residuals 的对比主要基于复杂度分析，未提供同规模下的直接精度对照实验。",
+    "Wiki 推断：深度扩展实验主要在 Sudoku-Extreme 上进行，其他基准的测试时深度曲线未在原文中报告。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "latent overthinking",
+    "carry-last rule",
+    "attention residuals",
+    "exponential temporal decay",
+    "streaming recurrence"
+  ],
+  "research_questions": [
+    "为什么循环 Transformer 在迭代次数增加时性能会下降？",
+    "如何设计跨循环的残差连接，使状态聚合内存不随循环数增长？",
+    "学习到的状态聚合能否把额外测试时深度转化为更强的推理准确率？"
+  ],
+  "study_questions": [
+    "carry-last 规则与 InfiLoop 的注意力残差在信息保留上有何本质区别？",
+    "为什么共享打分器加指数衰减可以导出精确的 O(d) 流式递推？",
+    "如何从自适应步长 γ_t 的行为解释模型在解出谜题前后的状态变化？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页脚注一致，未发现错误，保留原映射。",
+    "所有事实性内容均附有原文 evidence，未发现无法由原文支持的事实。",
+    "相关工作的不足均标注 claim_origin 为 paper_authors，且 evidence 引用原文，符合要求。",
+    "优势均标注 basis 为 claimed 或 demonstrated，且 evidence 引用原文，符合要求。",
+    "wiki_limitations 明确标注为 Wiki 推断，未混入原文事实。",
+    "未增加原文外信息，未删除原文支持的内容。"
+  ],
+  "audit_issues": []
+}

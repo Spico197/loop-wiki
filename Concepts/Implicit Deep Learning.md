@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Implicit Deep Learning"
+concept: "implicit deep learning"
 ---
 
-# Implicit Deep Learning
+# implicit deep learning
 
-- [[Papers/2006.08656|Multiscale Deep Equilibrium Models]]
+- [[Papers/1908.06315|Implicit Deep Learning]]

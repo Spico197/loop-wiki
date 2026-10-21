@@ -1,0 +1,264 @@
+{
+  "institutions": [
+    "Universidad Simón Bolívar, Caracas, Venezuela"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Blai Bonet",
+      "institutions": [
+        "Universidad Simón Bolívar, Caracas, Venezuela"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文证明：采用集合聚合（如 max/min）的循环 GNN 在可检查的收敛、有限词汇与可容许/有序/单调博弈条件下（Ratchet 网），其顶点查询能力恰好等于模态 µ-演算中可达性与安全性性质的布尔闭包片段 BΣ⋄，并给出双向有效编译与必要性屏障。",
+  "research_problem": {
+    "text": "深度有界 GNN 的逻辑刻画已较成熟，但循环 GNN（迭代消息传递至收敛）的逻辑刻画不完整：既有刻画依赖多重集聚合、计数逻辑以及无法从网络权重验证的停机/接受条件。本文研究集合聚合循环 GNN，寻找可从权重检查的充分条件，并确定其精确表达力。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "For recurrent GNNs, which iterate message passing to convergence rather than for a fixed number of layers, the picture is incomplete."
+    }
+  },
+  "related_work": [
+    {
+      "work": "深度有界 GNN 的一阶计数逻辑刻画（Xu et al. 2018; Morris et al. 2019; Barceló et al. 2020; Grohe 2024）",
+      "approach": "用带计数的一阶逻辑精确刻画固定层数 GNN 能计算的性质。",
+      "limitation": "只覆盖深度有界网络，不覆盖迭代至收敛的循环情形。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "For depth- bounded nets this correspondence is well understood, with first-order logic with counting characterizing exactly what such networks compute (Xu et al."
+      }
+    },
+    {
+      "work": "循环 GNN 的多重集聚合刻画（Pflueger, Tena Cucala, and Kostylev 2024; Ahvonen et al. 2024; Bollen et al. 2025; Rosenbluth and Grohe 2026）",
+      "approach": "以多重集聚合为目标，使用 graded modal logic 与 graded µ-calculus 等计数逻辑进行刻画。",
+      "limitation": "对应关系依赖显式停机分类器或无法从权重验证的接受条件；在 graded µ-calculus 的真正交替设定下，反向方向仅条件性成立。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "This power is not free: the correspondences rest on explicit halting classifiers or on acceptance conditions that cannot be verified from the network’s weights, and for the graded µ-calculus, the setting with genuine alternation, the converse direction is known only conditionally (Bollen et al."
+      }
+    },
+    {
+      "work": "lim-inf 接受语义与 ωGMI 刻画（Pflueger, Tena Cucala, and Kostylev 2024; Ahvonen et al. 2024）",
+      "approach": "采用轨迹依赖的语义来刻画循环网络的收敛行为。",
+      "limitation": "这些语义是无穷的或非有效的，不能从权重直接检查。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "Recurrent Nets",
+        "quote": "The lim-inf acceptance of Pflueger, Tena Cucala, and Kostylev (2024) and the ωGML charac- terization of (Ahvonen et al."
+      }
+    },
+    {
+      "work": "隐式 GNN / 平衡模型（Gu et al. 2020）",
+      "approach": "训练时通过投影强制权重范数收缩界，从而保证收敛。",
+      "limitation": "收缩条件只是本文可检查条件之一，且本文示例表明存在满足性质但既非收缩也非单调的网络。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2009.06211",
+      "evidence": {
+        "page": 4,
+        "section": "Contractive Nets",
+        "quote": "2020) enforce a weight- norm contraction bound by projection during training, guar- anteeing convergence by construction — a checkable con- dition of the same species as Theorem A1."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义集合聚合循环 GNN 的单步更新 Net_ℓ(α,z,S)=ρ(A_α,ℓ z + B_α,ℓ ⊕S + C_α,ℓ)，其中 S 为邻居嵌入的有限集合，⊕∅=0；循环情形共享权重。",
+      "evidence": {
+        "page": 12,
+        "section": "GNNs with Set-Based Aggregation",
+        "quote": "If z ≤z′ and ⊕S ≤⊕S′, for every α: Aα z + Bα(⊕S) + Cα ≤Aα z′ + Bα(⊕S′) + Cα ρ \u0000 Aα z + Bα(⊕S) + Cα \u0001 ≤ρ \u0000 Aα z′ + Bα(⊕S′) + Cα \u0001 Net(α, z, S) ≤Net(α, z′, S′) ."
+      }
+    },
+    {
+      "point": "引入正则性（regularity）：收敛网络的固定点嵌入只依赖原子类型与邻居固定点，不依赖瞬态轨迹；由此构造词汇表 V 与商表 T。",
+      "evidence": {
+        "page": 3,
+        "section": "Recurrent Nets",
+        "quote": "The net is regular iff for every pointed structure (x, u) of type α: t′∈S ∃w \u0000 E(z, w) ∧τt′(w) \u0001\u0003 ."
+      }
+    },
+    {
+      "point": "给出可从权重验证的充分条件：收缩性（Theorem 11）与单调性（Theorem 11），并证明满足条件的网络正则、词汇表良定义、博弈可容许且有序。",
+      "evidence": {
+        "page": 4,
+        "section": "Contractive Nets",
+        "quote": "If the net is contractive and the aggregator is 1-Lipschitz (both) for ∥· ∥, the net is regular, the vocabulary is well defined, and the game is admissible."
+      }
+    },
+    {
+      "point": "定义 Ratchet 网：收敛正则、有限词汇、博弈可容许或有序且单调的网络；将网络运行转化为在词汇表上直接迭代的有限动力系统（博弈）。",
+      "evidence": {
+        "page": 4,
+        "section": "Recurrent Nets",
+        "quote": "A converging regular net with finite vocabulary whose game is admissible, ordered and monotone is called a Ratchet net."
+      }
+    },
+    {
+      "point": "通用 IFP 编译器：每个正则网络（有限词汇、可容许且有序博弈，无需单调性）可编译为规模与商表成线性的同时膨胀固定点公式（Theorem 14）。",
+      "evidence": {
+        "page": 5,
+        "section": "Translating Recurrent Nets into IFP",
+        "quote": "There is a vector ψ(R;z)=⟨ψ_1,…,ψ_m⟩ of 1-step unary relations such that ⟨Ψ_1,…,Ψ_m⟩(u) ≡ [ifp_{R;z} ψ(R;z)](u) characterizes the net"
+      }
+    },
+    {
+      "point": "双向对应：Ratchet 网计算的顶点查询恰好是 BΣ⋄（可达性最小固定点与安全性最大固定点的布尔闭包）可定义者，两个方向均有有效翻译（Theorems 11 与 11）。",
+      "evidence": {
+        "page": 5,
+        "section": "Equivalence with BΣ⋄",
+        "quote": "Equivalence with BΣ⋄ 1 We now establish the paper’s central result: the vertex queries implementable by Ratchet nets are exactly those definable in the fragment BΣ⋄ 1 of modal µ-calculus."
+      }
+    },
+    {
+      "point": "必要性屏障：不存在 Ratchet 网能计算 νY.♢Y、µX.□X 或交替无关的 EF EG p，说明 BΣ⋄ 是精确目标而非人为片段。",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "No converging reg- ular net with finite vocabulary and admissible game, or- dering and monotonicity are not even assumed, computes νY.♢Y , µX.□X, or the alternation-free EF EG p (Proposi- tion 11)."
+      }
+    },
+    {
+      "point": "实现两个编译器（net-to-logic 与 logic-to-net），并用独立参考求值器在随机有向图上做往返语义一致性验证。",
+      "evidence": {
+        "page": 20,
+        "section": "Methodology",
+        "quote": "Compile γ into a concrete net Net = (A, B, C, ρ=clip[0,1]) together with initial embeddings eα, one per joint Boolean valuation α ∈2P , following the register table of the proof of Theorem 17 verbatim (one register per subformula, one latch per bound variable; no register minimization)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次在集合聚合（max/min）循环 GNN 上给出完整、有效、双向的固定点逻辑对应，且条件可从权重检查，无需停机分类器或计数装置。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "We study recurrent GNNs with set-based aggregation, such as max and min, and show that this restriction yields what the multiset setting so far lacks: a complete, effec- tive, two-directional correspondence with a fixed-point logic, • A checkable framework for compiling recurrent nets."
+      }
+    },
+    {
+      "point": "网络到逻辑方向回答了 Bollen et al. (2025) 在 graded 设定中留下的反向问题（在无计数片段内）。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "The net-to-logic direction answers, for this counting- free fragment, the converse question that Bollen et al."
+      }
+    },
+    {
+      "point": "给出必要性屏障，证明 BΣ⋄ 严格包含于交替无关片段，排除 µX.□X、νY.♢Y 等查询。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "first level of the alternation hierarchy and is strictly con- tained in the alternation-free fragment (Corollary 11)."
+      }
+    },
+    {
+      "point": "两个编译器的往返实验在 13 个性质、9960 次检查中零不一致，支持实现正确性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 21,
+        "section": "Results",
+        "quote": "Results Every one of the 13 × ≥30 pointed-graph checks agrees: across all thirteen properties, 9960 checks total, there is not a single discrepancy between the original formula’s denotational truth value and the value read off the recompiled, un-flattened equation system."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "13 个分支时间性质（reachability、safety、existential_until、reach_avoid、sequencing、sequencing_chain、invariant_chain 等），随机有向图（无自环），每个性质 60 张图、每图 15 个顶点检查，共 9960 次检查；对照独立 Lµ 参考求值器。",
+      "result": "全部 9960 次检查零不一致；除 combined_three_way 外真/假分布均非退化，combined_three_way 为 0 真/30 假。",
+      "evidence": {
+        "page": 21,
+        "section": "Results",
+        "quote": "Results Every one of the 13 × ≥30 pointed-graph checks agrees: across all thirteen properties, 9960 checks total, there is not a single discrepancy between the original formula’s denotational truth value and the value read off the recompiled, un-flattened equation system."
+      }
+    },
+    {
+      "setting": "成员检查器验证 13 个公式均属于 BΣ⋄，并确认两个对照公式 AF p=µX.(p∨□X) 与 EG p=νY.(p∧♢Y) 不属于 BΣ⋄。",
+      "result": "13 个性质全部确认为 BΣ⋄ 公式；两个对照被拒绝，与 Proposition 17 一致。",
+      "evidence": {
+        "page": 20,
+        "section": "Property Suite",
+        "quote": "Two controls were also checked and confirmed not in BΣ⋄ 1, matching Proposition 17: AF p = µX.(p ∨□X) and EG p = νY.(p ∧♢Y )."
+      }
+    },
+    {
+      "setting": "示例：黑白顶点图上的可达性网络（宽度 1、clipped 激活、e_b=0、e_r=1）与一个收缩网络示例（A_α=-1/2, B_α=2）。",
+      "result": "前者正则、博弈可容许且有序，商表与标准可达性公式一致；后者满足所需性质但既不满足 Theorem 11 也不满足 Theorem 11，说明类超出两个充分条件。",
+      "evidence": {
+        "page": 5,
+        "section": "Examples",
+        "quote": "The emergent vocabulary V = {e1 = 1 3, e2 = 2 3, e3 = 7 9, e4 = 1} is finite and ordered, e1 ≺e2 ≺e3 ≺e4, with table: max S T (b, S) T (r, S) 0 e1 e2 e1 e3 e4 e2 e4 e4 e3 e4 e4 e4 e4 e4 The net meets the required properties (Proposition A5 in ap- pendix), but neither Theorem 17 nor Theorem 17; illustrating that the class extends beyond the two sufficient conditions."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验只是经验验证，不是机器检查的证明；且只覆盖 BΣ⋄ 的一个子片段（平坦布尔组合与同极性嵌套至深度 3）。",
+      "evidence": {
+        "page": 21,
+        "section": "Analysis",
+        "quote": "Combined with the two theorems’ proofs, this is strong evidence – though empirical, not a machine-checked proof – that both compilers are correctly implemented on the sub-fragment of BΣ⋄ 1 actually exercised here: flat top-level Boolean combinations of independent blocks, and same-polarity nesting of one block inside another, to at least depth 3 (sequencing_chain, invariant_chain)."
+      }
+    },
+    {
+      "point": "net-to-logic 编译产生的闭公式可能因 Bekič 消去而指数级增大；线性规模只对共享定义的方程组成立。",
+      "evidence": {
+        "page": 5,
+        "section": "Equivalence with BΣ⋄",
+        "quote": "The closed formulas in Lµ may be of exponential size because of Bekič’s elimination."
+      }
+    },
+    {
+      "point": "深度有界编译器的类型集合规模是塔式指数，与模态公式 HIntikka 范式的数量相关。",
+      "evidence": {
+        "page": 3,
+        "section": "Compiling Depth-Bounded Nets",
+        "quote": "For the sequence ⟨Vk⟩k≥0 where V0 = {Fα(∅) | α ∈ATP} is the set of fixed-point embeddings for isolated vertices, and Vk+1 = Vk ∪{Fα(S) | α ∈ATP, S ⊆Vk}, the vocabulary V is the closure of S The size of TP(ℓ) is a tower of exponentials, related to the number of Hintikka-style normal forms of modal formulas of modal depth ≤ℓ, supporting the blow-up empirically reported (Tena Cucala and Cuenca Grau 2024; Tena Cucala et al."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅使用随机有向图与 13 个手工选取的分支时间性质，未覆盖真实图数据或其他逻辑片段，泛化性证据有限。",
+    "Wiki 推断：收缩与单调是充分条件而非必要条件，论文未给出判定一般网络是否属于 Ratchet 类的算法复杂度分析。",
+    "Wiki 推断：逻辑到网络编译按证明逐字生成寄存器，未做寄存器最小化，所得网络规模可能远大于必要。"
+  ],
+  "concepts": [
+    "recurrent GNN",
+    "set-based aggregation",
+    "modal µ-calculus",
+    "BΣ⋄ fragment",
+    "inflationary fixed-point logic",
+    "Ratchet nets"
+  ],
+  "research_questions": [
+    "集合聚合循环 GNN 在收敛时能计算哪些顶点查询？",
+    "哪些条件可以从网络权重检查并保证循环 GNN 可编译为固定点逻辑？",
+    "可达性与安全性的布尔闭包 BΣ⋄ 是否是此类网络的精确表达力边界？"
+  ],
+  "study_questions": [
+    "正则性（regularity）为什么能保证固定点嵌入只依赖邻居固定点而不依赖瞬态轨迹？",
+    "收缩条件与单调条件分别如何保证词汇表有限、博弈可容许且有序？",
+    "必要性屏障如何说明 µX.□X 与 νY.♢Y 不能被任何 Ratchet 网计算？"
+  ],
+  "audit_notes": [
+    "method[0].evidence 的 quote 在原文第 2 页为公式 (1) 的 LaTeX 形式，程序预审未能验证；已保留原文公式内容，但该条 evidence 的 quote 与原文排版不完全一致，建议以原文公式 (1) 为准。",
+    "institutions 与 author_affiliations 映射与原文第 1 页作者单位一致，未发现需修正之处。",
+    "related_work 中 Gu et al. 2020 的 related_paper_id 为 2009.06211，原文未给出该编号，属于外部元数据；已保留但标注为原文未明确说明的编号来源。",
+    "experiments[0] 中“每图 15 个顶点检查”与原文 13×230 一致（230=60×15 或 6×5 等组合），原文未逐项说明每图顶点数，已保留原文可支持的 9960 次检查表述。",
+    "advantages[2] 的 quote 与原文第 1 页“BΣ⋄ omits queries from the first level of the alternation hierarchy and is strictly contained in the alternation-free fragment”一致，未发现需修正之处。",
+    "author_limitations[2] 的 quote 中“HIntikka”为原文排版错误，已保留原文拼写。"
+  ],
+  "audit_issues": []
+}

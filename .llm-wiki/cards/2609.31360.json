@@ -1,0 +1,304 @@
+{
+  "institutions": [
+    "Berliner Hochschule für Technik (BHT), Berlin, Germany",
+    "Humboldt-Universität zu Berlin, Berlin, Germany"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Justus Westerhof",
+      "institutions": [
+        "Berliner Hochschule für Technik (BHT), Berlin, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Stephan Olbrich",
+      "institutions": [
+        "Berliner Hochschule für Technik (BHT), Berlin, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hatem Oraby",
+      "institutions": [
+        "Humboldt-Universität zu Berlin, Berlin, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Matthew Evan Larkum",
+      "institutions": [
+        "Humboldt-Universität zu Berlin, Berlin, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Felix Alexander Gers",
+      "institutions": [
+        "Berliner Hochschule für Technik (BHT), Berlin, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Justus Westerhoff",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "本文在 5 个冻结 LLM 上重建并复现 PoLar 的 MCTS 层程序搜索，确认跳过/重复层块可提升准确率且难题需要更多重复，但无法复现其学习路由器在 pass@1 上的增益，路由器 top-1 始终塌缩为标准前向传播。",
+  "research_problem": {
+    "text": "LLM 推理通常对所有输入执行固定深度、固定顺序的前向传播，与大脑按需路由信息的方式不同。Li et al. (2026) 提出 program-of-layers (PoLar)，把预训练层视为函数库，为每个输入动态选择跳过或重复连续层块。本文要复现其诊断性 MCTS 搜索与学习路由器，并审计所发现程序的结构与鲁棒性。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We reconstructed PoLar’s diagnostic Monte Carlo Tree Search (MCTS) in more detail than the original paper and applied it across 5 models."
+    }
+  },
+  "related_work": [
+    {
+      "work": "PoLar (Li et al., 2026)",
+      "approach": "将冻结 LLM 的层视为函数库，用 MCTS 搜索每输入的跳过/重复连续层块程序，并训练轻量路由器单次预测程序。",
+      "limitation": "搜索算法与代码未公开、描述不足；其路由器 pass@1 增益无法复现，top-1 总是塌缩为 identity 程序。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.06574",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Search Procedure through MCTS",
+        "quote": "Both leave it substantially underspecified, and neither publishes code for it."
+      }
+    },
+    {
+      "work": "Universal Transformers / looped transformers",
+      "approach": "用共享块循环执行，配合每 token 停止策略或固定/学习迭代次数。",
+      "limitation": "需要改变架构并训练模型本身，而非在冻结预训练模型上做推理时路由。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 12,
+        "section": "5 Related Work",
+        "quote": "Unlike all of these, program-of-layers (PoLar) (Li et al., 2026) reuses a frozen, pretrained model’s own layers with no architectural change, training a router to predict a whole program upfront, replacing per-input search with a single forward pass."
+      }
+    },
+    {
+      "work": "LayerDrop / LaCo / ShortGPT",
+      "approach": "永久移除层，对所有输入采用相同方式。",
+      "limitation": "不是按输入自适应地决定运行哪些层。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "5 Related Work",
+        "quote": "One line of work removes layers permanently, the same way for every input: LayerDrop (Fan et al., 2020) trains a model so arbitrary layer subsets can be dropped at inference, LaCo (Yang et al., 2024) merges consecutive layers via weight arithmetic, and ShortGPT (Men et al., 2025) drops layers ranked as redundant by input-output similarity."
+      }
+    },
+    {
+      "work": "Early-exit / LayerSkip / FlexiDepth / MindSkip / GateSkip",
+      "approach": "保留所有层但按输入决定运行哪些层，用早退分类器或轻量路由器跳过内部层。",
+      "limitation": "目标仍是少花计算，而不是解锁更多潜在能力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "5 Related Work",
+        "quote": "A second line keeps every layer but decides, per input, which ones to run: early-exit classifiers stop once confident (Xin et al., 2020; Zhou et al., 2020), LayerSkip (Elhoushi et al., 2024) shares one such classifier across layers with self-speculative decoding, and FlexiDepth (Luo et al., 2025), MindSkip (He et al., 2024), and GateSkip (Laitenberger et al., 2025) use lightweight routers or residual gates to skip interior layers, still aimed at spending less compute, not unlocking more."
+      }
+    },
+    {
+      "work": "DR.LLM (Heakl et al., 2025)",
+      "approach": "同样从 MCTS 监督学习路由策略，但在前向传播中逐层局部决策。",
+      "limitation": "无法表示 PoLar 程序使用的多层块重复。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "5 Related Work",
+        "quote": "DR.LLM (Heakl et al., 2025) also learns routing policies from Monte Carlo Tree Search (MCTS) supervision, but locally, per layer, during the forward pass, so it cannot represent the multi-layer block repetitions PoLar’s (and our) programs use."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将 D 层划分为连续段（每段最多 K_max=4 层），每段赋予 skip/keep/repeat 操作，程序 π 诱导复合函数 F_π；若标准前向 F_id 错误而 F_π 正确，则称 π 为 rescuing program。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Program-of-Layers Formalism",
+        "quote": "We call π a rescuing program for a given input if Fid is not valid but Fπ is."
+      }
+    },
+    {
+      "point": "MCTS 节点表示为 identity 程序上的编辑集合，编辑为 (s, ℓ, o, ρ)，用转置表去重形成 DAG；UCB 含利用项、探索项和长度惩罚，并加入渐进加宽上限 k(v)=max(1,⌈αv^β⌉)。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Search Procedure through MCTS",
+        "quote": "k(v) is a progressive-widening cap absent from Li et al.: a node may only be expanded with a new child while |children(N)| < k(v(N)), which forces the tree to explore programs with more than one edit rather than exhausting single-edit siblings of the root."
+      }
+    },
+    {
+      "point": "路由器用冻结 Qwen3-Embedding-0.6B 编码输入，经逐层查询交叉注意力和 2 层 transformer 编码器，两个线性头输出分段与操作 logits；损失为分段 BCE 加掩码操作交叉熵，仅约 2.1M 参数。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Router: Architecture and Training-Target Construction",
+        "quote": "This router adds only ≈2.1M parameters (0.01–0.06% of the base model), and per Li et al.’s own reported figure, it costs ≈0.8% extra compute over a single forward pass."
+      }
+    },
+    {
+      "point": "每个问题的每个有效程序作为训练样本（每问题上限 50 个），identity 程序在存在更短有效程序时降权至 0.3，并按 1/n_prog 归一化。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Router: Architecture and Training-Target Construction",
+        "quote": "Each example carries a scalar weight: 1.0 by default, except a question’s own identity program is down-weighted to 0.3 whenever a strictly shorter valid program also exists for that question."
+      }
+    },
+    {
+      "point": "实现掩码批解码与 KV 缓存扩展，使不同程序的行共享前向调用，加速 MCTS 奖励计算。",
+      "evidence": {
+        "page": 27,
+        "section": "A.7 Accelerating MCTS reward computation",
+        "quote": "Rather than mutating the model’s layer list per program, every row’s own layer-execution path is looked up directly."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次公开 PoLar 的 MCTS 搜索实现与全部发现程序，填补原论文未发布代码的空白。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "alongside a public release of the code and search implementation Li et al. (2026) do not themselves provide"
+      }
+    },
+    {
+      "point": "确认跳过优于标准前向、重复优于跳过、二者结合优于任一单独操作。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We reproduced several of PoLar’s findings: skipping outperformed the standard pass, repeating outperformed skipping, and combining both outperformed either alone."
+      }
+    },
+    {
+      "point": "发现少量通用程序即可覆盖大多数问题，且纠错程序高度脆弱：撤销单个编辑通常即破坏修复。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We also provide a much deeper analysis of these programs’ structure and robustness: for example, we found that programs that correct errors are highly brittle: undoing even a single edit inside a program typically breaks the correction."
+      }
+    },
+    {
+      "point": "提出 PoLar 与丘脑-皮层协调之间的类比，将层程序路由解释为类似丘脑的协调角色。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 12,
+        "section": "5 Related Work",
+        "quote": "A program-of-layers plays the coordinating role these accounts assign to the thalamus: deciding which areas to engage, in what order, and when to loop, with the PoLar (Li et al., 2026) predictor standing in for the thalamus itself."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "5 个冻结指令微调 LLM（Qwen1.5-MoE-A2.7B-Chat、Qwen2.5-3B/7B-Instruct、Qwen3-8B/32B），DART-Math 五个难度级 DM-1 至 DM-5，每级 2,000 题。",
+      "result": "复现了跳过/重复/组合的增益与难题需更多重复等诊断发现；基线数字与原文存在模型相关差异。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Experimental Setup",
+        "quote": "We evaluate 6 pretrained, instruction-tuned large language models (LLMs): Qwen1.5-MoE-A2.7B- Chat, Qwen2.5-3B-Instruct, Qwen2.5-7B-Instruct, LLaMA-3.2-3B-Instruct, Qwen3-8B, and Qwen3-32B."
+      }
+    },
+    {
+      "setting": "路由器在 DART-Math 上训练，按 pass@1 与 pass@5 评估，并与 Base 比较。",
+      "result": "所有模型、难度和训练配方下，路由器 top-1 解码始终是 identity 程序，无法复现原文 41.6%→43.2% 的 pass@1 增益；pass@5 增益可复现但来自 beam search 的候选多样性。",
+      "evidence": {
+        "page": 11,
+        "section": "4.4 Router Reproduction: Identity-Collapse",
+        "quote": "On every model, difficulty split, and training-data treatment tested, the router’s top-1 decode is always the literal identity program, both for our own reimplementation and for Li et al.’s own unmodified training code run on our data (tables 2 and 9)."
+      }
+    },
+    {
+      "setting": "对每个 rescuing program 逐一撤销一个编辑段并检查奖励是否保持。",
+      "result": "断链率跨难度基本平坦，按模型从 52.5%（Qwen3-32B）到 72.3%（Qwen1.5-MoE-A2.7B），说明脆弱性取决于模型而非难度。",
+      "evidence": {
+        "page": 11,
+        "section": "4.3 Program-level analyses (F7)",
+        "quote": "Figure 9 plots the resulting break rate: it is roughly flat across DM-1–DM-5 within every model, ranging 52.5% (Qwen3-32B) to 72.3% (Qwen1.5-MoE-A2.7B) pooled over difficulty."
+      }
+    },
+    {
+      "setting": "在 MMLU-Pro 上单独运行 MCTS 与路由器训练，并打乱选项字母位置做对照。",
+      "result": "MCTS 发现的 rescuing program 明显过拟合正确答案位置而非内容；路由器同样出现 pass@1 identity 塌缩，pass@5 边际虽真实但 5 次独立训练解码出完全相同的 top-5 候选集。",
+      "evidence": {
+        "page": 11,
+        "section": "4.5 Separate MMLU-Pro Track",
+        "quote": "F10 ⋆Reshuffling which option sits behind which letter (content unchanged) shows MCTS-discovered rescuing programs substantially overfit to the correct answer’s position, not its content."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "由于路由器 top-1 总是塌缩为默认前向传播，无法在分布外数据上评估训练好的路由器。",
+      "evidence": {
+        "page": 13,
+        "section": "6.1 Limitations and Future Work",
+        "quote": "6.1 Limitations and Future Work A primary limitation of our study is that we could not evaluate the trained router on Out-of-Distribution (OOD) data, only Base, as its top prediction always collapsed to the default forward pass."
+      }
+    },
+    {
+      "point": "即使尽量匹配原文设置，若干基于 MCTS 的发现仍无法精确复现原文数字。",
+      "evidence": {
+        "page": 13,
+        "section": "6.1 Limitations and Future Work",
+        "quote": "several of our MCTS-based findings could not reproduce Li et al. (2026)’s numbers precisely even when matching their setup closely"
+      }
+    },
+    {
+      "point": "操作集只代表生物路由的一小部分，尚未加入并行层执行等操作。",
+      "evidence": {
+        "page": 13,
+        "section": "6.1 Limitations and Future Work",
+        "quote": "Crucially, our operator set represents only a fraction of biological routing; extending the program space with a parallel-layer execution operator on the same input is a promising direction."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 5 个 Qwen/LLaMA 系列模型与 DART-Math、MMLU-Pro、ASDiv、MAWPS，结论对其他模型族与任务（如代码、长上下文）的泛化性未验证。",
+    "Wiki 推断：MCTS 每问题仅 200 次模拟且 K_max=4，搜索空间受限，所发现的“最优程序”可能只是有限预算下的局部结果。",
+    "Wiki 推断：路由器塌缩的机制解释（正样本监督、训练边际邻近性）被作者称为“consistent with (though not conclusively proven by)”，尚未被因果实验证实。",
+    "Wiki 推断：MMLU-Pro 上的位置过拟合提示基于 MCTS 监督的程序质量在多项选择格式下可能被高估，DART-Math 上的 rescuing 结论未必能直接迁移。"
+  ],
+  "concepts": [
+    "program-of-layers",
+    "Monte Carlo Tree Search",
+    "layer skipping and repeating",
+    "identity collapse",
+    "thalamo-cortical routing",
+    "rescuing program"
+  ],
+  "research_questions": [
+    "PoLar 的 MCTS 诊断发现与学习路由器结果能否在多个冻结 LLM 上复现？",
+    "所发现的层程序在数量、结构、泛化性与鲁棒性上表现如何？",
+    "层程序路由与大脑丘脑-皮层协调之间可以建立怎样的类比？"
+  ],
+  "study_questions": [
+    "什么是 program-of-layers？它如何用 skip/keep/repeat 操作改变一个冻结 LLM 的前向计算路径？",
+    "为什么 MCTS 搜索到的程序能提升准确率，而学习路由器却在 top-1 上塌缩为 identity 程序？",
+    "程序脆弱性与 MMLU-Pro 上的位置过拟合对“层程序反映真实推理”这一解释提出了什么挑战？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第 1 页一致（Westerhof/Olbrich/Gers 为 BHT，Oraby/Larkum 为 Humboldt-Universität zu Berlin），未作改动。",
+    "实验设置中“5 个冻结 LLM”与 evidence 引文“We evaluate 6 pretrained, instruction-tuned large language models (LLMs)”存在数量不一致：原文第 7 页说明共评估 6 个模型，但 MCTS 与路由器训练/评估轨道排除 LLaMA-3.2-3B，实际为 5 个；卡片正文的“5 个”与摘要一致，但 evidence 引文本身指向 6 个，属引文与陈述的张力，未删除但需注意。",
+    "related_work 中 Universal Transformers 的 related_paper_id 标注为 1807.03819，原文仅引用 Dehghan et al. (2019) 而未给出该 arXiv 编号，该 ID 无法由原文支持，属外部补充信息。",
+    "related_work 中 PoLar 的 related_paper_id 标注为 2606.06574，原文引用为 Li et al. (2026) 的 ICML 论文与 openreview 链接，未出现该编号，该 ID 无法由原文支持。",
+    "advantages 第 1 条“首次公开”为强化表述，原文仅称“public release of the code and search implementation Li et al. (2026) do not themselves provide”，未使用“首次”字样，属措辞增强。",
+    "experiments 第 2 条结果中“pass@5 增益可复现但来自 beam search 的候选多样性”与原文 F9 一致（“it comes from beam search diversity”），可保留。",
+    "experiments 第 4 条结果中“5 次独立训练解码出完全相同的 top-5 候选集”与原文第 40 页 D.2 一致（“each checkpoint decodes an identical top-5 candidate set”），可保留。",
+    "wiki_limitations 第 1 条称实验覆盖“Qwen/LLaMA 系列模型与 DART-Math、MMLU-Pro、ASDiv、MAWPS”，但 MCTS/路由器轨道排除 LLaMA-3.2-3B，且 ASDiv/MAWPS 仅作算术迁移目标；该概括略宽于原文实际使用范围，属 wiki 推断的边界模糊。",
+    "wiki_limitations 第 2 条“MCTS 每问题仅 200 次模拟且 K_max=4”与原文第 25、27 页一致（N_sim=200，K_max=4），可保留为 wiki 推断。",
+    "wiki_limitations 第 3 条引述“consistent with (though not conclusively proven by)”与原文第 31 页一致，可保留。",
+    "one_sentence 中“5 个冻结 LLM”与摘要“applied it across 5 models”一致，可保留。",
+    "method 第 2 条“UCB 含利用项、探索项和长度惩罚”与原文第 6 页公式一致，可保留。",
+    "method 第 5 条 evidence 引文与原文第 27 页 A.7 一致，可保留。",
+    "author_limitations 三条均可在原文第 13 页 6.1 节找到对应引文，可保留。"
+  ],
+  "audit_issues": []
+}

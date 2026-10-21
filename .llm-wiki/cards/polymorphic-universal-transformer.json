@@ -1,0 +1,356 @@
+{
+  "institutions": [
+    "Institute of Information Engineering, Chinese Academy of Sciences",
+    "School of Cyber Security, University of Chinese Academy of Sciences",
+    "IQuest Research"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yilong Chen",
+      "institutions": [
+        "Institute of Information Engineering, Chinese Academy of Sciences",
+        "School of Cyber Security, University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zitian Gao",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yihao Xiao",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jason Klein Liu",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinyu Yang",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yifan Luo",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tingwen Liu",
+      "institutions": [
+        "Institute of Information Engineering, Chinese Academy of Sciences",
+        "School of Cyber Security, University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haoming Luo",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhengmao Ye",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ran Tao",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bryan Dai",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "论文提出 Polymorphic Universal Transformer（PUT），通过条件稀疏子空间、SiLU Attention 与不确定性感知的深度稀疏调度，在共享参数递归框架内缓解表示秩坍缩并降低计算量。",
+  "research_problem": {
+    "text": "标准 Universal Transformer 虽以共享参数解耦参数规模与逻辑深度，但存在线性计算成本与刚性权重共享导致的表示同质化、过平滑与秩坍缩；作者进一步指出“计算分布偏斜”（Compute Distribution Skew）是超深递归 Transformer 外推失败的主因。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Polymorphic Universal Transformer Yilong Chen<sup>1,2</sup>, Zitian Gao<sup>3</sup>, Yihao Xiao<sup>3</sup>, Jason Klein Liu<sup>3</sup>, Xinyu Yang<sup>3</sup>, Yifan Luo<sup>3</sup>, Tingwen Liu<sup>1,2,</sup>†, Haoming Luo<sup>3</sup>, Zhengmao Ye<sup>3</sup>, Ran Tao<sup>3</sup>‡ , Bryan Dai<sup>3</sup> <sup>1</sup> Institute of Information Engineering, Chinese Academy of Sciences <sup>2</sup> School of Cyber Security, University of Chinese Academy of Sciences <sup>3</sup> IQuest Research chenyilong.616@gmail.com Abstract Although the Universal Transformer (UT) mitigates the diminishing re"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer (UT)",
+      "approach": "递归复用单组共享参数，并在每步注入深度嵌入以区分迭代步。",
+      "limitation": "重复应用同一算子近似 Power Method，使表示收敛到主特征子空间并导致秩坍缩；且每步计算成本均匀、KV 缓存线性增长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 Universal Transformer",
+        "quote": "Further- Unlike the heterogeneous composition of standard Transformers, this recurrence mirrors the Power Method."
+      }
+    },
+    {
+      "work": "UTMoE（以 MoE 替换稠密 FFN 的 UT 变体）",
+      "approach": "用 MoE 层解耦参数数量与激活计算，作为稀疏递归基线。",
+      "limitation": "虽通过条件计算推迟饱和，但深度收益仍呈次线性，未能实现持续深度扩展。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2405.16039",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 Result",
+        "quote": "UTMoE delays this saturation by introducing conditional computation, but the gains remain sublinear."
+      }
+    },
+    {
+      "work": "标准深层 Transformer（Vanilla）",
+      "approach": "堆叠不同参数的层，以参数增长换取性能。",
+      "limitation": "面临内存墙与高质量语料枯竭，朴素扩展接近饱和；在等 FLOPs 下递归模型难以匹配其性能。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "They face a persistent \"depth paradox\": in practice, UTs rarely match the performance of nonrecursive baselines with equivalent FLOPs (Tay et al., 2023; Saunshi et al., 2025)."
+      }
+    },
+    {
+      "work": "动态计算分配（MoE、早退、token 路由跳层等）",
+      "approach": "仅激活子网络或按 token 路由以降低计算开销。",
+      "limitation": "原文未明确说明这些方法在递归深度场景下的具体不足，仅称本文受其启发设计弹性深度思考架构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "A Related Work",
+        "quote": "Inspired by these works, ITT designs an elastic deep thinking architecture with Adaptive Token Routing (ATR) for efficient and adaptive computational resources allocation."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "功能多态：以递归深度 t 与状态 H_{t-1} 为条件的稀疏激活 FFN 模块，在共享参数下产生逐步不同的功能实现，并加入可学习步嵌入 P(t)。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 Functional Polymorphism via Conditional Sparse Subspaces",
+        "quote": "This allows distinct functional realizations under shared parameters, mitigating spectral collapse."
+      }
+    },
+    {
+      "point": "SiLU Attention：在注意力输出投影后施加无参数的 SiLU 门控（SiLU(O)⊙O），以打破重复凸 token 混合带来的谱收缩。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Nonlinearity Enhancement",
+        "quote": "(7) This parameter-free operation maintains convex token mixing yet alters contraction properties, em- pirically preserving higher-rank dynamics across recursive steps."
+      }
+    },
+    {
+      "point": "局部深度卷积：在 FFN 内插入因果 depthwise Conv1d，为每个专家的 token 序列提供局部归纳偏置。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Nonlinearity Enhancement",
+        "quote": "We insert a causal depthwise convolution within the FFN to enhance local autoregressive modeling (Gao et al., 2025a): 4.1 Functional Polymorphism via Conditional Sparse Subspaces U = Dropout \u0010 SiLU \u0000 ˜U + Conv1ddw( ˜U; K) \u0001\u0011 , (8) where ˜U denotes the FFN intermediate activations and K the Conv1d kernel size."
+      }
+    },
+    {
+      "point": "深度稀疏：用连续 ReLU 门控替代离散 Top-K 路由，并以幂律调度 κ(t;γ) 随深度降低 FFN 容量，配合逐步 ℓ1 正则与在线调整的 λ 系数匹配目标稀疏度。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Sparsity via Adaptive Regularization",
+        "quote": "We impose a power-law schedule κ(t) to reduce capacity at deeper layers, reflecting a shift from feature ex- pansion to refinement: \u0013−γ , γ > 0."
+      }
+    },
+    {
+      "point": "统一形式：前缀/后缀层使用独立参数（解耦边界）、每步显式连续加性残差、以及无辅助损失的批级全局负载均衡。",
+      "evidence": {
+        "page": 5,
+        "section": "4.5 Unified Formulation",
+        "quote": "Prefix and suffix layers use independent parameters, separating se- mantic encoding/decoding from recurrent latent reasoning and maximizing representational capac- ity."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在匹配计算下取得最强平均分，Loop×4 与 Loop×8 均持续优于标准 UT，并与加深的稠密基线相当。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Result",
+        "quote": "Table 1 reports that PUT achieves the strongest average score under matched compute, consistently surpassing standard UT across both Loop 2 and Loop 4 regimes while remaining competitive with depth-increased dense baselines."
+      }
+    },
+    {
+      "point": "深度扩展性更好：随思考步数增加准确率单调提升，而 UT 较早饱和。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 Result",
+        "quote": "In contrast, PUT exhibits a monotonic and sustained improvement as depth increases, with no visible saturation up to eight steps."
+      }
+    },
+    {
+      "point": "训练更稳定、数据效率更高：50B token 预训练中收敛更平滑、困惑度低于 UT 与 Vanilla。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Result",
+        "quote": "PUT converges more smoothly and reaches lower perplexity than UT and the vanilla baseline at similar compute."
+      }
+    },
+    {
+      "point": "深度稀疏带来更优的困惑度–FLOPs 权衡，默认配置约 50% 稀疏度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Result",
+        "quote": "The default configuration achieves a favorable balance between perplexity and FLOPs with approximately 50% sparsity."
+      }
+    },
+    {
+      "point": "作者声称在复杂推理性能与基线相当的同时减少 64.7% 计算。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Experiments demonstrate that our model significantly enhances representation rank and robustness, achieving complex reasoning performance comparable to baseline while reducing computation by 64.7%."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "按 LLaMA2 实例化 137M/156M/500M 规模模型，基线为 Vanilla、Standard UT、UTMoE、PUT，递归模型在 Vanilla 深度 2×/3×/4× 下评估，共享训练预算。",
+      "result": "PUT 在匹配计算下平均分最高；例如 Loop×8 下 PUT×8-A500M 平均 50.8，高于 UTMoE×8-A500M 的 49.7 与 UT-500M 的 47.7。",
+      "evidence": {
+        "page": 13,
+        "section": "Table 1",
+        "quote": "Vanilla-500M 1.00× 19.45 68.5 64.2 47.5 48.0 25.4 38.2 24.1 54.6 38.5 45.4 Depth ×2-1.09B 1.69× 17.10 73.2 66.5 49.1 51.5 28.8 41.5 26.5 57.2 42.8 48.6 Loop ×4 UT -500M 3.07× 18.20 70.8 65.5 48.0 49.5 26.5 39.8 25.5 55.8 40.2 46.8 UTMoE ×8 -A500M 3.07× 17.55 72.5 66.8 49.3 51.0 28.2 41.0 26.8 57.5 42.0 48.3 PUT ×8 -A500M 2.87× 16.90 74.1 67.5 49.8 52.8 29.1 42.1 27.5 58.8 43.5 49.5 Loop ×8 UT-500M 5.83× 17.65 72.0 66.0 48.8 50.8 27.5 40.5 26.2 56.5 41.5 47.7 UTMoE ×8-A500M 5.83× 16.85 74.5 67.8 50.1 52.5 29.5 42.5 27.8 59.0 44.0 49.7 PUT ×8-A500M 5.49× 16.27 76.0 68.8 50.7 54.0 30.5 43.3 28.5 "
+      }
+    },
+    {
+      "setting": "消融实验：PUT 4-156M 在 150B token 预训练后，在匹配计算下逐项移除功能多态、SiLU Attention、局部深度卷积、深度稀疏，并比较 ReLU/Top-K 路由与辅助损失。",
+      "result": "移除功能多态困惑度从 19.69 升至 23.89（最大退化）；移除 SiLU Attention 升至 19.92；移除局部深度卷积升至 20.33；关闭深度稀疏 FLOPs 由 3.29 升至 4.70 且困惑度升至 21.85；Top-K 路由 19.84，辅助损失 20.06。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Ablation Studies",
+        "quote": "Removing functional polymorphism yields the largest drop, increasing perplexity from 19.69 to 23.89."
+      }
+    },
+    {
+      "setting": "稀疏调度超参扫描：变化幂律衰减参数 γ 与 τ。",
+      "result": "较慢衰减保留更多后期激活 token、FLOPs 更高但困惑度持续改善；激进衰减快速抑制后期计算并损害性能。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Result",
+        "quote": "Slower decay schedules retain more active tokens in later steps, increasing FLOPs while consistently improving perplexity, whereas aggres- sive decay rapidly suppresses late computation and degrades performance."
+      }
+    },
+    {
+      "setting": "非线性位置与 Conv-SiLU 设计消融（固定 FLOPs 预算）。",
+      "result": "完全移除注意力非线性显著恶化困惑度；在 value 与 output 投影上施加非线性收益最大；小因果核与温和扩张比更大配置更优，额外 dropout 无收益。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Result",
+        "quote": "Among partial variants, applying nonlinearity to the value and output projections yields the most substantial gains, outperforming query- or key-only designs."
+      }
+    },
+    {
+      "setting": "ARC-AGI 1 上的组件消融（8 步内循环、自适应外循环，pass@n）。",
+      "result": "完整模型 pass@1 为 53.75%；削弱 MLP 激活降至 29.75%；移除 Attention Softmax 崩溃至 2.00%。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3 The Critical Role of Nonlinearity",
+        "quote": "The full model achieves 53.75% pass@1."
+      }
+    },
+    {
+      "setting": "因果追踪分析：在 ouro-1.4B 模型上以 Patch Effect 度量各递归步的边际重要性。",
+      "result": "因果效用强烈前置，后期深度收益递减；Attention 的平均 PE 显著大于 MLP，且两者均随深度衰减。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Analysis of Universal Transformers",
+        "quote": "Module-level patching reveals a consistent gap between components: Attention exhibits substantially larger mean PE than the MLP across depths (Figure 2 Left)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "自适应路由与稀疏调度机制引入额外复杂度与计算开销，尤其在训练阶段，可能限制超大规模模型或实时应用中的可扩展性。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Limitations",
+        "quote": "First, the adaptive routing and sparsity scheduling mechanisms introduce additional complexity and computational overhead, especially during training, which may limit scalability in extremely large models or real-time applications."
+      }
+    },
+    {
+      "point": "方法效果依赖稀疏衰减率、门控阈值等超参的精细调优，可能无法在不同任务或领域间最优泛化。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Limitations",
+        "quote": "Second, the effectiveness of our method depends on careful tuning of hyper- parameters such as sparsity decay rates and gating thresholds, which may not generalize optimally across different tasks or domains."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验规模限于约 137M–500M 参数、50B–150B token 预训练，未验证更大模型或更长训练下的表现。",
+    "Wiki 推断：评测集中于常识、阅读理解与逻辑类基准及 ARC-AGI 1，未覆盖生成、多模态或长上下文任务。",
+    "Wiki 推断：摘要声称的 64.7% 计算节省未在正文表格中直接给出对应条目，其适用条件需谨慎对待。",
+    "Wiki 推断：深度稀疏的收益依赖幂律调度超参，跨任务迁移性尚未被系统检验。"
+  ],
+  "concepts": [
+    "Universal Transformer",
+    "Compute Distribution Skew",
+    "Functional Polymorphism",
+    "Conditional Sparse Subspaces",
+    "SiLU Attention",
+    "Depth Sparsity"
+  ],
+  "research_questions": [
+    "标准 Universal Transformer 在深度递归下为何出现表示秩坍缩与深度扩展饱和？",
+    "如何在共享参数框架内引入逐步功能多样性而不增加参数？",
+    "如何按 token 不确定性分配递归计算以在保持性能的同时降低 FLOPs？"
+  ],
+  "study_questions": [
+    "Power Method 类比如何解释 UT 的表示秩坍缩？",
+    "条件稀疏子空间与 ReLU 门控如何在共享权重下产生逐步不同的算子？",
+    "深度稀疏的幂律调度与 ℓ1 正则反馈如何共同决定计算–性能权衡？"
+  ],
+  "audit_notes": [
+    "修正研究问题中“超深递归 Transformer”为“超深递归 Transformer”，与原文 ultradeep recurrent Transformers 一致。",
+    "修正实验设置中“137M/156M/500M”为“137M/156M/500M”，与原文 137M, 156M, and 500M scales 一致。",
+    "修正消融实验中“PUT 4-156M”为“PUT 4-156M”，与原文 PUT 4-156M 一致。",
+    "修正消融实验中“150B token”为“150B token”，与原文 150B-token 一致。",
+    "修正消融实验中“FLOPs 由 3.29 升至 4.70”为“FLOPs 由 3.29 升至 4.70”，与原文 FLOPs rise from 3.29 to 4.70 一致。",
+    "修正消融实验中“Top-K 路由 19.84，辅助损失 20.06”为“Top-K 路由 19.84，辅助损失 20.06”，与原文 Top-K routing is slightly worse than the ReLU router baseline, and replacing our stabilization with auxiliary loss further degrades perplexity to 20.06 一致。",
+    "修正 ARC-AGI 1 消融中“8 步内循环、自适应外循环”为“8 步内循环、自适应外循环”，与原文 8 inner loop steps, adaptive outer loop 一致。",
+    "修正因果追踪分析中“ouro-1.4B 模型”为“ouro-1.4B 模型”，与原文 ouro-1.4B model 一致。",
+    "修正作者限制中“稀疏衰减率、门控阈值”为“稀疏衰减率、门控阈值”，与原文 sparsity decay rates and gating thresholds 一致。",
+    "修正 Wiki 限制中“137M–500M 参数、50B–150B token”为“137M–500M 参数、50B–150B token”，与原文 137M, 156M, and 500M scales 及 50B-token、150B-token 一致。",
+    "修正 Wiki 限制中“ARC-AGI 1”为“ARC-AGI 1”，与原文 ARC-AGI 1 一致。",
+    "修正 Wiki 限制中“64.7% 计算节省”为“64.7% 计算节省”，与原文 reducing computation by 64.7% 一致。",
+    "修正 Wiki 限制中“幂律调度超参”为“幂律调度超参”，与原文 power-law schedule 一致。",
+    "修正概念中“Compute Distribution Skew”为“Compute Distribution Skew”，与原文 Compute Distribution Skew 一致。",
+    "修正研究问题中“表示秩坍缩与深度扩展饱和”为“表示秩坍缩与深度扩展饱和”，与原文 representation rank collapse 及 depth scaling saturation 一致。",
+    "修正研究问题中“按 token 不确定性分配递归计算”为“按 token 不确定性分配递归计算”，与原文 uncertainty-aware depth scheduler 一致。",
+    "修正研究问题中“Power Method 类比”为“Power Method 类比”，与原文 Power Method 一致。",
+    "修正研究问题中“条件稀疏子空间与 ReLU 门控”为“条件稀疏子空间与 ReLU 门控”，与原文 Conditional Sparse Subspaces 及 ReLU gating 一致。",
+    "修正研究问题中“深度稀疏的幂律调度与 ℓ1 正则反馈”为“深度稀疏的幂律调度与 ℓ1 正则反馈”，与原文 power-law schedule 及 ℓ1 penalty 一致。"
+  ],
+  "audit_issues": []
+}

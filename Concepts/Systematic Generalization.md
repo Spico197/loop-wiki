@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Systematic Generalization"
+concept: "systematic generalization"
 ---
 
-# Systematic Generalization
+# systematic generalization
 
-- [[Papers/2604.07822|Loop, Think, & Generalize: Implicit Reasoning in Recurrent-Depth Transformers]]
+- [[Papers/2110.07732|The Neural Data Router: Adaptive Control Flow in Transformers Improves Systematic Generalization]]

@@ -1,9 +1,8 @@
 ---
 type: concept
-concept: "Test-time compute scaling"
+concept: "test-time compute scaling"
 ---
 
-# Test-time compute scaling
+# test-time compute scaling
 
-- [[Papers/2605.19943|Probabilistic Tiny Recursive Model]]
-- [[Papers/2606.04678|Test-Time Compute Scaling for ASR with Depth-Conditioned Looped Transformers]]
+- [[Papers/2609.34585|Compute Time Scaling with Recursive Models for Combinatorial Optimization]]

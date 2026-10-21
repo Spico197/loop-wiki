@@ -1,0 +1,259 @@
+{
+  "institutions": [
+    "School of Computer Science, National Engineering Research Center for Multimedia Software, Institute of Artificial Intelligence, Hubei Key Laboratory of Multimedia and Network Communication Engineering, Wuhan University",
+    "University of North Texas",
+    "Institute of Software, Chinese Academy of Sciences"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Liang Peng",
+      "institutions": [
+        "School of Computer Science, National Engineering Research Center for Multimedia Software, Institute of Artificial Intelligence, Hubei Key Laboratory of Multimedia and Network Communication Engineering, Wuhan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chenxiao Li",
+      "institutions": [
+        "University of North Texas"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Libo Zhang",
+      "institutions": [
+        "Institute of Software, Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xingping Dong",
+      "institutions": [
+        "School of Computer Science, National Engineering Research Center for Multimedia Software, Institute of Artificial Intelligence, Hubei Key Laboratory of Multimedia and Network Communication Engineering, Wuhan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Heng Fan",
+      "institutions": [
+        "University of North Texas"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopTrack 用共享参数的小型 Transformer 块循环执行模板-搜索交互，并加入目标感知循环与门控目标记忆，在 3.4M–6.4M 参数下取得有竞争力的跟踪精度。",
+  "research_problem": {
+    "text": "主流单流 Transformer 跟踪器为每个 Transformer 块分配独立参数，堆叠 18、24 甚至 40 个块带来大量参数开销，难以部署在资源受限设备上；而现有参数高效方法依赖强教师模型蒸馏，且极紧凑模型会削弱特征交互。本文探索参数共享作为替代方案。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract/Introduction",
+      "quote": "Despite excellent performance, these trackers often incur substantial parameter overhead from stacked blocks, making their deployment on resource-limited devices difficult."
+    }
+  },
+  "related_work": [
+    {
+      "work": "单流 Transformer 跟踪器（OSTrack、SUTrack 等）",
+      "approach": "在单一骨干内联合特征提取与模板-搜索关系建模，逐块堆叠独立参数。",
+      "limitation": "不同深度的块分配独立参数，增加交互阶段即增加参数量，模型紧凑性成为问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, these architectures typically allocate separate parameters to blocks at different depths."
+      }
+    },
+    {
+      "work": "蒸馏式高效跟踪（MixFormerV2、CompressTracker、UETrack）",
+      "approach": "通过深度剪枝、网络压缩或架构缩减构建紧凑学生模型，再从强教师蒸馏。",
+      "limitation": "依赖额外强教师跟踪器，引入计算与监督开销；极紧凑模型需大幅削减块数量或容量，削弱特征交互。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "First, distillation relies on an additional strong teacher tracker, which typically needs to be pretrained or otherwise available, thereby intro- ducing more complexity with additional computational and supervision overhead."
+      }
+    },
+    {
+      "work": "循环视觉 Transformer（Sliced Recursive Transformer 等）",
+      "approach": "跨多个计算步骤复用参数，实现迭代特征细化而不为每步分配独立参数。",
+      "limitation": "原文未明确说明其在跟踪任务上的具体不足，仅作为参数共享思路的来源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2111.05297",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Looped vision Transformers reuse parameters across multiple computation steps, allowing iterative feature refinement without assigning independent parame- ters to every step."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "以 Fast-iTPN-T 为基础，保留主阶段 M 个 Transformer 块构成共享循环单元，循环 K 次执行模板-搜索联合自注意力，M=1/2/3 对应 LoopTrack_One/Two/Three。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 LoopTrack",
+        "quote": "For recurrent interaction, we retain M Transformer blocks from the main stage of the pretrained model, forming a recurrent cell Tθ sharing parameters across loops."
+      }
+    },
+    {
+      "point": "目标感知循环（TAL）：用轻量响应头从中间搜索特征预测响应图，空间响应（SR）减去空间均值后投影回搜索特征维度，引导下一轮交互。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Target-Aware Looping",
+        "quote": "To highlight relative response differences across positions, SR subtracts the spatial mean from the response."
+      }
+    },
+    {
+      "point": "TAL 的目标外观更新（TU）用响应加权聚合搜索特征更新帧内外观状态，经门控融合生成外观反馈，仅在循环 2、4、6 执行以减少冗余。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Target-Aware Looping",
+        "quote": "Since appearance cues from successive recurrent steps are often highly correlated, TU is applied only at loops 2, 4, and 6 when k < K to reduce redundant feature feedback and unnecessary computation."
+      }
+    },
+    {
+      "point": "门控目标记忆（GTM）：维护单 token 跨帧记忆，外观池化（AP）按累计响应质量阈值 0.75 从循环前搜索特征聚合外观候选，门控更新（GU）依据响应峰值与空间集中度决定写入系数。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Gated Target Memory",
+        "quote": "To reduce the influence of unreliable observations, GU derives a writing coefficient from the final response and regulates the fusion of the candidate with the memory: $$ \\bar {\\mathbf {m}} _ {t} = \\mathrm{LN} ((1 - \\rho_ {t}) \\bar {\\mathbf {m}} _ {t - 1} + \\rho_ {t} \\mathbf {c} _ {t}), \\qquad \\rho_ {t} = \\mathrm{gate} _ {\\mathrm{mem}} (\\mathbf {s} _ {t}).\\tag{8} $$ To estimate $\\rho _ { t } \\in [ 0 , 1 ] , \\mathrm { g a t e } _ { \\mathrm { m e m } }$ uses the peak response and its spatial concentration as cues for prediction reliability."
+      }
+    },
+    {
+      "point": "训练时循环数 K 从 Beta(1,2) 采样于 {6,…,12}，对第 4、6 轮中间响应及辅助框/质量分支施加监督，推理时移除辅助分支。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Implementation Details",
+        "quote": "During training, we vary the number of loops by sampling u ∼ Beta(1, 2) and setting $K = 6 + \\mathrm { r o u n d } ( 6 u )$ , giving $K \\in \\{ 6 , \\ldots , 1 2 \\}$ Each model is trained in two stages of 400 and 280 epochs, with 100,000 samples per epoch."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比独立参数堆叠的跟踪器，以共享循环单元实现多轮特征交互，显著减少参数量。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Compared to existing Transformer trackers, LoopTrack enables multiple rounds of feature interaction with fewer model parameters, making it resource-friendly for deployment."
+      }
+    },
+    {
+      "point": "不依赖教师蒸馏，训练流程更简单。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Besides, unlike existing parameter-efficient Transformer trackers, LoopTrack does not rely on an additional teacher model for distillation while maintaining a compact architecture with strong tracking accuracy, leading to a simpler training pipeline."
+      }
+    },
+    {
+      "point": "LoopTrack_Three 以 6.4M 参数在 LaSOT 达 69.3% SUC，与 13.0M 参数的 UETrack-B 的 69.2% 相当；LoopTrack_One 以 3.4M 参数达 66.2%，超过 UETrack-T 2.8 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Table 2",
+        "quote": "Method Efficiency LaSOT LaSOText TrackingNet GOT-10k Params(M) FPS SUC PN P SUC PN P SUC PN P AO SR0.5 SR0.75 Compression CompressTracker-4 (Hong et al., 2025) 35.4 228 66.1 75.2 70.6 45.7 – 50.8 82.1 87.6 80.1 – – – CompressTracker-6 (Hong et al., 2025) 49.8 162 67.5 77.5 72.4 46.7 – 52.5 82.9 87.8 81.5 – – – CompressTracker-8 (Hong et al., 2025) 63.7 127 68.4 78.0 73.1 47.2 – 53.1 83.3 88.0 81.9 – – – FARTrack-Pico (Wang et al., 2026) 2.8 343 58.6 67.1 59.6 41.8 – – 75.6 81.3 70.5 62.8 72.6 50.9 FARTrack-Nano (Wang et al., 2026) 4.6 210 61.3 69.7 64.1 43.8 – – 79.1 84.5 75.6 69.9 81.2 61.4 F"
+      }
+    },
+    {
+      "point": "同一训练模型可通过改变循环数 K 在精度与速度间权衡，K=4 时 151 FPS 仍达 67.8 SUC。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 17,
+        "section": "B.5 Flexible inference depth",
+        "quote": "Notably, K = 4† is outside the training-depth range [6, 12], yet the same model still achieves 67.8 SUC at 151 FPS without retraining."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 LaSOT、LaSOT_ext、TrackingNet、GOT-10k 上与压缩、剪枝、紧凑设计三类参数高效跟踪器比较。",
+      "result": "LoopTrack_Three 在全部指标上匹配或超过 UETrack-B 且参数少 50.8%；比 LiteTrack-B9 高 2.3 SUC；比 FARTrack-Tiny 高 6.1 SUC。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Comparison with State-of-the-Art Trackers",
+        "quote": "2, compared with compact-design trackers, LoopTrackThree matches or exceeds UETrack-B (Kang et al., 2026) across all tracking metrics while using 50.8% fewer parameters."
+      }
+    },
+    {
+      "setting": "LaSOT 上消融 TAL 与 GTM（LoopTrack_Three，M=3）。",
+      "result": "基线 65.8 SUC，加 TAL 升至 68.8，再加 GTM 达 69.3，合计提升 3.5 个百分点。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Ablation and Analysis",
+        "quote": "3, incorporating TAL improves SUC from 65.8% to 68.8%, a gain of 3.0 percentage points (❶vs."
+      }
+    },
+    {
+      "setting": "将 LoopTrack_Three 迁移到 UTPTrack-O-256 与 OSTrack-256，不做架构修改或调参。",
+      "result": "参数量分别减少 74.1% 与 74.0%，LaSOT SUC 仅下降 0.36 与 0.44 个百分点。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Generality across Transformer trackers",
+        "quote": "7, LoopTrack reduces the parameter count of UTPTrack-O-256 and OSTrack-256 by 74.1% and 74.0%, while the corresponding LaSOT SUC decreases are only 0.36 and 0.44 points."
+      }
+    },
+    {
+      "setting": "推理深度 K 从 4 到 12 评估同一检查点。",
+      "result": "K=8 最佳（69.3 SUC，98 FPS），K=10/12 不再提升，K=4 为 67.8 SUC、151 FPS。",
+      "evidence": {
+        "page": 17,
+        "section": "B.5 Flexible inference depth",
+        "quote": "Increasing K from 6 to 8 improves SUC from 69.0 to 69.3, with throughput decreasing from 121 to 98 FPS."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "参数减少不必然带来计算量成比例下降，循环特征细化仍需重复执行块。",
+      "evidence": {
+        "page": 18,
+        "section": "D Limitation",
+        "quote": "Therefore, the reduction in model parameters does not necessarily translate into a proportional reduction in computation."
+      }
+    },
+    {
+      "point": "TAL 与 GTM 带来的参数和 MACs 增幅虽小，但不意味着运行时开销同样小（吞吐从 108 降至 98 FPS）。",
+      "evidence": {
+        "page": 17,
+        "section": "B.5 Model Complexity and Efficiency",
+        "quote": "However, the small increases in parameters and MACs do not imply an equally small runtime cost."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在四个跟踪基准上验证，未涉及其他视觉任务或更大规模视频场景。",
+    "Wiki 推断：GTM 依赖定位响应质量，外观候选仍可能被不准确预测污染，作者仅以门控缓解而未完全消除。",
+    "Wiki 推断：循环深度超过 8 后精度不再提升，说明额外循环计算未被有效利用。"
+  ],
+  "concepts": [
+    "parameter sharing",
+    "looped Transformer",
+    "one-stream tracking",
+    "target-aware looping",
+    "gated target memory",
+    "parameter-efficient tracking"
+  ],
+  "research_questions": [
+    "能否用共享参数的循环 Transformer 块替代独立参数堆叠，在减少参数的同时保持多轮模板-搜索交互？",
+    "如何利用帧内中间定位响应与跨帧目标记忆进一步提升循环跟踪器的精度？",
+    "共享循环结构能否在不重新训练的情况下通过改变循环数实现精度-速度权衡？"
+  ],
+  "study_questions": [
+    "LoopTrack 的循环单元与普通堆叠 Transformer 块在参数和计算上有何本质区别？",
+    "TAL 中的空间响应与目标外观更新分别解决循环交互中的什么问题？",
+    "GTM 的门控写入系数为何要依据定位可靠性，而不是无条件更新记忆？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对：Liang Peng 与 Xingping Dong 对应武汉大学单位，Chenxiao Li 与 Heng Fan 对应 University of North Texas，Libo Zhang 对应 Institute of Software, Chinese Academy of Sciences，与原文第1页上标一致，无需修正。",
+    "related_work 中循环视觉 Transformer 的 related_paper_id 为 2111.05297，但原文第3页仅引用 Shen et al. (2022) 的 Sliced Recursive Transformer，未给出该 arXiv 编号；该编号无法由原文支持，已删除。",
+    "advantages 中 LoopTrack_Three 与 UETrack-B 的对比：原文第8页 Table 2 显示 UETrack-B 为 13.0M 参数、69.2 SUC，LoopTrack_Three 为 6.4M、69.3 SUC，卡片表述与原文一致，保留。",
+    "experiments 中迁移实验的 evidence 页码为第9页，原文第9页 4.3 节确实包含该句，保留。",
+    "author_limitations 第二条 evidence 页码为第17页 B.5 节，原文第17页包含该句，保留。",
+    "wiki_limitations 三条均为 Wiki 推断，原文未直接陈述，保留但标注为推断。"
+  ],
+  "audit_issues": []
+}

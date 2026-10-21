@@ -11,7 +11,13 @@ from typing import Any, Dict, Iterable, List, Sequence, Tuple
 import numpy as np
 
 from .api import DeepSeekClient
-from .cards import _esc, _wiki_link, repair_evidence_quotes, verify_evidence
+from .cards import (
+    _esc,
+    _wiki_link,
+    canonical_concept_name,
+    repair_evidence_quotes,
+    verify_evidence,
+)
 from .catalog import PaperRecord
 from .config import Paths
 
@@ -551,8 +557,9 @@ def generate_topic_pages(paths: Paths, records: Sequence[PaperRecord]) -> None:
     for card_path in sorted((paths.system / "cards").glob("*.json")):
         card = json.loads(card_path.read_text())
         for concept in card.get("concepts", []):
-            if concept and card_path.stem not in concepts[str(concept)]:
-                concepts[str(concept)].append(card_path.stem)
+            canonical = canonical_concept_name(concept)
+            if canonical and card_path.stem not in concepts[canonical]:
+                concepts[canonical].append(card_path.stem)
     concept_index = ["# 概念索引", ""]
     for concept, paper_ids in sorted(concepts.items()):
         safe = concept.replace("/", "／")
@@ -621,13 +628,13 @@ def _generate_review_pages(
         if not card_path.exists():
             continue
         card = json.loads(card_path.read_text())
-        open_questions += [f"## [[Papers/{record.paper_id}|{record.title}]]", ""]
+        open_questions += [f"## {_wiki_link(f'Papers/{record.paper_id}', record.title)}", ""]
         for item in card.get("author_limitations", []):
-            open_questions.append(f"- 作者局限：{item.get('point', '')}")
+            open_questions.append(f"- 作者局限：{_esc(item.get('point', ''))}")
         for item in card.get("wiki_limitations", []):
-            open_questions.append(f"- {item}")
+            open_questions.append(f"- {_esc(item)}")
         for item in card.get("study_questions", []):
-            open_questions.append(f"- 可继续追问：{item}")
+            open_questions.append(f"- 可继续追问：{_esc(item)}")
         open_questions.append("")
     (paths.root / "Reviews" / "Open Questions.md").write_text(
         "\n".join(open_questions).rstrip() + "\n"

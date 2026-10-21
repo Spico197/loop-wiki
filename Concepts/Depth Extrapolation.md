@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Depth Extrapolation"
+concept: "depth extrapolation"
 ---
 
-# Depth Extrapolation
+# depth extrapolation
 
-- [[Papers/2604.07822|Loop, Think, & Generalize: Implicit Reasoning in Recurrent-Depth Transformers]]
+- [[Papers/2609.19521|LSTM-UT and Recurrent-Depth Transformers on Cellular Automata]]

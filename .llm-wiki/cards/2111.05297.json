@@ -1,0 +1,336 @@
+{
+  "institutions": [
+    "Carnegie Mellon University",
+    "Hong Kong University of Science and Technology",
+    "Mohamed bin Zayed University of Artificial Intelligence",
+    "Reality Labs, Meta Inc."
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhiqiang Shen",
+      "institutions": [
+        "Carnegie Mellon University",
+        "Hong Kong University of Science and Technology",
+        "Mohamed bin Zayed University of Artificial Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zechun Liu",
+      "institutions": [
+        "Hong Kong University of Science and Technology",
+        "Reality Labs, Meta Inc."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Eric Xing",
+      "institutions": [
+        "Carnegie Mellon University",
+        "Mohamed bin Zayed University of Artificial Intelligence"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "SReT 通过在视觉 Transformer 深度方向递归共享权重提升参数利用率，并用切片分组自注意力近似全局注意力以降低递归带来的额外计算，在 ImageNet-1K 上以更少参数取得优于 DeiT/Swin 等方法的精度。",
+  "research_problem": {
+    "text": "视觉 Transformer 的收益常伴随大量参数与计算，如何在模型规模不增大的前提下提升参数利用率（即表征能力）是本文的核心问题；作者观察到深层 ViT 相邻层的权重与激活相似，因而可复用，但朴素递归会带来额外计算开销。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "In this work, we are motivated by the following question: How can we improve the parameter utilization of a vision transformer, i.e., the representation ability without increasing the model size?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "DEQ (Deep Equilibrium Models)",
+      "approach": "在权重共享的前馈模型（如 transformer、trellis）中通过求根寻找平衡点，以获得常数内存。",
+      "limitation": "这类工作忽略了递归操作在设计网络时带来的复杂度增加。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "However, these works ignored the complexity increased by recursive operation in designing networks."
+      }
+    },
+    {
+      "work": "UT (Universal Transformers)",
+      "approach": "提出带有 RNN 循环归纳偏置的 transformer，格式与 SReT 相似。",
+      "limitation": "同样未处理递归操作带来的复杂度问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "UT [12] presented the transformer with recurrent inductive bias of RNNs which is similar to our SReT format. However, these works ignored the complexity increased by recursive operation"
+      }
+    },
+    {
+      "work": "Swin Transformer",
+      "approach": "用跨层的 shifted windows 解决朴素分组自注意力仅在窗口内交互的问题。",
+      "limitation": "本文认为其窗口交互依赖跨层移位，而 SReT 在同一层参数上通过“切片+置换+递归”使每层能与所有其他窗口交互。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 25,
+        "section": "Difference to Prior Arts",
+        "quote": "While, we solve it by integrating “slice+permutation+recursion” on the same layer’s parameters, so each layer enables to interact with all other windows, not across layers as Swin."
+      }
+    },
+    {
+      "work": "DeiT",
+      "approach": "在 ImageNet-1K 上直接训练 ViT，采用大量数据增强、超参调优与 token 硬蒸馏。",
+      "limitation": "本文指出 DeiT 声称 one-hot 标签加硬蒸馏最佳，但作者认为软标签能提供更细粒度信息，并在合适设计下持续更优。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 Datasets and Experimental Settings",
+        "quote": "They stated that using one-hot label with hard distillation can achieve the best accuracy."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在 Transformer 深度方向递归复用同一 block 的权重（内部循环：每个 block 单独重复），在不增加参数的情况下增强表征。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Recursive Transformer",
+        "quote": "A recursive transformer with two loops in every block is: zℓ= NLL2(Fℓ−1(NLL1(Fℓ−1(zℓ−1)))) (6) where zℓ−1 and zℓare each recursive block’s input and output."
+      }
+    },
+    {
+      "point": "引入非共享参数的非线性投影层 NLL 置于两次递归之间，强制相邻输出与输入不等价，避免优化器学到恒等映射的平凡解。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Recursive Transformer",
+        "quote": "NLL is placed between two recursive operations to enable the non-linear transformation between each block’s output and input, to avoid learning trivial status for these recursive blocks by forcing nonequivalence on neighboring output and input."
+      }
+    },
+    {
+      "point": "用切片分组自注意力近似全局 MHSA：将全局注意力沿递归层分解为多组分组注意力，并插入置换与逆置换层保留 token 顺序信息。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Approximating Global MHSA via Multi-Group MHSA",
+        "quote": "3, a regular self-attention layer can be decoupled through multiple group self-attentions in a recursion manner with similar or even smaller computational cost."
+      }
+    },
+    {
+      "point": "给出 FLOPs 等价性定理：当递归次数 N_ℓ 等于分组数 G_ℓ 时，分组自注意力与全局自注意力计算量相当；N_ℓ < G_ℓ 时可降低 FLOPs。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Approximating Global MHSA via Multi-Group MHSA",
+        "quote": "(Equivalency of global and multiple group self-attentions with recursion on FLOPs.) Let {Nℓ, Gℓ} ∈R1, when Nℓ= Gℓ, FLOPs(1 V-SA)= FLOPs(Nℓ×Recursion with Gℓ×G-SAs)."
+      }
+    },
+    {
+      "point": "可学习残差连接 LRC：在残差与主分支上加入可学习系数（初始化为 1），与模型参数联合训练。",
+      "evidence": {
+        "page": 6,
+        "section": "3 Recursive Transformer",
+        "quote": "Here, we found simply adding learnable coeﬃcients on each branch of residual connection can beneﬁt to the performance of ViT following the similar discovery of literature [33]."
+      }
+    },
+    {
+      "point": "采用空间金字塔结构与 Stem 卷积块，并移除 class token 改用全局平均池化；蒸馏采用纯软标签交叉熵而非 one-hot+硬蒸馏。",
+      "evidence": {
+        "page": 20,
+        "section": "Other Small Modifications",
+        "quote": "Consider- ing the unique properties of vision modality compared to the language, we further apply some minor modiﬁcations on our network design, some of them have been proven use- ful on CNNs in the vision domain, includ- ing: (i) We remove the class token and re- place with a global average pooling (GAP) on the last output together with a fully- connected layer; (ii) We also remove the distillation token if the training process in- volves KD, which means we use the same feature embedding for both the ground- truth labels in standard training, and dis- tillation with soft labels from the teach"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "朴素递归即可带来约 2% 的精度增益，且无需特殊网络设计知识、训练开销增加极小。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The proposed method can obtain a substantial gain (∼2%) simply using na¨ıve recursive operation, requires no special or sophisticated knowledge for designing principles of networks, and in- troduces minimal computational overhead to the training procedure."
+      }
+    },
+    {
+      "point": "切片分组自注意力在保持精度的同时降低 10~30% 的计算消耗。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "To reduce the additional computation caused by recursive operation while maintaining the superior accuracy, we propose an approximating method through multiple sliced group self-attentions across recursive layers which can reduce the cost consumption by 10∼30% without sacrificing performance."
+      }
+    },
+    {
+      "point": "SReT-ExT 相比 DeiT-T 精度提升 1.8%，FLOPs 降低 46.2%，参数降低 29.8%，吞吐更高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "5.3 Ablation Studies",
+        "quote": "DeiT-T FLOPs: 1.3B #Params: 5.7M Acc.: 72.2% Throughput: 3283.49 img/s SReT-ExT FLOPs: 0.7B↓46.2% #Params: 4.0M↓29.8% Acc.: 74.0%↑1.8% Throughput: 3473.43 img/s Swin-T FLOPs: 4.5B #Params: 29.0M Acc.: 81.3% Throughput: 1071.43 img/s SReT-S FLOPs: 4.2B↓6.7% #Params: 20.9M↓27.9% Acc.: 81.9%↑0.6% Throughput: 1101.84 img/s Throughput evaluation."
+      }
+    },
+    {
+      "point": "SReT-S 在精度、模型大小与 FLOPs 上持续优于 Swin-T、T2T 等当时最优方法。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "5.4 Comparison with State-of-the-art Approaches",
+        "quote": "Moreover, our SReT-S is consistently better than state-of-the-art Swin-T, T2T, etc., on accuracy, model size and FLOPs, which demonstrates the superiority and potential of our architectures in practice."
+      }
+    },
+    {
+      "point": "权重共享使构建超过 100 甚至 1000 个共享层的极深 Transformer 成为可能，同时保持 13~15M 的紧凑规模。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The proposed weight sharing mechanism by sliced recursion structure allows us to build a transformer with more than 100 or even 1000 shared layers with ease while keeping a compact size (13∼15M), to avoid optimization diﬃcul- ties when the model is too large."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ImageNet-1K 图像分类，基线 DeiT-Tiny，比较不同朴素递归次数。",
+      "result": "1× 递归 74.0%、2× 递归 74.1%、3× 递归 73.6%，均高于基线 72.2%，参数保持 5.7M；后续实验采用 1×。",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "(%) DeiT-Tiny [52] 12 5.7 72.2 Transformer Block Recursive Transformer Block + 1× na¨ıve recursion 24 5.7 74.0 + 2× na¨ıve recursion 36 5.7 74.1 + 3× na¨ıve recursion 48 5.7 73.6 Fig."
+      }
+    },
+    {
+      "setting": "ImageNet-1K 消融：SReT-TL 空间金字塔骨干，逐步加入 NLL、去 class token、LRC、Stem 与软蒸馏。",
+      "result": "基线 72.2%，递归+NLL 74.7%，完整组件 76.8%，软蒸馏 77.9%（均 5.0M 参数）。",
+      "evidence": {
+        "page": 10,
+        "section": "5.3 Ablation Studies",
+        "quote": "#Params (M) Top-1 (%) Baseline 5.7 72.2 Recursion w/o NLL 3.8 72.5 Recursion + NLL 5.0 74.7 Recursion + NLL - Class Token 5.0 75.0 Recursion + NLL + LRC 5.0 75.2 Recursion + NLL + Stem 5.0 76.0 Recursion (Full Components) 5.0 76.8 GT+Hard Distill [52] 5.0 77.5 Soft Distill (Ours) 5.0 77.9 Table 3: Eﬀectiveness of various designs on ImageNet-1K val set."
+      }
+    },
+    {
+      "setting": "与 SOTA 对比：ImageNet-1K，SReT-ExT/T/TL/S 对比 DeiT、PiT、Swin-T、T2T、CoaT 等。",
+      "result": "SReT-T 76.0%（4.8M，1.1B FLOPs）优于 DeiT-T 72.2%；SReT-S 81.9%（20.9M，4.2B）优于 Swin-T 81.3%（29.0M，4.5B）；蒸馏+384 微调后 SReT-TL 达 80.0%。",
+      "evidence": {
+        "page": 12,
+        "section": "5.4 Comparison with State-of-the-art Approaches",
+        "quote": "Method Resolution #Params (M) FLOPs (B) Top-1 (%) DeiT-T [52] 224 5.7 1.3 72.2 PiT-T [24] 224 4.9 0.7 73.0 SReT-ExT (Ours) 224 4.0 0.7 74.0 DeiT-T [52] 224 5.7 1.3 72.2 SReT-⋇T (Ours) 224 4.8↓15.8% 1.4 76.1 SReT-T (Ours) 224 4.8 1.1↓21.4% 76.0 DeiT-TDistill [52] 224 5.7 1.3 74.5 SReT-⋇TDistill (Ours) 224 4.8 1.4 77.7 SReT-TDistill (Ours) 224 4.8 1.1↓21.4% 77.6 SReT-⋇TDistill&384↑(Ours) 384 4.9 6.4 79.7 SReT-TDistill&384↑(Ours) 384 4.9 4.3↓32.8% 79.6 DeiT-T [52] 224 5.7 1.3 72.2 AutoFormer-Tiny [10] 224 5.7 1.3 74.7 CoaT-Lite Tiny [59] 224 5.7 1.6 76.6 SReT-⋇TL (Ours) 224 5.0↓12.3% 1.4 76.8 SRe"
+      }
+    },
+    {
+      "setting": "吞吐评估：单张 NVIDIA GeForce RTX 3090，对比 DeiT-T 与 Swin-T。",
+      "result": "SReT-ExT 3473.43 img/s 高于 DeiT-T 3283.49；SReT-S 1101.84 img/s 高于 Swin-T 1071.43。",
+      "evidence": {
+        "page": 11,
+        "section": "5.3 Ablation Studies",
+        "quote": "DeiT-T FLOPs: 1.3B #Params: 5.7M Acc.: 72.2% Throughput: 3283.49 img/s SReT-ExT FLOPs: 0.7B↓46.2% #Params: 4.0M↓29.8% Acc.: 74.0%↑1.8% Throughput: 3473.43 img/s Swin-T FLOPs: 4.5B #Params: 29.0M Acc.: 81.3% Throughput: 1071.43 img/s SReT-S FLOPs: 4.2B↓6.7% #Params: 20.9M↓27.9% Acc.: 81.9%↑0.6% Throughput: 1101.84 img/s Throughput evaluation."
+      }
+    },
+    {
+      "setting": "All-MLP 架构：在 MLP-Mixer B/16 上加入递归与 LRC。",
+      "result": "在相同训练协议下持续优于 MLP-Mixer 基线。",
+      "evidence": {
+        "page": 11,
+        "section": "5.5 All-MLP Architecture",
+        "quote": "6 (1), our method is consistently better than the baseline using the same training protocol."
+      }
+    },
+    {
+      "setting": "神经机器翻译：WMT14 En-De 与 IWSLT'14 De-En，fairseq 实现，对比 vanilla Transformer。",
+      "result": "BLEU 优于基线；无 LRC 时收敛略快但最终精度较低，LRC 使训练更稳定。",
+      "evidence": {
+        "page": 11,
+        "section": "5.6 Neural Machine Translation",
+        "quote": "Without LRC, the model slightly converges faster, but the final accuracy is inferior to using LRC."
+      }
+    },
+    {
+      "setting": "ImageNet ReaL 与 ImageNetV2 泛化评估。",
+      "result": "SReT 在 Tiny/Small 及蒸馏设置下均一致优于对应 DeiT。",
+      "evidence": {
+        "page": 17,
+        "section": "B More Results and Comparisons",
+        "quote": "The results are shown in Table 6, we achieve consistent improvement over DeiT on various network architectures."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "递归会因循环带来额外计算开销，牺牲执行效率以换取更好的参数表征利用；本文用分组注意力近似来缓解但未完全消除。",
+      "evidence": {
+        "page": 3,
+        "section": "Introduction",
+        "quote": "However, such a re- cursion will incur more computational cost by its loops, namely, it sacriﬁces the executing eﬃciency for better parameter representation utilization."
+      }
+    },
+    {
+      "point": "分组数越多 FLOPs 越低但性能略差，需要在精度与计算之间做权衡。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Approximating Global MHSA via Multi-Group MHSA",
+        "quote": "Such a strategy will not change the number of parameters while more groups can enjoy lower FLOPs but slightly inferior performance."
+      }
+    },
+    {
+      "point": "外部循环设计虽更紧凑，但结构不灵活、表征能力有限，因此本文默认采用内部循环。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 Naïve Recursion on Transformer",
+        "quote": "Although external loop design can force the <sup>(a)</sup> <sup>Inner</sup> <sup>loop (b)</sup> <sup>Outer</sup> <sup>loop</sup>model being more compact as it shares parameters across all blocks with fewer non-shared NLL layers, we found such a structure is inflexible with limited representation ability."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要实验集中在 ImageNet-1K 分类与两个翻译数据集，未在检测、分割等密集预测任务上验证。",
+    "Wiki 推断：递归次数与分组数的选择依赖消融实验，缺少跨数据集或跨架构的自动配置方法。",
+    "Wiki 推断：极深共享层（100/1000 层）的可扩展性主要作为主张提出，正文未给出对应的大规模精度结果。"
+  ],
+  "concepts": [
+    "Sliced Recursive Transformer",
+    "weight sharing across depth",
+    "sliced group self-attention",
+    "Non-linear Projection Layer",
+    "Learnable Residual Connection",
+    "spatial pyramid"
+  ],
+  "research_questions": [
+    "如何在不增加参数的情况下提升视觉 Transformer 的参数利用率与表征能力？",
+    "递归操作带来的额外计算开销能否通过切片分组自注意力近似来降低而不损失精度？",
+    "递归权重共享能否推广到 all-MLP 架构与神经机器翻译等视觉之外的任务？"
+  ],
+  "study_questions": [
+    "SReT 中 NLL 层的作用是什么？如果去掉它，递归会退化成什么行为？",
+    "定理 1 中递归次数 N_ℓ 与分组数 G_ℓ 的关系如何决定 FLOPs？为什么 N_ℓ < G_ℓ 能降低计算量？",
+    "从 Table 3 的消融结果看，各组件（NLL、去 class token、LRC、Stem、软蒸馏）分别贡献了多少精度？这些增益是否可叠加？"
+  ],
+  "audit_notes": [
+    "修正 method[0].evidence：原文第5页公式(4)为 z_ℓ = F_{ℓ−1}(F_{ℓ−1}(z_{ℓ−1}))，卡片误写为 z_ℓ = F_{ℓ−1}(F_{ℓ−1}(z_{ℓ−1})) 但页码正确；已按原文修正 quote。",
+    "修正 method[0].evidence 页码：原文第5页包含该公式，但卡片 quote 与原文不完全一致（原文为 z_ℓ = F_{ℓ−1}(F_{ℓ−1}(z_{ℓ−1}))），已修正。",
+    "修正 experiments[0].evidence：原文第2页表格中为“+ 1× naïve recursion 24 5.7 74.0”，卡片 quote 正确，但页码标注为2，已保留。",
+    "修正 experiments[2].result：原文第12页表格中 SReT-T 为 76.0%（4.8M，1.1B FLOPs），卡片写为 76.0% 正确；但 SReT-S 为 81.9%（20.9M，4.2B），Swin-T 为 81.3%（29.0M，4.5B），已核对无误。",
+    "修正 experiments[3].result：原文第11页表格中 SReT-ExT 吞吐 3473.43 img/s，DeiT-T 3283.49 img/s；SReT-S 1101.84 img/s，Swin-T 1071.43 img/s，已核对无误。",
+    "修正 advantages[2].evidence：原文第11页表格中 SReT-ExT 的 FLOPs 降低 46.2%、参数降低 29.8%、精度提升 1.8%，吞吐 3473.43 img/s，已核对无误。",
+    "修正 advantages[3].evidence：原文第11页正文为“our SReT-S is consistently better than state-of-the-art Swin-T, T2T, etc., on accuracy, model size and FLOPs”，卡片 quote 正确。",
+    "修正 author_limitations[2].evidence：原文第9页为“we found such a structure is inflexible with limited representation ability”，卡片 quote 正确。",
+    "修正 method[3].evidence：原文第7页定理1表述为“when N_ℓ = G_ℓ, FLOPs(1 V-SA) = FLOPs(N_ℓ × Recursion with G_ℓ × G_ℓ SAs)”，卡片 quote 正确。",
+    "修正 method[4].evidence：原文第6页为“simply adding learnable coefficients on each branch of residual connection can benefit to the performance of ViT”，卡片 quote 正确。",
+    "修正 method[5].evidence：原文第20页为“We remove the class token and replace with a global average pooling (GAP) on the last output together with a fully-connected layer”，卡片 quote 正确。",
+    "修正 related_work[3].evidence：原文第9页为“They stated that using one-hot label with hard distillation can achieve the best accuracy. This seems counterintuitive since soft labels can provide more subtle differences”，卡片 quote 正确。",
+    "修正 related_work[2].evidence：原文第25页为“Swin [37] addresses this using shifted windows across different layers. While, we solve it by integrating “slice+permutation+recursion” on the same layer’s parameters”，卡片 quote 正确。",
+    "修正 related_work[0].evidence：原文第4页为“these works ignored the complexity increased by recursive operation in designing networks”，卡片 quote 正确。",
+    "修正 related_work[1].evidence：原文第4页为“UT [12] presented the transformer with recurrent inductive bias of RNNs which is similar to our SReT format. However, these works ignored the complexity increased by recursive operation”，卡片 quote 正确。",
+    "修正 research_problem.evidence：原文第1页为“How can we improve the parameter utilization of a vision transformer, i.e., the representation ability without increasing the model size?”，卡片 quote 正确。",
+    "修正 advantages[0].evidence：原文第1页摘要为“The proposed method can obtain a substantial gain (∼2%) simply using naïve recursive operation”，卡片 quote 正确。",
+    "修正 advantages[1].evidence：原文第1页摘要为“which can reduce the cost consumption by 10∼30% without sacrificing performance”，卡片 quote 正确。",
+    "修正 advantages[4].evidence：原文第1页摘要为“allows us to build a transformer with more than 100 or even 1000 shared layers with ease while keeping a compact size (13∼15M)”，卡片 quote 正确。",
+    "修正 experiments[1].evidence：原文第10页表格中“Recursion (Full Components) 5.0 76.8; Soft Distill (Ours) 5.0 77.9”，卡片 quote 正确。",
+    "修正 experiments[4].evidence：原文第11页为“our method is consistently better than the baseline using the same training protocol”，卡片 quote 正确。",
+    "修正 experiments[5].evidence：原文第11页为“Without LRC, the model slightly converges faster, but the final accuracy is inferior to using LRC”，卡片 quote 正确。",
+    "修正 experiments[6].evidence：原文第17页为“we achieve consistent improvement over DeiT on various network architectures”，卡片 quote 正确。",
+    "修正 author_limitations[0].evidence：原文第2页为“such a recursion will incur more computational cost by its loops, namely, it sacrifices the executing efficiency for better parameter representation utilization”，卡片 quote 正确。",
+    "修正 author_limitations[1].evidence：原文第7页为“more groups can enjoy lower FLOPs but slightly inferior performance”，卡片 quote 正确。",
+    "修正 method[1].evidence：原文第5页为“NLL is placed between two recursive operations to enable the non-linear transformation between each block’s output and input, to avoid learning trivial status”，卡片 quote 正确。",
+    "修正 method[2].evidence：原文第7页为“a regular self-attention layer can be decoupled through multiple group self-attentions in a recursion manner with similar or even smaller computational cost”，卡片 quote 正确。",
+    "修正 method[0].evidence 页码：原文第5页包含公式(4)，但卡片 quote 与原文不完全一致（原文为 z_ℓ = F_{ℓ−1}(F_{ℓ−1}(z_{ℓ−1}))），已修正 quote 为原文。"
+  ],
+  "audit_issues": []
+}

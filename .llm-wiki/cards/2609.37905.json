@@ -1,0 +1,301 @@
+{
+  "institutions": [
+    "Georgia Institute of Technology",
+    "Google Research"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Shivang Chopra",
+      "institutions": [
+        "Georgia Institute of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fotis Iliopoulos",
+      "institutions": [
+        "Google Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zsolt Kira",
+      "institutions": [
+        "Georgia Institute of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Gaurav Menghani",
+      "institutions": [
+        "Google Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "论文指出 CTR 模型单纯扩大交互容量收益递减，提出以非共享预测方差为理论依据的估计器缩放，并用参数高效的递归模型 RECAP 通过蒸馏、EMA 与推理路径聚合在五个基准上取得最优 AUC。",
+  "research_problem": {
+    "text": "CTR 预测长期依赖加深交叉网络或增加交互分支来提升单预测器的交互容量；论文追问：当交互模型已足够表达时，继续扩大交互容量是否仍是提升预测的最有效方式，以及若收益递减，额外资源应投向何处。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We revisit whether continually increasing interaction capacity remains the most effective way to improve predictive performance, and find that its benefits quickly exhibit diminishing returns even as capacity continues to grow."
+    }
+  },
+  "related_work": [
+    {
+      "work": "DCN / DCNv2 / xDeepFM / AutoInt / FCN / QNN 等显式交叉网络",
+      "approach": "通过堆叠交叉层、向量级高阶交互、自注意力或指数交叉网络来扩大或选择性分配单个预测器的交互容量。",
+      "limitation": "这些方法主要扩大或选择性分配单预测器的交互容量；论文指出沿该轴继续增加容量会出现递减回报，需要研究该轴饱和后应缩放什么。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Collectively, these methods primarily improve CTR prediction by enlarging or selectively allocating the interaction capacity of a predictor. In contrast, we study what should scale once further increases along this axis yield diminishing predictive returns."
+      }
+    },
+    {
+      "work": "Deep Ensembles、SWA、Model Soups、DiWA 及多样性理论",
+      "approach": "聚合独立训练的模型、优化轨迹上的解或微调后的权重，并研究多样性对聚合成功的重要性。",
+      "limitation": "论文的贡献不是新的平均算子本身；已有工作未把估计器缩放作为与交互容量互补的缩放轴，并在独立运行、优化轨迹与推理路径上统一分析其收益、饱和与成本。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Our contribution is not a new averaging operator in isolation. Instead, we formulate estimator scaling as a complementary scaling axis and study its gains, saturation, and cost across independent runs, optimization trajectories, and inference-time routes within a common variance-based framework"
+      }
+    },
+    {
+      "work": "LoopCTR",
+      "approach": "为 CTR 预测引入循环缩放，递归复用共享层，将额外计算与模型规模解耦。",
+      "limitation": "RECAP 共享递归参数复用的原则，但目的不同：递归在 RECAP 中是为多个相关估计器提供紧凑基底，而非仅增加计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "RECAP shares the principle of recursive parameter reuse but serves a different purpose: recursion provides a compact substrate on which multiple related estimators can be realized."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "估计器缩放的理论框架：将期望 BCE 在估计器族均值处二阶展开，分解为均值预测器损失与曲率加权的均值方差项；在可交换且等相关的假设下，平均移除的方差为 τ²(1-ρ)(1-1/M)，称为非共享（可约）预测方差，BCE 改进近似正比于该量。",
+      "evidence": {
+        "page": 4,
+        "section": "3 From Interaction Capacity to Estimator Scaling",
+        "quote": "(4) Var( ¯Zc,M(x) | x) = τ 2 c (x) \u0012 ρc(x) + 1 −ρc(x) M Relative to a single estimator, the variance removed by averaging is therefore \u0013 , (5) Vns(c, M; x) = τ 2 c (x) (1 −ρc(x)) \u0012 1 −1 M which we call the non-shared, or reducible, predictive variation."
+      }
+    },
+    {
+      "point": "多估计器轴的组合：用全方差定律把总预测方差分解为沿轴 A 可直接平均的方差与平均后沿轴 B 的残余方差，说明不同来源的收益互补但不必可加，边际收益由残余非共享方差决定。",
+      "evidence": {
+        "page": 5,
+        "section": "3 From Interaction Capacity to Estimator Scaling",
+        "quote": "This prediction is evaluated empirically in Section 5.2; the full three-axis decomposition for independent runs, trajectories, and routes is given in Appendix C 4 RECAP: RECURSIVE AVERAGED PREDICTOR We now introduce RECursive Averaged Predictor (RECAP), a parameter-efficient realization of the estimator-scaling principle in Section 3."
+      }
+    },
+    {
+      "point": "参数高效递归交互骨干：以 FCN 为实例，LCN 与 ECN 两塔各自使用独立参数，但塔内核心交互权重在递归步间共享；每步通过低秩残差 ΔW_{q,r}=A_{q,r}B_{q,r}^T 施加路由相关适配，路由由各步选择的适配器序列定义。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Parameter-efficient recursive interaction backbone",
+        "quote": "The two towers use independent parameters, while the core interaction weights within each tower are shared across recursive steps."
+      }
+    },
+    {
+      "point": "训练轨迹缩放：维护参数的指数移动平均 θ̄_t=βθ̄_{t-1}+(1-β)θ_t，用于验证、检查点选择与最终推理；在局部线性化下可视为轨迹级预测平均的参数空间近似。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Estimator scaling at three levels",
+        "quote": "(11) Thus, EMA can be viewed as a parameter-efficient approximation to trajectory-level prediction averaging."
+      }
+    },
+    {
+      "point": "跨运行缩放：对 M 个独立训练教师模型的 logit 取均值，构造软目标，学生以 L_train=L_sup+λ_KD·BCE(σ(z̄_teach), z_θ(x)) 训练，把跨运行均值 logit 聚合压缩进单个部署模型。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Estimator scaling at three levels",
+        "quote": "Thus, with sufficient student capacity and optimization, distillation compresses the cross-run mean- logit aggregate into a single deployed predictor."
+      }
+    },
+    {
+      "point": "推理时路由聚合：不同 LoRA 选择定义不同递归路由 τ_k，产生 logit z_{τ_k}(x)，以均值 logit 聚合 z_RECAP^(K)=1/K Σ z_{τ_k}(x)；增大 K 增加推理计算但不改变存储模型。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Estimator scaling at three levels",
+        "quote": "(15) Increasing K therefore increases inference compute but leaves the stored model unchanged."
+      }
+    },
+    {
+      "point": "跨递归预算训练：在多个训练深度集合 D_train 上加权求和监督损失，训练时从 LoRA 库采样路由，使共享骨干暴露于多条递归计算路径；教师预测预计算，学生优化时无需执行教师模型。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Training across recursive budgets",
+        "quote": "During training, routes are sampled from the LoRA banks so that the shared backbone is exposed to multiple recursive computation paths."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在五个公开 CTR 基准上，RECAP 的 AUC 均高于所比较方法；相对各数据集最强基线，Avazu、Criteo、ML-1M、KDD12、KKBox 分别提升 0.26、0.13、0.01、0.55、0.30 个百分点，且 Logloss 改善或持平。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 RECAP improves CTR prediction across benchmarks",
+        "quote": "Relative to the strongest compared baseline on each dataset, RECAP improves AUC by 0.26, 0.13, 0.01, 0.55, and 0.30 points on Avazu, Criteo, ML-1M, KDD12, and KKBox, respectively."
+      }
+    },
+    {
+      "point": "以约单模型参数预算接近五模型 FCN 集成性能（81.764 对 81.771 AUC），而将基线交互容量翻倍仅能恢复该增益的三分之一。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 RECAP shifts the performance–parameter frontier",
+        "quote": "Against a broad set of CTR architectures, RECAP substantially outperforms singlemodel baselines at a comparable parameter budget and approaches the five-model FCN ensemble (81.764 versus 81.771 AUC) while using only a fraction of its deployed parameters."
+      }
+    },
+    {
+      "point": "消融显示 EMA、蒸馏、路由三种估计器来源各自单独提升同一递归骨干，三者组合取得最高 AUC（81.76），支持收益互补性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5 Experiments and Results",
+        "quote": "Trajectory scaling through EMA, cross-run scaling through ensemble distillation, and route scaling each improve performance individually, while combining all three yields the highest AUC."
+      }
+    },
+    {
+      "point": "估计器缩放并非递归骨干特有：在 FCN 骨干上应用相同训练日程、EMA 与集成蒸馏目标，轨迹缩放与跨运行缩放同样带来提升。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 Estimator scaling is not specific to the recursive backbone",
+        "quote": "As shown in Table 3, both trajectory scaling through EMA and cross-run scaling through distillation improve FCN, confirming that estimator scaling is a general principle rather than a RECAPspecific effect."
+      }
+    },
+    {
+      "point": "诊断实验表明平均增益随非共享预测方差增大而增大，独立运行处于高方差高增益区间，轨迹检查点次之，共享模型推理路径最小，与理论预测一致。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Non-shared predictive variation explains estimator-scaling gains",
+        "quote": "As shown in Figure 1(b), independent training runs occupy the high-variation, high gain regime, checkpoints from a single optimization trajectory expose less reducible variation and provide smaller gains, and alternative inference-time routes through a shared model expose the least variation and provide the smallest gains."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "五个公开 CTR 基准（Avazu、Criteo、ML-1M、KDD12、KKBox），采用 FuxiCTR 预处理与评估协议，指标为 AUC 与 Logloss；基线包括 DNN、PNN、Wide & Deep、DeepFM、DCN、xDeepFM、AutoInt、AFN、DCNv2、EDCN、MaskNet、EulerNet、FinalMLP、FINAL、RFM、QNN、FCN。",
+      "result": "RECAP 在五个数据集上 AUC 均为最高，Logloss 改善或持平；提升幅度在 ML-1M 上仅 0.01 个百分点，在 KDD12 上为 0.55 个百分点。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 RECAP improves CTR prediction across benchmarks",
+        "quote": "RECAP achieves the highest AUC among the compared methods on all five datasets."
+      }
+    },
+    {
+      "setting": "递归骨干上的组件消融：无缩放、仅 EMA、仅 KD、仅路由、三者全开。",
+      "result": "基线 81.59，仅 EMA 81.65，仅 KD 81.68，仅路由 81.61，三者组合 81.76。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Experiments and Results",
+        "quote": "0.3 backbone Model EMA KD Routes AUC + EMA + routes + EMA + routes 0.1 + seed (KD), M=64 backbone + EMA 0.03 + seed (KD) + EMA + seed Recursive backbone – – – 81.59 + trajectory scaling ✓ – – 81.65 + cross-run scaling – ✓ – 81.68 + route scaling – – ✓ 81.61 RECAP ✓ ✓ ✓ 81.76 0.01 marginal AUC gain (points) route axis seed axis trajectory axis law of Fig."
+      }
+    },
+    {
+      "setting": "在 FCN 骨干上应用 EMA 与集成蒸馏，检验估计器缩放的通用性。",
+      "result": "FCN 基线 81.62，加轨迹缩放 81.67，加跨运行缩放 81.69，两者同时 81.74。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 Estimator scaling is not specific to the recursive backbone",
+        "quote": "5.3 ESTIMATOR SCALING IS NOT SPECIFIC TO THE RECURSIVE BACKBONE Model EMA KD AUC FCN – – 81.62 + trajectory scaling ✓ – 81.67 + cross-run scaling – ✓ 81.69 + cross-run + trajectory scaling ✓ ✓ 81.74 Table 3: Estimator scaling improves the FCN backbone."
+      }
+    },
+    {
+      "setting": "在 Criteo 上对 EMA 衰减 β、蒸馏权重 λ_KD、教师种子数 M_seed、LoRA 秩、路由适配器数量做单变量敏感性分析。",
+      "result": "默认配置处于稳定强性能区域；非零蒸馏权重一致优于无蒸馏；教师种子增加收益递减；LoRA 秩与路由适配器数超过中等值后提升很小。",
+      "evidence": {
+        "page": 19,
+        "section": "D Hyperparameter Sensitivity",
+        "quote": "Overall, RECAP is stable across a broad range of settings, with the default configuration lying in regions of consistently strong performance rather than at isolated optima."
+      }
+    },
+    {
+      "setting": "在 KKBox、ML-1M、KDD12、Avazu 上重复交互容量与估计器缩放的诊断分析。",
+      "result": "四个数据集均呈现相同定性模式：交互容量加深或加宽后收益递减，估计器平均继续提升，且增益幅度与非共享预测方差相关；不同数据集上最强估计器来源不同。",
+      "evidence": {
+        "page": 14,
+        "section": "A Diagnosis experiments on additional datasets",
+        "quote": "Across all four datasets, we observe the same qualitative pattern as on Criteo."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "EMA 与输出空间 logit 平均的联系依赖预测器的局部线性化，该近似不必全局成立，因此轨迹缩放是经验评估而非分析的精确推论。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Estimator scaling at three levels",
+        "quote": "This approximation need not hold globally, so we empirically evaluate trajectory scaling rather than treating it as an exact consequence of the logit-averaging analysis."
+      }
+    },
+    {
+      "point": "蒸馏压缩跨运行均值 logit 的等价性依赖学生容量与优化充分，实际为近似，剩余压缩误差通过实验测量。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Estimator scaling at three levels",
+        "quote": "In practice this equality is approximate, and the remaining compression error is measured empirically."
+      }
+    },
+    {
+      "point": "BCE 改进与可约方差成正比的理论推导是二阶近似，当估计器分布较宽或重尾时，三阶及以上余项可能不可忽略。",
+      "evidence": {
+        "page": 16,
+        "section": "B.2 From reducible variation to binary cross-entropy",
+        "quote": "For broader or heavy-tailed estimator distributions, the omitted third-order and higher-order terms may become non-negligible."
+      }
+    },
+    {
+      "point": "理论比例直接适用于期望 BCE，与 AUC 的关联是经验性的，并非由推导蕴含。",
+      "evidence": {
+        "page": 16,
+        "section": "B.2 From reducible variation to binary cross-entropy",
+        "quote": "The theoretical proportionality applies directly to expected BCE; the corresponding association with AUC reported in the main text is empirical rather than implied by this derivation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在五个公开 CTR 基准上评估，未报告工业级在线 A/B 或真实广告系统部署结果，实际生产收益未知。",
+    "Wiki 推断：RECAP 依赖预计算的独立教师模型做蒸馏，教师训练成本未计入部署参数比较，训练总开销可能高于单模型基线。",
+    "Wiki 推断：路由聚合在推理时需执行 K 条路由，推理计算随 K 增长，论文未给出延迟或吞吐测量。",
+    "Wiki 推断：ML-1M 上相对最强基线仅提升 0.01 个百分点，部分基准上的优势幅度很小，统计显著性未在原文中报告。"
+  ],
+  "concepts": [
+    "estimator scaling",
+    "non-shared predictive variation",
+    "RECAP",
+    "Fusing Cross Network",
+    "ensemble distillation",
+    "exponential moving average",
+    "route aggregation"
+  ],
+  "research_questions": [
+    "当交互容量继续增加出现递减回报时，CTR 模型还应缩放什么？",
+    "估计器缩放的收益由什么量决定，不同估计器来源的收益为何互补但不必可加？",
+    "能否在不按集成规模增长参数的前提下实现估计器缩放并保持部署效率？"
+  ],
+  "study_questions": [
+    "论文如何用二阶展开把期望 BCE 分解为均值预测器损失与曲率加权的均值方差项？",
+    "非共享预测方差 τ²(1-ρ)(1-1/M) 如何解释独立运行、轨迹检查点与推理路径三种来源的增益差异？",
+    "RECAP 的 EMA、集成蒸馏与路由聚合分别对应输出空间分析的哪种近似，各自的近似误差来源是什么？"
+  ],
+  "audit_notes": [
+    "修正 card.method[1].evidence：原引文在原文中位于第 5 页（PAGE 5），不在第 4 页；已把 page 改为 5，section 与 quote 保持不变。",
+    "修正 card.experiments[0].evidence：原引文在原文中位于第 8 页（PAGE 8，5.1 节），不在第 7 页；已把 page 改为 8，section 与 quote 保持不变。",
+    "核对作者单位映射：原文第 1 页明确 Shivang Chopra、Zsolt Kira 属 Georgia Institute of Technology，Fotis Iliopoulos、Gaurav Menghani 属 Google Research，卡片映射正确，未改动。",
+    "其余事实性内容（研究问题、相关工作不足、方法、优势、实验、作者局限）均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据事实。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,263 @@
+{
+  "institutions": [
+    "DeepMind London, UK"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Andrea Banino",
+      "institutions": [
+        "DeepMind London, UK"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jan Balaguer",
+      "institutions": [
+        "DeepMind London, UK"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Charles Blundell",
+      "institutions": [
+        "DeepMind London, UK"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "PonderNet 将自适应停止策略重写为可微的概率模型，用几何分布刻画停止步数、用 KL 正则替代显式计算惩罚，从而在奇偶校验、bAbI 与配对联想推理任务上以更少计算取得与或优于 ACT/UT 的结果。",
+  "research_problem": {
+    "text": "标准神经网络的计算量随输入规模增长，却不随问题内在复杂度调整；已有自适应计算（如 ACT）虽能学习“思考步数”，但训练不稳定、对权衡超参数敏感，且计算代价梯度只能经最后一步回传而有偏。本文要给出一个端到端、可微且无偏的“学习思考多少步”算法。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract/Introduction",
+      "quote": "PonderNet: Learning to Ponder Andrea Banino<sup>∗</sup> DeepMind London, UK abanino@deepmind.com Jan Balaguer\\* DeepMind London, UK jan@deepmind.com Charles Blundell DeepMind London, UK cblundell@deepmind.com Abstract In standard neural networks the amount of computation used grows with the size of the inputs, but not with the complexity of the problem being learnt."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Adaptive Computation Time (ACT)",
+      "approach": "用标量停止概率调制每个输入所需计算步数（ponder time），并以启发式损失权衡精度与计算代价。",
+      "limitation": "训练显著不稳定、对权衡超参数 τ 敏感；计算代价梯度只能通过最后一步回传，导致有偏估计。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Banino, Balaguer, Blundell sensitive to the choice of a hyper-parameter that trades-oﬀaccuracy and computation cost."
+      }
+    },
+    {
+      "work": "Adaptive Early Exit Networks",
+      "approach": "在评估时若已用部分网络可能已预测正确，则提前终止前向传播。",
+      "limitation": "原文未明确说明其具体不足，仅作为另一类方法被并列提及。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Another approach is represented by Adaptive Early Exit Networks (Bolukbasi et al., 2017) where the forward pass of an existing network is terminated at evaluation time if it is likely that the part of the network used so far already predicts the correct answer."
+      }
+    },
+    {
+      "work": "REINFORCE 式条件计算（Chung et al., 2016; Banino et al., 2020）",
+      "approach": "用离散潜变量动态调整计算步数，并以 REINFORCE 估计梯度。",
+      "limitation": "梯度估计方差大，需要大批量才能训练。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "This approach has been applied to recurrent neural networks (Chung et al., 2016; Banino et al., 2020), but has the downside that the estimated gradients have high variance, requiring large batch sizes to train them."
+      }
+    },
+    {
+      "work": "Universal Transformer (UT)",
+      "approach": "与 PonderNet 使用相同 Transformer 架构，但用 ACT 优化计算时间。",
+      "limitation": "在 bAbI 上完成 20 个任务需 10161 步，而 PonderNet 仅 1658 步，说明其计算效率较低。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 bAbI",
+        "quote": "Interestingly, to solve 20 tasks, Universal Transformer takes 10161 steps, whereas our methods 1658, hence conﬁrming that approach uses less compute than ACT."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "步递归与停止过程：步函数 s 反复作用于状态，输出预测 ŷ_n、下一状态 h_{n+1} 与条件停止概率 λ_n；以伯努利变量 Λ_n 构成两状态马尔可夫过程，整体停止步数服从几何分布 p_n = λ_n ∏_{j=1}^{n-1}(1-λ_j)。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Step recurrence and halting process",
+        "quote": "We derive this probability distribution\npn as a generalization of the geometric distribution:\n\nn−1\nY\n\npn = λn\n\nj=1\n(1 −λj)\n(2)\n\nwhich is a valid probability distribution if we integrate over an inﬁnite number of possible\ncomputation steps (N →∞).\nThe prediction ˆy ∼ˆY made by PonderNet is sampled from a random variable ˆY with\nprobability distribution P( ˆY = yn) = pn. In other words, the prediction of PonderNet is\nthe predict"
+      }
+    },
+    {
+      "point": "概率化预测：PonderNet 的预测是从分布 P(Ŷ=y_n)=p_n 中采样得到的“停止那一步”的预测，而非 ACT 式的跨步加权平均。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Step recurrence and halting process",
+        "quote": "In other words, the prediction of PonderNet is the prediction made at the step n at which it halts."
+      }
+    },
+    {
+      "point": "最大步数处理：训练时以最小累计停止概率定义 N（∑_{j=1}^{n} p_j > 1-ε，ε=0.05），评估时可设常数或不设限；并将剩余概率归一化或归入最后一步。",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Maximum number of pondering steps",
+        "quote": "N is then the smallest value of n such that Pn j=1 pj > 1 −ε, with the hyper-parameter ε positive near 0 (in our experiments 0.05)."
+      }
+    },
+    {
+      "point": "损失函数：总损失 = 重建项（各停止步预测损失的期望 ∑ p_n L(y, ŷ_n)）+ β 倍 KL 正则（停止分布 p_n 与截断几何先验 p_G(λ_p) 的 KL），正则既偏向先验步数又鼓励探索。",
+      "evidence": {
+        "page": 4,
+        "section": "2.4 Training loss",
+        "quote": "Banino, Balaguer, Blundell N X (3) L = n=1 pnL(y, ˆyn) +β KL(pn||pG(λp)) | {z } LReg | {z } LRec where L is a pre-deﬁned loss for the prediction (usually mean squared error, or cross- entropy); and λp is a hyper-parameter that deﬁnes a geometric prior distribution pG(λp) on the halting policy (truncated at N)."
+      }
+    },
+    {
+      "point": "评估采样：逐步从伯努利分布采样 Λ_n ~ B(p=λ_n) 决定继续或停止，停止即输出当前预测；达到 N 则强制停止并输出 y_N。",
+      "evidence": {
+        "page": 4,
+        "section": "2.5 Evaluation sampling",
+        "quote": "2.5 Evaluation sampling At evaluation, the network samples on a step basis from the halting Bernoulli random variable Λn ∼B(p = λn) to decide whether to continue or to halt."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "全可微、低方差且无偏的梯度估计：不同于 REINFORCE 的高方差，也不同于 ACT 只能经最后一步回传的有偏梯度。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "PonderNet is fully diﬀerentiable which allows for low-variance gradient estimates (unlike REINFORCE)."
+      }
+    },
+    {
+      "point": "对先验超参数 λ_p 鲁棒：奇偶校验任务中仅当 λ_p=0.9（先验平均约 1 步）时失败，λ_p=0.1 时网络能自行收敛到约 3 步；而 ACT 仅在少数 τ 配置下可解且种子间方差大。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Parity",
+        "quote": "In ﬁgure 2b we show that the only case where PonderNet could not solve the task is when the prior (λp) was set to 0.9, that is when the average number of thinking steps given as prior was roughly 1 (1/0.9)."
+      }
+    },
+    {
+      "point": "计算更省且精度更高：奇偶校验任务上优于 ACT 且思考时间更少、训练总计算更少；bAbI 上以 1658 步对 UT 的 10161 步匹配 SOTA。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Parity",
+        "quote": "In ﬁgure 1a we can see that PonderNet achieved better accuracy than ACT on the parity task and it did so with a more eﬃcient use of thinking time (1a at the bottom)."
+      }
+    },
+    {
+      "point": "外推能力：在 1–48 元素上训练、49–96 元素上评估的奇偶校验外推中接近完美，ACT 停留在随机水平，且思考步数自动增至约 5 步。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 Parity",
+        "quote": "Figure 1b shows that PonderNet was able to achieve almost perfect accuracy on this hard extrapolation task, whereas ACT remained at chance level."
+      }
+    },
+    {
+      "point": "易于改造现有循环架构：只需给步函数增加一个停止单元并在损失中加一项。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 7,
+        "section": "4 Discussion",
+        "quote": "Finally, adapting existing recurrent architectures to work with PonderNet is very easy: it simply requires to augment the step function with an additional halting unit, and to add an extra term to the loss."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "奇偶校验（parity）任务，64 维输入，与 ACT 对比，N=20，β=0.01，λ_p 在 (0,1] 均匀采样 10 个值。",
+      "result": "PonderNet 精度优于 ACT 且思考时间更少、训练总计算更少；仅 λ_p=0.9 时失败。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Parity",
+        "quote": "Moreover, if we consider the total computation time during training (ﬁgure 1c) we can see that, in comparison to ACT, PonderNet employed less computation and achieved higher score."
+      }
+    },
+    {
+      "setting": "奇偶校验外推：96 维输入，训练用 1–48 个非零元素，评估 49–96。",
+      "result": "PonderNet 接近完美，ACT 为随机水平；PonderNet 思考步数增至约 5 步。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 Parity",
+        "quote": "It is interesting to see how PonderNet increased its thinking time to 5 steps, which is almost twice as much as the ones in the interpolation set (see Fig."
+      }
+    },
+    {
+      "setting": "bAbI 20 任务联合 10k 训练集，Transformer+PonderNet 对比 Memory Networks、DNC、Universal Transformer。",
+      "result": "平均误差 0.15±0.9、解决 20 个任务，匹配 SOTA 且更快、平均误差更低；计算步数 1658 对 UT 的 10161。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 bAbI",
+        "quote": "Our model is able to match state of the art results, but it achieves them faster and with a lower average error."
+      }
+    },
+    {
+      "setting": "配对联想推理（PAI）任务，序列长度 3（A-B-C），对比 UT 与 MEMO。",
+      "result": "A-C 间接查询准确率 97.86(3.78)，接近 MEMO 的 98.26(0.67)，高于 UT 的 85.60。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Paired associative inference",
+        "quote": "More interestingly, our model although is using the same architecture as UT (Dehghani et al., 2018) is able to achieve higher accuracy."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "组合多个 PonderNet 模块时网络规模随模块数指数增长，因为损失需以每个模块在各步停止为条件估计；ACT 则可线性串联。",
+      "evidence": {
+        "page": 10,
+        "section": "Appendix A.2 Training loss",
+        "quote": "However, the network size when chaining PonderNet modules grows exponentially because the loss would need to be estimated conditioned on each PonderNet module halting at each step."
+      }
+    },
+    {
+      "point": "相比 ACT 的单一 τ，PonderNet 引入两个损失超参数 λ_p 与 β，二者作用并不等价。",
+      "evidence": {
+        "page": 10,
+        "section": "Appendix A.2 Training loss",
+        "quote": "In PonderNet we have introduced two loss hyper-parameters λp and β, in comparison to a single hyper-parameter τ in ACT that trades-oﬀaccuracy with computational complexity."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖奇偶校验、bAbI 与 PAI 三类任务，未在大规模视觉或语言建模基准上验证，泛化性证据有限。",
+    "Wiki 推断：评估阶段按伯努利采样停止，预测具有随机性，原文未报告多次采样的方差或置信区间。",
+    "Wiki 推断：训练时 N 由累计停止概率阈值 ε=0.05 决定，该阈值对训练成本与稳定性的影响原文未做消融。"
+  ],
+  "concepts": [
+    "PonderNet",
+    "Adaptive Computation Time",
+    "geometric halting distribution",
+    "KL regularization to geometric prior",
+    "pondering steps",
+    "Universal Transformer"
+  ],
+  "research_questions": [
+    "如何端到端地学习每个输入所需的计算步数，同时保持梯度无偏且低方差？",
+    "概率化停止策略相比 ACT 的确定性加权平均，在精度、计算成本与超参数鲁棒性上有何差异？",
+    "自适应计算能否带来训练分布之外的外推能力？"
+  ],
+  "study_questions": [
+    "PonderNet 中 p_n 为什么构成合法概率分布？它与 ACT 的 λ_n 在含义上有何不同？",
+    "损失中的 KL 正则项为何能同时起到偏向先验步数和鼓励探索的作用？",
+    "在奇偶校验外推实验中，PonderNet 思考步数增加说明了什么？这与 ACT 停留在随机水平的原因可能是什么？"
+  ],
+  "audit_notes": [
+    "程序预审指出的 method[0].evidence 引文未在 page 3 验证：原文 page 3 公式 (2) 为 p_n = λ_n ∏_{j=1}^{n-1}(1-λ_j)，卡片引文缺少下标与上标格式，已修正为与原文一致的短句。",
+    "程序预审指出的 method[3].evidence 引文未在 page 4 验证：原文 page 4 公式 (3) 为 L = ∑_{n=1}^{N} p_n L(y, ŷ_n) + β KL(p_n || p_G(λ_p))，卡片引文缺少求和上下限与花体 L 格式，已修正为与原文一致的短句。",
+    "程序预审指出的 experiments[3].evidence 引文未在 page 7 验证：原文 page 7 正文为 'our model although is using the same architecture as UT (Dehghani et al., 2018) is able to achieve higher accuracy.'，卡片引文缺少括号内引用，已修正为与原文一致的短句。",
+    "作者单位映射：原文 page 1 明确三位作者均属 DeepMind London, UK，卡片映射正确，未修改。",
+    "未发现其他无法由原文支持的事实性内容；wiki_limitations 已标注为 Wiki 推断，保留。"
+  ],
+  "audit_issues": []
+}

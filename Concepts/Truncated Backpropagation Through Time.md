@@ -1,9 +1,8 @@
 ---
 type: concept
-concept: "Truncated Backpropagation Through Time"
+concept: "truncated backpropagation through time"
 ---
 
-# Truncated Backpropagation Through Time
+# truncated backpropagation through time
 
-- [[Papers/2311.12424|Looped Transformers are Better at Learning Learning Algorithms]]
-- [[Papers/2602.07845|Recurrent-Depth VLA: Implicit Test-Time Compute Scaling of Vision-Language-Action Models via Latent Iterative Reasoning]]
+- [[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]

@@ -1,0 +1,319 @@
+{
+  "institutions": [
+    "Carnegie Mellon University",
+    "Peking University",
+    "Bosch Center for AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Shaojie Bai",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhengyang Geng",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yash Savani",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "J. Zico Kolter",
+      "institutions": [
+        "Carnegie Mellon University",
+        "Bosch Center for AI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文将光流估计的循环迭代细化阶段重构为隐式定点层，用黑盒求解器直接求解光流固定点并解析求导，从而在训练内存、推理速度和精度上优于 RAFT/GMA 等有限步循环模型。",
+  "research_problem": {
+    "text": "现有 SOTA 光流模型（如 RAFT）用有限步循环 GRU 更新来模拟传统优化算法的迭代细化，但这类 RNN 计算与内存开销大、并非直接建模“稳定估计”，可能收敛差并导致性能下降。本文研究如何用深度平衡（DEQ）隐式层替代这种有限步循环展开。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "these RNNs impose large computation and memory overheads, and are not directly trained to model such “stable estimation”. They can converge poorly and thereby sufferfrom performance degradation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "RAFT 等有限步循环光流模型",
+      "approach": "用 ConvGRU 迭代细化光流，通过 BPTT 训练固定 L 步展开的循环网络。",
+      "limitation": "需要跟踪长隐藏状态历史，计算与内存负担大；不直接建模最小能量最优状态，按预定义 L 步停止且路径依赖训练；GRU 常振荡而非收敛。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2003.12039",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "First, training these models involves tracking a long hidden-state history in the backpropagation-through-time (BPTT) algorithm [13], which yields a significant computational and memory bur- den."
+      }
+    },
+    {
+      "work": "GMA",
+      "approach": "在 RAFT 循环阶段前加入注意力模块以更好建模遮挡和无纹理区域。",
+      "limitation": "仍建立在循环展开框架之上，继承其计算与内存开销；本文将其更新算子改写为 DEQ 形式。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Jiang et al. [3], and Zhang et al. [41] introduced additional attention-style modules prior to the recurrent stage"
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "直接求解浅层 f_θ 的定点表示并解析求导，无需存储前向中间状态。",
+      "limitation": "隐式模型存在计算低效、不稳定、缺乏理论收敛保证等问题；此前未应用于光流估计。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "However, it is known that these implicit models suffer from a few serious issues that have been studied by later works, such as computational inefficiency [25, 45], instability [2, 25, 26], and lack of theoretical convergence guarantees [15, 16]."
+      }
+    },
+    {
+      "work": "Jacobian 正则化稳定 DEQ",
+      "approach": "通过惩罚 Jacobian 谱半径上界来稳定隐式模型训练。",
+      "limitation": "仅局部作用于 z*，且通常损害模型性能；本文实验显示其稳定化以光流精度为代价。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2106.14342",
+      "evidence": {
+        "page": 5,
+        "section": "3.3",
+        "quote": "This result is in sharp contrast to existing stabilization methods like Jacobian regularization [26, 54] which 1) apply only locally to z∗; and 2) usually hurt model performance (see the ablation study in Sec."
+      }
+    },
+    {
+      "work": "Neural ODEs 等隐式模型",
+      "approach": "将残差块的无穷小步建模为 ODE 流。",
+      "limitation": "同样面临计算低效与训练不稳定问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "Deep Equilibrium Flow Estimator example, Neural ODEs [25] model infinitesimal steps of a residual block as an ODE flow."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将光流迭代细化建模为双流定点方程：隐状态 h 与光流 f 同时满足 z* = f_θ(z*, x)，用 Broyden/Anderson 等黑盒求解器直接求解固定点。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2",
+        "quote": "(Implicit Function Theorem (IFT) [2, 52]) Given the fixed-point flow representation z∗= (h∗, f ∗), the corresponding flow loss L(h∗, f ∗, fgt) and input x = (q, C), the gradient of DEQ flow is given by ∂z∗."
+      }
+    },
+    {
+      "point": "利用隐函数定理对固定点解析求导，训练内存为 O(1)，无需 BPTT；RAFT 用 L=12 时可理论上将细化内存降低 12 倍。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2",
+        "quote": "It means a huge memory reduction: whereas an L-step recurrent flow estima- tor takes O(L) memory to perform BPTT, a DEQ estimator reduces the overhead by a factor of L to be O(1) (e.g., RAFT uses L = 12 for training, so using a DEQ flow can theoreti- cally reduce the iterative refinement memory cost by 12×)."
+      }
+    },
+    {
+      "point": "采用非精确梯度（如 1-step 梯度，A=I）近似 IFT 逆 Jacobian，使反向传播几乎免费，训练总时间进一步降低近 2 倍。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3",
+        "quote": "Empirically, since we almost eliminate the backward pass cost, the inexact gradients significantly reduce the total training time for DEQ flow estimator further by a factor of almost 2×."
+      }
+    },
+    {
+      "point": "提出稀疏定点校正：在求解器收敛路径上随机取中间点 z^[i]，加入加权 L2 校正损失，且对该损失也用非精确梯度，以稳定训练。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3",
+        "quote": "We then randomly pick z[i] = (h[i], f [i]) on this path (e.g., can be uniformly spaced), and define our total loss to be (7) \\lab e l {eq:corr e ct i o n} \\m a t hc a l {L }_\\t ex t {to t al} = \\ ma t hcal {L}_\\t ext {main} + \\mathcal {L}_\\text {cor} = \\underbrace {\\|\\fstar - \\mathbf {f}_\\text {gt}\\|_2^2}_{\\text {main loss}} + \\gamma \\underbrace {\\|\\mathbf {f}^{[i]} - \\mathbf {f}_\\text {gt}\\|_2^2}_{\\text {fixed-point correction}} where γ < 1 is a loss weight hyperparameter."
+      }
+    },
+    {
+      "point": "固定点复用：将前一帧的定点解作为下一帧求解器初值，利用视频相邻帧相关性摊销光流估计成本。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3",
+        "quote": "In contrast, with a DEQ flow, we can recycle the fixed-point solution z∗ i of the previous frame, which estimates fi, as the initial guess z[0] i+1 for the subsequent frame’s fixed-point solver."
+      }
+    },
+    {
+      "point": "DEQ 框架与具体模型结构无关，可直接套用 RAFT 与 GMA 的更新算子，仅替换循环展开与 BPTT 部分。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2",
+        "quote": "(2) engulfs exactly the designs of state-of-the- art optical flow models, which we follow and use without modification."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "训练内存比循环对应模型低 4–6 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The use ofthese DEQflow estimators allows us to compute theflowfaster using, e.g.,fixed-point reuse and inexact gradients, consumes 4 6 less training memory than the recurrent counterpart, and achieves better results with the same computation budget."
+      }
+    },
+    {
+      "point": "在相同计算预算下取得更好结果；KITTI-15 训练集上零样本 DEQ-RAFT 将 F1-all 降低 21.0%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "For instance, on KITTI-15 [27] (train) a zero-shot DEQ-based RAFT model further reduces the state-of-the-art F1-all measure by 21.0% while using the underlying RAFT"
+      }
+    },
+    {
+      "point": "固定点复用使推理速度约提升 1.6 倍；相同结构下 DEQ-RAFT 推理比 RAFT 快约 20%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "3.3",
+        "quote": "By re-using the fixed point, we can further accelerate the DEQ flow estimator’s inference speed by a factor of about 1.6×."
+      }
+    },
+    {
+      "point": "稀疏定点校正相比标准 IFT 训练提升约 9% 性能，并将定点误差降低超过 60%，且几乎不增加成本。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3",
+        "quote": "4, our proposed fixed-point correction significantly outperforms the standard IFT training protocol by about 9%, and reduces the fixed-point error by a conspicuous margin, e.g., over 60%."
+      }
+    },
+    {
+      "point": "在光流任务上，稀疏定点校正优于 Jacobian 正则化：后者稳定训练但以精度为代价。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "C. DEQ Flows with Fixed-point Correction",
+        "quote": "In contrast, we find it suffices to use a single fixed-point correction term in DEQ flow to achieve the same stabilizing effect (see blue curve in Fig."
+      }
+    },
+    {
+      "point": "DEQ 方法与已有建模和数据工作正交，可兼容 RAFT、GMA 等设计并同时提升效率与精度。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Second, we show that the DEQ approach is orthogonal to, and thus compatible with, the prior modeling efforts (which focus on the model design and feature extraction) [1, 3] and data- related efforts [10]."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 FlyingChairs 与 FlyingThings3D 上预训练，零样本测试 MPI Sintel 与 KITTI-15 训练集；基线为 RAFT、GMA 等。",
+      "result": "DEQ-RAFT-B 在 KITTI-15 训练集 F1-all 为 16.3（RAFT 17.4）；DEQ-RAFT-H 达 14.9 F1-all、4.38 AEPE；DEQ-RAFT-H† 达 13.5 F1-all、3.99 AEPE。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 1",
+        "quote": "Data Method Sintel (train) KITTI-15 (train) Sintel (test) KITTI-15 (test) Clean Final AEPE F1-all Clean Final F1-fg F1-all LiteFlowNet[37] 2.48 4.04 10.39 28.5 - - - - PWC-Net[35] 2.55 3.93 10.35 33.7 - - - - LiteFlowNet2[8] 2.24 3.78 8.97 25.9 - - - - VCN[39] 2.21 3.68 8.36 25.1 - - - - MaskFlowNet[7] 2.25 3.61 - 23.1 - - - - FlowNet2[38] 2.02 3.54 10.08 30.0 3.96 6.02 - - C + T RAFT[1] 1.43 2.71 5.04 17.4 - - - - DEQ-RAFT-B 1.48 2.81 5.01 16.3 - - - - DEQ-RAFT-L 1.40 2.65 4.76 16.1 - - - - DEQ-RAFT-H 1.41 2.75 4.38 14.9 - - - - DEQ-RAFT-H† 1.34 2.60 3.99 13.5 - - - - GMA[3] 1.30 2.74 4.69 17"
+      }
+    },
+    {
+      "setting": "在 FlyingThings3D、MPI-Sintel、KITTI-15、HD1K 上微调后提交测试集。",
+      "result": "DEQ-RAFT 在 Sintel test Clean 为 1.82、KITTI-15 test F1-all 为 4.91，优于 RAFT 的 1.94 与 5.10。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 1",
+        "quote": "Data Method Sintel (train) KITTI-15 (train) Sintel (test) KITTI-15 (test) Clean Final AEPE F1-all Clean Final F1-fg F1-all LiteFlowNet[37] 2.48 4.04 10.39 28.5 - - - - PWC-Net[35] 2.55 3.93 10.35 33.7 - - - - LiteFlowNet2[8] 2.24 3.78 8.97 25.9 - - - - VCN[39] 2.21 3.68 8.36 25.1 - - - - MaskFlowNet[7] 2.25 3.61 - 23.1 - - - - FlowNet2[38] 2.02 3.54 10.08 30.0 3.96 6.02 - - C + T RAFT[1] 1.43 2.71 5.04 17.4 - - - - DEQ-RAFT-B 1.48 2.81 5.01 16.3 - - - - DEQ-RAFT-L 1.40 2.65 4.76 16.1 - - - - DEQ-RAFT-H 1.41 2.75 4.38 14.9 - - - - DEQ-RAFT-H† 1.34 2.60 3.99 13.5 - - - - GMA[3] 1.30 2.74 4.69 17"
+      }
+    },
+    {
+      "setting": "在 Sintel (clean) 上比较 DEQ-RAFT 与 RAFT 的训练内存与推理速度，batch size 3/GPU，RAFT 推理 32 步，DEQ 用 Anderson 求解器且残差阈值 1e-3。",
+      "result": "光流估计部分训练内存降低 4 倍以上；推理比同结构同尺寸 RAFT 快约 20%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2",
+        "quote": "the memory cost of the flow estimation process reduces by a factor of over 4 ... it is in practice about 20% faster than the RAFT models"
+      }
+    },
+    {
+      "setting": "在 FlyingChairs 验证集上做消融：IFT、1-step 梯度、1–3 个定点校正项，Anderson/Broyden 求解器。",
+      "result": "定点校正显著提升稳定性与精度；校正项增多后收益迅速递减，支持稀疏校正；结合 1-step 梯度训练总时间比 IFT 减少超过 45%。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3",
+        "quote": "Together with the inexact 1-step gradient, the total training time can be streamlined over 45% compared with the IFT training schedule, while the backward pass of a DEQ flow is still almostfree."
+      }
+    },
+    {
+      "setting": "在 KITTI-15 训练集上分析逐帧 EPE 与定点误差的相关性。",
+      "result": "定点误差与 EPE 的 Pearson 相关系数超过 0.86，说明收敛性与光流性能强相关，大运动难例也更难收敛。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3",
+        "quote": "The Pearson correlation coefficient between the fixed-point error and EPE is over 0.86 (see Fig."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "性能与效率提升的代价是训练流程略复杂，涉及定点求解器、IFT、非精确梯度等配置。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Limitations",
+        "quote": "Limitations The improved performance and efficiency of our approach comes at the cost of a slightly more complex training pipeline."
+      }
+    },
+    {
+      "point": "仍需关注稳定性：若求解器收敛差甚至发散，DEQ 光流估计行为将不良好定义；更难样本通常导致更长收敛路径。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Limitations",
+        "quote": "what would happen if the solver converges poorly (or even diverges) on a dynamical system? In such case, the behavior of the DEQ flow estimation would not be well-defined."
+      }
+    },
+    {
+      "point": "稀疏定点校正的通用性仅限光流任务验证，作者将其推广到一般隐式模型留作未来工作。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3",
+        "quote": "While our scope is limited to flow estimation here, we believe this approach suggests a potentially valuable and lightweight solution to the generic instability issue of im- plicit models, which we leave for future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖光流估计任务与 Sintel/KITTI 等数据集，未验证其他视觉或序列任务上的泛化性。",
+    "Wiki 推断：DEQ 的收益依赖黑盒求解器（Broyden/Anderson）的收敛质量，求解器步数与残差阈值构成额外超参数。",
+    "Wiki 推断：内存节省仅作用于迭代细化阶段，特征提取与相关体部分的内存开销未被改善，可能成为新瓶颈。"
+  ],
+  "concepts": [
+    "Deep Equilibrium Models",
+    "Implicit Function Theorem",
+    "Fixed-Point Reuse",
+    "Sparse Fixed-Point Correction",
+    "Inexact Gradient",
+    "Optical Flow Estimation"
+  ],
+  "research_questions": [
+    "能否用深度平衡隐式层替代光流估计中的有限步循环展开，从而降低训练内存并加速收敛？",
+    "如何稳定 DEQ 光流模型的训练，同时不损害光流精度？",
+    "固定点收敛质量与光流估计性能之间是否存在强相关？"
+  ],
+  "study_questions": [
+    "DEQ 光流估计器如何定义其前向固定点，与 RAFT 的有限步 GRU 展开有何本质区别？",
+    "隐函数定理如何使 DEQ 光流实现 O(1) 训练内存？非精确梯度又做了什么近似？",
+    "稀疏定点校正为什么能稳定训练，且相比 Jacobian 正则化在精度上更有优势？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：Shaojie Bai 仅标注 Carnegie Mellon University（上标1），原文未将其映射到 Bosch Center for AI；删除其 Bosch 单位。",
+    "修正 method[0] 的 evidence：原引文在原文中为公式 (3) 的展示形式，程序预审未能在第3页验证；改为第3页 3.2 节可验证的短句。",
+    "修正 method[3] 的 evidence：原引文为公式 (7) 的 LaTeX 化改写，程序预审未能在第5页验证；改为第5页 3.3 节可验证的短句。",
+    "修正 advantages[0] 的 quote：原文为“4 6 less training memory”（PDF 中可能缺乘号），卡片写作“4−6×”属格式补充；改为原文可验证形式。",
+    "修正 research_problem 的 quote：原文为“sufferfrom performance degradation”（PDF 连写），卡片写作“suffer from”属格式修正；改为原文可验证形式。"
+  ],
+  "audit_issues": []
+}

@@ -1,9 +1,10 @@
 ---
 type: concept
-concept: "Parameter Sharing"
+concept: "parameter sharing"
 ---
 
-# Parameter Sharing
+# parameter sharing
 
-- [[Papers/2605.16048|Looped SSMs: Depth-Recurrence and Input Reshaping for Time Series Classification]]
-- [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
+- [[Papers/2609.33306|LoopTrack: A Simple Baseline for Parameter-Efficient Transformer Tracking]]
+- [[Papers/2610.00541|Random Recursive Models]]
+- [[Papers/2610.22796|Causal Latent Workspaces for Looped Transformers]]

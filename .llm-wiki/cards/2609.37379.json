@@ -1,0 +1,329 @@
+{
+  "institutions": [
+    "HKUST (GZ)",
+    "StepFun",
+    "SJTU",
+    "UCAS",
+    "THU"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yulong Huang",
+      "institutions": [
+        "HKUST (GZ)"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chen Jiang",
+      "institutions": [
+        "StepFun"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhanpeng Zhou",
+      "institutions": [
+        "SJTU"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hongtao Zhang",
+      "institutions": [
+        "UCAS"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tianyu Li",
+      "institutions": [
+        "THU"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tianyu He",
+      "institutions": [
+        "StepFun"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiangyu Zhang",
+      "institutions": [
+        "StepFun"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bojun Cheng",
+      "institutions": [
+        "HKUST (GZ)"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "该文把循环 Transformer 的隐藏状态视为随深度更新的 fast weight，用投影、局部目标与优化器更新规则统一推导循环转移，并据此提出 OperLoop，在匹配训练 FLOPs 下提升生成类平均表现。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复使用共享块在参数高效的前提下扩展有效深度，但如何设计有效的循环转移（recurrent transition）缺乏统一原则；现有转移机制与具体架构紧密耦合，难以比较或推导通用改进原则。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "However, the principles for designing effective loop transitions remain poorly understood."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers / Universal Transformers / ALBERT 式跨层参数共享",
+      "approach": "重复应用共享 Transformer 块或跨层共享参数，以增加有效深度而不按比例增加唯一参数。",
+      "limitation": "原文未明确说明这些工作本身的不足；本文的切入点是其循环转移机制与架构耦合、缺乏统一设计原则。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "They repeatedly reuse shared blocks without proportionally increasing the unique parameters (Dehghani et al., 2019; Lan et al., 2020)."
+      }
+    },
+    {
+      "work": "Parcae（结构化状态转移）",
+      "approach": "在 vanilla 循环转移上加入结构化状态空间模型，用对角衰减算子 Ā 与输入增益 B̄ 控制状态保留与注入。",
+      "limitation": "在优化视角下其投影使用 Ā，但梯度更新应含 Ā^⊤，存在 input-map mismatch（省略了 Ā^⊤）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 MAPPING LOOP TRANSITIONS",
+        "quote": "10 uses the matrix product of the transposed input map and the output error: Parcae omits $\\bar { \\mathbf { A } } ^ { \\top }$ , while HyperLoop uses separate $\\mathbf { H } _ { l } ^ { \\mathrm { p r e } }$ and $\\mathbf { H } _ { l } ^ { \\mathrm { { \\bar { p } o s t } } }$ ."
+      }
+    },
+    {
+      "work": "HyperLoop（扩展状态转移）",
+      "approach": "把循环状态扩展为 r 条并行流，用 H^pre、H^post、H^res 在读入、写出与残差混合之间做状态相关变换。",
+      "limitation": "读入映射 H^pre 与写出映射 H^post 分离，与梯度更新要求的转置关系不一致，需要 input-map alignment。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21254",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 MAPPING LOOP TRANSITIONS",
+        "quote": "10 uses the matrix product of the transposed input map and the output error: Parcae omits $\\bar { \\mathbf { A } } ^ { \\top }$ , while HyperLoop uses separate $\\mathbf { H } _ { l } ^ { \\mathrm { p r e } }$ and $\\mathbf { H } _ { l } ^ { \\mathrm { { \\bar { p } o s t } } }$ ."
+      }
+    },
+    {
+      "work": "Delta 线性注意力 / Delta 规则记忆更新",
+      "approach": "沿上下文轴用 delta 规则修正循环记忆，目标由线性投影显式生成 value 向量。",
+      "limitation": "沿上下文轴而非深度轴；且目标由显式线性投影生成，而本文的循环块隐式预测目标表示。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "4 OPTIMIZER-GUIDED LOOP DESIGN",
+        "quote": "The main distinction is that the looped block implicitly predicts the target representation, whereas Delta-based Linear Attention explicitly generates the value vector through linear projections."
+      }
+    },
+    {
+      "work": "将前向计算解释为梯度下降的优化视角工作（如 LISTA、学习型优化器、TTT 层）",
+      "approach": "把展开迭代、共享线性变换或循环隐藏状态解释为优化更新，并用优化算法启发网络结构。",
+      "limitation": "本文采取相反方向：以优化器更新作为构造原则，从投影与局部目标推导深度轴循环转移；原文未直接指摘这些工作的缺陷。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 15,
+        "section": "A EXTENDED RELATED WORK",
+        "quote": "Our framework takes the reverse direction: we use an optimizer update as a construction principle to derive depth-axis loop transitions from a projection and a local objective."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "统一框架：把循环隐藏状态 Y_l 视为随深度更新的 fast weight，循环转移由三部分组成——投影 o_l = H^in_l Y_l + b_l、局部目标 L = f(o_l)、以及带权重衰减的梯度更新规则。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 AN OPTIMIZATION VIEW OF LOOPED TRANSFORMERS",
+        "quote": "Models Ouro (Zhu et al., 2025) Huginn (Geiping et al., 2025) Parcae (Prairie et al., 2026) HyperLoop (Zeitoun et al., 2026) Original loop transitions Loop yl+1 = Blocksθ(ol) yl+1 = Blocksθ(ol) yl+1 = Blocksθ(ol) Yl+1 = Hres l Yl+ (Hpost l )⊤Blocksθ(ol) Projection ol = yl ol = yl + e ol = ¯Ayl + ¯Be ol = Hpre l Yl Optimization mapping to Wi+1 = (1 −λη) Wi −η (x⊤f ′) λ 1 1 1 I −Hres l η 1 1 1 1 x I I I(Mismatch with ¯A) Hpost l (Mismatch with Hpre l ) f ′(ol) −Blocksθ(ol) −Blocksθ(ol) −Blocksθ(ol) −Blocksθ(ol) W yl ∈Rd yl ∈Rd yl ∈Rd Yl ∈Rr×d 3.2 AN OPTIMIZATION VIEW OF LOOPED TRANSFORMERS To bui"
+      }
+    },
+    {
+      "point": "Proposition 1 给出闭式转移：Y_{l+1} = (I - η_l Λ_l) Y_l - η_l (H^in_l)^⊤ f'(o_l)，其中 η_l 为自适应步长、Λ_l 为权重衰减算子。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 AN OPTIMIZATION VIEW OF LOOPED TRANSFORMERS",
+        "quote": "\\mathbf { Y } _ { l + 1 } = \\left(\\mathbf {I} _ {d _ {1}} - \\eta_ {l} \\boldsymbol {\\Lambda} _ {l}\\right) \\mathbf { Y } _ {l} - \\eta_ {l} \\left(\\left(\\mathbf {H} _ {l} ^ {\\mathrm {in}}\\right) ^ {\\top} f ^ { \\prime } (\\boldsymbol {o} _ {l})\\right)"
+      }
+    },
+    {
+      "point": "共享循环块被解释为隐式目标预测器：t_l = Blocks_θ(o_l)；在负内积目标 L = -⟨o_l, t_l⟩ 下 f'(o_l) = -Blocks_θ(o_l)，从而把 vanilla 循环恢复为 η=1、Λ=I 的特例。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 MAPPING LOOP TRANSITIONS",
+        "quote": "Vanilla Loop is a special case of the optimizer update rule."
+      }
+    },
+    {
+      "point": "映射现有转移后发现 Parcae 与 HyperLoop 存在 input-map mismatch，并构造对齐变体：Parcae 改为 y_{l+1} = Ā^⊤ Blocks_θ(Ā y_l + B̄ e)，HyperLoop 令 H^post = H^pre。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 CONTROLLED STUDY OF OPTIMIZER-ALIGNED LOOP TRANSITIONS",
+        "quote": "Specif- ically, input-map alignment enforces the transpose relationship between the read and write maps required by the corresponding gradient update."
+      }
+    },
+    {
+      "point": "OperLoop：在 HyperLoop 扩展状态上改用 delta 目标 L = ½‖o_l - t_l‖²，得到 Y_{l+1} = (I - η_l Λ_l) Y_l + η_l (H^in_l)^⊤(Blocks_θ(o_l) - o_l)，并显式引入权重衰减、自适应步长与 delta 目标。",
+      "evidence": {
+        "page": 2,
+        "section": "4 OPTIMIZER-GUIDED LOOP DESIGN",
+        "quote": "We then derive OperLoop using this optimization framework."
+      }
+    },
+    {
+      "point": "状态相关的输入映射、衰减算子与因果步长均由控制器参数化：步长 η_l = σ(a^lr·(W^lr Z_l)+b^lr)·η_{l-1} 单调递减，Λ_l 为对角 sigmoid 衰减，H^in_l 为 sigmoid 读入映射，Z_l = RMSNorm(flatten(Y_l))。",
+      "evidence": {
+        "page": 5,
+        "section": "4 OPTIMIZER-GUIDED LOOP DESIGN",
+        "quote": "(12) We parameterize the state-dependent input map Hin l , decay operator Λl and step size ηl as follows: ηl = σ \u0000 alr · \u0000 WlrZl \u0001 + blr\u0001 · ηl−1 ∈R, (13) Λl = Diag \u0000 σ \u0000 awd · \u0000 WwdZl \u0001 + bwd\u0001\u0001 ∈Rr×r, (14) Hin l = σ \u0000 ain · \u0000 WinZl \u0001 + bin\u0001 ∈R1×r, (15) where the causal step size decreases monotonically with ηl = σ·ηl−1 and is initialized with η−1 = 1."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "提出统一优化框架，把多种循环转移（Vanilla、Huginn、Parcae、HyperLoop、RecurrentGPT、Recirculation 等）纳入同一投影—目标—更新规则形式，便于比较与设计。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "We develop a unified optimization framework that treats recurrent states as fast weights updated across the depth."
+      }
+    },
+    {
+      "point": "input-map 对齐在匹配训练 FLOPs 下降低训练损失与困惑度并提升平均常识准确率：HyperLoop 平均常识从 58.93 升至 59.47，且转移参数更少。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 CONTROLLED STUDY OF OPTIMIZER-ALIGNED LOOP TRANSITIONS",
+        "quote": "For example, HyperLoop improves average accuracy from 58.93 to 59.47 while using fewer transition parameters."
+      }
+    },
+    {
+      "point": "OperLoop 在匹配训练 FLOPs 下于两个规模上取得所比较循环模型中最高 overall 与 EM 平均，并较非循环基线以约一半参数把 EM 平均提升 1.69 与 1.04 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 MAIN DOWNSTREAM RESULTS",
+        "quote": "Relative to the non-looped baselines in Table 3, OperLoop uses approximately half the parameters while improving the EM average by 1.69 and 1.04 percentage points at the two scales."
+      }
+    },
+    {
+      "point": "消融显示 delta 目标与因果步长调度各自带来增益：去掉 delta 目标使 EM 平均从 25.58 降至 24.84；因果调度相对非因果调度提升 EM 平均 1.56 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 ABLATION STUDY",
+        "quote": "Relative to the non-causal schedule, it improves the EM average by 1.56 percentage points."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "MoE 骨干（SWA 与全注意力 3:1），非循环基线为 18 层 5B（600M 激活）与 32 层 10B（900M 激活）；循环变体采用 middle-loop 并匹配展开训练 FLOPs，参数约为基线 50%；序列长度 4096。",
+      "result": "在该匹配设置下比较循环变体可隔离循环转移的影响；所有 HyperLoop 与 OperLoop 变体使用 r=4 条并行流。",
+      "evidence": {
+        "page": 6,
+        "section": "5 EXPERIMENTS",
+        "quote": "Following HyperLoop (Zeitoun et al., 2026), each looped variant uses the middle-loop pattern and matches the unrolled training FLOPs of its non-looped baseline, with approximately 50% as many parameters."
+      }
+    },
+    {
+      "setting": "对齐研究：Parcae 与 HyperLoop 的原始转移 vs 对齐变体，18 层规模、300B token 量级。",
+      "result": "对齐后 Parcae 平均常识 59.14→59.29（+0.15），HyperLoop 58.93→59.47（+0.54），困惑度亦下降。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 CONTROLLED STUDY OF OPTIMIZER-ALIGNED LOOP TRANSITIONS",
+        "quote": "43.04 41.61 40.80 42.68 51.41 50.92 51.17 51.68 Alignment improves training loss, perplexity, and average commonsense accuracy for both Parcae and HyperLoop (Figure 2; Table 2)."
+      }
+    },
+    {
+      "setting": "主实验：5B/18L 与 10B/32L 两个规模，比较 Parcae、HyperLoop、OperLoop 与非循环基线，评测 Wikitext/Lambada PPL、常识 LL 任务与 GSM8K、HumanEval、MMLU、BBH 等 EM 任务。",
+      "result": "OperLoop 在两个规模上取得循环模型中最高 overall 与 EM 平均；但 PPL 与 LL 准确率上所有循环模型在两个规模均略逊于非循环基线。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 MAIN DOWNSTREAM RESULTS",
+        "quote": "For PPL and LL accuracy, all looped models perform slightly worse at both scales."
+      }
+    },
+    {
+      "setting": "计算扩展：Loop3 与 Loop6 分别训练并在各自训练深度评测，Loop6 的训练与推理计算为基线 1.67×。",
+      "result": "OperLoop 的 EM 平均从 25.58 升至 31.90，8-shot CoT GSM8K 从 17.13 升至 31.08；Loop6 在 Wikitext PPL 与 LL 准确率上仍落后非循环基线。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 ABLATION STUDY",
+        "quote": "For OperLoop, the EM average rises from 25.58 to 31.90, with 8-shot CoT GSM8K improving from 17.13 to 31.08."
+      }
+    },
+    {
+      "setting": "组件消融（Loop3）：delta 目标有无、因果/非因果/单位步长三种步长调度。",
+      "result": "去掉 delta 目标使 Wiki PPL 13.90→13.92、EM 平均 25.58→24.84；因果调度优于单位步长（EM +1.18）与非因果调度（EM +1.56）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 ABLATION STUDY",
+        "quote": "With the causal step-size schedule fixed, removing the delta objective worsens Wikitext PPL from 13.90 to 13.92 and Lambada PPL from 7.21 to 7.25, while lowering average commonsense accuracy from 59.77 to 59.36 and the EM average on generation tasks from 25.58 to 24.84 (Table 5)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "局部目标与用于端到端训练的因果语言建模损失不同，循环步长 η_l 也不同于训练学习率，衰减算子 Λ_l 不同于训练权重衰减系数；闭式转移只表示一次状态更新，并非局部目标的闭式极小点。",
+      "evidence": {
+        "page": 18,
+        "section": "E ADDITIONAL DETAILS OF THE OPTIMIZATION VIEW",
+        "quote": "The local objective differs from the causal language-modeling loss used to train model parameters."
+      }
+    },
+    {
+      "point": "推导中固定目标 t_l 仅为代数上得到闭式转移的约定，并不意味着训练时停止梯度；目标与状态相关映射在各循环步重新计算并端到端传播梯度。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 AN OPTIMIZATION VIEW OF LOOPED TRANSFORMERS",
+        "quote": "It does not imply that gradients are stopped during training."
+      }
+    },
+    {
+      "point": "Loop3 与 Loop6 分别训练并在各自训练深度评测，其比较同时改变了训练与推理计算，并非纯推理期扩展的对照。",
+      "evidence": {
+        "page": 16,
+        "section": "C MODEL AND TRAINING CONFIGURATION",
+        "quote": "Their comparison therefore changes both training and inference computation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 5B/18L 与 10B/32L 两个 MoE 规模及 300B/500B token 量级，未验证更大规模或非 MoE 骨干下的结论。",
+    "Wiki 推断：循环模型在 PPL 与常识 LL 准确率上仍略逊于非循环基线，优势主要体现在 EM 生成类平均，结论依赖评测口径。",
+    "Wiki 推断：OperLoop 的增益随任务与规模变化（如 5B 规模 ARC 低于基线），并非所有子任务一致提升。",
+    "Wiki 推断：框架分析依赖负内积或 delta 等特定局部目标与固定目标约定，其他目标形式下的映射与收益未被实验覆盖。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "fast weight",
+    "recurrent transition",
+    "input-map alignment",
+    "delta objective",
+    "OperLoop"
+  ],
+  "research_questions": [
+    "能否用统一的优化视角刻画循环 Transformer 的循环转移？",
+    "现有循环转移（Parcae、HyperLoop 等）与优化更新规则之间存在哪些不一致，对齐后是否提升性能？",
+    "由优化框架推导出的 OperLoop 能否在匹配训练 FLOPs 下优于循环与非循环基线？"
+  ],
+  "study_questions": [
+    "循环 Transformer 中的“循环转移”具体指什么？它与普通堆叠 Transformer 的逐层计算有何区别？",
+    "为什么把循环隐藏状态视为 fast weight 后，投影的读入映射与写出映射需要满足转置关系？Parcae 与 HyperLoop 分别在哪里违背了这一点？",
+    "OperLoop 的 delta 目标与负内积目标在更新信号上有何本质差异，消融结果如何支持这一设计选择？"
+  ],
+  "audit_notes": [
+    "修正 advantages[1].evidence：原引文在 page 6 无法验证，改为 page 7 的原文短句（该句位于 5.1 节正文，page 7 文本中可验证）。",
+    "作者单位映射经核对与 page 1 作者标注一致，未作改动。",
+    "其余事实性内容均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据事实。"
+  ],
+  "audit_issues": []
+}

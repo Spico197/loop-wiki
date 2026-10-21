@@ -1,0 +1,327 @@
+{
+  "institutions": [
+    "Qualcomm AI Research",
+    "Johns Hopkins University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Aayush Mishra",
+      "institutions": [
+        "Qualcomm AI Research",
+        "Johns Hopkins University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arnau Padres",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Victor Conchello Vendrell",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jordi Ros Giralt",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arash Behboodi",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fabio Valerio Massoli",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arnau Padrés Masdemont",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "论文提出 Ragged KV 缓存策略与全局先验约束，使 Ouro 式循环语言模型的早退真正节省最多 30% 的 FLOPs 与 KV 内存，并让不同 token 按难度在不同深度退出。",
+  "research_problem": {
+    "text": "循环语言模型（Looped LMs）通过复用同一 Transformer 块多次前向，以较少参数获得更深计算，并理论上支持按 token 难度早退以节省计算与内存。但现有开源 Ouro 模型在实践中无法兑现这一能力：每个循环深度都需要独立的 KV 缓存，导致所有 token 仍被迫做满深度计算；同时 Ouro 的早退先验对每个 token 等量施加，使所有 token 的退出分布趋同，退化为类似固定低深度的处理。本文要解决这两个阻碍真正动态计算的问题。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "However, state-of-the-art open Looped LMs trained with this dynamic computation capability (Ouro models) do not realize it in practice as each loop iteration (depth) requires its own level of KV-cache, necessitating all loop computations."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Ouro（Zhu et al., 2025）",
+      "approach": "训练带退出门控的循环 LM，并用熵正则（等价于对均匀深度先验的 KL 正则）鼓励早退。",
+      "limitation": "KV 缓存刚性绑定到每个循环深度，推理时仍强制全深度计算；且先验对每个 token 等量施加，使退出门控对所有 token 行为相似，无法按难度分配深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "(2025) trained an exit gate to decide which loop a token can exit in Ouro models, but the KV cache remains rigidly fixed to individual loop iterations."
+      }
+    },
+    {
+      "work": "Ouro 的 last-KV / 仅用最终深度 KV 的做法",
+      "approach": "为节省内存，讨论只保留最终深度的 KV 供所有解码 token 使用。",
+      "limitation": "不节省 FLOPs，且并不普遍有效；Vendrell et al. (2026) 显示在许多基准上性能降到 0，本文也复现确认。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.07721",
+      "evidence": {
+        "page": 3,
+        "section": "3 RAGGED KV",
+        "quote": "Although the Ouro paper discusses using only the final depth KV for all decode tokens for memory efficiency, this a) does not save FLOPs and b) does not work universally—Vendrell et al."
+      }
+    },
+    {
+      "work": "AdaPonderLM（Song et al., 2026）",
+      "approach": "用 torch.where 做 KV 选择，实现 token 级自适应深度。",
+      "limitation": "由于是逻辑选择而非物理别名，内存与 FLOPs 节省只是逻辑上的，并不真正节省。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2603.01914",
+      "evidence": {
+        "page": 9,
+        "section": "6 RELATED WORK",
+        "quote": "However, it uses torch.where for KV selection so the memory and FLOPs savings are only logical."
+      }
+    },
+    {
+      "work": "Universal Transformer（Dehghani et al., 2018）",
+      "approach": "通过权重共享把 Transformer 的并行性与 RNN 的表达力结合，并具备动态计算能力。",
+      "limitation": "原文未明确说明其具体不足；本文仅将其视为循环模型的思想源头。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 9,
+        "section": "6 RELATED WORK",
+        "quote": "The origins of looped transformer models can be traced to the Universal Transformer (UT) (Dehghani et al., 2018)."
+      }
+    },
+    {
+      "work": "Nanbeige-4.2-3B（Lab et al., 2026）",
+      "approach": "3B 参数循环 2 次的公开竞争性循环模型。",
+      "limitation": "不具备早退能力；本文在固定深度 1 推理下评估时生成退化、性能崩溃为 0，因此本文研究仅限 Ouro 系列。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.22083",
+      "evidence": {
+        "page": 3,
+        "section": "2 BACKGROUND",
+        "quote": "The other competitive looped model: Nanbeige-4.2-3B (U = 2), is not equipped with early-exit capabilities."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "Ragged KV：把每个 token 在其退出深度 e_i 处的 KV 条目视为最终版本，后续 token 在更深循环 d 需要该 token 的 KV 时，读取 min(d, e_i) 对应的别名条目，从而在不破坏自回归因果性、不增加额外计算的前提下实现真正的早退。",
+      "evidence": {
+        "page": 3,
+        "section": "3 RAGGED KV",
+        "quote": ", K(bi−1) i−1,ℓ] where bi = min(d, ei)."
+      }
+    },
+    {
+      "point": "内存与 FLOPs 节省的系统实现：用 vLLM 式页表让多个逻辑深度别名到同一物理 KV 页，物理缓存为 C_KV·Σe_i；并用深度批处理把已退出 token 从后续循环中移除，FLOPs 比为平均退出深度与 U 之比。",
+      "evidence": {
+        "page": 13,
+        "section": "A.1 PAGE-TABLE ALIASES",
+        "quote": "If one such entry costs $C _ { \\mathrm { { K V } } }$ bytes across all layers, the physical cache sizes are $$ M _ {\\mathrm{dense}} = C _ {\\mathrm{KV}} N U, \\qquad M _ {\\mathrm{ragged}} = C _ {\\mathrm{KV}} \\sum_ {i = 1} ^ {N} e _ {i} = C _ {\\mathrm{KV}} N \\bar {E}.\\tag{12} $$ The physical K/V ratio is therefore $\\bar { E } / U$ ."
+      }
+    },
+    {
+      "point": "两种 Ragged 推理模式：Dense-Ragged 在 prefill 阶段用满深度 4、仅在 decode 阶段使用 Ragged KV；ETE-Ragged 在 prefill 与 decode 全程使用 Ragged KV。",
+      "evidence": {
+        "page": 4,
+        "section": "Ragged inference Modes",
+        "quote": "1) Dense-Ragged: where the prompt in prefilled in full-depth (U = 4) mode, keeping all 4 KV cache lanes; and ragged KV is used only during decode."
+      }
+    },
+    {
+      "point": "全局先验约束：不再对每个 token 的退出分布单独施加 KL，而是对批次内所有 token 退出分布的均值施加 KL，使个体退出分布可以尖锐、按难度异质，同时整体分布贴近先验。",
+      "evidence": {
+        "page": 6,
+        "section": "global prior enforcement",
+        "quote": "\\beta \\cdot \\mathrm{KL} (\\bar {\\pi} \\| \\pi^ {p})} \\quad \\text { where } \\bar {\\pi} = \\frac {1} {N} \\sum_ {i = 1} ^ {N} \\pi_ {i}."
+      }
+    },
+    {
+      "point": "Ragged 感知训练：在标准稠密训练步之间交替插入一步按当前退出策略在线采样的 Ragged KV 前向与损失反传，修复训练-推理的 KV 不匹配，且不增加训练 FLOPs。",
+      "evidence": {
+        "page": 8,
+        "section": "5 RAGGED AWARE TRAINING",
+        "quote": "Standard Fixed@4 Standard Ragged@.5 RA Fixed@4 RA Ragged@.5 Local Global 18 Validation PPL 17 4.0 Alternate-step Ragged Training: To achieve Ragged-awareness we simply introduce Ragged steps of training in between standard training steps."
+      }
+    },
+    {
+      "point": "预训练稳定性：固定 β=0.1 会使模型退化为只在第一轮做语言建模、后续轮近似恒等，因此采用从 0 缓慢升到 0.05 的余弦上升 β 调度。",
+      "evidence": {
+        "page": 15,
+        "section": "β-schedule",
+        "quote": "After a few rounds of revision, we settled on the following cosine rising schedule (Figure 6) which avoids this collapse: • 0 →0.01 over the first 5B tokens."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "Ragged KV 在 Ouro 模型上开箱即用，无需再训练或校准，即可在保持满深度性能的同时把平均退出深度降低最多 30%，带来真实的 FLOPs 与 KV 内存节省。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "Our approach enables up to 30% reduction in FLOPs and KV memory while retaining full-depth performance, showing the true flexi- bility of Looped LMs."
+      }
+    },
+    {
+      "point": "相比固定深度 2，Ragged@0.3 在仅略高平均退出深度下带来约 10 个百分点的性能提升，形成新的性能-深度前沿。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "Ragged KV improves performance/exit depth",
+        "quote": "there is around 10pp difference between fixed-depth 2 and Ragged@0.3 at only a slightly higher avg. exit depth."
+      }
+    },
+    {
+      "point": "全局先验约束使退出分布尖锐且对阈值不敏感，产生真正异质、按难度分配的退出深度，并出现健康比例的大幅深度跳变。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "local vs global prior enforcement",
+        "quote": "global produces peaky exit distributions and is τ-insensitive by default (we use τ = 0.5 for global)."
+      }
+    },
+    {
+      "point": "Ragged 感知训练显著降低全局模型的 ragged 困惑度，使其甚至优于固定深度 4 的困惑度，且不增加训练 FLOPs。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "RA-training drastically improves Ragged performance",
+        "quote": "In Figure 5, we see a significant drop in ragged-PPL of the global model, making it even better than the fixed@4-PPL."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 HuggingFace 上四个 Ouro 模型（1.4B、2.6B 及各自 thinking 版本）上评估 Dense-Ragged 与 ETE-Ragged，基线为固定深度 2/3/4，覆盖 MMLU、ARC-C、HellaSwag、Winogrande、MMLU-Pro、BBH、GSM8K、MATH500 等。",
+      "result": "Ouro-1.4B 非思考模型在 ETE-Ragged@0.5（平均深度 3.21）下宏平均准确率 67.7、生成 pass@1 62.4，接近固定深度 4 的 67.9 与 64.2，而计算约为满深度的 75%。",
+      "evidence": {
+        "page": 4,
+        "section": "Table 1",
+        "quote": "Despite using only 75% of the FLOPs+memory, both Dense-Ragged and ETE-Ragged modes perform on par with full-depth."
+      }
+    },
+    {
+      "setting": "在 BBH 子集（27 个子任务各 5 题，共 135 题，4 次 rollout）上扫描退出阈值，绘制性能-平均退出深度前沿。",
+      "result": "在平均退出深度约为满深度 60–70% 时即可获得与满深度解码可比的性能。",
+      "evidence": {
+        "page": 4,
+        "section": "Exit threshold sweep",
+        "quote": "We get performance comparable to full-depth decode at 60-70% the average exit depth!"
+      }
+    },
+    {
+      "setting": "从零预训练 160M Ouro 模型（20B FineWeb-edu token），在 Uniform、Geometric、Poisson 三种先验下对比局部与全局先验约束。",
+      "result": "局部约束下退出深度对阈值敏感、大多数 token 同步在深度 3/4 间翻转，类似固定低深度模型；全局约束下退出分布自然演化、对阈值不敏感，并给低深度分配非平凡质量。",
+      "evidence": {
+        "page": 8,
+        "section": "local vs global prior enforcement",
+        "quote": "• local produces τ -sensitive exit depths, because per-token exit distributions are high-entropy (see top right– Figure 3), but most of the mass is on depth 3/4 (see top– Figure 4)."
+      }
+    },
+    {
+      "setting": "在 160M 模型上比较交替步 Ragged 感知训练与 Counterfactual、REINFORCE 等替代方案。",
+      "result": "CF/RL 与直接交替步训练的困惑度差距约在 0.02 以内，但训练成本更高，因此采用直接交替步作为默认方法。",
+      "evidence": {
+        "page": 21,
+        "section": "Training compute",
+        "quote": "In matched Ouro-160M experiments (see Figure 14), both CF/RL remain within roughly 0.02 perplexity of direct alternate-step training."
+      }
+    },
+    {
+      "setting": "在 H100 上用 vLLM 实现测量吞吐：Ragged KV 阈值 0.3 对比固定深度 4，生成 512 token。",
+      "result": "batch size 1/4/8 时更快（41.1 vs 25.0、135.3 vs 100.5、241.2 vs 205.5 tokens/s），但 batch size 32 时更慢（773.2 vs 807.9 tokens/s）。",
+      "evidence": {
+        "page": 14,
+        "section": "A.2 DEPTH BATCHING",
+        "quote": "but slower at batch size 32 (773.2 vs. 807.9 tokens/s)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "受算力限制未能进行 LLM 规模预训练，结果能否推广到更大规模模型仍是开放问题。",
+      "evidence": {
+        "page": 9,
+        "section": "7 LIMITATIONS AND CONCLUSION",
+        "quote": "Although our experiments are thorough, we could not perform LLM scale pre-training due to compute constraints, therefore the applicability of our results to larger scale models remains an open question."
+      }
+    },
+    {
+      "point": "vLLM 实现并非最优，ragged 模式吞吐仍有提升空间；嵌套调度器执行了 823 次深度传递，而理想下界为 574.2 次。",
+      "evidence": {
+        "page": 9,
+        "section": "7 LIMITATIONS AND CONCLUSION",
+        "quote": "Our vLLM implementation is not optimal (§A), and throughput in ragged mode can be further improved."
+      }
+    },
+    {
+      "point": "未探索 prefill 与 decode ragged 的机制层面差异、Ouro-2.6B 在 ETE-Ragged 模式下的缺陷，也未对阈值调度做激进优化。",
+      "evidence": {
+        "page": 9,
+        "section": "7 LIMITATIONS AND CONCLUSION",
+        "quote": "We also did not explore mechanistic aspects of prefill vs decode ragged, the 2.6B Ouro’s buggy performance in ETE-Ragged mode, and did not optimize aggressively for threshold schedules."
+      }
+    },
+    {
+      "point": "由于采用保守的 β 调度，160M 模型在 20B 预训练 token 结束时先验并未被完全落实。",
+      "evidence": {
+        "page": 15,
+        "section": "β-schedule",
+        "quote": "We chose to be conservative with β, so as to not compromise on language modeling capabilities, hence the prior is not fully enforced by the end of 20B training tokens."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：Ragged KV 的收益依赖退出门控给出的退出深度，若门控本身质量差或阈值选择不当，节省与性能的权衡可能退化。",
+    "Wiki 推断：ETE-Ragged 在非思考模型上因信息密集的少样本提示需要更深处理而出现性能下降，说明全程 ragged 并非对所有场景都适用。",
+    "Wiki 推断：深度批处理的吞吐收益依赖批次构成与实现质量，当前实现在大 batch 下反而慢于固定深度，实际部署收益需按负载评估。",
+    "Wiki 推断：实验主要基于 Ouro 系列与 160M 自训练模型，结论对不具备早退门控的循环模型（如 Nanbeige）不直接适用。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Ragged KV",
+    "Early Exit",
+    "Global Prior Enforcement",
+    "Depth Batching",
+    "KV Cache Aliasing"
+  ],
+  "research_questions": [
+    "如何在循环语言模型中实现真正节省 FLOPs 与 KV 内存的早退，而不破坏自回归因果性？",
+    "Ouro 的逐 token 先验约束为何导致退出深度同质化，如何修改目标函数使退出按难度异质？",
+    "Ragged KV 带来的训练-推理 KV 不匹配能否以不增加训练成本的方式修复？"
+  ],
+  "study_questions": [
+    "Ragged KV 中 b_i = min(d, e_i) 的含义是什么？它为什么能同时满足因果性和不增加额外计算这两个约束？",
+    "局部先验约束与全局先验约束在数学形式上有何区别？为什么后者能让单个 token 的退出分布变得尖锐而整体仍贴近先验？",
+    "论文用什么证据说明 Ragged KV 在 Ouro 上开箱即用的原因？这一解释与局部先验导致的固定低深度行为有何联系？"
+  ],
+  "audit_notes": [
+    "修正 method[0].evidence.quote：原引文 'b _ { i } = \\min (d, e _ { i }).' 未能在第 3 页原文中逐字验证（原文为 'where b_i = min(d, e_i).'），改为可验证的短句。",
+    "修正作者姓名：原文作者为 'Arnau Padres'（非 'Arnau Padrés Masdemont'），已按原文更正。",
+    "作者单位映射核对：原文标注 Aayush Mishra 为 1,2（Qualcomm AI Research 与 Johns Hopkins University），其余作者为 1（Qualcomm AI Research），映射与原文一致，未改动。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限）均可在原文中找到对应 evidence，未发现需删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

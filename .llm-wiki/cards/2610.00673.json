@@ -1,0 +1,453 @@
+{
+  "institutions": [
+    "RND NLP, DAIMLD, Russian Federation"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Andrei Marchenko",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Viacheslav Bezrukov",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Oleg Kashurin",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Inessa Fedorova",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dmitry Bocharov",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuliana Shakhvalieva",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Maria Tikhonova",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Valerii Ternovskii",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文给出两套实用的循环语言模型训练配方：一套两阶段从零训练流程把 token 预算从 Ouro 的 7.7T 降到 310B，另一套仅用一个学习到的输入混合标量和平滑退出损失即可把 Qwen3-1.7B-Base 转为循环模型，并在同数据、同预算的受控对比中稳定优于稠密基线。",
+  "research_problem": {
+    "text": "循环语言模型通过重复应用共享层块提升有效深度，但已有大规模配方需要多阶段、数万亿 token 的训练，且循环带来的收益难以与数据和训练差异分离；同时，把预训练稠密模型直接循环使用会退化。本文要回答：能否用更便宜的两阶段配方从零训练循环模型，以及能否以最小架构改动把已有稠密检查点转为循环模型，并在同数据、同阶段、同 token 预算的受控条件下分离出循环本身的收益。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "Under review as a conference paper at ICLR 2027 CLOSING THE LOOP: PRACTICAL TRAINING RECIPES FOR LOOPED LANGUAGE MODELS Andrei Marchenko∗Viacheslav Bezrukov∗Oleg Kashurin Inessa Fedorova Dmitry Bocharov Yuliana Shakhvalieva Maria Tikhonova Valerii Ternovskii RND NLP, DAIMLD, Russian Federation {ammarchenko,vibezrukov}@daimld.tech ABSTRACT Looped language models increase effective depth by repeatedly applying a shared block of layers, but existing large-scale recipes require multi-stage training over trillions of tokens, while the benefits of recurrence remain difficult to separate from differe"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Ouro (Zhu et al., 2025)",
+      "approach": "用五阶段、7.7T token 的流程从零预训练循环模型，并在规模上与大得多的稠密模型竞争。",
+      "limitation": "配方需要五阶段和 7.7T token；从零开始使预训练稠密检查点未被利用；其收益是与在其他数据上训练的稠密模型比较，因此来自循环的份额未知。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "Its recipe runs through five stages and 7.7T tokens, it starts from scratch while pretrained dense checkpoints go unused, and its gains are measured against dense models trained on other data, so the share that comes from recurrence is unknown."
+      }
+    },
+    {
+      "work": "Universal Transformers / Adaptive Computation Time",
+      "approach": "引入共享块重复应用并配合自适应停机（halting）的构造，是多数循环模型的基础。",
+      "limitation": "原文未明确说明该工作本身的不足；本文仅将其作为循环构造的起源引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 RELATED WORK",
+        "quote": "Universal Transformers introduced the construction behind most looped models, a shared block applied repeatedly with adaptive halting (Dehghani et al., 2019; Graves, 2016); fixed-point formulations replace the halting with a convergence test on the hidden state (Movahedi et al., 2026)."
+      }
+    },
+    {
+      "work": "Geiping et al. (2025) 的 recurrent-depth 模型",
+      "approach": "用更多测试时迭代提升循环深度模型的性能，并报告了相对已发表稠密模型的头条数字。",
+      "limitation": "其首次大规模运行因隐藏状态对所有 token 变得相同而停滞；且头条数字是与在其他数据上训练的已发表稠密模型比较，循环贡献份额仍开放。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "the first large run of Geiping et al. (2025) stalled with hidden states that became the same for every token"
+      }
+    },
+    {
+      "work": "HRM-Text (Wang et al., 2026)",
+      "approach": "把分层循环应用于开放域文本，并加入归一化方案与反向视野预热。",
+      "limitation": "需要额外的归一化方案和反向视野预热；未给出无需多阶段调度的从零配方，也未指出在调度消失后维持退出门存活的成分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.20613",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "(2025) stalled with hidden states that became the same for every token; HRM-Text adds a normalization scheme and warms up its backward horizon; Mixture-of-Recursions needs balancing losses to keep its router alive."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions (Bae et al., 2025b)",
+      "approach": "为每个 token 分配自己的递归深度，并训练参数匹配与计算匹配的基线。",
+      "limitation": "需要平衡损失来保持路由器存活；未给出无需多阶段调度的从零配方。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "(2025) stalled with hidden states that became the same for every token; HRM-Text adds a normalization scheme and warms up its backward horizon; Mixture-of-Recursions needs balancing losses to keep its router alive."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers (Bae et al., 2025a)",
+      "approach": "把预训练模型的层绑定为循环块，每次迭代一个 LoRA 适配器，并从原模型蒸馏。",
+      "limitation": "依赖逐步骤适配器，且只与参数匹配基线比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Both rely on step-specific adapters and compare against parameter- matched baselines only."
+      }
+    },
+    {
+      "work": "Think-at-Hard (Fu et al., 2025)",
+      "approach": "从 Qwen3-Base 出发，加入深度特定适配器和面向困难 token 的路由器。",
+      "limitation": "依赖逐步骤适配器，且只与参数匹配基线比较；本文复现时重复步 LM 损失从未低于第一步损失，多个下游基准准确率显著下降。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.08577",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Both rely on step-specific adapters and compare against parameter- matched baselines only."
+      }
+    },
+    {
+      "work": "GRPO / DAPO",
+      "approach": "面向固定计算路径的强化学习算法。",
+      "limitation": "假设固定计算路径，不直接适配循环模型的多次迭代信用分配。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "GRPO and DAPO (Shao et al., 2024; Yu et al., 2025) assume a fixed computation path; RLTT distributes credit across recurrent iterations (Williams & Tureci, 2026)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "从零训练配方把 Ouro 的五阶段压缩为两阶段：一次 210B token 的预训练加一次 100B token 的高质量中训练，总计 310B token，从一开始就固定 T=4。",
+      "evidence": {
+        "page": 5,
+        "section": "3.5 OUR IMPROVED SETUP",
+        "quote": "3.5 OUR IMPROVED SETUP The final recipe keeps Ouro’s shared recurrent architecture and trains it in two stages instead of five: a single 210B-token pretraining run from random initialization followed by 100B tokens of highquality mid-training."
+      }
+    },
+    {
+      "point": "学习率预热（1,000 步 warmup + cosine decay）用于防止退出门在训练早期坍缩；更大的 KL 系数 β=0.15 使门在发生坍缩后能够恢复。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 DEPTH AND STABILITY",
+        "quote": "Thus, warmup prevents early collapse at our β, while larger β enables recovery if collapse occurs: without warmup every β ≥0.10 we tried recovers, and only β=0.05 stays collapsed (Ap- pendix B)."
+      }
+    },
+    {
+      "point": "深度固定为 T=4：T=8 时每循环损失在第三或第四次迭代后不再改善，门把质量均匀分散到第 4 至第 8 次循环，额外迭代只增加计算而无可见收益。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 DEPTH AND STABILITY",
+        "quote": "Our own $T { = } 8$ run under that configuration points the same way: the perloop loss stops improving after the third or fourth iteration, and the gate spreads its mass evenly over loops four to eight (Figure 2)."
+      }
+    },
+    {
+      "point": "中训练使用指令–响应对，仅在响应 token 上计算损失，混合数据以数学与推理为主并保留知识保持成分，共 100B token；稠密基线使用完全相同的数据、调度和 token 预算。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 HIGH-QUALITY MID-TRAINING",
+        "quote": "Mid-training continues for 100B tokens on the HRM-Text mixture (Wang et al., 2026), whose largest components are FLAN, SYNTH, and OpenMathInstruct-2 (Table 13)."
+      }
+    },
+    {
+      "point": "稠密到循环的转换：对预训练解码器循环 T=3 步，后续步骤输入为 z_t = w e + (1-w) h_{t-1}，其中 w=σ(a) 是唯一新增参数，初始化为 w≈0.99。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 CONVERSION RECIPE",
+        "quote": "For t > 0, zt = we + (1 −w)ht−1, w = σ(a), (1) where a is the only additional parameter."
+      }
+    },
+    {
+      "point": "平滑退出损失：仅对 LM 损失使用的退出分布做平滑，L_smooth = (1-ε)Σ p_t L_t + (ε/T)Σ L_t，ε=0.05，保证每一步至少保留 0.0167 的 LM 权重；门正则与推理仍用原始退出概率。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 TRAINING STABILITY",
+        "quote": "We therefore smooth only the exit distribution used for the LM loss: T −1 X T −1 X Lsmooth LM = (1 −ϵ) T t=0 ptLt + ϵ t=0 Lt."
+      }
+    },
+    {
+      "point": "逐步骤 LoRA 适配器是可选的：rank-32 逐步骤 LoRA 与全共享模型的训练损失几乎一致，基准差异在两点以内且无一致领先，因此默认使用全共享模型。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 STEPWISE LORA",
+        "quote": "They provide little benefit: training losses nearly match the shared model (Figure 9f), and benchmark differences stay within two points with neither variant consistently ahead (Section 5.3)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "从零训练预算从 Ouro 的 7.7T token 降到 310B token（约 25 倍更少），且在同一架构上只需 Ouro 调度约 3% 的训练计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3.5 OUR IMPROVED SETUP",
+        "quote": "The resulting 310B-token budget is 25× smaller than the 7.7T tokens used for Ouro-1.4B and needs about 3% of the training compute of Ouro’s schedule on the same architecture (Appendix I)."
+      }
+    },
+    {
+      "point": "在参数匹配且同数据、同阶段、同 token 预算的受控对比中，1.4B LoopLM 在全部 12 个基准上优于稠密孪生模型，GSM8K +14、MATH 约 +10、DROP +22。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2.1 AGAINST DENSE MODELS TRAINED ON THE SAME DATA",
+        "quote": "At equal parameter count, four-step LoopLM outperforms dense-ouro-1.4B on all 12 benchmarks."
+      }
+    },
+    {
+      "point": "在匹配推理计算时，1.4B 的三步 LoopLM 在数学与阅读理解上接近 3.9B 稠密模型，而参数量仅为其 36%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2.1 AGAINST DENSE MODELS TRAINED ON THE SAME DATA",
+        "quote": "With 1.4B parameters, 36% of those of dense-ouro-3.9B, three-step LoopLM comes within one standard error of the difference on GSM8K, MATH and MATH500 and within about one point on DROP."
+      }
+    },
+    {
+      "point": "转换配方只需一个学习到的标量和平滑退出损失，无需逐步骤参数，即可让 Looped Qwen 在同数据同步数的继续训练下于两个数据体制的每个基准上优于源检查点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 LOOPED DENSE RESULTS",
+        "quote": "Without step-specific adapters, Looped Qwen improves over Qwen3-1.7B-Base continued on exactly the same data for the same number of steps on every benchmark in both runs."
+      }
+    },
+    {
+      "point": "转换成本很低：在 60B token 混合数据上转换 Qwen3-1.7B-Base 仅需 1.9×10^21 FLOPs，约为其 36T token 预训练的 0.5%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 27,
+        "section": "I COMPUTE ACCOUNTING",
+        "quote": "Converting Qwen3-1.7B-Base on the 60B-token mixture costs 1.9×1021 FLOPs, 0.5% of the 3.7 × 1023 of its 36T-token pretraining."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "从零 LoopLM 与两个稠密基线对比：dense-ouro-1.4B（T=1，参数匹配）和 dense-ouro-3.9B（72 层，匹配三步推理计算），三者同数据、同两阶段、同 token 预算；12 个基准。",
+      "result": "四步 LoopLM 在全部 12 个基准上超过参数匹配稠密模型；三步时在 GSM8K、MATH、MATH500 上与 3.9B 稠密模型差距在一个标准误内，DROP 差约 1 分，但在知识与常识基准上落后 2–9 分。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2.1 AGAINST DENSE MODELS TRAINED ON THE SAME DATA",
+        "quote": "The gap that remains is in knowledge and commonsense benchmarks, 2 to 9 points, where the extra parameters of the dense model store more facts."
+      }
+    },
+    {
+      "setting": "深度扫描：同一 1.4B 检查点在 1、2、3、4 次迭代下的表现，与参数匹配稠密模型比较。",
+      "result": "一次迭代在每个基准上都落后于参数匹配稠密模型；两次迭代在 12 个中的 11 个上胜出，三次在全部 12 个上胜出，第四次进一步改善 12 个中的 10 个。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2.1 AGAINST DENSE MODELS TRAINED ON THE SAME DATA",
+        "quote": "One iteration trails the parameter-matched dense model on every benchmark; two iterations outperform it on 11 of 12, three on all 12, and the fourth iteration improves 10 of 12 scores further."
+      }
+    },
+    {
+      "setting": "与已发表模型的上下文对比（非受控）：LoopLM 0.31T token 对比 Ouro-1.4B 7.7T token 及其他 1B–4B 级模型。",
+      "result": "四步 LoopLM 取得表中最高 DROP 与第二高 GSM8K；相对 Ouro-1.4B 在 MATH/MATH500 上更低，但 GSM8K 高 4.4 分、DROP 高 10.9 分；作者强调循环本身的受控证据仍是表 2。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2.2 AGAINST PUBLISHED MODELS",
+        "quote": "Against Ouro-1.4B, trained on 25× more tokens, LoopLM is lower on MATH and MATH500 but higher by 4.4 points on GSM8K and 10.9 points on DROP."
+      }
+    },
+    {
+      "setting": "Looped Qwen 转换：从 Qwen3-1.7B-Base 出发，在 60B token 精选指令数据与 84B token 网页数据两个体制下各跑一次，与同数据同步数继续训练的 Qwen3-1.7B-Base 及 Qwen3-4B-Base 比较。",
+      "result": "无逐步骤适配器的 Looped Qwen 在两个体制的每个基准上都优于同数据继续训练的源检查点；精选混合上 GSM8K +4.3、MMLU-Pro +3.8、MATH +2.2，均超过两个标准误；网页混合上增益约在两点以内。Looped Qwen 仍在每个基准上落后 Qwen3-4B-Base。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 LOOPED DENSE RESULTS",
+        "quote": "Most gains are modest, but the curated instruction mixture produces clear reasoning improvements: +4.3 points on GSM8K, +3.8 on MMLU-Pro, and +2.2 on MATH, each exceeding two standard errors of the difference."
+      }
+    },
+    {
+      "setting": "退出门稳定性扫描：无 warmup 下 β ∈ {0.05, 0.10, 0.15, 0.50}，跟踪第一步退出概率 p0。",
+      "result": "β=0.05 在 2,267 步内始终 p0=1.00 未恢复；β=0.10 与 0.15 早期坍缩后在约 1K 步恢复（后期 p0 为 0.11 与 0.14）；β=0.50 从未坍缩。坍缩运行的 LM 损失与恢复运行相同，损失本身不揭示坍缩。",
+      "evidence": {
+        "page": 16,
+        "section": "B EARLY PRETRAINING COLLAPSE TO A DENSE REGIME",
+        "quote": "At step 2K the collapsed run has the same LM loss as the recovered ones (2.38 against 2.36 and 2.39), so the loss alone does not reveal the collapse."
+      }
+    },
+    {
+      "setting": "归一化消融：五种解码器归一化方案 × 三种最终归一化，T=4，500K token 批，19K 步匹配预算。",
+      "result": "Ouro-norm、pre-norm、MagicNorm 均正常训练，最终损失在 1.98–2.11；post-norm 与 sandwich-norm 停在约 7.4 无法训练。最终归一化缺失会使损失增加 0.04–0.13 并产生 5–11 次尖峰，峰值梯度范数可达 5.2×10^7。",
+      "evidence": {
+        "page": 15,
+        "section": "FINAL NORMALIZATION",
+        "quote": "Decoder norm Final norm Loss #Spikes Max grad norm Ouro-norm RMS 1.98 0 42.3 Ouro-norm Identity 2.11 5 1.7 × 103 Pre-norm RMS 2.03 0 15.7 Pre-norm FRMS 2.07 0 28.4 Pre-norm Identity 2.11 11 5.2 × 107 Magic-norm FRMS 2.04 0 30.0 Magic-norm Identity 2.07 10 1.3 × 106 All RMS/FRMS variants have zero spikes, whereas the identity variants produce 5–11."
+      }
+    },
+    {
+      "setting": "RLTT 强化学习研究：六个配置，变化起始检查点、目标任务与学习率，温度 0.9、每组 8 条 rollout、T=4。",
+      "result": "仅一个运行有明显下游提升：从预训练检查点优化 GSM8K，5-shot GSM8K 从 35.3 升到 47.3（+12.0），MMLU 与 HellaSwag 守卫指标变化在误差内；从已中训练检查点优化 MATH（rollout 解出率约 77%）无增益；学习率 10^-6 的四个运行策略几乎未移动。",
+      "evidence": {
+        "page": 18,
+        "section": "C WHEN DOES RL HELP A LOOPED MODEL?",
+        "quote": "Starting from the pretraining checkpoint and optimizing GSM8K, RLTT improved 5-shot GSM8K from 35.3 to 47.3 in 140 steps, a gain of 12.0 points."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "在匹配推理计算时，LoopLM 在知识与常识基准上仍落后 3.9B 稠密模型 2–9 分，因为更多参数存储了更多事实。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2.1 AGAINST DENSE MODELS TRAINED ON THE SAME DATA",
+        "quote": "The gap that remains is in knowledge and commonsense benchmarks, 2 to 9 points, where the extra parameters of the dense model store more facts."
+      }
+    },
+    {
+      "point": "Looped Qwen 在每个基准上仍落后 Qwen3-4B-Base；转换不能替代更大规模预训练获得的知识与容量。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 LOOPED DENSE RESULTS",
+        "quote": "Looped Qwen still trails Qwen3-4B-Base on every benchmark."
+      }
+    },
+    {
+      "point": "与已发表模型的对比（表 3）因评估协议和预训练预算差异很大，只应作为上下文而非受控比较。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2.2 AGAINST PUBLISHED MODELS",
+        "quote": "5.2.2 AGAINST PUBLISHED MODELS Because published models differ substantially in evaluation protocol and pretraining budget, Table 3 is intended as contextual rather than controlled comparison."
+      }
+    },
+    {
+      "point": "RLTT 能否改进一个已中训练检查点、且任务被专门选为产生混合 rollout 解出率，仍是开放问题；有用解出率范围的下端也未解决。",
+      "evidence": {
+        "page": 19,
+        "section": "C WHEN DOES RL HELP A LOOPED MODEL?",
+        "quote": "Whether RLTT can improve an already mid-trained checkpoint on a task selected specifically to produce a mixed rollout solve rate remains an open question."
+      }
+    },
+    {
+      "point": "本文复现 Think-at-Hard 时未能在自己的数据和训练设置下重现其报告的增益，重复步 LM 损失从未低于第一步损失。",
+      "evidence": {
+        "page": 27,
+        "section": "J THINK-AT-HARD",
+        "quote": "In our reproduction, the repeated-step LM loss never fell below the first-step loss, and accuracy degraded substantially on several downstream benchmarks."
+      }
+    },
+    {
+      "point": "发布材料不含运行配置、评估代码、数据准备、归一化变体与强化学习代码。",
+      "evidence": {
+        "page": 10,
+        "section": "REPRODUCIBILITY STATEMENT",
+        "quote": "It does not include evaluation code, data preparation, the normalization variants of Appendix A or the reinforcement-learning code."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：从零 LoopLM 的受控结论仅覆盖 1.4B 参数、T=4、310B token 这一配置，原文未给出其他规模或深度的受控验证。",
+    "Wiki 推断：转换实验只基于 Qwen3-1.7B-Base 一个源检查点，原文未验证该配方对其他预训练模型或更大模型的适用性。",
+    "Wiki 推断：受控基准对比使用固定深度评估（LoopLM 固定 k=3，Looped Qwen 固定 k=2），学习到的退出门在推理时的自适应收益未被单独测量。",
+    "Wiki 推断：转换增益强烈依赖继续训练数据，精选指令混合上的增益明显大于网页混合，原文未给出选择该数据的通用准则。"
+  ],
+  "concepts": [
+    "Looped Language Model",
+    "recurrent depth",
+    "exit gate",
+    "KL-regularized ELBO",
+    "input-mixing scalar",
+    "smoothed exit loss"
+  ],
+  "research_questions": [
+    "能否用远少于 Ouro 的多阶段调度和 token 预算，从零稳定训练出有竞争力的循环语言模型？",
+    "在相同数据、训练阶段和 token 预算下，循环本身相对参数匹配或推理计算匹配的稠密模型带来多少收益？",
+    "能否仅用一个学习到的输入混合标量和平滑退出损失，把预训练稠密模型转为循环模型并稳定提升？"
+  ],
+  "study_questions": [
+    "退出门坍缩是什么现象？为什么学习率预热和更大的 KL 系数 β 能分别防止和修复它？",
+    "在从零 LoopLM 的受控对比中，参数匹配与推理计算匹配两种基线分别说明了循环的什么优势与什么局限？",
+    "把 Qwen3-1.7B-Base 直接循环使用为什么会退化？单个标量 w 与平滑退出损失各自解决了哪个问题？"
+  ],
+  "audit_notes": [
+    "作者单位映射：原文仅给出一个单位“RND NLP, DAIMLD, Russian Federation”，所有作者均映射到该单位，原卡片已正确，未修改。",
+    "one_sentence 中“同数据、同预算的受控对比中稳定优于稠密基线”对转换实验而言，原文说 Looped Qwen 优于同数据同步数继续训练的源检查点，但未说“同预算”且仍落后 Qwen3-4B-Base；该句概括两套配方整体，保留但需注意其“稳定优于稠密基线”仅指源检查点而非更大模型。",
+    "related_work 中 Universal Transformers / Adaptive Computation Time 的 limitation 写“原文未明确说明该工作本身的不足”，原文确实未评价其不足，保留。",
+    "related_work 中 Geiping et al. 的 limitation 写“头条数字是与在其他数据上训练的已发表稠密模型比较”，原文第3页说“Ouro and the recurrent-depth model report their headline numbers against published dense models trained on other data”，支持。",
+    "related_work 中 HRM-Text 的 limitation 写“未给出无需多阶段调度的从零配方，也未指出在调度消失后维持退出门存活的成分”，原文第3页说“None gives a from-scratch recipe without a multi-stage schedule or names the ingredient that keeps the exit gate alive once that schedule is gone”，支持。",
+    "related_work 中 Mixture-of-Recursions 的 limitation 写“未给出无需多阶段调度的从零配方”，同上支持。",
+    "related_work 中 Relaxed Recursive Transformers 与 Think-at-Hard 的 limitation 均引用同一句“Both rely on step-specific adapters and compare against parameter-matched baselines only.”，原文第3页确实同时评价两者，支持。",
+    "related_work 中 Think-at-Hard 的 limitation 还写“本文复现时重复步 LM 损失从未低于第一步损失，多个下游基准准确率显著下降”，原文第27页支持。",
+    "related_work 中 GRPO / DAPO 的 limitation 写“假设固定计算路径，不直接适配循环模型的多次迭代信用分配”，原文第3页说“GRPO and DAPO ... assume a fixed computation path; RLTT distributes credit across recurrent iterations”，支持。",
+    "method 中“学习率预热（1,000 步 warmup + cosine decay）用于防止退出门在训练早期坍缩；更大的 KL 系数 β=0.15 使门在发生坍缩后能够恢复”原文第4页支持。",
+    "method 中“深度固定为 T=4：T=8 时每循环损失在第三或第四次迭代后不再改善，门把质量均匀分散到第 4 至第 8 次循环”原文第4页支持。",
+    "method 中“中训练使用指令–响应对，仅在响应 token 上计算损失，混合数据以数学与推理为主并保留知识保持成分，共 100B token”原文第5页支持。",
+    "method 中“稠密到循环的转换：对预训练解码器循环 T=3 步，后续步骤输入为 z_t = w e + (1-w) h_{t-1}，其中 w=σ(a) 是唯一新增参数，初始化为 w≈0.99”原文第6页支持。",
+    "method 中“平滑退出损失：仅对 LM 损失使用的退出分布做平滑，L_smooth = (1-ε)Σ p_t L_t + (ε/T)Σ L_t，ε=0.05，保证每一步至少保留 0.0167 的 LM 权重”原文第6页支持。",
+    "method 中“逐步骤 LoRA 适配器是可选的：rank-32 逐步骤 LoRA 与全共享模型的训练损失几乎一致，基准差异在两点以内且无一致领先”原文第6页与第9页支持。",
+    "advantages 中“从零训练预算从 Ouro 的 7.7T token 降到 310B token（约 25 倍更少），且在同一架构上只需 Ouro 调度约 3% 的训练计算”原文第5页支持。",
+    "advantages 中“在参数匹配且同数据、同阶段、同 token 预算的受控对比中，1.4B LoopLM 在全部 12 个基准上优于稠密孪生模型，GSM8K +14、MATH 约 +10、DROP +22”原文第7页支持。",
+    "advantages 中“在匹配推理计算时，1.4B 的三步 LoopLM 在数学与阅读理解上接近 3.9B 稠密模型，而参数量仅为其 36%”原文第7页支持。",
+    "advantages 中“转换配方只需一个学习到的标量和平滑退出损失，无需逐步骤参数，即可让 Looped Qwen 在同数据同步数的继续训练下于两个数据体制的每个基准上优于源检查点”原文第9页支持。",
+    "advantages 中“转换成本很低：在 60B token 混合数据上转换 Qwen3-1.7B-Base 仅需 1.9×10^21 FLOPs，约为其 36T token 预训练的 0.5%”原文第27页支持。",
+    "experiments 中“从零 LoopLM 与两个稠密基线对比”结果描述与原文第7页一致。",
+    "experiments 中“深度扫描”结果描述与原文第8页一致。",
+    "experiments 中“与已发表模型的上下文对比”结果描述与原文第8页一致。",
+    "experiments 中“Looped Qwen 转换”结果描述与原文第9页一致。",
+    "experiments 中“退出门稳定性扫描”结果描述与原文第16页一致。",
+    "experiments 中“归一化消融”结果描述与原文第15页一致。",
+    "experiments 中“RLTT 强化学习研究”结果描述与原文第18页一致。",
+    "author_limitations 中“在匹配推理计算时，LoopLM 在知识与常识基准上仍落后 3.9B 稠密模型 2–9 分”原文第7页支持。",
+    "author_limitations 中“Looped Qwen 在每个基准上仍落后 Qwen3-4B-Base”原文第9页支持。",
+    "author_limitations 中“与已发表模型的对比（表 3）因评估协议和预训练预算差异很大，只应作为上下文而非受控比较”原文第8页支持。",
+    "author_limitations 中“RLTT 能否改进一个已中训练检查点、且任务被专门选为产生混合 rollout 解出率，仍是开放问题；有用解出率范围的下端也未解决”原文第19页支持。",
+    "author_limitations 中“本文复现 Think-at-Hard 时未能在自己的数据和训练设置下重现其报告的增益”原文第27页支持。",
+    "author_limitations 中“发布材料不含运行配置、评估代码、数据准备、归一化变体与强化学习代码”原文第10页支持。",
+    "wiki_limitations 均为基于原文的跨论文比较或推断，已标注“Wiki 推断”，未增加原文外事实。",
+    "concepts 中“KL-regularized ELBO”原文第3页提到“entropy-regularized ELBO objective with KL coefficient β”，支持。",
+    "research_questions 与 study_questions 均基于原文摘要、引言与实验设计，未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

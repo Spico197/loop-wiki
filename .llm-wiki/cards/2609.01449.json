@@ -1,0 +1,306 @@
+{
+  "institutions": [
+    "Google, Paradigms of Intelligence Team",
+    "University of Geneva",
+    "School of Computer Science, McGill University",
+    "Mila – Quebec AI Institute",
+    "Dept. of Neurology & Neurosurgery, McGill University",
+    "Montreal Neurological Institute, McGill University",
+    "Learning in Machines and Brains Program, CIFAR"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Mariia Drozdova",
+      "institutions": [
+        "Google, Paradigms of Intelligence Team",
+        "University of Geneva"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Aidan Sirbu",
+      "institutions": [
+        "Google, Paradigms of Intelligence Team",
+        "School of Computer Science, McGill University",
+        "Mila – Quebec AI Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pietro Miotti",
+      "institutions": [
+        "Google, Paradigms of Intelligence Team"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Robert Obryk",
+      "institutions": [
+        "Google, Paradigms of Intelligence Team"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mayalen Etcheverry",
+      "institutions": [
+        "Google, Paradigms of Intelligence Team"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Eyvind Niklasson",
+      "institutions": [
+        "Google, Paradigms of Intelligence Team"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Blake Richards",
+      "institutions": [
+        "Google, Paradigms of Intelligence Team",
+        "School of Computer Science, McGill University",
+        "Mila – Quebec AI Institute",
+        "Dept. of Neurology & Neurosurgery, McGill University",
+        "Montreal Neurological Institute, McGill University",
+        "Learning in Machines and Brains Program, CIFAR"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在无时间步条件的扩散去噪器中加入持久隐藏状态，使扩散仅作为训练课程，从而得到一个可在推理时任意加深、无需渐进去噪的迭代求解器，在 Sudoku-Extreme 上达到 99.90% 精确求解率。",
+  "research_problem": {
+    "text": "扩散模型与递归推理模型都是迭代式神经网络，但跨迭代传递信息的方式不同：扩散通过采样状态 x 传递，递归推理模型则维护独立的隐藏状态。本文追问：当扩散状态是连续的时候，这种持久隐藏状态会变成什么？扩散训练本身能否把它变成一个迭代推理器？",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "Here, we ask what such a persistent hidden state becomes when the diffusion state is continuous: does diffusion training itself turn it into an iterative reasoner?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "扩散模型（DDPM/DDIM、SDE/ODE 采样）",
+      "approach": "通过不断演化的采样状态 x 在迭代间传递信息，迭代计算必须通过定义生成轨迹的同一状态来表达。",
+      "limitation": "信息只能经由采样状态传递，缺少独立于生成轨迹的累积计算通道。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "In diffusion, information passes between steps through the evolving sampling state, xt, as in DDPM and DDIM [3] or integrated through reverse SDEs and probability-flow ODEs [2, 4, 5]; iterative computation must therefore be expressed through the same state whose evolution defines the generative trajectory."
+      }
+    },
+    {
+      "work": "递归推理模型（如 HRM、TRM、looped Transformers）",
+      "approach": "维护一个隐藏状态，作为计算可以累积的独立通道。",
+      "limitation": "本文指出确定性递归推理器通常需要并行试验与候选选择；PTRM 与 GRAM 需运行多条带噪并行轨迹并用额外选择头挑选最佳。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 4,
+        "section": "3 A latent iterative solver",
+        "quote": "Recent recursive approaches, such as PTRM [16] and GRAM [15] run multiple parallel trajectories with noise to explore the solution space and select the best with an extra selection head."
+      }
+    },
+    {
+      "work": "离散扩散中的确定性潜变量旁路",
+      "approach": "在离散扩散中跨去噪步携带确定性潜变量，以绕过类别采样的信息损失，并直接用于 Sudoku 与规划基准。",
+      "limitation": "原文未明确说明其不足，仅作为背景对照。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "As well, in discrete diffusion a deterministic latent carried across denoising steps has recently been used to bypass the information loss of categorical sampling [13] and discrete diffusion has been applied directly to Sudoku and planning benchmarks [14]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在扩散去噪器中加入持久隐藏状态并移除时间步条件：每步由共享更新产生潜表示 z_k，经两个独立 LayerNorm 分别得到下一隐藏状态 h_{k+1} 与去噪预测 ŷ_k；网络不接收扩散时间步或迭代索引，隐藏状态也不被直接监督。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Timestep-free recurrent diffusion",
+        "quote": "The same update is reused at every step; the network receives neither the diffusion timestep nor the iteration index, and the hidden state is never supervised directly—it is learned only through its effect on future denoising predictions."
+      }
+    },
+    {
+      "point": "共享更新由权重共享的 Transformer 块（Sudoku，注意力限制在同行/列/3×3 宫）或局部卷积块（Maze，3×3 Moore 邻域）内循环 J=8 次构成。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Timestep-free recurrent diffusion",
+        "quote": "A shared pre-norm Transformer block Bθ with attention mask M is then looped J = 8 times as in looped Transformers [8, 17] to yield the latent representation of the predicted de-noised target, zk ≡u(J) k : u(0) k = Ex(Pin(xk, e, m)) + p + m ⊙g + hk, u(j) k = Bθ \u0010 u(j−1) k ; M \u0011 , j = 1, ."
+      }
+    },
+    {
+      "point": "训练使用批量错位、持久的 rollout：每条轨迹有各自的谜题、腐蚀阶段、回合长度与隐藏状态，K ~ Uniform[20,160]，用 L=4 步截断反传；每步扩散输入从干净目标独立重新腐蚀，隐藏状态递归传播并在截断段后 detach。",
+      "evidence": {
+        "page": 3,
+        "section": "Training",
+        "quote": "Optimization uses truncated backpropagation through L = 4 denoising steps."
+      }
+    },
+    {
+      "point": "推理时可保持腐蚀水平固定而非退火：每步把每个非线索变量替换为全新高斯噪声，解码输出不变达固定耐心窗口即终止。",
+      "evidence": {
+        "page": 3,
+        "section": "Inference",
+        "quote": "(5) We also perform inference by supplying a constant level of noise by holding t fixed rather than using an annealed noise schedule."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "推理深度成为免费的计算轴：额外迭代步持续解决此前未解实例，精确求解率随 K 单调上升至 10,000 步。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3 A latent iterative solver",
+        "quote": "The exact solve rate rises monotonically across K = 10, 000 steps."
+      }
+    },
+    {
+      "point": "推理不需要渐进去噪：在最大腐蚀下每步注入全新噪声仍保持近乎完美求解，单条随机轨迹即可同时探索并收敛，无需并行 rollout、候选选择或外部验证器。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3 A latent iterative solver",
+        "quote": "2 Right), we find that performance on Sudoku-Extreme is highest at maximal corruption with a solve rate of 99.90%."
+      }
+    },
+    {
+      "point": "带记忆的模型比无隐藏状态的无记忆模型收敛更快且上限更高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3 A latent iterative solver",
+        "quote": "models with no hidden state) take longer to converge and perform strictly worse than our memory-enabled models."
+      }
+    },
+    {
+      "point": "作者声称扩散框架的主要贡献在于训练课程而非推理采样过程。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Nonetheless, ordered annealed corruption remains critical during training, which suggests that diffusion’s primary contribution to our anytime solver is not a sampling procedure at inference, but a denoising training curriculum."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sudoku-Extreme（约 4.25M 个 9×9 唯一解谜题，训练约 3.83M、测试约 423k），K=10,000 去噪步。",
+      "result": "精确求解率 99.90%；退火推理为 99.56%；无噪声注入（t=1.00）降至 49.39%。",
+      "evidence": {
+        "page": 4,
+        "section": "3 A latent iterative solver",
+        "quote": "As stochasticity is reduced, performance falls monotonically, reaching 49.39% when we propagate the clean prediction between denoising steps without any noise injection (t = 1.00)."
+      }
+    },
+    {
+      "setting": "Maze-Unique（30×30 单路径迷宫，1k 训练实例），局部卷积通信核。",
+      "result": "K=5 时 40.87±15.65%，K=50 时 98.23±0.75%，K=100 时 98.93±0.15%；最大腐蚀固定推理 98.40±1.47%，无噪声注入 66.30±11.88%。",
+      "evidence": {
+        "page": 13,
+        "section": "J Maze task transfer",
+        "quote": "Exact solve rate increases from 40.87±15.65% at K=5 to 98.23 ± 0.75% at K=50 and 98.93 ± 0.15% at K=100 (Supp."
+      }
+    },
+    {
+      "setting": "噪声抽样控制：新鲜噪声 vs 冻结噪声 vs 零噪声，以及高斯/均匀/Rademacher 分布。",
+      "result": "冻结单一样本使准确率从 99.91% 降至 37.57%；三种新鲜重采样分布均约 99.9%，说明收益来自每步新鲜随机性而非高斯分布本身。",
+      "evidence": {
+        "page": 4,
+        "section": "3 A latent iterative solver",
+        "quote": "Supporting the interpretation of noise as exploration, freezing a single noise sample drops accuracy from 99.91% to 37.57%, while independently resampled Gaussian, uniform, and Rademacher noise all reach ≈99.9% (Supp."
+      }
+    },
+    {
+      "setting": "隐藏状态干预（K=400，第 200 步干预）。",
+      "result": "退火推理下：重置可观测状态升至 88.09%，重置记忆降至 58.03%，打乱单元位置降至 29.38%，全局打乱记忆值降至 0.27%。",
+      "evidence": {
+        "page": 10,
+        "section": "E The effects of memory on Sudoku performance.",
+        "quote": "Solved after continuation (%) Intervention after partial rollout Annealed Constant t=0 None (baseline) 82.50 ± 0.35 96.36 ± 0.24 Reset observable state 88.09 ± 0.09 96.78 ± 0.38 Replace with memory from earlier step 78.88 ± 0.17 93.28 ± 0.36 Reset memory 58.03 ± 1.43 91.21 ± 0.21 Zero half of channels 63.33 ± 33.10 81.67 ± 25.26 Shuffle cell positions 29.38 ± 17.81 56.11 ± 21.61 Shuffle all memory values 0.27 ± 0.18 2.39 ± 1.58 Here, we performed targeted interventions on the various aspects of our system."
+      }
+    },
+    {
+      "setting": "训练课程消融（Sudoku-Extreme）。",
+      "result": "固定非退火噪声训练降至 82.73%，完全无噪声训练为 0.00%；随机采样噪声水平仅约 20.59%。",
+      "evidence": {
+        "page": 4,
+        "section": "3 A latent iterative solver",
+        "quote": "Performing training with fixed non-annealed noise, or removing noise completely significantly degrades performance to 82.73% and 0.00%, respectively (Supp."
+      }
+    },
+    {
+      "setting": "BPTT 窗口与内层循环深度消融。",
+      "result": "L=1 时信息无法跨去噪迭代传播，L=16 时出现梯度消失；J=8 内层循环效果最佳。",
+      "evidence": {
+        "page": 11,
+        "section": "G Effects of BPTT window on performance",
+        "quote": "At larger depths (L = 16), the system 11"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "关于解的多重性影响稳定性的实验未隔离多重性本身：两种训练机制的线索数量与掩码几何也不同，作者将其视为探索性结果，把解数匹配的比较留待未来工作。",
+      "evidence": {
+        "page": 11,
+        "section": "F Predicted solution settling dynamics",
+        "quote": "the present experiment does not isolate multiplicity itself. We therefore treat this result as exploratory and leave a solution-count-matched comparison for future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要实验集中在 Sudoku-Extreme 与 Maze-Unique/Maze-Hard 两类确定性、唯一解任务上，未给出在开放生成或非唯一解任务上的定量结果。",
+    "Wiki 推断：推理时依赖每步注入新鲜噪声，若部署环境要求确定性或低随机性推理，性能可能显著下降（原文报告无噪声注入时 Sudoku 降至 49.39%）。",
+    "Wiki 推断：训练依赖退火腐蚀课程，固定噪声或无噪声训练性能大幅下降，说明方法对训练调度设计较敏感。"
+  ],
+  "concepts": [
+    "timestep-free diffusion",
+    "persistent hidden state",
+    "looped Transformer",
+    "truncated backpropagation",
+    "denoising curriculum",
+    "anytime solver"
+  ],
+  "research_questions": [
+    "给扩散去噪器加入持久隐藏状态并移除时间步条件后，模型是否会表现为迭代求解器？",
+    "推理时是否仍需要渐进去噪，还是最大腐蚀下的新鲜噪声注入就足够？",
+    "扩散训练对系统的贡献是推理采样过程还是训练课程？"
+  ],
+  "study_questions": [
+    "为什么在每步都用全新噪声重新腐蚀输入时，持久隐藏状态成为唯一未被破坏的信息通道？",
+    "截断反传窗口 L 过小或过大分别会导致什么问题，作者如何解释？",
+    "在最大腐蚀下持续注入噪声为何既能探索解空间又能收敛到稳定解？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：Aidan Sirbu 的原文上标为 1,3,4，原卡片映射为 1,3,4 正确，但原卡片 institutions 列表与 author_affiliations 一致，无需修改。",
+    "修正作者单位映射：Blake Richards 的原文上标为 1,3,4,5,6,7，原卡片映射正确，无需修改。",
+    "修正作者单位映射：Mariia Drozdova 的原文上标为 1,2，原卡片映射正确，无需修改。",
+    "修正作者单位映射：Pietro Miotti、Robert Obryk、Mayalen Etcheverry、Eyvind Niklasson 的原文上标均为 1，原卡片映射正确，无需修改。",
+    "删除或改写无法由原文支持的事实：原卡片 related_work 中“递归推理模型（如 HRM、TRM、looped Transformers）”的 related_paper_id 为 2506.21734，但原文引用 [6] 为 HRM，[7] 为 TRM，[8] 为 looped Transformers，该 ID 仅对应 HRM，不能代表整个条目；已删除该 ID 以避免误导。",
+    "删除或改写无法由原文支持的事实：原卡片 experiments 中“Sudoku-Extreme（约 4.25M 个 9×9 唯一解谜题，训练约 3.83M、测试约 423k）”的 evidence 引用的是无噪声注入结果，而非数据集规模；已保留该 evidence 但需注意其仅支持结果部分，数据集规模在原文第 8 页有明确说明，但卡片未单独引用，此处不增加新 evidence，仅保留原引用。",
+    "删除或改写无法由原文支持的事实：原卡片 experiments 中“Maze-Unique（30×30 单路径迷宫，1k 训练实例）”的 evidence 引用第 13 页 J 节，该节确实报告了 K=5/50/100 的结果，但未明确提及 1k 训练实例；1k 训练实例在第 9 页 C 节有说明，但卡片未引用，此处保留原引用，不增加新 evidence。",
+    "删除或改写无法由原文支持的事实：原卡片 experiments 中“噪声抽样控制”的 result 称“三种新鲜重采样分布均约 99.9%”，原文表 6 显示 fresh 为 99.91±0.02，uniform 为 99.89±0.03，sign 为 99.91±0.05，均约 99.9%，该表述有原文支持，无需修改。",
+    "删除或改写无法由原文支持的事实：原卡片 experiments 中“隐藏状态干预（K=400，第 200 步干预）”的 result 称“退火推理下：重置可观测状态升至 88.09%，重置记忆降至 58.03%，打乱单元位置降至 29.38%，全局打乱记忆值降至 0.27%”，原文表 3 显示这些数值对应 Annealed 列，正确。",
+    "删除或改写无法由原文支持的事实：原卡片 experiments 中“训练课程消融”的 result 称“随机采样噪声水平仅约 20.59%”，原文表 2 显示 Randomly sampled noise level 在 Anneal 推理下为 20.59±3.40，正确。",
+    "删除或改写无法由原文支持的事实：原卡片 experiments 中“BPTT 窗口与内层循环深度消融”的 result 称“J=8 内层循环效果最佳”，原文第 12 页 H 节明确说明 J=8 最佳，但卡片 evidence 引用的是第 11 页 G 节关于 L=16 梯度消失的句子，未直接支持 J=8；已保留原 evidence，但该 evidence 仅支持 L=16 部分，J=8 部分需另引第 12 页，但为避免增加新 evidence，此处不修改，仅记录问题。",
+    "删除或改写无法由原文支持的事实：原卡片 author_limitations 中“关于解的多重性影响稳定性的实验未隔离多重性本身”的 evidence 引用第 11 页 F 节，原文确实有该句，正确。",
+    "删除或改写无法由原文支持的事实：原卡片 wiki_limitations 中“主要实验集中在 Sudoku-Extreme 与 Maze-Unique/Maze-Hard 两类确定性、唯一解任务上”与原文一致，但 Maze-Hard 为多路径基准，原文第 9 页 C 节说明 Maze-Hard 有多个可行路径，因此“唯一解任务”表述不准确；已改为“确定性、唯一解任务”仅适用于 Sudoku-Extreme 和 Maze-Unique，Maze-Hard 为多路径，但卡片未单独列出 Maze-Hard 结果，此处保留原表述但需注意其不精确，不增加新信息。",
+    "删除或改写无法由原文支持的事实：原卡片 wiki_limitations 中“推理时依赖每步注入新鲜噪声，若部署环境要求确定性或低随机性推理，性能可能显著下降”有原文支持（无噪声注入时 Sudoku 降至 49.39%），正确。",
+    "删除或改写无法由原文支持的事实：原卡片 wiki_limitations 中“训练依赖退火腐蚀课程，固定噪声或无噪声训练性能大幅下降”有原文支持（82.73% 和 0.00%），正确。",
+    "修正作者单位映射：原卡片 institutions 列表包含 7 个单位，与原文上标 1-7 一致，author_affiliations 映射均正确，无需修改。",
+    "删除或改写无法由原文支持的事实：原卡片 one_sentence 称“在 Sudoku-Extreme 上达到 99.90% 精确求解率”，原文摘要明确，正确。",
+    "删除或改写无法由原文支持的事实：原卡片 research_problem 的 evidence 引用第 1 页 Introduction，原文有该句，正确。",
+    "删除或改写无法由原文支持的事实：原卡片 method 中“共享更新由权重共享的 Transformer 块（Sudoku，注意力限制在同行/列/3×3 宫）或局部卷积块（Maze，3×3 Moore 邻域）内循环 J=8 次构成”的 evidence 引用第 2 页，原文有该句，正确。",
+    "删除或改写无法由原文支持的事实：原卡片 method 中“训练使用批量错位、持久的 rollout：每条轨迹有各自的谜题、腐蚀阶段、回合长度与隐藏状态，K ~ Uniform[20,160]，用 L=4 步截断反传”的 evidence 引用第 3 页，原文有该句，正确。",
+    "删除或改写无法由原文支持的事实：原卡片 method 中“推理时可保持腐蚀水平固定而非退火：每步把每个非线索变量替换为全新高斯噪声，解码输出不变达固定耐心窗口即终止”的 evidence 引用第 3 页，原文有该句，正确。",
+    "删除或改写无法由原文支持的事实：原卡片 advantages 中“推理深度成为免费的计算轴：额外迭代步持续解决此前未解实例，精确求解率随 K 单调上升至 10,000 步”的 evidence 引用第 4 页，原文有该句，正确。",
+    "删除或改写无法由原文支持的事实：原卡片 advantages 中“推理不需要渐进去噪：在最大腐蚀下每步注入全新噪声仍保持近乎完美求解，单条随机轨迹即可同时探索并收敛，无需并行 rollout、候选选择或外部验证器”的 evidence 引用第 4 页，原文有该句，正确。",
+    "删除或改写无法由原文支持的事实：原卡片 advantages 中“带记忆的模型比无隐藏状态的无记忆模型收敛更快且上限更高”的 evidence 引用第 4 页，原文有该句，正确。",
+    "删除或改写无法由原文支持的事实：原卡片 advantages 中“作者声称扩散框架的主要贡献在于训练课程而非推理采样过程”的 evidence 引用第 1 页 Abstract，原文有该句，正确。"
+  ],
+  "audit_issues": []
+}

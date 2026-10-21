@@ -1,0 +1,312 @@
+{
+  "institutions": [
+    "Huawei Noah's Ark Lab, Paris, France",
+    "LIPADE, Université Paris Cité, Paris, France",
+    "École Polytechnique, France",
+    "Centre de Recherche en Informatique, Mines Paris, PSL University, France",
+    "IRISA, Université Rennes 2, Inria, France",
+    "Huawei Noah's Ark Lab, Shenzhen, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Bahaeddine Abdessalem",
+      "institutions": [
+        "Huawei Noah's Ark Lab, Paris, France",
+        "École Polytechnique, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shifeng Xie",
+      "institutions": [
+        "Huawei Noah's Ark Lab, Paris, France",
+        "LIPADE, Université Paris Cité, Paris, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zehao Xiao",
+      "institutions": [
+        "Huawei Noah's Ark Lab, Paris, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Youssef Attia El Hili",
+      "institutions": [
+        "Huawei Noah's Ark Lab, Paris, France",
+        "Centre de Recherche en Informatique, Mines Paris, PSL University, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ambroise Odonnat",
+      "institutions": [
+        "Huawei Noah's Ark Lab, Paris, France",
+        "IRISA, Université Rennes 2, Inria, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jianfeng Zhang",
+      "institutions": [
+        "Huawei Noah's Ark Lab, Shenzhen, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lujia Pan",
+      "institutions": [
+        "Huawei Noah's Ark Lab, Shenzhen, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Keli Zhang",
+      "institutions": [
+        "Huawei Noah's Ark Lab, Paris, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Malik Tiomoko",
+      "institutions": [
+        "Huawei Noah's Ark Lab, Paris, France"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "FlowTSFM 把编码器深度改写为共享 Transformer 块的循环分位数传输轨迹，并用分位数流目标监督中间出口，在约 3 倍更少参数下取得接近强基线的精度与更结构化的预测轨迹。",
+  "research_problem": {
+    "text": "基于编码器的时间序列基础模型通常堆叠独立参数化的 Transformer 层，只有最终预测被监督，中间表示没有显式预测角色；生成式流匹配虽把中间计算视为沿路径的传输，但主要用于样本空间生成建模。因此，编码器深度能否被组织为预测分位数上的结构化传输过程尚不清楚。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "However, in encoder-based models, depth remains largely an internal computation: intermediate states have no explicit forecasting role, while supervision ultimately targets the resulting forecast."
+    }
+  },
+  "related_work": [
+    {
+      "work": "独立参数化的深层编码器 TSFM（如 Chronos-2、TimesFM、Moirai 等）",
+      "approach": "依赖多层独立参数的 Transformer 堆叠，仅对最终预测施加监督",
+      "limitation": "深度只是内部计算，中间状态无显式预测角色，参数开销大",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "FlowTSFM: Turning Encoder Depth into Quantile Transport Bahaeddine Abdessalem1,3 Shifeng Xie1,2 Zehao Xiao1 Youssef Attia El Hili1,4 Ambroise Odonnat1,5 Jianfeng Zhang6 Lujia Pan6 Keli Zhang1 Malik Tiomoko1 1Huawei Noah’s Ark Lab, Paris, France 2LIPADE, Université Paris Cité, Paris, France 3École Polytechnique, France 4Centre de Recherche en Informatique, Mines Paris, PSL University, France 5IRISA, Université Rennes 2, Inria, France 6Huawei Noah’s Ark Lab, Shenzhen, China Abstract Encoder-based time series foundation models (TSFMs) typically rely on deep stacks of independently parameterized T"
+      }
+    },
+    {
+      "work": "生成式流匹配（Flow Matching）",
+      "approach": "学习时间相关速度场，把简单源分布沿规定概率路径传输到数据分布",
+      "limitation": "该思想主要在样本空间生成建模中发展，未用于编码器深度上的分位数预测组织",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Generative flow matching offers a contrasting view in which intermediate computation describes transport along a path between distributions [14], but this idea has primarily been developed for sample-space generative modeling."
+      }
+    },
+    {
+      "work": "权重共享的递归计算（Tiny Recursive Model 等）",
+      "approach": "以权重绑定方式重复应用同一计算块",
+      "limitation": "原文未明确说明其不足，仅作为思想来源引用",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "FlowTSFM replaces the multiple independent encoder layers with a single shared block applied recurrently through an ODE-like residual update [5], in the spirit of recent work on weight-tied recursive computation [11]."
+      }
+    },
+    {
+      "work": "TiRex-2 等循环式 TSFM",
+      "approach": "采用循环设计进行概率预测",
+      "limitation": "原文未明确说明其不足，仅作为循环设计仍具相关性的例证",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "A Related work",
+        "quote": "In parallel, time-series foundation models pretrain probabilistic forecasters on heterogeneous corpora: patch-based architectures underpin Chronos, TimesFM, Moirai, and Chronos-2 [3, 4, 6, 23], while TiRex-2 demonstrates the continued relevance of recurrent designs [19]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "用单个共享 Transformer 块替代 K 个独立层，按 ODE 式残差更新 h^{k+1}=h^k+Δt·F_θ(h^k, e_t(t_k), e_depth(K))，并注入深度时间嵌入与步数预算嵌入以适配不同展开长度。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Methodology",
+        "quote": "FlowTSFM instead reuses one shared velocity field Fθ at every depth: hk+1 = hk + ∆t Fθ \u0000 hk, et(tk), edepth(K) \u0001 , k = 0, ."
+      }
+    },
+    {
+      "point": "分位数流目标：终端 pinball 损失 + 深度缩放的中间出口 pinball 损失 + 到线性源—终点路径 π^k=(1-t_k)r+t_k·sg(q^K) 的位置匹配项 + 将学习到的初始出口 q^0 锚定到解析源 r 的项。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Methodology",
+        "quote": "The first term ℓK pin optimizes the terminal forecast qK; the depth-scaled intermediate pinball term keeps early exits predictive; the path-matching term makes intermediate decoded quantiles follow a prescribed source-to-endpoint trajectory; and the last term anchors the learned initial exit q0 to the source r."
+      }
+    },
+    {
+      "point": "解析源取 r_j=arcsinh(Φ^{-1}(τ_j))，即正态分位数经 arcsinh 归一化；输入按 ReVIN 原则仅用可见上下文计算均值方差后做 arcsinh 标准化。",
+      "evidence": {
+        "page": 8,
+        "section": "B Detailed architecture and training configuration",
+        "quote": "The source r = (rj)j∈[Q], with rj = arcsinh(Φ−1(τj)), is broadcast across positions."
+      }
+    },
+    {
+      "point": "训练时每步从内部出口中均匀采样固定大小的子集 E' 进行监督；stop-gradient 阻断路径目标对终端预测的梯度，使辅助监督只塑造轨迹。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Methodology",
+        "quote": "The stop-gradient ensures that this auxiliary path supervision shapes the trajectory without directly moving the terminal target."
+      }
+    },
+    {
+      "point": "每个出口共享解码器 D_φ，将 patch 从 d_model 映射为 LQ 个值并重塑为 T×Q 分位数字段；源向量经学习投影按预测掩码比例注入每个 patch，并前置 4 个 register token。",
+      "evidence": {
+        "page": 8,
+        "section": "B Detailed architecture and training configuration",
+        "quote": "At every selected exit k ∈E, including k = 0, register positions are removed, final LayerNorm is applied, and the shared output chart Dϕ maps each patch from dmodel to LQ values before reshaping to a T × Q quantile field."
+      }
+    },
+    {
+      "point": "提出 CosMean 诊断：计算每个解码更新与到 q^K 剩余位移的平均余弦对齐度，衡量循环更新是否持续朝终端预测推进。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Results",
+        "quote": "Model Dataset macro ↑ Path weighted ↑ FlowTSFM 0.919 0.933 Chronos-2 0.350 0.317 Intuitively, this metric is high when the forecast trajectory advances toward its terminal prediction rather than wandering or reversing: qk+1 −qk, qK −qk K−2 X CosMean(q) = 1 K −1 ∥qk+1 −qk∥2 ∥qK −qk∥2 ."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "权重绑定使参数量约为可比 12 层模型的 1/3（38.8M 对 Chronos-2 的 119.5M）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Concretely, our contributions are: (i) a recurrent encoder architecture that replaces independent Transformer layers with a single weight-tied block, cutting parameter count by roughly 3× relative to a comparable 12-layer model; (ii) a quantile-flow training objective that supervises intermediate decoder exits along a pre- scribed source-to-forecast trajectory, giving encoder depth an explicit predictive role; (iii) We employ CosMean[16], a scale-free diagnostic for whether recurrent updates advance toward the terminal forecast, and a matched trajectory protocol for applying it across architec"
+      }
+    },
+    {
+      "point": "在 GIFT-Eval 与 TIME 上精度接近最强基线，MASE 差距仅 1.8–4.6%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "With only 38.8M parameters, FlowTSFM achieves competitive performance on GIFT-Eval and TIME, remaining within 1.8–4.6% MASE of stronger baselines while using approximately 3× fewer parameters than a 12-layer Chronos-2 model (119.5M)."
+      }
+    },
+    {
+      "point": "匹配探测协议下 CosMean 达 0.919，远高于 Chronos-2 的 0.350，说明路径监督带来更结构化的预测轨迹。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3 Results",
+        "quote": "Model Dataset macro ↑ Path weighted ↑ FlowTSFM 0.919 0.933 Chronos-2 0.350 0.317 Intuitively, this metric is high when the forecast trajectory advances toward its terminal prediction rather than wandering or reversing: qk+1 −qk, qK −qk K−2 X CosMean(q) = 1 K −1 ∥qk+1 −qk∥2 ∥qK −qk∥2 ."
+      }
+    },
+    {
+      "point": "作者声称中间编码计算可被赋予显式几何角色，并在精度—效率权衡上更有利，而非严格优于更大的非循环编码器。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Together, these results indicate that intermediate encoder computation can be given an explicit geometric role at a favorable accuracy–efficiency trade-off, rather than as a strict improvement over larger, non-recurrent encoders."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "精度实验：8192 点上下文、patch 16、K=10、99 分位数，GIFT-Eval-Pretrain 域平衡数据与 kernel 合成数据各 50%，训练 100,000 步 AdamW；基线为 Sundial、Tirex、Moirai-2、Timesfm 2.0、Chronos-2。",
+      "result": "FlowTSFM 38.8M 参数取得 GIFT MASE 0.729 / CRPS 0.500，TIME MASE 0.694 / CRPS 0.580；Chronos-2（119.5M）为 0.697/0.485 与 0.662/0.556，Tirex（35.3M）为 0.716/0.488 与 0.683/0.573。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Results",
+        "quote": "Model GIFT MASE ↓ GIFT CRPS ↓ TIME MASE ↓ TIME CRPS ↓ Paramaters FlowTSFM (base) 0.729 0.500 0.694 0.580 38.8M Sundial (base) 0.750 0.559 0.758 0.663 128.3M Tirex 0.716 0.488 0.683 0.573 35.3M Moirai-2 0.728 0.516 0.703 0.588 11.4M Timesfm 2.0 0.758 0.550 0.718 0.620 498.8M Chronos-2 0.697 0.485 0.662 0.556 119.5M Table 2: Mean cosine alignment between local trajectory velocities and the endpoint chord on GIFT- Eval."
+      }
+    },
+    {
+      "setting": "轨迹评估：使用发布的 12 层 Chronos-2 与 FlowTSFM 的 Chronos-2-I/O 变体，在共享输入输出几何与 9 个公共分位数水平的匹配协议下计算 CosMean。",
+      "result": "FlowTSFM 数据集宏平均 0.919、路径加权 0.933；Chronos-2 为 0.350 与 0.317。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Results",
+        "quote": "Model Dataset macro ↑ Path weighted ↑ FlowTSFM 0.919 0.933 Chronos-2 0.350 0.317 Intuitively, this metric is high when the forecast trajectory advances toward its terminal prediction rather than wandering or reversing: qk+1 −qk, qK −qk K−2 X CosMean(q) = 1 K −1 ∥qk+1 −qk∥2 ∥qK −qk∥2 ."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "证据仍属初步：精度与几何评估使用不同的单次运行检查点。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Discussion and conclusion",
+        "quote": "The evidence remains preliminary: accuracy and geometry use different single-run checkpoints; Chronos-2’s early states were not trained or supervised in the same way as in our current setting."
+      }
+    },
+    {
+      "point": "Chronos-2 的早期状态未按本文方式训练或监督，轨迹对比不完全对等。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Discussion and conclusion",
+        "quote": "The evidence remains preliminary: accuracy and geometry use different single-run checkpoints; Chronos-2’s early states were not trained or supervised in the same way as in our current setting."
+      }
+    },
+    {
+      "point": "新目标的消融实验以及不同 K 值的测试尚未完成。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Discussion and conclusion",
+        "quote": "Furthermore, ablation studies for the new objective, along with tests with different values of K, are still pending."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：精度结论仅基于 GIFT-Eval 与 TIME 两个基准的单次运行，未报告多次随机种子或方差，稳定性无法从原文判断。",
+    "Wiki 推断：CosMean 对比中 Chronos-2 的中间状态未经同等监督，0.919 对 0.350 的差距可能部分来自监督方式差异而非架构本身。",
+    "Wiki 推断：缺少对 λ_ds、λ_qf、λ_0 及采样出口数量的消融，路径监督各成分的贡献无法归因。",
+    "Wiki 推断：K=10 与 12 次循环调用的配置固定，未验证深度预算变化下的精度与轨迹性质。"
+  ],
+  "concepts": [
+    "FlowTSFM",
+    "quantile transport",
+    "weight-tied recurrent encoder",
+    "quantile-flow objective",
+    "CosMean",
+    "time series foundation model"
+  ],
+  "research_questions": [
+    "能否把编码器深度组织为从先验分布到最终预测的分位数传输过程？",
+    "用单个共享 Transformer 块循环替代多层独立编码器，能否在更少参数下保持竞争性预测精度？",
+    "路径级监督是否使循环中间状态更一致地朝终端预测推进？"
+  ],
+  "study_questions": [
+    "FlowTSFM 的循环更新公式与普通 K 层编码器在参数和计算上有何本质区别？",
+    "分位数流目标中的路径匹配项为什么使用 stop-gradient，它对终端预测有何影响？",
+    "CosMean 指标衡量什么，为什么作者强调需要匹配的中间状态探测协议才能跨模型比较？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文首页脚注一致（1=Huawei Paris, 2=LIPADE, 3=École Polytechnique, 4=Mines Paris, 5=IRISA, 6=Huawei Shenzhen），未发现需修正的映射错误。",
+    "方法第 1 点中 ODE 式更新公式与原文 Eq.1 一致，保留。",
+    "方法第 2 点路径目标 π^k=(1-t_k)r+t_k·sg(q^K) 与原文 Eq.2 一致，保留。",
+    "方法第 3 点解析源 r_j=arcsinh(Φ^{-1}(τ_j)) 与原文第 8 页一致；原文第 3 页正文曾出现 arcsin 笔误，但第 8 页明确为 arcsinh，卡片采用 arcsinh 正确。",
+    "方法第 5 点“前置 4 个 register token”与原文第 8 页“R learned register tokens”及第 9 页表 3“Register tokens 4”一致，保留。",
+    "优势第 1 点“38.8M 对 Chronos-2 的 119.5M”与原文第 1 页摘要及第 4 页表 1 一致，保留。",
+    "优势第 2 点“MASE 差距仅 1.8–4.6%”与原文摘要一致，保留。",
+    "优势第 3 点 CosMean 0.919/0.350 与原文第 4 页表一致，保留。",
+    "实验第 1 点设置中“K=10”与原文第 3 页“K=10”一致；但原文第 9 页表 3 写“recurrent calls 12”，卡片实验设置与表 3 存在 K 与循环调用数的表述差异，已在 wiki_limitations 中保留相关推断，未新增原文外信息。",
+    "实验第 2 点“9 个公共分位数水平”与原文第 9 页“nine common quantile levels”一致，保留。",
+    "作者局限三点均与原文第 4 页 Discussion 一致，保留。",
+    "wiki_limitations 均为 Wiki 推断，已标注“Wiki 推断”，未混入事实性断言，保留。",
+    "未发现需删除的无法由原文支持的事实性内容；未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

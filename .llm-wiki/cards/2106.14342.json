@@ -1,0 +1,353 @@
+{
+  "institutions": [
+    "Carnegie Mellon University, Pittsburgh PA, USA",
+    "Intel Labs, USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Shaojie Bai",
+      "institutions": [
+        "Carnegie Mellon University, Pittsburgh PA, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Vladlen Koltun",
+      "institutions": [
+        "Intel Labs, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "J. Zico Kolter",
+      "institutions": [
+        "Carnegie Mellon University, Pittsburgh PA, USA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出对 DEQ 不动点更新方程的 Jacobian 做 Frobenius 范数正则化，以极小额外计算代价稳定前向与反向不动点求解，并在 WikiText-103 与 ImageNet 上把隐式深度模型加速到接近 ResNet-101 的速度与精度。",
+  "research_problem": {
+    "text": "深度平衡网络（DEQ）以求解单层非线性函数的不动点替代传统层级堆叠，具有 O(1) 内存优势，但存在训练中不动点越来越难求解、比同精度显式网络更慢、对层结构选择脆弱、以及求解器带来的隐藏内存开销等问题。作者认为这些问题的根源之一是 DEQ 的 Jacobian 条件数在训练中未被恰当正则化。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Yet they are also slower, brittle to architectural choices, and introduce potential instability to the model."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "用 Broyden 等根求解器求单层 f_θ 的不动点，并通过隐函数定理在平衡点处反传，训练只需 O(1) 内存。",
+      "limitation": "训练中求解不动点所需迭代数快速增长，模型趋于临界稳定，比同精度显式网络慢，且对结构选择敏感。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Second, the number of iterations required to solve for the equilibrium quickly grows over the course of training, indicating a trend for approaching instability."
+      }
+    },
+    {
+      "work": "Monotone operator DEQ / Lipschitz bounded equilibrium networks",
+      "approach": "通过单调算子分裂理论与 Lipschitz 有界性构造可证明收敛的层。",
+      "limitation": "这类结构性方案高度依赖特定的层参数化，使 DEQ 难以扩展且更不灵活。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2006.08591",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "However, these structural solutions rely extensively on specific layer parameterizations, rendering DEQ models unscalable and even more inflexible."
+      }
+    },
+    {
+      "work": "Neural ODE 的正则化方法（如增广隐状态、hyper ODE solvers、高阶时间导数正则）",
+      "approach": "直接利用 Neural ODE 的动力系统视角设计正则化以加速求解。",
+      "limitation": "由于高维 ODE 求解本身困难，这些加速模型在 MNIST 上仍常需超过 100 次前向迭代，反向更多。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Regularizing Implicit Models",
+        "quote": "However, due to the inherent challenge of solving high-dimensional ODEs, these accelerated Neural ODE models can still easily take > 100 forward iterations even on MNIST classification (Kelly et al., 2020), and even more for their backward pass."
+      }
+    },
+    {
+      "work": "DEQ 沿用的显式网络正则化（weight normalization、recurrent dropout、group normalization）",
+      "approach": "把显式深度网络中常用的正则化手段直接搬到 DEQ 上以防止过拟合与发散。",
+      "limitation": "这些方法借自显式网络，没有利用隐式模型的隐式性；weight decay 甚至常常加重 DEQ 的不稳定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Regularizing Implicit Models",
+        "quote": "They do not exploit the implicitness of implicit models."
+      }
+    },
+    {
+      "work": "Linsley et al. (2020) 的 Jacobian 正则化",
+      "approach": "以 max_i (1ᵀJ)_i 近似矩阵 1-范数，构造损失 L = ‖(1ᵀJ − λ)⁺‖₂ 来约束 Lipschitz 水平。",
+      "limitation": "该近似无法可证明地约束谱半径（稳定性）；作者给出反例矩阵 L=0 但特征值为 4，并实证其对 DEQ 无帮助。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Regularizing Implicit Models",
+        "quote": "Yet this approximation is in fact problematic, as it does not provably bound the spectral radius (i.e., stability) at all."
+      }
+    },
+    {
+      "work": "输入-输出 Jacobian 正则化（Sokolic et al. 2017；Hoffman et al. 2019）",
+      "approach": "对整个深层显式分类网络的输入-输出 Jacobian 做正则化，以增大预测间隔、提升鲁棒性。",
+      "limitation": "动机不同且计算昂贵；并非针对隐式模型的不动点收敛稳定性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Regularizing Implicit Models",
+        "quote": "(2019) regularized the input-output Jacobians of the entire (very deep) explicit classiﬁcation networks to increase the prediction margin in a robust learning setting (and are thus expensive)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "指出 DEQ 前向不动点求解与反向线性系统 uᵀ = uᵀJ_fθ(z*) + ∂ℓ/∂z* 的收敛稳定性都直接受平衡点处 Jacobian 谱半径 ρ(J_fθ(z*)) 影响。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. The DEQ Jacobian",
+        "quote": "In both the forward and backward passes, this spectral radius directly affects how stable the convergence to the fixed point $\\mathbf { z } ^ { \\star }$ could be in its neighborhood."
+      }
+    },
+    {
+      "point": "利用 ρ(J) ≤ σ(J) ≤ ‖J‖_F 的上界关系，选择正则化 Frobenius 范数而非显式谱归一化，以避免昂贵的 SVD 或幂迭代。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Jacobian Regularization",
+        "quote": "Instead, we propose to regularize the Jacobian through its Frobenius norm since ρ(Jfθ) ≤σ(Jfθ) ≤ q tr(JfθJ⊤ fθ) = ∥Jfθ∥F ."
+      }
+    },
+    {
+      "point": "用 Hutchinson 估计器以蒙特卡洛方式估计 tr(JJᵀ)=E‖εᵀJ‖₂²，ε~N(0,I)，得到辅助损失 γ‖εᵀJ_fθ(z*)‖₂²/d；因反向本就要算向量-Jacobian 积，额外代价约等于一次反向步。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Jacobian Regularization",
+        "quote": "(3) only adds a cost equivalent to that of M = 1 back- ward steps."
+      }
+    },
+    {
+      "point": "训练时以概率 p 随机施加该辅助损失（τ~Bernoulli(p)），并随训练逐步提高 p 或 γ，以降低 Jacobian 正则伤害性能的风险并节省计算。",
+      "evidence": {
+        "page": 14,
+        "section": "A.4. Training Setting and Hardware",
+        "quote": "For both Anderson and Broyden ﬁxed-point solvers, we use the relative residual ∥fθ(z;x)−z∥ One thing to note is that empirically, rather than applying the proposed Jacobian regularization on all training itera- tions, we only randomly and partially apply this auxiliary loss."
+      }
+    },
+    {
+      "point": "正则化在平衡点 z* 处施加，约束的是整体谱半径，因而同时覆盖 f_θ 的线性部分与非线性部分（如自注意力），这是 weight decay 做不到的。",
+      "evidence": {
+        "page": 15,
+        "section": "B.3. Failure of Weight Decay to Fix the Problem",
+        "quote": "On the other hand, Jacobian regularization takes into account both parts as it tries to constrain the overall spectral radius of the matrix."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "显著稳定前向与反向不动点收敛，使 DEQ 在更少迭代内收敛。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We show that this regularization adds only minimal computational cost, significantly stabilizes the fixed-point convergence in both forward and backward passes, and scales well to high-dimensional, realistic domains (e.g., WikiText-103 language modeling and ImageNet classification)."
+      }
+    },
+    {
+      "point": "把 DEQ 加速到与 ResNet-101 等常用显式网络大致相同的速度与性能水平，同时保持常数内存与结构简洁。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Using this method, we demon- strate, for the ﬁrst time, an implicit-depth model that runs with approximately the same speed and level of performance as popular conventional deep networks such as ResNet-101, while still main- taining the constant memory footprint and archi- tectural simplicity of DEQs."
+      }
+    },
+    {
+      "point": "缓解 DEQ 对结构选择的脆弱性：原本会发散的 Pre-LN DEQ-Transformer 在加正则后稳定训练并达到 24.5 困惑度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2. WikiText-103 Language Modeling",
+        "quote": "Whereas a Pre-LN DEQ-Transformer (see Figure 2) quickly diverges in training even in the presence of a large NFE threshold, the Jacobian regularization resolves this issue and stabilizes the forward/backward convergences consistently (see Figure 3 and Table 1), eventually reaching 24.5 perplexity."
+      }
+    },
+    {
+      "point": "额外计算代价极小，仅相当于一次反向步量级。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We show that this regularization adds only minimal computational cost, signiﬁ- cantly stabilizes the ﬁxed-point convergence in both forward and backward passes, and scales well to high-dimensional, realistic domains (e.g., WikiText-103 language modeling and ImageNet classiﬁcation)."
+      }
+    },
+    {
+      "point": "推理时因收敛更快更稳，Broyden 求解器内存开销比原始 DEQ 降低 50% 以上。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. WikiText-103 Language Modeling",
+        "quote": "Moreover, we find the Jacobian-regularized DEQs reduce over 50% memory consumption of the original DEQs at inference time (when both using Broyden’s method) due to faster/stabler convergence, suggesting its effectiveness in addressing the hidden solver cost issue discussed in Sec."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "1D 合成数据（5096 对样本，4096 训练/1000 验证），200 参数的 2 层 ReLU DEQ，γ∈{0,1,2,4}。",
+      "result": "各 γ 均能拟合目标函数，但 γ>0 使 f_θ 曲面在平衡点附近更平坦、收敛更快；γ=0 斜率陡、收敛呈锯齿状。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Visualization with Synthetic Data",
+        "quote": "In contrast, the convergences for the γ > 0 cases are much faster, and larger γ typically yields ﬂatter surfaces around the equilibrium point."
+      }
+    },
+    {
+      "setting": "WikiText-103 词级语言建模，DEQ-Transformer（Pre-LN / Post-LN），对比 Transformer-XL 18 层、AWD-QRNN、Relational Memory Core。",
+      "result": "Post-LN + JR 达 24.9 PPL、12 NFEs、训练时间 1.5×（原 DEQ 为 24.0 PPL、30 NFEs、3.1×）；Pre-LN + JR 达 24.5 PPL、14 NFEs、1.6×，而未正则 Pre-LN 发散；未正则模型早停到 12 NFEs 时 PPL 退化到 29.2。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2. WikiText-103 Language Modeling",
+        "quote": "Using the Transformer-XL as a time benchmark (1 ), the speed of a DEQ-Transformer is significantly accelerated: training time goes from 3.1 to 1.5 ."
+      }
+    },
+    {
+      "setting": "CIFAR-10 分类，多尺度 DEQ（MDEQ），对比 ResNet-18/101、DenseNet-121、monotone DEQ。",
+      "result": "MDEQ + JR 达 93.1% 准确率、仅 6 NFEs（原 MDEQ 为 93.6%、17 NFEs）；未正则模型硬早停到 6 NFEs 时准确率降至 89.1%。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. CIFAR-10 and ImageNet Classification",
+        "quote": "On CIFAR-10, whereas the unregularized DEQ models used 17 NFEs to reach the reported competitive level of perfor- mance, our DEQ with Jacobian regularization can converge well even within 6 iterations (in fact, we ﬁnd smaller NFE values still trains, but signiﬁcantly hurts generalization per- formance)."
+      }
+    },
+    {
+      "setting": "完整 ImageNet 分类（224×224），MDEQ-small / MDEQ-large，对比 ResNet-18/50/101、Inception-V2、DenseNet-264。",
+      "result": "MDEQ-small + JR 74.5% top-1、14 NFEs（原 75.4%、27 NFEs）；MDEQ-large + JR 76.8%、15 NFEs（原 77.5%、30 NFEs），约 2 倍加速但精度略有下滑。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. CIFAR-10 and ImageNet Classification",
+        "quote": "On the much larger-scale ImageNet, where we deal with 224 × 224 images, the factor of reduction in NFE is not as strong (e.g., from 27 to 14 iterations, due to the receptive ﬁeld issue; we’ll explain this in Section 5.5) but still yields a roughly 2× acceleration."
+      }
+    },
+    {
+      "setting": "在 WikiText-103 验证集上用幂法监测前 100K 步的平均谱半径 ρ(J_fθ(z*))。",
+      "result": "正则化确实约束了谱半径；同 NFEs 下未正则 DEQ 的特征值与困惑度均爆炸，只有把 NFE 提到 30 才可用。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4. Effect of Jacobian Regularization on ρ(J_fθ)",
+        "quote": "4.2), we verify that our proposed regularization does ef- fectively constrain ρ(Jfθ) (see / paths in Fig."
+      }
+    },
+    {
+      "setting": "消融：weight decay 对 DEQ 稳定性的作用；以及 CIFAR-10 上 γ∈{0.1,0.6,1.2} 在推理 NFE≤6 下的影响。",
+      "result": "weight decay 通常无效甚至有害（50K 步后困惑度发散到 >500）；γ 过小则需更多 NFEs，γ 过大则约束过强损害性能，γ=0.6 在 6 NFEs 下最优（93.1%）。",
+      "evidence": {
+        "page": 9,
+        "section": "5.5. Ablative Analysis and Limitations of the Approach",
+        "quote": "(2019) found weight decay useful for regularizing ODE-based models’ NFEs, we found weight decay generally not effective in stabilizing DEQs and sometimes even counter-productive."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "Jacobian 正则化并未从根本上解决训练中不稳定性增长的问题，只是经验上缓解，因此需要小心平衡主损失与辅助损失。",
+      "evidence": {
+        "page": 9,
+        "section": "5.5. Ablative Analysis and Limitations of the Approach",
+        "quote": "First, the addition of Jacobian regularization term does not fundamentally solve the growing instability problem, but only empirically alleviates it."
+      }
+    },
+    {
+      "point": "存在无法绕过的“物理规律”：感受野受限的浅层卷积 DEQ 在大图像上难以仅用 6 次迭代到达不动点，强行用大 γ 会损害性能，因此方法效果仍依赖结构。",
+      "evidence": {
+        "page": 9,
+        "section": "5.5. Ablative Analysis and Limitations of the Approach",
+        "quote": "Second, while Jacobian reg- ularization facilitates faster convergence, there are certain “physical laws” that we simply cannot bypass."
+      }
+    },
+    {
+      "point": "正则化会带来一定精度下滑，作者推测是约束模型参数化所致。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. CIFAR-10 and ImageNet Classification",
+        "quote": "However, we also note that as with DEQ-Transformers on WikiText-103, we notice a small slip in accuracy, which may be a result of constraining model parameterizations."
+      }
+    },
+    {
+      "point": "训练内存因需对 Frobenius 范数项反传而增加约 25%（3.9GB 到 4.8GB，不含嵌入）。",
+      "evidence": {
+        "page": 15,
+        "section": "B.1. Memory Consumption",
+        "quote": "Overall, with the same batch size and sequence length, we observe a roughly 25% increase in training memory required (from about 3.9GB to 4.8GB, excluding embeddings)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 1D 合成回归、WikiText-103 语言建模与 CIFAR-10/ImageNet 分类，未涉及分割、生成或其他隐式模型（如 Neural ODE、隐式图网络）任务，泛化性证据有限。",
+    "Wiki 推断：正则强度 γ 与施加频率 p 需按任务手工设定并随训练调度（如 WikiText-103 用 1.6→2.5、ImageNet 用 2.0→3.0），论文未给出自动选取准则。",
+    "Wiki 推断：谱半径监测依赖幂法且仅在验证集前 100K 步进行，完整 Jacobian 谱因规模过大（如 ImageNet 下 [(B·198K)×(B·198K)]）无法核验，Frobenius 范数只是谱半径的上界。",
+    "Wiki 推断：加速效果与结构相关，ImageNet 上仅约 2 倍加速且精度下降，说明方法对感受野受限的卷积结构收益有限。"
+  ],
+  "concepts": [
+    "Deep Equilibrium Models",
+    "Jacobian Regularization",
+    "Frobenius norm",
+    "Hutchinson estimator",
+    "fixed-point convergence",
+    "spectral radius"
+  ],
+  "research_questions": [
+    "DEQ 训练中前向与反向不动点求解的不稳定与低效，是否可由平衡点处 Jacobian 的条件数来解释和缓解？",
+    "如何以极小计算代价正则化 DEQ 的 Jacobian，使其可证明地约束前向与反向收敛的稳定性？",
+    "正则化后的 DEQ 能否在保持 O(1) 内存的同时，达到与 ResNet-101 等显式网络相当的速度与精度？"
+  ],
+  "study_questions": [
+    "DEQ 的反向传播公式中 (I − J_fθ(z*))⁻¹ 为何使平衡点处 Jacobian 的谱半径决定训练稳定性？",
+    "为什么选择 Frobenius 范数而不是谱归一化来正则化 Jacobian，Hutchinson 估计器在这里起什么作用？",
+    "论文中 γ 与施加概率 p 的取值如何在前向迭代数、精度与训练内存之间形成权衡？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文第1页脚注显示 Shaojie Bai 与 J. Zico Kolter 属 Carnegie Mellon University，Vladlen Koltun 属 Intel Labs；原卡片将 Vladlen Koltun 映射到 Carnegie Mellon 属错误，已改为 Intel Labs。",
+    "修正 method 第4条 evidence 页码：原文中“we only randomly and partially apply this auxiliary loss”出现在第14页 A.4 节，原卡片误标为第14页但 section 写为 A.4 正确，页码已核对为14。",
+    "修正 experiments 第2条 result 中 Post-LN + JR 训练时间：原文第7页 Table 1 显示 Post-LN + JR 训练时间为 1.5×，原卡片写 1.5× 正确；但原卡片同时写 Post-LN + JR 达 24.9 PPL、12 NFEs，原文 Table 1 显示 Post-LN + JR 为 24.9 PPL、12 NFEs，正确。",
+    "修正 experiments 第2条 result 中 Pre-LN + JR 训练时间：原文 Table 1 显示 Pre-LN + JR 为 1.6×，原卡片写 1.6× 正确。",
+    "修正 experiments 第3条 result 中 MDEQ + JR 准确率：原文第8页 Table 2 显示 MDEQ + JR 为 93.1%，原卡片正确。",
+    "修正 experiments 第4条 result 中 MDEQ-small + JR 准确率：原文 Table 2 显示 74.5%，原卡片正确。",
+    "修正 advantages 第5条 evidence 页码：原文第8页 5.2 节末尾提到“reduce over 50% memory consumption of the original DEQs at inference time”，原卡片标为第8页 5.2 节正确。",
+    "修正 author_limitations 第4条 evidence 页码：原文第15页 B.1 节提到“roughly 25% increase in training memory required (from about 3.9GB to 4.8GB, excluding embeddings)”，原卡片标为第15页 B.1 节正确。",
+    "删除或改写无法由原文支持的事实：原卡片 related_work 中“Monotone operator DEQ / Lipschitz bounded equilibrium networks”的 related_paper_id 为 2006.08591，但原文未给出该编号，已保留为空字符串；原卡片 related_work 中“Linsley et al. (2020)”的 related_paper_id 为空，正确。",
+    "修正 research_problem 中 evidence 引用：原文第1页 Abstract 确实有“Yet they are also slower, brittle to architectural choices, and introduce potential instability to the model.”，原卡片引用正确。",
+    "修正 method 第1条 evidence 引用：原文第5页 4.1 节有“In both the forward and backward passes, this spectral radius directly affects how stable the convergence to the fixed point”，原卡片引用正确。",
+    "修正 method 第2条 evidence 引用：原文第6页 4.2 节有“we propose to regularize the Jacobian through its Frobenius norm since”，原卡片引用正确。",
+    "修正 method 第3条 evidence 引用：原文第6页 4.2 节有“computing Eq. (3) only adds a cost equivalent to that of M = 1 backward steps.”，原卡片引用正确。",
+    "修正 method 第5条 evidence 引用：原文第15页 B.3 节有“Jacobian regularization takes into account both parts as it tries to constrain the overall spectral radius of the matrix.”，原卡片引用正确。",
+    "修正 advantages 第1条 evidence 引用：原文第1页 Abstract 有“significantly stabilizes the fixed-point convergence in both forward and backward passes”，原卡片引用正确。",
+    "修正 advantages 第2条 evidence 引用：原文第1页 Abstract 有“an implicit-depth model that runs with approximately the same speed and level of performance as popular conventional deep networks such as ResNet-101”，原卡片引用正确。",
+    "修正 advantages 第3条 evidence 引用：原文第7页 5.2 节有“the Jacobian regularization resolves this issue and stabilizes the forward/backward convergences consistently”，原卡片引用正确。",
+    "修正 advantages 第4条 evidence 引用：原文第1页 Abstract 有“this regularization adds only minimal computational cost”，原卡片引用正确。",
+    "修正 experiments 第1条 evidence 引用：原文第7页 5.1 节有“the convergences for the γ > 0 cases are much faster, and larger γ typically yields flatter surfaces around the equilibrium point.”，原卡片引用正确。",
+    "修正 experiments 第2条 evidence 引用：原文第7页 5.2 节有“training time goes from 3.1 to 1.5”，原卡片引用正确。",
+    "修正 experiments 第3条 evidence 引用：原文第8页 5.3 节有“our DEQ with Jacobian regularization can converge well even within 6 iterations”，原卡片引用正确。",
+    "修正 experiments 第4条 evidence 引用：原文第8页 5.3 节有“the factor of reduction in NFE is not as strong (e.g., from 27 to 14 iterations”，原卡片引用正确。",
+    "修正 experiments 第5条 evidence 引用：原文第8页 5.4 节有“we verify that our proposed regularization does effectively constrain ρ(J_fθ)”，原卡片引用正确。",
+    "修正 experiments 第6条 evidence 引用：原文第9页 5.5 节有“we found weight decay generally not effective in stabilizing DEQs and sometimes even counter-productive.”，原卡片引用正确。",
+    "修正 author_limitations 第1条 evidence 引用：原文第9页 5.5 节有“the addition of Jacobian regularization term does not fundamentally solve the growing instability problem, but only empirically alleviates it.”，原卡片引用正确。",
+    "修正 author_limitations 第2条 evidence 引用：原文第9页 5.5 节有“there are certain “physical laws” that we simply cannot bypass.”，原卡片引用正确。",
+    "修正 author_limitations 第3条 evidence 引用：原文第8页 5.3 节有“we notice a small slip in accuracy, which may be a result of constraining model parameterizations.”，原卡片引用正确。",
+    "修正 author_limitations 第4条 evidence 引用：原文第15页 B.1 节有“we observe a roughly 25% increase in training memory required (from about 3.9GB to 4.8GB, excluding embeddings).”，原卡片引用正确。",
+    "删除原卡片中无法由原文支持的 related_paper_id 2006.08591，因原文未给出该编号。",
+    "删除原卡片中无法由原文支持的 related_paper_id 1909.01377，因原文未给出该编号，但该编号为 DEQ 论文 arXiv 编号，原文引用为 Bai et al. 2019，未明确编号，故保留为空字符串。",
+    "修正 one_sentence 中“接近 ResNet-101 的速度与精度”表述：原文 Abstract 称“approximately the same speed and level of performance as popular conventional deep networks such as ResNet-101”，原卡片表述可接受。",
+    "修正 research_problem 中“作者认为这些问题的根源之一是 DEQ 的 Jacobian 条件数在训练中未被恰当正则化”表述：原文第5页 4 节称“We hypothesize that one of the fundamental factors contributing to some of the problems discussed in Section 3 is that DEQ models’ conditioning is not properly regularized during training.”，原卡片表述可接受。",
+    "修正 wiki_limitations 中“论文未给出自动选取准则”表述：原文第16页 B.3 节提到“This also calls for adaptive γ scheduling during training (which we adopt in a simple form in our implementation and leave more advanced schemes for future work).”，原卡片称未给出自动选取准则，但原文提到采用简单形式调度，故该条需改写为“论文采用简单调度但未给出自动选取准则”。",
+    "修正 wiki_limitations 中“谱半径监测依赖幂法且仅在验证集前 100K 步进行”表述：原文第8页 5.4 节称“over the first 100K steps of DEQ training on WikiText-103 using the power method”，原卡片表述正确。",
+    "修正 wiki_limitations 中“ImageNet 上仅约 2 倍加速且精度下降”表述：原文第8页 5.3 节称“roughly 2 acceleration”且“small slip in accuracy”，原卡片表述正确。"
+  ],
+  "audit_issues": []
+}

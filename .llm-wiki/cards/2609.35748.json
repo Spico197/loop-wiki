@@ -1,0 +1,325 @@
+{
+  "institutions": [
+    "Tsinghua University",
+    "Yale University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yichen You",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tianyu Fu",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Aosong Feng",
+      "institutions": [
+        "Yale University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xingtai Lv",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xuefei Ning",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ning Ding",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu Wang",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文以“解码 FLOPs 每翻倍带来的准确率增益”衡量循环 Transformer 的测试时缩放，发现后训练循环模型斜率更陡但在同等算力下不如非循环基线，并提出联合后训练骨干与迭代决策器的 TaH2，在 AIME 上把斜率从 1.79 提升到 2.74（+53%）。",
+  "research_problem": {
+    "text": "测试时缩放可通过生成更长思维链或在潜空间重复应用共享层（循环 Transformer）实现。已有缩放研究多在匹配参数量或每 token FLOPs 下比较循环与非循环模型，但“随着输出变长，循环是否改善准确率–算力缩放”尚未被充分研究；本文通过后训练把循环引入预训练 LLM，考察该问题。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, to the best of our knowledge, whether looping improves test-time scaling as outputs grow longer remains underexplored."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Ouro（全栈循环）与 Huginn（中段块循环）",
+      "approach": "以参数共享重复层来增加有效深度；Ouro 用学习到的退出门做逐 token 自适应深度，Huginn 在每次迭代做输入注入并固定深度。",
+      "limitation": "后训练得到的固定深度与自适应 Ouro、Huginn 斜率虽更陡（2.12/2.27/2.26 vs 1.79），但在重叠算力区间内准确率仍低于非循环基线；Ouro 的骨干只在全深度训练，早退时存在训练–推理不匹配。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Test-time scaling behaviour",
+        "quote": "Recurrence has proven effective in pretraining, as in Ouro and Huginn, but our results point to a gap when it is introduced only in post-training: Post-trained looped models gain accuracy faster as test-time compute increases, yet underperform the non-looped baseline at matched compute."
+      }
+    },
+    {
+      "work": "TaH（Think-at-Hard）",
+      "approach": "用离线 mismatch 标签、分阶段训练一个深度决策器。",
+      "limitation": "标签离线且分阶段训练，mismatch 标签只反映当前预测是否正确，而非进一步迭代是否真的带来改进；本文消融显示换成 mismatch 标签平均准确率下降 1.1 分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.08577",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Unlike TaH’s staged training with offline mismatch labels (Fu et al., 2025b), TaH2 supervises depth decisions using actual iteration gains measured on the current backbone throughout training."
+      }
+    },
+    {
+      "work": "MoR（Mixture-of-Recursions）与 pondering 类方法",
+      "approach": "MoR 在容量约束下训练路由器；pondering 方法把预测损失与预算或置信度惩罚结合来学习逐 token 迭代深度。",
+      "limitation": "原文将其列为循环模型内学习 token 相关迭代深度的不同路线，未在本文实验中直接对比，故其具体不足原文未明确说明。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "MoR trains routers under capacity constraints (Bae et al., 2025), while pondering methods combine prediction loss with budget or confidence penalties (Li et al., 2026a; Song et al., 2026; Zeng et al., 2026)."
+      }
+    },
+    {
+      "work": "匹配参数/每 token FLOPs 的缩放研究（Parcae、Iso-Depth、SMELT）",
+      "approach": "在固定唯一参数量、固定每 token FLOPs 或两者兼有的条件下比较循环与非循环模型，拟合预训练缩放律。",
+      "limitation": "这些比较不能说明当输出 token 预算增大时循环是否改善准确率–算力缩放。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.01343",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "These comparisons do not establish whether looping improves accuracy– compute scaling as output-token budgets increase."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构：共享 Transformer 骨干 + 学习式输入注入 updater + 逐 token 迭代决策器；updater 与决策器在各规模下新增参数少于 3%。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Architecture",
+        "quote": "The updater and decider add fewer than 3% parameters at every scale we study (Table 7)."
+      }
+    },
+    {
+      "point": "扩展 duo-causal 注意力：深度 m 的 token 只关注位置 s≤t、深度 j≤m 的已执行 KV；训练时已停止 token 额外做一次无梯度前瞻迭代。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Architecture",
+        "quote": "At depth m, token t attends to executed KV states at positions s ≤t and depths j ≤m."
+      }
+    },
+    {
+      "point": "决策器输出继续概率 g，低于阈值 τ_exit 即停止；继续概率诱导各执行深度的停止权重，输出为各深度预测的加权混合，最后一个执行深度吸收剩余概率质量。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Architecture",
+        "quote": "(3) With exit threshold τexit, token t stops at the first depth where g(m) t < τexit and otherwise runs to M."
+      }
+    },
+    {
+      "point": "前瞻深度监督：用相邻迭代的预测损失差 δ 作为在线继续标签，正增益倾向继续、负增益倾向停止；按覆盖率 ρ 选取最大正增益确定截断值 δ_cut。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Training with lookahead depth supervision",
+        "quote": "(5) Positive gains favour continuing; negative gains favour stopping."
+      }
+    },
+    {
+      "point": "联合目标 = 下一 token 预测损失 + 代价敏感的决策器 BCE 损失，权重由 |δ−δ_cut| 计算；超参 ρ=0.99、α_D=0.05、τ_exit=0.5。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Training with lookahead depth supervision",
+        "quote": "We set coverage ρ = 0.99 and the decider-loss coefficient αD = 0.05; further details are provided in Appendix D."
+      }
+    },
+    {
+      "point": "训练对深度选择是 on-policy 的：token 按当前决策器在推理同规则下的决策执行，而非 Ouro 的全深度训练后早退或 TaH 的 oracle 策略训练。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Architecture",
+        "quote": "(4) j<mt g(j) t , m = mt, qt = Training is on-policy with respect to depth selection: tokens follow the current decider’s decisions under the same rule used at inference."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 AIME24–26 上准确率–算力斜率 2.74，相比非循环基线 1.79 提升 53%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "TaH2 improves the accuracy– compute slope by 53% over the non-looped baseline (2.74 vs. 1.79 points per doubling of decoding FLOPs)."
+      }
+    },
+    {
+      "point": "评估延长到 32K token 时，在匹配解码 FLOPs 下比 Standard 的峰值准确率高约 3.4 分（15.4% vs 12.0%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Performance",
+        "quote": "Extending evaluation to 32K (Figure 4b), Standard saturates at 12.0% with 191.7 TFLOPs per response, whereas TaH2 reaches 15.4% at the same compute, 3.4 points higher."
+      }
+    },
+    {
+      "point": "深度缩放更好：最大迭代深度从 2 增到 8 时，相对 Standard 的增益从 +2.8 分增长到 +3.9 分，而现有循环模型基本饱和。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Existing looped models largely plateau as iteration depth increases, while TaH2’s gain over the non-looped baseline grows from +2.8 points at M = 2 to +3.9 points at M = 8 (Figure 1b)."
+      }
+    },
+    {
+      "point": "增益可迁移到更大规模与其他领域：4B 平均 +3.2 分、8B 平均 +2.4 分，覆盖数学、代码、QA 与工具调用。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Additional scales",
+        "quote": "TaH2 outperforms Standard on every benchmark at both sizes, raising average accuracy by 3.2 points at 4B and 2.4 points at 8B."
+      }
+    },
+    {
+      "point": "实际服务中仍保持更好的测试时缩放：虽比 Standard 多 22% 每 token 解码 FLOPs、端到端延迟高 30–34%，但可达准确率更高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Performance",
+        "quote": "Although TaH2 adds 22% decoding FLOPs per token and 30–34% end-to-end latency relative to Standard (Table 2), it still achieves better test-time scaling and higher attainable accuracy in actual serving (Figure 5)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "1.7B 主实验：Qwen3-1.7B-Base 后训练，基线为 Standard(M=1)、TaH2-fixed、Ouro(M=2/4)、Huginn(M=3/7)，AIME24–26 每问题 32 样本，输出截断 4K–16K 扫描。",
+      "result": "TaH2(M=2) 斜率 2.74，其他循环模型 2.12–2.42，Standard 1.79；但原文同时指出 Standard 在重叠算力区间仍具竞争力，优势体现在更高算力与峰值准确率。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Performance",
+        "quote": "Within the 16K training length (Figure 1a), TaH2 at M = 2 gains 2.74 points per doubling of decoding FLOPs, compared with 2.12–2.42 for other looped models and 1.79 for Standard."
+      }
+    },
+    {
+      "setting": "十项基准（AIME24–26、AMC23、MATH500、Olympiad、HumanEval、MBPP、GPQA、BFCL）在 1.7B、M=2/4/8 下与 Standard、Huginn、Ouro、TaH2-fixed 对比。",
+      "result": "TaH2 平均分随深度从 40.6(M=2) 升到 42.5(M=8)，相对 Standard 37.7 的增益从 +2.9 增至 +4.8；Huginn 与 Ouro 接近 Standard。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Performance",
+        "quote": "Across the ten benchmarks (Table 1), TaH2’s average gain over Standard grows from +2.9 points at M = 2 to +4.8 at M = 8, whereas Huginn and Ouro stay close to Standard; Figure 1b shows the same trend on AIME24–26."
+      }
+    },
+    {
+      "setting": "4B 与 8B 规模，M=2，训练预算固定为 TPP=2，数据为 Qwen3-235B-A22B 原始回复。",
+      "result": "TaH2 在两个规模上每项基准均优于 Standard，平均 +3.2（4B）与 +2.4（8B）；AIME 上最多提升 6.9 分（4B）与 4.4 分（8B）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Additional scales",
+        "quote": "TaH2 outperforms Standard on every benchmark at both sizes, raising average accuracy by 3.2 points at 4B and 2.4 points at 8B."
+      }
+    },
+    {
+      "setting": "设计消融（1.7B，M=2，32K 评估）：深度标签、决策器损失权重、增益覆盖率、训练决策方式、updater、输出聚合。",
+      "result": "均匀损失权重损失最大（−3.6 分）；ρ=1 为 −1.9；top-100 嵌入替代 updater 为 −2.1；mismatch 标签 −1.1；采样决策 −1.3；仅用最终预测 −1.0。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 Design choice exploration",
+        "quote": "Weighting all decisions uniformly instead of by gain magnitude causes the largest drop, 3.6 points, and lowers accuracy on all three benchmarks."
+      }
+    },
+    {
+      "setting": "运行时测量：扩展 Mini-SGLang 做连续深度批处理，AIME26 30 题、32K 输出上限、单张 A800-80GB，batch size 1 与 4。",
+      "result": "batch=1 时 TaH2 为 8.59 GFLOPs/token（1.22×）、延迟 187.0s（1.34×）、吞吐 144.3 tokens/s（0.71×）；TaH2-fixed 为 2.00× FLOPs、2.35× 延迟。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Performance",
+        "quote": "TaH2- fixed TaH2 0.12 Accuracy 0.10 0.08 Standard TaH2 (adaptive, M=2) TaH2 (fixed-depth, M=2) GFLOPs/tok 7.04 14.09 8.59 7.04 14.09 8.59 vs."
+      }
+    },
+    {
+      "setting": "推理深度超出训练上限：M=8 检查点在推理上限 4 或 12 下不重训评估。",
+      "result": "上限降到 4 时 AIME24–26 准确率下降 2.7–3.1 分；升到 12 时准确率基本不变但平均深度增加 20–27%。",
+      "evidence": {
+        "page": 25,
+        "section": "B.2 Inference depth outside the training ceiling",
+        "quote": "Additional depth at inference therefore neither breaks the model nor improves it beyond the trained ceiling."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "TaH2 的训练 FLOPs 高于标准 SFT（M=2 时为 Standard 的 1.87×，其中标签前瞻占 20–24%），但作者认为后训练总算力远低于预训练，仍具实用性。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion",
+        "quote": "(1) TaH2 incurs more training FLOPs than standard SFT (Appendix A.4.3)."
+      }
+    },
+    {
+      "point": "方法仅在 SFT 下研究，扩展到 on-policy 蒸馏与强化学习留作未来工作。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion",
+        "quote": "(2) Our method is studied only under SFT; we leave its extension to on-policy distillation and reinforcement learning for future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主实验集中在 1.7B 的 Qwen3-Base 后训练设定，4B/8B 仅报告 M=2 的平均结果，更大规模与更深上限的组合未系统验证。",
+    "Wiki 推断：准确率–算力斜率基于 AIME24–26 的线性拟合（Standard 的 R²=0.955），样本量小（每题 30 题、avg@32），斜率估计的稳健性有限。",
+    "Wiki 推断：运行时收益依赖连续深度批处理引擎，batch=1 时吞吐仍只有 Standard 的 0.71×，FLOPs 节省未必转化为墙钟加速。",
+    "Wiki 推断：推理上限超过训练上限（12）不带来额外准确率，说明方法收益受训练深度上限约束。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Test-Time Scaling",
+    "Accuracy–Compute Slope",
+    "Lookahead Depth Supervision",
+    "Iteration Decider",
+    "Duo-Causal Attention"
+  ],
+  "research_questions": [
+    "后训练引入循环的 Transformer 在输出变长时，准确率–算力缩放是否优于非循环基线？",
+    "如何后训练循环 LLM，使其在同等测试时算力下超过非循环 LLM？",
+    "逐 token 分配迭代深度能否同时提升测试时缩放的效率与可达准确率？"
+  ],
+  "study_questions": [
+    "论文用什么指标衡量测试时缩放，为什么选择“解码 FLOPs 每翻倍的准确率增益”而不是匹配参数量比较？",
+    "TaH2 的在线前瞻深度标签如何从预测损失差构造，覆盖率 ρ 与代价敏感权重各起什么作用？",
+    "为什么 Ouro 的退出门在同等算力下仍不如非循环基线，而联合训练骨干与决策器能缓解这一问题？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Yichen You/Tianyu Fu/Xingtai Lv/Xuefei Ning/Ning Ding/Yu Wang 为 Tsinghua University，Aosong Feng 为 Yale University），未作改动。",
+    "related_work 中 Ouro/Huginn 的斜率数值 2.12/2.27/2.26 与 1.79 均可在原文第 4 页 3.2 节找到支持，保留。",
+    "related_work 中 TaH 的“mismatch 标签 −1.1 分”与第 9 页 5.4 节一致，保留。",
+    "related_work 中 MoR/pondering 条目原文未在实验中直接对比，卡片已标注“原文未明确说明”，保留。",
+    "related_work 中 Parcae/Iso-Depth/SMELT 条目引用第 2 页引言原句，保留。",
+    "method 各条均可在第 5–6 页找到对应原文短句，保留。",
+    "advantages 各条均标注 demonstrated 且有第 3/8 页原文支持，保留。",
+    "experiments 中 1.7B 主实验、十项基准、4B/8B、消融、运行时、推理深度各条均与原文第 7–9、25 页一致，保留。",
+    "author_limitations 两条均与第 9 页结论一致，保留。",
+    "wiki_limitations 四条均为基于原文证据的推断，已标注“Wiki 推断”，保留。",
+    "未发现需要删除或改写的无法由原文支持的事实性内容；未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

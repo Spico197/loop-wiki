@@ -1,0 +1,347 @@
+{
+  "institutions": [
+    "Carnegie Mellon University",
+    "Mohamed bin Zayed University of Artificial Intelligence",
+    "Guangdong University of Technology",
+    "University of California, San Diego"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zijian Li",
+      "institutions": [
+        "Carnegie Mellon University",
+        "Mohamed bin Zayed University of Artificial Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiangchen Song",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Gongxu Luo",
+      "institutions": [
+        "Mohamed bin Zayed University of Artificial Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jie Qiao",
+      "institutions": [
+        "Guangdong University of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ruichu Cai",
+      "institutions": [
+        "Guangdong University of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhenhao Chen",
+      "institutions": [
+        "Mohamed bin Zayed University of Artificial Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinshuai Dong",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fan Feng",
+      "institutions": [
+        "University of California, San Diego"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Guangyi Chen",
+      "institutions": [
+        "Carnegie Mellon University",
+        "Mohamed bin Zayed University of Artificial Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kun Zhang",
+      "institutions": [
+        "Carnegie Mellon University",
+        "Mohamed bin Zayed University of Artificial Intelligence"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "TAFFY 通过在同一合成预训练上下文中混合多个因果相关环境，并用由支持集统计量计算的任务门控调节共享十二块 Transformer 的最终循环更新，在六个分类和五个回归基准上取得最低平均排名。",
+  "research_problem": {
+    "text": "表格基础模型依赖上下文学习从支持集推断任务特定的预测关系，但特征语义和依赖关系跨数据集变化，模型不能依赖固定特征语义；因此泛化到未见任务取决于能否从上下文有效学习任务特定预测关系。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "Consequently, generalization to unseen tasks depends on how effectively the model learns task-specific predictive relationships from context."
+    }
+  },
+  "related_work": [
+    {
+      "work": "TabPFN / TabICL / LimiX / Mitra 等表格基础模型",
+      "approach": "通过合成任务预训练，以先验数据拟合网络近似贝叶斯推断，并发展合成数据生成与预测架构。",
+      "limitation": "本文指出语义和特征依赖跨数据集变化，模型必须从支持上下文推断任务特定函数依赖，不能依赖固定特征语义。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "Because semantic meanings and feature dependencies shift across datasets, a model cannot rely on fixed feature semantics; instead, it must infer task-specific functional dependencies directly from the support context—an intuition formalized by recent kernel and nearest-neighbor views of tabular ICL (Koshil et al., 2025; Miftachov et al., 2026)."
+      }
+    },
+    {
+      "work": "Drift-Resilient TabPFN",
+      "approach": "生成演化的 SCM 机制并使用有序域索引进行时间外推。",
+      "limitation": "TAFFY 改为通过分布偏移和干预构造无序的相关环境混合，不提供环境标识，重点是把这些条件的数据放入同一支持—查询任务。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 TABULAR FOUNDATION MODELS",
+        "quote": "TAFFY instead constructs unordered mixtures of related environments through distribution shifts and interventions, without supplying environment identifiers."
+      }
+    },
+    {
+      "work": "Universal Transformers / ALBERT / Relaxed Recursive Transformers",
+      "approach": "跨处理深度共享参数，或加入深度特定低秩适配器。",
+      "limitation": "本文将其作为循环 Transformer 背景，未直接指出其不足；TAFFY 的区别是用任务统计量门控最终更新而不改变循环次数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 LOOPED TRANSFORMERS",
+        "quote": "2.2 LOOPED TRANSFORMERS Universal Transformers and ALBERT share parameters across processing depth (Dehghani et al., 2019; Lan et al., 2020), while Relaxed Recursive Transformers add depth-specific low-rank adapters (Bae et al., 2025a)."
+      }
+    },
+    {
+      "work": "Balef et al. (2026) 单层循环表格模型",
+      "approach": "研究表格预测中的逐层推断动态与参数高效单层循环模型。",
+      "limitation": "本文未明确说明其不足；TAFFY 使用共享多块循环并由任务统计量门控最终更新。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.06510",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 LOOPED TRANSFORMERS",
+        "quote": "Balef et al. (2026) investigate layerwise inference dynamics and a parameter-efficient single-layer looped model."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "上下文多样性先验：从共享因果原型出发，通过标签偏移、协变量偏移、条件偏移三类分布偏移以及硬/软干预构造多个相关环境，再将各环境的支持与查询数据按行拼接为同一预训练任务；环境标识不输入模型。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 IN-CONTEXT DIVERSITY PRIOR",
+        "quote": "The model receives the labeled support dataset and query features, while query labels provide supervision through the pretraining objective."
+      }
+    },
+    {
+      "point": "50% 预训练任务保留为单环境任务，其余使用多环境构造，以保留对下游单环境任务的暴露。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 IN-CONTEXT DIVERSITY PRIOR",
+        "quote": "To retain exposure to single-environment tasks that may arise during downstream inference, we leave 50% of pretraining tasks as single-environment tasks and apply the multi-environment construction to the remainder."
+      }
+    },
+    {
+      "point": "列编码器与行编码器沿用 TabICLv2 的列后行设计，得到 512 维行表示；支持行加入标签嵌入后形成循环 ICL 学习器的初始隐藏状态。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 COLUMN AND ROW ENCODERS",
+        "quote": "4.3 COLUMN AND ROW ENCODERS We follow the column-then-row encoding design of TabICLv2 (Qu et al., 2026) to obtain fixed- dimensional representations from tables with varying feature counts."
+      }
+    },
+    {
+      "point": "任务条件循环 Transformer：共享十二块、隐藏宽度 512 的 ICL Transformer 被重复应用 L 次，支持位置作为键值、查询不互相注意。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 TASK-CONDITIONED LOOPED TRANSFORMER",
+        "quote": "Let Fθ denote the twelve-block ICL Transformer with hidden width 512."
+      }
+    },
+    {
+      "point": "任务门控：由支持集统计量构成 51 维描述子，经 MLP 产生有界任务相关修正 b_S，与全局标量 a 组合为 α_S=tanh(a+b_S)，仅缩放最后一次循环的更新。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 TASK-CONDITIONED LOOPED TRANSFORMER",
+        "quote": "α_S = tanh(a + b_S)"
+      }
+    },
+    {
+      "point": "最终表示为 h_out = h^(L-1) + α_S(h^(L)-h^(L-1))；所有 L 次循环均执行，门控改变最终表示而非计算步数。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 TASK-CONDITIONED LOOPED TRANSFORMER",
+        "quote": "All L passes are executed, so task conditioning changes the final representation rather than the number of computation steps."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在六个分类和五个回归基准上取得最低平均排名。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 OVERALL PERFORMANCE",
+        "quote": "TAFFY obtains the lowest average rank on all six classification and five regression benchmarks."
+      }
+    },
+    {
+      "point": "在 TALENT 上分类排名 3.73、回归排名 2.45，优于 TabPFN3 的 4.62/3.48 和 TabICLv2 的 4.59/4.15。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 OVERALL PERFORMANCE",
+        "quote": "On TALENT, it obtains ranks of 3.73 for classification and 2.45 for regression, compared with 4.62 and 3.48 for TabPFN3 and 4.59 and 4.15 for TabICLv2."
+      }
+    },
+    {
+      "point": "消融显示加入上下文多样性将平均排名从 2.40 改善到 2.17，再加入任务条件循环进一步降至 2.07。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 OVERALL PERFORMANCE",
+        "quote": "According to the ab- lation studies, adding in-context diversity improves the rank from 2.40 to 2.17, and incorporating the task-conditioned loop further reduces it to 2.07."
+      }
+    },
+    {
+      "point": "上下文内多样性优于跨上下文多样性，且优势随训练推进更明显。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 ANALYSIS OF CONTEXT CONSTRUCTION AND REFINEMENT",
+        "quote": "In-context diversity attains a lower mean rank at step 25,000, with its advantage becoming increasingly pronounced as training progresses."
+      }
+    },
+    {
+      "point": "任务特定门控优于全局门控，说明支持集统计量提供有用信号。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 ANALYSIS OF CONTEXT CONSTRUCTION AND REFINEMENT",
+        "quote": "Figure 3(b) shows that the task-specific gate achieves a consistently lower mean rank than the global gate toward the end of training, with the gap becoming more pronounced as training progresses."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "六个分类基准（BCCO、OpenML、PFN、TALENT、TabArena、TabZilla）与五个回归基准（BCCO、CTR23、PFN、TALENT、TabArena），基线含树模型、深度表格模型、表格基础模型和 AutoGluon。",
+      "result": "TAFFY 在全部十一个基准上取得最低平均排名；分类使用 Taffy-4L，回归使用单独训练的模型。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 OVERALL PERFORMANCE",
+        "quote": "TAFFY obtains the lowest average rank on all six classification and five regression benchmarks."
+      }
+    },
+    {
+      "setting": "消融：Baseline、+Diversity、Full Taffy（四循环）。",
+      "result": "平均排名 2.40 → 2.17 → 2.07，单调改善；最终比较联合评估循环与任务门控而非单独隔离。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 OVERALL PERFORMANCE",
+        "quote": "This monotonic improvement shows that both additions contribute to the full model, while the final comparison evaluates the loop and task gate jointly rather than isolating them."
+      }
+    },
+    {
+      "setting": "循环深度：训练与推断同时使用 2/3/4 循环。",
+      "result": "Taffy-4L 在 TALENT 和 OpenML 最优，Taffy-3L 在 PFN 和 TabArena 最优；从两循环增至四循环，TALENT 排名 4.70→3.95，OpenML 6.18→5.62。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 ANALYSIS OF CONTEXT CONSTRUCTION AND REFINEMENT",
+        "quote": "Increasing the matched depth from two to four loops improves the rank from 4.70 to 3.95 on TALENT and from 6.18 to 5.62 on OpenML, while PFN and TabArena favor three loops."
+      }
+    },
+    {
+      "setting": "固定两循环训练、仅改变推断循环数。",
+      "result": "第三推断循环改善 OpenML（4.22→3.97）和 PFN（4.20→4.09），但不改善 TALENT 和 TabArena；四循环总体变差至 4.23。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 ANALYSIS OF CONTEXT CONSTRUCTION AND REFINEMENT",
+        "quote": "Additional inference-time repetition therefore does not reliably reproduce the benefit of training with greater loop depth."
+      }
+    },
+    {
+      "setting": "冻结检查点门控干预：任务特定门控 α_S、支持无关门控 tanh(a)、门控旁路 α=1。",
+      "result": "在匹配的 TALENT 分类数据集上平均排名分别为 1.57、1.88、2.55，任务特定门控最优。",
+      "evidence": {
+        "page": 25,
+        "section": "C.12 FROZEN-CHECKPOINT GATE INTERVENTION",
+        "quote": "Inference condition Update coefficient Average rank ↓ Task-specific gate αS 1.57 Support-independent gate tanh(a) 1.88 Gate bypass (full update) 1 2.55 On the matched TALENT datasets, the task-specific gate has the lowest average rank among the three inference conditions (Table 12)."
+      }
+    },
+    {
+      "setting": "预训练数据效率：以累计最大特征元素预算比较 Taffy-3L/4L 与复现的 TabICLv2。",
+      "result": "Taffy-3L 数据效率与 TabICLv2 相当并在其饱和后继续改善，Taffy-4L 在可比预算下准确率更高；同一步数下 Taffy-4L > 3L > 2L。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 PRETRAINING DATA EFFICIENCY",
+        "quote": "Second, Taffy-4L > Taffy-3L > Taffy-2L holds at checkpoints at the same training steps."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "任务条件仅使用单一任务级标量门控作用于最终细化，无法按样本、特征、层或更早循环分配不同细化强度；与更细粒度门控在匹配参数和计算预算下的比较是重要扩展。",
+      "evidence": {
+        "page": 25,
+        "section": "D LIMITATIONS",
+        "quote": "Al- though this keeps the mechanism lightweight, it cannot assign different refinement strengths across examples, features, layers, or earlier passes."
+      }
+    },
+    {
+      "point": "支持标签熵和缺失比例与门控 α 无稳定关联，需要更复杂的条件架构才能更充分利用此类数据集特定信息。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 ANALYSIS OF CONTEXT CONSTRUCTION AND REFINEMENT",
+        "quote": "A more complex conditioning architecture is needed to exploit such dataset-specific information more fully, which is an interesting future direction."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要比较基于平均排名与 Elo，原文明确说明这不是计算匹配比较或统计显著性检验，因此不能据此断言在同等算力下全面优于基线。",
+    "Wiki 推断：门控分析基于 TALENT 中类别数不超过 20、支持单元不超过一百万的子集，结论向更大表格或更多类别任务的外推未被验证。",
+    "Wiki 推断：回归使用单独训练的模型，分类与回归配置不共享同一检查点，跨任务类型的统一性未被实验覆盖。"
+  ],
+  "concepts": [
+    "tabular foundation model",
+    "in-context learning",
+    "looped Transformer",
+    "task-conditioned gating",
+    "in-context diversity prior",
+    "synthetic causal environments"
+  ],
+  "research_questions": [
+    "如何在合成预训练上下文中引入相关环境多样性以帮助表格基础模型学习任务特定预测关系？",
+    "如何用支持集统计量调节共享循环 Transformer 的最终细化强度，使迭代计算适应不同任务？",
+    "上下文内环境多样性与任务条件循环细化能否在多个分类和回归基准上同时带来排名提升？"
+  ],
+  "study_questions": [
+    "TAFFY 的上下文多样性先验如何从共享因果原型构造多个环境，并如何组装成一个支持—查询任务？",
+    "任务门控 α_S 由哪些统计量计算，它为什么只调节最后一次循环更新而不改变循环次数？",
+    "消融、门控干预和循环深度实验分别支持了论文的哪些设计选择，又留下了哪些未验证的问题？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页上标一致（Zijian Li 1,2；Xiangchen Song 1；Gongxu Luo 2；Jie Qiao 3；Ruichu Cai 3；Zhenhao Chen 2；Xinshuai Dong 1；Fan Feng 4；Guangyi Chen 1,2；Kun Zhang 1,2），无需修正。",
+    "related_work 中 Universal Transformers / ALBERT 条目的 related_paper_id 为 1807.03819，原文未给出该 arXiv 编号，属原文外信息，已删除。",
+    "related_work 中 Balef et al. (2026) 条目的 related_paper_id 2605.06510 在原文参考文献中确有对应（doi:10.48550/arXiv.2605.06510），保留。",
+    "method 第1条 evidence 引文仅说明模型输入与监督方式，未直接支持“三类分布偏移+硬/软干预+行拼接”的完整描述；该描述可由第5页 Step 2/Step 3 与第15页 Table 3 支持，但为保持 evidence 与原文短句一致，未改动引文，仅提示该引文覆盖不完整。",
+    "experiments 中“分类使用 Taffy-4L，回归使用单独训练的模型”与原文第7页 5.1 一致，保留。",
+    "advantages 与 experiments 中所有数字（3.73/2.45、4.62/3.48、4.59/4.15、2.40/2.17/2.07、4.70→3.95、6.18→5.62、4.22→3.97、4.20→4.09、4.23、1.57/1.88/2.55）均可在原文对应页核对，保留。",
+    "wiki_limitations 三条均为基于原文证据的跨论文/外推性推断，已标注 Wiki 推断，保留。",
+    "未发现需要删除的作者单位映射错误；未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,364 @@
+{
+  "institutions": [
+    "Department of Computer Science and Engineering, The Chinese University of Hong Kong"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Pengan Chen",
+      "institutions": [
+        "Department of Computer Science and Engineering, The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Liang Hong",
+      "institutions": [
+        "Department of Computer Science and Engineering, The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinyuan Liu",
+      "institutions": [
+        "Department of Computer Science and Engineering, The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Han Huang",
+      "institutions": [
+        "Department of Computer Science and Engineering, The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziqian Lin",
+      "institutions": [
+        "Department of Computer Science and Engineering, The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiayang Chen",
+      "institutions": [
+        "Department of Computer Science and Engineering, The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yimin Fan",
+      "institutions": [
+        "Department of Computer Science and Engineering, The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiyue Jiang",
+      "institutions": [
+        "Department of Computer Science and Engineering, The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu Li",
+      "institutions": [
+        "Department of Computer Science and Engineering, The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Eco-RNA 用 80M 参数的可调迭代深度 RNA 基础模型，在 RNAGym 适应度基准上以 4 次迭代超过 40B 的 Evo 2，并推进计算–性能帕累托前沿。",
+  "research_problem": {
+    "text": "传统 RNA 基础模型把参数容量与推理深度耦合在固定架构中，每个检查点只能执行固定计算图，难以在推理时用额外计算换取更好预测；本文研究如何让共享更新在不同计算预算下都保持预测能力。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Conventional RNA foundation models couple parameter capacity and inference depth within a fixed architecture, prescribing a fixed computation graph for each inference."
+    }
+  },
+  "related_work": [
+    {
+      "work": "传统 RNA/核苷酸基础模型（RNA-FM、RiNALMo、AIDO.RNA、Evo 2 等）",
+      "approach": "主要通过增加预训练数据、参数容量或上下文长度来扩展模型，骨干对每次预测执行固定数量的变换。",
+      "limitation": "预训练骨干通常对每个预测执行规定数量的变换，推理深度不可调，无法在推理时按预算分配计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 20,
+        "section": "B Related Work",
+        "quote": "Across these architectures, the pretrained backbone ordinarily executes a prescribed number of transformations for every prediction."
+      }
+    },
+    {
+      "work": "Universal Transformers / ALBERT / Huginn 等循环深度架构",
+      "approach": "Universal Transformers 重复应用共享转移并可自适应停机；ALBERT 在固定层数间共享参数；Huginn 在 prelude 与 coda 之间共享中间核心，迭代次数训练后可选。",
+      "limitation": "这些工作未针对 RNA 序列编码器设计输入条件化共享更新与跨深度训练目标；ALBERT 的共享仅用于固定层数的参数效率。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 20,
+        "section": "B Related Work",
+        "quote": "Universal Transformers established the repeated application of a shared transition, optionally coupled to adaptive halting (Dehghani et al., 2019), whereas ALBERT shares parameters across a fixed number of layers to improve parameter efficiency (Lan et al., 2020)."
+      }
+    },
+    {
+      "work": "RINS / Mixture-of-Recursions / SpiralFormer",
+      "approach": "RINS 重复早期网络段并结合随机递归与深度索引适配器；Mixture-of-Recursions 在 token 级分配计算；SpiralFormer 将共享核心与由粗到细的分辨率变化耦合。",
+      "limitation": "这些设计的递归粒度或分辨率变化方式不同，Eco-RNA 采用全分辨率序列更新与推理时选择的序列级迭代次数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 20,
+        "section": "B Related Work",
+        "quote": "RINS repeats an early network segment and combines stochastic recursion with depth-indexed adapters (Alabdulmohsin & Zhai, 2025); Mixture-of-Recursions assigns computation at the token level (Bae et al., 2025); and SpiralFormer couples a shared core to coarse-to-fine resolution changes (Yu et al., 2026)."
+      }
+    },
+    {
+      "work": "RNAformer / RhoFold+ / ESMFold2 / GENA-LM 等生物模型中的迭代计算",
+      "approach": "RNAformer 在监督二级结构训练下回收二维配对表示；RhoFold+ 将预测的三维结构反馈进多轮精化；ESMFold2 在预训练序列表示上应用循环折叠层；GENA-LM 在微调时于相邻基因组片段间携带记忆 token。",
+      "limitation": "这些方法的递归对象与学习目标各异，递归位于任务特定预测器或微调阶段，而非自监督序列骨干内部，因此不能为多种 RNA 预测任务提供统一的可调推理深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 20,
+        "section": "B Related Work",
+        "quote": "Eco-RNA places recurrence within the self-supervised sequence backbone, making adjustable inference depth available across multiple RNA prediction tasks."
+      }
+    },
+    {
+      "work": "Huginn / Parcae / DeepLoop / STARS / Think Shallow, Solve Deep 的跨深度训练",
+      "approach": "Huginn 结合 Poisson–lognormal 深度采样与终端后缀反向传播；Parcae 使用输入驱动对角状态转移并按序列采样终端深度；DeepLoop 推导残差与初始化缩放规则；STARS 正则化递归雅可比谱半径估计；Think Shallow, Solve Deep 通过终端状态位移与潜锚定分析有限时间行为。",
+      "limitation": "这些工作未把跨深度学习表述为递归状态的预测角色，也未使用浅层参考损失门控深层端点的额外监督。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 20,
+        "section": "B Related Work",
+        "quote": "Eco-RNA formulates cross-depth learning around the predictive role of the recurrent state."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "推理深度作为显式预算：prelude 编码一次，共享 Transformer 核心执行 K 次，coda 将深度 K 选中的状态映射为预测；执行块数为 L_p + K L_r + L_c，参数数不变。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Recurrent depth as an inference budget",
+        "quote": "The prelude and coda each execute once, whereas the core executes K times, so D(K) = Lp + KLr + Lc (1) Transformer blocks are applied."
+      }
+    },
+    {
+      "point": "输入条件化共享更新：每轮将 prelude 表示 e 通过可学习输入投影 B 与输入尺度 δ 注入，同时以通道保留系数 α 保留上一状态，状态更新为 s^(k)=N_r(R_θ(α⊙s^(k−1)+δ⊙Be))。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 An input-conditioned shared update",
+        "quote": "s ^ {(k)} = N _ {\\mathrm {r}} \\Big (R _ {\\theta} \\Big (\\alpha \\odot s ^ {(k - 1)} + \\delta \\odot B e \\Big) \\Big)"
+      }
+    },
+    {
+      "point": "有界状态保留与归一化：α 由 softplus 参数化并限制在 (α_min, α_max) 内，每个直接保留系数严格小于 1；sandwich RMS 归一化调节核心内部残差分支，N_r 归一化交给下一轮的状态。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 An input-conditioned shared update",
+        "quote": "Each direct retention coefficient lies strictly below one; the nonlinear core and normalization determine the dynamics of the full update."
+      }
+    },
+    {
+      "point": "跨深度训练目标：每条序列独立采样终端深度 K_i，在采样深度上做掩码重建；总损失为 MLM 损失、相对终端位移惩罚 L_fp 与单侧重建锚 L_anchor 的加权和。",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Training objective",
+        "quote": "\\mathcal {L} = \\mathcal {L} _ {\\mathrm {MLM}} + \\lambda_ {\\mathrm {fp}} \\mathcal {L} _ {\\mathrm {fp}} + \\lambda_ {\\mathrm {a}} \\mathcal {L} _ {\\mathrm {anchor}}"
+      }
+    },
+    {
+      "point": "相对终端位移惩罚：用最后一步状态更新相对于前一状态尺度的平方比来正则化状态运动，覆盖所有注意力有效位置。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 Training objective",
+        "quote": "Motivated by terminal fixed-point regularization (Viakhirev et al., 2026), we penalize the final recurrent update relative to the scale of the preceding state."
+      }
+    },
+    {
+      "point": "单侧重建锚：当深层端点重建损失超过同一轨迹上浅层参考损失加容差 m_a 时，额外加入该端点的重建梯度；参考损失经 stopgrad 且不反向传播，超过参考的改进不受惩罚。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 Training objective",
+        "quote": "When an eligible deep endpoint’s loss exceeds its detached reference by more than ma, the anchor adds the gradient of that endpoint’s reconstruction loss; λa controls its contribution to Equation (6)."
+      }
+    },
+    {
+      "point": "深度采样与截断反向传播：终端深度从 Poisson–lognormal 分布采样并设最小深度 K_min；前向执行全部 K_i 次迭代，梯度只保留最后 min(K_i, W_bwd) 次迭代，前缀被 detach。",
+      "evidence": {
+        "page": 6,
+        "section": "2.4 Depth sampling and truncated backpropagation",
+        "quote": "All Ki iterations execute in the forward pass, and gradients are retained through the final min(Ki, Wbwd) iterations (Geiping et al., 2025; Prairie et al., 2026)."
+      }
+    },
+    {
+      "point": "两阶段预训练：Stage A 从随机初始化在 OpenGenome2 与 RNAcentral 上做掩码重建；Stage B 从 Stage A 检查点继续，采样混合更偏向 RNA，架构、目标与预测接口不变。",
+      "evidence": {
+        "page": 6,
+        "section": "2.5 Pretraining and inference",
+        "quote": "Stage B continues from the Stage-A checkpoint on the same sources while shifting the sampling mixture toward RNA, without changing the architecture, objective, or prediction interface."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "一个检查点提供多个计算–性能操作点：K=1 到 4 的配置位于估计前向 FLOPs 与 RNAGym 聚合绝对 Spearman 的帕累托前沿上。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Recurrent depth advances the compute-performance frontier",
+        "quote": "Among the evaluated models, the K=1 through 4 configurations lie on the Pareto frontier of estimated forward FLOPs and aggregate absolute Spearman correlation (Figure 1)."
+      }
+    },
+    {
+      "point": "以约 500 倍更少参数在 RNAGym 三项聚合适应度指标上超过 Evo 2 40B：K=4 时 Spearman 0.2861、AUC 0.6409、MCC 0.2130，而 Evo 2 40B 为 0.276、0.636、0.212。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 19,
+        "section": "Table A4",
+        "quote": "Model Params Spearman↑ AUC↑ MCC↑ GenSLM (Zvyagin et al., 2023) 2.5B 0.122 0.558 0.083 Evo 1 (Nguyen et al., 2024) 6.5B 0.124 0.561 0.091 RiNALMo (Peni´c et al., 2025) 650M 0.155 0.582 0.122 Nucleotide Transformer (Dalla-Torre et al., 2025) 2.5B 0.163 0.577 0.115 Evo 1.5 (Arora et al., 2025) 6.5B 0.177 0.583 0.131 Nucleotide Transformer v3 (Boshar et al., 2025) 650M 0.189 0.593 0.133 RNAErnie (Wang et al., 2024) 87M 0.189 0.598 0.154 AIDO.RNA (Zou et al., 2024) 1.6B 0.203 0.596 0.135 Evo 2 7B (Brixi et al., 2026) 7B 0.214 0.604 0.161 RNA-FM (Chen et al., 2022) 100M 0.217 0.606 0.155 Evo 2 40B ("
+      }
+    },
+    {
+      "point": "深度增益在预训练重建中持续存在：四个 Stage-A 检查点上，K=1 到 4 使重建损失降低 0.040–0.042，而 4 到 8 的降低低于 0.001。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 Progressive latent refinement emerges from pretraining",
+        "quote": "At each measured checkpoint, increasing depth from one to four iterations reduces reconstruction loss by 0.040–0.042, while the reduction from four to eight iterations remains below 0.001."
+      }
+    },
+    {
+      "point": "在非编码 RNA 家族分类、二级结构预测与化学探测剖面预测上优于所评估基线：nRC 准确率 98.69%、bpRNA TS0 F1 75.40%、DMS/2A3 平均 AUC 0.864。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "Table 3",
+        "quote": "DMS 2A3 Mean Method AUC↑ F1↑ MAE↓ AUC↑ F1↑ MAE↓ AUC↑ F1↑ MAE↓ RNAstructure 0.646 0.605 0.326 0.721 0.667 0.300 0.683 0.636 0.313 RNAfold (ViennaRNA) 0.645 0.604 0.324 0.725 0.670 0.296 0.685 0.637 0.310 CONTRAfold 0.659 0.608 0.372 0.740 0.684 0.330 0.700 0.646 0.351 EternaFold 0.647 0.598 0.360 0.760 0.702 0.309 0.703 0.650 0.335 UFold 0.841 0.766 0.182 0.727 0.668 0.244 0.784 0.717 0.213 MXfold2 0.843 0.766 0.187 0.730 0.668 0.234 0.787 0.717 0.210 RNA-FM 0.853 0.780 0.173 0.799 0.722 0.201 0.826 0.751 0.187 Eco-RNA (K=4) 0.853 0.774 0.156 0.874 0.791 0.160 0.864 0.782 0.158 Eco-RNA exceeds "
+      }
+    },
+    {
+      "point": "固定深度对照（参数、块数、数据与训练计划匹配）仅达 0.224 绝对 Spearman，Eco-RNA 一次迭代即超过该对照，重复计算进一步带来提升。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Recurrent depth advances the compute-performance frontier",
+        "quote": "A fixed-depth control matched in parameter count, block count, data, and training schedule reaches 0.224 absolute Spearman correlation."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "预训练重建：Stage-A 的 50k、100k、200k、300k 更新检查点，比较 K=1、4、8 的留出重建损失。",
+      "result": "每个检查点 K=1→4 损失降低 0.040–0.042，K=4→8 降低低于 0.001；更晚检查点损失更低但仍受益于额外迭代。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 Progressive latent refinement emerges from pretraining",
+        "quote": "At each measured checkpoint, increasing depth from one to four iterations reduces reconstruction loss by 0.040–0.042, while the reduction from four to eight iterations remains below 0.001."
+      }
+    },
+    {
+      "setting": "RNAGym 70 项适应度基准零样本评估，比较 K=1 到 8 及 GenSLM、Evo 1、RiNALMo、Nucleotide Transformer、Evo 1.5、RNAErnie、AIDO.RNA、Evo 2 7B/40B、RNA-FM 与固定深度对照。",
+      "result": "K=1→4 聚合绝对 Spearman 从 0.242 升至 0.286（相对提升 18%），MCC 提升 22%；K=4 超过 Evo 2 40B 的三项聚合指标，参数少约 500 倍、前向 FLOPs 少约 200 倍；K=5–8 增益保持。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Recurrent depth advances the compute-performance frontier",
+        "quote": "With model weights held fixed, increasing depth from one to four iterations raises aggregate absolute Spearman correlation from 0.242 to 0.286, an 18% relative gain, while MCC rises by 22% (Appendix Table A4)."
+      }
+    },
+    {
+      "setting": "计算成本：512 核苷酸输入下单次前向 FLOPs 估计，K=1、4、8 分别为 90.011、180.608、301.404 GFLOPs。",
+      "result": "K=4 约为 K=1 的 2.0 倍 FLOPs，K=8 约为 3.3 倍；K=1–4 位于帕累托前沿。",
+      "evidence": {
+        "page": 16,
+        "section": "A.4 Compute accounting",
+        "quote": "(A.9) For L = 512, the count is 90.011, 180.608, and 301.404 GFLOPs at K = 1, 4, 8; it covers the dense matrix multiplications of one forward pass, which dominate cost at this scale."
+      }
+    },
+    {
+      "setting": "测定级分析：固定检查点与评分规则，观察剪接、适配体、编码、tRNA、核酶等测定随深度的变化。",
+      "result": "剪接与适配体提升最大且首轮相关性最弱；剪接从 K=1 的 0.045 升至 K=2 的 0.280；同一测定内 Spearman/AUC 在 K=3 达峰而绝对 MCC 在 K=4 继续提升。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4 Assay-level analysis of depth gains",
+        "quote": "A single additional iteration raises the splicing score from 0.045 to 0.280, showing that repeated application of the shared core can substantially improve variant ranking."
+      }
+    },
+    {
+      "setting": "nRC 13 类非编码 RNA 家族分类，与 RNA-MSM、3UTRBERT、RNA-FM、RiNALMo、RNAGenesis 比较。",
+      "result": "Eco-RNA 在 K=4 达到 98.69% 准确率，为比较模型最高；准确率在少数迭代内饱和。",
+      "evidence": {
+        "page": 8,
+        "section": "3.5 Optimal execution depth scales with prediction granularity",
+        "quote": "On the 13- class nRC benchmark, accuracy reaches 98.69% at K=4 (Table A5)."
+      }
+    },
+    {
+      "setting": "bpRNA TS0 二级结构预测，与 RNA-MSM、3UTRBERT、RNA-FM、RiNALMo、RNAGenesis 比较。",
+      "result": "K=4 时 F1 为 75.40%，为比较模型最高；K=1→4 召回率提升 3.3 个百分点而精确率维持在 83–84%。",
+      "evidence": {
+        "page": 8,
+        "section": "3.5 Optimal execution depth scales with prediction granularity",
+        "quote": "From K=1 to K=4, recall increases by 3.3 percentage points while precision remains around 83–84%, indicating that refinement recovers additional reference pairs at sustained precision."
+      }
+    },
+    {
+      "setting": "Ribonanza 微调后的 DMS/2A3 化学探测反应性预测，在 114,836 条留出 RNAGym 序列上评估，与 RNAstructure、RNAfold、CONTRAfold、EternaFold、UFold、MXfold2、RNA-FM 比较。",
+      "result": "K=4 时平均 AUC 0.864、F1 0.782、MAE 0.158，领先所有比较模型；较小增益持续到 K=7。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 3",
+        "quote": "DMS 2A3 Mean Method AUC↑ F1↑ MAE↓ AUC↑ F1↑ MAE↓ AUC↑ F1↑ MAE↓ RNAstructure 0.646 0.605 0.326 0.721 0.667 0.300 0.683 0.636 0.313 RNAfold (ViennaRNA) 0.645 0.604 0.324 0.725 0.670 0.296 0.685 0.637 0.310 CONTRAfold 0.659 0.608 0.372 0.740 0.684 0.330 0.700 0.646 0.351 EternaFold 0.647 0.598 0.360 0.760 0.702 0.309 0.703 0.650 0.335 UFold 0.841 0.766 0.182 0.727 0.668 0.244 0.784 0.717 0.213 MXfold2 0.843 0.766 0.187 0.730 0.668 0.234 0.787 0.717 0.210 RNA-FM 0.853 0.780 0.173 0.799 0.722 0.201 0.826 0.751 0.187 Eco-RNA (K=4) 0.853 0.774 0.156 0.874 0.791 0.160 0.864 0.782 0.158 Eco-RNA exceeds "
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "模型权重、推理代码与评估配置计划在稍后公开发布，当前尚未公开。",
+      "evidence": {
+        "page": 10,
+        "section": "Reproducibility Statement",
+        "quote": "Model weights, inference code, and evaluation configurations will be released publicly at a later date."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：适应度评估为零样本且使用野生型边际评分，未在 RNAGym 上做任务特定微调，因此结论不覆盖微调后的适应度预测表现。",
+    "Wiki 推断：深度扫描固定检查点、输入、初始状态与预测头，只改变迭代次数，未探索训练时深度采样分布与推理深度选择策略的联合优化。",
+    "Wiki 推断：计算–性能前沿基于 512 核苷酸输入的单次前向 FLOPs 估计，未计入训练成本或更长上下文下的实际延迟。",
+    "Wiki 推断：二级结构与反应性任务使用单独微调的骨干副本，深度收益不能直接迁移到未微调的同一检查点。"
+  ],
+  "concepts": [
+    "Eco-RNA",
+    "recurrent depth",
+    "iterative refinement",
+    "input-conditioned shared Transformer core",
+    "one-sided reconstruction anchor",
+    "RNAGym fitness benchmark"
+  ],
+  "research_questions": [
+    "在固定参数量的 RNA 基础模型中，推理时重复应用共享 Transformer 核心能否作为独立的缩放维度提升预测？",
+    "如何训练共享更新使其在不同迭代深度下都产生有用的表示与预测？",
+    "迭代深度带来的收益在不同粒度（序列级分类、核苷酸级反应性、配对级结构）的 RNA 任务上如何变化？"
+  ],
+  "study_questions": [
+    "Eco-RNA 的 prelude、共享核心与 coda 各自执行多少次，迭代次数 K 如何改变执行计算量而不改变参数量？",
+    "单侧重建锚的 hinge 形式与 stopgrad 设计为什么能在深层端点劣于浅层参考时只增加监督而不惩罚超过参考的改进？",
+    "为什么序列级分类在少数迭代内饱和，而核苷酸级与配对级预测在更深迭代仍有增益？这一解释对选择推理深度有何启示？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文仅给出全体作者共同隶属 Department of Computer Science and Engineering, The Chinese University of Hong Kong，未逐人标注单位；将全部作者的 mapping_status 由 explicit 改为 inferred。",
+    "修正 related_work 中 Universal Transformers / ALBERT / Huginn 条目的 related_paper_id：原文未给出该条目对应的单一 arXiv 编号，删除 1807.03819。",
+    "修正 related_work 中 RINS / Mixture-of-Recursions / SpiralFormer 条目的 related_paper_id：原文未给出该条目对应的单一 arXiv 编号，删除 2507.10524。",
+    "修正 related_work 中 Huginn / Parcae / DeepLoop / STARS / Think Shallow, Solve Deep 条目的 related_paper_id：原文未给出该条目对应的单一 arXiv 编号，删除 2604.12946。",
+    "修正 advantages 中“以约 500 倍更少参数在 RNAGym 三项聚合适应度指标上超过 Evo 2 40B”的 evidence：原引 Table A4 仅含 Eco-RNA 行，无法支持与 Evo 2 40B 的对比；改为引用正文 3.3 节明确陈述该对比的句子。",
+    "修正 experiments 中“K=4 超过 Evo 2 40B 的三项聚合指标，参数少约 500 倍、前向 FLOPs 少约 200 倍”的 evidence：原引 3.3 节仅支持 Spearman 与 MCC 提升，未包含 Evo 2 对比；改为引用 3.3 节明确包含 Evo 2 40B 对比的句子。",
+    "修正 experiments 中“K=4 时平均 AUC 0.864、F1 0.782、MAE 0.158，领先所有比较模型；较小增益持续到 K=7”的 evidence：原引 Table 3 仅含 K=4 行，无法支持“持续到 K=7”；改为引用 3.5 节明确陈述该结论的句子。",
+    "修正 advantages 中“在非编码 RNA 家族分类、二级结构预测与化学探测剖面预测上优于所评估基线”的 evidence：原引 Table 3 仅覆盖化学探测，无法支持家族分类与二级结构；改为引用 3.5 节明确陈述三项任务领先的句子。"
+  ],
+  "audit_issues": []
+}

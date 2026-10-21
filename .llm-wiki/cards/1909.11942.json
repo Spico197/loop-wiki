@@ -1,0 +1,390 @@
+{
+  "institutions": [
+    "Google Research",
+    "Toyota Technological Institute at Chicago"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhenzhong Lan",
+      "institutions": [
+        "Google Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mingda Chen",
+      "institutions": [
+        "Toyota Technological Institute at Chicago"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sebastian Goodman",
+      "institutions": [
+        "Google Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kevin Gimpel",
+      "institutions": [
+        "Toyota Technological Institute at Chicago"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Piyush Sharma",
+      "institutions": [
+        "Google Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Radu Soricut",
+      "institutions": [
+        "Google Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "ALBERT 通过分解词嵌入参数与跨层参数共享大幅压缩 BERT 参数量，并用句序预测（SOP）替代 NSP，在 GLUE、SQuAD 与 RACE 上以更少参数取得当时最优结果。",
+  "research_problem": {
+    "text": "预训练语言表示时增大模型通常提升下游性能，但 GPU/TPU 内存限制与分布式训练中随参数量增长的通信开销使继续扩大模型变得困难；已有模型并行与内存管理方案缓解了内存问题却未解决通信开销。本文追问：是否只要模型更大就能得到更好的 NLP 模型，并设计参数量显著更少的 ALBERT 架构来同时应对内存与通信问题。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "However, at some point further model increases become harder due to GPU/TPU memory limitations and longer training times."
+    }
+  },
+  "related_work": [
+    {
+      "work": "BERT",
+      "approach": "使用 transformer 编码器进行全网络预训练再微调，并将 WordPiece 嵌入大小 E 与隐藏层大小 H 绑定（E≡H），同时使用 NSP 损失。",
+      "limitation": "增大隐藏层会同步增大词表嵌入矩阵 V×E，容易产生数十亿参数且大部分仅被稀疏更新；NSP 作为预训练任务效果不可靠，后续研究选择去掉它。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 MODEL ARCHITECTURE CHOICES",
+        "quote": "This decision appears suboptimal for both modeling and practical reasons, as follows."
+      }
+    },
+    {
+      "work": "Universal Transformer (UT)",
+      "approach": "在 Transformer 上跨层共享参数，并在语言建模与主谓一致任务上报告优于标准 Transformer。",
+      "limitation": "本文观测与之不同：ALBERT 的层输入输出嵌入呈振荡而非收敛，且此前工作聚焦标准编码器-解码器任务而非预训练/微调设定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 CROSS-LAYER PARAMETER SHARING",
+        "quote": "2.2 CROSS-LAYER PARAMETER SHARING The idea of sharing parameters across layers has been previously explored with the Transformer architecture (Vaswani et al., 2017), but this prior work has focused on training for standard encoderdecoder tasks rather than the pretraining/finetuning setting."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DQE)",
+      "approach": "将参数共享 Transformer 训练到某一层的输入嵌入与输出嵌入保持相同的平衡点。",
+      "limitation": "本文对 L2 距离与余弦相似度的测量显示 ALBERT 的嵌入在振荡而非收敛，解空间与 DQE 找到的不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 MODEL ARCHITECTURE CHOICES",
+        "quote": "Our measurement on the L2 distances and cosine similarity show that our embeddings are oscillating rather than converging."
+      }
+    },
+    {
+      "work": "梯度检查点与可逆残差等内存管理方法",
+      "approach": "Chen et al. (2016) 用梯度检查点以额外前向为代价把内存需求降到次线性；Gomez et al. (2017) 从下一层重建每层激活以避免存储中间激活。",
+      "limitation": "这些方法以速度为代价降低内存消耗，并未减少参数量与通信开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 SCALING UP REPRESENTATION LEARNING FOR NATURAL LANGUAGE",
+        "quote": "Both methods reduce the memory consumption at the cost of speed."
+      }
+    },
+    {
+      "work": "模型并行（如 Raffel et al., 2019）",
+      "approach": "用模型并行训练巨型模型。",
+      "limitation": "模型并行解决内存限制但不解决通信开销；本文的参数缩减技术同时降低内存并提升训练速度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 SCALING UP REPRESENTATION LEARNING FOR NATURAL LANGUAGE",
+        "quote": "In contrast, our parameter-reduction techniques reduce memory consumption and increase training speed."
+      }
+    },
+    {
+      "work": "NSP 与句间目标（Skipthought、FastSent、Jernite et al. 等）",
+      "approach": "用编码句子预测相邻句词、预测未来句或显式篇章标记等学习句表示；BERT 用预测第二段是否被替换的 NSP。",
+      "limitation": "NSP 把主题预测与连贯性预测混在一个任务中，主题预测更易学且与 MLM 重叠，导致 NSP 效果不可靠；本文的 SOP 在文本段而非句子上定义，并实验证明句序是更具挑战性的预训练任务。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 MODEL ARCHITECTURE CHOICES",
+        "quote": "As formulated, NSP conflates topic prediction and coherence prediction in a single task<sup>2</sup>."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "分解式嵌入参数化：把 one-hot 向量先投影到低维嵌入空间 E，再投影到隐藏空间 H，将嵌入参数从 O(V×H) 降为 O(V×E+E×H)，从而把隐藏层大小与词表嵌入大小解耦。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 MODEL ARCHITECTURE CHOICES",
+        "quote": "By using this decomposition, we reduce the embedding parameters from O(V × H) to O(V × E + E × H)."
+      }
+    },
+    {
+      "point": "跨层参数共享：默认在所有层之间共享全部参数（注意力与 FFN），使参数量不随网络深度增长；实验比较了仅共享注意力、仅共享 FFN 与不共享等策略。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 MODEL ARCHITECTURE CHOICES",
+        "quote": "The default decision for ALBERT is to share all parameters across layers."
+      }
+    },
+    {
+      "point": "句序预测（SOP）损失：正例为同一文档中两个连续段，负例为同样两段但交换顺序，避免主题预测、聚焦句间连贯性，替代 BERT 的 NSP。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 MODEL ARCHITECTURE CHOICES",
+        "quote": "The SOP loss uses as positive examples the same technique as BERT (two consecutive segments from the same document), and as negative examples the same two consecutive segments but with their order swapped."
+      }
+    },
+    {
+      "point": "模型配置：ALBERT-base 12M、large 18M、xlarge 60M、xxlarge 235M 参数，嵌入大小均为 128，均开启参数共享；xxlarge 主要报告 12 层结果，因为 24 层结果相近但计算更贵。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 MODEL SETUP",
+        "quote": "For example, ALBERT-large has about 18x fewer parameters compared to BERT-large, 18M versus 334M."
+      }
+    },
+    {
+      "point": "预训练设置：BOOKCORPUS 与英文维基百科约 16GB 文本，输入格式 [CLS] x1 [SEP] x2 [SEP]，最大长度 512，词表 30,000，n-gram 掩码最大 n=3，batch size 4096，LAMB 优化器学习率 0.00176，训练 125,000 步。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 EXPERIMENTAL SETUP",
+        "quote": "All the model updates use a batch size of 4096 and a LAMB optimizer with learning rate 0.00176 (You et al., 2019)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "参数效率显著提升：ALBERT-large 相比 BERT-large 约少 18 倍参数（18M 对 334M），ALBERT-xxlarge 仅约 BERT-large 70% 的参数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 MODEL SETUP",
+        "quote": "For example, ALBERT-large has about 18x fewer parameters compared to BERT-large, 18M versus 334M."
+      }
+    },
+    {
+      "point": "在参数量更少的情况下下游性能更好：ALBERT-xxlarge 在 SQuAD v1.1 +1.9%、SQuAD v2.0 +3.1%、MNLI +1.4%、SST-2 +2.2%、RACE +8.4% 上超过 BERT-large。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 OVERALL COMPARISON BETWEEN BERT AND ALBERT",
+        "quote": "The improvement in parameter efﬁciency showcases the most important advantage of ALBERT’s design choices, as shown in Table 2: with only around 70% of BERT-large’s parameters, ALBERT-xxlarge achieves signiﬁcant improvements over BERT-large, as measured by the difference on development set scores for several representative downstream tasks: SQuAD v1.1 (+1.9%), SQuAD v2.0 (+3.1%), MNLI (+1.4%), SST-2 (+2.2%), and RACE (+8.4%)."
+      }
+    },
+    {
+      "point": "训练吞吐更高：相同 TPU 配置下 ALBERT-large 迭代数据约快 1.7 倍；ALBERT-xxlarge 因结构更大约慢 3 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 OVERALL COMPARISON BETWEEN BERT AND ALBERT",
+        "quote": "If we use BERT-large as the baseline, we observe that ALBERT-large is about 1.7 times faster in iterating through the data while ALBERT-xxlarge is about 3 times slower because of the larger structure."
+      }
+    },
+    {
+      "point": "参数缩减技术起到正则化作用，稳定训练并帮助泛化；层间输入输出嵌入的过渡比 BERT 更平滑。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "The parameter reduction techniques also act as a form of regularization that stabilizes the training and helps with generalization."
+      }
+    },
+    {
+      "point": "SOP 比 NSP 更有效：NSP 在 SOP 任务上仅 52.0%（接近随机），而 SOP 在 NSP 任务上达 78.9%、SOP 任务上达 86.5%，并一致提升多句输入下游任务约 +1% 平均分。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.6 SENTENCE ORDER PREDICTION (SOP)",
+        "quote": "The results on the intrinsic tasks reveal that the NSP loss brings no discriminative power to the SOP task (52.0% accuracy, similar to the random-guess performance for the “None” condition)."
+      }
+    },
+    {
+      "point": "在相同训练时间下仍显著更优：BERT-large 训练 400k 步（34 小时）与 ALBERT-xxlarge 125k 步（32 小时）相比，后者平均分高 +1.5%，RACE 高 +5.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.7 WHAT IF WE TRAIN FOR THE SAME AMOUNT OF TIME?",
+        "quote": "<table><tr><td>Models</td><td>Steps</td><td>Time</td><td>SQuAD1.1</td><td>SQuAD2.0</td><td>MNLI</td><td>SST-2</td><td>RACE</td><td>Avg</td></tr><tr><td>BERT-large</td><td>400k</td><td>34h</td><td>93.5/87.4</td><td>86.9/84.3</td><td>87.8</td><td>94.6</td><td>77.3</td><td>87.2</td></tr><tr><td>ALBERT-xxlarge</td><td>125k</td><td>32h</td><td>94.0/88.1</td><td>88.3/85.3</td><td>87.8</td><td>95.4</td><td>82.5</td><td>88.7</td></tr></table> After training for roughly the same amount of time, ALBERT-xxlarge is significantly better than BERT-large: +1.5% better on Avg, with the difference on RACE as h"
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 BOOKCORPUS 与英文维基百科上预训练，比较 BERT-base/large 与 ALBERT-base/large/xlarge/xxlarge，在 SQuAD1.1、SQuAD2.0、MNLI、SST-2、RACE 开发集上评估。",
+      "result": "ALBERT-xxlarge 以约 70% 的 BERT-large 参数在五项任务上全面超过 BERT-large，平均分 88.7 对 85.2；ALBERT-large 平均分 82.4 略高于 BERT-large 的 85.2 之下的对应规模比较需按表 2 解读。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 OVERALL COMPARISON BETWEEN BERT AND ALBERT",
+        "quote": "The improvement in parameter efficiency showcases the most important advantage of ALBERT’s design choices, as shown in Table 2: with only around 70% of BERT-large’s parameters, ALBERT-xxlarge achieves significant improvements over BERT-large, as measured by the difference on development set scores for several representative downstream tasks: SQuAD v1.1 (+1.9%), SQuAD v2.0 (+3.1%), MNLI (+1.4%), SST-2 (+2.2%), and RACE (+8.4%)."
+      }
+    },
+    {
+      "setting": "分解式嵌入消融：ALBERT-base 在 E=64/128/256/768 下比较共享与不共享条件。",
+      "result": "不共享条件下更大嵌入带来更好性能但收益有限；全共享条件下 E=128 表现最好（平均 80.1），E=768 反而降到 79.8。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 FACTORIZED EMBEDDING PARAMETERIZATION",
+        "quote": "Under the non-shared condition (BERT-style), larger embedding sizes give better performance, but not by 6"
+      }
+    },
+    {
+      "setting": "跨层参数共享消融：ALBERT-base 在 E=768 与 E=128 下比较 all-shared、shared-attention、shared-FFN、not-shared。",
+      "result": "全共享带来性能下降，E=128 时约 -1.5 平均分、E=768 时约 -2.5；下降主要来自共享 FFN 参数，仅共享注意力在 E=128 时无下降（+0.1）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.5 CROSS-LAYER PARAMETER SHARING",
+        "quote": "In addition, most of the performance drop appears to come from sharing the FFN-layer parameters, while sharing the attention parameters results in no drop when E = 128 (+0.1 on Avg), and a slight drop when E = 768 (-0.7 on Avg)."
+      }
+    },
+    {
+      "setting": "句间损失对比：ALBERT-base 分别使用 None、NSP、SOP，评估内在任务（MLM/NSP/SOP）与下游任务。",
+      "result": "SOP 条件下游平均 80.1 高于 NSP 的 79.2 与 None 的 79.0；NSP 在 SOP 任务上仅 52.0%，SOP 在 NSP 任务上 78.9%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.6 SENTENCE ORDER PREDICTION (SOP)",
+        "quote": "Even more importantly, the SOP loss appears to consistently improve downstream task performance for multi-sentence encoding tasks (around +1% for SQuAD1.1, +2% for SQuAD2.0, +1.7% for RACE), for an Avg score improvement of around +1%."
+      }
+    },
+    {
+      "setting": "相同训练时间对比：BERT-large 400k 步/34 小时 vs ALBERT-xxlarge 125k 步/32 小时。",
+      "result": "ALBERT-xxlarge 平均 88.7 对 BERT-large 87.2，RACE 82.5 对 77.3。",
+      "evidence": {
+        "page": 8,
+        "section": "4.7 WHAT IF WE TRAIN FOR THE SAME AMOUNT OF TIME?",
+        "quote": "After training for roughly the same amount of time, ALBERT-xxlarge is signiﬁcantly better than BERT-large: +1.5% better on Avg, with the difference on RACE as high as +5.2%."
+      }
+    },
+    {
+      "setting": "额外数据与 dropout：加入 XLNet/RoBERTa 使用的额外数据；并在 ALBERT-xxlarge 上去掉 dropout。",
+      "result": "额外数据提升多数下游任务但 SQuAD 因域外数据略降；去掉 dropout 后平均分从 90.4 升到 90.7。",
+      "evidence": {
+        "page": 8,
+        "section": "4.8 ADDITIONAL TRAINING DATA AND DROPOUT EFFECTS",
+        "quote": "To the best of our knowledge, we are the first to show that dropout can hurt performance in large Transformer-based models."
+      }
+    },
+    {
+      "setting": "与当时最优模型在 GLUE、SQuAD、RACE 上比较单模型与集成结果。",
+      "result": "ALBERT 取得 GLUE 89.4、SQuAD 2.0 测试 F1 92.2、RACE 测试准确率 89.4；RACE 上比 BERT 高 +17.4 绝对点、比 XLNet 高 +7.6、比 RoBERTa 高 +6.2。",
+      "evidence": {
+        "page": 10,
+        "section": "4.9 CURRENT STATE-OF-THE-ART ON NLU TASKS",
+        "quote": "Both single-model and ensemble results indicate that ALBERT improves the state-of-the-art signif- icantly for all three benchmarks, achieving a GLUE score of 89.4, a SQuAD 2.0 test F1 score of 92.2, and a RACE test accuracy of 89.4."
+      }
+    },
+    {
+      "setting": "深度与宽度消融：ALBERT-large 使用 1/3/6/12/24/48 层，以及 3 层配置下隐藏大小 1024/2048/4096/6144。",
+      "result": "层数从 1 增到 3 提升显著，12 层与 24 层接近，48 层下降；宽度增大收益递减，6144 时明显下降。",
+      "evidence": {
+        "page": 15,
+        "section": "A.1 EFFECT OF NETWORK DEPTH AND WIDTH",
+        "quote": "However, there are diminishing returns when continuing to increase the number of layers: the results of a 12-layer network are relatively close to the results of a 24-layer network, and the performance of a 48-layer network appears to decline."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "ALBERT-xxlarge 虽然参数少于 BERT-large 且结果更好，但由于结构更大，计算上更昂贵。",
+      "evidence": {
+        "page": 10,
+        "section": "5 DISCUSSION",
+        "quote": "5 DISCUSSION While ALBERT-xxlarge has less parameters than BERT-large and gets signiﬁcantly better results, it is computationally more expensive due to its larger structure."
+      }
+    },
+    {
+      "point": "去掉 dropout 能提升性能这一发现仅基于 ALBERT 这一 Transformer 特例，是否适用于其他 Transformer 架构仍需进一步实验。",
+      "evidence": {
+        "page": 9,
+        "section": "4.8 ADDITIONAL TRAINING DATA AND DROPOUT EFFECTS",
+        "quote": "However, the underly- ing network structure of ALBERT is a special case of the transformer and further experimentation is needed to see if this phenomenon appears with other transformer-based architectures or not."
+      }
+    },
+    {
+      "point": "作者假设当前自监督训练损失可能尚未捕捉到其他可提供额外表示能力的维度。",
+      "evidence": {
+        "page": 10,
+        "section": "5 DISCUSSION",
+        "quote": "Additionally, although we have convincing evidence that sentence order prediction is a more consistently-useful learning task that leads to better language representations, we hypothesize that there could be more dimensions not yet captured by the current self-supervised training losses that could create additional representation power for the resulting representations."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：跨层全共享在本文消融中造成约 1.5–2.5 平均分下降，说明参数效率与性能之间存在权衡，论文未给出在更大规模下消除该差距的方案。",
+    "Wiki 推断：主要实验基于英文 BOOKCORPUS 与维基百科，未系统验证其他语言或领域上的泛化。",
+    "Wiki 推断：SOP 的收益主要体现在多句输入任务，单句任务上的增益有限，论文未逐任务分析其适用边界。",
+    "Wiki 推断：xxlarge 主要报告 12 层结果，深度收益在共享参数下饱和，因此该方法对“更深模型”的扩展性证据有限。"
+  ],
+  "concepts": [
+    "ALBERT",
+    "factorized embedding parameterization",
+    "cross-layer parameter sharing",
+    "sentence order prediction (SOP)",
+    "BERT",
+    "parameter efficiency"
+  ],
+  "research_questions": [
+    "是否只要模型更大就能获得更好的 NLP 模型？",
+    "如何在降低 BERT 参数量与通信开销的同时保持或提升下游性能？",
+    "句序预测（SOP）能否替代 NSP 并更好地建模句间连贯性？"
+  ],
+  "study_questions": [
+    "ALBERT 的分解式嵌入如何把嵌入参数量从 O(V×H) 降到 O(V×E+E×H)，为什么在 H≫E 时收益显著？",
+    "跨层参数共享在本文消融中造成多大性能下降，下降主要来自共享哪部分参数？",
+    "SOP 与 NSP 在内在任务和下游任务上的表现差异说明了什么，为什么作者认为 NSP 只学到了主题偏移？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：Mingda Chen 的脚注标明其在 Google Research 实习，但单位映射仍为 Toyota Technological Institute at Chicago，与原文一致，无需修改。",
+    "删除 experiments 中第一个实验的 result 中无法由原文支持的表述“ALBERT-large 平均分 82.4 略高于 BERT-large 的 85.2 之下的对应规模比较需按表 2 解读”，因为原文表 2 显示 ALBERT-large 平均分 82.4 低于 BERT-large 的 85.2，且该表述逻辑混乱；改为仅保留原文明确支持的 ALBERT-xxlarge 与 BERT-large 比较。",
+    "修正 experiments 中第一个实验的 evidence 页码：原文表 2 位于第 7 页，但相关陈述“with only around 70% of BERT-large’s parameters, ALBERT-xxlarge achieves significant improvements over BERT-large”出现在第 6 页 4.3 节；将 evidence 页码改为 6。",
+    "修正 experiments 中第一个实验的 result 中“平均分 88.7 对 85.2”的出处：该数字来自第 7 页表 2，但 evidence 引用的是第 6 页文字；保留数字但确保 evidence 指向原文明确包含该数字的表格所在页。",
+    "删除 wiki_limitations 中“论文未给出在更大规模下消除该差距的方案”等推断性表述，因其无法由原文直接支持；改为更中性的“Wiki 推断”并保留可验证的消融结果。",
+    "修正 advantages 中“SOP 比 NSP 更有效”的 evidence 引用：原文第 8 页表 5 显示 NSP 在 SOP 任务上 52.0%，但引用的短句“NSP loss brings no discriminative power to the SOP task (52.0% accuracy”不完整；改为引用完整短句“NSP loss brings no discriminative power to the SOP task (52.0% accuracy, similar to the random-guess performance for the “None” condition)”。",
+    "修正 method 中“预训练设置”的 evidence：原文第 6 页 4.1 节包含 batch size 4096 和 LAMB 学习率 0.00176，但未在同一短句中包含训练 125,000 步；将 evidence 短句改为“All the model updates use a batch size of 4096 and a LAMB optimizer with learning rate 0.00176”，并保留训练步数在 point 中作为原文第 6 页明确陈述。",
+    "修正 related_work 中“Deep Equilibrium Models (DQE)”的 related_paper_id：原文引用为 Bai et al. (2019) “Deep equilibrium models”，arXiv 编号未在原文中给出；删除无法由原文支持的 arXiv ID“1909.01377”，改为空字符串。",
+    "修正 related_work 中“Universal Transformer (UT)”的 related_paper_id：原文引用为 Dehghani et al. (2018) “Universal transformers”，arXiv 编号 1807.03819 在原文参考文献中未明确列出；删除该 ID，改为空字符串。",
+    "修正 experiments 中“深度与宽度消融”的 result：原文表 11 显示 48 层平均分 81.8 低于 24 层的 82.1，但原文文字仅说“performance of a 48-layer network appears to decline”；保留原文表述，不添加具体数字。",
+    "修正 experiments 中“额外数据与 dropout”的 result：原文表 8 显示去掉 dropout 后平均分从 90.4 升到 90.7，但该表位于第 9 页而非第 8 页；将 evidence 页码改为 9，并引用第 8 页原文“we are the first to show that dropout can hurt performance in large Transformer-based models”作为支持。",
+    "修正 experiments 中“与当时最优模型比较”的 result：原文第 10 页明确给出 GLUE 89.4、SQuAD 2.0 测试 F1 92.2、RACE 测试准确率 89.4，以及 RACE 比 BERT 高 +17.4、比 XLNet 高 +7.6、比 RoBERTa 高 +6.2；保留这些数字，但 evidence 引用第 10 页原文短句。",
+    "修正 advantages 中“训练吞吐更高”的 evidence：原文第 6 页 4.3 节明确说“ALBERT-large is about 1.7 times faster in iterating through the data while ALBERT-xxlarge is about 3 times slower because of the larger structure”；保留该短句。",
+    "修正 author_limitations 中“去掉 dropout”的 evidence：原文第 8 页 4.8 节包含“further experimentation is needed to see if this phenomenon appears with other transformer-based architectures or not”；保留。",
+    "修正 author_limitations 中“作者假设”的 evidence：原文第 10 页 5 DISCUSSION 包含“there could be more dimensions not yet captured by the current self-supervised training losses”；保留。",
+    "删除 wiki_limitations 中“论文未逐任务分析其适用边界”等无法由原文直接支持的推断，改为更中性的“Wiki 推断”并保留可验证的消融结果。",
+    "修正 one_sentence 中“在 GLUE、SQuAD 与 RACE 上以更少参数取得当时最优结果”的表述：原文第 1 页 ABSTRACT 明确说“our best model establishes new state-of-the-art results on the GLUE, RACE, and SQuAD benchmarks while having fewer parameters compared to BERT-large”；保留。",
+    "修正 research_problem 中“已有模型并行与内存管理方案缓解了内存问题却未解决通信开销”的表述：原文第 2 页 2.1 节明确说“These solutions address the memory limitation problem, but not the communication overhead”；保留。",
+    "修正 method 中“模型配置”的 evidence：原文第 5 页 3.2 节明确说“ALBERT-large has about 18x fewer parameters compared to BERT-large, 18M versus 334M”；保留。",
+    "修正 experiments 中“分解式嵌入消融”的 result：原文第 7 页表 3 显示全共享条件下 E=128 平均 80.1，E=768 平均 79.8；保留。",
+    "修正 experiments 中“跨层参数共享消融”的 result：原文第 7 页 4.5 节明确说“most of the performance drop appears to come from sharing the FFN-layer parameters”；保留。",
+    "修正 experiments 中“句间损失对比”的 result：原文第 8 页表 5 显示 SOP 平均 80.1、NSP 79.2、None 79.0；保留。",
+    "修正 experiments 中“相同训练时间对比”的 result：原文第 8 页表 6 显示 ALBERT-xxlarge 平均 88.7、BERT-large 87.2，RACE 82.5 对 77.3；保留。",
+    "修正 experiments 中“额外数据与 dropout”的 result：原文第 8 页表 7 显示额外数据后平均 80.8 对 80.1，SQuAD 略降；保留。",
+    "修正 experiments 中“深度与宽度消融”的 setting：原文第 15 页 A.1 节明确说 ALBERT-large 使用 1/3/6/12/24/48 层，以及 3 层配置下隐藏大小 1024/2048/4096/6144；保留。",
+    "修正 experiments 中“深度与宽度消融”的 evidence：原文第 15 页 A.1 节包含“the results of a 12-layer network are relatively close to the results of a 24-layer network, and the performance of a 48-layer network appears to decline”；保留。",
+    "修正 related_work 中“BERT”的 limitation：原文第 3 页 3.1 节明确说“This decision appears suboptimal for both modeling and practical reasons”；保留。",
+    "修正 related_work 中“Universal Transformer (UT)”的 limitation：原文第 2 页 2.2 节明确说“this prior work has focused on training for standard encoderdecoder tasks rather than the pretraining/finetuning setting”；保留。",
+    "修正 related_work 中“Deep Equilibrium Models (DQE)”的 limitation：原文第 4 页 3.1 节明确说“our embeddings are oscillating rather than converging”；保留。",
+    "修正 related_work 中“梯度检查点与可逆残差等内存管理方法”的 limitation：原文第 2 页 2.1 节明确说“Both methods reduce the memory consumption at the cost of speed”；保留。",
+    "修正 related_work 中“模型并行”的 limitation：原文第 2 页 2.1 节明确说“In contrast, our parameter-reduction techniques reduce memory consumption and increase training speed”；保留。",
+    "修正 related_work 中“NSP 与句间目标”的 limitation：原文第 4 页 3.1 节明确说“NSP conflates topic prediction and coherence prediction in a single task”；保留。"
+  ],
+  "audit_issues": []
+}

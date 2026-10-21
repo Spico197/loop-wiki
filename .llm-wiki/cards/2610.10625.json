@@ -1,0 +1,243 @@
+{
+  "institutions": [
+    "ShanghaiTech University",
+    "Microsoft Research Asia"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yi Wang",
+      "institutions": [
+        "ShanghaiTech University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiuyuan Qi",
+      "institutions": [
+        "ShanghaiTech University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dongqi Han",
+      "institutions": [
+        "Microsoft Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dongsheng Li",
+      "institutions": [
+        "Microsoft Research Asia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenjie Wang",
+      "institutions": [
+        "ShanghaiTech University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文系统评估了循环语言模型在不同循环深度下的越狱安全性，发现攻击成功率随深度变化且可跨深度迁移，并提出 SafeBridge 通过深度特定调制、选择性状态桥接与跨深度安全监督显著降低攻击成功率。",
+  "research_problem": {
+    "text": "循环语言模型（LoopLM）通过重复使用共享参数在多个循环深度产生输出，每个深度可独立读出，因此单一模型暴露了更广的输出空间。已有评估显示更深循环能降低对原始有害查询的有害响应，但在越狱攻击下安全性是否随深度保持仍不清楚，本文因此系统评估跨循环深度的越狱安全性。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Since each recurrent depth can be read out independently, a single LoopLM exposes a broader output space across inference depths, raising an im- portant question: whether safety is preserved throughout recurrent computation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers 与 Ouro 等循环/递归深度语言模型",
+      "approach": "以跨计算深度共享参数实现循环计算，Ouro 进一步扩展到预训练 LoopLM 并支持自适应深度分配。",
+      "limitation": "现有研究主要关注推理能力与计算扩展，跨循环深度的系统安全评估与对齐仍未被充分探索。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Existing studies primarily focus on reasoning capability and computational scaling, while systematic safety evaluation and alignment across recurrent depths remain underexplored."
+      }
+    },
+    {
+      "work": "SFT、DPO、SafeDPO 等对齐方法",
+      "approach": "SFT 从示范学习，DPO 直接优化偏好，SafeDPO 将响应安全指示纳入直接偏好优化。",
+      "limitation": "这些方法面向常规 LLM 设计，未显式处理跨循环深度的安全变化；简单将 DPO 扩展到所有深度（LoopDPO）也未优于 DPO。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Existing alignment methods such as SFT (Ouyang et al., 2022), DPO (Rafailov et al., 2023), and SafeDPO (Kim et al., 2026) are designed for conventional LLMs and do not explicitly address safety alignment across recurrent depths."
+      }
+    },
+    {
+      "work": "GCG、AutoDAN、PAIR 等自动越狱攻击与 HarmBench/JailbreakBench 评估框架",
+      "approach": "通过梯度搜索、层次遗传算法或攻击者 LLM 反馈构造对抗提示，并提供标准化评估框架。",
+      "limitation": "这些工作未区分攻击源深度与推理深度，也未研究同一 LoopLM 内循环深度之间的攻击迁移风险。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Building on these methods, we study transfer between recurrent depths within a single LoopLM, distinguishing attack source depth from inference depth and evaluating the risk induced by attacks constructed across multiple source depths."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "深度特定调制：对每个受监督深度 d∈{2,3,4} 在每层输出后施加 FiLM 式逐通道缩放与平移，参数按深度与物理层索引、跨 token 共享，初始化为恒等变换。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Depth Specific Modulation and Selective State Bridging",
+        "quote": "We therefore introduce lightweight depth specific modulation, allowing each supervised depth to adjust the shared computation with its own parameters."
+      }
+    },
+    {
+      "point": "选择性门控状态桥：从源深度 s_c=2 向目标深度集合 T 提供带 stop-gradient 的隐藏状态，经可学习有符号门控 v_d 注入并在目标归一化前相加，初始门控为 0（桥接初始不激活）。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Depth Specific Modulation and Selective State Bridging",
+        "quote": "Specifically, we introduce a gated bridge from source depth sc to target depths T ⊆{sc + 1, ."
+      }
+    },
+    {
+      "point": "安全符号偏好监督：在 DPO 偏好损失之外，利用响应级安全标签 η∈{−1,+1} 构造带符号安全分数 q_d，并对低于单位边距的响应施加 softplus 惩罚，按 α 混合两类损失。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Safety Signed Preference Supervision",
+        "quote": "(4) To enforce this safety direction, we impose a per-response safety penalty: bj d = softplus \u0000 1 −qd(yj, ηj) \u0001 , j ∈{+, −}, (5) which penalizes responses with signed safety scores below the unit margin and decreases as qd increases."
+      }
+    },
+    {
+      "point": "弱出口聚合与跨深度一致性：用归一化平滑最大值 E 强调损失较大的弱深度，与均匀监督 U 等权组合；再用跨相邻深度的安全分数不下降约束 F 抑制随循环推进的安全退化。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Weak-Exit Aggregation and Cross-Depth Consistency",
+        "quote": "We therefore discourage the signed safety score of the same response from decreasing at the next supervised depth."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在原始有害查询、匹配深度攻击与跨深度攻击上均取得最低 ASR，总体攻击 ASR 从 DPO 的 21.06% 降至 4.56%（Ouro-1.4B），从 44.93% 降至 9.85%（Ouro-2.6B）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Aggregate Safety Performance",
+        "quote": "Compared with DPO and SafeDPO, overall attack ASR decreases from 21.06% and 20.85% to 4.56% on Ouro-1.4B, and from 44.93% and 44.30% to 9.85% on Ouro-2.6B."
+      }
+    },
+    {
+      "point": "仅增加约 0.02% 的参数量（1.4B 为 299,008，2.6B 为 591,872），参数效率高。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 6,
+        "section": "4 Experimental Setup",
+        "quote": "SafeBridge introduces only 299,008 additional parameters for 1.4B and 591,872 for 2.6B, corresponding to approximately 0.02% of each model."
+      }
+    },
+    {
+      "point": "在提升越狱鲁棒性的同时保持甚至提升通用能力：Ouro-1.4B 上六个基准均优于 DPO，Ouro-2.6B 上六个基准均高于 Vanilla。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 General Utility and Over-Refusal",
+        "quote": "On Ouro-1.4B, SafeBridge outperforms DPO on all six benchmarks and achieves the best results on five, including gains of 1.83 and 1.22 percent- age points on HumanEval and HumanEval+, respectively."
+      }
+    },
+    {
+      "point": "过度拒答行为与 SafeDPO 相当，且在各基准与模型规模上通常具有更低的 ORR 峰值。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 General Utility and Over-Refusal",
+        "quote": "Despite the stronger jailbreak robustness, SafeBridge maintains comparable over-refusal behavior to SafeDPO and generally exhibits lower ORR peaks across benchmarks and model scales."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "模型为 Ouro-1.4B 与 Ouro-2.6B；基线包括 Vanilla、SFT、DPO、SafeDPO 及朴素多深度扩展 LoopDPO；安全基准为 AdvBench、HarmBench、JailbreakBench、MaliciousInstruct，攻击为 GCG、AutoDAN、PAIR，源深度与推理深度各取 {1,2,3,4}。",
+      "result": "SafeBridge 在所有设置下 ASR 最低；LoopDPO 未优于标准 DPO，说明仅将偏好损失扩展到多深度不足。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Aggregate Safety Performance",
+        "quote": "LoopDPO does not improve over standard DPO, indicating that jointly optimizing preference losses across recurrent depths alone is insufficient."
+      }
+    },
+    {
+      "setting": "按推理深度报告 ASR（附录 B 表 5）。",
+      "result": "Ouro-1.4B 上 SFT/DPO/LoopDPO 在深度 2 的 ASR 很低但在深度 3–4 陡升；Ouro-2.6B 上越狱 ASR 在深度 3 而非深度 4 达到峰值，说明只看最终深度会遗漏更脆弱的中间出口。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Safety Across Inference Depths",
+        "quote": "On Ouro-2.6B, jailbreak ASR peaks at depth 3 rather than depth 4, indicating that evaluating only the final depth may overlook a more vulnerable intermediate exit."
+      }
+    },
+    {
+      "setting": "跨深度迁移：评估 4×4 源深度—推理深度组合，以及汇聚四个源深度攻击候选的 pooled source ASR。",
+      "result": "Ouro-2.6B 的 DPO 上，源深度 2 的攻击在推理深度 3 达 66.24%，高于匹配值 63.18%；SafeBridge 将该组合降至 12.02%，并在两个规模上降低全部 16 个组合；pooled source 下 PAIR 从 SafeDPO 的 42.12% 降至 8.39%（1.4B）、从 85.49% 降至 24.25%（2.6B）。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Robustness to Cross-Depth Jailbreak Transfer",
+        "quote": "On Ouro-2.6B with DPO, attacks constructed at source depth 2 reach 66.24% ASR at inference depth 3, exceeding the matched value of 63.18%."
+      }
+    },
+    {
+      "setting": "消融实验：Ouro-1.4B、JailbreakBench、三种攻击、全部 4×4 深度对，指标为 Mean、Worst Exit、Worst Setting、Safety Regression。",
+      "result": "移除任一组件均使安全指标变差；移除响应安全损失使平均 ASR 增幅最大；移除调制使最差设置 ASR 从 24.00% 升至 59.00%；移除状态桥或 U 使安全回退从 1.83% 分别升至 7.17% 与 6.17%。",
+      "evidence": {
+        "page": 9,
+        "section": "5.5 Ablation Studies",
+        "quote": "Removing the response safety loss causes the largest increase in mean ASR, while removing modulation raises worst setting ASR from 24.00% to 59.00%."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "原文未明确说明作者承认的局限；结论部分仅提出未来工作需要显式考虑循环计算的安全对齐方法，未列出具体局限。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion",
+        "quote": "These findings highlight the importance of evaluating and aligning safety across recurrent depths and motivate future safety alignment methods that explicitly account for recurrent computation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Ouro-1.4B 与 Ouro-2.6B 两个规模，结论对其他 LoopLM 家族与更大规模的泛化性未经验证。",
+    "Wiki 推断：桥接源深度固定为 2、目标集合按规模固定，未探索源/目标深度的自适应选择或更深的循环层数。",
+    "Wiki 推断：安全评估依赖 HarmBench Llama-2-13B 分类器判定有害性，分类器本身的偏差可能影响 ASR 结论。",
+    "Wiki 推断：攻击仅限 GCG、AutoDAN、PAIR 三类文本越狱，未覆盖多模态或其他攻击范式。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Recurrent Depth",
+    "Jailbreak Transfer",
+    "Depth-Specific Modulation",
+    "Selective State Bridging",
+    "Cross-Depth Safety Consistency"
+  ],
+  "research_questions": [
+    "循环语言模型的安全性是否在不同循环推理深度上保持一致？",
+    "针对某一深度构造的越狱攻击能否迁移到其他深度？",
+    "如何设计对齐方法同时消除深度间安全差异与跨深度攻击迁移？"
+  ],
+  "study_questions": [
+    "为什么同一个循环语言模型在不同循环深度会对同一有害查询给出不同的安全行为？",
+    "SafeBridge 中深度特定调制与门控状态桥分别解决了跨深度安全的哪个问题？",
+    "如果只评估模型最终深度的攻击成功率，会遗漏哪些风险？本文的实验如何说明这一点？"
+  ],
+  "audit_notes": [
+    "修正 method[2] 的 evidence：原引文 'Preference rank alone does not determine whether each response should be promoted or suppressed' 位于第 4 页（3.2 节开头），不在第 5 页；已改为第 5 页可验证的原文短句 'which penalizes responses with signed safety scores below the unit margin'。",
+    "核对作者单位映射：第 1 页标注 Yi Wang、Xiuyuan Qi、Wenjie Wang 属 ShanghaiTech University，Dongqi Han、Dongsheng Li 属 Microsoft Research Asia，与卡片一致，未作改动。",
+    "核对 advantages[0] 引文：第 6 页原文为 'overall attack ASR decreases from 21.06% and 20.85% to 4.56% on Ouro-1.4B'，卡片引文与原文一致，保留。",
+    "核对 advantages[2] 引文：第 8 页原文为 'SafeBridge outperforms DPO on all six benchmarks'，卡片引文与原文一致，保留。",
+    "核对 experiments[3] 引文：第 9 页原文为 'removing modulation raises worst setting ASR from 24.00% to 59.00%'，卡片引文与原文一致，保留。",
+    "未增加原文外信息；wiki_limitations 均保留为 Wiki 推断标注。"
+  ],
+  "audit_issues": []
+}

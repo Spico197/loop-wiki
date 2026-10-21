@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Looped language model"
+concept: "looped language model"
 ---
 
-# Looped language model
+# looped language model
 
-- [[Papers/2604.21106|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
+- [[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]

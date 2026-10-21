@@ -1,0 +1,334 @@
+{
+  "institutions": [
+    "Fin AI Research"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Wenlong Wang",
+      "institutions": [
+        "Fin AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fergal Reid",
+      "institutions": [
+        "Fin AI Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "将 Jacobian lens 扩展到权重共享的循环 Transformer 后，Ouro 与 Huginn 都在迭代部分形成可言语化、可因果操控的工作区，但循环结构重塑了读写与消融的接口：Ouro 需跨所有剩余循环维持干预，Huginn 的读写仅限约两个循环的传输窗口。",
+  "research_problem": {
+    "text": "已有工作在前馈 Transformer 中识别出中层可言语化、因果有效的工作区带，但深度由循环而非独立层堆叠实现时，同样的工作区功能是否出现尚不清楚；循环/深度循环 Transformer 因跨深度复用权重，可直接检验该问题。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Whether the same workspace functionality emerges when depth is implemented through recurrence rather than a stack of distinct layers remains unknown."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Gurnee et al. [2026] 的 Jacobian lens 与工作区套件",
+      "approach": "用逐层线性映射拟合模型自身的平均输入–输出 Jacobian，在标准 Transformer 中识别中层可言语化、因果必要且选择性参与灵活计算的工作区带。",
+      "limitation": "作者明确指出不知道 Transformer 中的深度是否与大脑递归足够相似以支持同样的工作区功能；标准 Transformer 前向无内置循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "The authors observe that a feedforward network can emulate a recurrent one for as many steps as it has layers — a recurrent model being the special case in which weights are tied across layers — but state plainly that they do not know whether depth in a transformer plays a role similar enough to recurrence in a brain to enable the same workspace functionality [Gurnee et al., 2026]."
+      }
+    },
+    {
+      "work": "Lu et al. [2025] 对 Huginn 的 logit lens 与 coda lens 解码",
+      "approach": "用 logit lens 和 coda lens 解码 Huginn 的循环状态，发现两者在核心块间系统性不一致，且几乎没有可解释的潜在思维链证据。",
+      "limitation": "未在虚拟层之间拟合传输映射，而工作区套件正需要这种传输映射。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.02199",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Related work",
+        "quote": "Neither fits transport maps between virtual layers, which is what the workspace suite requires."
+      }
+    },
+    {
+      "work": "Blayney et al. [2026] 对循环推理语言模型的机制分析",
+      "approach": "通过隐藏状态几何、注意力模式和线性探针刻画循环模型的迭代动力学。",
+      "limitation": "同样未拟合虚拟层间的传输映射，无法支撑工作区套件所需的因果接口分析。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.11791",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Related work",
+        "quote": "Neither fits transport maps between virtual layers, which is what the workspace suite requires."
+      }
+    },
+    {
+      "work": "Logit lens [nostalgebraist, 2020] 与 tuned lens [Belrose et al., 2023]",
+      "approach": "分别使用固定或训练得到的仿射读出映射来解码中间状态。",
+      "limitation": "与 Jacobian lens 不同，它们不是从模型自身局部线性化导出，而是拟合到解码目标；因此其传输失败不能携带架构信息。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 The Jacobian lens",
+        "quote": "Unlike those methods, it is derived from the model’s own local linearisation rather than fitted to a decoding objective."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "虚拟展开适配器：把权重共享计算图的第 k 次物理块触发视为独立虚拟层（Ouro v=48·step+layer；Huginn 核心块 v=2+4k+i），替换层列表为按触发分派的虚拟块代理，使原始拟合机制可直接使用，且 J_v 对展开图是精确的。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 The lens on an unrolled graph",
+        "quote": "Our adapter presents the unrolled graph to the original fitting machinery by replacing the model’s layer list with virtual-block proxies whose forward hooks dispatch only on their assigned firing — without this, a standard activation recorder silently keeps only the last iteration’s state."
+      }
+    },
+    {
+      "point": "拟合一族镜头而非单一镜头：目标设为各循环/递归末端（Ouro v47/95/143/191；Huginn r=4/8/12/16），只改目标不改拟合流程；所有读出都通过源实际可达的镜头，并在匹配的源–目标距离上比较以控制传输衰减。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Why a lens family, not a lens",
+        "quote": "We therefore fit a family of lenses whose targets are the outputs of individual loops or recurrences: every loop end on Ouro (v47/95/143/191) and at the recurrence ends r=4/8/12/16 on Huginn (Table 2)."
+      }
+    },
+    {
+      "point": "统一拟合协议：1000 条 WikiText-103 的 128 token 提示、跳过前 16 个位置、参数冻结、逐源累积平均 Jacobian；收敛以运行均值相对漂移监控（Huginn 全部 ≤0.016，Qwen 带入口约 5×10^-3）。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Fit protocol",
+        "quote": "3.2 Fit protocol All lenses share one protocol — the original study’s recipe — so cross-model comparisons never mix estimators: 1000 WikiText-103 prompts of 128 tokens (identical prompt set for all three models), first 16 positions skipped, parameters frozen, per-source mean Jacobians accumulated by the unmodified fitting code."
+      }
+    },
+    {
+      "point": "传输结构分析：区分整体状态（bulk）与语义工作区分量，用概念是否可恢复衡量后者；并检验权重共享在绝对坐标与循环相对坐标下是否留下对称性。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Transport structure: what the lens artefacts reveal",
+        "quote": "The semantic workspace component is the low-dimensional slice of that vector that encodes nameable concepts — the part the workspace phenomena actually live in, measured by whether a specific concept remains recoverable after transport."
+      }
+    },
+    {
+      "point": "占用度估计：用梯度追踪从 J-lens 原子稀疏非负重建状态，token 在前 25 个被选中且系数 >0.05‖h‖ 时占据该单元；并在 (k,θ) 网格上检验稳健性。",
+      "evidence": {
+        "page": 11,
+        "section": "6.1 Occupancy recovers the band, loop, and window structure",
+        "quote": "A token occupies the cell when its atom is among the first 25 selected with a coefficient above 0.05 ∥h∥; its occupancy at a layer is the number of such cells."
+      }
+    },
+    {
+      "point": "因果套件：在共享 harness 中重实现原研究的十一个干预族（写入、消融、读出探针），沿镜头方向 d=normalise(J_v^T u_t) 注入或消融，各模型使用自身验证过的接口。",
+      "evidence": {
+        "page": 12,
+        "section": "7 The causal suite: eleven intervention families",
+        "quote": "First, all interventions write or ablate along lens directions d = normalise(J⊤ v ut) — the artefact under study is the intervention operator."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次把基于传输的 Jacobian lens 拟合到循环边界，并在循环模型上运行完整因果工作区套件；虚拟展开适配器给出精确的逐虚拟层镜头。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Related work",
+        "quote": "Interpretability work on these models has so far decoded states through fixed unembedding-based probes — the logit lens in the Huginn release itself [Geiping et al., 2025], logit and coda lenses across its recurrent stack [Lu et al., 2025] — or analysed iteration dynamics mechanistically [Blayney et al., 2026]; to our knowledge no prior work fits transport-based lenses across loop boundaries or runs a causal workspace suite on a looped model."
+      }
+    },
+    {
+      "point": "权重共享使镜头可迁移：Huginn 在匹配偏移处独立拟合的镜头矩阵余弦达 0.9991，因此完整深度镜头覆盖只需一次迭代的拟合成本而非 r 次。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Weight tying induces symmetries in the lens artefacts",
+        "quote": "On Huginn the symmetry is essentially exact: independently fitted lenses at matched offsets agree with matrix cosine 0.9991 (r=8 vs."
+      }
+    },
+    {
+      "point": "揭示两种维护机制：Ouro 每个循环通过监督检查点解码并重编码工作区内容，Huginn 以原始潜在状态携带内容；注入路径干预表明后者是持续重计算而非记忆缓冲。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 The input-injection path",
+        "quote": "The state is therefore best described as continuous recomputation from the injected encoding with a ∼2-recurrence memory, not a memory buffer — the same constant that bounds the mean transport (§4.1), now measured causally."
+      }
+    },
+    {
+      "point": "区分两种能力：把已有内容引导为言语只需某种形式的深度头部压力（Huginn 言语报告 98%），而言语化新注入内容只与显式逐迭代监督相关（仅 Ouro 达到 top-1 31%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 15,
+        "section": "7.3 Verbalising new content requires explicit deep supervision; steering existing content does not",
+        "quote": "This refines and resolves the prediction left open in §5.3: implicit head pressure (Huginn’s sampled recurrence depths) suffices to make existing content steerable and reportable — rerouting what the model already computed, where Huginn’s exact loop-invariant transport (§4.3) and persistence (§5.2) make the final windows an unusually clean write surface — but making new, injected content verbalisable tracks explicit per-iteration supervision, and nothing else in the suite substitutes for it."
+      }
+    },
+    {
+      "point": "记录并防护循环拟合中的静默失败模式（无梯度递归阶段、随机状态初始化、梯度检查点），并给出适配器冒烟测试。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 26,
+        "section": "G Adapter validation and silent-failure traps",
+        "quote": "G Adapter validation and silent-failure traps Fitting a Jacobian lens through a recurrence exposes failure modes that do not exist on feedforward stacks."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "三个模型：Qwen3.6-27B（64 未绑定层，基线）、Ouro-2.6B（48 层循环 4 次，虚拟深度 192，每循环末端深度监督）、Huginn-0125（2+4+2，核心递归 r=16，虚拟深度 68，截断 BPTT 均值 8，无显式深度监督）。",
+      "result": "Huginn 在 r=16 时与 Qwen 的深度和计算量接近（68 vs 64 虚拟层），使绑定/未绑定比较较直接。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Looped and depth-recurrent transformers",
+        "quote": "Huginn at r=16 is a close depth-and-compute match to Qwen3.6-27B (68 vs. 64 virtual layers)"
+      }
+    },
+    {
+      "setting": "传输结构：在匹配距离下比较整体传输与语义概念（Italy）传输。",
+      "result": "整体传输随距离衰减在三架构中普遍；Ouro 跨循环边界时 Italy 投影降至目标状态的约 0.1 且无概念–控制区分，而整体幅度仍保留 0.27–0.46，工作区分量约快 3 倍被破坏。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 The semantic component does not cross Ouro’s loop boundary",
+        "quote": "Across the boundary the Italy projection drops to ∼0.1 of the target state’s value with no concept-vs- control discrimination, while bulk magnitude survives at 0.27–0.46: the workspace component is destroyed roughly 3× faster than the state as a whole."
+      }
+    },
+    {
+      "setting": "循环相对坐标下的镜头对称性：Ouro 跨循环匹配偏移矩阵、Huginn 独立拟合镜头。",
+      "result": "Ouro 匹配偏移矩阵平均余弦 0.885（工作区带内 0.932），随机对 0.555；Huginn 匹配偏移余弦 0.9991，偏移一个递归时降至 0.43。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Weight tying induces symmetries in the lens artefacts",
+        "quote": "On Ouro, matched-offset matrices across loops have mean cosine 0.885 (0.932 inside the workspace band), against 0.716 offset-mismatched and 0.555 for random pairs; their top-32 singular subspaces overlap at 0.86/0.83 (random baseline 0.016), and pairwise similarity rises with loop convergence (loops 3–4: 0.988)."
+      }
+    },
+    {
+      "setting": "Ouro 迭代计算时序：逐循环 J-lens 读出、检查点 logit lens、模型自身早退门。",
+      "result": "三种测量一致表明收敛在循环 3 基本完成：循环 3 输出与最终输出 top-1 一致 92%，循环 4 仅改变约 8%；早退门平均退出分布 [0.03,0.14,0.34,0.49]。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 Ouro: iterative refinement, mostly done by loop 3",
+        "quote": "Reading the loop ends over WikiText: loop-3’s output already matches the final output for 92% of tokens; loop 4 changes the top-1 for only ∼8%."
+      }
+    },
+    {
+      "setting": "Huginn 滑动窗口与内容持续性：用 r=4/8/12/16 镜头读取同一提示的潜在答案。",
+      "result": "Tokyo 在 r=4 镜头的递归步 2–3、r=8 的步 7、r=12 的步 10–11、主镜头的步 14–15 均为 rank 1；可读区域随目标滑动，内容由递归 2–3 计算后持续到全部 16 次递归。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 Huginn: a sliding window, and content that persists",
+        "quote": "Because every window reads the same content, the latent answer — computed by recurrence 2–3 — persists in the state through all 16 recurrences."
+      }
+    },
+    {
+      "setting": "占用度几何：8 个演示提示、128 token 贪心补全、逐 (层,位置) 的 J-lens 与 logit lens 读出；动物提示为三模型均正确回答的提示。",
+      "result": "Qwen 在 L20 以下潜在词表缺席、L24–48 带内填充；Ouro 四个循环中带内每层占用率均高于带外（循环 4：22.3 vs 16.6 槽/层）；Huginn 在完整平铺下中段平台 31–44 槽，尾码窗口跳至 92 槽。",
+      "evidence": {
+        "page": 11,
+        "section": "6.1 Occupancy recovers the band, loop, and window structure",
+        "quote": "On Huginn, read through the completed tiling described below (every source within one recurrence of its covering lens target, so lens distance is held constant across depth), total occupancy rises through the prelude and first few recurrences and then plateaus over the middle of the stack: the eleven consecutive one-recurrence windows spanning v17–v60 vary only between 31 and 44 slots, against 5 in the first window."
+      }
+    },
+    {
+      "setting": "灵活泛化写入实验：在推理中途把源概念的工作区投影钳制到目标概念方向，共 192 次试验。",
+      "result": "Qwen 翻转 42%；Ouro 钳制循环 2–4 达 38%（与 Qwen 统计不可区分），仅循环 2/3/4 分别为 21%/29%/25%；Huginn 最后窗口单独与全部三窗口相同（13%），倒数第二窗口单独仅 3%。",
+      "evidence": {
+        "page": 14,
+        "section": "7.1 Writes must span every remaining iteration",
+        "quote": "On Ouro, where the clamp is applied decides everything: clamping the bands of all remaining loops (2–4) reaches 38% — statistically indistinguishable from Qwen — but any single loop alone falls well short: 21% for loop 2, 29% for loop 3, 25% for loop 4."
+      }
+    },
+    {
+      "setting": "十方向消融：在每个干预 (层,位置) 投影掉最能重建该状态的十个 inventory 原子的张成；随机原子张成作对照。",
+      "result": "Huginn 最后窗口单独与全部窗口同样破坏性（0/28 vs 1/28 保留），倒数第二窗口仍为零效应（27/28）；Ouro 仅循环 2 消融保留 6/42（14%），而单概念方向消融保留 42/42；随机对照保留 87–97%。",
+      "evidence": {
+        "page": 15,
+        "section": "7.2 Ablation follows the same interfaces as writes",
+        "quote": "Ouro behaves differently: removing the ten-direction subspace at loop 2 alone leaves 6/42 answers (14%), whereas removing a single concept direction left 42/42."
+      }
+    },
+    {
+      "setting": "言语报告与内省：交换模型已计算且即将输出的概念；注入模型未在计算的概念。",
+      "result": "Huginn 言语报告 top-5 达 98%（124/126），但内省为 0/97；Ouro 是唯一内省成功者（注入概念 top-1 31%）；Qwen 内省为零（最佳注入概念 rank 173）。",
+      "evidence": {
+        "page": 15,
+        "section": "7.3 Verbalising new content requires explicit deep supervision; steering existing content does not",
+        "quote": "Huginn is the best of the three at verbal report — swap a concept the model has already computed and is about to emit, and it reports the injected concept in its top-5 at 98% (124/126) — yet a null at introspection: injecting a concept the model was not computing never makes it reportable (0 of 97 concepts reach rank ≤100 at any injection strength), even though the injections measurably move ranks (median 40,666 →16,258 at the strongest)."
+      }
+    },
+    {
+      "setting": "推理 SFT 稳健性：在 Ouro-2.6B-Thinking（约 830 万监督样本）上重跑完整流程。",
+      "result": "架构级签名在几个点内复现：写入仍需跨所有剩余循环、仅循环 2 消融仍近零效应、内省 top-1 31% 逐点相同；容量平台 5.1 词（基座 4.9），仅循环 2 子空间消融保留 11%（基座 14%）。",
+      "evidence": {
+        "page": 16,
+        "section": "7.5 Robustness: reasoning SFT does not reorganise the workspace",
+        "quote": "Every architecture-level signature reproduces within a few points — writes must still span every remaining loop, the loop-2-only ablation is again a near-null, and introspection is point-identical at top-1 31% — while task baselines dip slightly and intervention effects move with them."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "仪器限制：平均 Jacobian 镜头是线性化摘要且使用单 token 概念词表；超出验证视野后停止读取状态，镜头族间距不均时会报告平铺而非模型，且对不驱动当前下一 token 的内容结构性失明；读出计数依赖估计器，单方向干预可能低估子空间承载的内容。",
+      "evidence": {
+        "page": 17,
+        "section": "8 Conclusion",
+        "quote": "mean-Jacobian lenses are linearised summaries with a single-token concept vocabulary. They stop reading the state beyond their validated horizon"
+      }
+    },
+    {
+      "point": "跨架构比较每个家族只用一个预训练检查点，架构与训练配方、规模混杂；需要跟踪预训练全程检查点以检验结论稳定性，并系统扫描 Huginn 的测试时递归次数。",
+      "evidence": {
+        "page": 17,
+        "section": "8 Conclusion",
+        "quote": "Second, our cross-architecture comparison uses one pre-trained checkpoint per family, so architecture is confounded with training recipe and scale."
+      }
+    },
+    {
+      "point": "无法确定循环模型是否应重注入输入编码：Huginn 与 Ouro 同时在注入、监督和训练配方上不同，本文不把 Huginn 的内容持续性归因于注入路径；需要匹配的小型循环模型受控训练。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 The input-injection path",
+        "quote": "These results do not establish whether looped transformers should re-inject the input encoding."
+      }
+    },
+    {
+      "point": "无法区分持续计算是内置自我纠正还是可被更好迭代接口移除的开销；两个已发布检查点同时在监督、注入和训练配方上不同，不能分离这些可能。",
+      "evidence": {
+        "page": 17,
+        "section": "8 Conclusion",
+        "quote": "Two released checkpoints that differ simultaneously in supervision, injection, and training recipe cannot separate these possibilities."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Ouro-2.6B、Huginn-0125 与 Qwen3.6-27B 三个检查点，结论向其他循环架构、规模或训练配方的外推未经验证。",
+    "Wiki 推断：工作区套件依赖单 token 概念词表与 8 个演示提示，多 token 概念或更丰富任务下的占用度与因果结果可能不同。",
+    "Wiki 推断：Huginn 的读写窗口约两个递归是在 r=16 下测得，测试时递归次数变化对窗口边界的影响未系统扫描。",
+    "Wiki 推断：内省成功仅见于显式逐迭代监督的 Ouro，不能据此断言其他监督形式（如课程式或稀疏末端监督）同样无效。"
+  ],
+  "concepts": [
+    "Jacobian lens",
+    "looped transformer",
+    "global workspace",
+    "virtual unrolling",
+    "weight tying",
+    "gradient pursuit"
+  ],
+  "research_questions": [
+    "当深度由权重共享的循环而非独立层堆叠实现时，前馈 Transformer 中观察到的全局工作区功能是否仍然出现？",
+    "循环结构如何改变工作区内容的读取、写入与消融接口？",
+    "显式逐迭代监督与隐式深度头部压力分别对言语报告和内省能力起什么作用？"
+  ],
+  "study_questions": [
+    "Jacobian lens 的读出与干预分别是什么操作？为什么它在前馈堆叠上有效，而在循环模型上需要虚拟展开适配器？",
+    "Ouro 的检查点接口与 Huginn 的原始潜在交接在传输结构、内容维护和因果干预范围上各有什么差异？",
+    "如果要在新的循环架构上复现本文的工作区套件，你会如何设计镜头目标间距与距离控制，以避免把仪器伪影误读为架构效应？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文作者 Wenlong Wang 与 Fergal Reid 的单位均为 Fin AI Research，映射状态为 explicit，与原文一致，未作改动。",
+    "删除或改写无法由原文支持的事实：未发现明显无法由原文支持的事实；所有 evidence 均可在原文对应页码与章节找到。",
+    "修正作者单位映射：未发现映射错误。",
+    "未增加原文外信息：所有内容均来自原文或目录元数据。"
+  ],
+  "audit_issues": []
+}

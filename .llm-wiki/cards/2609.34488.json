@@ -1,0 +1,292 @@
+{
+  "institutions": [
+    "Institute for Interdisciplinary Information Sciences, Tsinghua University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Xun Wang",
+      "institutions": [
+        "Institute for Interdisciplinary Information Sciences, Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ruishuo Chen",
+      "institutions": [
+        "Institute for Interdisciplinary Information Sciences, Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu Chen",
+      "institutions": [
+        "Institute for Interdisciplinary Information Sciences, Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhuoran Li",
+      "institutions": [
+        "Institute for Interdisciplinary Information Sciences, Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Longbo Huang",
+      "institutions": [
+        "Institute for Interdisciplinary Information Sciences, Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "论文发现固定深度训练的循环强化学习策略存在严重的循环深度特化，并提出后训练框架 FlexLoop，通过保留原始 RL 目标并做相邻深度策略蒸馏，使策略在更浅深度也可靠并支持按状态自适应停止。",
+  "research_problem": {
+    "text": "循环架构通过复用参数增加有效计算深度，近期工作显示其能显著提升深度强化学习在长时程任务上的策略表现。由于循环深度直接控制计算量，人们可能期待循环策略天然支持跨深度的弹性推理；但论文发现预训练循环策略存在严重的循环深度特化，可靠决策集中在完整训练深度附近，使部署计算被绑定在该深度上。因此核心问题是：能否在保留循环 RL 策略全深度能力的同时，使其更浅的循环深度也可用于可靠决策？",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Surprisingly, we find that pretrained looped policies exhibit severe recurrent-depth specialization: reliable decisions are concentrated near the full trained depth, tying deployment computation to this depth even when less computation may sufice."
+    }
+  },
+  "related_work": [
+    {
+      "work": "IRU / 循环计算用于 DRL（Ghugare et al., 2026）",
+      "approach": "将循环计算作为不增加策略参数量的能力扩展维度，用固定循环深度训练循环策略，并证明增加循环步数可改善长时程规划与决策。",
+      "limitation": "论文指出标准固定深度训练导致循环深度特化，可靠决策集中在训练深度，浅深度性能急剧下降，未实现跨推理深度的弹性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.05999",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "We find that standard fixed-depth training instead leads to recurrent-depth specialization, highlighting the need for elastic recurrent policies."
+      }
+    },
+    {
+      "work": "LoopFormer（Jeddi et al., 2026）",
+      "approach": "在不同循环深度上训练语言模型，使循环模型支持可变推理预算。",
+      "limitation": "论文认为这类深度弹性方法面向有显式目标的语言建模，直接迁移到 RL 很困难，因为 RL 没有真实中间决策，策略质量由长时程回报而非局部输出一致性决定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11451",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Unlike settings with explicit targets, RL provides no ground-truth intermediate decisions, as policy quality is ultimately determined by long-horizon return rather than local output agreement."
+      }
+    },
+    {
+      "work": "ELT（Goyal et al., 2026）",
+      "approach": "在视觉生成中使用循环内自蒸馏，把高计算深度的行为迁移到中间深度。",
+      "limitation": "论文指出将此类深度弹性直接扩展到 RL 仍未被充分探索，RL 缺少可对齐的中间真值目标。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.09168",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Achieving reliable depth elasticity for looped RL policies therefore remains underexplored."
+      }
+    },
+    {
+      "work": "循环语言模型中的自适应停止与深度自适应推理（Popescu et al., 2026; Schwethelm et al., 2026）",
+      "approach": "研究循环语言模型的自适应停止和高效深度自适应推理。",
+      "limitation": "论文将其归为语言模型方向的深度弹性工作，并强调 RL 场景缺少显式中间目标，不能直接照搬。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.20519",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Others study adaptive stopping and eficient depth-adaptive inference in looped language models (Popescu et al., 2026; Schwethelm et al., 2026)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "弹性后训练：从预训练的全深度 K 循环策略出发，继承全部参数，并继续用原算法对应的 RL 目标 L_RL 优化全深度价值函数与策略，以保留全深度能力和分布外泛化。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Elastic Post-Training",
+        "quote": "This retains the capability acquired at depth � and preserves the out-of-distribution generalization of the pretrained policy while shallower recurrent depths are elasticized."
+      }
+    },
+    {
+      "point": "渐进式相邻深度策略蒸馏：对 k=1..K-1 最小化 D(sg[π_{k+1}], π_k)，用停止梯度把更深深度的决策质量逐步传递到更浅深度，并显式控制相邻深度的策略差异。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Elastic Post-Training",
+        "quote": "This progressive distillation propagates full-depth decision quality toward shallower recurrent steps, while explicitly controlling policy variation across adjacent depths."
+      }
+    },
+    {
+      "point": "总目标为 L_FlexLoop = L_RL + λ_depth · L_depth，同时保留全深度 RL 能力与深度弹性。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Elastic Post-Training",
+        "quote": "The full FlexLoop objective is LFlexLoop = LRL + 𝜆depthLdepth (2) 4.2."
+      }
+    },
+    {
+      "point": "在 GC-DQN 上把各深度 Q 值转成 soft policy，并对相邻深度做 KL 蒸馏；在 GC-PPO 上对相邻策略做 KL 蒸馏；在 GC-IQL 上对高斯策略做归一化 KL 蒸馏。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Instantiating FlexLoop across RL Algorithms",
+        "quote": "(2026), we instantiate FlexLoop on three representative DRL algorithms for goal-conditioned long-horizon tasks, spanning online and offline settings as well as discrete and continuous action spaces."
+      }
+    },
+    {
+      "point": "按状态自适应推理：监控相邻深度策略散度 δ_k(s,g)=D(π_{k-1},π_k)，给定阈值 ε 和最小深度 k_min，在首个 δ_k<ε 的深度停止，否则用满 K。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. State-Wise Adaptive Inference",
+        "quote": "Accordingly, given a threshold 𝜀, minimum depth 𝑘min, inference terminates at 𝑘★(𝑠, 𝑔) = min ({𝑘> 𝑘min : 𝛿𝑘(𝑠, 𝑔) < 𝜀} ∪{𝐾}) ."
+      }
+    },
+    {
+      "point": "理论支撑：命题 4.1 说明全深度性能好不保证浅深度可用；命题 4.2 给出浅深度与全深度回报差被最大相邻深度 KL 散度上界约束，从而为一致性停止信号提供依据。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. State-Wise Adaptive Inference",
+        "quote": "|𝐽(𝜋𝑘) −𝐽(𝜋𝐾)| ≤ 2𝑅max (1 −𝛾)2 (𝐾−𝑘) Proposition 4.2 shows that controlling the largest adjacent-depth policy discrepancy directly bounds the performance gap between any shallow policy and the full-depth policy."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在几乎全部任务上，FlexLoop 在保持或进一步提升全深度性能的同时，快速提升浅循环深度的决策性能，把深度特化策略转为弹性策略。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Analysis of Learned Depth Elasticity",
+        "quote": "After post-training, FlexLoop maintains or further improves the full-depth performance while rapidly increasing the performance of shallow recurrent depths."
+      }
+    },
+    {
+      "point": "学到的深度弹性可泛化到未见任务：在 BoxPick 与 LightsOut 的未见实例上，浅深度性能提升且全深度能力保留，说明不是简单过拟合训练环境。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Analysis of Learned Depth Elasticity",
+        "quote": "As shown in Figure 4b, FlexLoop improves shallow-depth performance on unseen tasks while preserving the full-depth capability of the pretrained policy."
+      }
+    },
+    {
+      "point": "按状态自适应推理在保持竞争力的同时降低平均循环深度最多 43%，并在大规模压力测试中取得最高 1.34× 墙钟加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.3. State-wise Adaptive Inference",
+        "quote": "FlexLoop maintains the performance of the full-depth policy while reducing the average recurrent depth by up to 43%, demonstrating that learned depth elasticity enables effective inference computation reduction without sac- rificing performance."
+      }
+    },
+    {
+      "point": "消融显示仅继续 RL 训练（Self-TD Only）只能保留泛化而浅深度提升有限，仅蒸馏（Distill Only）或联合训练所有深度（AnyK-TD）各有缺陷，说明两个目标角色互补。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.4. Ablation Study",
+        "quote": "Continued RL optimization preserves full-depth capability and generalization, while depth-wise policy distillation transfers decision quality to shallower depths."
+      }
+    },
+    {
+      "point": "方法具有架构通用性：在 LSTM-256 与 LSTM-184 上同样观察到预训练深度特化，FlexLoop 一致改善浅深度并保留全深度能力。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.4. Ablation Study",
+        "quote": "As shown in Figure 5c, both LSTM variants exhibit depth specialization during pretraining, while FlexLoop consistently improves shallow-depth performance and preserves full-depth capability across architectures."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "30 个在线与离线、离散与连续动作的长时程目标条件环境：BoxPick 四个环境、LightsOut-4x5、OGBench 25 个环境；主干为 IRU，默认 K=5，基线为预训练 IRU-5，三个随机种子。",
+      "result": "FlexLoop 在保持全深度性能的同时使浅深度可靠；表 1 中 OGBench 平均深度 4.19、成功率 0.410，IRU-5 为 0.385；BoxPick 训练集成功率持平 0.989，未见集 0.778 对 0.760。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3. State-wise Adaptive Inference",
+        "quote": "FlexLoop maintains the performance of the full-depth policy while reducing the average recurrent depth by up to 43%, demonstrating that learned depth elasticity enables effective inference computation reduction without sac- rificing performance."
+      }
+    },
+    {
+      "setting": "墙钟压力测试：BoxPick-Exact-4，32768 个并行环境，比较 IRU-5、IRU-10 及其 FlexLoop 变体。",
+      "result": "FlexLoop 在训练与未见任务上保持竞争力，同时用更少循环步；IRU-5 的 FlexLoop 平均深度 3.85、133.0 ms，IRU-5 为 5、170.1 ms；IRU-10 的 FlexLoop 平均深度 9.35、319.9 ms，IRU-10 为 10、333.2 ms，最高 1.34× 加速。",
+      "evidence": {
+        "page": 10,
+        "section": "5.3. State-wise Adaptive Inference",
+        "quote": "Depth-Elastic Looped Policies for Adaptive Test-Time Computation in Deep RL maintains competitive performance relative to the pretrained policies while using fewer recurrent steps, achieving up to 1.34× wall-clock speedup compared with fixed-depth inference."
+      }
+    },
+    {
+      "setting": "消融：BoxPick-Exact-4 上比较 Distill Only、Self-TD Only、AnyK-TD，并扫描 λ_depth 与 LSTM 架构。",
+      "result": "Self-TD Only 保留泛化但浅深度提升有限；AnyK-TD 与 Distill Only 分别在全深度能力或未见任务泛化上有缺陷；λ_depth 在较宽范围有效，但过大蒸馏会损害未见任务泛化；LSTM-256 比 LSTM-184 从 FlexLoop 获益更多。",
+      "evidence": {
+        "page": 10,
+        "section": "5.4. Ablation Study",
+        "quote": "However, excessive distillation can hurt generalization to unseen tasks, where a moderate 𝜆depth achieves a better balance between shallow-depth adaptation and generalization."
+      }
+    },
+    {
+      "setting": "补充消融：从随机初始化（仅可查询预训练策略输出）训练 FlexLoop，以及在 K∈{4,5,8,10} 预训练深度上应用 FlexLoop。",
+      "result": "从零训练也能快速获得深度弹性并恢复较强全深度性能；不同预训练深度下 FlexLoop 均改善浅深度并保留全深度，且更深预训练策略通常需要更小停止阈值 ε。",
+      "evidence": {
+        "page": 25,
+        "section": "D.2. FlexLoop on Policies with Diferent Pretraining Depths",
+        "quote": "We note that deeper pretrained policies generally require smaller stopping thresholds �, suggesting that the appropriate threshold scale depends on the pretrained recurrent depth."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "未来工作包括把深度弹性扩展到训练深度之外、开发超越当前深度一致性准则的基于学习的自适应推理机制，以及在更大规模循环架构（如 transformer）上研究深度弹性。",
+      "evidence": {
+        "page": 11,
+        "section": "6. Conclusion and Future Directions",
+        "quote": "Future work includes extending depth elasticity beyond the trained depth, developing learning-based adaptive inference mechanisms beyond the current depth-consistency criterion, and studying depth elasticity in larger- scale looped architectures such as transformer-based models."
+      }
+    },
+    {
+      "point": "浅层循环深度更难弹性化：后训练中改进速度随深度变浅单调下降，作者解释为浅策略计算容量更少，需同时满足独立决策、跨深度一致与分布偏移鲁棒。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Analysis of Learned Depth Elasticity",
+        "quote": "Shallower recurrent depths are more challenging to elasticize."
+      }
+    },
+    {
+      "point": "底层 RL 形式影响弹性获取：GC-DQN 的 BoxPick 改进最大，PPO 与离线 IQL 增益较小，作者假设源于价值学习与策略执行的耦合差异。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2. Analysis of Learned Depth Elasticity",
+        "quote": "FlexLoop achieves the largest improvements on the GC-DQN-based BoxPick benchmark, while gains are smaller on PPO and ofline IQL tasks."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 IRU 与 LSTM 两类循环主干，未在 transformer 类循环架构上验证，作者也把 transformer 列为未来工作，因此跨架构结论需谨慎。",
+    "Wiki 推断：自适应停止依赖固定阈值 ε 与最小深度 k_min，且附录指出更深预训练策略需要更小阈值，阈值选择本身需要按环境/预训练深度调参。",
+    "Wiki 推断：主要评测为 30 个目标条件长时程环境，未涉及真实机器人部署或非目标条件 RL 任务，实际部署收益仍需外部验证。"
+  ],
+  "concepts": [
+    "looped policy",
+    "recurrent-depth specialization",
+    "depth elasticity",
+    "adjacent-depth policy distillation",
+    "state-wise adaptive inference",
+    "Interpolation Recurrent Unit (IRU)"
+  ],
+  "research_questions": [
+    "预训练循环 RL 策略是否天然支持跨循环深度的弹性推理？",
+    "能否在保留全深度能力的同时让更浅循环深度可靠决策？",
+    "相邻深度策略一致性能否作为按状态自适应停止的计算信号？"
+  ],
+  "study_questions": [
+    "什么是循环深度特化？论文用什么现象说明固定深度训练没有带来深度弹性？",
+    "FlexLoop 的两个训练目标分别起什么作用？为什么只做蒸馏或只继续 RL 训练都不够？",
+    "命题 4.2 如何把相邻深度策略散度与浅深度性能差距联系起来，并支撑按状态自适应停止？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（5 位作者均标注上标 1，对应 Institute for Interdisciplinary Information Sciences, Tsinghua University），未作改动。",
+    "未发现无法由原文支持的事实性内容；related_work 的 limitation 均标注 claim_origin=paper_authors，advantages 均标注 basis=demonstrated，与原文证据一致。",
+    "原文未明确说明 related_paper_id 的对应关系（如 2602.05999、2602.11451、2604.09168、2607.20519），这些 ID 无法由所给原文直接验证，但属于元数据字段，未删除；如需严格审计可标记为待核验。",
+    "原文中部分符号（如深度 K、阈值 ε）在 PDF 提取中显示为乱码（�），卡片中已按上下文使用 K、ε 等符号，未引入原文外信息。"
+  ],
+  "audit_issues": []
+}

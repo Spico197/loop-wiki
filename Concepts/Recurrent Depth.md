@@ -1,16 +1,14 @@
 ---
 type: concept
-concept: "Recurrent Depth"
+concept: "recurrent depth"
 ---
 
-# Recurrent Depth
+# recurrent depth
 
-- [[Papers/2502.05171|Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach]]
-- [[Papers/2605.28919|CosmicFish-HRM: Adaptive Reasoning via Hierarchical Recurrent Mechanisms in Compact Language Models]]
-- [[Papers/2606.31779|Bridging the Gap Between Latent and Explicit Reasoning with Looped Transformers]]
-- [[Papers/2607.18618|LatentMT: Machine Translation with Latent Reasoning]]
-- [[Papers/2607.28751|ReLoop-UME: Recurrent Depth with Learnable Retrieval Registers for Universal Multimodal Embedding]]
-- [[Papers/2608.11233|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]
-- [[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]
-- [[Papers/2608.18171|Looped Language Models Improve Compositional Tool Calling]]
-- [[Papers/openreview-chaingpt|ChainGPT: Dual-Reasoning Model with Recurrent Depth and Multi-Rank State Updates]]
+- [[Papers/2609.11516|LoopVAE: Recurrent Depth Across Scales for Visual Tokenization]]
+- [[Papers/2609.28809|Stream Recursion Model (SRM)]]
+- [[Papers/2609.33270|Structured Sparse Memory for Recurrent Reasoning]]
+- [[Papers/2610.00673|Closing the Loop: Practical Training Recipes for Looped Language Models]]
+- [[Papers/2610.10996|Invariant-Measure Reasoners: Stable Representations for Latent Reasoning]]
+- [[Papers/2610.13106|Scaling RNA Foundation Models through Iterative Refinement]]
+- [[Papers/2610.17877|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]

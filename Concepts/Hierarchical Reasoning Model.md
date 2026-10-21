@@ -1,0 +1,10 @@
+---
+type: concept
+concept: "Hierarchical Reasoning Model"
+---
+
+# Hierarchical Reasoning Model
+
+- [[Papers/2603.02193|Symbol-Equivariant Recurrent Reasoning Models]]
+- [[Papers/2609.22197|Dissecting Hierarchical Reasoning Models: A Mechanistic Study]]
+- [[Papers/2609.28809|Stream Recursion Model (SRM)]]

@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Adaptive computation"
+concept: "adaptive computation"
 ---
 
-# Adaptive computation
+# adaptive computation
 
-- [[Papers/2606.18206|Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers]]
+- [[Papers/2609.03379|RecurTrace: Adaptive Latent Reasoning with Loop-Time Memory]]

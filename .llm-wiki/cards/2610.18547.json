@@ -1,0 +1,337 @@
+{
+  "institutions": [
+    "Mila – Quebec AI Institute",
+    "Université de Montréal",
+    "University of Southern California",
+    "Microsoft Research",
+    "Ambarella Inc."
+  ],
+  "author_affiliations": [
+    {
+      "author": "Haochen Shi",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Université de Montréal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tianwen Fu",
+      "institutions": [
+        "University of Southern California"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qianggang Ding",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Université de Montréal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yinhan Lu",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Université de Montréal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yizhan Li",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Université de Montréal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huan Zhang",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Université de Montréal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yajie Zhao",
+      "institutions": [
+        "University of Southern California"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xingdi Yuan",
+      "institutions": [
+        "Microsoft Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hengyang Lu",
+      "institutions": [
+        "Ambarella Inc."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bang Liu",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Université de Montréal"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "ICS 在冻结的递归推理器上搜索输入条件以诱导不同更新映射，从而在更少计算下提升多个推理任务的准确率。",
+  "research_problem": {
+    "text": "递归推理器通过反复应用学习到的更新规则来推理，但深度缩放和基于扰动的宽度缩放都保留原始输入条件映射，可能收敛到错误吸引子，无法可靠地跳出失败。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, neither depth scaling nor perturbation-based width scaling of recursive reasoners can reliably achieve this: both may converge to incorrect attractors."
+    }
+  },
+  "related_work": [
+    {
+      "work": "PTRM",
+      "approach": "在递归过程中向潜在状态注入高斯噪声以多样化候选。",
+      "limitation": "仍保留原始输入条件映射，恢复能力有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.19943",
+      "evidence": {
+        "page": 11,
+        "section": "Related Work",
+        "quote": "For recursive reasoners, PTRM (Sghaier et al., 2026) diversifies candidates by injecting Gaussian noise into the latent state during recursion, and GRAM (Baek et al., 2026) by sampling from learned stochastic latent transitions."
+      }
+    },
+    {
+      "work": "GRAM",
+      "approach": "从学习到的随机潜在转移中采样以多样化候选。",
+      "limitation": "仍保留原始输入条件映射，恢复能力有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.19376",
+      "evidence": {
+        "page": 11,
+        "section": "Related Work",
+        "quote": "For recursive reasoners, PTRM (Sghaier et al., 2026) diversifies candidates by injecting Gaussian noise into the latent state during recursion, and GRAM (Baek et al., 2026) by sampling from learned stochastic latent transitions."
+      }
+    },
+    {
+      "work": "EqR",
+      "approach": "随机化初始状态以鼓励路径独立，并在测试时从多个随机初始状态重启。",
+      "limitation": "收敛本身不保证任务正确性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.21488",
+      "evidence": {
+        "page": 12,
+        "section": "Related Work",
+        "quote": "However, convergence alone does not ensure task correctness(Section 5)."
+      }
+    },
+    {
+      "work": "Attractor Models",
+      "approach": "求解 TRM 递归更新的固定点而非展开迭代。",
+      "limitation": "收敛本身不保证任务正确性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.12466",
+      "evidence": {
+        "page": 12,
+        "section": "Related Work",
+        "quote": "Two recent recursive reasoners build these ideas into training: Attractor Models (Fein-Ashley and Rashidinejad, 2026) solve for the fixed point of TRM’s recursive update instead of unrolling it; EqR (Huang et al., 2026) randomizes the initial state to encourage path independence and restarts from multiple random initial states under the same update map at test time."
+      }
+    },
+    {
+      "work": "TRM 深度缩放",
+      "approach": "增加每条轨迹的递归步数。",
+      "limitation": "迭代同一映射更久，可能仍收敛到错误吸引子。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "retain the reasoner’s original input-conditioned update map: depth iterates the same map for longer, while perturbation-based width explores additional trajectories under the same map."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "ICS 在冻结模型上搜索输入条件，每个条件诱导不同的更新映射，并从同一初始潜在状态重新推理。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Input-Conditioned Search",
+        "quote": "ICS restarts reasoning from 𝑧0 under these conditions to generate candidate answers."
+      }
+    },
+    {
+      "point": "假设注入将部分模型预测作为暂定赋值加入输入，保留原始给定。",
+      "evidence": {
+        "page": 2,
+        "section": "3.1 Input-conditioned Reasoning",
+        "quote": "Hypothesis injection incorporates partial model predictions into the input as tentative assumptions."
+      }
+    },
+    {
+      "point": "保有效性重述通过可逆任务特定变换表达等价任务，并将预测映射回原表示。",
+      "evidence": {
+        "page": 2,
+        "section": "3.1 Input-conditioned Reasoning",
+        "quote": "Validity-preserving restatements express the same task in equivalent representations and map predictions back to the original representation."
+      }
+    },
+    {
+      "point": "搜索按假设树扩展，用解码器 token 边际选择扩展位置，并按一致性和 halting 分数排序候选。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Input-conditioned Reasoning",
+        "quote": "Specifically, we rank eligible positions by increasing prediction margin: 𝑚(𝐻) 𝑖 = ℓ(𝐻) 𝑖,(1) −ℓ(𝐻) 𝑖,(2), (6) where ℓ(𝐻) 𝑖,(1) and ℓ(𝐻) 𝑖,(2) are the largest and second-largest decoder logits at position 𝑖from the parent rollout."
+      }
+    },
+    {
+      "point": "答案正确性始终由原始输入定义，重述预测需逆映射回原表示。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Input-Conditioned Search",
+        "quote": "Predictions are mapped back to the original task representation when necessary, and answer correctness is always defined by the original input 𝑥."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在六个推理任务上取得最高平均准确率，并在 Light-Up 上并列 100%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4 Performance and Inference Efficiency",
+        "quote": "As shown in Table 1, under both certificate-based and model-based answer selection, ICS achieves the highest mean accuracy on all tasks and ties on Light-Up."
+      }
+    },
+    {
+      "point": "在无证书选择下，比评估的缩放基线少约 10–195 倍模型 FLOPs。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Without a checker, ICS achieves higher mean accuracy than the evaluated scaling baselines on the remaining five tasks with approximately 10–195× fewer model FLOPs; on Sudoku-Extreme, it reduces errors by approximately 92% relative to the strongest baseline at comparable compute."
+      }
+    },
+    {
+      "point": "在 Sudoku-Extreme 上，同等计算下相对最强基线减少约 92% 错误。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4 Performance and Inference Efficiency",
+        "quote": "At comparable compute, ICS substantially reduces the remaining errors: it achieves 99.70% accuracy at 1.14 TFLOPs per puzzle, reducing errors by approximately 92% relative to the second best method (TRM + greedy depth), evaluated at approximately 1.20 TFLOPs per puzzle."
+      }
+    },
+    {
+      "point": "理论分析和数值验证表明输入条件可局部消除错误吸引固定点。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 Input conditioning changes recursive dynamics",
+        "quote": "Our theory and computer- assisted proofs establish that input conditioning can locally eliminate an incorrect attracting fixed point in a frozen recursive reasoner."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "六个推理任务：Sudoku-Extreme、Maze-Hard、Light-Up、Nurikabe、Tapa、Heyawake；基线包括标准 TRM、TRM 深度缩放、PTRM、GRAM、EqR、Attractor Models。",
+      "result": "ICS 在证书选择和模型选择下均取得最高平均准确率，Light-Up 并列 100%。",
+      "evidence": {
+        "page": 8,
+        "section": "4 Performance and Inference Efficiency",
+        "quote": "ICS achieves the best mean performance across all six tasks."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme 测试集，模型选择，比较测试时缩放。",
+      "result": "ICS 在 1.14 TFLOPs 下达到 99.70% 准确率，相对第二最佳方法减少约 92% 错误。",
+      "evidence": {
+        "page": 8,
+        "section": "4 Performance and Inference Efficiency",
+        "quote": "At comparable compute, ICS substantially reduces the remaining errors: it achieves 99.70% accuracy at 1.14 TFLOPs per puzzle, reducing errors by approximately 92% relative to the second best method (TRM + greedy depth), evaluated at approximately 1.20 TFLOPs per puzzle."
+      }
+    },
+    {
+      "setting": "PPBench 官方 golden 集，与 LLM 比较，无证书选择。",
+      "result": "ICS 平均准确率 91.7%，超过最强评估 LLM 的 78.3% 达 13.3 个百分点。",
+      "evidence": {
+        "page": 8,
+        "section": "4 Performance and Inference Efficiency",
+        "quote": "Without a task certificate at selection, ICS achieves 91.7% mean accuracy across three training seeds, exceeding the strongest evaluated LLM result of 78.3% by 13.3 percentage points."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme 随机子集消融，比较假设搜索和重述的贡献。",
+      "result": "模型选择下，去掉假设搜索准确率从 99.81% 降至 98.82%，去掉重述为 99.75%。",
+      "evidence": {
+        "page": 8,
+        "section": "4 Performance and Inference Efficiency",
+        "quote": "Under model-based selection, removing hypothesis search reduces accuracy from 99.81% to 98.82%, whereas removing validity-preserving restatements yields 99.75%."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "严格证书仅针对单独训练的小型 4×4 Sudoku 模型，大模型上的延拓结果只是数值证据。",
+      "evidence": {
+        "page": 58,
+        "section": "D.3 Certified elimination of incorrect attracting fixed points",
+        "quote": "The large-model continuation results are numerical evidence; the rigorous certificates concern the separately trained small models."
+      }
+    },
+    {
+      "point": "证书覆盖临界点邻域，而非最终条件 λ=1 下不存在所有错误吸引子。",
+      "evidence": {
+        "page": 58,
+        "section": "D.3 Certified elimination of incorrect attracting fixed points",
+        "quote": "Certification covers a neighborhood of each critical point along the specified interpolation, rather than absence of every incorrect attractor or absence at the final condition 𝜆= 1."
+      }
+    },
+    {
+      "point": "机制研究的案例计数不能估计该机制在主测试集上的普遍性。",
+      "evidence": {
+        "page": 58,
+        "section": "D.3 Certified elimination of incorrect attracting fixed points",
+        "quote": "The study selects failed states and hypotheses for mechanism analysis, so the case counts do not estimate the prevalence of this mechanism on the main test sets."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要实验集中在谜题类推理任务，尚未验证在开放域语言推理或非结构化任务上的泛化。",
+    "Wiki 推断：ICS 依赖任务特定的假设空间和重述变换，迁移到新任务可能需要额外设计。",
+    "Wiki 推断：无证书选择时仍依赖模型自身分数，其可靠性可能影响最终准确率。"
+  ],
+  "concepts": [
+    "Input-Conditioned Search",
+    "Tiny Recursive Model",
+    "test-time scaling",
+    "attracting fixed point",
+    "hypothesis injection",
+    "validity-preserving restatement"
+  ],
+  "research_questions": [
+    "冻结的递归推理器如何利用额外测试时计算克服错误吸引子并高效发现正确解？",
+    "改变输入条件能否在不重新训练的情况下诱导替代更新映射并重定向推理轨迹？",
+    "输入条件搜索相比深度缩放和扰动宽度缩放是否更高效？"
+  ],
+  "study_questions": [
+    "ICS 中的假设注入和保有效性重述分别如何改变递归推理器的输入和更新映射？",
+    "为什么深度缩放和基于扰动的宽度缩放可能无法跳出错误吸引子？",
+    "ICS 的搜索与答案选择策略如何在没有任务证书时保证返回正确答案？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页作者上标一致，未发现需修正的映射错误。",
+    "one_sentence 中“显著提升”改为“提升”，因原文未使用“显著”这一统计性表述。",
+    "advantages 中“在无证书选择下，比评估的缩放基线少约 10–195 倍模型 FLOPs”保留，因原文第2页明确给出该范围；但第8页另给出“10–525×”，卡片未纳入，未构成错误。",
+    "experiments 中 Sudoku-Extreme 消融结果与原文第8页一致，保留。",
+    "author_limitations 三条均可在原文第58页找到对应短句，保留。",
+    "wiki_limitations 三条均标注为 Wiki 推断，未作为原文事实陈述，保留。",
+    "related_work 中 PTRM、GRAM、EqR、Attractor Models、TRM 深度缩放的 limitation 均标注 claim_origin 为 paper_authors，且 evidence 可在原文第11页或第1页找到，保留。",
+    "method 各条 evidence 均可在原文第4–5页找到对应短句，保留。",
+    "advantages 中“理论分析和数值验证表明输入条件可局部消除错误吸引固定点”basis 为 claimed，与原文第10页表述一致，保留。"
+  ],
+  "audit_issues": []
+}

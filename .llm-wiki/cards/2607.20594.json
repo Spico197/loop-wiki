@@ -1,0 +1,410 @@
+{
+  "institutions": [
+    "Fudan University",
+    "Peking University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Tong Zhang",
+      "institutions": [
+        "Fudan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Junhao Hu",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yun Peng",
+      "institutions": [
+        "Fudan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tao Xie",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "权重共享的循环 Transformer 在群词问题上并非实现理论菜单中的捷径、对数深度扫描或不动点精化，而是由训练契约定价的线性计算前沿，且只有轨迹头部仪器能预测其泛化。",
+  "research_problem": {
+    "text": "深度循环（looped）Transformer 复用同一块 T 次，常被假设循环 t 执行迭代计算的第 t 步，从而更多循环执行更多步骤；本文追问训练后的循环 Transformer 实际实现什么机制，以及常用仪器能否分辨。",
+    "evidence": {
+      "page": 1,
+      "section": "INTRODUCTION",
+      "quote": "The implicit mechanistic story is that the loop is an algorithm—that loop t performs the t-th step of an iterative computation, so that running more loops executes more steps."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers 与近期循环深度模型（Huginn、Ouro）",
+      "approach": "引入跨深度权重共享，并扩展该思路以提供自适应测试时计算。",
+      "limitation": "原文未明确说明这些工作本身在机制选择上的不足；本文将其作为循环 Transformer 背景。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 RELATED WORK",
+        "quote": "Universal Transformers (Dehghani et al., 2019) introduced weight tying across depth; recent open models scale the idea (Huginn-3.5B, Geiping et al., 2025; Ouro, ByteDance Seed, 2025)."
+      }
+    },
+    {
+      "work": "Blayney (2026) 对 Ouro 与 Huginn 的机制分析",
+      "approach": "记录循环固定点与注意力模式稳定化，其 Prop. 4.2 指出注意力相似性跟随状态收敛。",
+      "limitation": "该观察被本文转化为仪器有效性约束：基于收敛尾部的指标在固定点饱和，无法约束头部计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.11791",
+      "evidence": {
+        "page": 2,
+        "section": "2 RELATED WORK",
+        "quote": "4.2 (attention similarity follows state convergence) an- 2"
+      }
+    },
+    {
+      "work": "Lens-based 对 Huginn 潜在 CoT 结构的研究",
+      "approach": "用透镜类方法检查循环模型内部是否具有潜在链式思维结构。",
+      "limitation": "发现有限的潜在 CoT 结构；原文未明确说明其仪器是否受尾部饱和影响。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.02199",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Lens-based studies of Huginn find limited latent-CoT structure (Lu et al., 2025)."
+      }
+    },
+    {
+      "work": "Kohli (2026) 与 Kaissis (2026) 的循环模型可解释性工作",
+      "approach": "在玩具循环深度模型中按（位置，迭代）粒度 patch 隐藏状态；为循环模型提供步分辨数据归因。",
+      "limitation": "这些工作没有测量循环何时承载步索引计算；本文的 τ 仪器正针对该空白。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.07822",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "None of these measure when loops carry step-indexed computation; our τ instrument targets exactly that gap."
+      }
+    },
+    {
+      "work": "路径独立性与深度均衡模型（Anil et al., 2022；Bansal et al., 2022）",
+      "approach": "路径独立性——收敛到由输入决定的不动点——被用于预测深度均衡模型的向上泛化；recall 式训练显式促进该性质。",
+      "limitation": "本文采用渐近对齐分数作为基线，并表明收敛动力学的选择是训练压力的性质，而非循环本身的性质；路径独立性分数在三个 16 种子竞赛中从未胜出。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2211.09961",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "We adopt the asymptotic-alignment score as a baseline and show the selection of convergence dynamics is a property of the training pressure, not of recurrence per se."
+      }
+    },
+    {
+      "work": "固定深度 Transformer 与可解群自动机捷径（Liu et al., 2023）",
+      "approach": "固定深度 Transformer 属于 TC0；可解群自动机存在常数深度捷径并可被学习，非可解群（S5、A5）除非 TC0=NC1 否则没有此类捷径。",
+      "limitation": "本文用该理论阶梯作为选择网格的硬度轴，但发现实际学习墙由算子规模而非电路类决定；NC1-完全性本身不构成学习障碍。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2301.13196",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Fixed-depth transformers sit in TC0 (Merrill & Sabharwal, 2023); constant-depth shortcuts to solvable-group automata exist and are learned, while non-solvable groups (S5, A5) admit none unless TC0 = NC1 (Liu et al., 2023; Barrington, 1989)."
+      }
+    },
+    {
+      "work": "迭代级监督与 CLRS 式提示（Yu, 2026；Veličković et al., 2022）",
+      "approach": "通过迭代级监督将循环与 CoT 步骤对齐，或用 CLRS 风格提示将处理器迭代与算法步骤对齐。",
+      "limitation": "这些是循环可被步索引的存在性证明，但依赖监督强加；无提示模型会漂向并行策略。本文的 streaming 臂从架构上强加串行性，自由臂则检验不加强加时是否足够。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2209.11142",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "These are existence proofs that loops can be step-indexed when supervision imposes it; our streaming arm imposes it architecturally, and the free arms measure whether anything short of imposition suffices."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构：权重共享循环 Transformer 将块 Fθ（2 或 4 个 pre-norm 层）应用 T 次，状态 h^{t+1}=Fθ(h^t,e)，e 为 token 嵌入，可选每循环通过学习适配器输入注入；读出为 LN(h^T) 上的线性头；主网格无位置编码（NoPE）。",
+      "evidence": {
+        "page": 4,
+        "section": "3 SETUP",
+        "quote": "A weight-tied looped transformer applies a block Fθ (2 or 4 pre-norm transformer layers) T times to a state ht ∈RN×d: ht+1 = Fθ(ht, e), where e is the token embedding, optionally re-injected each loop via a learned adapter (input injection, Bansal et al., 2022)."
+      }
+    },
+    {
+      "point": "任务：逐位置序列到序列的群词问题，输入 g1…gn，目标为每个 i 的前缀积 p_i=g1∘…∘gi；选择网格覆盖 Z60（阿贝尔）、S4（非阿贝尔可解）、S5（非可解，NC1-完全），并用 S4/Z60 控制分离非交换性与非可解性。",
+      "evidence": {
+        "page": 4,
+        "section": "3 SETUP",
+        "quote": "Selection grid: prefix products over Z60 (abelian), S4 (non-abelian, solvable), and S5 (non-solvable; NC1-complete word problem): input g1 ."
+      }
+    },
+    {
+      "point": "训练机制：自由训练（所有 token 从循环 0 可见）与 streaming 训练（token i 仅从循环 i−1 起可见，按构造强制串行）；循环调度包括 log-T、prop-T、固定 T 与 T=n+2。",
+      "evidence": {
+        "page": 4,
+        "section": "3 SETUP",
+        "quote": "Streaming: token i is revealed— embedded and attendable—only from loop i−1 on, so serial computation is forced by construction; T = n + 2."
+      }
+    },
+    {
+      "point": "提出收敛时间仪器 τ(n,i)：在已解输入上，位置 i 的解码输出首次达到并保持最终值的最小循环；τ_max(n) 为输入中位数最大 τ；其标度类区分捷径/精化（平坦）、并行扫描（Θ(log n)）与串行（Θ(n)）。",
+      "evidence": {
+        "page": 4,
+        "section": "5 THE CONVERGENCE-TIME INSTRUMENT",
+        "quote": "Define τ(n, i) = min{k : ˆyt i = ˆyT i ∀t ≥k}, and τmax(n) = medianinputs maxi τ(n, i)."
+      }
+    },
+    {
+      "point": "用激活 patch 做因果验证：在（位置，循环）重采样状态并展开剩余循环，检查损伤锥是否随测得的 v 移动，从而把 τ 读作因果计算对象的读出而非解码伪影。",
+      "evidence": {
+        "page": 6,
+        "section": "6 THE LINEAR COMPUTATION FRONTIER",
+        "quote": "Resampling the state at (position i, loop t) and rolling out the remaining loops yields damage that is strictly downstream-in-position (zero upstream damage in all 72 grid cells for both models tested), structured by the frontier: positions already passed by the frontier are immune to upstream corruption, pending positions inherit it, and the boundary between the two moves at each model’s measured v (Fig."
+      }
+    },
+    {
+      "point": "预算退火：从 T=n 收敛检查点热启动，在目标调度下再训练，检验机制能否跨预算契约迁移并重新定价速度。",
+      "evidence": {
+        "page": 8,
+        "section": "7 ANNEALING THE BUDGET TRANSFERS THE MECHANISM",
+        "quote": "Warm-starting from a T=n solution and re-training under the tight log-T contract meets the new contract; the reverse anneal fully solves lengths that no from-scratch run of either schedule achieved."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "提出线性计算前沿与预算律：自由训练安装串行机制，其速度满足 v≈n_tr/T_tr，在 T=n 契约下精确为 1.00；速度是实验者可控制的旋钮。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "6 THE LINEAR COMPUTATION FRONTIER",
+        "quote": "4, Table 1): across contracts spanning an 8× range of demand, the measured v tracks ntr/Ttr with a power-law exponent of 0.98±0.04 (95% CI; R2=0.99 over 23 models at 8 demand levels; Fig."
+      }
+    },
+    {
+      "point": "算法选择由架构先验而非表达力决定：标准深度 Transformer 在该任务族上学并行扫描，权重共享将选择翻转为串行前沿，即使提供对数深度扫描所需的位置寻址。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "10 DISCUSSION",
+        "quote": "Weight tying flips the selection to a serial frontier even when positional addressing for a log-depth scan is supplied."
+      }
+    },
+    {
+      "point": "学习墙是优化对象而非复杂度理论对象：NC1-完全性不构成障碍（A5 完全泛化），群阶才是（S5 的 120×120 算子死锁联合学习），算子优先课程可溶解该墙。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "6 THE LINEAR COMPUTATION FRONTIER",
+        "quote": "And the wall is a curriculum pathology, not an impossibil- ity: an operator-first curriculum—an extended n=2 stage that masters the composition table before any chaining—cracks S5 in every seed attempted (10/10 across two machines, exact match ≥0.92 at 2× training length)."
+      }
+    },
+    {
+      "point": "机制可移植：跨预算契约热启动在 4/4 种子中迁移算法并按新契约重新定价速度，绕过击败多数从头训练的种子彩票。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "7 ANNEALING THE BUDGET TRANSFERS THE MECHANISM",
+        "quote": "Both predictions hold, in every seed attempted (Table 7)."
+      }
+    },
+    {
+      "point": "测量理论：证明标准尾部仪器在固定点饱和，提出 τ(n,i) 头部仪器并经激活 patch 因果验证；三个 16 种子竞赛中头部仪器预测种子级泛化，而尾部指标与路径独立性不能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "8 HEAD INSTRUMENTS PREDICT GENERALIZATION; TAIL INSTRUMENTS DO NOT",
+        "quote": "In every cell the best predictor is a head instrument (Table 8), under a protocol in which no predictor sees any length beyond training."
+      }
+    },
+    {
+      "point": "预算律直接给出停机规则：在 T*=⌈n/v̂⌉ 停止可恢复近 oracle 精度并避免过度思考。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "7 ANNEALING THE BUDGET TRANSFERS THE MECHANISM",
+        "quote": "Because v is estimable in distribution and the frontier completes at T ≈n/v, the budget law is directly actionable: stopping at T ⋆= ⌈n/ˆv⌉(with ˆv read off training lengths) recovers near-oracle accuracy at test lengths and avoids overthinking (Fig."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "64 个循环 Transformer 的试点群体（2 任务 × 注入 {0,1} × PE {learned, NoPE} × T 调度 {prop, fixed} × 4 种子），全部达到分布内精确匹配 1.0；比较尾部仪器与长度泛化。",
+      "result": "群体长度泛化跨度 0.00–1.00，单配方种子间 0.10–0.95；单步 skip 保留率对所有 50 个有足够已解样本的模型精确为 1.0000，跨步 Jacobian 对齐 0.85–0.99，隐藏余弦/注意力相似性与泛化无关系（所有 tie-corrected |ρ|≤0.32）。",
+      "evidence": {
+        "page": 4,
+        "section": "4 TAIL INSTRUMENTS SATURATE AT FIXED POINTS",
+        "quote": "We train 64 looped transformers (2 tasks × inject {0, 1} × PE {learned, NoPE} × T-schedule {prop, fixed} × 4 seeds) to in-distribution exact- match accuracy 1.0; the population spans length generalization 0.00–1.00, including a 0.10–0.95 spread across seeds of a single recipe."
+      }
+    },
+    {
+      "setting": "τ 仪器校准：streaming parity（按构造串行）、固定 T parity（预算有界）、learned-PE 模型。",
+      "result": "streaming parity 上 dτ_max/dn=1.00；固定 T parity 局部斜率 0.39–0.41 且被 T 正确截断；learned-PE 模型因已解长度少于 3 个被报告为超出仪器范围而非误分类。",
+      "evidence": {
+        "page": 5,
+        "section": "5 THE CONVERGENCE-TIME INSTRUMENT",
+        "quote": "On streaming parity (seriality forced by construction) it reads slope dτmax/dn = 1.00."
+      }
+    },
+    {
+      "setting": "预算律扫描：S4 在 T=2n、T=n、T=n/2、T=n/4、log-T 等契约下，跨 8 倍需求范围、23 个模型、8 个需求水平。",
+      "result": "测得 v 跟踪 n_tr/T_tr，幂律指数 0.98±0.04（95% CI，R²=0.99）；T=n 时 v=1.00，T=n/2 时 v=2.00，T=n/4 时 v=4.00；log-T 混合需求下模型折中在需求范围中部并在长端交付不足。",
+      "evidence": {
+        "page": 6,
+        "section": "6 THE LINEAR COMPUTATION FRONTIER",
+        "quote": "Group Contract (demand n/T) runs v unif.@64 S4 S T=2n (0.5) 4 0.51 [.51, .52] .55 S4 S T=n (1) 2 1.00 [1.00, 1.00] .98 S4 S T=n/2 (2) 4 2.00 [1.93, 2.13] .19 S4 S T=n/4 (4) 2 4.00 [3.60, 4.00] .00 S4 S log-T (mixed) 16 2.00 [1.86, 2.42] .33 S4 M log-T (mixed) 4 1.88 [1.86, 1.88] .41 S4 L log-T (mixed) 4 2.73 [2.09, 3.33] .09 A5 S T=n, horizon (1) 16 0.96 [0.08, 1.03] — S5 M op.-first, T=n (1) 2 1.00 .56 Z60 S log-T (mixed) 8 2.15 [1.82, 5.17] — ETH parity T=n (1) 4 ≈1.5 — Table 2: Rescue surface and overthinking: mean per-token accuracy vs."
+      }
+    },
+    {
+      "setting": "测试时循环外推：在固定输入长度下，给预算不足模型多于训练预算的循环。",
+      "result": "分布内长度晚期位置准确率从训练预算下近零提升到约两倍预算下近完美；但将 T 推远超过前沿完成会退化紧预算模型（过度思考），松契约模型保持稳定。",
+      "evidence": {
+        "page": 5,
+        "section": "6 THE LINEAR COMPUTATION FRONTIER",
+        "quote": "Because the frontier is lin- ear, budget-starved models fail late positions rather than whole inputs, and granting more loops than ever seen in training rescues them per-position (Table 2): accuracy at late positions of in-distribution lengths goes from near-zero at the training budget to near-perfect at roughly twice the budget."
+      }
+    },
+    {
+      "setting": "S5 学习墙与算子优先课程：标准长度课程 vs 扩展 n=2 阶段先掌握合成表，尺度 M。",
+      "result": "标准自由训练从未学会 S5；算子优先课程在两次机器上 10/10 种子破解，2 倍训练长度下精确匹配 ≥0.92；A5 与 S5 同样 NC1-难，但 prop-T 训练可将 A5 链到全长泛化。",
+      "evidence": {
+        "page": 7,
+        "section": "6 THE LINEAR COMPUTATION FRONTIER",
+        "quote": "S5 (NC1-complete) is never learned by free training under the standard length curriculum—but the wall has nothing to do with non- solvability (Fig."
+      }
+    },
+    {
+      "setting": "强加串行性：streaming 输入释放（token i 在循环 i 揭示）在 parity、A5、S5 上与自由训练对比，并加每循环前缀监督。",
+      "result": "streaming 在 parity 上训练完美并泛化到 4 倍训练长度，但在所有群任务上失败，包括自由调度可解的 A5；加每循环监督不能挽救。",
+      "evidence": {
+        "page": 7,
+        "section": "6 THE LINEAR COMPUTATION FRONTIER",
+        "quote": "Streaming input release (token i revealed at loop i), the by- construction serial schedule, trains perfectly on parity—with length generalization to four times the 7"
+      }
+    },
+    {
+      "setting": "权重绑定程度阶梯：固定有效深度 12，G=1（全绑定）到 G=12（非绑定），在恒定宽度与参数匹配两种制度下比较。",
+      "result": "自由参数下解除绑定看似略有益；参数匹配下全非绑定模型长度外推最差，且 A5 上所有 G≥3 配置 9/9 种子完全学不会，而绑定配置能学会。",
+      "evidence": {
+        "page": 8,
+        "section": "6 THE LINEAR COMPUTATION FRONTIER",
+        "quote": "The regimes disagree, and the disagreement is the point: with free parameters, untying appears mildly beneficial; with parameters matched, the fully untied model is worst at length extrapolation, and on A5 every configuration with G ≥3 fails to learn the task at all (9/9 seeds) while tied configurations learn it."
+      }
+    },
+    {
+      "setting": "预算退火：A5 与 S4 在 T=n→log 与 log→T=n 方向热启动再训练，4 种子。",
+      "result": "4/4 种子迁移成功；A5 退火 v 从 1.0 变为 2.0，S4 退火 v 从 1.0 变为 2.4，反向退火从 2.4 变为 1.2；退火模型继承紧契约的窄工作范围。",
+      "evidence": {
+        "page": 10,
+        "section": "10 DISCUSSION",
+        "quote": "Arm contract cracked v before v after A5 from scratch T=n 8/22 seeds — ≈1.0 A5 from scratch log-T bimodal, weaker — ≈2 A5 anneal T=n →log 4/4 1.0 2.0 S4 anneal T=n →log 4/4 1.0 2.4 S4 anneal log →T=n 4/4 2.4 1.2 S5 operator-first T=n 10/10 — 1.0 tery replicates; and the budget law predicts the log-T arm’s total failure at 512 bits exactly (demand more than an order of magnitude above the learned speed)."
+      }
+    },
+    {
+      "setting": "三个 16 种子单配方竞赛：S4 log-T、A5 prop-T、parity prop-T；分布内预测器（前沿速度、前沿完成、τ 斜率、尾部基线）对分布外长度泛化（n∈{64,128}）。",
+      "result": "每个单元最佳预测器都是头部仪器；前沿完成在定义处占主导（AUROC 最高 1.00）；路径独立性分数从未胜出；失败种子无可测前沿本身是最强分布内信号。",
+      "evidence": {
+        "page": 11,
+        "section": "8 HEAD INSTRUMENTS PREDICT GENERALIZATION; TAIL INSTRUMENTS DO NOT",
+        "quote": "Metric [ID, n ≤32] S4 log-T A5 prop-T parity prop-T frontier speed v32 [head] +.87 (.95) — +.38 (.62) frontier completion@32 [head] +.83 (.94) +.90 (1.00) +.58 (.84) cosine (adjacent) [tail] −.02 (.44) −.77 (.03) +.01 (.37) Jacobian align."
+      }
+    },
+    {
+      "setting": "公开 easy-to-hard prefix-sums 基准：官方 32 位训练集、官方 512 位测试集，NoPE、尺度 S、12k 步。",
+      "result": "T=n 契约下成功种子学到线性前沿并以近完美精确匹配外推到 4 倍训练长度；种子彩票复现；预算律精确预测 log-T 臂在 512 位完全失败；前沿在 128 与 256 位之间断裂，短于卷积 Deep Thinking 网络的 512 位外推。",
+      "evidence": {
+        "page": 10,
+        "section": "9 OPEN-BENCHMARK VALIDATION",
+        "quote": "The frontier breaks between 128 and 256 bits (Table 9), well short of the 512-bit extrapolation that convolutional Deep Thinking networks achieve on this dataset (Bansal et al., 2022)—an honest asymmetry with a mechanistic reading: con- volutional locality forces a linear frontier and shields it from long-range interference, whereas the frontier our models learn inside global attention inherits attention’s length fragility."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "预算律被表述为稳健经验规律而非选择定理；要证明同一契约下存在更快但同样可训练的解且被避开，需要本文未执行的构造性搜索。",
+      "evidence": {
+        "page": 5,
+        "section": "6 THE LINEAR COMPUTATION FRONTIER",
+        "quote": "We state this as a robust empirical regularity rather than a selection theorem: demonstrat- ing that faster-but-equally-trainable solutions exist at the same contract (and are avoided) would require a constructive search over solutions we have not performed; what the data establish is that the demanded minimum is met, never exceeded, across an 8× range of consistent demands."
+      }
+    },
+    {
+      "point": "主张范围限于 ≤25M 参数、逐位置算法序列任务上的权重共享循环端到端训练选择；S5 结果是 |G|=120 合成算子优化成本的陈述，不是 NC1 不可能性主张。",
+      "evidence": {
+        "page": 10,
+        "section": "10 DISCUSSION",
+        "quote": "Claims concern what end-to-end training selects in weight-tied loops on per-position algorithmic sequence tasks at ≤ 25M parameters."
+      }
+    },
+    {
+      "point": "预训练深度循环语言模型（Huginn、Ouro）不在范围内；将 τ 扩展到它们需要解决分词与格式混淆，留作未来工作。",
+      "evidence": {
+        "page": 11,
+        "section": "10 DISCUSSION",
+        "quote": "Pretrained depth-recurrent LMs (Huginn, Ouro) are out of scope here; extending τ to them requires resolving tokenization and format confounds and is left to future work."
+      }
+    },
+    {
+      "point": "τ 报告可解码输出稳定化的时刻，上界但不等同于底层计算完成；机制主张仅限经损伤锥验证的模型。",
+      "evidence": {
+        "page": 4,
+        "section": "5 THE CONVERGENCE-TIME INSTRUMENT",
+        "quote": "τ is forward-only (no gradients, no dictionaries, no patching), is defined on solved inputs only (de- coupling mechanism from competence), and measures the head of the trajectory by construction: it reports when the decodable output stabilized, which upper-bounds when the underlying computation finished but is not identical to it—the causal cones of §6 are what license reading τ mechanistically, and we restrict mechanism claims to cone-validated models."
+      }
+    },
+    {
+      "point": "尾部饱和命题被当作解释观察到的饱和，而非已验证前提；小更新范数一致于但严格来说不证明收缩尾部。",
+      "evidence": {
+        "page": 14,
+        "section": "B TAIL BLINDNESS: FORMAL STATEMENT",
+        "quote": "Small update norms are consistent with (though do not strictly prove) a contractive tail; we therefore treat the proposition as explaining the observed saturation rather than as a verified premise, and note that models outside the near-converged regime (e.g., the diverging Z60 models of Table 2) are explicitly outside its scope—there, tail instruments can be informative."
+      }
+    },
+    {
+      "point": "开放基准验证是机制验证而非 SOTA 泛化主张；卷积架构因局部性强制线性前沿而在该基准上仍更强。",
+      "evidence": {
+        "page": 10,
+        "section": "9 OPEN-BENCHMARK VALIDATION",
+        "quote": "We emphasize this section is mechanism validation, not a state-of-the-art generalization claim—convolutional architectures re- main stronger on this benchmark, for the architectural reason above."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验集中于群词问题、parity 与 prefix-sums 等逐位置算法序列任务，未覆盖自然语言或视觉任务，机制结论向这些领域的迁移性未被检验。",
+    "Wiki 推断：模型规模上限约 25M 参数，预算律与算子墙在更大规模下是否保持未被本文数据覆盖。",
+    "Wiki 推断：τ 仪器要求已解输入且至少 3 个已解长度，对紧预算或长输入失败模型需改用前沿速度 v 替代，仪器适用范围受限。",
+    "Wiki 推断：权重绑定被证明是负载承载的归纳偏置，但实验仅比较 G=1 到 G=12 的绑定阶梯，未探索更细粒度或结构化共享方案。"
+  ],
+  "concepts": [
+    "weight-tied looped transformer",
+    "linear computation frontier",
+    "budget law",
+    "convergence-time scaling τ(n,i)",
+    "tail blindness at fixed points",
+    "operator-first curriculum"
+  ],
+  "research_questions": [
+    "训练后的权重共享循环 Transformer 实际实现什么计算机制？",
+    "为什么常用的 skip、跨步相似性与路径独立性仪器无法区分循环模型的算法？",
+    "训练契约与架构先验如何共同决定循环模型选择串行前沿还是并行扫描？"
+  ],
+  "study_questions": [
+    "什么是线性计算前沿？为什么说它既不是常数深度捷径、也不是对数深度扫描或不动点精化？",
+    "预算律 v≈n_tr/T_tr 如何从实验中测得，它为什么能给出停机规则 T*≈n/v？",
+    "尾部仪器在固定点饱和的命题为什么成立？τ(n,i) 仪器如何通过激活 patch 获得因果解释力？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对：Tong Zhang 与 Yun Peng 为 Fudan University，Junhao Hu 与 Tao Xie 为 Peking University，与原文一致，无需修正。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在原文对应页码与章节中找到。",
+    "related_work 中 limitation 的 claim_origin 均为 paper_authors，符合原文作者评价；advantages 的 basis 标注与原文声称/实验支持一致。",
+    "wiki_limitations 保留为 Wiki 推断，未混入原文事实。"
+  ],
+  "audit_issues": []
+}

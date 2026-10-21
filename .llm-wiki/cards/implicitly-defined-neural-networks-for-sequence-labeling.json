@@ -1,0 +1,246 @@
+{
+  "institutions": [
+    "MIT Lincoln Laboratory"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Michaeel Kazi",
+      "institutions": [
+        "MIT Lincoln Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Brian Thompson",
+      "institutions": [
+        "MIT Lincoln Laboratory"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出隐式定义的神经网络（INN），通过求解耦合非线性方程组使序列隐藏状态获得非因果的双向交互，并在词性标注与人工随机游走任务上取得优于双向基线的结果。",
+  "research_problem": {
+    "text": "RNN 按时间步线性展开，类似初值问题，每个状态只依赖当前输入与已计算的历史状态；但自然语言中长距离依赖与语法约束使序列预测更像边值问题，序列中任一位置的输入变化会影响其他所有位置。双向 RNN 只提供两个单向状态的松散耦合，作者希望用整体耦合的隐式方程组替代因果假设。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "However, in certain applications in natural language processing, especially those with long-distance dependencies or where grammar matters, sequence prediction may be better thought of as a boundary value problem."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Hidden Markov Models / Forward-Backward",
+      "approach": "广泛用于序列任务，Forward-Backward 可在求最大似然状态序列时考虑全部观测。",
+      "limitation": "依赖马尔可夫假设，底层模型仍是局部的。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1.1 Related Work",
+        "quote": "In finding maximum likelihood state sequences, the Forward-Backward algorithm can take into account the entire set of observables, but the underlying model is still local."
+      }
+    },
+    {
+      "work": "LSTM / GRU",
+      "approach": "门控循环网络使 RNN 能处理长序列并缓解梯度消失或爆炸。",
+      "limitation": "信息与梯度只能沿前向流动。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1.1 Related Work",
+        "quote": "However, these models only allow for information/gradient information to flow in the forward direction."
+      }
+    },
+    {
+      "work": "Bidirectional LSTM (b-LSTM)",
+      "approach": "用两个独立循环网络分别处理过去与未来隐藏状态，使信息双向流动。",
+      "limitation": "两个方向之间只是非常松散的耦合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 Related Work",
+        "quote": "This is a very loose coupling, however."
+      }
+    },
+    {
+      "work": "Finkel et al. (2005) 的 CRF 长距离约束",
+      "approach": "在 CRF 上增加长距离约束，并用 Gibbs 采样求解。",
+      "limitation": "本文与其不同：本文扩展 RNN 并使用 Newton-Krylov 而非 Gibbs 采样。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 Related Work",
+        "quote": "However, our work differs in that we extend an RNN and uses Netwon-Krylov (Knoll and Keyes, 2004) instead of Gibbs Sampling."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将循环状态转移放宽为 h_t = f(ξ_t, h_{t−1}, h_{t+1})，得到整条隐藏状态序列 H 的隐式非线性方程组 H = F(θ, ξ, H)。",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 Proposed Architecture",
+        "quote": "This leads to an implicit set of equations for the entire sequence of hidden states, which can be thought of as a single tensor Figure 2: Proposed INN Architecture 1A wider stencil can also be used, e.g."
+      }
+    },
+    {
+      "point": "前向传播用近似牛顿迭代求解 H = F(H)，每步更新 H_{n+1} = H_n − (I − ∇_H F)^{-1}(H_n − F(H_n))。",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Computing the forward pass",
+        "quote": "We computed this via an approximate Newton solve, where we successively refine an approximation $H _ { n }$ of H: $$ H _ {n + 1} = H _ {n} - (I - \\nabla_ {H} F) ^ {- 1} (H _ {n} - F (H _ {n})) $$ Let k be the dimension of a single hidden state."
+      }
+    },
+    {
+      "point": "由于 ∇_H F 稀疏（仅左右邻居对应的块），用非对称系统适用的 BiCG-STAB Krylov 子空间方法求解线性子问题，只需矩阵-向量乘。",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Computing the forward pass",
+        "quote": "Because of this sparsity, we can apply Krylov subspace methods (Knoll and Keyes, 2004), specifically the BiCG-STAB method (Van der Vorst, 1992), since the system is non-symmetric."
+      }
+    },
+    {
+      "point": "训练梯度通过隐式微分得到 ∇_θH = (I − ∇_H F)^{-1}(∇_θF + ∇_ξF∇_θξ)，同样用 Krylov 方法计算逆矩阵作用。",
+      "evidence": {
+        "page": 3,
+        "section": "2.4 Gradients",
+        "quote": "We take the gradient of the loss function: $$ \\nabla_ {\\theta} L = \\nabla_ {\\theta} \\ell + \\nabla_ {H} \\ell \\nabla_ {\\theta} H $$ The gradient of the hidden units with respect to the parameters can found via the implicit definition: $$ \\begin{array}{r c l} \\nabla_ {\\theta} H & = & \\nabla_ {\\theta} F + \\nabla_ {H} F \\nabla_ {\\theta} H + \\nabla_ {\\xi} F \\nabla_ {\\theta} \\xi \\\\ & = & (I - \\nabla_ {H} F) ^ {- 1} (\\nabla_ {\\theta} F + \\nabla_ {\\xi} F \\nabla_ {\\theta} \\xi) \\end{array} $$ where the factorization follows from the noting that $$ (I - \\nabla_ {H} F) \\nabla_ {\\theta} H = \\nabla_ {\\theta}"
+      }
+    },
+    {
+      "point": "把 GRU 中的 ĥ_t = h_{t−1} 替换为 ĥ_t = s·h_{t−1} + (1−s)·h_{t+1}，其中 s 由前向与后向两个 sigmoid 开关 s_p、s_n 竞争决定，使架构同时具备隐式与双向性质。",
+      "evidence": {
+        "page": 3,
+        "section": "2.5 Transition Functions",
+        "quote": "switch} & s _ {p} = \\sigma (W _ {p} x _ {t} + U _ {p} h _ {t - 1} + b _ {p}) \\\\ \\text {next switch} & s _ {n} = \\sigma (W _ {n} x _ {t} + U _ {n} h _ {t + 1} + b _ {n}) \\end{array}\\tag{2} $$ This modification makes the architecture both implicit and bidirectional, since $\\hat { h } _ { t }$ is a linear combination of previous and future hidden states."
+      }
+    },
+    {
+      "point": "实现细节：Theano 实现，用 Rop 计算 ∇_H F·v、Lop 计算 ∇_Hℓ(I − ∇_HF)^{-1}；批内各序列组成块对角大系统统一求解；每个元素从随机初始化与“一步”GRU 近似初始化两路牛顿求解，任一收敛即停止；牛顿与 BiCG-STAB 迭代各上限 40。",
+      "evidence": {
+        "page": 3,
+        "section": "2.6 Implementation Details",
+        "quote": "For this reason, we found it helpful to run Newton’s method from two separate initializations for each element in our batch, one selected randomly and the other set to a + ∇θℓ (1) Once again, the inverse of I −∇HF appears, and we can compute it via Krylov subspace methods."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "完全耦合整条隐藏状态序列，可获得非局部的、依赖整条序列的结果，并有望因误差不像逐步 RNN 那样累积而更稳定。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 Proposed Architecture",
+        "quote": "This setup has the potential to arrive at nonlocal, whole sequence-dependent results."
+      }
+    },
+    {
+      "point": "在人工随机游走任务中，偏差 b 较小的更难情形下 INN 误差低于最佳 b-LSTM。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Biased random walks",
+        "quote": "The INN outperforms the best b-LSTM in the more challenging cases where the bias size b is small."
+      }
+    },
+    {
+      "point": "在 Penn Treebank WSJ 词性标注上，INN 准确率 97.37，高于 GRU、LSTM、双向 GRU、b-LSTM 以及 Stanford POS Tagger 的 97.33。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Part-of-speech tagging",
+        "quote": "Architecture WSJ Accuracy 5 Conclusion and Future Work GRU 96.43 LSTM 96.47 Bidirectional GRU 97.28 b-LSTM 97.25 INN 97.37 Stanford POS Tagger 97.33 Table 2: Tagging performance relative to recur- rent architectures and Stanford POS Tagger."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "人工有偏随机游走任务：预测随机游走从零均值变为非零均值的转折点；5 万训练、2500 验证、5000 测试样本；INN 隐藏维 200，b-LSTM 在 100–1500 维扫描（约 300 维时参数量相当）。",
+      "result": "b=2.0 时 INN 误差 0.0226 略高于 b-LSTM 的 0.0210；b=1.0/0.75/0.5/0.25 时 INN 分别为 0.0518/0.0782/0.119/0.189，均低于 b-LSTM 的 0.0589/0.0879/0.132/0.205。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Biased random walks",
+        "quote": "b-LSTM dimension of 300 was the point where the total number of parameters were roughly equal."
+      }
+    },
+    {
+      "setting": "Penn Treebank WSJ 词性标注，blocks 0-18 训练、19-21 验证、22-24 测试；输入为 39,000 词词向量、前后缀特征与 8 个二值特征拼接，隐藏单元 448；基线为 GRU、LSTM、双向 GRU、b-LSTM（隐藏层 628，双向为 1256）与 Stanford POS Tagger。",
+      "result": "INN 达 97.37，优于 GRU 96.43、LSTM 96.47、双向 GRU 97.28、b-LSTM 97.25 与 Stanford POS Tagger 97.33；作者指出超过约 97% 后提升困难。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Part-of-speech tagging",
+        "quote": "As shown in Table 2, the INN outperformed baseline GRU, bidirectional GRU, LSTM, and b-LSTM networks, all with 628-dimensional hidden layers (1256 for the bidirectional architectures), The INN also outperforms the Stanford Part-of-Speech tagger (Toutanova et al., 2003) (model wsj-0-18-bidirectional-distsim.tagger from 10-31-2016)."
+      }
+    },
+    {
+      "setting": "运行时间分析：单块 Tesla K40 上隐式实验约 3–5 天，显式实验约 1–3 小时；对批大小 20 的序列长度与总时间做经验拟合。",
+      "result": "随机游走 b=0.5 时平均运行时间约 0.17n^1.8（r²=0.994），POS 任务约 0.29n^1.3（r²=0.910）；牛顿迭代平均不超过 10 次。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Time Complexity",
+        "quote": "For the random walk experiment with b = 0.5, we found the the average run time for a given se- quence length to be approximately 0.17n1.8, with r2 = 0.994."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "BiCG-STAB 的迭代次数没有已知上界，条件数随问题变化，因此只能经验估计序列长度与运行时间的关系。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Time Complexity",
+        "quote": "For nb, however, we are not aware of a bound."
+      }
+    },
+    {
+      "point": "计算代价高：隐式实验需 3–5 天，而显式实验仅 1–3 小时；作者将加速 (I − ∇_H F)^{-1} 的计算列为未来工作。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Time Complexity",
+        "quote": "<table><tr><td>Architecture</td><td>WSJ Accuracy</td></tr><tr><td>GRU</td><td>96.43</td></tr><tr><td>LSTM</td><td>96.47</td></tr><tr><td>Bidirectional GRU</td><td>97.28</td></tr><tr><td>b-LSTM</td><td>97.25</td></tr><tr><td>INN</td><td>97.37</td></tr><tr><td>Stanford POS Tagger</td><td>97.33</td></tr></table> 4 Time Complexity The implicit experiments in this paper took approximately 3-5 days to run on a single Tesla K40, while the explicit experiments took approximately 1-3 hours."
+      }
+    },
+    {
+      "point": "实验范围有限：仅一个真实任务（词性标注）与一个人工任务，作者计划未来扩展到其他架构与更困难、数据更丰富的应用。",
+      "evidence": {
+        "page": 5,
+        "section": "5 Conclusion and Future Work",
+        "quote": "In future work, we intend to consider implicit variations of other architectures, such as the LSTM, as well as additional, more challenging, and/or data-rich applications."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：词性标注上的领先幅度很小（97.37 对 97.33/97.28），且作者自述 97% 以上提升困难，因此该优势的稳健性在原文中未被进一步验证。",
+    "Wiki 推断：随机游走任务中 b=2.0 时 INN 反而略差于 b-LSTM，说明其优势依赖偏差较小、依赖更全局的设定。",
+    "Wiki 推断：原文只报告单次运行的准确率与误差，未给出多次重复的方差或显著性检验。",
+    "Wiki 推断：求解器迭代上限固定为 40，且大 n 时内层迭代常触上限，收敛质量与序列长度的关系未被系统评估。"
+  ],
+  "concepts": [
+    "Implicitly-Defined Neural Network",
+    "fixed-point equation",
+    "Newton-Krylov",
+    "BiCG-STAB",
+    "implicit differentiation",
+    "bidirectional GRU"
+  ],
+  "research_questions": [
+    "如何在不使用因果假设的前提下定义并计算序列的隐藏状态？",
+    "隐式耦合的隐藏状态能否在长距离依赖任务上优于双向循环网络？",
+    "如何用隐式微分与 Krylov 方法高效训练这类隐式定义的网络？"
+  ],
+  "study_questions": [
+    "INN 与标准 RNN、b-LSTM 在状态依赖结构上的区别是什么？",
+    "为什么前向求解与梯度计算都可以归结为对 (I − ∇_H F) 求逆，稀疏性在这里起什么作用？",
+    "从随机游走与词性标注两个实验看，INN 的优势在什么条件下出现、代价是什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射：原文标题页明确列出 Michaeel Kazi 与 Brian Thompson 均属 MIT Lincoln Laboratory，映射正确，无需修正。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在对应页码与章节找到。",
+    "related_work 中 Finkel et al. (2005) 的 limitation 引文包含原文拼写错误 'Netwon-Krylov'，已保留原文短句。",
+    "advantages 中词性标注优势的 evidence 引文 'INN 97.37' 来自表格，原文表格无章节标签，但位于 3.2 节后，标注为 3.2 Part-of-speech tagging 可接受。",
+    "wiki_limitations 均为基于原文的跨论文比较或推断，已标明 Wiki 推断，未增加原文外事实。"
+  ],
+  "audit_issues": []
+}

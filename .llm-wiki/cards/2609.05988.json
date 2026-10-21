@@ -1,0 +1,304 @@
+{
+  "institutions": [
+    "FPT IS AI R&D Center, Hanoi, Vietnam",
+    "VNU – University of Engineering and Technology, Hanoi, Vietnam"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Hieu Tran Bao",
+      "institutions": [
+        "FPT IS AI R&D Center, Hanoi, Vietnam"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Phung Thanh Dang",
+      "institutions": [
+        "FPT IS AI R&D Center, Hanoi, Vietnam"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pham Quang Nhat Minh",
+      "institutions": [
+        "FPT IS AI R&D Center, Hanoi, Vietnam"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hoang Thanh Tung",
+      "institutions": [
+        "VNU – University of Engineering and Technology, Hanoi, Vietnam"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "DART 用围绕真值解构造的局部软目标分布与输入条件化的对抗 critic 替代单点监督，在 Maze、Chess 与 masked Sudoku 上提升多种循环推理模型的解质量、迭代稳定性与分布偏移下的鲁棒性。",
+  "research_problem": {
+    "text": "循环推理模型（RRM）通常以实例级单点目标训练，随着任务难度上升，有效解空间极小而无效解急剧增多，导致模型在困难输入上迭代不稳定、需要更多步数仍无法收敛；本文从解空间不平衡角度分析 easy-to-hard 泛化问题，并提出分布化对抗训练来缓解该问题。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "This creates a challenge for easy-to-hard generalization because, as problem complexity increases, the number of incorrect solutions grows explosively while the set of valid solutions remains highly constrained."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Deep Thinking System (DTS) 与 progressive training",
+      "approach": "DTS 通过循环块迭代精炼整个解表示，并用 recall 架构保留输入；progressive training 让模型在训练中经历更长推理步以缓解 overthinking。",
+      "limitation": "progressive training 主要沿迭代轴提升稳定性，不能解决困难问题分布下无效解配置增长的问题；在 Maze 31×31 上 Progressive CE 仅达 75.01±16.69% peak。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2202.05826",
+      "evidence": {
+        "page": 9,
+        "section": "5.2.2 DART and progressive training are complementary",
+        "quote": "Our results show a complementary limitation: even when progressive training improves recurrent stability, it may not address the growth of invalid solution configurations under harder problem distributions."
+      }
+    },
+    {
+      "work": "Tiny Recursive Models (TRM) 与 Hierarchical Reasoning Models (HRM)",
+      "approach": "TRM 用少量参数在低层推理状态与高层答案状态之间反复 draft-check-refine；HRM 用快慢分层结构捕捉局部细节与全局结构。",
+      "limitation": "这些模型主要在分布内数据上设计与训练，原文指出其 out-of-distribution 表现尚未被系统考察。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "However, these models are primarily designed and trained on in-distribution datasets, and their performance on out-of-distribution data has not been systematically examined."
+      }
+    },
+    {
+      "work": "Label smoothing 与 Gaussian softened targets",
+      "approach": "通过混合均匀分布或对 one-hot 目标加高斯噪声来软化单点监督。",
+      "limitation": "label smoothing 忽略输入相关的有效解结构，在 Chess 上崩溃；无 critic 的 Gaussian softened target 在 Maze 上高度不稳定（59.58±38.86%），说明仅构造局部目标邻域不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "5.2.3 DART versus simple target augmentations",
+        "quote": "Thus, simply constructing a local target neighborhood is not sufficient on Maze; the adversarial critic is needed to make that neighborhood act as a reliable, input-conditioned constraint on generated paths."
+      }
+    },
+    {
+      "work": "WGAN 与对抗引导训练",
+      "approach": "WGAN 用 Wasserstein 距离与 Lipschitz 约束训练生成器与 critic；SADM、AdvBN 等将对抗目标用于结构化学习与鲁棒性。",
+      "limitation": "原文未明确说明这些方法在循环推理模型 easy-to-hard 泛化上的具体不足，仅将其作为 DART 对抗目标的灵感来源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Adversarial training has been widely adopted in generative modeling, beginning with Generative Adversarial Networks (GANs) [25] and followed by advances such as WGAN [14]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将离散解转为概率单纯形上的软目标分布：对每个 one-hot 解元素加截断在 (-0.5,0.5) 的高斯噪声并 softmax 归一化，使 argmax 仍保持原解，从而在真值解周围构造局部邻域。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Soft Solution Distribution",
+        "quote": "(5) To preserve the original solution under argmax decoding, we restrict ϵ ∈(−0.5, 0.5) and normalize the perturbed vector ˜vi,j with softmax to produce vector ˆvi,j of the same form as ˆyi,j."
+      }
+    },
+    {
+      "point": "引入输入条件化的 reasoning critic：输入为问题表示 x 与候选软解 s 的拼接，输出标量分数；critic 复用与生成器相同形式的投影层和循环推理块，仅最终 head 改为标量。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2.1 Reasoning Critic Network",
+        "quote": "Formally, the critic input is defined as z = [x, s], s ∈{ˆy, ˆv}, where [·, ·] denotes concatenation along the feature dimension."
+      }
+    },
+    {
+      "point": "critic 以 WGAN 目标最大化真实软目标分布与生成分布之间的 Wasserstein 距离，并用权重裁剪施加 Lipschitz 约束。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2.2 Training Objective",
+        "quote": "We enforce this constraint with critic weight clipping, following the original WGAN formulation."
+      }
+    },
+    {
+      "point": "推理模型联合优化监督损失与对抗损失 L_total = L_sup + λ L_adv，更新生成器时固定 critic；训练中生成器与 critic 每个 minibatch 交替更新一次。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Proposed Method",
+        "quote": "(9) During this step, the reasoning model parameters θ are updated while the critic parameters ψ remain fixed."
+      }
+    },
+    {
+      "point": "DART 不修改循环架构、不学习 halting 策略，只改变每个训练样本的监督信号，因此可应用于 DTS 与 TRM 等不同 RRM。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "DART does not modify the recurrent architecture or learn a halting policy."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 Maze 31×31 上 DART 达到 99.91±0.13% peak/final 准确率，远高于 CE 的 73.92±26.01%，并消除 CE 的双峰种子敏感性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2.1 DART improves over instance-level CE",
+        "quote": "DART removes most of this sensitivity, reaching 99.91 ± 0.13% peak and final accuracy at 31 × 31."
+      }
+    },
+    {
+      "point": "在 Chess 上 DART 将 peak 从 CE 的 80.81±0.37% 提升到 84.83±0.03%，并把首次精确解后的保留率从 11.6% 提升到 63.5%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.2.1 DART improves over instance-level CE",
+        "quote": "28.0 iterations), and retains them much longer, increasing retention from 11.6% to 63.5% and exact-match AUC from 4.5% to 32.3%."
+      }
+    },
+    {
+      "point": "在 masked Sudoku 上 DART 在每个计算深度与掩码比例下均优于 CE，且偏移越难增益越大：depth 56 时 30%/40%/50% 掩码分别提升 0.5%/3.3%/5.6%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2.1 DART improves over instance-level CE",
+        "quote": "The gap increases as the shift becomes harder: at depth 56, the gain is 0.5% at 30% masking, 3.3% at 40%, and 5.6% at 50%."
+      }
+    },
+    {
+      "point": "DART 的增益不能被简单目标软化解释：label smoothing 与 Gaussian softened target 表现任务依赖，而 DART 在 Maze 与 Chess 上均更一致。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "5.2.3 DART versus simple target augmentations",
+        "quote": "Label smoothing helps Maze but fails on Chess; Gaussian softened targets stabilize Chess but are unreliable on Maze."
+      }
+    },
+    {
+      "point": "DART 与 progressive training 互补：Maze 上 DART 单独已解决主要失败模式，Chess 上 Progressive DART 取得最佳 final 准确率 83.52±0.16%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.2.2 DART and progressive training are complementary",
+        "quote": "Progressive DART inherits the same long-horizon stability while retaining a distributional objective, achieving the best final accuracy, 83.52 ± 0.16%."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Maze：DTS + Recall 架构，训练 9×9，测试 13×13 与 31×31；基线 CE、Progressive CE、DART、Progressive DART。",
+      "result": "13×13 各方法接近饱和；31×31 上 DART 99.91±0.13%，CE 73.92±26.01%，Progressive CE 75.01±16.69%，Progressive DART 98.75±1.25%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2.1 DART improves over instance-level CE",
+        "quote": "CE reaches only 73.92 ± 26.01% peak ac- curacy, with a bimodal outcome across seeds: one run nearly solves the task, while another saturates around 47.9%."
+      }
+    },
+    {
+      "setting": "Chess：DTS 训练最简单 500K 谜题，测试索引 600K–700K 的更难谜题；基线 CE、Progressive CE、DART、Progressive DART。",
+      "result": "CE peak 80.81±0.37% 但 iter 50 崩溃到 0.92±0.08%；DART peak 84.83±0.03% 但 final 仅 11.13±4.64%；Progressive DART final 83.52±0.16%。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2.2 DART and progressive training are complementary",
+        "quote": "The main failure is late-iteration collapse: CE falls from an 80.81±0.37% peak to 0.92 ± 0.08% at iteration 50, and DART, while reaching the best peak accuracy, still drops to 11.13 ± 4.64%."
+      }
+    },
+    {
+      "setting": "Masked Sudoku：TRM，训练 20% 掩码，测试 30%/40%/50% 掩码共 10,000 题，变化高层循环 H=3–6、低层 L=6。",
+      "result": "DART 在所有深度与掩码比例下优于 CE；depth 56 时 30%/40%/50% 分别为 96.0/81.5/38.0（CE 为 95.5/78.2/32.4）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2.1 DART improves over instance-level CE",
+        "quote": "Table 2 shows that DART consistently outperforms CE at every computation depth and masking ratio."
+      }
+    },
+    {
+      "setting": "轨迹级分析：Maze 31×31 与 Chess 上比较 CE 与 DART 的 solved-once、final exact、first exact iter、retention、exact-match AUC。",
+      "result": "Maze 上 DART 解出并最终保持全部 128 个样本，CE 仅 51.6% 至少解出一次、43.8% 最终精确；Chess 上 DART 首次精确更早（23.1 vs 28.0 步）且保留更久。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2.1 DART improves over instance-level CE",
+        "quote": "This behavior holds across samples: DART solves and finishes all 128 evaluated 31 × 31 mazes, while CE solves only 51.6% at least once and finishes at 43.8% exact match (Table 3)."
+      }
+    },
+    {
+      "setting": "消融：Maze 31×31 与 Chess 上比较 label smoothing (ε=0.3)、无 critic 的 Gaussian softened target 与 DART。",
+      "result": "Maze 上 label smoothing 98.22±0.64%、Gaussian 无 critic 59.58±38.86%、DART 99.91±0.13%；Chess 上 label smoothing 79.29±0.04% 且 iter 50 崩溃，Gaussian 82.22±0.09%，DART peak 84.83±0.03%。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2.3 DART versus simple target augmentations",
+        "quote": "More importantly, Gaussian softened targets without the critic are highly unstable, reaching only 59.58 ± 38.86%."
+      }
+    },
+    {
+      "setting": "额外消融：目标分布宽度 σ 从 0.1 到 0.3/0.45，以及前馈 critic 与循环 critic 的对比。",
+      "result": "Maze 对 σ 不敏感（99.88±0.12% vs 99.91±0.13%）；Chess 上不同 σ 均约 84.8–84.9% peak；前馈 critic 在 Maze 96.23±5.32%、Chess 84.90±0.03%，均优于 CE 但稳定性弱于循环 critic。",
+      "evidence": {
+        "page": 16,
+        "section": "B Additional ablations",
+        "quote": "Figure 6a shows that, on Maze, DART with a feedforward critic still substantially outperforms the CE baseline (96.23±5.32% vs."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "DART 主要缓解不稳定性，而非解决底层搜索问题；当前 RRM 缺乏显式验证、结构化探索与回溯机制。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Discussion",
+        "quote": "DART improves extrapolation by expanding the local soft neighborhood around the observed target and stabilizing reasoning trajectories, but it primarily mitigates instability rather than solving the underlying search problem."
+      }
+    },
+    {
+      "point": "软目标分布不枚举多个语义上不同的有效离散解，扰动在 argmax 下保持观测目标，只提供该目标周围的平滑连续监督。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Discussion",
+        "quote": "It also does not enumerate multiple semantically distinct valid discrete solutions; the perturbation preserves the observed target under arg max and provides a smoother continuous supervision signal around that target."
+      }
+    },
+    {
+      "point": "在 Chess 与 Sudoku 等由策略深度、歧义与组合结构主导的任务上增益更有限；DART 单独不能完全消除 Chess 的晚期迭代 overthinking。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Discussion",
+        "quote": "6 Discussion While RRMs with DART are highly effective on spatial algorithmic tasks such as Maze, their gains are more nuanced on games and constraint-satisfaction tasks such as Chess and Sudoku."
+      }
+    },
+    {
+      "point": "训练时 critic 镜像生成器骨干，可训练参数约翻倍，训练时间约为 CE 的 1.77 倍；推理时 critic 被丢弃，推理成本不变。",
+      "evidence": {
+        "page": 15,
+        "section": "A.4 Computational resources",
+        "quote": "The critic mirrors the generator backbone, so trainable parameters approximately double during training, although the critic is discarded at inference time."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Maze、Chess 与 masked Sudoku 三类结构化任务，未验证自然语言或视觉推理等更广泛分布偏移场景。",
+    "Wiki 推断：DTS 实验统一使用 Recall 架构与固定训练迭代 T=30，未系统考察其他循环骨干或不同训练步数下 DART 的增益是否保持。",
+    "Wiki 推断：Sudoku 的 easy-to-hard 设定由作者通过改变掩码比例重新构造，与原 TRM 固定掩码训练评估协议不同，跨论文比较需谨慎。",
+    "Wiki 推断：critic 与生成器同构且训练参数约翻倍，在更大模型上的可扩展性与计算开销未被本文实验覆盖。"
+  ],
+  "concepts": [
+    "Recurrent Reasoning Models",
+    "Deep Thinking System",
+    "Tiny Recursive Models",
+    "Wasserstein GAN",
+    "easy-to-hard generalization",
+    "label smoothing"
+  ],
+  "research_questions": [
+    "实例级单点监督为何在 easy-to-hard 偏移下失效，解空间不平衡如何解释这一失败？",
+    "用局部软目标分布加输入条件化对抗 critic 替代 one-hot 监督，能否提升 RRM 的解质量与迭代稳定性？",
+    "DART 的增益是否可由 label smoothing、Gaussian softened target 或 progressive training 解释？"
+  ],
+  "study_questions": [
+    "DART 如何构造软目标分布，并保证 argmax 解码仍还原原始离散解？",
+    "critic 在 DART 中扮演什么角色，为什么无 critic 的 Gaussian softened target 在 Maze 上不稳定？",
+    "DART 与 progressive training 分别针对哪类失败模式，为什么二者在 Maze 与 Chess 上的相对重要性相反？"
+  ],
+  "audit_notes": [
+    "修正 advantages[1].evidence：原引文在 page 8 无法验证，改为 page 9 的原文短句 'increasing retention from 11.6% to 63.5% and exact-match AUC from 4.5% to 32.3%'。",
+    "修正 experiments[3].evidence：原引文在 page 8 无法验证，改为 page 9 的原文短句 'DART solves and finishes all 128 evaluated 31 × 31 mazes, while CE solves only 51.6% at least once'。",
+    "作者单位映射经核对与原文一致，未作改动。"
+  ],
+  "audit_issues": []
+}

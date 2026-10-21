@@ -1,0 +1,333 @@
+{
+  "institutions": [
+    "Institute of Foundation Models",
+    "USC",
+    "CMU"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Benhao Huang",
+      "institutions": [
+        "Institute of Foundation Models",
+        "CMU"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chufan Shi",
+      "institutions": [
+        "Institute of Foundation Models",
+        "USC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Junlin Chen",
+      "institutions": [
+        "Institute of Foundation Models"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shicheng Wen",
+      "institutions": [
+        "Institute of Foundation Models",
+        "USC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhengzhong Liu",
+      "institutions": [
+        "Institute of Foundation Models"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Eric Xing",
+      "institutions": [
+        "Institute of Foundation Models"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xuezhe Ma",
+      "institutions": [
+        "Institute of Foundation Models",
+        "USC"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文在匹配参数、逻辑深度与 token 预算下拆解循环语言模型的三个设计轴，发现 prelude–loop–coda 三明治包络与持续输入注入是主要增益来源，完整 Huginn 式设计在 730M/336B token 规模上于全部十个基准超过 Ouro，并可迁移到 MoE。",
+  "research_problem": {
+    "text": "循环语言模型复用同一批 Transformer 块以换取更低的显存占用，但已有架构（以 Ouro 与 Huginn 为代表）把循环位置、输入注入与循环状态组织捆绑在一起，无法判断差异究竟来自哪一项设计；本文要把这三条轴拆开，在受控条件下逐一归因。",
+    "evidence": {
+      "page": 1,
+      "section": "Overview",
+      "quote": "Towards Looped Models Done Right Part I: Topology, Input Injection, Recurrent-State Design Benhao Huang‡∗, Chufan Shi‡†, Junlin Chen‡, Shicheng Wen‡† Zhengzhong Liu‡, Eric Xing‡, Xuezhe Ma‡† ‡Institute of Foundation Models, †USC, ∗CMU § Code: https://github.com/ifm-ai/xllm-loop Date: July 31, 2026 Overview Looped language models reuse physical Transformer blocks across logical depth, but established architectures entangle recurrence placement, input injection, and recurrent state organization."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Ouro（full-stack 循环）",
+      "approach": "把整叠 tied 块从 token embedding 初始化后反复应用，并把循环与学习式深度分配结合作为预训练与扩展方向。",
+      "limitation": "与 Huginn 的架构差异未被系统隔离，完整配方之间的比较无法归因到包络、输入路径或初始状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Ouro recurrently applies a tied full stack initialized from token embeddings, whereas Huginn places recurrence between untied prelude and coda layers, repeatedly injects a fixed prelude representation, and uses a separately initialized recurrent state."
+      }
+    },
+    {
+      "work": "Huginn（middle-loop 循环）",
+      "approach": "在 untied prelude 与 coda 之间放置循环，反复注入固定的 prelude 表示，并使用单独初始化的循环状态。",
+      "limitation": "与 Ouro 一样属于完整配方，其内部各设计选择的独立贡献未被分离。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Ouro recurrently applies a tied full stack initialized from token embeddings, whereas Huginn places recurrence between untied prelude and coda layers, repeatedly injects a fixed prelude representation, and uses a separately initialized recurrent state."
+      }
+    },
+    {
+      "work": "HRM / HRM-Text / TRM 的 H/L 层级状态",
+      "approach": "用快慢两个时间尺度的模块交替更新，HRM-Text 将其适配到语言建模并结合 MagicNorm、warmup 信用分配与 PrefixLM 训练。",
+      "limitation": "既有证据混杂，且这些比较同时改变了更新规则、有效深度、参数量或计算预算，难以隔离状态层级本身的贡献。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.20613",
+      "evidence": {
+        "page": 13,
+        "section": "3.4.3 Q3",
+        "quote": "However, these comparisons also vary the update rule, effective depth, parameter count, or computational budget, making it difficult to isolate the contribution of the state hierarchy itself."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models 等隐式模型的输入注入",
+      "approach": "用输入注入使隐式状态依赖输入；Parcae 将训练不稳定归因于注入参数化并约束其谱行为。",
+      "limitation": "这些机制分散在不动点理论、结构化推理与不同规模语言模型中，缺少在同一匹配预训练体制下的写入/不写入对照。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 26,
+        "section": "D.2 Input and State Design Shape Recurrent Dynamics",
+        "quote": "Deep-equilibrium models use input injection to make an implicit state depend on the input [55]."
+      }
+    },
+    {
+      "work": "Sparse Universal Transformer / MoEUT / LoopMoE",
+      "approach": "把共享深度与条件计算结合，LoopMoE 构造 prelude–loop–coda MoE 并在总参数、每 token FLOPs 上与 vanilla MoE 匹配。",
+      "limitation": "SUT 与 MoEUT 的评测面向 Universal Transformer，循环家族之间的比较仍空缺；LoopMoE 的 9B 比较只是 100B token 早期检查点，差距是否持续未解决。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.04438",
+      "evidence": {
+        "page": 27,
+        "section": "D.3 Sparse Routing Adds Conditional Capacity to Recurrent Depth",
+        "quote": "The persistence of the 9B gap through full training remains unresolved."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出统一记号把循环模型写成 prelude P、状态初始化 φ、逐步输入写入 W、tied 循环体 R 与 coda C，并把 Ouro 与 Huginn 表述为该记号下的两种极端配置。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1 Notations",
+        "quote": "All three are stacks of standard Transformer blocks; the prelude and coda are applied once, whereas the recurrent core is repeatedly applied with shared parameters."
+      }
+    },
+    {
+      "point": "在 730M 存储参数（等价 2.9B 展开应用）下构造逻辑深度相同的对照：Ouro 为 R28^4，三明治为 P8 R12^8 C8，二者均为 112 次逻辑块执行。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Model Configuration",
+        "quote": "• The Huginn-style loop instead places recurrence in the middle of a feedforward envelope: an 8-layer prelude, an 8-step loop over a 12-layer tied recurrent core, and an 8-layer coda, giving (8+12×8+8 = 112) logical block executions, abbreviated as P8R8 12C8."
+      }
+    },
+    {
+      "point": "Q1 只改迭代包络；Q2 在两种循环家族内分别做写入与不写入的匹配对照，写入算子为对角形式 D(z_t, v) = α ⊙ z_t + δ ⊙ W_in v。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4.2 Q2",
+        "quote": "We evaluate matched write-versus-no-write controls within two recurrent families, thereby isolating the effect of injection within each architecture."
+      }
+    },
+    {
+      "point": "Q3 固定 middle-loop 拓扑与 prelude 条件写入，只改变潜状态组织：输入初始化单状态、随机初始化单状态、以及共享同一循环体的 H/L 双状态（H=2，L=3，共八次应用以匹配计算）。",
+      "evidence": {
+        "page": 11,
+        "section": "3.4.3 Q3",
+        "quote": "After fixing the middle-loop topology and prelude-conditioned write, we vary only the organization of the recurrent latent state."
+      }
+    },
+    {
+      "point": "把两个完整架构的 FFN 换成 top-2 路由 MoE，在 8B-A0.8B（展开 32B-A3B）、500B token 下比较，并用冻结路由身份的干预检验迭代相关专家选择的作用。",
+      "evidence": {
+        "page": 25,
+        "section": "C MoE Routing Probe",
+        "quote": "At iterations 2–8, each token and physical layer reuses iteration 1’s top-2 expert indices."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "三明治包络在固定逻辑计算下提升多步推导：MATH500 +12.00、GSM8K +7.05、DROP +2.61、BBH-CoT +2.47，且在四个训练预算上保持。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.4.1 Q1",
+        "quote": "The sandwich envelope improves multi-step answer derivation from the provided instance, raising MATH500 by 12.00 points and DROP by 2.61 points."
+      }
+    },
+    {
+      "point": "持续输入注入主要提升依赖提示上下文的任务：middle-loop 中 MMLU +2.53、BBH-CoT +6.63、HumanEval+ +5.49、MBPP+ +4.23。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "3.4.2 Q2",
+        "quote": "Within the middle-loop architecture, prelude-state injection improves MMLU by 2.53 points, BBH-CoT by 6.63 points, DROP by 1.39 points, HumanEval+ by 5.49 points, and MBPP+ by 4.23 points."
+      }
+    },
+    {
+      "point": "完整 Huginn 式设计在 730M/336B token 上于全部十个基准超过 Ouro，注入版本在十项中八项领先。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Overview",
+        "quote": "Taken together, these results favor the Huginn-style design: at the 730M-parameter and 336B-token scale, the complete Huginn architecture outperforms Ouro across all ten benchmarks."
+      }
+    },
+    {
+      "point": "优势可迁移到 MoE：Huginn 在几乎所有知识、推理与代码基准上超过 Ouro，专家负载更均衡，且不同迭代使用不同专家。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Overview",
+        "quote": "At the 8BA0.8B (32BA3B when unrolled) scale trained on 500B tokens, Huginn outperforms Ouro on nearly all benchmarks spanning knowledge, reasoning, and coding, while also exhibiting more balanced expert routing."
+      }
+    },
+    {
+      "point": "在匹配训练与推理 FLOPs 下，Huginn 式模型比 112 层前馈 MoE 少用 75% 常驻参数，却在 DROP 与 GSM8K 上更优、MATH500 持平。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Overview",
+        "quote": "Under matched training and inference FLOPs, the Huginn-style model uses 75% fewer resident parameters than a 112-layer feedforward MoE baseline."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "730M 存储参数、112 次逻辑块执行的稠密对照，训练于 TxT360，序列长 8192，评测 ARC-C、HellaSwag、MMLU、TriviaQA、BBH-CoT、DROP、GSM8K、MATH500、HumanEval+、MBPP+，训练预算 58/115/230/460 TPP。",
+      "result": "三明治包络在数学与多步推理上稳定领先，但知识密集与严格输出约束任务（ARC-C −0.94、HumanEval+ −1.22）无一致增益甚至下降。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4.1 Q1",
+        "quote": "Tasks that depend heavily on stored knowledge or strict output and interface requirements show mixed or negative changes."
+      }
+    },
+    {
+      "setting": "middle-loop 与 full-stack Ouro 各自的写入/不写入对照，写入源分别为 prelude 表示 e 与原始 token embedding x0。",
+      "result": "注入在上下文依赖任务上普遍为正，但在 middle-loop 中使 MATH500 −3.60、GSM8K −2.51；带注入的 middle-loop 仍在十项中八项胜过带注入的 full-stack Ouro。",
+      "evidence": {
+        "page": 10,
+        "section": "3.4.2 Q2",
+        "quote": "Finding 3: Despite this trade-off, the complete injected middle-loop design outperforms injected full-stack Ouro on eight of ten benchmarks."
+      }
+    },
+    {
+      "setting": "固定 middle-loop 拓扑与 prelude 写入，比较 z0=e、随机初始化 z0~N 与共享循环体的 H/L 双状态。",
+      "result": "随机初始化两项提升超过 1 分、四项下降超过 1 分；H/L 三项提升、三项下降，MATH500 下降 7.20 分，均无一致收益。",
+      "evidence": {
+        "page": 12,
+        "section": "3.4.3 Q3",
+        "quote": "Across our evaluations, random initialization produces improvements exceeding one point on two benchmarks but degradations exceeding one point on four, providing no evidence of a consistent cross-task advantage in this setting."
+      }
+    },
+    {
+      "setting": "8B-A0.8B（展开 32B-A3B）MoE、500B token，Huginn 式与 Ouro 式在常驻与激活参数上匹配；另有 112 层前馈 MoE 作为计算匹配参照。",
+      "result": "Huginn 式 MoE 保持对 Ouro 的优势并更均衡地使用专家；前馈 MoE 总体领先，但 Huginn 在 DROP、GSM8K 上反超、MATH500 持平。",
+      "evidence": {
+        "page": 14,
+        "section": "4 Transfer to MoE Models",
+        "quote": "3) Although the feedforward MoE leads overall, Huginn surpasses it on DROP and GSM8K, matches it on MATH500, and substantially narrows the recurrent-to-feedforward gap relative to the dense setting."
+      }
+    },
+    {
+      "setting": "路由探针：500B token Huginn 式 MoE，12 个循环物理层、8 次迭代、每层 25 专家、top-2 路由，48 条输入探针；并做冻结路由身份干预。",
+      "result": "相邻迭代平均 top-1 专家切换率 49.4%；冻结身份后六个任务全部下降，MMLU −11.2、ARC-Easy −9.6、BoolQ −8.7、ARC-Challenge −8.3。",
+      "evidence": {
+        "page": 25,
+        "section": "C MoE Routing Probe",
+        "quote": "Across adjacent iterations, the mean top-1 expert switch rate is 49.4%, and every transition has a nonzero switch rate."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "注入对定量推理的负面效应只确立了行为层面的权衡，未隔离其机制，机制可能依赖写入强度、注入位置或固定 prelude 状态与演化状态的交互。",
+      "evidence": {
+        "page": 10,
+        "section": "3.4.2 Q2",
+        "quote": "The present experiments establish the behavioral trade-off but do not isolate its mechanism, which may depend on the write strength, injection location, or interaction between the fixed prelude state and the evolving recurrent state."
+      }
+    },
+    {
+      "point": "关于随机初始化的结论不应被解读为反对随机初始化本身：评测未直接测量多起点路径独立性，也未测量超出训练所用循环深度的外推。",
+      "evidence": {
+        "page": 12,
+        "section": "3.4.3 Q3",
+        "quote": "These results should not, however, be interpreted as evidence against random initialization in general: our evaluations do not directly measure multi-start path independence or extrapolation to recurrent depths beyond those used during training."
+      }
+    },
+    {
+      "point": "H/L 层级无收益的结论仅限共享模块设定，不排除 HRM-Text 那种分别参数化的 H/L 模块带来收益；该变体仍在评测中，未纳入本文比较。",
+      "evidence": {
+        "page": 13,
+        "section": "3.4.3 Q3",
+        "quote": "It does not rule out benefits from the separately parameterized H and L modules used by HRM-Text."
+      }
+    },
+    {
+      "point": "作者承认循环模型的架构设计空间仍未被充分探索，需要更多受控消融；许多问题仍开放，包括循环架构与条件稀疏性的交互以及架构–系统协同设计。",
+      "evidence": {
+        "page": 19,
+        "section": "6 Conclusions",
+        "quote": "More broadly, the architectural design space of looped models remains underexplored and calls for sub- stantially more controlled ablation studies."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：全部受控消融集中在 730M 存储参数、112 次逻辑块执行的单一规模与单一数据配方（TxT360、8192 序列长），结论是否在更大稠密规模上成立未被验证。",
+    "Wiki 推断：MoE 迁移只覆盖 8B-A0.8B（展开 32B-A3B）与 500B token 一种配置，且前馈 MoE 总体仍领先，循环相对前馈的总体优势未被证明。",
+    "Wiki 推断：评测为十个基准上的固定提示与停止规则，未涉及长上下文、多语言或对齐/安全类评估，能力结论的适用范围有限。",
+    "Wiki 推断：三明治包络在知识密集与代码接口约束任务上无一致增益，说明该设计并非普适改进，需按任务类型选择。"
+  ],
+  "concepts": [
+    "looped language model",
+    "prelude-core-coda sandwich",
+    "input injection",
+    "recurrent state initialization",
+    "Mixture-of-Experts routing",
+    "H/L hierarchical recurrence"
+  ],
+  "research_questions": [
+    "循环位置、输入注入与循环状态组织这三项设计选择中，哪一项真正带来性能增益？",
+    "在匹配参数、逻辑深度与 token 预算时，Huginn 式三明治架构是否优于 Ouro 式全栈循环？",
+    "这些架构结论在 MoE 模型中是否依然成立？"
+  ],
+  "study_questions": [
+    "为什么把循环放在 prelude 与 coda 之间、而不是复用整叠块，会在数学推理上带来更大提升？",
+    "持续输入注入为什么有利于上下文检索与代码生成，却可能损害定量推理？",
+    "在 MoE 中冻结跨迭代的专家路由身份为何会显著降低准确率，这对循环与稀疏性的交互意味着什么？"
+  ],
+  "audit_notes": [
+    "删除机构 Mohamed bin Zayed University of Artificial Intelligence：原文机构列表仅含 Institute of Foundation Models、USC、CMU，该机构无原文支持。",
+    "修正 author_limitations[0] 的 evidence：预审指出 page 9 无法验证该 quote；原文 page 9 实际表述为“The present experiments establish the behavioral trade-of but do not isolate its mechanism”，已按原文改写 quote。",
+    "其余作者单位映射与原文 page 1 的 ‡/†/∗ 标注一致，未作改动。"
+  ],
+  "audit_issues": []
+}

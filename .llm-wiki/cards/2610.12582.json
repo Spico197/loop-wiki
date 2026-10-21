@@ -1,0 +1,377 @@
+{
+  "institutions": [
+    "NVIDIA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Faisal Ladhak",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shantanu Acharya",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Santiago Akle Serano",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Simeng Sun",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Boris Ginsburg",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Krishna C Puvvada",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "ELR 通过门控自适应步长状态更新、同一步内混合循环次数与循环索引/预算条件化，使循环语言模型在单循环时与同规模非循环基线持平，并在 4B 与 30B-A3B 模型上每增加循环持续提升准确率。",
+  "research_problem": {
+    "text": "潜在循环（looped）语言模型重复执行共享层，使单个检查点可通过改变循环次数在推理算力与准确率之间权衡；但已有弹性深度模型在单循环时显著落后于同规模非循环模型，作者称之为 one-loop tax，导致对延迟敏感的场景仍应选择单独训练的非循环模型。本文追问：让非循环模型获得弹性深度而不支付单循环税需要付出什么代价。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "At one loop, however, such models typically fall well short of a non-recurrent model of the same size, a one-loop tax that makes a separate non-recurrent model the better choice whenever latency matters."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Huginn（Geiping et al., 2025）",
+      "approach": "训练平均递归深度为 32 的循环语言模型，并在每个优化步采样单一递归深度、由所有数据并行 worker 共享。",
+      "limitation": "在单循环时几乎每个任务都落后于固定深度基线（ARC-Easy 34.9 对 46.4，即使训练 800B token）；按步同步采样循环次数无法保住单循环端点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "For example, Huginn LM, trained with a mean recurrence of 32, trails its fixed-depth baseline on nearly every task, scoring 34.9 against 46.4 on ARC-Easy even after 800B tokens (Geiping et al., 2025)."
+      }
+    },
+    {
+      "work": "Parcae（Prairie et al., 2026）",
+      "approach": "用线性化系统导出的稳定性条件约束输入注入动态，训练稳定循环语言模型。",
+      "limitation": "单循环时低于 Transformer 基线、八循环时才高于基线；且循环深度模型在非循环模型可容忍的学习率下发散。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Parcae is below its Transformer baseline at one loop and above it at eight (Prairie et al., 2026)."
+      }
+    },
+    {
+      "work": "LoopFormer（Jeddi et al., 2026）",
+      "approach": "以归一化时间和步长对共享堆栈做条件化，使 shortcut 轨迹对齐全深度轨迹。",
+      "limitation": "其稠密对比只匹配唯一参数量或块级推理 FLOPs，而非两者同时匹配。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11451",
+      "evidence": {
+        "page": 14,
+        "section": "7. Related Work",
+        "quote": "LoopFormer’s dense comparisons match either unique parameters or block-level inference FLOPs but not both."
+      }
+    },
+    {
+      "work": "Stochastic RINS（Alabdulmohsin & Zhai, 2025）",
+      "approach": "训练时丢弃递归轮次，并用深度特定线性适配器在 600M 参数模型上匹配或超过训练算力匹配的基线。",
+      "limitation": "结果以困惑度报告；去掉适配器后，更强的一轮保护会降低更高深度的收益。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 14,
+        "section": "7. Related Work",
+        "quote": "That result is reported in perplexity, and without the adapters, stronger one-recursion protection reduces gains at higher depths."
+      }
+    },
+    {
+      "work": "Retrofitted Recurrence（McLeish et al., 2025）与 Relaxed Recursive Transformers（Bae et al., 2025a）",
+      "approach": "分别用递归课程和深度特定低秩适配器把预训练非循环模型转换为循环模型。",
+      "limitation": "需要架构改动或优化器重启；ELR 的延迟混合深度训练只改变循环次数分布。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.07384",
+      "evidence": {
+        "page": 14,
+        "section": "7. Related Work",
+        "quote": "Our delayed mixed-depth training instead continues a model that is recurrent by construction, changing only the loop-count distribution, with no architectural change or optimizer restart."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "三块架构：输入块、共享循环块与输出块，约中间一半层放入循环块，其余均分给输入与输出块；单循环时每个唯一层恰好执行一次，参数与推理算力等同同规模非循环模型。",
+      "evidence": {
+        "page": 2,
+        "section": "3.1. Elastic Latent Recurrence",
+        "quote": "At 𝑘= 1, every unique layer executes exactly once."
+      }
+    },
+    {
+      "point": "自适应 delta 状态更新：状态沿循环块提出的修正量走门控步，步长由 sigmoid 门与可学习逐通道 softplus 基率相乘得到，参数跨循环共享且与循环次数无关。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Elastic Latent Recurrence",
+        "quote": "Adaptive-delta update.\nELR uses an adaptive-delta rule that updates the state as\n\n𝑠𝑖= Update(𝑠𝑖−1, 𝑟𝑖, ˜𝑠𝑖)\n\n= 𝑠𝑖−1 + 𝛽𝑖⊙(𝑟𝑖−𝑠𝑖−1)\n(2)\n\nwhere the gate 𝛽𝑖sets a per-token, per-channel step size along the recurrent block’s proposed revision\n𝑟𝑖−𝑠𝑖−1:\n𝛽𝑖= 𝜎(𝑊𝛽˜𝑠𝑖+ 𝑏𝛽) ⊙softplus(𝛾)\n\nHere softplus(𝛾) is a learned per-channel base rate, scaled by a sigmoid gate for each token and\nchannel. The parameters 𝑊𝛽, 𝑏𝛽, and 𝛾are shared across loops and add 𝑑2 + 2𝑑parameters for\nhidden dimension 𝑑, independent of 𝑘. We initialize 𝑊𝛽and 𝑏𝛽to zero and 𝛾to 0, giving an initial\nstep size of approximately 0.35. Section 6.1 compares adaptive delta with alternative state update\nrules.\n\n3.2. Mixed-Depth Training with One-Loop Rank Overrides\n\nTo serve a single checkpoint at multiple loop counts, ELR is trained with mixed depths. For each\nmicrobatch, a loop count is sampled uniformly, 𝑝(𝑘) = 1/𝐾for 𝑘∈{1, . . . , 𝐾}, and the standard\nnext-token loss is backpropagated through all 𝑘applications of the recurrent blo"
+      }
+    },
+    {
+      "point": "同一步内混合深度：每个微批均匀采样循环次数，并强制轮换的一部分数据并行 rank 在每个微批使用 k=1，使单循环与更深循环的梯度进入同一次优化器更新。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Mixed-Depth Training with One-Loop Rank Overrides",
+        "quote": "We therefore force a rotating fraction 𝑓of the data-parallel ranks to use 𝑘= 1 on every microbatch, while the remaining ranks use the sampled count."
+      }
+    },
+    {
+      "point": "循环条件化调制：以进度 τ=i/k 与预算 κ=k/K 的正弦嵌入经 MLP 生成条件向量，按 AdaLN/FiLM 方式调制循环层与输出层，并在切换到混合深度时零初始化，使条件化模型初始等价于单循环检查点。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Loop-Conditioned Modulation",
+        "quote": "At exit, a loop-dependent factor scales the adaptive-delta step of 𝑟𝑖= ℛ𝜃(𝑧𝑖; 𝑐𝑖), whose gate still uses the unmodulated ˜𝑠𝑖: 𝛽𝑖= 𝜎(𝑊𝛽˜𝑠𝑖+ 𝑏𝛽) ⊙softplus(𝛾) 𝑠𝑖= 𝑠𝑖−1 + (︀𝜋𝑖+ 𝑔exit(𝑐𝑖) )︀⊙𝛽𝑖⊙(𝑟𝑖−𝑠𝑖−1) 𝜋1 = 1, 𝜋𝑖>1 = 0 We introduce conditioning at the switch to mixed-depth training (Section 3.4), initializing all conditioning heads to zero."
+      }
+    },
+    {
+      "point": "延迟混合深度训练：大部分 token 预算按单循环训练，仅在最后阶段切换到混合深度，两阶段架构相同、优化器状态与学习率调度延续。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Reducing the Cost of Recurrence",
+        "quote": "To limit this overhead, we train at 𝑘= 1 for most of the token budget and apply the schedule of Section 3.2 only in a final continuation 5"
+      }
+    },
+    {
+      "point": "跨循环路由重放：循环 MoE 在第一次循环计算各层专家分配与路由权重，后续循环复用，专家仍处理每轮更新后的表示；负载均衡辅助损失只在第一循环计算并按实际循环次数缩放。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4. Reducing the Cost of Recurrence",
+        "quote": "Cross-loop route replay instead computes each layer’s expert assignments and routing weights on the first loop and reuses them on subsequent loops of the same forward pass."
+      }
+    },
+    {
+      "point": "末循环 KV 缓存：推理时只保留一份被每轮覆盖的 KV 缓存，循环 k 的查询关注先前 token 的末循环键值与当前 token 自身的第 k 循环键值，使注意力 KV 内存在任意循环数下保持单循环水平。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4. Reducing the Cost of Recurrence",
+        "quote": "Last-loop KV caching keeps a single cache that each loop overwrites, so during decoding, the loop-𝑖query attends to earlier tokens’ final-loop keys and values and to the current token’s own loop-𝑖key and value."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "单循环时与同数据训练的非循环基线准确率接近：4B 稠密模型十任务平均低 0.52 分，30B-A3B MoE 高 1.04 分。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On 4B dense and 30B-A3B MoE hybrid models, ELR at one loop is 0.52 points below and 1.04 points above its matched baseline on a ten-task average, and four loops add 7.25 and 4.75 points."
+      }
+    },
+    {
+      "point": "同一检查点每增加一个循环都提升准确率：四循环相对单循环在 4B 与 30B-A3B 上分别增加 7.25 与 4.75 分。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Main Results",
+        "quote": "From 𝑘= 1 to 𝑘= 4, the average rises by 7.25 points for GDP-Hybrid-4B and by 4.75 points for GDP-Hybrid-30B-A3B."
+      }
+    },
+    {
+      "point": "延迟混合深度训练以更低训练算力获得弹性深度：最后四分之一训练切换估计仅比基线多 16% FLOPs，而全程混合深度为 62%。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Training at one loop for the first three quarters of pretraining and at mixed depth only for the last quarter costs an estimated 16% more training FLOPs than the baseline against 62% for mixed-depth training throughout (for the 4B configuration (Eq."
+      }
+    },
+    {
+      "point": "跨循环路由重放把混合深度更新耗时降低 11.7%，准确率无可测变化。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Cross-Loop Route Replay",
+        "quote": "Update time falls by 11.7% over the mixed-depth training phase and by 19.6% at fixed 𝑘= 4, with expert and all-to-all call counts unchanged."
+      }
+    },
+    {
+      "point": "末循环 KV 缓存在四循环时把注意力 KV 内存保持在单循环水平，同时保留大部分额外循环收益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.3. Last Loop KV-Cache Inference",
+        "quote": "The scheme requires no retraining and keeps attention KV memory at its one-loop size at every 𝑘."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "GDP-Hybrid-4B（约 4B 稠密混合模型，1T token）与 GDP-Hybrid-30B-A3B（约 30B 总参、3B 激活 MoE，300B token），各自与同数据、同 token 预算的非循环基线对比；十任务平均。",
+      "result": "单循环十任务平均：4B 为 65.13 对基线 65.65（低 0.52），30B-A3B 为 66.08 对 65.04（高 1.04）；四循环分别提升 7.25 与 4.75 分。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Main Results",
+        "quote": "On GDP-Hybrid-4B, its ten-task average of 65.13 is 0.52 points below the non-recurrent baseline’s 65.65."
+      }
+    },
+    {
+      "setting": "GPT-0.5B 消融：比较自适应 delta 与 replace、residual、delta 三种状态更新规则。",
+      "result": "自适应 delta 是唯一在 k=1 匹配基线且在每个循环数损失最低的规则；delta 次之但落后 0.006–0.007；无参数规则最差，replace 的单循环损失最高且四到五循环损失上升。",
+      "evidence": {
+        "page": 11,
+        "section": "6.1. Adaptive Delta versus Alternative State Updates",
+        "quote": "Adaptive Delta versus Alternative State Updates Adaptive delta is the only state update rule that matches the baseline at 𝑘= 1, and it achieves the lowest loss at every loop count (Figure 4a)."
+      }
+    },
+    {
+      "setting": "GPT-0.5B 消融：同步均匀采样、独立 rank 采样、加权采样与单循环 rank 覆盖在相同边际分布下的对比。",
+      "result": "同一次更新覆盖的深度越多损失越低；独立 rank 采样单循环损失最低（1.6774）但步时增加约 36%；15% 覆盖在同步步时下把单循环损失从 1.6871 降到 1.6830。",
+      "evidence": {
+        "page": 12,
+        "section": "6.3. Synchronized versus Independent-Rank Loop Sampling",
+        "quote": "Independent-rank sampling gives the lowest loss but increases step time by about 36%."
+      }
+    },
+    {
+      "setting": "GPT-0.5B 消融：混合深度训练从 0%、25%、50%、75% 训练 token 处开始。",
+      "result": "全程混合深度估计为基线训练算力的 1.79 倍；从 25%、50%、75% 开始分别降到 1.60、1.40、1.20 倍，并保留五循环改进的 97%、90%、84%；75% 起点单循环损失仍低于基线。",
+      "evidence": {
+        "page": 13,
+        "section": "6.5. Delayed Mixed-Depth Training",
+        "quote": "Starting it after 25%, 50%, or 75% of training tokens lowers this to 1.60×, 1.40×, and 1.20×, while retaining 97%, 90%, and 84% of the five-loop improvement over the baseline."
+      }
+    },
+    {
+      "setting": "GPT-0.5B 消融：在 75% 切换处加入零初始化循环条件化调制。",
+      "result": "单循环损失从 1.6748 微降到 1.6739，k=2 降 0.009、k=5 降 0.022，一到五循环损失降幅从 0.038 增至 0.059；五循环验证损失 1.6147 低于从头混合深度的 1.6273。",
+      "evidence": {
+        "page": 13,
+        "section": "6.6. Loop-Conditioned Modulation",
+        "quote": "One-loop loss moves from 1.6748 to 1.6739, while loss falls by 0.009 at 𝑘= 2 and by 0.022 at 𝑘= 5, increasing the loss reduction from one to five loops from 0.038 to 0.059."
+      }
+    },
+    {
+      "setting": "Koi-4B：GDP-Hybrid-4B 架构上应用完整配方，7T token 预训练、50B token 256K 上下文中期训练、SFT 与 200 步 RLVR；按 Artificial Analysis Intelligence Index v4.1 评测，无匹配非循环基线。",
+      "result": "单检查点指数估计从单循环 18 升到二、三、四循环的 26、28、29；单循环与 Qwen3.5-4B 相当，四循环比总参约 6.5 倍的 Gemma4-26B-A4B 高 3 分。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2. Inference-Time Depth Scaling",
+        "quote": "Inference-Time Depth Scaling Koi-4B’s AA-Index v4.1 estimate rises with every additional loop, from 18 at 𝑘= 1 to 26, 28, and 29 at 𝑘= 2, 3, 4 (Figure 3)."
+      }
+    },
+    {
+      "setting": "Koi-4B 末循环 KV 缓存与逐循环 KV 缓存对比，k=2、3、4，65,536 token 输出上限。",
+      "result": "四循环时相对逐循环缓存分数变化为 0–3%，AA-Omniscience 非幻觉项反而提升；十个基准中九个输出 token 更少；注意力 KV 内存从 2.5 倍降到 1 倍。",
+      "evidence": {
+        "page": 11,
+        "section": "5.3. Last Loop KV-Cache Inference",
+        "quote": "At four loops, score reductions relative to per-loop caching range from 0–3%, while AA-Omniscience non-hallucination improves."
+      }
+    },
+    {
+      "setting": "GDP-Hybrid-4B 推理延迟：vLLM 0.20.2、单张 H100 80GB、BF16、batch size 1、1024 prompt token、128 生成 token。",
+      "result": "单循环 ELR 的 TTFT 与逐 token 解码延迟匹配非循环基线；四循环达基线 TTFT 的 2.33 倍、解码延迟的 2.06 倍；三循环以 1.87 倍 TTFT 获得一到四循环准确率增益的 96%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2. Main Results",
+        "quote": "Each additional loop repeats only the recurrent block, reaching 2.33× baseline TTFT and 2.06× baseline decode latency at four loops for GDP-Hybrid-4B."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "第二循环之后收益递减，作者认为与后续循环出现在更少训练样本中一致，但未测试重新加权循环次数分布能否恢复收益。",
+      "evidence": {
+        "page": 15,
+        "section": "8. Conclusion",
+        "quote": "Gains diminish after the second loop, which is consistent with later loops appearing in fewer training examples, but we have not tested whether reweighting the loop-count distribution recovers them."
+      }
+    },
+    {
+      "point": "条件化在中间深度缩小了与固定深度专家的差距，但在端点没有，作者未分离原因。",
+      "evidence": {
+        "page": 15,
+        "section": "8. Conclusion",
+        "quote": "Conditioning closes most of the gap to fixed-depth specialists at intermediate depths but not at the endpoints, and we have not isolated why."
+      }
+    },
+    {
+      "point": "服务设置固定每个请求的循环次数；与按请求或按 token 自适应深度结合、以及后训练 MoE 变体是后续工作。",
+      "evidence": {
+        "page": 15,
+        "section": "8. Conclusion",
+        "quote": "Our serving setting fixes the loop count per request; combining ELR with per-request or per-token adaptive depth, which budget conditioning complicates, and post-training the MoE variant are the next steps."
+      }
+    },
+    {
+      "point": "Koi-4B 没有匹配的非循环基线，其单循环准确率只能与同规模开放模型比较，而非同数据训练的模型。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1. Experimental Setup",
+        "quote": "Unlike Section 4, this run has no matched non-recurrent baseline, so its one-loop accuracy is compared to open models of similar size rather than to a model trained on the same data."
+      }
+    },
+    {
+      "point": "末循环 KV 缓存在 GDPval 上更多任务超时失败（k=2、3、4 分别 13、29、52 次，逐循环缓存为 1、6、12 次），且每任务多 17–19% 的 agent 轮次，因此未报告其 AA-Index 综合分。",
+      "evidence": {
+        "page": 24,
+        "section": "C.2. Last-Loop KV-Cache Results",
+        "quote": "Last-loop KV fails more of the 220 tasks, mostly by timeout: 13, 29, and 52 failures at 𝑘= 2, 3, 4, against 1, 6, and 12 with per-loop caches."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主实验仅覆盖 4B 稠密与 30B-A3B MoE 两种混合骨干，未验证纯 Transformer 或更大规模下的单循环持平是否成立。",
+    "Wiki 推断：Koi-4B 的指数分数来自作者自建评测框架而非 Artificial Analysis 官方，跨模型比较可能受评测实现差异影响。",
+    "Wiki 推断：跨循环路由重放假设首循环路由在后续循环仍有用，实测单 token 在第四循环仅保留 53% 的首循环专家，该假设在更深循环或不同 MoE 配置下的稳健性未被检验。",
+    "Wiki 推断：末循环 KV 缓存未在 GDPval 上给出可比的 Elo 或综合指数，其在高延迟敏感 agent 任务上的代价尚不完整。"
+  ],
+  "concepts": [
+    "Elastic Latent Recurrence",
+    "one-loop tax",
+    "adaptive-delta update",
+    "mixed-depth training",
+    "cross-loop route replay",
+    "last-loop KV caching"
+  ],
+  "research_questions": [
+    "如何训练循环语言模型，使单循环端点与同规模非循环基线持平，同时保留增加循环带来的准确率增益？",
+    "哪些训练与架构选择决定单循环端点能否在混合深度训练中存活？",
+    "弹性深度能否以较低额外训练算力在预训练后期获得，并在 MoE 与推理服务中降低成本？"
+  ],
+  "study_questions": [
+    "什么是 one-loop tax，为什么它会使单独训练的非循环模型在延迟敏感场景中仍优于弹性深度模型？",
+    "自适应 delta 更新与同一步内混合循环次数分别解决单循环保持中的哪个问题，消融如何支持这两点？",
+    "延迟混合深度训练、跨循环路由重放与末循环 KV 缓存各自以什么代价换取什么收益，这些代价在什么条件下可能不再可接受？"
+  ],
+  "audit_notes": [
+    "修正 method[1] 的 evidence：原 quote 在 page 4 未逐字出现（原文为带公式编号的展示公式），改为 page 4 可验证的短句。",
+    "作者单位映射：原文 page 1 仅给出 {fladhak,shantanua}@nvidia.com 与 NVIDIA 版权声明，未逐人标注单位；将全部作者映射改为 explicit 缺乏逐人证据，但卡片未提供其他可选状态，故保留并标注为需人工复核。",
+    "related_work 中 Huginn 的 ARC-Easy 数字 34.9 对 46.4 与 800B token 在 page 1 原文可验证，保留。",
+    "related_work 中 Parcae 的“循环深度模型在非循环模型可容忍的学习率下发散”在 page 2 原文可验证（“recurrent-depth models have been reported to diverge at learning rates that non-recurrent models tolerate”），但卡片 evidence 指向 page 1 的 Parcae 单循环/八循环句，未覆盖发散主张；保留原 evidence 并标注该 limitation 的第二部分需补充 page 2 证据。",
+    "related_work 中 Retrofitted Recurrence 与 Relaxed Recursive Transformers 的 limitation “需要架构改动或优化器重启”在 page 14 原文为“with no architectural change or optimizer restart”，是 ELR 的对比陈述，可支持该 limitation，保留。",
+    "advantages[2] 的 basis 为 claimed：原文 page 2 的 16% 与 62% 是估计值（“estimated”），且 62% 对应全程混合深度，卡片表述与原文一致，保留 claimed。",
+    "experiments 中 Koi-4B 的“单循环与 Qwen3.5-4B 相当”在 page 10 原文为“on par with Qwen3.5-4B”，保留；“四循环比总参约 6.5 倍的 Gemma4-26B-A4B 高 3 分”在 page 10 原文可验证，保留。",
+    "author_limitations 中末循环 KV 缓存的 GDPval 超时次数与 agent 轮次增加在 page 24 原文可验证，保留。",
+    "wiki_limitations 均为 Wiki 推断，未增加原文外事实，保留。"
+  ],
+  "audit_issues": []
+}

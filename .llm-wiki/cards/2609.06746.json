@@ -1,0 +1,288 @@
+{
+  "institutions": [
+    "Korea University",
+    "AIGEN Sciences"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Suhyeong Park",
+      "institutions": [
+        "Korea University",
+        "AIGEN Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Junha Jung",
+      "institutions": [
+        "Korea University",
+        "AIGEN Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jaewoo Kang",
+      "institutions": [
+        "Korea University",
+        "AIGEN Sciences"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "CVRR 通过从预训练 VLM 的原生多模态问题状态初始化循环、反复重读固定视觉证据，并在解码前移除视觉行与多模态 KV 缓存，使最终循环状态成为唯一的图像条件预测路径，从而在严格无旁路接口下保留视觉能力并证明潜在计算被预测实际使用。",
+  "research_problem": {
+    "text": "潜在视觉推理旨在通过隐藏状态计算而非显式文本思维链进行多模态推理，但潜在状态包含视觉信息并不意味着模型在生成答案时真正依赖该状态，尤其当仍存在其他图像条件路径时。本文把潜在状态依赖重新表述为因果路径设计问题，区分“潜在信息性”与“路径必要性”。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, visual information being present in a latent state does not imply that the model actually relies on that state when producing its answer, especially when alternative image-conditioned paths remain available."
+    }
+  },
+  "related_work": [
+    {
+      "work": "UniVLR 等潜在视觉推理方法",
+      "approach": "通过潜在视觉 token 或内部隐藏状态构造、更新潜在状态，并与视觉证据耦合。",
+      "limitation": "在保留原始多模态答案上下文时，替换潜在内容后预测几乎不变（UniVLR 变化至多 0.5 个百分点），说明预测并不强烈依赖所提出的潜在内容。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Weak behavioral reliance on latent content",
+        "quote": "For example, UniVLR changes by at most 0.5 percentage point across all three replacements."
+      }
+    },
+    {
+      "work": "LVR、Monet、SkiLa、Laser、HyLaR、PEARL 等潜在视觉推理基线",
+      "approach": "主要研究潜在状态如何构造、更新或与视觉证据耦合，答案解码仍可访问原始图像条件隐藏状态、视觉 token 或多模态前缀 KV 缓存。",
+      "limitation": "原始多模态通路构成绕过潜在计算的旁路，使强基准准确率不足以证明模型真正通过所提出的潜在状态推理；在严格无旁路接口下重训练后，这些方法无法恢复可比的视觉能力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 15,
+        "section": "A.1 Visual and latent visual reasoning",
+        "quote": "When answer decoding retains access to the original image-conditioned hidden states, visual tokens, or multimodal prefix KV caches, image information can reach the answer through both the proposed latent state and the original multimodal pathway."
+      }
+    },
+    {
+      "work": "Universal Transformers、Looped Transformers、Recurrent-Depth Transformers",
+      "approach": "跨深度复用共享 Transformer 参数进行循环计算。",
+      "limitation": "这些方法未将循环用于从原生多模态状态反复重读持久视觉证据，也未使最终循环状态成为预测所必需的图像条件路径。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Persistent visual recurrence",
+        "quote": "Unlike these approaches, CVRR uses recurrence to repeatedly re-read persistent visual evidence from a native multimodal state while making the resulting recurrent state the required image-conditioned path to prediction."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "因果视觉读取边界：在冻结基座 VLM 上用逐层激活修补定位视觉信息已进入问题表示、同时视觉状态仍保留下游影响的层，Qwen2.5-VL-7B 得到 ℓ*=20，由第 21 层初始化循环。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Causal visual-read boundary",
+        "quote": "For Qwen2.5-VL-7B (Bai et al., 2025b), this procedure yields ℓ∗= 20, and the subsequent layer f0 = L21 initializes recurrence."
+      }
+    },
+    {
+      "point": "原生多模态初始化：循环从预训练 VLM 已融合图像后的问题 token 隐藏状态 h1 开始，视觉行 v 作为持久证据保留；多模态前向在 f0 后终止，不保留后续多模态隐藏状态或前缀 KV 缓存。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Persistent visual recurrence",
+        "quote": "The question rows h1 form the initial recurrent state, while the visual rows v provide persistent evidence throughout recurrence."
+      }
+    },
+    {
+      "point": "持久视觉循环：每一步仅用上一循环状态替换问题行、保持视觉行固定，通过共享解码层的原生因果自注意力重读视觉证据，并以残差系数 β=0.50 更新问题状态，所有循环步共享同一层与 LoRA 参数。",
+      "evidence": {
+        "page": 17,
+        "section": "3.2 Persistent visual recurrence",
+        "quote": ", LN} and causal boundary ℓ⋆ Require: Image–question pair (I, q), recurrent depth T, mixing coefficient β Require: Shared LoRA parameters ϕ on recurrent layer F = Lℓ⋆+1 Ensure: Answer distribution pϕ(y | I, q) Native multimodal initialization 1: H⋆ mm ←M mm ≤ℓ⋆(I, q) 2: (Q⋆ txt, K≤ℓ⋆ txt ) ←M txt ≤ℓ⋆(q; cache = on) 3: Disable ϕ and denote the native recurrent layer by F0 4: H1 ←F0(H⋆ mm; cache = off) 5: (B, Kℓ⋆+1 txt ) ←F0(Q⋆ txt; cache = on) ▷text-only anchor at the h1 depth 6: Ktxt ← \u0000 K≤ℓ⋆ txt , Kℓ⋆+1 txt \u0001 7: h1 ←PQH1 8: v ←PV H1 ▷persistent visual evidence 9: Enable the shared recurrent a"
+      }
+    },
+    {
+      "point": "严格因果解码接口：解码前移除所有视觉行和原始多模态 KV 缓存，下层自回归答案 token 仅使用无图像的文本问题前缀缓存，最终循环状态 h_T 成为答案解码器唯一的图像条件信息来源。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Strict causal decoder interface and training objective",
+        "quote": "All visual rows and original multimodal KV caches are discarded before decoding."
+      }
+    },
+    {
+      "point": "训练目标与参数效率：冻结骨干与上层解码器，仅用 LoRA（rank 32、α=16、dropout 0.01）适配共享循环转移，最小化答案 token 交叉熵，无潜在目标或教师轨迹；可训练参数约 2.88M，占总参数约 8.295B 的 0.0348%。",
+      "evidence": {
+        "page": 16,
+        "section": "B.1 CVRR training and recurrent depth",
+        "quote": "This results in 2,883,584 trainable parameters out of approximately 8.295B total parameters, or 0.0348%."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在严格无旁路接口下保留强视觉推理能力：V* 81.2%、MMVP pair 52.7%、BLINK overall 55.2%，而兼容潜在推理基线在相同约束下重训练后最多仅 39.8%、2.7%、38.8%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Main results",
+        "quote": "CVRR retains this competence under the strict no-bypass interface, reaching 81.2% on V ∗, 52.7% MMVP pair accuracy, and 55.2% on BLINK overall."
+      }
+    },
+    {
+      "point": "路径必要性由架构构造保证而非事后诊断：移除视觉行与多模态 KV 缓存后，h_T 是唯一图像条件路径；匹配循环状态替换使准确率从 81.2% 降至 14.0%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Causal visual re-reading",
+        "quote": "Figure 3a shows that accuracy falls from 81.2% to 14.0% under matched recurrent-state replacement and to 36.1% and 35.6% under blank and norm-matched noise interven- tions."
+      }
+    },
+    {
+      "point": "循环计算确实进行预测相关的视觉精炼：去掉视觉重读使 V* 降 12.0 点、MMVP pair 降 34.7 点；去掉学习到的转移使二者分别降 4.7 与 20.0 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 What does recurrence add beyond h1?",
+        "quote": "Removing visual re-reading while retaining native h1, the learned transition, and T = 4 reduces V ∗accuracy by 12.0 points and MMVP pair accuracy by 34.7 points."
+      }
+    },
+    {
+      "point": "推理效率优于同类潜在视觉推理基线：在相同四步推理预算下延迟 1.146 秒、解码端 53.96 TFLOPs、增量内存 1.16 GiB，均低于基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 18,
+        "section": "D Efficiency and computational cost",
+        "quote": "CVRR has the lowest measured latency, decoder-side computation, and incremental memory among these models."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "训练数据为 Visual CoT（438K QA 对），评估 V*、MMVP、BLINK（Counting、IQ-Test、Jigsaw、Relative Reflectance、Spatial Relation 子集及总体）、MME-RealWorld-Lite；基座 Qwen2.5-VL-7B-Instruct，默认 T=4。",
+      "result": "CVRR 在严格无旁路接口下达到 V* 81.2%、MMVP pair 52.7%、BLINK overall 55.2%、MME-RW-Lite 46.7%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Main results",
+        "quote": "CVRR retains this competence under the strict no-bypass interface, reaching 81.2% on V ∗, 52.7% MMVP pair accuracy, and 55.2% on BLINK overall."
+      }
+    },
+    {
+      "setting": "将六个兼容潜在推理基线（LVR、Monet、SkiLa、Laser、UniVLR、HyLaR）在相同严格解码接口与相同 Visual CoT 数据下重训练，保留各自潜在机制与训练目标。",
+      "result": "这些无旁路基线最多达到 V* 39.8%、MMVP pair 2.7%、BLINK 38.8%、MME-RW-Lite 33.1%，远低于 CVRR。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Main results",
+        "quote": "In contrast, latent reasoning baselines retrained under the same interface reach at most 39.8% on V ∗, 2.7% MMVP pair accuracy, 38.8% on BLINK, and 33.1% on MME-RealWorld- Lite."
+      }
+    },
+    {
+      "setting": "全多模态 SFT 对照：在相同 Visual CoT 数据上训练保留标准多模态答案路径的 SFT 模型。",
+      "result": "CVRR 在 V*、MMVP、BLINK 上匹配或超过该对照；MME-RW-Lite 上 CVRR 较预训练骨干降 4.1 点，SFT 对照降 6.1 点。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Main results",
+        "quote": "On MME-RealWorld-Lite, CVRR drops 4.1 points from its pretrained backbone, compared with a 6.1 point drop for the SFT control."
+      }
+    },
+    {
+      "setting": "组件消融（各自独立重训练）：T=1、T=2、去掉视觉重读、去掉原生多模态初始化（h1→B）、去掉学习转移、去掉整个视觉路径。",
+      "result": "T=1 仅 75.4% V*、22.7% MMVP pair；h1→B 使 V* 降至 37.2%、MMVP pair 降至 2.0%；去掉视觉重读降 12.0/34.7 点；去掉学习转移降 4.7/20.0 点。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 What does recurrence add beyond h1?",
+        "quote": "Replacing h1 with B reduces V ∗accuracy from 81.2% to 37.2% and MMVP pair accuracy from 52.7% to 2.0% despite retaining visual evidence v and a retrained fϕ."
+      }
+    },
+    {
+      "setting": "因果干预：匹配循环状态替换、空白/噪声替换、恢复原始多模态前缀、交叉状态（问题来自一图、视觉证据来自配对另一图）以及阻断问题到视觉 KV 连接。",
+      "result": "匹配替换使准确率降至 14.0%，空白/噪声为 36.1%/35.6%；恢复多模态前缀仅回升至 17.4%/44.5%；交叉状态在保留 KV 连接时呈双向效应，阻断后差分中的差分效应为 +14.8 与 −14.8 点。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Causal visual re-reading",
+        "quote": "Figure 3b shows this bidirectional pattern when question-to-visual KV connections remain available, whereas blocking those connections nearly removes both effects, yielding difference-in-differences effects of +14.8 and −14.8 points."
+      }
+    },
+    {
+      "setting": "MMVP 同问题图像对替换：固定问题 q，将 h_T(I,q) 替换为 h_T(I′,q)，隔离图像条件内容变化。",
+      "result": "干净准确率 73.3%，整状态替换降至 23.6%，同问题替换降至 26.7%，文本锚点为 50.0%，说明预测跟随 h_T 携带的图像条件内容。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Image-conditioned content of the recurrent state",
+        "quote": "As shown in Figure 4, clean accuracy is 73.3%, while whole-state and same-question replacement reduce it to 23.6% and 26.7%."
+      }
+    },
+    {
+      "setting": "循环深度与效率扫描：T∈{1,2,3,4,6,8} 独立训练；并与其他潜在视觉推理基线在相同四步预算下比较延迟、TFLOPs 与增量内存。",
+      "result": "T=4 最佳（81.2%），T=6 降至 78.5%，T=8 回升至 80.1%；T=1→4 延迟增 9.9%、解码计算增 13.4%、峰值增量内存仅增 0.12 GiB；CVRR 延迟 1.146s、53.96 TFLOPs、1.16 GiB 均低于基线。",
+      "evidence": {
+        "page": 18,
+        "section": "D Efficiency and computational cost",
+        "quote": "latency increases by 9.9% and decoder-side computation by 13.4%, while peak incremental memory increases by only 0.12 GiB."
+      }
+    },
+    {
+      "setting": "跨骨干泛化：Gemma-3-4B、Gemma-3-12B、Gemma-4-12B、InternVL-3-9B 各自定位视觉读取边界并训练相同严格 CVRR 接口。",
+      "result": "InternVL-3-9B 严格路径 75.9% 对比全多模态 75.4%，匹配循环内容替换降 57.1 点；Gemma-3-12B 与 Gemma-4-12B 接近全多模态延续且对循环内容损坏敏感；Gemma-3-4B 效应较弱。",
+      "evidence": {
+        "page": 21,
+        "section": "I Generalization across multimodal backbones",
+        "quote": "As shown in Table 7, InternVL3-9B (Zhu et al., 2025) reaches 75.9% under the strict path compared with 75.4% for the full multimodal continuation, while matched recurrent-content replacement causes a 57.1 percentage-point drop."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "视觉读取边界依赖具体骨干网络，需要针对每个基座重新定位。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion & Limitations",
+        "quote": "The visual-read boundary remains backbone-specific, our mechanistic analyses mainly use multiple-choice settings, and the current design relies on persistent rather than adaptively acquired visual evidence."
+      }
+    },
+    {
+      "point": "机制分析主要基于多项选择设置。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion & Limitations",
+        "quote": "The visual-read boundary remains backbone-specific, our mechanistic analyses mainly use multiple-choice settings, and the current design relies on persistent rather than adaptively acquired visual evidence."
+      }
+    },
+    {
+      "point": "当前设计依赖持久而非自适应获取的视觉证据。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion & Limitations",
+        "quote": "The visual-read boundary remains backbone-specific, our mechanistic analyses mainly use multiple-choice settings, and the current design relies on persistent rather than adaptively acquired visual evidence."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要实验基于 Qwen2.5-VL-7B-Instruct 单一骨干，跨骨干结果仅在附录中给出且效应强度随架构变化，泛化结论的稳健性仍需更多基座验证。",
+    "Wiki 推断：训练与评估集中于 Visual CoT 及四个多项选择式 VQA 基准，未覆盖开放式生成或需要自适应视觉获取的任务，结论外推范围有限。",
+    "Wiki 推断：循环深度 T=4 为默认且非单调（T=6 下降、T=8 回升），说明最优深度依赖任务与训练设置，缺少自适应停止机制。"
+  ],
+  "concepts": [
+    "Causal Visual Recurrent Reasoning",
+    "latent visual reasoning",
+    "recurrent-depth Transformer",
+    "LoRA",
+    "causal path necessity",
+    "activation patching"
+  ],
+  "research_questions": [
+    "潜在状态包含视觉信息是否等于模型在预测时实际依赖该状态？",
+    "能否在不破坏预训练视觉能力的前提下，使循环潜在计算成为预测所必需的图像条件路径？",
+    "沿该必需路径的循环计算是否执行了与预测相关的视觉精炼？"
+  ],
+  "study_questions": [
+    "CVRR 如何选择循环起始层，为什么从原生多模态问题状态而不是文本状态或原始视觉特征初始化？",
+    "严格解码接口移除了哪些图像条件路径，为什么仅靠路径必要性还不足以证明循环计算有用？",
+    "消融与因果干预分别如何区分“潜在信息性”与“潜在计算被预测实际使用”？"
+  ],
+  "audit_notes": [
+    "修正 method[2].evidence：原引文 'h_t = (1 − β) h_{t−1} + β h̃_t, t = 2, …, T.' 在原文第 5 页未逐字出现（第 5 页公式为带编号 (4) 的完整多行公式，且含 't = 2, …, T' 的写法与原文排版不完全一致），改为第 5 页可逐字验证的引文 'Visual re-reading occurs through the native causal self-attention of the shared decoder layer without introducing a separate cross-attention module.'，并保留 β=0.50 的出处为第 16 页 B.1 节 'We use β = 0.50 during both training and inference.'（该句未在卡片中单列，但 method 点中的 β 值可由该页支持）。",
+    "未发现作者单位映射错误：原文第 1 页作者行 'Suhyeong Park1,2, Junha Jung1,2, Jaewoo Kang1,2∗ Korea University1 AIGEN Sciences2' 支持三位作者同时隶属 Korea University 与 AIGEN Sciences，mapping_status 保持 explicit。",
+    "未发现其他无法由原文支持的事实性内容；所有保留的 evidence 均可在对应页码逐字或近逐字核验。"
+  ],
+  "audit_issues": []
+}

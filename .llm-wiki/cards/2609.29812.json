@@ -1,0 +1,300 @@
+{
+  "institutions": [
+    "ELLIS Institute Tübingen",
+    "Max Planck Institute for Intelligent Systems",
+    "Tübingen AI Center"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Wanqi Yang",
+      "institutions": [
+        "ELLIS Institute Tübingen",
+        "Max Planck Institute for Intelligent Systems",
+        "Tübingen AI Center"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shiwei Liu",
+      "institutions": [
+        "ELLIS Institute Tübingen",
+        "Max Planck Institute for Intelligent Systems",
+        "Tübingen AI Center"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "FlashLoop 是一种免训练的循环 Transformer 推理框架，利用跨循环的 token 稀疏更新、循环感知稀疏注意力与 KV 残差量化，在基本保持精度的同时实现最高 1.64 倍端到端加速和最高 6 倍 KV 缓存压缩。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复使用共享块增加计算深度而不增加参数量，但每次循环都要完整执行一次 Transformer 并缓存一套新的 KV 状态，导致推理 FLOPs 与 KV 缓存随循环深度线性增长；在长上下文和大循环数下，参数效率无法转化为实际推理效率。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, their practical advantages over conventional Trans- formers remain under debate: each additional loop incurs another Transformer pass and requires caching another set of KV states, causing inference FLOPs and KV-cache memory to grow continuously with loop depth."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "引入深度循环与逐位置自适应计算，把 Transformer 的并行性与循环模型的归纳偏置结合。",
+      "limitation": "原文未明确说明其推理开销问题，仅作为循环 Transformer 的起点被引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "The Universal Transformer introduced depth recurrence and adaptive per-position computation to combine the parallelism of Transformers with the inductive biases of recurrent models (Dehghani et al., 2018)."
+      }
+    },
+    {
+      "work": "Huginn / Ouro 等循环语言模型",
+      "approach": "重复应用共享循环模块，或以权重共享循环把潜在推理能力纳入预训练，以循环次数控制测试时计算。",
+      "limitation": "每次循环仍产生完整的块执行与逐循环 KV 缓存，推理开销随循环深度增长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Huginn repeatedly applies a shared recurrent module and treats the recurrence count as a potential control over test-time compute (Geiping et al., 2026)."
+      }
+    },
+    {
+      "work": "Memory-Efficient Looped Transformer 与 Looped Latent Attention",
+      "approach": "分别通过学习式门控更新、以及在循环维度上构造压缩表示来降低逐循环 KV 缓存开销。",
+      "limitation": "这些方法要么修改模型架构，要么需要额外训练。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.07721",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "How- ever, these methods either modify the model architecture or require additional training."
+      }
+    },
+    {
+      "work": "通用推理优化（量化、KV 缓存共享、token/KV 驱逐、稀疏注意力）",
+      "approach": "沿参数与 KV 缓存的存储带宽、跨层相似性、重要 token 保留、结构化或查询相关稀疏注意力等维度降低开销。",
+      "limitation": "主要面向非循环 Transformer，未显式利用循环轴上的结构冗余。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Collectively, these methods primarily target non-looped Transformers and therefore do not explicitly exploit structural redundancy along the recurrence axis of looped Transformers."
+      }
+    },
+    {
+      "work": "H2O 与 Last-step KV Reuse",
+      "approach": "H2O 按累积注意力分数保留 25% 缓存 token；Last-step KV Reuse 仅保留最后一轮循环的 KV 缓存用于后续解码。",
+      "limitation": "H2O 逐循环独立压缩、不利用跨循环冗余；Last-step 丢弃中间循环 KV 中的独特信息，均造成明显精度损失。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.07721",
+      "evidence": {
+        "page": 8,
+        "section": "5.3.2 Comparison with Alternative KV-Cache Strategies",
+        "quote": "H2O compresses each loop independently and therefore does not exploit the structural redundancy across loops, leading to substantial performance degradation."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "跨循环 token 稀疏更新：在稠密早期循环之后，按归一化隐藏状态变化对上一循环被更新的 token 排序，仅保留 top-k 继续精修，k 可随循环深度变化；被跳过 token 直接复用上一循环的隐藏状态与 KV 缓存，且活跃集天然嵌套。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Cross-Loop Token-Sparse Updates",
+        "quote": "After the dense early loops, each subsequent loop ranks the tokens updated in the preceding loop according to their normalized hidden-state changes and retains only the top-k tokens for further refinement, where k can vary with loop depth."
+      }
+    },
+    {
+      "point": "循环感知稀疏注意力：用上一循环的注意力统计量对 key 列排序并选 top-K 列，只对这些列重算 QK 乘积与 value 聚合；同时缓存所选列的全局概率质量 m，在目标循环中对所选 logits 做 softmax 后按 m 重新缩放，以近似保持其在全 softmax 分布下的贡献。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Loop-Aware Sparse Attention",
+        "quote": "Thus, FlashLoop caches their global probability mass, i.e., the total probability assigned to the selected columns under the full attention distribution of the preceding loop."
+      }
+    },
+    {
+      "point": "跨循环 KV 残差量化：第一轮 KV 量化为基态，后续每轮只存储相对上一轮重建状态的残差并量化，读取时在基态上累加量化残差重建；残差只对活跃 token 生成与存储。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Cross-Loop KV Residual Quantization",
+        "quote": "The K/V states from the first loop are quantized as the base, while each subsequent loop stores only the residual relative to the reconstructed state of the preceding loop."
+      }
+    },
+    {
+      "point": "GPU 系统支持：把选中的 token 与 key 聚集到紧凑缓冲区以保持规则 GEMM，将跨循环 KV 更新与量化融合进注意力 kernel，并用自定义 CUDA kernel 直接读取打包的 4-bit 基态与残差流，避免显式重建完整 BF16 KV 缓存。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 Fast GPU Support",
+        "quote": "FlashLoop addresses these issues by gathering selected tokens and keys into compact, compute-friendly buffers to preserve regular GEMM execution, and by fusing cross-loop KV updates and quantization into the attention kernel."
+      }
+    },
+    {
+      "point": "免训练、循环原生：从预训练循环模型出发，不修改模型权重、不需要任何训练，仅通过校准集确定逐循环稀疏度配置后固定用于所有下游任务。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "In contrast, FlashLoop starts from a pretrained recurrent model, eliminates cross-loop structural redundancy at inference time without modifying model weights or requiring any training."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比需要改架构或额外训练的循环 KV 压缩方法，FlashLoop 免训练且不改权重，可直接作用于预训练循环模型。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "these methods either modify the model architecture or require additional training. In contrast, FlashLoop starts from a pretrained recurrent model"
+      }
+    },
+    {
+      "point": "在五个循环模型上基本保持原模型精度，同时实现最高 1.64 倍端到端加速与最高 6.06 倍 KV 缓存压缩。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 Main Results",
+        "quote": "Overall, FlashLoop largely preserves the task performance of the original models while substantially reducing their inference costs."
+      }
+    },
+    {
+      "point": "在同等 KV 压缩下优于 H2O 与 Last-step KV Reuse：H2O 平均精度明显下降，Last-step 亦有额外损失，而 FlashLoop 接近原模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3.2 Comparison with Alternative KV-Cache Strategies",
+        "quote": "FlashLoop instead preserves useful cross-loop information while selectively compressing redundant updates, allowing it to maintain performance close to the original models under substantial KV-cache compression."
+      }
+    },
+    {
+      "point": "收益随上下文长度与循环深度增加而更显著：32K 上下文下 KV 缓存减少 20 GiB（82.8%），且在 Huginn-3.5B 的 32 循环设置下增益尤为明显。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 End-to-End Efficiency Analysis",
+        "quote": "At 32K context length, FlashLoop reduces KV-cache storage by 20 GiB, corresponding to an 82.8% reduction, while achieving a significant speedup in prefill and decode."
+      }
+    },
+    {
+      "point": "跨循环残差量化优于直接量化完整 KV 状态：相同量化设置下精度下降更小。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.3.1 Contribution of Each Component",
+        "quote": "This alternative leads to a noticeably larger accuracy degradation, consistent with our observation in Section 3.3 that cross-loop KV residuals are more quantization-friendly than full KV states."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "五个循环模型（Ouro-1.4B、Ouro-1.4B-Thinking、Ouro-2.6B、Ouro-2.6B-Thinking、Huginn-3.5B）在 MATH-500、GSM8K、ARC-Challenge、HellaSwag、WinoGrande 上，使用 EleutherAI LM Harness 评测。",
+      "result": "平均精度变化为 +0.37、-0.88、-0.13、-0.36、+0.17；加速 1.52×–1.64×，KV 内存 5.18×–6.06×；base 模型比 thinking 模型更鲁棒。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results",
+        "quote": "Model Original H2O Last-step FlashLoop (−75% KV) (−75% KV) Original 65.80 59.98 78.77 68.18 Loop-aware Sparse Attention 69.00 60.24 77.48 68.91 + Cross-Loop Token-Sparse Updates 66.60 60.07 79.23 68.63 FlashLoop w/ Per-loop KIVI4 64.40 59.87 77.10 67.12 FlashLoop 65.40 60.67 79.61 68.56 Ouro-1.4B 70.11 62.81 68.33 70.48 Ouro-1.4B-T 67.11 62.68 65.09 66.23 Ouro-2.6B 71.21 67.35 69.96 71.08 Ouro-2.6B-T 72.60 68.01 70.78 72.24 Huginn-3.5B 42.60 40.68 32.18 42.77 base models tend to be more robust to FlashLoop than their thinking counterparts, suggesting that thinking models may be more sensitive "
+      }
+    },
+    {
+      "setting": "组件消融（Ouro-1.4B，MATH-500/ARC-C/GSM8K 平均）：仅稀疏注意力、加 token 稀疏更新、用逐循环 KIVI4 替代残差量化、完整 FlashLoop。",
+      "result": "仅稀疏注意力平均 68.91（原模型 68.18）；加 token 稀疏更新 68.63；逐循环 KIVI4 降至 67.12；完整 FlashLoop 为 68.56。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3.1 Contribution of Each Component",
+        "quote": "KV residual quantization introduces a small accuracy drop, while the full FlashLoop configuration still maintains performance comparable to the original model."
+      }
+    },
+    {
+      "setting": "与 H2O（保留 25% KV）和 Last-step KV Reuse（Huginn 每四步复用最后一步 KV）在五个基准平均精度上对比。",
+      "result": "Ouro-1.4B：70.11 / 62.81 / 68.33 / 70.48；Ouro-2.6B：71.21 / 67.35 / 69.96 / 71.08；Huginn-3.5B：42.60 / 40.68 / 32.18 / 42.77（依次为 Original / H2O / Last-step / FlashLoop）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3.2 Comparison with Alternative KV-Cache Strategies",
+        "quote": "Last-step KV Reuse leverages the recurrent structure but discards the distinct information preserved in intermediate-loop KV states, resulting in additional accuracy loss."
+      }
+    },
+    {
+      "setting": "稀疏度与量化配置敏感性：注意力列保留率、token 保留率（循环 3 保留 25%、循环 4 保留 10%）、4-bit 与 2-bit KV 残差量化。",
+      "result": "除 5% 列保留外精度基本不变；4-bit 量化精度影响可忽略，2-bit 出现明显性能退化。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3.3 Sparsity and Quantization Configurations",
+        "quote": "Moreover, compared with BF16, 4-bit KV residual quantization substantially reduces the KV cache footprint and decode kernel latency, with negligible impact on accuracy, whereas 2-bit setting suffers from clear performance degradation."
+      }
+    },
+    {
+      "setting": "单张 NVIDIA A100-SXM4-40GB 上的端到端效率：随上下文长度（至 32K）与循环数（Ouro-1.4B、Huginn-3.5B，8K 上下文）缩放。",
+      "result": "原模型计算与 KV 缓存随循环数近似线性增长，FlashLoop 在后期循环显著放缓该增长，循环越多增益越明显。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 End-to-End Efficiency Analysis",
+        "quote": "In contrast, FlashLoop substantially slows this growth in later loops, where only a subset of tokens and attention columns are updated and less additional KV cache is stored."
+      }
+    },
+    {
+      "setting": "长上下文质量：Ouro-1.4B 在 WikiText-2 上 8K/16K/32K 困惑度，以及 Needle-in-a-Haystack 单针/多针。",
+      "result": "PPL 10.526/4.231/5.321 对 10.513/4.266/5.589；单针 83.0→84.5，多针 9.2→7.5，无显著退化。",
+      "evidence": {
+        "page": 14,
+        "section": "F Long-Context Quality Evaluation",
+        "quote": "As illustrated in Table 6, across different long-context setting, FlashLoop does not bring significant performance degradation."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "thinking 模型对跨循环压缩更敏感，精度下降幅度大于 base 模型。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results",
+        "quote": "Model Original H2O Last-step FlashLoop (−75% KV) (−75% KV) Original 65.80 59.98 78.77 68.18 Loop-aware Sparse Attention 69.00 60.24 77.48 68.91 + Cross-Loop Token-Sparse Updates 66.60 60.07 79.23 68.63 FlashLoop w/ Per-loop KIVI4 64.40 59.87 77.10 67.12 FlashLoop 65.40 60.67 79.61 68.56 Ouro-1.4B 70.11 62.81 68.33 70.48 Ouro-1.4B-T 67.11 62.68 65.09 66.23 Ouro-2.6B 71.21 67.35 69.96 71.08 Ouro-2.6B-T 72.60 68.01 70.78 72.24 Huginn-3.5B 42.60 40.68 32.18 42.77 base models tend to be more robust to FlashLoop than their thinking counterparts, suggesting that thinking models may be more sensitive "
+      }
+    },
+    {
+      "point": "2-bit KV 残差量化会造成明显性能退化，因此实际采用 4-bit。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3.3 Sparsity and Quantization Configurations",
+        "quote": "Moreover, compared with BF16, 4-bit KV residual quantization substantially reduces the KV cache footprint and decode kernel latency, with negligible impact on accuracy, whereas 2-bit setting suffers from clear performance degradation."
+      }
+    },
+    {
+      "point": "GPU 引擎专为 NVIDIA GPU 上的 BF16 激活推理设计，定位为参考实现。",
+      "evidence": {
+        "page": 15,
+        "section": "G Efficient GPU Implementation",
+        "quote": "The engine is specialized for inference with BF16 activations on NVIDIA GPUs. It is intended as a reference implementation"
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：评测仅覆盖 Ouro 系列与 Huginn-3.5B 两类循环模型，对其它循环架构（如 Universal Transformer 变体、循环 MoE）的适用性未在本文实验中验证。",
+    "Wiki 推断：稀疏度配置依赖 WikiText-2 采样的 128 条序列校准，并固定用于所有下游任务，校准集与目标任务分布不匹配时的鲁棒性未在本文实验中检验。",
+    "Wiki 推断：效率测量限于单张 A100-SXM4-40GB，未报告多卡、其它硬件或批处理规模下的加速与内存表现。",
+    "Wiki 推断：方法依赖“后期循环变化稀疏且稳定”的经验观察，对循环数很少或早期即收敛/发散的模型是否仍成立，原文未给出系统性边界。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Token-Sparse Updates",
+    "Loop-Aware Sparse Attention",
+    "KV-Residual Quantization",
+    "Training-Free Inference",
+    "KV Cache Compression"
+  ],
+  "research_questions": [
+    "循环 Transformer 的跨循环计算与 KV 存储中存在哪些可利用的结构冗余？",
+    "能否在不训练、不改权重的前提下压缩这些冗余并保持精度？",
+    "这种免训练压缩能带来多大的端到端加速与 KV 缓存节省，且如何随上下文长度和循环深度变化？"
+  ],
+  "study_questions": [
+    "循环 Transformer 的推理成本为什么随循环深度线性增长？FlashLoop 从哪三个层面削减这种增长？",
+    "循环感知稀疏注意力中缓存的“全局概率质量”起什么作用，若去掉它会发生什么？",
+    "为什么跨循环 KV 残差比完整 KV 状态更适合低比特量化？这一性质与 token 稀疏更新如何互补？"
+  ],
+  "audit_notes": [
+    "修正 method[1]（循环感知稀疏注意力）的 evidence：原引文位于第 6 页而非第 5 页，page 改为 6，section 与 quote 保持不变。",
+    "修正 experiments[5]（长上下文质量）的 evidence：原引文位于第 14 页（附录 F 正文）而非第 15 页，page 改为 14，section 与 quote 保持不变。",
+    "核对作者单位映射：原文第 1 页两位作者均标注 ELLIS Institute Tübingen、Max Planck Institute for Intelligent Systems、Tübingen AI Center，映射为 explicit，无需改动。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验数值、作者局限）均可在原文对应页找到支持，未作增删。"
+  ],
+  "audit_issues": []
+}

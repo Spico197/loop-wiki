@@ -1,0 +1,467 @@
+{
+  "institutions": [
+    "Warsaw University of Technology",
+    "IDEAS Research Institute",
+    "University of Amsterdam"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Paweł Skierś",
+      "institutions": [
+        "Warsaw University of Technology",
+        "IDEAS Research Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Małgorzata Grzanka",
+      "institutions": [
+        "Warsaw University of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wojciech Masarczyk",
+      "institutions": [
+        "IDEAS Research Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jan-Willem van de Meent",
+      "institutions": [
+        "University of Amsterdam"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kamil Deja",
+      "institutions": [
+        "Warsaw University of Technology",
+        "IDEAS Research Institute"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "PaTh 将 TRM 式递归推理器嵌入每个去噪步，通过 ControlNet 适配器驱动冻结扩散模型，仅用重建损失训练，在像素空间规则任务上大幅超越此前方法。",
+  "research_problem": {
+    "text": "扩散模型能生成逼真图像，但在需要满足逻辑规则的视觉推理任务（如像素化数独、迷宫、N 皇后、CLEVR 关系场景）上表现很差；当有离散符号表示时递归推理器（TRM/HRM）能解难题，但像素空间没有符号表示，且连续扩散的每个中间状态都是完整样本、无法标记“待定”部分，因此需要研究如何把符号推理机制迁移到像素扩散中。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "We ask how such reasoning can be carried over to pixels, where no symbolic representation is available."
+    }
+  },
+  "related_work": [
+    {
+      "work": "SRM (Wewer et al., 2025)",
+      "approach": "把图像分解为变量并各自设噪声调度，按模型自身不确定性预测的顺序逐变量去噪。",
+      "limitation": "每个变量一旦生成即被提交，采样器无法回访该承诺；在唯一解的 EXTREME 数独上早期承诺局部无误但全局错误。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 22,
+        "section": "M SRM ON EXTREME",
+        "quote": "Each cell is committed to as it is generated, and nothing in the sampler can revisit that commitment once made."
+      }
+    },
+    {
+      "work": "IPR (Kang et al., 2026)",
+      "approach": "对已完成样本的子集重新加噪并再生成，无需验证器。",
+      "limitation": "在数据空间修订，且依赖与 81 个数独格对齐的变量分解；EXTREME 上仅 4.1%。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Closest to our setting, IPR (Kang et al., 2026) re-noises and regenerates subsets of a completed sample without a verifier."
+      }
+    },
+    {
+      "work": "推理时搜索与引导（Ma et al., 2025; Singhal et al., 2025; He et al., 2025; Yoon et al., 2025; Dhariwal & Nichol, 2021 等）",
+      "approach": "在采样时花更多算力搜索：对验证器搜索初始噪声、SMC 引导、进化搜索、树搜索，或用分类器/可微目标/能量梯度引导。",
+      "limitation": "都在数据空间修订，需要外部验证器或可微约束；PaTh 两者都不需要，且在内容进入样本前修订。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Both families revise in data space, requiring either an external verifier or a differentiable constraint. PaTh has neither, and revises before anything enters the sample."
+      }
+    },
+    {
+      "work": "离散扩散（Austin et al., 2021; Sahoo et al., 2024; Ye et al., 2025）",
+      "approach": "在 token 上做去噪，掩码 token 显式表示未定，可直接研究推理。",
+      "limitation": "连续扩散中每个 x_t 都是完整样本，无法把部分标记为待定，这正是本文要填补的空白。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "In continuous diffusion, every xt is a full sample with no way to mark part of it as pending, which is the gap we fill."
+      }
+    },
+    {
+      "work": "TRM (Jolicoeur-Martineau, 2025) / HRM (Wang et al., 2025)",
+      "approach": "通过权重共享深度反复精炼隐状态，在符号谜题上以几百万参数取得强结果。",
+      "limitation": "面向符号输入；直接把去噪器换成递归推理器只带来边际提升，因为要求单一网络同时推理与渲染。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "Simply replacing the denoiser’s architecture with a recursive reasoner yields only a marginal improvement (Tab. 1)"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "Painter–Thinker 架构：冻结的扩散模型（Painter）负责数据分布与渲染，小型递归推理器（Thinker）在每个去噪步内精炼隐状态，并通过 ControlNet 适配器把输出加到 UNet 各跳连接上以引导 Painter。",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "In what we call a Painter-Thinker architecture (PaTh), a diffusion model (the Painter) learns the data distribution and is then held fixed, while a small recursive reasoner (the Thinker) reasons over a grid of learned tokens that encode the noisy sample and the conditioning, refines a latent state within each denoising step, and steers the Painter through ControlNet adapters."
+      }
+    },
+    {
+      "point": "编码：空间条件与 x_t 按通道拼接，经小卷积网络和均值池化得到固定数量 token；非空间条件（如 CLEVR 的对象与关系向量）经 MLP 嵌入后追加，构成 Thinker 输入 c。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 PAINTER AND THINKER",
+        "quote": "Spatial conditioning, such as the incomplete puzzle, is concatenated channel-wise with xt, passed through a small convolutional network and mean-pooled to a fixed number of tokens."
+      }
+    },
+    {
+      "point": "解码与耦合：最终监督步后，y 的空间 token 经转置卷积上采样和卷积头输出，进入 ControlNet 适配器；非空间 token 只供 Thinker 使用后丢弃。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 PAINTER AND THINKER",
+        "quote": "The head’s outputs enter the Painter through ControlNet adapters (Zhang et al., 2023), which add them to each skip connection of the UNet, after which the Painter performs its usual denoising step."
+      }
+    },
+    {
+      "point": "训练目标：Painter 与 Thinker 均只用标准重建损失（x0 参数化），无符号目标、求解器或验证器；两阶段训练，先训 Painter 再冻结后训 Thinker。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 PRELIMINARIES",
+        "quote": "We use the x0-parameterisation throughout: the network predicts the clean sample directly, ˆx0 = fθ(xt, t, c), conditioned on an embedded input c, and is trained with a reconstruction loss alone, L(θ) = Ex0,t,ϵ x0 −fθ(xt, t, c) 2."
+      }
+    },
+    {
+      "point": "递归结构沿用 TRM：N_sup 个深度监督步，每步内答案更新 H 次（前 H−1 次无梯度），每次答案更新前做 L 次隐状态更新；单次前向有效深度为 N_sup·H·(L+1)，参数成本仅一份。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 PRELIMINARIES",
+        "quote": "The effective depth of a single forward pass is therefore Nsup · H · (L + 1) applications of net, at the parameter cost of one."
+      }
+    },
+    {
+      "point": "两条轨迹本质不同：x 是已提交的部分样本，z 在步内精炼、只经 y 读出并在下一步前重置，因此允许 Thinker 放弃部分解。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 PAINTER AND THINKER",
+        "quote": "The states z are not: they are refined within a step, read out only through y, and reset before the next step begins."
+      }
+    },
+    {
+      "point": "高效推理变体：跨去噪步保留 Thinker 状态、把递归预算集中在前段、并在轨迹过半后停止调用 Thinker 复用最后输出。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 PAINTER AND THINKER",
+        "quote": "We therefore define an efficient variant of PaTh that carries the Thinker’s state across consecutive denoising steps, concentrates recursion in the early part of the trajectory, and then stops calling the Thinker halfway through, reusing its last output for the remaining steps."
+      }
+    },
+    {
+      "point": "训练加速：仿照 TRM 的自适应计算训练 halting head 预测额外监督步的期望收益，用于减少训练时间。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 PAINTER AND THINKER",
+        "quote": "We also train a halting head to predict the expected improvement from an additional supervision step, following the adaptive-computation formulation of TRM."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "MNIST Sudoku HARD 达 92.5%、EXTREME 达 71.2%，远超此前最佳（IPR 的 75% 与 4.1%），且总参数约 10M 对 81M 的标准扩散模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 MAIN RESULTS",
+        "quote": "PaTh attains 92.5% puzzle accuracy on HARD and 71.2% on EXTREME, exceeding every baseline by a wide margin."
+      }
+    },
+    {
+      "point": "在 AMAZE 迷宫上 EXACT@1 为 75.1%，强于微调 14B Bagel 的 43.4% 和 DM 的 19.0%；Queens 上解出全部棋盘。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 MAIN RESULTS",
+        "quote": "PaTh solves 75.1% of mazes exactly (EXACT@1), against 43.4% for the strongest editing model, a fine-tuned 14B Bagel, and 19.0% for the DM."
+      }
+    },
+    {
+      "point": "CLEVR 空间关系准确率从 DM 的 62.3% 提升到 89.4%，且优于 236M 参数 DM 的 68.8%，说明增益不只是参数更多。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 MAIN RESULTS",
+        "quote": "However, our approach outperforms the baseline in spatial accuracy, which rises from 62.3% to 89.4%."
+      }
+    },
+    {
+      "point": "优势随问题规模增大而扩大：迷宫上基线在尺寸 11 后低于 50%，PaTh 在最大尺寸仍高于 50%；CLEVR 从三物体近乎持平到十物体 85.2% 对 62.0%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 MAIN RESULTS",
+        "quote": "On hexagon mazes, both models solve the smallest instances, but the baseline falls below 50% after size 11, whereas PaTh remains above 50% even at the biggest size."
+      }
+    },
+    {
+      "point": "增益来自递归而非模块本身：单次递归（N_sup=H=L=1）时 PaTh 曲线起点接近零，随推理 FLOPs 增加升至 60% 以上，而 20M/80M/200M 参数 DM 全程低于 5%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 INFERENCE COMPUTE",
+        "quote": "Crucially, the leftmost point of the PaTh curve is the trained model evaluated with a single recursion (Nsup = H = L = 1), showing that the added module does not help by itself, and the gain comes from the recursion it performs."
+      }
+    },
+    {
+      "point": "可从注入错误中恢复：DM 只在窄窗口有效且随错误累积/场景复杂度急剧退化，PaTh 在早期大量格子错误时仍保持高恢复率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 DIAGNOSING THE MECHANISM",
+        "quote": "In contrast, PaTh shows neither pattern, maintaining high recovery rates even when a vast majority of cells are wrong early in the process."
+      }
+    },
+    {
+      "point": "作者声称该耦合“有效地为视觉推理增加容量”，并证明其优于标准扩散、采样过程自适应方法和大图像编辑模型。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "• We show that coupling a TRM-style recursive reasoner to a frozen diffusion model via ControlNet adapters effectively adds capacity for visual reasoning."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "MNIST Sudoku（HARD 与 EXTREME），基线为 DM、TRM、SRM、IPR。",
+      "result": "PaTh 92.5%/71.2%，DM 8.3%/2.9%，TRM EXTREME 8.3%，SRM 51.6%/3.2%，IPR 75.0%/4.1%。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 MAIN RESULTS",
+        "quote": "4.1 MAIN RESULTS Model Hard Extreme DM 0.083 0.029 TRM - 0.083 SRM 0.516 0.032 IPR 0.750 0.041 PaTh 0.925 0.712 Table 1: Puzzle accuracy on MNIST Sudoku."
+      }
+    },
+    {
+      "setting": "AMAZE 基准（迷宫与 Queens），对比专有模型 GPT-image-1、NanoBanana-Pro、Seedream-4.5，开源模型 Flux-Kontext-Dev、Qwen-Image-Edit、Bagel、Janus-Pro 及其微调版，以及同数据训练的 DM。",
+      "result": "迷宫 EXACT@1 75.14%（DM 18.96%，Bagel FT 43.39%）；Queens EXACT@1 100%（DM 90.86%，Bagel FT 13.71%）。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 2",
+        "quote": "Model Params Continuous (Maze) Task Discrete (Queen) Task Violation↓Coverage↑Pass@1↑Pass@5↑Exact@1↑Exact@5↑ Violation↓Coverage↑Pass@1↑Pass@5↑Exact@1↑Exact@5↑ proprietary models GPT-image-1 N/A 62.88 58.97 5.40 6.06 – – 62.91 37.09 0.00 2.28 – – NanoBanana-Pro N/A 47.76 64.21 4.82 9.28 – – 32.56 67.43 30.35 35.58 – – Seedream-4.5 N/A 16.90 25.67 2.14 3.21 – – 76.86 23.14 2.86 2.86 – – open-source models (w/o chain-of-thought reasoning) Flux-Kontext-Dev 12B 23.84 30.24 0.36 3.57 0.00 0.00 78.63 21.37 0.92 2.34 0.00 0.00 Qwen-Image-Edit 20B 19.37 28.51 1.43 2.14 0.18 0.36 69.52 30.47 2.86 4.00 0."
+      }
+    },
+    {
+      "setting": "CLEVR 约束场景组合（3–10 个物体，256×256），Painter 为 101.9M LDM，Thinker 19.7M。",
+      "result": "空间准确率 89.4%，DM(101M) 62.3%、DM(124M) 64.3%、DM(236M) 68.8%；属性绑定 53.8% 略低于 DM 的 54.6%。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 3",
+        "quote": "Spatial DM (101M) 96.5 97.5 54.6 62.3 DM (124M) 96.5 97.5 56.1 64.3 DM (236M) 96.9 97.5 56.3 68.8 PaTh 95.9 97.5 53.8 89.4 Constrained scene composition."
+      }
+    },
+    {
+      "setting": "采样过程中的约束违反计数（384 个样本，逐去噪步分类预测的 x0）。",
+      "result": "两者起点约 27 次违反；DM 平台在约 10.6 次，PaTh 降至 1.5 次以下，且大部分下降发生在前 5% 采样内（降至 6.3）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 DIAGNOSING THE MECHANISM",
+        "quote": "They diverge in how far they get: the diffusion model plateaus at around 10.6 violations, never approaching a valid grid, whereas PaTh reaches fewer than 1.5."
+      }
+    },
+    {
+      "setting": "注入错误恢复实验：数独改数字、CLEVR 交换物体位置，在不同采样进度重新加噪后去噪。",
+      "result": "轨迹约过半后两者都趋零；此前 DM 仅在窄带有效（数独 50% 采样处峰值恢复超 70% 单错，CLEVR 5 物体 27% 交换），PaTh 在早期大量错误时仍高恢复，但数独 70% 标记处最终被 DM 反超。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 DIAGNOSING THE MECHANISM",
+        "quote": "It declines mainly with the timestep of corruption, and is even eventually overtaken by the diffusion model at the 70% mark on the Sudoku dataset."
+      }
+    },
+    {
+      "setting": "直接可见 vs 间接可见错误（数独重复数字 vs 唯一解冲突；迷宫断路径 vs 死胡同）。",
+      "result": "DM 早期间接错误保留率比直接错误高 15–20+ 点，PaTh 仅差 3.2 点（数独），迷宫上为零甚至负。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 DIAGNOSING THE MECHANISM",
+        "quote": "Early in sampling, DM retains indirect mistakes 15-20+ points more often than direct ones, whereas PaTh shows only a 3.2-point difference on Sudoku and zero or even negative difference on mazes."
+      }
+    },
+    {
+      "setting": "推理算力对比：Thinker 递归、去噪步数、DM 参数量三种花法（20M/80M/200M）。",
+      "result": "DM 全程低于 5%；PaTh 从约 10^12 FLOPs 起升至 60% 以上；高效变体在 10^12 FLOPs 达 47%。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 INFERENCE COMPUTE",
+        "quote": "10, which reaches 47% accuracy at 1012 FLOPs, where the standard configuration reaches approximately zero."
+      }
+    },
+    {
+      "setting": "Thinker 隐状态线性探针（逐格 y 向量映射到九类数字分布）。",
+      "result": "t=5 起探针准确率超 95% 且几乎不随推理深度变化；t=0 时从 66.2% 升至 89.1%；t=19 时降至约 62%。",
+      "evidence": {
+        "page": 21,
+        "section": "K THINKER PROBE TRAINING DETAILS",
+        "quote": "From t=5 onwards accuracy exceeds 95% and is essentially unchanged by further reasoning, so the probe recovers the committed digit well before the image is rendered."
+      }
+    },
+    {
+      "setting": "重思率诊断：解码每个递归状态并统计违反约束数，若轨迹高于起始值则记为 rethink。",
+      "result": "最多五分之一样本中 Thinker 经过明显更差的候选，且集中在规则被解决最多的早期阶段。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 DIAGNOSING THE MECHANISM",
+        "quote": "In up to a fifth of samples, then, the Thinker passes through candidates substantially worse than the one it began the step with, and does so precisely where most of the rule is resolved."
+      }
+    },
+    {
+      "setting": "稳定性与 token 网格敏感性（EXTREME 数独，三个种子；8×8/9×9/10×10/12×12 token 网格）。",
+      "result": "三次 71.2/70.8/69.8，均值 70.6±0.7；非对齐网格 10×10 得 66.8、12×12 得 69.3，对齐 9×9 为 71.2。",
+      "evidence": {
+        "page": 17,
+        "section": "E STABILITY OF THE METHOD",
+        "quote": "Three runs on EXTREME MNIST Sudoku give puzzle accuracies of 71.2, 70.8 and 69.8, a mean of 70.6 ± 0.7."
+      }
+    },
+    {
+      "setting": "Painter 架构替换为 DiT（无跳连接，改为逐 transformer 块 token 级相加）。",
+      "result": "DiT 变体 0.542，对应 DM 基线 0.029，但低于 UNet Painter 的 0.712；作者归因于耦合未进一步调优。",
+      "evidence": {
+        "page": 17,
+        "section": "F ADOPTION TO DIT",
+        "quote": "The DiT variant reaches 0.542 puzzle accuracy against 0.029 for the corresponding diffusion baseline, so the mechanism transfers, though it falls short of the 0.712 obtained with a UNet Painter."
+      }
+    },
+    {
+      "setting": "联合训练 vs 两阶段分离训练（MNIST Sudoku）。",
+      "result": "分离训练 85h、71.2%、数字多样性 0.855；联合训练 113h、69.9%、0.721。",
+      "evidence": {
+        "page": 19,
+        "section": "Table 13",
+        "quote": "Training configuration Training time Puzzle accuracy Digit diversity ↑ Joint 113h 69.9% 0.721 Separate 85h 71.2% 0.855 Table 13: Comparison of joint and separate Painter–Thinker training on MNIST Sudoku."
+      }
+    },
+    {
+      "setting": "ControlNet 耦合 vs 通道拼接耦合（EXTREME 数独）。",
+      "result": "拼接变体 37.5%，ControlNet 71.2%，说明接口很重要。",
+      "evidence": {
+        "page": 19,
+        "section": "I CONTROLNET ALTERNATIVE",
+        "quote": "On MNIST Sudoku EXTREME, this concatenation-based variant reaches 37.5% puzzle accuracy, compared with 71.2% for the ControlNet-based model."
+      }
+    },
+    {
+      "setting": "halting head 对训练成本的影响。",
+      "result": "Thinker 训练从 72h 降到 26h，总成本从 85h 降到 39h；迭代速率基本不变（0.85→0.81 iter/s），节省来自减少监督步数。",
+      "evidence": {
+        "page": 18,
+        "section": "G HALTING HEAD IMPACT",
+        "quote": "On MNIST Sudoku, training the Thinker without halting takes 72h, whereas the halting variant takes only 26h, reducing the total two-stage training cost from 85h to 39h when combined with the 13h Painter training stage."
+      }
+    },
+    {
+      "setting": "额外 GeoSolvers 数据集（Simple Polygon、Steiner Tree、Inscribed Square）。",
+      "result": "Simple Polygon 最大实例 validity 0.620→0.869、最优率 0.062→0.264；Steiner Tree 与 Inscribed Square 两者相当，PaTh 解比率略高、validity 略低。",
+      "evidence": {
+        "page": 15,
+        "section": "D ADDITIONAL RESULTS - GEOSOLVERS DATASETS",
+        "quote": "7), raising validity from 0.620 to 0.869 and the optimality rate from 0.062 to 0.264 on the largest instances."
+      }
+    },
+    {
+      "setting": "全分辨率 252×252 MNIST Sudoku。",
+      "result": "HARD 0.926、EXTREME 0.682，与 144×144 的 0.925/0.712 接近。",
+      "evidence": {
+        "page": 24,
+        "section": "O FULL RESOLUTION MNIST SUDOKU RESULTS",
+        "quote": "Resolution HARD EXTREME 144x144 0.925 0.712 252x252 (full-resolution) 0.926 0.682 Table 23: Puzzle accuracy comparison of PaTh on different resolutions of MNIST Sudoku."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "PaTh 要求 Thinker 的 token 与条件在空间上对齐；条件被池化到固定 token 网格，每个 token 覆盖固定图像区域，只有该对应关系跨实例成立时才能把约束附着到位置。",
+      "evidence": {
+        "page": 22,
+        "section": "L LIMITATIONS",
+        "quote": "L LIMITATIONS PaTh requires the Thinker’s tokens to be spatially aligned with the conditioning."
+      }
+    },
+    {
+      "point": "当条件保持未变换的谜题网格而目标被随机平移/缩放时，对应关系被破坏，谜题准确率与格子准确率都跌到随机水平（九数字 11.1%），把 token 从 81 增到 144 也无济于事。",
+      "evidence": {
+        "page": 22,
+        "section": "L LIMITATIONS",
+        "quote": "both puzzle accuracy and cell accuracy collapse to chance, at 11.1% for nine digits. Raising the token count from 81 to 144 does not help."
+      }
+    },
+    {
+      "point": "约束场景同样依赖带空间结构的条件：仅关系 token 得 51.2% 空间准确率与 7.8% 属性绑定，只有质心掩码能同时提升两者；PaTh 无法从无锚定的符号规格中恢复该结构。",
+      "evidence": {
+        "page": 22,
+        "section": "L LIMITATIONS",
+        "quote": "PaTh therefore depends on conditioning that carries spatial structure, and does not recover that structure from an unanchored symbolic specification."
+      }
+    },
+    {
+      "point": "DiT Painter 变体（0.542）明显低于 UNet Painter（0.712），作者归因于耦合方式且未进一步调优。",
+      "evidence": {
+        "page": 17,
+        "section": "F ADOPTION TO DIT",
+        "quote": "Since the Thinker is identical in both cases, we attribute the gap to the coupling, which we did not tune further."
+      }
+    },
+    {
+      "point": "在数独注入错误恢复实验中，PaTh 在 70% 采样标记处最终被扩散模型反超。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 DIAGNOSING THE MECHANISM",
+        "quote": "It declines mainly with the timestep of corruption, and is even eventually overtaken by the diffusion model at the 70% mark on the Sudoku dataset."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验集中在视觉简单、规则可精确验证的合成任务（MNIST 数独、迷宫、Queens、CLEVR、GeoSolvers），未在自然图像或开放域约束生成上验证。",
+    "Wiki 推断：CLEVR 上属性绑定 53.8% 略低于 DM 的 54.6%，说明 Thinker 主要改善关系约束而非物体属性保真度。",
+    "Wiki 推断：圆形迷宫上两个模型都急剧退化，PaTh 的优势仅在尺寸 11 以内保持，说明方法在部分几何结构上仍有边界。",
+    "Wiki 推断：依赖空间对齐条件意味着方法难以直接用于只有抽象符号规格、没有像素级空间锚定的场景。"
+  ],
+  "concepts": [
+    "Painter-Thinker (PaTh)",
+    "Tiny Recursive Model (TRM)",
+    "ControlNet adapters",
+    "latent reasoning state",
+    "diffusion models",
+    "constraint satisfaction"
+  ],
+  "research_questions": [
+    "能否在没有符号表示和符号监督的像素空间中，把递归推理机制引入扩散模型以解决规则约束任务？",
+    "把推理器与渲染器分离（冻结 Painter、只训 Thinker）是否比单纯增加扩散模型容量更有效？",
+    "PaTh 的性能增益是否来自隐状态中的迭代精炼与错误恢复，而非额外参数或采样步数？"
+  ],
+  "study_questions": [
+    "PaTh 中 Painter 与 Thinker 各自负责什么，为什么作者选择冻结 Painter 而不是联合训练？",
+    "为什么连续扩散的中间状态 x_t 不能像离散扩散的掩码 token 那样标记“待定”，PaTh 如何用隐状态 z 绕开这一限制？",
+    "从约束违反曲线、注入错误恢复和隐状态探针三类诊断看，作者如何论证增益来自递归推理而非更多算力？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第 1 页作者上标一致（Skiers´ 1,2；Grzanka 1；Masarczyk 2；van de Meent 3；Deja 1,2），无需修正。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 的页码、章节与引文均可在原文中定位。",
+    "wiki_limitations 已标注为 Wiki 推断，未混入作者声称；author_limitations 均来自原文 L/F/4.2 节。",
+    "未增加原文外信息，未改动任何数字或结论。"
+  ],
+  "audit_issues": []
+}

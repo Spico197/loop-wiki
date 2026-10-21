@@ -1,0 +1,342 @@
+{
+  "institutions": [
+    "Blaze AI",
+    "NuverxAI - AI & Creative Innovation Company Limited",
+    "Ho Chi Minh City University of Technology (HCMUT)"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ha Van Dau",
+      "institutions": [
+        "Blaze AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Thanh Tung Khuat",
+      "institutions": [
+        "NuverxAI - AI & Creative Innovation Company Limited"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Nguyen Thanh Dung",
+      "institutions": [
+        "Ho Chi Minh City University of Technology (HCMUT)"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "论文提出 Depth Control Protocol (DCP)，将深度截断评估中混淆的块应用次数、不同计算深度和读出校准三个因素分离，发现朴素截断约高估递归深度贡献一倍。",
+  "research_problem": {
+    "text": "深度递归语言模型通过迭代应用小层堆栈将每 token 计算与参数数量解耦，但判断模型是否真正利用深度时，递归与层剪枝文献普遍采用推理时截断深度、绘制质量-保留深度曲线并读取斜率的评估方法。该指标廉价且无需训练，却从同时改变多个模型属性的干预中提取单一标量，可能将块应用次数、不同计算量和读出分布偏移混为一谈。本文追问这一指标实际测量了什么。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "While cheap and training-free, this metric sufers from an unexamined flaw: it extracts a single scalar from an intervention that alters multiple model properties simultaneously."
+    }
+  },
+  "related_work": [
+    {
+      "work": "深度截断评估（递归与层剪枝文献共享）",
+      "approach": "在推理时截断深度，绘制质量随保留深度比例变化的曲线，并将斜率解释为深度的贡献。",
+      "limitation": "将多因素干预压缩为单一标量，并完全归因于单一属性；同时混淆块应用次数、不同计算量和读出校准。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The observed slope conflates all three factors, yet is conventionally interpreted as reflecting solely the second."
+      }
+    },
+    {
+      "work": "Universal Transformers / ACT / PonderNet",
+      "approach": "通过深度权重共享与自适应计算时间或概率停止目标实现可变每 token 计算。",
+      "limitation": "本文指出这些工作报告模型质量随迭代次数的变化曲线，而这类曲线正是本文要检验的对象。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Crucially, all of these works report model quality as a function of iteration count."
+      }
+    },
+    {
+      "work": "Huginn-0125",
+      "approach": "将权重绑定递归核心扩展到 3.5B 参数，并在训练时采样递归步数。",
+      "limitation": "本文将其作为训练时采样深度的对照模型，指出其递归核心为单一权重绑定块，因此结构分解在形式上未定义，只能迁移校准控制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 18,
+        "section": "7 Vulnerability Analysis: Training at Fixed Depth",
+        "quote": "Huginn’s recurrent core consists of a single weight-tied block; hence, unrolling it for k iterations is repeating it: application count and distinct compute are identical variables."
+      }
+    },
+    {
+      "work": "Iteration Transfer Ratio (ITR)",
+      "approach": "量化每次迭代的非冗余贡献，用于架构设计。",
+      "limitation": "ITR 识别哪些迭代值得展开，而 DCP 追问广泛采用的评估协议是否正确归因；两者问题不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2608.18230",
+      "evidence": {
+        "page": 5,
+        "section": "2 Related Work",
+        "quote": "ITR identifies which iterations warrant unrolling for architectural design."
+      }
+    },
+    {
+      "work": "层剪枝与早退文献",
+      "approach": "通过层消融后的残差性能或输入条件提前停止来操纵执行哪些层及多少层。",
+      "limitation": "在稠密网络中每层是唯一函数，不存在“L 次应用、一次不同计算”的配置，因此无法在原理上分离应用次数与不同计算；且未重新校准的曲线被校准漂移污染。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "2 Related Work",
+        "quote": "In a dense network, each layer is a unique function; hence, no configuration of “L applications, one distinct computation” exists: repeating layer k creates a different model rather than the same model under an alternate configuration."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "DCP 包含三个阳性控制：repeat 控制固定总块应用次数为 N，只改变不同迭代次数；sufix 控制执行最后 k 次应用而非最初 k 次；温度校准控制在每个深度 k 上重新拟合单一 logit 温度 T。",
+      "evidence": {
+        "page": 7,
+        "section": "3.1 Component 1: Three Positive Controls",
+        "quote": "Execute the first k distinct applications, then repeat the k-th application until completing N total block applications."
+      }
+    },
+    {
+      "point": "将朴素差距分解为四个分量：块应用、不同深度、块间组合和校准；前三个沿 prefix(1)→repeat(1)→repeat(n_i)→repeat(N) 的路径构成精确且穷尽的望远镜分解。",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Applicability Conditions and Identification Limits",
+        "quote": "The decomposition leaves no unassigned residual and requires no additivity assumptions regarding underlying effects."
+      }
+    },
+    {
+      "point": "DCP 要求负控制：在标准稠密 Transformer 上应用相同干预，以区分真实混淆因素与测量协议伪影；稠密网络无法实现 repeat 控制，因此只执行 prefix、sufix 和校准扫描。",
+      "evidence": {
+        "page": 10,
+        "section": "3.4 Component 3: Negative Control on Dense Transformers",
+        "quote": "In dense transformers, repeat controls are unrealizable; hence, the negative control executes prefix, sufix, and calibration sweeps."
+      }
+    },
+    {
+      "point": "DCP 要求受控训练干预：只改变一个疑似因果变量（深度调度），对照分支接受相同步数预算，从而将相关性提升为因果归因。",
+      "evidence": {
+        "page": 10,
+        "section": "3.5 Component 4: Controlled Training Intervention",
+        "quote": "In this paper, that variable is the depth schedule: the intervention branch trains with uniformly sampled recurrence depth, while the control branch trains at fixed depth."
+      }
+    },
+    {
+      "point": "形式化适用条件：需要深度权重共享、保留循环索引、无早退机制、至少两个不同块；并列出五个识别限制，包括路径依赖和校准分量为下界。",
+      "evidence": {
+        "page": 9,
+        "section": "3.3 Applicability Conditions and Identification Limits",
+        "quote": "Condition C1 (Depth-Wise Weight Sharing)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "DCP 将朴素深度截断差距精确分解为可解释分量，并证明分解沿唯一单变量路径是精确且穷尽的。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Applicability Conditions and Identification Limits",
+        "quote": "The decomposition leaves no unassigned residual and requires no additivity assumptions regarding underlying effects."
+      }
+    },
+    {
+      "point": "在 542.8M 递归模型上，朴素截断将 1.4251 nats 归因于潜在深度，但控制显示 47.9% 来自块应用次数、25.6% 来自读出校准，不同深度仅贡献 −2.8%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "5.3 Decomposition",
+        "quote": "All four component confidence intervals exclude zero: • Block applications / residual distribution: 0.6831 nats, 47.9% [46.6, 49.3]."
+      }
+    },
+    {
+      "point": "负控制表明块应用混淆在稠密 Transformer 上符号反转，说明该混淆是权重共享架构的内在属性而非测量伪影。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 17,
+        "section": "6 Negative Control: Layer Truncation on Standard Transformers",
+        "quote": "The application count share turns negative across both dense models (−35.9% and −39.9%): repeating a layer degrades standard transformers across all depths, except when within two layers of the full stack."
+      }
+    },
+    {
+      "point": "受控训练干预证明深度调度是校准漂移的因果驱动因素：1,000 步采样深度训练将校准份额从 29.9% 降至 5.1%，而固定深度对照仅从 29.9% 降至 27.3%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 23,
+        "section": "9.3 Depth Sampling Intervention",
+        "quote": "Calibration share collapses from 29.9% to 5.1%."
+      }
+    },
+    {
+      "point": "在已知真值的合成分支上，DCP 的预注册预测全部成立，表明协议具有可测量的敏感性和特异性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 24,
+        "section": "10 Benchmarking the Protocol on Known Standards",
+        "quote": "All three branches strictly conform to pre-registered predictions."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "主模型 Sona：542.8M 参数深度递归语言模型，2 个推理块各迭代 4 次共 8 次块应用；在 200 篇数学文档上以教师强制 NLL 评估。",
+      "result": "朴素截断从 k=1 到 k=8 的 NLL 差距为 1.4251 nats；分解为块应用 47.9%、不同深度 −2.8%、块间组合 54.8%、校准 25.6%。",
+      "evidence": {
+        "page": 13,
+        "section": "5.3 Decomposition",
+        "quote": "• Distinct depth within a block: −0.0392 nats, −2.8% [−3.2, −2.4]."
+      }
+    },
+    {
+      "setting": "跨检查点复现：下游 step 4,000、预训练 step 40,000 和强化学习后检查点。",
+      "result": "三个检查点均显示不同深度贡献接近零（−2.8%、+0.5%、−0.14%），符号不稳定，作者将结论表述为落在 [−3%, +1%] 内。",
+      "evidence": {
+        "page": 15,
+        "section": "5.4 Replication Across Two Independent Checkpoints",
+        "quote": "We therefore frame our conclusion in a more robust form: across checkpoints, the distinct depth component falls within [−3%, +1%], indistinguishable from zero, with an unstable sign."
+      }
+    },
+    {
+      "setting": "负控制：Qwen2.5-Math-1.5B 和 Qwen3-1.7B 两个稠密 Transformer 的层截断。",
+      "result": "块应用份额分别为 −35.9% 和 −39.9%，符号反转；校准份额分别为 3.3% 和 14.5%，校准混淆在稠密模型上仍存在。",
+      "evidence": {
+        "page": 18,
+        "section": "6 Negative Control: Layer Truncation on Standard Transformers",
+        "quote": "Sona (Recurrent) Qwen2.5-Math-1.5B Qwen3-1.7B Naive gap (nats) 1.4253 9.7853 12.4609 Application count share +47.9% −35.9% −39.9% Calibration share +25.6% +3.3% +14.5% Table 4: Cross-architecture decomposition."
+      }
+    },
+    {
+      "setting": "跨模型比较：Huginn-0125（3.5B，训练时采样深度，均值 32）与固定深度模型。",
+      "result": "Huginn 拟合温度在 32× 深度范围内仅漂移 0.045，校准份额 −0.6%；固定深度模型漂移 0.57，校准份额 25.6%。",
+      "evidence": {
+        "page": 18,
+        "section": "7 Vulnerability Analysis: Training at Fixed Depth",
+        "quote": "Fitted temperature remains tightly bounded in [0.94, 0.99] across a 32× depth range (drift amplitude 0.045), and recalibration accounts for merely −0.6% of the 1.84 nat depth gap."
+      }
+    },
+    {
+      "setting": "受控训练干预：从同一检查点继续训练 1,000 步，分支 v2 采样 k~U{1..8} 总块应用，对照分支固定深度。",
+      "result": "v2 校准份额降至 5.1%，温度漂移 0.040；对照分支校准份额 27.3%，温度漂移 0.429；但 v2 全深度 NLL 从 1.4421 升至 1.5797。",
+      "evidence": {
+        "page": 23,
+        "section": "9.3 Depth Sampling Intervention",
+        "quote": "Branch v2 precisely reproduces the diagnostic signature of sampled-depth models: fit- ted temperature remains bounded in [1.029, 1.069] across the entire range (drift amplitude 0.040, matching the 0.045 of Huginn-0125 and compared to 0.453 in this model prior to intervention)."
+      }
+    },
+    {
+      "setting": "已知真值基准：三个合成分支 A（固定 8）、B（U{1..8}）、C（U{5..8}），预注册预测。",
+      "result": "三个分支均符合预注册预测；分支 C 在训练支持外出现校准混淆，证明机制是读出是否见过被评估的运行时配置。",
+      "evidence": {
+        "page": 24,
+        "section": "10 Benchmarking the Protocol on Known Standards",
+        "quote": "All three branches strictly conform to pre-registered predictions."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "确认性阳性深度测量仅在单一递归架构、单一参数规模（542.8M）和同一预训练谱系的三个检查点上进行。",
+      "evidence": {
+        "page": 27,
+        "section": "12 Limitations",
+        "quote": "• The confirmatory positive depth measurements were performed on a single recursive architecture at a single parameter scale (542.8M), evaluated across three checkpoints from the same pretraining lineage."
+      }
+    },
+    {
+      "point": "所有检查点相对现代计算标准训练不足，不同迭代贡献约零的结论可能反映训练阶段而非架构能力。",
+      "evidence": {
+        "page": 27,
+        "section": "12 Limitations",
+        "quote": "The finding that distinct iterations contribute ≈ 0 may reflect the training stage rather than architectural capability."
+      }
+    },
+    {
+      "point": "bootstrap 置信区间只捕获文档采样噪声，不包含检查点或随机种子方差；检查点间方差可超过区间宽度二十倍。",
+      "evidence": {
+        "page": 27,
+        "section": "12 Limitations",
+        "quote": "Section 5.4 demonstrates that checkpoint-to-checkpoint variance can exceed the confidence interval width by twentyfold; thus, all reported intervals must be interpreted as lower bounds on true uncertainty."
+      }
+    },
+    {
+      "point": "深度与块身份部分混淆：k≤4 只执行第一个推理块，块内消融调度尚未实现。",
+      "evidence": {
+        "page": 27,
+        "section": "12 Limitations",
+        "quote": "• Depth is partially conflated with block identity: with 2 reasoning blocks iterated 4 times each, k ≤4 only exercises the first block."
+      }
+    },
+    {
+      "point": "质量仅用教师强制 NLL 和下一 token 准确率衡量，未使用下游生成任务准确率。",
+      "evidence": {
+        "page": 27,
+        "section": "12 Limitations",
+        "quote": "• Quality is measured via teacher-forced NLL and next-token accuracy rather than downstream generation task accuracy."
+      }
+    },
+    {
+      "point": "四模型比较是观察性的，采样深度模型同时在规模、分词器和训练语料上不同。",
+      "evidence": {
+        "page": 27,
+        "section": "12 Limitations",
+        "quote": "• The four-model comparison in Section 7 is observational: the depth-sampled model also dif- fers in scale, tokenizer, and training corpus."
+      }
+    },
+    {
+      "point": "评估仅限留出数学文本，校准份额是否随领域分布变化尚未验证。",
+      "evidence": {
+        "page": 27,
+        "section": "12 Limitations",
+        "quote": "• Evaluations are conducted exclusively on held-out mathematical text."
+      }
+    },
+    {
+      "point": "动力学测量比较的五个配置同时在规模、分词和训练分布上不同，无法识别导致收缩性的机制。",
+      "evidence": {
+        "page": 27,
+        "section": "12 Limitations",
+        "quote": "We established that depth schedules do not explain operator contractivity, but what mechanisms do explain it remains unidentified."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文仅在数学文本和 FineWeb 非数学切片上评估，未覆盖代码、多语言或长上下文等场景，结论的领域外推需谨慎。",
+    "Wiki 推断：主模型 Sona 为 542.8M 且训练不足，不同深度贡献接近零的结论不能直接推广到更大规模或充分训练的递归模型。",
+    "Wiki 推断：DCP 的 repeat 控制依赖深度权重共享，无法直接用于稠密 Transformer 的层剪枝评估，因此对稠密模型的诊断能力有限。",
+    "Wiki 推断：受控训练干预只持续 1,000 步且单种子，采样深度训练能否从初始化避免全深度性能损失尚未验证。"
+  ],
+  "concepts": [
+    "Depth Control Protocol",
+    "depth-recurrent language model",
+    "depth truncation",
+    "readout calibration drift",
+    "weight sharing",
+    "temperature scaling"
+  ],
+  "research_questions": [
+    "深度截断评估中的质量-深度斜率实际测量了什么？",
+    "朴素截断对递归深度贡献的高估程度有多大，由哪些因素构成？",
+    "训练时采样递归深度能否因果性地消除读出校准混淆？"
+  ],
+  "study_questions": [
+    "为什么在稠密 Transformer 上无法构造 DCP 的 repeat 控制？",
+    "DCP 如何将朴素深度差距分解为四个分量，并保证分解精确且穷尽？",
+    "受控训练干预如何将跨模型观察提升为因果证据，其结论边界在哪里？"
+  ],
+  "audit_notes": [
+    "修正 method[1] 的 evidence：原引文 'the sum of the three components collapses algebraically to ... Δ_naive' 未在 page 7 验证；改为 page 8 的 'The decomposition leaves no unassigned residual and requires no additivity assumptions regarding underlying effects.'，该句直接支持分解精确且穷尽。",
+    "作者单位映射经核对与原文 page 1 一致，未作修改。",
+    "其余事实性内容均可在原文中找到对应 evidence，未发现需删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

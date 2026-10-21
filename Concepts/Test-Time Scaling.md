@@ -1,8 +1,9 @@
 ---
 type: concept
-concept: "Test-time scaling"
+concept: "test-time scaling"
 ---
 
-# Test-time scaling
+# test-time scaling
 
-- [[Papers/2605.26733|Stabilizing Recurrent Dynamics for Test-Time Scalable Latent Reasoning in Looped Language Models]]
+- [[Papers/2607.10128|Energy-guided Recursive Model]]
+- [[Papers/2610.18547|Input-Conditioned Search for Efficient Test-Time Scaling of Recursive Reasoners]]

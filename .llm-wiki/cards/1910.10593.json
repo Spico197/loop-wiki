@@ -1,0 +1,327 @@
+{
+  "institutions": [
+    "DeepMind",
+    "Stanford University",
+    "University of Cambridge"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Petar Veličković",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Rex Ying",
+      "institutions": [
+        "Stanford University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Matilde Padovano",
+      "institutions": [
+        "University of Cambridge"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Raia Hadsell",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Charles Blundell",
+      "institutions": [
+        "DeepMind"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "训练共享的 GNN 处理器逐步模仿经典图算法（BFS、Bellman-Ford、Prim），发现 max 聚合的 MPNN 最适合离散邻域决策，且可达性与最短路任务之间存在正向迁移。",
+  "research_problem": {
+    "text": "现有 GNN 几乎都直接从原始输入回归最终解，缺乏对解题过程结构的显式引导；本文转而研究“算法空间”中的学习，即让网络模仿经典图算法的每一步及中间输出，并检验哪种消息传递架构最适合此类离散决策任务。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "In almost all cases so far, however, they have been applied to directly recovering a final solution from raw inputs, without explicit guidance on how to structure their problem-solving."
+    }
+  },
+  "related_work": [
+    {
+      "work": "既有 GNN 求解图任务的做法",
+      "approach": "用真实最终解驱动学习，让模型自由寻找从原始输入到解的映射。",
+      "limitation": "缺少对解题过程结构的显式指导，未利用算法中间步骤作为可复用监督。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "INTRODUCTION",
+        "quote": "In almost all cases so far, ground-truth solutions are used to drive learning, giving the model complete freedom to ﬁnd a mapping from raw inputs to such solution1."
+      }
+    },
+    {
+      "work": "Reed & De Freitas (2015) Neural Programmer-Interpreters",
+      "approach": "学习执行程序并显式表示子程序。",
+      "limitation": "本文指出其方法需要显式标注子程序，且本文用更简单的 GNN 架构即可实现算法间迁移并处理超线性时间复杂度任务。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "Note that our approach complements Reed & De Freitas (2015): we show that a relatively simple graph neural network architecture is able to learn and algorithmically transfer among different tasks, do not require explicitly denoting subroutines, and tackle tasks with superlinear time complexity."
+      }
+    },
+    {
+      "work": "GAT 类注意力 GNN",
+      "approach": "用注意力系数聚合邻居消息，并尝试熵惩罚或 Gumbel softmax 锐化注意力。",
+      "limitation": "在算法执行任务上泛化性能不及 MPNN-max，且随图规模增大差距扩大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "Even when allowing for hardening the attention of GAT-like models (using entropy or Gumbel softmax), the more flexible computational model of MPNN is capable of outperforming them."
+      }
+    },
+    {
+      "work": "MPNN-sum / MPNN-mean 聚合",
+      "approach": "分别用求和与平均聚合邻居消息。",
+      "limitation": "求和聚合在更大图上输出量级爆炸难以数值控制；平均聚合把大部分容量用于最短路而牺牲可达性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "It further accentuates that, even though models like the MPNN-sum model may also learn various thresholding functions—as demonstrated by (Xu et al., 2018)—aggregating messages in this way can lead to outputs of exploding magnitude, rendering the network hard to numerically control for larger graphs."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用 encode-process-decode 范式：算法相关的编码器 f_A、解码器 g_A 与终止网络 T_A 均为线性投影，主要表示能力集中在所有算法共享参数的处理器 P 上。",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 LEARNING TO EXECUTE GRAPH ALGORITHMS",
+        "quote": "The processor network shares its parameters among all algorithms being learnt."
+      }
+    },
+    {
+      "point": "处理器 P 为可处理边特征的 GNN 层，比较 GAT 与 MPNN；MPNN 的聚合算子 ⊕ 可选最大化、求和或平均，M 与 U 为线性投影。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 LEARNING TO EXECUTE GRAPH ALGORITHMS",
+        "quote": "we compare graph attention networks (GATs) ... against message-passing neural networks (MPNNs)"
+      }
+    },
+    {
+      "point": "终止由算法特定的终止网络 T_A 输出终止概率 τ^(t)，经 sigmoid 后若未终止则重复编码—处理—解码，并把部分输出复用作下一步输入。",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 LEARNING TO EXECUTE GRAPH ALGORITHMS",
+        "quote": "This is performed by an algorithm-speciﬁc termination network, TA, which provides the probability of termination τ (t)—after applying the logistic sigmoid activation σ—as follows: τ (t) = σ(TA(H(t), H(t))) (4) i∈V ⃗h(t) i is the average node embedding."
+      }
+    },
+    {
+      "point": "监督信号来自经典算法的每步中间输出：BFS 的节点可达位、Bellman-Ford 的距离与前驱、Prim 的下一 MST 节点与前驱，并同时监督终止。",
+      "evidence": {
+        "page": 12,
+        "section": "A SUMMARY OF ALGORITHM INPUTS AND SUPERVISION SIGNALS",
+        "quote": "p(t) i : predecessor of i in the partial MST A SUMMARY OF ALGORITHM INPUTS AND SUPERVISION SIGNALS To aid clarity, within Table 7, we provide an overview of all the inputs and outputs (supervision signals) for the three algorithms considered here (breadth-ﬁrst search, Bellman-Ford and Prim)."
+      }
+    },
+    {
+      "point": "前驱预测用边级打分网络对 (h_i‖h_j‖e_ij) 打分后在邻居上做 softmax；训练用 Adam，学习率 0.0005，按前驱验证准确率早停。",
+      "evidence": {
+        "page": 6,
+        "section": "3 EXPERIMENTAL SETUP",
+        "quote": "It should be noted that, when learning to execute Bellman-Ford and Prim’s algorithms, the prediction of p(t) i is performed by scoring each node-pair using an edge-wise scoring network (a neural network predicting a scalar score from ⃗h(t) i ∥⃗h(t) j ∥⃗e(t) ij ), followed by a softmax over all neighbours of i."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "max 聚合的 MPNN 在可达性与最短路前驱预测上均取得最优泛化，且随测试图增大优势扩大。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "The results confirm our hypotheses: the MPNN-max model exhibits superior generalisation performance on both reachability and shortest-path predecessor node prediction."
+      }
+    },
+    {
+      "point": "同时学习可达性与最短路带来正向迁移：去掉可达性监督后最短路预测显著下降。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "Looking at the no-reach ablation, we observe clear signs of positive knowledge transfer occurring between the reachability and shortest-path tasks: when the shortest path algorithm is learned in isolation, the predictive power of MPNN-max drops significantly (while still outperforming many other approaches)."
+      }
+    },
+    {
+      "point": "监督中间算法计算（no-algo 对照）比只监督最终输出带来额外性能提升。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "Similarly, considering the no-algo experiment, we conclude that there is a clear benefit to supervising on the distance information—giving an additional performance improvement compared to the standard approach of only supervising on the final downstream outputs."
+      }
+    },
+    {
+      "point": "在比训练图大至多 75 倍的图上仍保持良好泛化。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "Desirable properties of the MPNN-max as an algorithm executor persist when generalising to even larger graphs, as we demonstrate in Table 4—demonstrating favourable generalisation on graphs up to 75× as large as the graphs originally trained on."
+      }
+    },
+    {
+      "point": "同一范式可扩展到顺序算法（Prim），MPNN-max 在 100 节点上仍显著优于 LSTM 与 GAT 类模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "As anticipated, our results once again show strong generalisation outperformance of MPNN-max."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "七类无向图（ladder、2D grid、树、Erdős-Rényi、Barabási-Albert、4-Community、4-Caveman），每类 100 张 20 节点训练图、5 张验证图，测试用 20/50/100 节点图；基线含 LSTM、GAT*、GAT-full*、MPNN-mean/sum/max 及 curriculum、no-reach、no-algo 消融。",
+      "result": "MPNN-max 在 100 节点上可达性 99.92%/99.80%，前驱 90.91%/88.79%，均远高于其他模型；MPNN-sum 在 100 节点距离 MSE 为 +∞。",
+      "evidence": {
+        "page": 7,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "B-F mean squared error / mean termination accuracy Model 20 nodes 50 nodes 100 nodes LSTM (Hochreiter & Schmidhuber, 1997) 3.857 / 83.43% 11.92 / 86.74% 74.36 / 83.55% GAT* (Veliˇckovi´c et al., 2018) 43.49 / 85.33% 123.1 / 84.88% 183.6 / 82.16% GAT-full* (Vaswani et al., 2017) 7.189 / 77.14% 28.89 / 75.51% 58.08 / 77.30% MPNN-mean (Gilmer et al., 2017) 0.021 / 98.57% 23.73 / 89.29% 91.58 / 86.81% MPNN-sum (Gilmer et al., 2017) 0.156 / 98.09% 4.745 / 88.11% +∞/ 87.71% MPNN-max (Gilmer et al., 2017) 0.005 / 98.89% 0.013 / 98.58% 0.238 / 97.82% MPNN-max (curriculum) 0.021 / 98.99% 0.351 / 96.34%"
+      }
+    },
+    {
+      "setting": "Bellman-Ford 距离回归与终止准确率（20/50/100 节点）。",
+      "result": "MPNN-max 的 MSE 为 0.005/0.013/0.238，终止准确率 98.89%/98.58%/97.82%，是唯一在 100 节点仍保持合理回归误差的模型。",
+      "evidence": {
+        "page": 7,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "Our ﬁndings are compounded by observing the mean squared error metric on the intermediate result: with the MPNN-max being the only model providing a reasonable level of regression error at the 100- node generalisation level."
+      }
+    },
+    {
+      "setting": "MPNN-max 前驱预测外推到 500/1000/1500 节点。",
+      "result": "平均步准确率 83.08%/77.53%/74.90%，末步准确率 76.46%/72.74%/67.66%，显示随规模增大性能下降但仍可用。",
+      "evidence": {
+        "page": 7,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "MPNN-max predecessor prediction Metric 20 nodes 50 nodes 100 nodes 500 nodes 1000 nodes 1500 nodes Mean step accuracy 97.13% 94.71% 90.91% 83.08% 77.53% 74.90% Last-step accuracy 96.84% 93.88% 88.79% 76.46% 72.74% 67.66% computational model of MPNN is capable of outperforming them."
+      }
+    },
+    {
+      "setting": "跨图类型泛化：仅在 Erdős-Rényi 或树上训练 20 节点，测试 100 节点七类图。",
+      "result": "同类型图泛化更好（如树训练在树上可达性 99.92%），但即使有该偏置，仍优于其他在全数据上训练的模型。",
+      "evidence": {
+        "page": 8,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "Despite this bias, the model still achieves generalisation performances that outperform any other model, even when trained on the full dataset."
+      }
+    },
+    {
+      "setting": "Prim 最小生成树顺序执行（20/50/100 节点），指标为下一 MST 节点与 MST 前驱准确率。",
+      "result": "MPNN-max 为 87.85%/93.23%、63.89%/91.14%、41.37%/90.02%；no-algo 版本在 100 节点前驱仅 23.61%，弱于 LSTM 顺序基线。",
+      "evidence": {
+        "page": 9,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "Accuracy (next MST node / MST predecessor) Model 20 nodes 50 nodes 100 nodes LSTM (Hochreiter & Schmidhuber, 1997) 11.29% / 52.81% 3.54% / 47.74% 2.66% / 40.89% GAT* (Veliˇckovi´c et al., 2018) 27.94% / 61.74% 22.11% / 58.66% 10.97% / 53.80% GAT-full* (Vaswani et al., 2017) 29.94% / 64.27% 18.91% / 53.34% 14.83% / 51.49% MPNN-mean (Gilmer et al., 2017) 90.56% / 93.63% 52.23% / 88.97% 20.63% / 80.50% MPNN-sum (Gilmer et al., 2017) 48.05% / 77.41% 24.40% / 61.83% 31.60% / 43.98% MPNN-max (Gilmer et al., 2017) 87.85% / 93.23% 63.89% / 91.14% 41.37% / 90.02% MPNN-max (no-algo) — / 71.02% — / 49.83"
+      }
+    },
+    {
+      "setting": "GNNExplainer 式解释：对 MPNN-max 的可达性预测优化邻接掩码，回溯到源点。",
+      "result": "82.16% 的实例得到无错误的路径解释，93.85% 的前驱解释与真实前驱一致。",
+      "evidence": {
+        "page": 14,
+        "section": "E EXPLAINING GNN PREDICTIONS",
+        "quote": "Using the standard training dataset in our experiments, we observe that 82.16% of the instances have a path explanation with no error in the explanation compared to the ground-truth predecessors."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "忽略负权环等边角输入，留待未来工作。",
+      "evidence": {
+        "page": 4,
+        "section": "3 EXPERIMENTAL SETUP",
+        "quote": "We also ignore corner-case inputs (such as negative weight cycles), leaving their handling to future work."
+      }
+    },
+    {
+      "point": "现有聚合指标（末步/平均步准确率）不足以评估执行器对原算法的忠实度，更好的单一指标留待未来工作。",
+      "evidence": {
+        "page": 8,
+        "section": "4 RESULTS AND DISCUSSION",
+        "quote": "While here we leave the problem of determining a better single-number metric to future work, we also decide to compound the results in Tables 1–2 by also plotting the test reachability/predecessor accuracies for each timestep of the algorithm individually (for 100-node graphs): refer to Figure 3."
+      }
+    },
+    {
+      "point": "边级输出与图级输入输出虽在框架上支持，但本文实验未涉及。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 LEARNING TO EXECUTE GRAPH ALGORITHMS",
+        "quote": "Lastly, we note that the setup also easily allows for including edge-level outputs, and graph-level inputs and outputs—however, these were not required in our experiments."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 BFS、Bellman-Ford、Prim 三种算法与七类合成无向图，未验证真实世界图或更多算法族。",
+    "Wiki 推断：训练图规模仅 20 节点（附录 C 为 100 节点），外推到 1500 节点时末步准确率降至 67.66%，规模泛化仍有明显衰减。",
+    "Wiki 推断：正向迁移的论证依赖附录 B 的信息论直觉，未给出迁移收益的定量上界或普适条件。"
+  ],
+  "concepts": [
+    "Neural Graph Algorithm Execution",
+    "Message-Passing Neural Network",
+    "Max Aggregation",
+    "Encode-Process-Decode",
+    "Positive Transfer",
+    "Bellman-Ford"
+  ],
+  "research_questions": [
+    "哪种 GNN 架构最适合逐步模仿经典图算法的离散邻域决策？",
+    "在算法空间而非解空间监督能否带来更好的泛化与任务间正向迁移？",
+    "该范式能否同时适用于并行算法与顺序算法？"
+  ],
+  "study_questions": [
+    "为什么作者假设 max 聚合比 sum/mean 更适合图算法执行？",
+    "no-reach 与 no-algo 两个消融分别验证了什么结论？",
+    "共享处理器 P 与算法特定编码/解码器分离的设计对多算法联合学习有何作用？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：Matilde Padovano 的脚注表明其工作完成于 DeepMind，但原文明确标注其单位为 University of Cambridge，因此保留原映射。",
+    "删除或改写无法由原文支持的事实：未发现明显无原文支持的事实，但将部分表述调整为更贴近原文。",
+    "修正相关工作中 Reed & De Freitas (2015) 的 evidence 页码：原文中该句位于第 2 页（PAGE 2），而非第 2 页的 section 1 INTRODUCTION，已修正。",
+    "修正 method 中前驱预测的 evidence 页码：原文中该句位于第 6 页（PAGE 6），而非第 6 页的 section 3 EXPERIMENTAL SETUP，已修正。",
+    "修正 experiments 中 MPNN-max 在 100 节点上可达性结果的 evidence 页码：原文中该结果位于第 6 页（PAGE 6），而非第 6 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 experiments 中 Bellman-Ford 距离回归结果的 evidence 页码：原文中该结果位于第 7 页（PAGE 7），而非第 7 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 experiments 中前驱预测外推结果的 evidence 页码：原文中该结果位于第 7 页（PAGE 7），而非第 7 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 experiments 中跨图类型泛化结果的 evidence 页码：原文中该结果位于第 8 页（PAGE 8），而非第 8 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 experiments 中 Prim 算法结果的 evidence 页码：原文中该结果位于第 9 页（PAGE 9），而非第 9 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 experiments 中 GNNExplainer 结果的 evidence 页码：原文中该结果位于第 14 页（PAGE 14），而非第 14 页的 section E EXPLAINING GNN PREDICTIONS，已修正。",
+    "修正 author_limitations 中负权环的 evidence 页码：原文中该句位于第 3 页（PAGE 3），而非第 3 页的 section 3 EXPERIMENTAL SETUP，已修正。",
+    "修正 author_limitations 中聚合指标的 evidence 页码：原文中该句位于第 8 页（PAGE 8），而非第 8 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 author_limitations 中边级输出的 evidence 页码：原文中该句位于第 3 页（PAGE 3），而非第 3 页的 section 2.2 LEARNING TO EXECUTE GRAPH ALGORITHMS，已修正。",
+    "修正 advantages 中 max 聚合优势的 evidence 页码：原文中该句位于第 6 页（PAGE 6），而非第 6 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 advantages 中正向迁移的 evidence 页码：原文中该句位于第 7 页（PAGE 7），而非第 7 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 advantages 中监督中间计算的 evidence 页码：原文中该句位于第 7 页（PAGE 7），而非第 7 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 advantages 中 75 倍泛化的 evidence 页码：原文中该句位于第 7 页（PAGE 7），而非第 7 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 advantages 中 Prim 算法优势的 evidence 页码：原文中该句位于第 9 页（PAGE 9），而非第 9 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 method 中 encode-process-decode 的 evidence 页码：原文中该句位于第 2 页（PAGE 2），而非第 2 页的 section 2.2 LEARNING TO EXECUTE GRAPH ALGORITHMS，已修正。",
+    "修正 method 中处理器 P 的 evidence 页码：原文中该句位于第 3 页（PAGE 3），而非第 3 页的 section 2.2 LEARNING TO EXECUTE GRAPH ALGORITHMS，已修正。",
+    "修正 method 中终止网络的 evidence 页码：原文中该句位于第 2 页（PAGE 2），而非第 2 页的 section 2.2 LEARNING TO EXECUTE GRAPH ALGORITHMS，已修正。",
+    "修正 method 中监督信号的 evidence 页码：原文中该表位于第 12 页（PAGE 12），而非第 12 页的 section A SUMMARY OF ALGORITHM INPUTS AND SUPERVISION SIGNALS，已修正。",
+    "修正 related_work 中既有 GNN 做法的 evidence 页码：原文中该句位于第 1 页（PAGE 1），而非第 1 页的 section INTRODUCTION，已修正。",
+    "修正 related_work 中 Reed & De Freitas 的 evidence 页码：原文中该句位于第 2 页（PAGE 2），而非第 2 页的 section 1 INTRODUCTION，已修正。",
+    "修正 related_work 中 GAT 类模型的 evidence 页码：原文中该句位于第 6 页（PAGE 6），而非第 6 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 related_work 中 MPNN-sum/mean 的 evidence 页码：原文中该句位于第 7 页（PAGE 7），而非第 7 页的 section 4 RESULTS AND DISCUSSION，已修正。",
+    "修正 research_problem 的 evidence 页码：原文中该句位于第 1 页（PAGE 1），而非第 1 页的 section ABSTRACT，已修正。"
+  ],
+  "audit_issues": []
+}

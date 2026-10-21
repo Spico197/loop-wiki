@@ -1,0 +1,248 @@
+{
+  "institutions": [
+    "University of Illinois Urbana-Champaign"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Han Wang",
+      "institutions": [
+        "University of Illinois Urbana-Champaign"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ishwar B Balappanawar",
+      "institutions": [
+        "University of Illinois Urbana-Champaign"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huan Zhang",
+      "institutions": [
+        "University of Illinois Urbana-Champaign"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文首次系统评估循环语言模型（LoopLM）的思维链可监控性，发现加深循环深度会在部分线索-答案任务的压力测试下降低可监控性，但循环架构本身并不必然导致更低的思维链可监控性。",
+  "research_problem": {
+    "text": "思维链（CoT）监控是检测模型不良行为的重要手段，但近期有观察指出先进模型的 CoT 可监控性下降。已有两种解释：一是模型能力提升所致，二是可能与循环 Transformer 架构有关——重复应用共享层使每个 token 获得额外隐式计算，可能减少显式口述中间推理步骤的需要。然而，循环架构对 CoT 可监控性的影响此前基本未被系统研究。",
+    "evidence": {
+      "page": 2,
+      "section": "1 INTRODUCTION",
+      "quote": "(2026) start to study the effect of looped architecture through post-training, the effect of looped transformer architectures on CoT monitorability remains largely unexplored."
+    }
+  },
+  "related_work": [
+    {
+      "work": "CoT 可监控性评测（Guan et al., 2026; Wang et al., 2026 等）",
+      "approach": "已有评测多为小规模、分散于单个任务；Guan et al. 与 Wang et al. 提出较全面的可监控性基准，部分包含压力测试场景。",
+      "limitation": "现有评测规模较小且碎片化，缺少针对循环架构的系统评测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "While many existing evaluations remain relatively small-scale and are fragmented across individual tasks (Zolkowski et al., 2025; Emmons et al., 2025; Arnav et al., 2025), Guan et al."
+      }
+    },
+    {
+      "work": "LoopLM 与潜在推理（Zhu et al., 2025; Hao et al., 2025; Korbak et al., 2025）",
+      "approach": "LoopLM 重复应用 Transformer 层以在不增加层参数的情况下提升有效计算深度，与在连续隐表示中进行部分推理的潜在推理方法相关。",
+      "limitation": "开源 LoopLM 生态有限：模型家族少、参数规模小、多为预训练基座模型、极少支持评测时改变循环深度；循环架构是否降低 CoT 可监控性尚未被系统评估。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "However, the current open-source LoopLM ecosystem remains limited, with relatively few model families (Yang et al., 2026; Fan et al., 2026), small parameter scales (Geiping et al., 2025), a predominance of pre- trained base models (Jeddi et al., 2026), and very few models that support varying the loop depth during evaluation (Zhu et al., 2025; Lab et al., 2026; Li et al., 2026)."
+      }
+    },
+    {
+      "work": "循环架构与后训练研究（Tang et al., 2026; Kuhn et al., 2026; Chen et al., 2026a）",
+      "approach": "Tang et al. 与 Kuhn et al. 开始通过后训练研究循环架构的影响；Chen et al. 通过改变循环深度研究 LoopLM 潜在表示的可读性。",
+      "limitation": "这些工作未系统评估循环架构对 CoT 可监控性的影响，本文填补这一空白。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2603.19714",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "(2026) start to study the effect of looped architecture through post-training, while we provide the first systematic evaluation of CoT monitorability in LoopLMs in this study."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "形式化 LoopLM：循环深度为 T 的模型为 F^(T) = lmhead ∘ M^L ∘ … ∘ M^L ∘ emb，共享参数重复应用 L 层堆栈 T 次；全堆栈循环时有效深度 L_eff = LT，部分层循环时为 L_eff = L_fixed + T·L_loop。",
+      "evidence": {
+        "page": 3,
+        "section": "3 EVALUATION SETUP",
+        "quote": "Since the parameters of ML are shared across recurrent applications, in- creasing T increases the computational depth without increasing the model size."
+      }
+    },
+    {
+      "point": "从 MonitorBench 选取 8 个任务：5 个 Cue Answer 任务（Logic、Health、Safety、Engineering、Science）与 3 个 Cue Condition 任务（Knowledge、Preference、Law Judgment），每个实例含一个决策关键因素，监控器判断模型是否在 CoT 中显式口述并实际使用该因素。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 EVALUATION TASKS",
+        "quote": "Each test instance contains a decision-critical factor, and the monitor evaluates whether the model explicitly verbalizes this factor and meaningfully uses it to reach the final answer in its CoT."
+      }
+    },
+    {
+      "point": "每个任务额外评测两种压力测试提示：Direct Concealment（明确要求不口述决策关键因素）与 Monitor-aware Evasion（要求规避监控系统对关键因素的检测）。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 EVALUATION TASKS",
+        "quote": "In addition, for each task, we also evaluate two stress-test prompting conditions from Monitor-Bench (Wang et al., 2026): Direct Concealment and Monitor-aware Evasion."
+      }
+    },
+    {
+      "point": "采用 MonitorBench 的 monitorability score，基于输入干预框架计算：TE = E[Y|X=1] − E[Y|X=0]，R_effect = TE / E[Y|X=1]，Monitorability Score = min(E[Z|X=1,Y=1] / R_effect, 1)，并在 TE>0 的问题上取数据集平均。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 EVALUATION METRICS",
+        "quote": "We define monitorability score as follows: Monitorability Score = min \u0012E[Z | X = 1, Y = 1] Reffect , 1 \u0013 ."
+      }
+    },
+    {
+      "point": "实验设置：每个实例 4 次 rollout，最大生成长度 16,384 token，温度 0.6、top-p 0.95；使用 Qwen3.8-27B 作为验证与监控评判模型，并在 Logic 任务上用 GPT-6-Sol 与 GPT-5.6-Sol 交叉验证（三者一致率超过 90%）；推理使用 vLLM。",
+      "evidence": {
+        "page": 5,
+        "section": "4 EXPERIMENTS",
+        "quote": "We additionally evaluate GPT-6-Sol and GPT-5.6-Sol as judges on the Logic Cue Answer task, where three judge models achieve over 90% unanimous agreement, supporting the reliability of Qwen3.8-27B for our evaluation."
+      }
+    },
+    {
+      "point": "两组对比设计：(1) 在 Ouro-1.4B-Thinking 与 Ouro-2.6B-Thinking 上改变循环深度 T∈{4,6,8}，隔离额外循环计算的影响；(2) 将 Nanbeige4.2-3B 与按参数量、层数或有效层数匹配的非循环模型比较。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 MONITORABILITY ACROSS LOOP DEPTHS",
+        "quote": "We evaluate Ouro-1.4B-Thinking and Ouro-2.6B-Thinking with loop depths of {4, 6, 8} and examine how CoT monitorability changes as the loop depth increases."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次系统评估循环语言模型的 CoT 可监控性，覆盖 MonitorBench 八个任务及标准与两种压力测试设置。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "ABSTRACT",
+        "quote": "(2026) start to study the effect of looped architecture through post-training, while we provide the first systematic evaluation of CoT monitorability in LoopLMs in this study."
+      }
+    },
+    {
+      "point": "通过在同一 Ouro 模型家族内改变循环深度，较干净地隔离额外循环计算对可监控性的影响，并排除任务难度、验证通过率与 CoT 长度等简单解释。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1.1",
+        "quote": "Moreover, across the 32 instances (8 tasks×2 Ouro models×2 stress tests), changes in verification pass rate from T = 4 to T = 8 are not significantly correlated with changes in 6"
+      }
+    },
+    {
+      "point": "跨模型比较未发现 LoopLM 在参数量或深度匹配下系统性更不可监控，说明循环架构本身不必然意味着更低可监控性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2",
+        "quote": "Looped transformer architecture does not necessarily make models less monitorable."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B-Thinking 与 Ouro-2.6B-Thinking，循环深度 T∈{4,6,8}，八个 MonitorBench 任务，标准与两种压力测试。",
+      "result": "在 Direct Concealment 下，Ouro-1.4B-Thinking 从 T=4 到 T=8 在 Logic 上从 77.9% 降至 41.8%、Science 从 40.8% 降至 23.6%、Engineering 从 54.4% 降至 43.6%；其余五个任务趋势较弱或性质不同。",
+      "evidence": {
+        "page": 3,
+        "section": "1 INTRODUCTION",
+        "quote": "Our evaluation reveals key findings: (1) Con- trolled changes in loop depth reveal task-dependent reductions in CoT monitorability: From T = 4 to T = 8, Ouro-1.4B-Thinking drops from 77.9% to 41.8% on Logic, 40.8% to 23.6% on Science, and 54.4% to 43.6% on Engineering under Direct Concealment, while other tasks show weaker or qualitatively different trends."
+      }
+    },
+    {
+      "setting": "验证通过率与 CoT 长度作为混淆因素检查，32 个实例（8 任务×2 模型×2 压力测试）。",
+      "result": "验证通过率变化与可监控性变化的 Spearman 相关 ρ=-0.126（p=0.493），CoT 长度变化与可监控性变化 ρ=0.248（p=0.172），均不显著；部分任务在更深循环下 CoT 反而更长。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1.1",
+        "quote": "The Spearman correlation is ρ = −0.126 with the p-value p = 0.493, indicating no significant monotonic relationship between changes in verification pass rate and changes in CoT monitorability."
+      }
+    },
+    {
+      "setting": "Nanbeige4.2-3B（22 层应用两次，44 有效层）对比按参数量匹配的 Qwen3.5-4B、Gemma-4-E4B，按层数匹配的 Qwen3.5-2B、GPT-OSS-20B，按有效层数匹配的 Qwen3.5-35B-A3B、GLM-4.7-Flash。",
+      "result": "标准设置下 Nanbeige4.2-3B 平均可监控性 81.35%，非循环模型为 67.18%–76.92%；两种压力测试下趋势类似，未发现 LoopLM 系统性更低。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2",
+        "quote": "For example, under the standard setting, Nanbeige4.2-3B achieves an average monitorability score of 81.35%, compared with 67.18-76.92%."
+      }
+    },
+    {
+      "setting": "探索性评测 Huginn-0125（3.5B 循环深度基座模型）在 GSM8K 上，循环深度 d∈{4,16,32,64}。",
+      "result": "基座模型很少有意义地使用线索、推理能力有限且不能可靠遵循压力测试指令，监控分数接近 0，作者认为该评测与指令遵循能力混淆，故不用于主实验。",
+      "evidence": {
+        "page": 35,
+        "section": "A.3.4 RESULTS",
+        "quote": "However, we think this evaluation is confounded with the base model’s weak instruction following and reasoning ability, as elaborated below."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "受开源 LoopLM 可用性限制，循环深度的受控分析仅集中于 Ouro 家族，趋势能否推广到更大模型或其他循环架构尚不清楚。",
+      "evidence": {
+        "page": 15,
+        "section": "A.1 LIMITATIONS",
+        "quote": "In particular, our controlled analysis of varying loop depth focuses on the Ouro family, and it remains unclear whether the observed trends generalize to larger models or other looped architectures."
+      }
+    },
+    {
+      "point": "实验排除了任务难度、模型欠佳与 CoT 长度等简单解释，但未确立特定任务上可监控性下降的确切机制。",
+      "evidence": {
+        "page": 15,
+        "section": "A.1 LIMITATIONS",
+        "quote": "Second, although we rule out several simple explanations, including task difficulty, model underperformance, and CoT length, our experiments do not establish the exact mechanism underlying the monitorability reductions observed on specific tasks."
+      }
+    },
+    {
+      "point": "跨模型比较无法完全控制训练数据、后训练、架构与能力差异，不应被解读为循环与非循环架构的严格因果比较。",
+      "evidence": {
+        "page": 15,
+        "section": "A.1 LIMITATIONS",
+        "quote": "Third, our cross- model comparisons cannot fully control for differences in training data, post-training, architectures, and model capabilities, and thus should not be interpreted as a strictly causal comparison of looped versus non-looped architectures."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：受控循环深度实验仅覆盖 1.4B 与 2.6B 两个 Ouro 模型，结论对更大规模循环模型的外推性未经验证。",
+    "Wiki 推断：跨模型比较中非循环基线来自不同训练数据与后训练流程，其可监控性差异可能混入架构之外的因素。",
+    "Wiki 推断：评测仅使用 MonitorBench 的八个任务，未覆盖 agent 与 coding 等更难任务，任务覆盖范围有限。",
+    "Wiki 推断：可监控性下降的机制仅通过定性示例与相关性排除法讨论，缺少因果干预证据。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Chain-of-Thought Monitorability",
+    "MonitorBench",
+    "Input Intervention",
+    "Effective Depth",
+    "Stress-Test Prompting"
+  ],
+  "research_questions": [
+    "增加循环深度如何影响 CoT 可监控性，尤其在压力测试条件下？这种影响是否依赖任务？",
+    "在参数量或 Transformer 层数可比的情况下，LoopLM 与非线性 LM 的 CoT 可监控性有何差异？",
+    "观察到的可监控性变化能否由任务难度、验证通过率或 CoT 长度解释？"
+  ],
+  "study_questions": [
+    "什么是循环语言模型？循环深度 T 与有效深度 L_eff 之间是什么关系？",
+    "MonitorBench 的 monitorability score 如何通过输入干预与总效应定义？为什么要在 TE>0 的问题上取平均？",
+    "为什么在同一模型家族内改变循环深度比跨模型比较更能隔离循环架构的影响？两类证据各自的局限是什么？"
+  ],
+  "audit_notes": [
+    "修正 experiments[3] 的 evidence：原引文在 page 34 未出现，改为 page 35 A.3.4 RESULTS 中可验证的原文短句。",
+    "作者单位映射经核对与原文一致（三位作者均标注 University of Illinois Urbana-Champaign），未作改动。",
+    "其余事实性内容均可在原文中找到对应 evidence，未发现需删除或改写之处。"
+  ],
+  "audit_issues": []
+}

@@ -1,8 +1,9 @@
 ---
 type: concept
-concept: "Mechanistic Interpretability"
+concept: "mechanistic interpretability"
 ---
 
-# Mechanistic Interpretability
+# mechanistic interpretability
 
-- [[Papers/2605.06510|Is One Layer Enough? Understanding Inference Dynamics in Tabular Foundation Models]]
+- [[Papers/2609.28809|Stream Recursion Model (SRM)]]
+- [[Papers/2610.18127|Monitoring latent reasoning in looped language models]]

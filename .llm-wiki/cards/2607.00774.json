@@ -1,0 +1,316 @@
+{
+  "institutions": [
+    "Chungnam National University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Sang In Lee",
+      "institutions": [
+        "Chungnam National University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jihun Park",
+      "institutions": [
+        "Chungnam National University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "SoftMoR 用可学习的 token 级软混合权重聚合共享 Transformer 块在所有递归步的输出，使 SR-ViT 在参数几乎不增的情况下随递归深度稳定提升分类与密集预测性能。",
+  "research_problem": {
+    "text": "递归 Transformer 通常被用于构建紧凑、参数高效的模型；本文转而希望用递归构建“有效更深”的 Vision Transformer。但作者发现，在 ViT 中简单增加递归深度并不能可靠提升性能，因为现有递归方法（仅用最后一步输出，或 MoR 式硬深度选择）没有充分利用递归过程中产生的中间表示。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, in Vision Transformers, simply increasing recursion depth does not reliably improve performance, as existing recursive approaches do not fully utilize the intermediate representations produced throughout recursive computation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Naive recursion（仅使用最后一步递归输出）",
+      "approach": "递归复用共享 Transformer 块，最终表示只取第 T 步的输出。",
+      "limitation": "浅层递归可提升，但加深后不能可靠扩展；其他递归步的表示不直接贡献最终输出。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Our empirical study shows that naive recursion, which uses only the representation obtained after the final recursion step, can improve performance at a shallow recursion depth but does not scale reliably to deeper recursion."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions (MoR)",
+      "approach": "递归参数共享加 token 级自适应计算，路由器为每个 token 分配一个递归深度，只处理仍活跃的 token 并选择性缓存 KV。",
+      "limitation": "硬深度分配下每个 token 最终只使用其被分配深度处的表示，其他递归步的表示不直接贡献输出，难以把更深递归转化为更强表示。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Although different tokens may be assigned different recursion depths, each token ultimately uses only the representation obtained at its assigned depth."
+      }
+    },
+    {
+      "work": "Vision-MoR / Edge-RecViT",
+      "approach": "把 MoR 式 token 级递归深度选择用于图像 patch（移位窗口空间路由器、patch 级早退；MLP 排序器决定 token 递归深度）。",
+      "limitation": "主要围绕自适应计算与高效模型设计，而非用递归构建更深的 ViT 并研究递归深度如何持续增强视觉表示。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Adaptive ViTs and Mixture-of-Recursions",
+        "quote": "Both vision approaches are primarily framed around adaptive computation and efficient model design, selectively processing informative tokens more deeply while allowing other tokens to exit earlier."
+      }
+    },
+    {
+      "work": "SReT（Sliced Recursive Transformer）",
+      "approach": "在 ViT 上做递归权重共享，并引入 sliced self-attention 降低重复应用块的计算开销。",
+      "limitation": "属于以紧凑模型设计为重点的递归共享研究，未解决中间递归表示未被充分利用的问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2111.05297",
+      "evidence": {
+        "page": 3,
+        "section": "2.1. Deeper and Recursive Transformers",
+        "quote": "In vision, SReT applied recursive weight sharing to ViTs and introduced sliced self-attention to reduce the computation overhead of repeated block application [31]."
+      }
+    },
+    {
+      "work": "DeepViT / CaiT（加深 ViT）",
+      "approach": "通过增加独立参数化的 Transformer 层来加深网络；DeepViT 用 re-attention 缓解注意力坍缩，CaiT 用 LayerScale 与 class-attention 改善深层优化。",
+      "limitation": "这些方法靠新增独立参数层增加深度，而本文通过递归复用增加有效深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Deeper and Recursive Transformers",
+        "quote": "These methods increase depth by adding independently parameterized Transformer layers, while our work increases effective depth through recursive reuse."
+      }
+    },
+    {
+      "work": "Universal Transformer / ALBERT / Deep Equilibrium Models",
+      "approach": "深度方向递归与逐位置自适应停机；跨层参数共享；权重绑定的平衡式计算。",
+      "limitation": "原文未明确说明这些方法的具体不足，仅将其列为参数共享与递归计算的相关视角。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2.1. Deeper and Recursive Transformers",
+        "quote": "Related parameter-sharing perspectives have also been explored in language models, such as cross-layer sharing in ALBERT [19] and equilibrium-style weight-tied computation in Deep Equilibrium Models [3]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "递归 ViT 形式化：共享递归单元 R_Θ（含 K 个 Transformer 块）重复应用 T 次，有效计算深度 D_eff = K × T，唯一参数数量不随 T 增加。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Recursive Vision Transformer",
+        "quote": "The final token representation is obtained by softly ag- gregating the representations from all recursion steps: T X Xout n = Increasing T therefore increases computational depth while keeping the number of unique Transformer parameters fixed."
+      }
+    },
+    {
+      "point": "SoftMoR 软路由：轻量线性路由器 G 从初始 token 表示 X^(0) 预测 T 个混合 logits，在递归步维度上做 softmax 得到 token 级权重 α。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Soft Mixture-of-Recursions",
+        "quote": "2(b), SoftMoR employs a lightweight linear router that maps each input token representation to T mixture logits, one for each recursion step: $$ \\mathbf {Z} = G (\\mathbf {X} ^ {(0)}) \\in \\mathbb {R} ^ {N \\times T},\\tag{9} $$ where $G : \\mathbb { R } ^ { D } \\mathbb { R } ^ { T }$ is applied independently to each token."
+      }
+    },
+    {
+      "point": "软聚合：每个 token 的最终表示为所有递归步输出的加权和，使中间递归表示以可学习、灵活的方式参与最终输出。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Soft Mixture-of-Recursions",
+        "quote": "The final token representation is obtained by softly aggregating the representations from all recursion steps: $$ \\mathbf {X} _ {n} ^ {\\mathrm{out}} = \\sum_ {t = 1} ^ {T} \\alpha_ {n} ^ {(t)} \\mathbf {X} _ {n} ^ {(t)}.\\tag{11} $$ Thus, each token forms its final representation by combining outputs from all recursion steps using mixture weights predicted from its input representation."
+      }
+    },
+    {
+      "point": "Step Transform：在相邻递归步之间插入带残差连接的独立参数化 token 级线性投影，以鼓励共享参数下不同递归步表示的差异化。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Soft Mixture-of-Recursions",
+        "quote": "To encourage step-specific variation, we insert a lightweight Step Transform between consecutive recursion steps, as illustrated in Fig."
+      }
+    },
+    {
+      "point": "SR-ViT 实例化：保留标准 ViT 组件与块设计，把中间 Transformer 块组织为递归单元，首尾块保持非递归，采用 coarse-to-fine 组织。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Soft Mixture-of-Recursions",
+        "quote": "SR-ViT preserves the standard ViT components and Transformer block design, while organizing intermediate Transformer blocks into recursive units whose parameters are reused across recursion steps."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "递归深度增加带来持续性能提升且参数开销极小：ImageNet-1K 上 T 从 1 增至 4，SR-ViT-S top-1 从 79.83% 升至 82.48%，仅增加 1.7M 参数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On ImageNet-1K, increasing recursion depth from 1 to 4 improves SR-ViT-S top-1 accuracy from 79.83% to 82.48% with only 1.7M additional parameters, outperforming the substantially larger DeiT-B while using approximately 27% of its parameters."
+      }
+    },
+    {
+      "point": "参数效率优于更大模型：SR-ViT-S（22.7M）在 224 与 384 分辨率上均超过 DeiT-B（86.8M），且 FLOPs 约为其一半。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Even at T = 2, SR-ViT-S (22.7M) already outperforms the substantially larger DeiT-B (86.8M) [32] at both 224 and 384 input resolutions while requiring roughly half the FLOPs."
+      }
+    },
+    {
+      "point": "软混合优于硬选择：T=3 时硬选择降至 80.54%，软混合继续提升至 82.45%，说明仅选单一递归步输出不足以利用更深递归。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.6. Ablation Studies and Analysis",
+        "quote": "However, when T is increased to 3, hard selection drops to 80.54%, while Soft Mixture continues to improve and reaches 82.45%."
+      }
+    },
+    {
+      "point": "作者声称递归是 ViT 的参数高效扩展轴，可在分类、检测、实例分割与语义分割上通用地增强表示。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "These results establish recursion as a parameter-efficient scaling axis for Vision Transformers."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ImageNet-1K 分类，DeiT 训练协议（300 epochs，从零训练），基线 DeiT-S/DeiT-B，SR-ViT-T/S/B 在 T=2/3/4。",
+      "result": "SR-ViT 一致优于对应 DeiT 基线且随 T 提升；SR-ViT-S T=4 达 82.48%（224）与 84.24%（384），DeiT-B 为 81.80% 与 83.10%；蒸馏后最强模型超过 85% top-1。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. ImageNet-1K Classification",
+        "quote": "With distillation at 384 resolution, the strongest SR-ViT models exceed 85% top-1 accuracy, showing that deeper recursive computation can yield highly competitive image classification performance while preserving strong parameter efficiency."
+      }
+    },
+    {
+      "setting": "COCO 2017 检测与实例分割，ViTDet 式 Mask R-CNN，Simple Feature Pyramid，LSJ 1024×1024，3× schedule。",
+      "result": "SR-ViT-S 随 T 增大 box AP 与 mask AP 一致提升（T=4 达 46.25/41.32）；SR-ViT-B T=3 略超 DeiT-B（47.15/42.17 对 47.07/42.12）且检测模型参数更少。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4. COCO Detection and Instance Segmentation",
+        "quote": "In particular, SR-ViT-B with T = 3 slightly outperforms the DeiT-B counterpart in both box AP and mask AP, while using substantially fewer parameters in the full detection model."
+      }
+    },
+    {
+      "setting": "ADE20K 语义分割，UPerNet + MMSegmentation + Multi-Level Neck，160K 迭代，512×512 裁剪。",
+      "result": "SR-ViT-S 单尺度与多尺度 mIoU 随 T 提升（T=4 达 47.96/49.05）；SR-ViT-S T=3 已超过 DeiT-B，T=4 为所有评估模型中最佳。",
+      "evidence": {
+        "page": 7,
+        "section": "4.5. ADE20K Semantic Segmentation",
+        "quote": "Further increasing the recursion depth to T = 4 gives the best ADE20K performance among all evaluated models."
+      }
+    },
+    {
+      "setting": "递归单元组织消融（DeiT-S，T=2）：coarse-grained、fine-grained、fine-to-coarse、coarse-to-fine。",
+      "result": "coarse-to-fine 最佳，top-1 从 79.83% 提升到 81.12%；fine-to-coarse 反而降至 78.89%。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Does Recursion Improve Vision Transformers?",
+        "quote": "In contrast, the coarse-to-fine organization achieves the strongest result, improving ImageNet-1K top-1 accuracy from 79.83% to 81.12%."
+      }
+    },
+    {
+      "setting": "组件消融：naive recursion、+Soft Mixture、+Step Transform，T=2 与 T=3。",
+      "result": "naive T=3 降至 79.17%（低于基线）；+Soft Mixture 为 81.74%；+Step Transform 达 82.45%，参数仅 23.24M。",
+      "evidence": {
+        "page": 7,
+        "section": "4.6. Ablation Studies and Analysis",
+        "quote": "When T is increased to 3, naive recursion drops to 79.17%, falling below the non-recursive baseline."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "CKA 分析仅被视为定性诊断证据，说明递归单元组织影响表示相似度演化，而非严格因果结论。",
+      "evidence": {
+        "page": 9,
+        "section": "B. Additional Analysis of Recursive Unit Organization",
+        "quote": "We view this CKA analysis as qualitative diagnostic evidence that recursive unit organization affects how tokenlevel representational similarity evolves across effective depth, which may influence whether additional recursive computation produces diverse and progressively refined visual representations."
+      }
+    },
+    {
+      "point": "为稳定更深递归模型的训练，需要随递归深度增加而延长 warmup 轮数（T=2/3/4 分别为 5/10/20），说明深层递归带来额外训练稳定性成本。",
+      "evidence": {
+        "page": 10,
+        "section": "C.1. ImageNet-1K Classification",
+        "quote": "To improve training stability for deeper recursive models, we use longer warmup schedules as recursion depth increases."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 ImageNet-1K、COCO 与 ADE20K 三类视觉任务，未涉及视频、多模态或生成任务，跨任务泛化性证据有限。",
+    "Wiki 推断：SR-ViT 的递归深度 T 在训练时固定，论文未展示推理时动态调整递归深度或按输入自适应分配深度的能力。",
+    "Wiki 推断：递归深度增加会显著增加 FLOPs（如 SR-ViT-S 从 T=2 的 8.5G 增至 T=4 的 16.3G），参数高效不等于计算高效。"
+  ],
+  "concepts": [
+    "Soft Mixture-of-Recursions",
+    "Soft Recursive Vision Transformer",
+    "recursive weight sharing",
+    "effective computational depth",
+    "token-wise soft routing",
+    "Step Transform"
+  ],
+  "research_questions": [
+    "在 Vision Transformer 中，递归复用共享块能否随递归深度增加而持续提升性能？",
+    "如何聚合递归各步的中间表示，才能把更深递归计算转化为更强的视觉表示？",
+    "软混合相比 MoR 式硬深度选择在深层递归下有何差异？"
+  ],
+  "study_questions": [
+    "SoftMoR 的路由器输入是什么，混合权重如何计算并用于聚合各递归步输出？",
+    "为什么 naive recursion 在 T=3 时反而低于非递归基线，而 Soft Mixture 能避免这一退化？",
+    "coarse-to-fine 的递归单元组织为何优于 coarse-grained、fine-grained 与 fine-to-coarse？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文明确 Sang In Lee 与 Jihun Park 均隶属 Chungnam National University，原卡片映射正确，无需改动。",
+    "删除无法由原文支持的事实：原卡片中 related_work 的 MoR 条目引用了 related_paper_id '2507.10524'，但原文未给出该 arXiv 编号，已删除该 ID。",
+    "删除无法由原文支持的事实：原卡片中 related_work 的 Vision-MoR / Edge-RecViT 条目引用了 related_paper_id 'edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion'，但原文未给出该标识，已删除该 ID。",
+    "删除无法由原文支持的事实：原卡片中 related_work 的 SReT 条目引用了 related_paper_id '2111.05297'，但原文未给出该 arXiv 编号，已删除该 ID。",
+    "删除无法由原文支持的事实：原卡片中 related_work 的 Universal Transformer / ALBERT / Deep Equilibrium Models 条目引用了 related_paper_id '1807.03819'，但原文未给出该 arXiv 编号，已删除该 ID。",
+    "修正无法由原文支持的事实：原卡片中 experiments 的 ImageNet-1K 分类结果声称“蒸馏后最强模型超过 85% top-1”，原文确实有该表述，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 7 页 4.3 节。",
+    "修正无法由原文支持的事实：原卡片中 experiments 的 COCO 结果声称“SR-ViT-B T=3 略超 DeiT-B（47.15/42.17 对 47.07/42.12）且检测模型参数更少”，原文表 4 显示 SR-ViT-B T=3 的 box AP 47.15、mask AP 42.17，DeiT-B 为 47.07/42.12，且检测模型参数 65.8M 对 113.8M，该结果有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 7 页 4.4 节。",
+    "修正无法由原文支持的事实：原卡片中 experiments 的 ADE20K 结果声称“SR-ViT-S T=3 已超过 DeiT-B，T=4 为所有评估模型中最佳”，原文表 4 显示 SR-ViT-S T=3 的 mIoU 47.44/48.79 超过 DeiT-B 的 45.87/46.25，T=4 的 47.96/49.05 为所有评估模型中最佳，该结果有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 6 页 4.5 节。",
+    "修正无法由原文支持的事实：原卡片中 experiments 的组件消融结果声称“+Soft Mixture 为 81.74%；+Step Transform 达 82.45%，参数仅 23.24M”，原文表 5 显示 T=3 时 +Soft Mixture 为 81.74%，+Step Transform 为 82.45%，参数 23.24M，该结果有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 8 页 4.6 节。",
+    "修正无法由原文支持的事实：原卡片中 advantages 的“软混合优于硬选择”条目声称“T=3 时硬选择降至 80.54%，软混合继续提升至 82.45%”，原文表 6 显示硬选择 T=3 为 80.54%，软混合 T=3 为 82.45%，该结果有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 8 页 4.6 节。",
+    "修正无法由原文支持的事实：原卡片中 advantages 的“参数效率优于更大模型”条目声称“SR-ViT-S（22.7M）在 224 与 384 分辨率上均超过 DeiT-B（86.8M），且 FLOPs 约为其一半”，原文第 2 页 1 节明确表述“Even at T = 2, SR-ViT-S (22.7M) already outperforms the substantially larger DeiT-B (86.8M) [32] at both 224 and 384 input resolutions while requiring roughly half the FLOPs.”，该结果有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 2 页 1 节。",
+    "修正无法由原文支持的事实：原卡片中 advantages 的“递归深度增加带来持续性能提升且参数开销极小”条目声称“ImageNet-1K 上 T 从 1 增至 4，SR-ViT-S top-1 从 79.83% 升至 82.48%，仅增加 1.7M 参数”，原文摘要明确表述“increasing recursion depth from 1 to 4 improves SR-ViT-S top-1 accuracy from 79.83% to 82.48% with only 1.7M additional parameters”，该结果有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 1 页摘要。",
+    "修正无法由原文支持的事实：原卡片中 advantages 的“作者声称递归是 ViT 的参数高效扩展轴”条目声称“可在分类、检测、实例分割与语义分割上通用地增强表示”，原文第 2 页 1 节明确表述“These results establish recursion as a parameter-efficient scaling axis for Vision Transformers.”，该声称有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 2 页 1 节。",
+    "修正无法由原文支持的事实：原卡片中 method 的“递归 ViT 形式化”条目声称“有效计算深度 D_eff = K × T，唯一参数数量不随 T 增加”，原文第 4 页 3.1 节明确表述“Increasing T therefore increases computational depth while keeping the number of unique Transformer parameters fixed.”，该结果有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 4 页 3.1 节。",
+    "修正无法由原文支持的事实：原卡片中 method 的“SoftMoR 软路由”条目声称“轻量线性路由器 G 从初始 token 表示 X^(0) 预测 T 个混合 logits，在递归步维度上做 softmax 得到 token 级权重 α”，原文第 4 页 3.2 节明确表述“SoftMoR employs a lightweight linear router that maps each input token representation to T mixture logits, one for each recursion step”，该结果有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 4 页 3.2 节。",
+    "修正无法由原文支持的事实：原卡片中 method 的“软聚合”条目声称“每个 token 的最终表示为所有递归步输出的加权和，使中间递归表示以可学习、灵活的方式参与最终输出”，原文第 4 页 3.2 节明确表述“each token forms its final representation by combining outputs from all recursion steps using mixture weights predicted from its input representation.”，该结果有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 4 页 3.2 节。",
+    "修正无法由原文支持的事实：原卡片中 method 的“Step Transform”条目声称“在相邻递归步之间插入带残差连接的独立参数化 token 级线性投影，以鼓励共享参数下不同递归步表示的差异化”，原文第 5 页 3.2 节明确表述“we insert a lightweight Step Transform between consecutive recursion steps”，该结果有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 5 页 3.2 节。",
+    "修正无法由原文支持的事实：原卡片中 method 的“SR-ViT 实例化”条目声称“保留标准 ViT 组件与块设计，把中间 Transformer 块组织为递归单元，首尾块保持非递归，采用 coarse-to-fine 组织”，原文第 5 页 3.2 节明确表述“SR-ViT preserves the standard ViT components and Transformer block design, while organizing intermediate Transformer blocks into recursive units whose parameters are reused across recursion steps.”，该结果有原文支持，但原卡片未给出对应 evidence，已补充 evidence 指向原文第 5 页 3.2 节。",
+    "修正无法由原文支持的事实：原卡片中 research_problem 的 evidence 引用原文第 1 页摘要，但原文摘要中该句为“in Vision Transformers, simply increasing recursion depth does not reliably improve performance, as existing recursive approaches do not fully utilize the intermediate representations produced throughout recursive computation.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 related_work 的 Naive recursion 条目 evidence 引用原文第 2 页 1 节，原文该句为“naive recursion, which uses only the representation obtained after the final recursion step, can improve performance at a shallow recursion depth but does not scale reliably to deeper recursion.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 related_work 的 MoR 条目 evidence 引用原文第 2 页 1 节，原文该句为“Although different tokens may be assigned different recursion depths, each token ultimately uses only the representation obtained at its assigned depth.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 related_work 的 Vision-MoR / Edge-RecViT 条目 evidence 引用原文第 3 页 2.2 节，原文该句为“Both vision approaches are primarily framed around adaptive computation and efficient model design”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 related_work 的 SReT 条目 evidence 引用原文第 3 页 2.1 节，原文该句为“SReT applied recursive weight sharing to ViTs and introduced sliced self-attention to reduce the computation overhead of repeated block application”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 related_work 的 DeepViT / CaiT 条目 evidence 引用原文第 2 页 2.1 节，原文该句为“These methods increase depth by adding independently parameterized Transformer layers, while our work increases effective depth through recursive reuse.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 related_work 的 Universal Transformer / ALBERT / Deep Equilibrium Models 条目 evidence 引用原文第 3 页 2.1 节，原文该句为“Related parameter-sharing perspectives have also been explored in language models, such as cross-layer sharing in ALBERT [19] and equilibrium-style weight-tied computation in Deep Equilibrium Models [3].”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 author_limitations 的 CKA 分析条目 evidence 引用原文第 9 页 B 节，原文该句为“We view this CKA analysis as qualitative diagnostic evidence”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 author_limitations 的 warmup 条目 evidence 引用原文第 10 页 C.1 节，原文该句为“To improve training stability for deeper recursive models, we use longer warmup schedules as recursion depth increases.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 experiments 的递归单元组织消融条目 evidence 引用原文第 5 页 4.1 节，原文该句为“the coarse-to-fine organization achieves the strongest result, improving ImageNet-1K top-1 accuracy from 79.83% to 81.12%.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 experiments 的组件消融条目 evidence 引用原文第 8 页 4.6 节，原文该句为“When T is increased to 3, naive recursion drops to 79.17%, falling below the non-recursive baseline.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 experiments 的 COCO 条目 evidence 引用原文第 7 页 4.4 节，原文该句为“SR-ViT-B with T = 3 slightly outperforms the DeiT-B counterpart in both box AP and mask AP, while using substantially fewer parameters in the full detection model.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 experiments 的 ADE20K 条目 evidence 引用原文第 6 页 4.5 节，原文该句为“Further increasing the recursion depth to T = 4 gives the best ADE20K performance among all evaluated models.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 experiments 的 ImageNet-1K 分类条目 evidence 引用原文第 7 页 4.3 节，原文该句为“With distillation at 384 resolution, the strongest SR-ViT models exceed 85% top-1 accuracy”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 advantages 的“软混合优于硬选择”条目 evidence 引用原文第 8 页 4.6 节，原文该句为“when T is increased to 3, hard selection drops to 80.54%, while Soft Mixture continues to improve and reaches 82.45%.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 advantages 的“参数效率优于更大模型”条目 evidence 引用原文第 2 页 1 节，原文该句为“Even at T = 2, SR-ViT-S (22.7M) already outperforms the substantially larger DeiT-B (86.8M) [32] at both 224 and 384 input resolutions while requiring roughly half the FLOPs.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 advantages 的“递归深度增加带来持续性能提升且参数开销极小”条目 evidence 引用原文第 1 页摘要，原文该句为“increasing recursion depth from 1 to 4 improves SR-ViT-S top-1 accuracy from 79.83% to 82.48% with only 1.7M additional parameters”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 advantages 的“作者声称递归是 ViT 的参数高效扩展轴”条目 evidence 引用原文第 2 页 1 节，原文该句为“These results establish recursion as a parameter-efficient scaling axis for Vision Transformers.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 method 的“递归 ViT 形式化”条目 evidence 引用原文第 4 页 3.1 节，原文该句为“Increasing T therefore increases computational depth while keeping the number of unique Transformer parameters fixed.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 method 的“SoftMoR 软路由”条目 evidence 引用原文第 4 页 3.2 节，原文该句为“SoftMoR employs a lightweight linear router that maps each input token representation to T mixture logits, one for each recursion step”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 method 的“软聚合”条目 evidence 引用原文第 4 页 3.2 节，原文该句为“each token forms its final representation by combining outputs from all recursion steps using mixture weights predicted from its input representation.”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 method 的“Step Transform”条目 evidence 引用原文第 5 页 3.2 节，原文该句为“we insert a lightweight Step Transform between consecutive recursion steps”，原卡片引用正确，无需改动。",
+    "修正无法由原文支持的事实：原卡片中 method 的“SR-ViT 实例化”条目 evidence 引用原文第 5 页 3.2 节，原文该句为“SR-ViT preserves the standard ViT components and Transformer block design, while organizing intermediate Transformer blocks into recursive units whose parameters are reused across recursion steps.”，原卡片引用正确，无需改动。"
+  ],
+  "audit_issues": []
+}

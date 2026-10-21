@@ -1,0 +1,359 @@
+{
+  "institutions": [
+    "VISLab",
+    "AMLab",
+    "TNO, Intelligent Imaging",
+    "University of Amsterdam"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Mohammad Mahdi Derakhshani",
+      "institutions": [
+        "VISLab",
+        "University of Amsterdam"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pedro M. P. Curvo",
+      "institutions": [
+        "VISLab",
+        "University of Amsterdam"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Gertjan J. Burghouts",
+      "institutions": [
+        "TNO, Intelligent Imaging"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jan-Willem van de Meent",
+      "institutions": [
+        "AMLab",
+        "University of Amsterdam"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Cees G. M. Snoek",
+      "institutions": [
+        "VISLab",
+        "University of Amsterdam"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LiFT 把 DiT 拆成 prelude、深度条件化的共享循环 core 与预测 coda，并让每个循环在“初始估计到 flow-matching 目标”的直线路径上各取一点作为监督目标，使训练深度之外的循环仍能提升生成质量，在 ImageNet 256×256 上以更少参数和推理 FLOPs 超过稠密 DiT-XL/2。",
+  "research_problem": {
+    "text": "扩散/流式生成的质量长期依赖参数规模；循环 Transformer 可用共享层增加有效深度而不增参数，但实践中额外循环只有在两个条件同时满足时才有收益：模型能承受超过训练深度的循环数，且同等算力下优于稠密模型。已有循环扩散 Transformer 若不做专门训练只在训练深度附近生成连贯图像，而中间监督方法把每个中间预测都训练向完整输出，导致超过训练深度后 FID 反而变差（视频上质量在 1.5 倍训练深度处见顶）。",
+    "evidence": {
+      "page": 2,
+      "section": "1 INTRODUCTION",
+      "quote": "Without dedicated training, a looped diffusion transformer produces coherent images only at its training depth [12]."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers / 循环 Transformer",
+      "approach": "重复应用一组共享层，把可训练参数数量与执行计算深度解耦。",
+      "limitation": "本文指出这类工作确立了循环深度作为推理期算力资源，但未回答中间生成预测应如何监督才能用好该资源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 12,
+        "section": "5 RELATED WORK",
+        "quote": "Together, these works establish recurrent depth as a resource for inference-time computation; LiFT investigates how intermediate generative predictions should be supervised to make use of that resource."
+      }
+    },
+    {
+      "work": "ELT (Elastic Looped Transformers)",
+      "approach": "在采样的中间出口处补充监督，并用 detached 全深度预测做自蒸馏，也报告了 UCF-101 视频生成的深度外推。",
+      "limitation": "每个中间预测都被训练向完整输出，没有阶段获得独立角色；超过训练深度后 FID 变差，视频质量在 1.5 倍训练深度处见顶。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.09168",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "Intermediate supervision can make looped models usable across depths, but loops beyond the training depth soon hurt rather than help: on ImageNet, FID worsens as soon as inference exceeds the training depth, and on video, quality peaks at 1.5 times the training depth [12]."
+      }
+    },
+    {
+      "work": "LoopDiT",
+      "approach": "与 LiFT 共享 prelude、深度条件化共享循环 core 与输出级的布局，最终预测用 MeanFlow 训练；缩短计算时保留训练条件调度的前缀。",
+      "limitation": "本文指出两者在共享布局下监督对象不同：LoopDiT 训练最终预测，而 LiFT 监督 flow-matching 速度预测器的中间读出；且 LoopDiT 的短计算不覆盖整个区间。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "5 RELATED WORK",
+        "quote": "Within this shared layout, LoopDiT trains its final prediction with MeanFlow, whereas LiFT supervises the intermediate readouts of a flow-matching velocity predictor."
+      }
+    },
+    {
+      "work": "LoopFormer",
+      "approach": "用位置与步长条件化，把较短计算训练向全深度解，从而在计算预算间对齐轨迹端点。",
+      "limitation": "本文指出 LoopFormer 对齐的是不同计算预算下的轨迹端点，而 LiFT 给每次 rollout 内的中间速度预测分配不同目标。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11451",
+      "evidence": {
+        "page": 12,
+        "section": "5 RELATED WORK",
+        "quote": "Whereas LoopFormer aligns trajectory endpoints across computational budgets, LiFT assigns distinct targets to intermediate velocity predictions within each rollout."
+      }
+    },
+    {
+      "work": "固定点/平衡类生成模型（Fixed Point Diffusion Models、Generative Equilibrium Transformers、CoFRe）",
+      "approach": "通过隐状态平衡定义重复计算。",
+      "limitation": "本文认为这些视角与 LiFT 互补，但 LiFT 采用有限、深度条件化的 rollout，不对隐状态施加固定点方程。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.31215",
+      "evidence": {
+        "page": 14,
+        "section": "5 RELATED WORK",
+        "quote": "These perspectives are complementary to LiFT’s finite, depth-conditioned rollout, whose reference path specifies how its predictions should progress without imposing a fixed-point equation on the hidden states."
+      }
+    },
+    {
+      "work": "iso-depth 缩放律（looped language models）",
+      "approach": "在匹配执行深度下比较重复计算与独立层。",
+      "limitation": "该缩放律发现共享循环约只值半个独立块，这解释了 LiFT 在训练深度处落后同尺度稠密模型；此不足由本文引用并用于解释自身结果。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "2604.21106",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Q2",
+        "quote": "This gap is expected: at matched executed depth, a looped model replaces unique blocks with shared ones, and iso-depth scaling laws for looped language models find that a shared recurrence is worth only about half of a unique block [17]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用 prelude–core–coda 分解：prelude 每步只嵌入一次输入，core 以同一组权重重复 K 次并归一化上一状态、重注入 h0，coda 仅作预测分支、不修改传给下一次 core 的状态。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 ARCHITECTURE",
+        "quote": "h_k = R_θ(RMSNorm(h_{k−1}) + h_0, c + e_s(s_k))"
+      }
+    },
+    {
+      "point": "在预测空间构造参考路径：以 stop-gradient 的初始预测 b=sg(u0) 为锚点，与 flow-matching 目标 u* 连成直线 ū_s=(1−s)b+s u*，s∈[0,1] 为连续计算深度坐标。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 METHOD",
+        "quote": "We connect it to the sampled flow-matching target through the linear path ¯us = (1 −s)b + su⋆, s ∈[0, 1]."
+      }
+    },
+    {
+      "point": "训练时每个样本每次更新独立采样 K_train−1 个深度坐标并排序、补上端点 0 与 1，每个读出 u_k 回归对应参考点，损失在 K_train 个读出上均匀平均；端点 s=1 恢复普通 flow-matching 目标。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 METHOD",
+        "quote": ", sKtrain) for the sampled grid, we train the recurrent predictions with # Ktrain X , (6) LLiFT(θ) = Ex0,x1,t,S uk − \u0000 (1 −sk)b + sku⋆\u0001 2 2 \" 1 Ktraind k=1 Here d denotes the prediction dimension, and the loss averages uniformly over the Ktrain recurrent readouts, with any class condition included in the expectation."
+      }
+    },
+    {
+      "point": "加入辅助 prelude 回归损失 λ·L_prelude 直接监督 u0 逼近目标速度，λ 施加在 1/K_train 平均之外使权重与训练循环数无关；构造轨迹目标时 u0 仍被 detach，但辅助损失对其求导。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 METHOD",
+        "quote": "(7) Lprelude(θ) = Ex0,x1,t d∥u0 −u⋆∥2 2 The coefficient λ controls supervision of the initial prediction and is applied once outside the 1/Ktrain average, making its weight independent of the training loop count."
+      }
+    },
+    {
+      "point": "core 通过自适应归一化与残差门接收深度嵌入 e_s(s_k) 做深度条件化，prelude 与 coda 只用固定外层条件 c=e_t(t)+e_y(y)；深度嵌入只给当前坐标，前一坐标与区间长度隐含在循环历史中。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 ARCHITECTURE",
+        "quote": "This depth-dependent conditioning is confined to the core, whereas the prelude and coda use only the fixed outer condition c."
+      }
+    },
+    {
+      "point": "推理时每个积分步重新初始化 prelude 状态，在 s_k=k/K_inf 上执行 core，仅最终读出 s=1 的速度供外层 Euler 采样器使用，中间读出只在训练时需要。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 METHOD",
+        "quote": "Changing the loop budget therefore changes the computational grid while preserving its endpoint s = 1."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需重训练、早退或其他修改即可在远超训练深度的循环数下继续提升：XL/2 检查点从 2 循环的 FID 17.07 降到 16 循环的 9.31（8 倍训练深度）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "Without retraining, an XL/2 check- point trained with two loops reduces FID from 17.07 to 9.31 at sixteen loops, eight times its training loop count."
+      }
+    },
+    {
+      "point": "在 ImageNet 256×256 上 LiFT-L/2 相对稠密 DiT-XL/2 基线 FID 低 3.34，参数约少 60%、推理 FLOPs 少 52%、训练 token 预算相同。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "On ImageNet 256 × 256, LiFT-L/2 lowers FID by 3.34 relative to our dense DiT-XL/2 baseline, with about 60% fewer parameters, 52% fewer inference FLOPs, and the same training-token budget."
+      }
+    },
+    {
+      "point": "循环深度成为可选的第二推理算力轴：固定检查点可按预算调整计算，参数存储受限时尤为有用。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 14,
+        "section": "6 CONCLUSION",
+        "quote": "Because the shared core adds executed depth without adding parameters, this flexibility could be particularly useful when parameter storage is more restrictive than computation, including memory-constrained edge devices."
+      }
+    },
+    {
+      "point": "在同等训练 FLOPs 与相同训练 token 预算下，L/2 与 XL/2 的循环配置在更低推理成本上超过同尺度稠密参考，同时参数分别少 41% 与 56%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Q2",
+        "quote": "Because each pair shares a backbone scale, these gains hold under comparable training FLOPs and identical training-token budgets, while LiFT uses 41% and 56% fewer parameters, respectively."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "类别条件 ImageNet-1k 256×256，SD-VAE 4×32×32 潜变量；稠密 DiT 与 LiFT 共用 SpeedrunDiT 适配块；B/2、L/2、XL/2 三个尺度，训练 token 预算固定 3.2768×10^10，500,000 次更新、批大小 256，AdamW 学习率 1e-4，LiFT 用 λ=0.01。",
+      "result": "同尺度下匹配执行深度（B/2 12 块、L/2 24 块、XL/2 28 块）以近似匹配训练算力；LiFT 用 4 个 prelude 块、无 transformer coda。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 EXPERIMENTAL SETUP",
+        "quote": "We fix the training-data budget at D = 3.2768 × 1010 latent-patch tokens per model across all main experiments."
+      }
+    },
+    {
+      "setting": "深度外推：固定 50 个积分步，扫描各检查点的 K_inf。",
+      "result": "L/2 R10 从 2 循环的 20.30 降到 8 循环的 10.95；XL/2 R12 从 17.07 降到 16 循环的 9.31；XL/2 R8 从 3 循环的 16.95 降到 32 循环的 9.50；单块 core 在训练深度附近即饱和。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Q1",
+        "quote": "L/2 R10 improves from 20.30 at its two-loop training depth to 10.95 at eight inference loops; XL/2 R12 from 17.07 to 9.31 at sixteen inference loops; XL/2 R8 from 16.95 at three training loops to 9.50 at thirty-two inference loops."
+      }
+    },
+    {
+      "setting": "同等推理算力比较：LiFT 固定 50 步变 K_inf，稠密参考变积分步数 T。",
+      "result": "训练深度处每个 LiFT 检查点 FID 均差于同尺度稠密模型；B/2 上稠密模型在所有评估成本下更强（LiFT 最好 33.87 不及稠密 B/2 的 32.50）；L/2 R10 四循环 FID 12.25@14.79 TFLOPs，稠密 L/2 需 16.14 TFLOPs/100 步才到 16.17；XL/2 R8 四循环 11.36@15.25 TFLOPs，稠密 XL/2 为 14.69@23.72 TFLOPs。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Q2",
+        "quote": "At B/2, the dense model remains stronger at every evaluated cost: the best LiFT B/2 result, FID 33.87, does not reach the 32.50 that dense B/2 attains with 25 integration steps at 1.150 TFLOPs."
+      }
+    },
+    {
+      "setting": "跨尺度比较：LiFT L/2 R10 八循环 vs 稠密 XL/2 250 步。",
+      "result": "FID 10.95@28.24 TFLOPs 对 14.30@59.31 TFLOPs，即 FID 低 3.34、参数约少 60%、推理 FLOPs 少 52%，训练算力约少 32%（61.98 vs 91.10 EFLOPs）。",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Q2",
+        "quote": "LiFT therefore lowers FID by 3.34 points while using approximately 60% fewer parameters and 52% fewer inference FLOPs."
+      }
+    },
+    {
+      "setting": "算力分配：LiFT L/2 R10 在 T∈{10,25,50,100}、K_inf∈{1,2,4,8,16,32} 的联合网格上评估。",
+      "result": "25 步 4 循环 FID 13.16@7.397 TFLOPs，优于稠密 L/2 50 步的 16.94@8.069 TFLOPs，也优于自身训练配置（20.30@8.070）；但 16 循环 10 步为 15.09@11.027 TFLOPs，更差且更贵；8 循环下 50→100 步 FID 10.95→10.96 基本不变，32 循环变差。",
+      "evidence": {
+        "page": 10,
+        "section": "4.4 Q3",
+        "quote": "In this regime, recurrent refinement is a more efficient use of inference compute than additional integration steps."
+      }
+    },
+    {
+      "setting": "资源预算下的模型选择：对每个目标 FID 报告达到它的最少推理算力与最少参数。",
+      "result": "目标 FID 20 时，最小算力选 LiFT L/2 R10（10 步 4 循环，2.96 TFLOPs/图），最小参数选 LiFT L/2 R5（176M 参数）。",
+      "evidence": {
+        "page": 11,
+        "section": "4.5 Q4",
+        "quote": "For example, at a target FID of 20, minimizing compute selects LiFT L/2 R10 with ten integration steps and four inference loops (2.96 TFLOPs per image), whereas minimizing parameters selects the smaller LiFT L/2 R5 (176M parameters)."
+      }
+    },
+    {
+      "setting": "消融：LiFT B/2、4 个 prelude 块、2 块共享 core、4 训练循环、无 transformer coda，100,000 次更新，λ=0，比较随机深度坐标与固定均匀网格。",
+      "result": "4 循环时两者接近（68.51 vs 68.31）；16/32 循环时固定网格恶化到 75.26/86.95，随机坐标保持 67.71/68.38；32 循环 sFID 9.26 vs 14.87、IS 18.92 vs 15.78。",
+      "evidence": {
+        "page": 26,
+        "section": "B.1 RANDOM VERSUS FIXED DEPTH COORDINATES",
+        "quote": "Random coordinates improve robustness away from the training depth."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "评估仅限 256×256 类别条件图像生成且不使用 classifier-free guidance，是否推广到其他模态或引导采样仍开放。",
+      "evidence": {
+        "page": 14,
+        "section": "6 CONCLUSION",
+        "quote": "Whether the same depth-scaling behavior extends to other modalities or guided sampling remains open."
+      }
+    },
+    {
+      "point": "优势依赖尺度与工作点：B/2 上稠密模型在每个评估成本下都更强，且在训练深度处每个 LiFT 检查点都落后于同尺度稠密参考。",
+      "evidence": {
+        "page": 14,
+        "section": "6 CONCLUSION",
+        "quote": "Within this setting, the advantage of LiFT depends on scale and operating point: at B/2, the dense model remains stronger at every evaluated cost, and at its training depth every LiFT checkpoint trails its same-scale dense reference."
+      }
+    },
+    {
+      "point": "每个结果来自单次训练运行与单组样本，小 FID 差异未做统计显著性检验。",
+      "evidence": {
+        "page": 19,
+        "section": "A COMPLETE AND EXTENDED EXPERIMENTAL RESULTS",
+        "quote": "Each operating point is evaluated once on 50,000 generated images, so small FID differences, such as those near the plateaus, have not been tested for statistical significance."
+      }
+    },
+    {
+      "point": "只报告参数数量与解析 FLOPs 估计，未测设备级延迟、能耗或峰值内存，部署含义需硬件评估。",
+      "evidence": {
+        "page": 14,
+        "section": "6 CONCLUSION",
+        "quote": "The deployment implications require hardware evaluation, since we report parameter counts and analytic FLOP estimates rather than device-level latency, energy consumption, or peak memory."
+      }
+    },
+    {
+      "point": "推理深度是预先指定的，联合分配研究只覆盖一个检查点的有限网格，自适应深度选择与内外算力预算的更广优化留待未来。",
+      "evidence": {
+        "page": 14,
+        "section": "6 CONCLUSION",
+        "quote": "Finally, inference depths are prescribed, and the joint allocation study covers one checkpoint over a finite grid; adaptive depth selection and broader optimization of inner and outer compute budgets remain for future study."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：全部实验为 ImageNet-1k 256×256 类别条件生成，未涉及文本、视频、科学数据等其他模态，跨模态结论不可外推。",
+    "Wiki 推断：主实验只用 SD-VAE 潜空间与 Euler 积分、无 classifier-free guidance，换用其他采样器或引导强度时深度外推行为未验证。",
+    "Wiki 推断：每个配置仅一次训练与一组 50,000 样本评估，接近平台区的小幅 FID 差异（如 10.95 与 10.96）不足以支撑细粒度排序结论。",
+    "Wiki 推断：B/2 尺度上循环收益不足，说明方法有效性依赖共享 core 容量与数据预算的匹配，小模型场景的适用性有限。",
+    "Wiki 推断：算力比较基于解析 FLOPs 而非实测延迟，循环带来的顺序依赖可能使实际墙钟收益小于 FLOPs 比例所示。"
+  ],
+  "concepts": [
+    "Loop Flow Transformer (LiFT)",
+    "Diffusion Transformer (DiT)",
+    "Flow Matching",
+    "prelude–core–coda decomposition",
+    "depth-conditioned recurrence",
+    "trajectory supervision"
+  ],
+  "research_questions": [
+    "如何监督循环扩散 Transformer 的中间预测，使推理循环数可以远超训练深度仍持续提升生成质量？",
+    "在同等参数、训练算力与推理算力下，循环深度能否替代稠密模型的参数规模？",
+    "给定推理预算，应如何在循环深度 K_inf 与积分步数 T 之间分配计算？"
+  ],
+  "study_questions": [
+    "LiFT 的参考路径 ū_s=(1−s)sg(u0)+s u* 为什么能让每个循环承担不同的修正任务，而端点 s=1 又退化为标准 flow-matching 目标？",
+    "训练时随机采样深度坐标相比固定均匀网格，为什么能改善训练深度之外的鲁棒性？",
+    "在什么尺度与工作点条件下循环才优于稠密模型，B/2 的失败说明了什么？"
+  ],
+  "audit_notes": [
+    "修正 method[1].evidence：原引文“ū_s = (1 − s)b + s u^⋆, s ∈ [0, 1]”未能在第 4 页逐字核验，改为第 4 页可核验的原文短句“We connect it to the sampled flow-matching target through the linear path”。",
+    "修正 method[3].evidence：原引文“L_train(θ) = L_LiFT(θ) + λ L_prelude(θ)”未能在第 6 页逐字核验，改为第 6 页可核验的原文短句“The coefficient λ controls supervision of the initial prediction and is applied once outside the 1/K_train average”。",
+    "作者单位映射经第 1 页作者标注核验：Derakhshani、Curvo、Snoek 为 VISLab+University of Amsterdam，Burghouts 为 TNO, Intelligent Imaging，van de Meent 为 AMLab+University of Amsterdam，均保持 explicit，无需改动。",
+    "其余事实性内容（实验数字、限制、相关工作评价）均可在原文对应页码核验，未作增删。"
+  ],
+  "audit_issues": []
+}

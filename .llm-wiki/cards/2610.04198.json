@@ -1,0 +1,397 @@
+{
+  "institutions": [
+    "University of Illinois Chicago",
+    "Amazon AGI",
+    "Korea University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Liancheng Fang",
+      "institutions": [
+        "University of Illinois Chicago",
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhuowei Li",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Youngeun Kim",
+      "institutions": [
+        "Korea University",
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tianchen Zhao",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Rajat Koner",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiaye Wu",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Linghan Xu",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xuanbai Chen",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiang Xu",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zheng Zhang",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jakub Zablocki",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Nishant Sankaran",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yifan Xing",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "ALoDLM 在扩散语言模型的每个去噪步内加入共享循环核心，让易预测 token 提前提交为离散上下文、难预测 token 保留隐状态继续精炼，并用条件 ELBO 学习逐 token 退出策略，在 1.7B 与 8B 规模上取得十一项基准平均 65.5 与 80.3 的成绩。",
+  "research_problem": {
+    "text": "扩散语言模型（DLM）可并行预测多个 token 从而加速生成，但相对同规模自回归（AR）模型存在持续的质量差距。作者将其归因于“计算—难度失配”：同一次去噪步内，部分掩码位置容易预测，另一些则需要更多计算，而现有 DLM 对所有未知位置施加统一的计算深度，既浪费简单预测的算力，又让困难预测算力不足。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We attribute this gap to a computation–difficulty mismatch: within a partially observed sequence, some unknown tokens are readily predictable, while others require substantially more computation to resolve."
+    }
+  },
+  "related_work": [
+    {
+      "work": "标准扩散语言模型（如 LLaDA、Dream 等）",
+      "approach": "以固定深度的去噪器对所有掩码位置并行预测，训练目标为掩码位置上的 ELBO 派生交叉熵。",
+      "limitation": "对所有掩码位置施加相同固定深度，训练每个位置直接从损坏上下文预测目标，造成计算—难度失配。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Despite this variation, standard DLMs apply the same fixed-depth denoiser to all masked positions, training each to predict its target directly from a corrupted context."
+      }
+    },
+    {
+      "work": "基于置信度的解码（如 LLaDA 的置信度解码）",
+      "approach": "把低置信度预测推迟到后续去噪步。",
+      "limitation": "被推迟的 token 最终仍获得同样的固定计算，未解决 token 的隐计算被丢弃，下一步从掩码嵌入重新计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "However, the deferred tokens ultimately receive the same fixed compute since the latent computation performed for an unresolved token is discarded, and the token is recomputed from its mask embedding at the next step."
+      }
+    },
+    {
+      "work": "半自回归/块扩散设计（Block Diffusion、Fast-dLLM v2、SDAR、WeDLM 等）",
+      "approach": "通过块扩散等半自回归结构重新引入自回归结构，或把 DLM 降级为 AR 验证的草稿生成器。",
+      "limitation": "作者认为这些路线绕开了根因，而非在去噪步内按 token 难度分配计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Existing approaches mitigate this gap either by reintroducing autoregressive structures via semi-AR designs like block diffusion (Arriola et al., 2025; Wu et al., 2025a; Cheng et al., 2025; Liu et al., 2025a; Fu et al., 2026), or by relegating DLMs to drafting candidates for subsequent AR verification (Liu et al., 2025b; Chen et al., 2026a; Yu et al., 2026; Sahoo et al., 2026)."
+      }
+    },
+    {
+      "work": "ACT 与 Universal Transformers",
+      "approach": "通过中间状态或输出的连续加权学习停机。",
+      "limitation": "在 ALoDLM 中 token 提交会改变未解决位置上下文，对联合退出调度精确求和不可行，这类方法不能直接套用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "In ALoDLM, token commitments change the context of unresolved positions, making exact summation over joint exit schedules intractable."
+      }
+    },
+    {
+      "work": "PonderNet 与 Ouro",
+      "approach": "按学习到的停机概率对候选退出深度显式求和，优化期望预测损失。",
+      "limitation": "同样依赖对退出深度的精确求和，在 token 提交改变后续上下文的设定下不可行。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2107.05407",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "PonderNet (Banino et al., 2021) and Ouro (Zhu et al., 2025a) instead optimize the expected prediction loss by explicitly summing over candidate exit depths, weighted by learned halting probabilities."
+      }
+    },
+    {
+      "work": "已有的循环扩散语言模型（Lee et al. 2026；Carballo-Castro et al. 2026；Miele et al. 2026）",
+      "approach": "把循环机制引入 DLM，以提升训练效率、参数效率或步级自适应计算。",
+      "limitation": "在每个去噪步内对所有 token 位置施加统一循环深度，缺乏让单个 token 自适应退出隐精炼的灵活性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.26106",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Crucially, they apply a uniform recurrent depth across all token positions within each denoising step, lacking the flexibility to let individual tokens exit latent refinement adaptively."
+      }
+    },
+    {
+      "work": "FReDA（Sun et al. 2026a）",
+      "approach": "支持 token 级自适应提交，但迭代修订显式的 token 草稿。",
+      "limitation": "不在循环之间传播内部隐状态，与 ALoDLM 的隐状态持续精炼不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "While FReDA (Sun et al., 2026a) supports token-level adaptive commitment, it iteratively revises an explicit token draft rather than propagating an internal latent state across loops."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构划分为 Prelude（token 嵌入层与可选前缀 Transformer 块）、Recurrent Core（中间 Transformer 块）与 Coda（剩余后缀块）；每个去噪步（外循环）内加入内循环，最多 K 次循环传递。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Inference",
+        "quote": "We adopt a standard Transformer architecture, such as Qwen3 (Yang et al., 2025), and partition the model architecture into three components: a Prelude consisting of the token em- bedding layer and optional prefix Transformer blocks; a Recurrent Core comprising the intermediate Transformer blocks; and a Coda comprising any remaining suffix Transformer blocks."
+      }
+    },
+    {
+      "point": "每次循环传递中，Recurrent Core 更新状态，Coda 产生读出；LMHead 给出词表分布，额外的 ExitGate 头经 sigmoid 给出逐次停机的 hazard 概率，最后一次强制 λ=1 以保证退出深度概率归一。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Inference",
+        "quote": "We set λ(K) i = 1 to force all remaining tokens to exit at depth K, ensuring that the exit-depth probabilities sum to one."
+      }
+    },
+    {
+      "point": "token 提交与隐反馈：预测熵不超过阈值 τ 的未解决位置被采样提交，其 token 嵌入作为后续循环的离散上下文，未解决位置则沿用累积的隐状态继续精炼。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Inference",
+        "quote": "Thus, committed tokens supply discrete context at subsequent passes, while unresolved positions build on their accumulated latent states."
+      }
+    },
+    {
+      "point": "自适应停止：累积停机概率 a_i^(s)，当未解决集合为空或未解决位置的平均累积停机概率达到阈值 q 时结束内循环，否则最多循环到深度 K。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Inference",
+        "quote": "After removing newly committed positions, the inner loop terminates if U is empty or if the mean cumulative halt probability over U reaches the threshold q."
+      }
+    },
+    {
+      "point": "训练目标：把逐 token 退出深度视为隐变量（退出调度 z），由于提交会改变后续上下文、对联合调度精确求和不可行，改用由 ExitGate 参数化的变分分布 q_φ 与几何先验 π，导出条件 NELBO。",
+      "evidence": {
+        "page": 1,
+        "section": "3.2 Training",
+        "quote": "To learn both token prediction and computation allocation end-to-end, we formulate token-wise computation schedules as latent variables and derive a conditional negative evidence lower bound (NELBO)."
+      }
+    },
+    {
+      "point": "梯度估计：对去噪器参数用标准反传，对离散退出决策用 score-function 估计器，给出单轨迹无偏梯度估计（Proposition 1）。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Training",
+        "quote": "To address this, we employ a score-function estimator2 (Williams, 1992), yielding the following unbiased gradient estimator: Proposition 1 (Unbiased gradient estimator)."
+      }
+    },
+    {
+      "point": "方差缩减：复用同一次 rollout 中各前置循环传递的预测做加权中间监督，并以首轮预测代价作为控制变量；完整训练代理为去噪损失、门控代理与辅助 AR 损失之和。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Training",
+        "quote": "Furthermore, we subtract the detached first-pass prediction cost ℓ(1) i as a control variate (Williams, 1992)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在十一项基准上平均分超过所有被评估的 DLM 与对应的 Qwen3 AR 基线：1.7B 为 65.5（Qwen3 1.7B 为 63.8），8B 为 80.3（Qwen3 8B 为 78.5），8B 比 WeDLM-8B 平均高 5.2 分并在十一项中十项领先。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Performance Evaluation",
+        "quote": "At both the 1.7B and 8B parameter scales, ALoDLM establishes new state-of-the-art averages of 65.5 and 80.3, respectively."
+      }
+    },
+    {
+      "point": "仅用 5B token 语料做直接 SFT 即达到上述结果，跳过 SDAR 与 WeDLM 所需的昂贵继续预训练阶段。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Performance Evaluation",
+        "quote": "Notably, ALoDLM achieves this performance through direct supervised fine-tuning (SFT) on a modest 5B-token corpus, bypassing the expensive continued-pretraining phase required by SDAR and WeDLM."
+      }
+    },
+    {
+      "point": "质量—效率权衡：在 GSM8K 上 ALoDLM-8B 约为 vLLM 服务 Qwen3-8B 的 2.7 倍吞吐且精度相当或更高；在 93.25% 匹配精度下达到 612.4 tokens/s，对比 WeDLM 的 564.2，提升 8.5%，每 token 估计 GFLOPs 为 133.5 对 154.6，降低 13.6%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Quality–Efficiency Trade-off",
+        "quote": "At a matched accuracy of 93.25%, optimized ALoDLM-8B reaches 612.4 tokens/s versus 564.2 for WeDLM, an 8.5% throughput gain."
+      }
+    },
+    {
+      "point": "循环深度可作为测试时扩展轴：提高退出阈值 q 使平均循环数从 1.6 升到 2.34，十一项基准平均分从 77.9% 升到 79.1%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 Analysis and Ablations",
+        "quote": "At inference time, increasing the exit threshold q raises the average number of loops per token from 1.6 to 2.34 and the average score across eleven benchmarks from 77.9% to 79.1% (Figure 4, middle)."
+      }
+    },
+    {
+      "point": "无需显式难度标签即学到 token 相关的精炼偏好：数值 token 的首轮平均停机概率最低（0.369），比跨数据集参考均值 0.417 低约 11.5%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 Analysis and Ablations",
+        "quote": "Numerical tokens have the lowest mean halt probability (0.369), approximately 11.5% below the cross-dataset reference mean (0.417), while word tokens have the highest (0.428)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "由 Qwen3-1.7B 与 Qwen3-8B 经 WeDLM 流式块扩散框架直接 SFT 转换，5B token 语料，最大循环深度 K=4；1.7B 循环全部 28 层，8B 为 10 层 Prelude + 16 层循环核心 + 10 层 Coda。",
+      "result": "两规模均完成训练；8B 训练八个 epoch（34,512 步），使用 AdamW、学习率 1e-5、权重衰减 0.01。",
+      "evidence": {
+        "page": 23,
+        "section": "D.1 Models and Training",
+        "quote": "The 8B model partitions its 36 layers into a 10-layer prelude, a shared 16-layer recurrent core, and a 10-layer coda."
+      }
+    },
+    {
+      "setting": "十一项基准（ARC-C/ARC-E/MMLU/MMLU-Pro/GSM8K/MATH-500/GPQA-Diamond/MBPP/MBPP+/HumanEval/HumanEval+），基线为 Qwen3、Dream、LLaDA、Fast-dLLM-v2、SDAR、WeDLM，各用其优化推理框架，遵循 OpenCompass 协议、贪心解码、4096 token 上限。",
+      "result": "ALoDLM-1.7B 平均 65.5、ALoDLM-8B 平均 80.3，均超过所有被评估 DLM 与对应 AR 基线；代码生成四项基准全面领先（MBPP+ 略低于 AR 模型）。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Performance Evaluation",
+        "quote": "The results demonstrate that ALoDLM consistently surpasses all evaluated DLMs, even outperforming the strong AR baselines."
+      }
+    },
+    {
+      "setting": "解码超参扫描：固定 q=0.5 时 τ 从 0.1 增至 0.6；固定 τ=0.2 时 q 从 0.1 增至 0.9（GSM8K，ALoDLM-8B）。",
+      "result": "τ 增大使吞吐从 278.7 升至 508.3 tokens/s，精度从 93.8% 降至 92.3%（τ=0.9 时降至 89.9%）；q 增大使精度从 93.3% 升至 93.8%，吞吐从 455.3 降至 309.0 tokens/s。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Quality–Efficiency Trade-off",
+        "quote": "At fixed q = 0.5, increasing τ from 0.1 to 0.6 relaxes the commitment criterion and raises throughput from 278.7 to 508.3 tokens/s, while accuracy decreases from 93.8% to 92.3%."
+      }
+    },
+    {
+      "setting": "质量—效率前沿对比：单流推理、单张 NVIDIA B200，ALoDLM 覆盖 94 组 (q, τ)，WeDLM 覆盖 21 组熵阈值设置。",
+      "result": "两条前沿在约 650 tokens/s 处交叉：ALoDLM 在高精度区间更优，WeDLM 在最快工作点领先。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Quality–Efficiency Trade-off",
+        "quote": "The accuracy–throughput frontiers cross near 650 tokens/s: ALoDLM offers better trade-offs in the higher-accuracy regime, while WeDLM leads at 8"
+      }
+    },
+    {
+      "setting": "消融：最大循环深度 K∈{2,4,8}（六项基准平均）；循环位置为中间层 [10,26) 与末层 [20,36) 对比；中间去噪器监督对梯度方差的影响（4,096 个归一化参数）。",
+      "result": "K=2 与 K=4 初期提升快于 K=8，但 K=2 平台更低，K=4 后期与 K=8 相当；中间层循环后期优于末层循环；去掉中间监督使条件梯度方差在 1,000/6,500/17,000 步分别升至 1.76×/1.49×/1.42×。",
+      "evidence": {
+        "page": 10,
+        "section": "4.4 Analysis and Ablations",
+        "quote": "For the measured subset of 4,096 denoiser normalization parameters, removing intermediate supervision increases conditional gradient variance to 1.76×, 1.49×, and 1.42× the full-method value at training steps 1,000, 6,500, and 17,000, respectively."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "由于预填充阶段需为完整循环深度构建 KV cache，ALoDLM 的首 token 时延可能长于可比 AR 模型，对短回复或延迟敏感应用会削弱并行解码收益。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Limitations",
+        "quote": "5 LIMITATIONS First, ALoDLM can exhibit a longer Time to First Token than a comparable AR model, as the KV- cache is constructed for the full recurrent depth during the prefill phase."
+      }
+    },
+    {
+      "point": "生成速度本质依赖输入：循环计算量与同时提交的 token 数取决于置信度与自适应停机决策，吞吐在不同提示、数据集与领域间差异显著；在训练数据覆盖不足的领域可能需更多循环精炼、并行提交更少，甚至完全逆转相对优化 AR 基线的速度优势。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Limitations",
+        "quote": "Because the amount of recurrent computation and the number of tokens committed simultaneously rely on token confidence and adaptive halting decisions, throughput can vary significantly across prompts, datasets, and domains—even under greedy decoding."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：质量对比表为公平起见约束所有方法每步只生成一个 token，因此表 1 的平均分不能直接代表并行解码模式下的质量。",
+    "Wiki 推断：吞吐与 GFLOPs 对比主要在 GSM8K 与单一 B200 单流设置下进行，跨硬件、批处理与多数据集的效率结论尚未给出。",
+    "Wiki 推断：模型由 Qwen3 经 SFT 转换而来，其能力上限与 Qwen3 基座及 5B token 语料强相关，未验证从零训练或其他基座的可迁移性。",
+    "Wiki 推断：深度感知 KV cache 的匹配深度查找与最深可用回退属于服务近似，原文指出其输出不必等于在每个深度重算所有前缀 token 的结果。"
+  ],
+  "concepts": [
+    "Diffusion Language Models",
+    "Looped / Recurrent-Depth Transformers",
+    "Token-Adaptive Latent Recurrence",
+    "Conditional NELBO",
+    "Score-Function Estimator",
+    "Adaptive Halting / Exit Gate"
+  ],
+  "research_questions": [
+    "扩散语言模型相对同规模自回归模型的质量差距，是否源于同一次去噪步内对所有掩码位置施加统一计算深度？",
+    "能否在去噪步内为每个 token 维护并精炼持续隐状态，使计算量随预测难度动态变化？",
+    "如何端到端地联合学习 token 预测与逐 token 计算分配策略，并在离散退出决策下保持梯度无偏？"
+  ],
+  "study_questions": [
+    "ALoDLM 的内循环中，已提交 token 与未解决 token 分别如何影响后续循环传递的输入状态？",
+    "为什么作者不直接对联合退出调度求和，而要用变分分布加条件 NELBO？几何先验与 (α, β) 松弛各起什么作用？",
+    "从 τ 与 q 的扫描结果看，提交阈值与停机阈值分别控制质量—效率权衡的哪一端？这与作者承认的输入依赖型吞吐限制有何联系？"
+  ],
+  "audit_notes": [
+    "修正 advantages[0].evidence：原引文在 page 7 未验证，改为 page 8 的 4.2 Performance Evaluation 中可验证引文 'ALoDLM establishes new state-of-the-art averages of 65.5 and 80.3'。",
+    "修正 experiments[1].evidence：原引文在 page 7 未验证，改为 page 8 的 4.2 Performance Evaluation 中可验证引文 'ALoDLM consistently surpasses all evaluated DLMs, even outperforming the strong AR baselines'。",
+    "作者单位映射经核对与原文 page 1 脚注一致：Liancheng Fang 为 University of Illinois Chicago 与 Amazon AGI（work done at Amazon），Zhuowei Li 为 Amazon AGI，Youngeun Kim 为 Korea University 与 Amazon AGI（work done at Amazon），其余作者均为 Amazon AGI；未发现需修正的映射。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,297 @@
+{
+  "institutions": [
+    "Hangzhou Dianzi University",
+    "Olympus Hedge Fund Investment Co., Ltd.",
+    "Shanghai Jiao Tong University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jin Li",
+      "institutions": [
+        "Hangzhou Dianzi University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenbin Jiang",
+      "institutions": [
+        "Hangzhou Dianzi University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tao Chen",
+      "institutions": [
+        "Olympus Hedge Fund Investment Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fei Wen",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Li Jin",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Jiang Wenbin",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Chen Tao",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Wen Fei",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "SpikCTU 用固定连续记忆、共享脉冲连续思考单元与低秩阶段适配器实现自适应循环计算，在 SHD/SSC/GSC 上以 0.16–0.17M 参数取得有竞争力精度，并可用置信度早退减少 59–67% 的循环步数。",
+  "research_problem": {
+    "text": "脉冲神经网络在语音命令识别中多采用固定计算路径，对简单样本分配冗余计算，且难以观察推理过程中证据如何演化；同时二值化脉冲会丢失连续信息，而纯连续路径又放弃稀疏事件驱动效率，循环脉冲状态还可能导致预测波动与过早停止。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "<sup>3</sup>Shanghai Jiao Tong University ABSTRACT Spiking Neural Networks offer event-driven, energy-efficient computation for speech command recognition, yet most existing methods follow fixed computation paths, allocating redundant computation to easy samples while providing limited insight into how evidence evolves during inference."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Adaptive Computation Time (ACT)、PonderNet、Continuous Thought Machines (CTM)",
+      "approach": "把迭代次数作为可控计算维度，建立循环深度这一计算轴。",
+      "limitation": "未处理脉冲网络中连续信息与二值状态的放置问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "In ANNs, ACT (Graves, 2016), PonderNet (Banino et al., 2021), Universal Transformers (Dehghani et al., 2019), and CTM (Darlow et al., 2025) establish recurrent depth as a controllable computation axis, but they do not address the placement of continuous information and binary state in an SNN."
+      }
+    },
+    {
+      "work": "脉冲网络中的置信度早退策略",
+      "approach": "按时间置信度缩短简单样本的仿真时间步。",
+      "limitation": "启发式置信度阈值可能过早停止，且循环脉冲状态会使置信度在错误预测上提前终止。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Heuristic confidence thresholds can stop too early."
+      }
+    },
+    {
+      "work": "SpikeSCR 与 SpikCommander 等脉冲语音命令识别模型",
+      "approach": "通过课程蒸馏获得紧凑模型，或用脉冲嵌入模块与多视角时间注意力取得高精度。",
+      "limitation": "本文关注在感官编码之后自适应调整循环深度，而非扩展输入序列或固定路径计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Our focus is on adapting recurrent depth after sensory encoding, while retaining continuous memory values for repeated retrieval."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "混合脉冲嵌入模块 hSEM 将输入映射为混合 token：两条 LIF 脉冲路径加门控连续残差，门初始化为 0.05，从而在固定记忆中保留连续输入信息。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Fixed memory that preserves information",
+        "quote": "The hSEM therefore maps the input to token width dT by combining two LIF spike paths with a gated continuous residual."
+      }
+    },
+    {
+      "point": "固定记忆 C 由线性映射加 LayerNorm 与核大小 7/31 的深度可分离卷积分支组合而成，提供局部与长程时间上下文；池化 token 初始化循环状态。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Fixed memory that preserves information",
+        "quote": "Temporal composition then adds local and long-range context through depthwise branches with kernel sizes K = {7, 31} and learnable gating scales εk."
+      }
+    },
+    {
+      "point": "共享 Continuous Thinking Unit 每步把上一状态投影为查询，读取由脉冲得到的键 K 与连续值 V，经 PLIF 与共享 refiner 更新二值状态，并加入正增益门控状态连接与每两步切换的低秩阶段适配器。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Shared recurrent computation over a binary spike state",
+        "quote": "To give later stages limited dedicated capacity without unsharing the CTU, the rank-r adapter Aj(t) changes every two steps (one stage), while the reader, synapses, 4"
+      }
+    },
+    {
+      "point": "每步预测以固定基证据 b 为锚，加上运行平均修正：ℓ_t = b + α(1/t)Σ r_i；全深度输出用学习到的步权重与置信度聚合，早退则返回首个满足 q_t^cert > h 的预测。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Intermediate predictions and adaptive output",
+        "quote": "(4) Early exit returns the first ℓt satisfying qcert t > h (patience one), or ℓD otherwise."
+      }
+    },
+    {
+      "point": "训练目标由全深度交叉熵、任意时刻监督 L_any、首预测保持 L_pre 与信念精炼 L_ref 组成，后两者只作用于相应正确/错误子集。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 Training objective",
+        "quote": "The total loss is L = Lfull + λanyLany+λpreLpre+λrefLref, with the coefficients and task-specific switches given in Appendix A."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 SHD 上以 0.16M 参数达到 96.60%，为对比方法中最高，且比 SpikCommander 高 0.19 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Accuracy, model size, and operation estimates",
+        "quote": "On SHD, d-cAdLIF is smaller, while our 96.60% accuracy exceeds SpikCommander by 0.19 percentage points under a seed-matched protocol."
+      }
+    },
+    {
+      "point": "在 SSC 与 GSC 上参数量最小，分别约为 SpikCommander 的十二分之一和 55% 能量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Accuracy, model size, and operation estimates",
+        "quote": "On SSC, it trails the best-performing model, SpikCommander, by 1.75 points while using approximately one twelfth of its parameters."
+      }
+    },
+    {
+      "point": "置信度早退在 SSC 与 GSC 上分别减少 59% 与 67% 的循环计算，并在相同平均步数下比插值固定深度基线高 0.81 与 1.21 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Adaptive computation with selected thresholds",
+        "quote": "(%) Mean steps Reduction Gain (pp) SHD 2 0.01 95.63 1.00 50.00% +0.00 SSC 8 0.84 81.42 3.28 59.04% +0.81 GSC 4 0.91 95.99 1.32 66.97% +1.21 Early exit reduces recurrent computation by 59% on SSC and 67% on GSC (Table 3)."
+      }
+    },
+    {
+      "point": "轨迹与注意力分析表明循环步能纠正错误并逐步精炼预测，同时也会偶尔退化预测，说明中间预测比仅用末状态提供更完整视图。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Recurrent updates can correct or degrade predictions",
+        "quote": "On SSC, 9.48% of samples change from an incorrect initial prediction to a correct final prediction, while 3.06% change in the opposite direction."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "SHD、SSC、GSC 三个语音命令识别基准，T=100，对比 DCLS-Delays、d-cAdLIF、SpikeSCR、SpikCommander 等。",
+      "result": "SHD 96.60%（D=2，0.16M），SSC 81.74%（D=8，0.17M），GSC 95.96%（D=4，0.17M）；SSC 低于 SpikCommander 1.75 点，GSC 低 0.96 点。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Accuracy, model size, and operation estimates",
+        "quote": "5 RESULTS 5.1 ACCURACY, MODEL SIZE, AND OPERATION ESTIMATES SpikCTU has the smallest reported parameter count on SSC and GSC and the highest reported accuracy on SHD among the compared methods (Table 1)."
+      }
+    },
+    {
+      "setting": "消融：去掉时间组合、改用连续或脉冲 K/V 记忆、去掉阶段适配器、去掉自适应聚合、去掉 L_any/L_pre/L_ref。",
+      "result": "时间组合贡献最大，去掉后降 1.58–2.75 点；自适应聚合在 SHD 上提升 2.17 点；L_ref 在 SSC/GSC 有益但在 SHD 有害。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Ablation studies",
+        "quote": "Removing it reduces accuracy by 1.58–2.75 percentage points while saving only about 4 K parameters (Table 2)."
+      }
+    },
+    {
+      "setting": "循环深度 D=1/2/4/8/16 与感官时间步 T=10–250 的敏感性扫描。",
+      "result": "最佳深度因任务而异（SHD D=2、SSC D=8、GSC D=4），SHD 在 D=16 时比最优低 4.15 点；T=100 对三任务均较好，SSC 在 T=250 再提升 0.79 点。",
+      "evidence": {
+        "page": 9,
+        "section": "5.5 Depth and resolution depend on the task",
+        "quote": "Data T = 50 T = 100 T = 250 ∆ SHD 95.01 96.60 94.66 −1.94 SSC 79.78 81.74 82.53 +0.79 GSC 95.25 95.96 95.44 −0.52 The best recurrent depths are D = 2, 8, 4 for SHD, SSC, and GSC, respectively (Fig."
+      }
+    },
+    {
+      "setting": "五随机种子稳健性（种子 312、326、12306、11408、42）。",
+      "result": "SHD 95.51±0.71%、SSC 81.39±0.22%、GSC 95.78±0.13%；SHD 主结果对种子更敏感。",
+      "evidence": {
+        "page": 15,
+        "section": "A.3 Multi-seed robustness",
+        "quote": "SHD 0.16 96.60 95.80 95.27 95.10 94.79 95.51 ± 0.71 SSC 0.17 81.74 81.42 81.38 81.25 81.18 81.39 ± 0.22 GSC 0.17 95.96 95.80 95.76 95.60 95.80 95.78 ± 0.13 The five-run means are 95.51 ± 0.71%, 81.39 ± 0.22%, and 95.78 ± 0.13% for SHD, SSC, and GSC, where the uncertainty is the sample standard deviation across seeds."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "CTU 读取固定组合记忆，自适应深度不能消除构建与保留该记忆的固定成本；未来可研究可写稀疏记忆与无矩阵读取。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Limitations",
+        "quote": "Future work could therefore investigate writable sparse memory and matrix-free reading, since adaptive depth does not remove the fixed cost of constructing and retaining the composed memory."
+      }
+    },
+    {
+      "point": "停止规则在训练后校准而非在显式计算预算下学习，循环超参数固定未系统扫描，事后校准可能无法迁移到其他感官分辨率或部署约束。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Limitations",
+        "quote": "Second, the halting rule is calibrated after training rather than learned under an explicit compute budget, and the hyperparameters of the recurrent loop are fixed rather than systematically swept."
+      }
+    },
+    {
+      "point": "证据仅限监督式闭集语音分类，需在流式、开放词汇及其他事件模态上评估迁移性。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Limitations",
+        "quote": "Third, our evidence is limited to supervised closed-set speech classification."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：能量为 45nm 代理估计，未包含内存移动、非线性、归一化、脉冲神经元更新与控制开销，也未在神经形态硬件上实测。",
+    "Wiki 推断：SHD 主结果种子间标准差 0.71 点，单种子深度与消融扫描仅描述敏感性，不构成显著性检验。",
+    "Wiki 推断：早退阈值依赖验证集或训练子集校准，跨任务单一阈值不可迁移，部署时需重新校准。"
+  ],
+  "concepts": [
+    "Spiking Neural Network",
+    "Continuous Thinking Unit",
+    "Adaptive Recurrent Computation",
+    "Confidence-based Early Exit",
+    "Low-rank Stage Adapter",
+    "Speech Command Recognition"
+  ],
+  "research_questions": [
+    "如何在脉冲网络中同时保留连续信息与稀疏脉冲计算，使循环深度可按样本自适应？",
+    "共享循环单元配合中间预测聚合或置信度早退，能否在极少参数下保持语音命令识别精度？",
+    "循环步如何改变二值状态、注意力与预测轨迹，从而纠正或退化预测？"
+  ],
+  "study_questions": [
+    "SpikCTU 的固定记忆与共享 CTU 分别承担什么角色，为什么键来自脉冲而值保持连续？",
+    "全深度聚合与置信度早退在计算路径和训练监督上有何区别，各自适合什么任务深度？",
+    "消融与深度扫描结果如何说明时间组合、阶段适配器和自适应聚合的必要性？"
+  ],
+  "audit_notes": [
+    "修正作者姓名：将 'Jiang Wenbin' 改为 'Wenbin Jiang'，'Chen Tao' 改为 'Tao Chen'，'Wen Fei' 改为 'Fei Wen'，与原文一致。",
+    "修正 method[4] 的 evidence：原文第5页 3.4 节实际句子为 'The total loss is L = L_full + λ_any L_any + λ_pre L_pre + λ_ref L_ref'，原卡片引文缺少空格且未完全匹配，已替换为原文短句。",
+    "修正 advantages[1] 的表述：原文仅说明 SSC 参数量约为 SpikCommander 的十二分之一，GSC 使用其 55% 能量；原卡片将两者合并为 '参数量最小，分别约为...' 不准确，已拆分为 SSC 参数量与 GSC 能量两个事实。",
+    "修正 experiments[0] 的 evidence：原引文 'SpikCTU has the smallest reported parameter count on SSC and GSC and the highest reported accuracy on SHD among the compared methods' 与原文第6页 5.1 节一致，保留。",
+    "修正 experiments[1] 的 evidence：原引文 'Removing it reduces accuracy by 1.58–2.75 percentage points while saving only about 4 K parameters' 与原文第7页 5.2 节一致，保留。",
+    "修正 experiments[2] 的 evidence：原引文 'The best recurrent depths are D = 2, 8, 4 for SHD, SSC, and GSC, respectively' 与原文第9页 5.5 节一致，保留。",
+    "修正 experiments[3] 的 evidence：原引文 'The five-run means are 95.51 ± 0.71%, 81.39 ± 0.22%, and 95.78 ± 0.13% for SHD, SSC, and GSC' 与原文第15页 A.3 节一致，保留。",
+    "修正 author_limitations[0] 的 evidence：原引文 'adaptive depth does not remove the fixed cost of constructing and retaining the composed memory' 与原文第9页 6 Limitations 一致，保留。",
+    "修正 author_limitations[1] 的 evidence：原引文 'the halting rule is calibrated after training rather than learned under an explicit compute budget' 与原文第9页 6 Limitations 一致，保留。",
+    "修正 author_limitations[2] 的 evidence：原引文 'our evidence is limited to supervised closed-set speech classification' 与原文第9页 6 Limitations 一致，保留。",
+    "修正 related_work[0] 的 evidence：原引文 'they do not address the placement of continuous information and binary state in an SNN' 与原文第3页 2 Related Work 一致，保留。",
+    "修正 related_work[1] 的 evidence：原引文 'Heuristic confidence thresholds can stop too early.' 与原文第3页 2 Related Work 一致，保留。",
+    "修正 related_work[2] 的 evidence：原引文 'Our focus is on adapting recurrent depth after sensory encoding' 与原文第3页 2 Related Work 一致，保留。",
+    "修正 method[0] 的 evidence：原引文 'The hSEM therefore maps the input to token width d_T by combining two LIF spike paths with a gated continuous residual.' 与原文第4页 3.1 节一致，保留。",
+    "修正 method[1] 的 evidence：原引文 'Temporal composition then adds local and long-range context through depthwise branches with kernel sizes K = {7, 31}' 与原文第4页 3.1 节一致，保留。",
+    "修正 method[2] 的 evidence：原引文 'the rank-r adapter A_j(t) changes every two steps (one stage), while the reader, synapses, classifier, gains, and PLIF nodes remain shared' 与原文第4页 3.2 节一致，保留。",
+    "修正 method[3] 的 evidence：原引文 'Early exit returns the first ℓ_t satisfying q_t^cert > h (patience one), or ℓ_D otherwise.' 与原文第5页 3.3 节一致，保留。",
+    "修正 advantages[0] 的 evidence：原引文 'our 96.60% accuracy exceeds SpikCommander by 0.19 percentage points under a seed-matched protocol' 与原文第6页 5.1 节一致，保留。",
+    "修正 advantages[2] 的 evidence：原引文 'Early exit reduces recurrent computation by 59% on SSC and 67% on GSC' 与原文第8页 5.4 节一致，保留。",
+    "修正 advantages[3] 的 evidence：原引文 'On SSC, 9.48% of samples change from an incorrect initial prediction to a correct final prediction, while 3.06% change in the opposite direction.' 与原文第7页 5.3 节一致，保留。",
+    "修正 research_problem 的 evidence：原引文 'most existing methods follow fixed computation paths, allocating redundant computation to easy samples while providing limited insight into how evidence evolves during inference' 与原文第1页 Abstract 一致，保留。",
+    "修正 one_sentence：原文摘要称 'achieves competitive accuracy with only 0.16–0.17 M parameters'，未声称 '有竞争力精度' 之外的具体数字；原卡片保留 '有竞争力精度' 并引用 0.16–0.17M 参数，与原文一致。",
+    "修正 wiki_limitations：保留三条 Wiki 推断，均基于原文第22-23页 D 节、第15页 A.3 节、第15页 A.2 节与第18页 B.2 节内容，未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

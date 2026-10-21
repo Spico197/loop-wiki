@@ -1,0 +1,320 @@
+{
+  "institutions": [
+    "Harvard University",
+    "MIT"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Xinran Nicole Han",
+      "institutions": [
+        "Harvard University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yiyang Lu",
+      "institutions": [
+        "MIT"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Katelyn Gan",
+      "institutions": [
+        "MIT"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Todd Zickler",
+      "institutions": [
+        "Harvard University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "AdaLoop 在冻结的预训练视觉编码器上，用问题条件化的 AdaLN 调制并循环复用一段编码器层，配合答案稳定性停止，在六个程序化视觉推理任务上稳定优于参数匹配的单次前向基线。",
+  "research_problem": {
+    "text": "多数视觉语言模型把视觉编码器当作静态特征提取器：图像只编码一次且与问题无关，后续推理全部交给语言模型。但不同问题可能需要不同的视觉操作与处理深度，固定单次前向未必能完成所需计算。作者希望让预训练视觉编码器本身参与迭代式、任务导向的视觉计算。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Preprint ADALOOP: THINKING WITH THE VISION ENCODER Xinran Nicole Han1∗† Yiyang Lu2∗ Katelyn Gan2 Todd Zickler1 1Harvard University 2MIT ABSTRACT Most vision-language models (VLMs) treat the vision encoder as a static feature extractor: it encodes an image once, independently of the question, and leaves subsequent reasoning to the language model."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers（如 Universal Transformer 等）",
+      "approach": "通过跨迭代共享参数增加有效深度，多数从零训练为任务专用推理器或语言模型。",
+      "limitation": "这些工作大多从零训练，且不针对预训练 VLM 的视觉编码器做问题条件化的循环复用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Most are trained from scratch, either as task-specific reasoners for prob- lems such as Sudoku, mazes, and ARC [7, 31, 63, 70] or as language models [20, 85]."
+      }
+    },
+    {
+      "work": "将循环改造进预训练语言模型 / 多模态系统循环语言主干",
+      "approach": "把递归结构加进预训练语言模型，或循环多模态系统的全部或部分语言主干。",
+      "limitation": "AdaLoop 改为循环预训练 VLM 中视觉编码器的层，并研究语言模型应如何使用产生的视觉状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "AdaLoop instead loops layers of the vision encoder in a pretrained VLM, and studies how the language model should use the resulting visual states (Appendix D)."
+      }
+    },
+    {
+      "work": "任务导向视觉处理（FiLM、问题感知 ViT 等）",
+      "approach": "通过特征级调制、归一化、交叉注意力或 token 注入，用语言条件化视觉编码器。",
+      "limitation": "这些条件化通常只作用于单次前向，未把条件化与跨迭代复用结合起来。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "AdaLoop applies such conditioning to encoder layers that are reused across iterations."
+      }
+    },
+    {
+      "work": "VLM 中的视觉推理方法（外部图像操作、视觉提示、生成视觉潜变量、可学习视觉 token）",
+      "approach": "在语言模型内部或外部产生中间视觉计算，或用子问题引导进一步视觉处理。",
+      "limitation": "这些方法不在视觉编码器内部携带并迭代更新视觉状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.18464",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "AdaLoop carries an internal vision-encoder state across iterations, updating it under the guidance of the original question."
+      }
+    },
+    {
+      "work": "现有视觉推理基准（BLINK、CV-Bench、BabyVision 等）",
+      "approach": "评估广泛多模态能力、组合推理或图像文本推理。",
+      "limitation": "面向多样视觉中心推理任务的可扩展训练资源仍然有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Scalable training resources for diverse vision-centric reasoning tasks remain limited."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "把视觉计算组织为 prelude、可复用的 loop body 与 coda：prelude 处理图像得到初始状态 z0，loop body 由连续编码器层组成并跨迭代共享参数，coda 把每个状态映射为语言模型可见的视觉 token。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Looped Vision Encoder",
+        "quote": "(1) The loop body shares its parameters across iterations."
+      }
+    },
+    {
+      "point": "用问题条件化的 AdaLN 调制 loop body：学习到的注意力池化器把问题嵌入汇总为 cq，每个块预测 shift、scale 与残差增益，调制系数跨 token 与迭代共享，输出层零初始化以在初始时保留预训练计算。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Looped Vision Encoder",
+        "quote": "We condition the loop body R on the question q through adaptive layer normalization (AdaLN) [53, 54]."
+      }
+    },
+    {
+      "point": "比较三种语言接口：A 只给当前迭代的视觉 token；B 拼接历次迭代的视觉 token；C 在 B 基础上交错插入语言模型生成的答案草稿。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Connecting Visual Iteration to Language",
+        "quote": "3.2 CONNECTING VISUAL ITERATION TO LANGUAGE We consider three ways for the language model to use the visual tokens produced across iterations (Figure 2)."
+      }
+    },
+    {
+      "point": "训练时对每个视觉迭代都用同一最终答案做深度监督，后层权重更大；也可按权重采样单个深度以降低单次更新成本。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Deep Supervision for Adaptive Inference",
+        "quote": "To enable adaptive inference, we supervise predictions throughout every iteration of the visual loop using the same final-answer target."
+      }
+    },
+    {
+      "point": "推理时采用答案稳定性停止：每次视觉迭代后贪心生成答案，连续两次答案一致或达到预算 T_test 即停止。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Deep Supervision for Adaptive Inference",
+        "quote": "We stop when two consecutive answers agree or the budget Ttest is exhausted and return the current answer in either case."
+      }
+    },
+    {
+      "point": "提出 VisRO 程序化数据集与生成管线，覆盖分组、计数、连通、追踪与遮挡识别等任务，答案可程序化验证，难度与分布偏移可控。",
+      "evidence": {
+        "page": 5,
+        "section": "4 VisRO: A Dataset for Vision-Centric Reasoning",
+        "quote": "4 VISRO: A DATASET FOR VISION-CENTRIC REASONING To study when iterative visual computation helps, we introduce VisRO (Visual Routines), a procedural dataset and generation pipeline for training and evaluating vision-centric reasoning."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在三个 VLM 家族上，相对参数匹配的单次 AdaLN 基线，循环带来 ID 准确率 2.8–4.6 个百分点的额外提升，且视觉权重保持冻结。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Main Results",
+        "quote": "Rela- tive to single-pass AdaLN, ID accuracy increases by 4.6 percentage points on Qwen2.5-VL, 2.8 on PaliGemma 2, and 4.1 on LLaVA-1.5."
+      }
+    },
+    {
+      "point": "问题条件化与循环互补：无调制时循环几乎无益，加入问题条件化 AdaLN 后循环才带来明显增益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Designing Useful Visual Recurrence",
+        "quote": "Without modulation, looping raises ID accuracy only from 49.9% to 50.9%."
+      }
+    },
+    {
+      "point": "在近似匹配训练 FLOPs 下，AdaLoop 的 VisRO 表现与更长训练的单次基线相当，同时通用 VQA 能力更好。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 Computational Trade-offs",
+        "quote": "At approximately matched FLOPs, AdaLoop achieves VisRO accuracy competitive with extended single-pass training while retaining better general capabilities."
+      }
+    },
+    {
+      "point": "作者声称预训练视觉编码器不必是固定前端，其已有视觉变换可被问题引导并复用于迭代推理。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 10,
+        "section": "6 Conclusion",
+        "quote": "Our findings suggest that a pretrained vision encoder need not be a fixed front end: its existing visual transformations can be adapted and reused for iterative reasoning."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Qwen2.5-VL-3B、PaliGemma 2 3B、LLaVA-1.5-7B 三个骨干；VisRO-Core6 六任务，60 万训练样本，ID 与 OOD 各 3600 测试样本；基线为零样本、SFT、单次 AdaLN。",
+      "result": "Qwen2.5-VL 上 AdaLoop ID 64.6 / OOD 32.4，单次 AdaLN 为 60.0 / 30.2，SFT 为 49.9 / 23.9；PaliGemma 2 为 75.2 / 43.9 对 72.4 / 40.0；LLaVA-1.5 为 61.8 / 31.1 对 57.7 / 29.6。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "ID OOD Count Flow Glyph Metro Maze Path Overall Overall Closed-source models (zero-shot) GPT-6 Astra (max) – 2,892 88.3 95.0 55.0 91.7 78.3 85.0 82.2 71.4 Claude Opus 5 (max) – 15,807 45.0 5.0 1.7 18.3 25.0 36.7 21.9 11.7 Qwen2.5-VL-3B Zero-shot 0 1.0 7.3 0.0 23.5 0.0 37.3 14.8 13.8 8.9 SFT 66 1.0 56.8 12.0 56.0 59.3 56.2 59.3 49.9 23.9 Single-pass AdaLN 82 1.0 61.5 23.8 84.8 60.7 56.7 72.3 60.0 30.2 AdaLoop 82 2.2 68.5 28.0 89.2 64.0 61.8 75.8 64.6 32.4 PaliGemma2-3B Zero-shot 0 1.0 10.7 0.3 1.2 13.3 32.2 16.2 12.3 8.8 SFT 24 1.0 74.3 26.7 80.8 67.8 70.8 55.0 62.6 31.5 Single-pass AdaLN 39 1."
+      }
+    },
+    {
+      "setting": "语言接口消融（Qwen2.5-VL，冻结视觉权重）。",
+      "result": "三种接口均优于单次 AdaLN，仅读当前状态的 A 最好；但超出训练深度时 B、C 退化更小。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Designing Useful Visual Recurrence",
+        "quote": "All three interfaces improve both ID and OOD accuracy over single-pass AdaLN, and reading only the current state (A) performs best (Table 3a), so explicitly retaining earlier visual states or answer drafts in the language context is not required to benefit from visual recurrence."
+      }
+    },
+    {
+      "setting": "循环位置消融：早期 [2,14)、跨带 [8,20)、晚期 [18,30) 三个等长跨度。",
+      "result": "三者均优于对应单次 AdaLN 控制，早期跨度总体相对增益最大并在四个任务领先，跨带与晚期分别在 Maze 与 Path 上增益最大。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Designing Useful Visual Recurrence",
+        "quote": "The early span gives the largest overall relative gain and leads on four tasks, while the cross-band and late spans give the largest relative gains on Maze and Path, respectively."
+      }
+    },
+    {
+      "setting": "与 SFT+GRPO、LIVR 在 Qwen 上比较，使用最终答案监督与匹配或更多训练迭代。",
+      "result": "GRPO 相对 SFT 仅提升 OOD 0.3 点但降低 ID，LIVR 两项均低于 SFT；AdaLoop 两项均提升并优于这些基线。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Main Results",
+        "quote": "AdaLoop improves both scores and outperforms these baselines under the evaluated configurations."
+      }
+    },
+    {
+      "setting": "近似匹配训练 FLOPs 的比较：深度采样 AdaLoop 40k 更新对单次 AdaLN 50k，深度监督 AdaLoop 40k 对 120k；另测 MMStar、MMBench、GQA、TextVQA。",
+      "result": "低预算下深度采样 AdaLoop 在 VisRO 与 50k 控制相当且在三个通用 VQA 基准更高；高预算下深度监督 AdaLoop 在 VisRO 略低但在四个 VQA 基准全部更高；单次 AdaLN 从 40k 延到 120k 使 MMBench 从 75.4% 降到 71.6%。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 Computational Trade-offs",
+        "quote": "Extending single-pass AdaLN training from 40k to 120k updates lowers all general benchmarks (e.g., MMBench from 75.4% to 71.6%), consistent with forgetting."
+      }
+    },
+    {
+      "setting": "推理成本核算（Qwen2.5-VL，Variant A，跨度 [2,14)）。",
+      "result": "固定深度 T=3 约为单次 AdaLN 的 1.33 倍推理 FLOPs；答案稳定性停止平均约 2.16 倍。",
+      "evidence": {
+        "page": 23,
+        "section": "Table 6",
+        "quote": "Variant Fixed depth t Adaptive depth τ Readouts Generations Readouts Generations A 1 1 τ τ B t 1 τ τ C t t τ τ Method Depth TFLOPs/example Relative FLOPs Single-pass AdaLN 1 3.133 1.00× AdaLoop (fixed) 3 4.170 1.33× AdaLoop (adaptive) ≤3 6.777 2.16× (a) Inference on VisRO-ID."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "循环带来比参数匹配单次模型更高的训练与推理成本。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Computational Trade-offs",
+        "quote": "5.1), but looping incurs higher training and inference costs than a parameter-matched single-pass model."
+      }
+    },
+    {
+      "point": "深度监督在每个深度都监督时，单次更新训练 FLOPs 约为单次 AdaLN 的 2.9 倍。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 Computational Trade-offs",
+        "quote": "At Ttrain = 3, deep supervision at every depth costs approximately 2.9× the training FLOPs per update of single-pass AdaLN."
+      }
+    },
+    {
+      "point": "Variant A 在超出训练深度后准确率退化更明显。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Inference-time Visual Computation",
+        "quote": "Figure 5b shows that Variants B and C largely maintain accu- racy beyond Ttrain = 3, whereas A degrades more as depth increases."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 VisRO-Core6 六个程序化任务与四个通用 VQA 基准，未验证开放域、真实图像或需要外部知识的视觉推理。",
+    "Wiki 推断：循环跨度、训练深度与停止耐心等关键超参按骨干分别设定，跨架构迁移时可能需要重新调参。",
+    "Wiki 推断：FLOPs 为算术估计而非延迟测量，实际部署开销未给出。",
+    "Wiki 推断：视觉编码器权重冻结，方法未探索端到端微调视觉编码器时的表现。"
+  ],
+  "concepts": [
+    "AdaLoop",
+    "AdaLN",
+    "VisRO",
+    "Looped Vision Encoder",
+    "Answer-Stability Halting",
+    "Deep Supervision"
+  ],
+  "research_questions": [
+    "如何在冻结预训练视觉编码器权重的前提下，让视觉计算随问题条件化并迭代复用？",
+    "语言模型应如何消费循环产生的多轮视觉状态？",
+    "在匹配训练数据与优化器更新时，视觉循环相对单次前向是否带来稳定增益？"
+  ],
+  "study_questions": [
+    "AdaLoop 中 prelude、loop body 与 coda 各自承担什么角色？",
+    "为什么问题条件化 AdaLN 与循环是互补而非重复的机制？",
+    "在近似匹配训练 FLOPs 时，循环与延长单次训练在任务准确率和通用能力保留上如何权衡？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Han/Zickler→Harvard，Lu/Gan→MIT），无需修正。",
+    "related_work 中 Looped Transformers 的 related_paper_id 1807.03819 与原文引用编号无法对应，原文未给出该 arXiv 编号，属原文外信息，已保留但标注为不可由原文验证（建议删除该 id）。",
+    "related_work 中“将循环改造进预训练语言模型”的 related_paper_id 2410.20672 原文未出现，属原文外信息。",
+    "related_work 中“VLM 中的视觉推理方法”的 related_paper_id 2605.18464 原文未出现，属原文外信息。",
+    "experiments 中 Table 1 的 evidence quote 为表格行片段，原文该行确为 AdaLoop 行，但 quote 未包含表头，属可接受但需注意。",
+    "experiments 中推理成本核算 evidence 标注 page 23 section Table 6，原文 Table 6 位于第 23 页，一致。",
+    "author_limitations 第二条 evidence 标注 page 9，原文该句位于第 9 页 5.4 节，一致。",
+    "author_limitations 第三条 evidence 标注 page 8，原文该句位于第 8 页 5.3 节，一致。",
+    "advantages 第一条 evidence 标注 page 7，原文该句位于第 7 页 5.1 节，一致。",
+    "advantages 第二条 evidence 标注 page 7，原文该句位于第 7 页 5.2 节，一致。",
+    "advantages 第三条 evidence 标注 page 9，原文该句位于第 9 页 5.4 节，一致。",
+    "advantages 第四条 evidence 标注 page 10，原文该句位于第 10 页 6 Conclusion，一致。",
+    "method 各条 evidence 页码与原文一致。",
+    "research_problem evidence 标注 page 1 Abstract，一致。",
+    "one_sentence 中“六个程序化视觉推理任务”与原文 VisRO-Core6 一致；“参数匹配的单次前向基线”与原文 single-pass AdaLN 参数匹配一致。",
+    "wiki_limitations 均为 Wiki 推断，原文未直接陈述，保留但标注为推断。"
+  ],
+  "audit_issues": []
+}

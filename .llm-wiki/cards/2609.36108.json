@@ -1,0 +1,331 @@
+{
+  "institutions": [
+    "TU Dortmund University, Dortmund, Germany",
+    "Lamarr Institute for Machine Learning and Artificial Intelligence, Dortmund, Germany",
+    "University of Tübingen, Tübingen, Germany"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Amir Rezaei Balef",
+      "institutions": [
+        "TU Dortmund University, Dortmund, Germany",
+        "Lamarr Institute for Machine Learning and Artificial Intelligence, Dortmund, Germany",
+        "University of Tübingen, Tübingen, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Katharina Eggensperger",
+      "institutions": [
+        "TU Dortmund University, Dortmund, Germany",
+        "Lamarr Institute for Machine Learning and Artificial Intelligence, Dortmund, Germany"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopICL 用单个共享 Transformer 块循环展开，配合 cell/row 双流与学习式退出门，在相同 FLOPs 下以少近 90% 参数在 TabArena 与 TALENT 上达到与 TabICLv2 相当的性能，并允许在推理时用循环次数换取精度。",
+  "research_problem": {
+    "text": "表格基础模型（TFM）依赖 ICL 已超越梯度提升树，但前沿模型靠不断堆叠独立参数层扩大规模，推理成本固定且参数冗余；机制分析提示这些模型主要靠迭代精化而非记忆知识。本文追问：表格 ICL 是否真的需要更多参数，还是只需要更多计算？",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "However, recent mechanistic insights suggest that parameters in these models are largely redundant."
+    }
+  },
+  "related_work": [
+    {
+      "work": "TabPFN / TabPFNv2 / TabPFN-3 等固定深度 TFM",
+      "approach": "用独立参数化的深层 Transformer 堆叠做表格 ICL，并通过扩大参数量提升性能（TabPFN-3 比 TabPFNv2 大 7 倍）。",
+      "limitation": "推理成本固定、与任务复杂度或计算预算无关，且参数存在深度冗余。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "INTRODUCTION",
+        "quote": "Specifically, they rely on deep stacks of independently parameterized transformer layers, resulting in fixed inference costs regardless of task complexity or computational budget."
+      }
+    },
+    {
+      "work": "TabICL / TabICLv2",
+      "approach": "专用压缩阶段加 encoder-only Transformer，v2 引入 query-aware scalable softmax attention 以扩展到大数据集。",
+      "limitation": "仍以固定深度堆叠与参数扩展为主，未把计算深度与参数量解耦。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK AND BACKGROUND",
+        "quote": "TabICL v2 (Qu et al., 2026) further introduces query-aware scalable softmax attention for better generalization to larger datasets, an architecture subsequently adopted and improved by TabPFN-3 (Grinsztajn et al., 2026)."
+      }
+    },
+    {
+      "work": "Looped / weight-tied Transformers（Universal Transformers 等）",
+      "approach": "重复应用同一 Transformer 块，在不增加参数的情况下增加计算深度。",
+      "limitation": "已有工作表明循环可提升推理与参数效率，但如何把计算扩展到与长上下文大模型竞争仍不清楚。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK AND BACKGROUND",
+        "quote": "Collectively, these studies establish recurrence as a mechanism for increasing effective computation while maintaining parameter efficiency, how- ever, it remains unclear how to scale computation to achieve competitive performance with large contexts."
+      }
+    },
+    {
+      "work": "表格域循环模型（Balef et al., 2026；Mambular；Tab-TRM 等）",
+      "approach": "用循环/状态空间结构做表格预测，或仅提供小规模循环精化的概念验证。",
+      "limitation": "尚未在大规模表格 ICL 上展示与前沿 TFM 竞争的性能。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK AND BACKGROUND",
+        "quote": "Balef et al. (2026) provide a small-scale proof of concept for using recurrence to iteratively refine latent representations"
+      }
+    },
+    {
+      "work": "自适应计算与早退（ACT、PonderNet、Fixed-Point Reasoners、TFM 早停）",
+      "approach": "用表示稳定性、预测收敛或专用 halt 头决定何时停止计算；TFM 侧用熵阈值或逐查询早退。",
+      "limitation": "逐查询早退在 TFM 中不一定适用，因为一次前向要处理全部上下文；自适应策略在循环 Transformer 上可能脆弱。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 PRETRAINING",
+        "quote": "1Query-based early exit, as widely used in LLMs, may no directly transfer to TFMs."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "核心是单个共享 axial 块循环 L 次：cell 流（R×C×E）先做逐列 ISAB 注意力，再做带 RoPE 的跨列注意力，经 CLS 读出到紧凑 row 流（R×D），row 流再做因果掩码 ICL 注意力；所有子块用 sandwich RMSNorm。",
+      "evidence": {
+        "page": 4,
+        "section": "3 ARCHITECTURE",
+        "quote": "More specifically, each iteration applies a single shared axial block: within-column self-attention operates independently on each column, while cross-column self-attention with RoPE positional encodings operates across each row (Su et al., 2024)."
+      }
+    },
+    {
+      "point": "分布输入编码：在循环前注入边际直方图、判别式直方图与 Fourier 分位编码三种分布信号，输出层零初始化使其逐步激活。",
+      "evidence": {
+        "page": 4,
+        "section": "3 ARCHITECTURE",
+        "quote": "Before the recurrent loop, we additionally introduce distributional encoding, which uses three complementary distribution-aware signals: marginal histograms, discriminative histograms, and Fourier quantile encodings."
+      }
+    },
+    {
+      "point": "残差缩放：每轮更新 x ← x + α(x̃ − x)，比较 α ∈ {1, 1/√L, 1/L} 三种方案以控制更新累积与训练稳定性。",
+      "evidence": {
+        "page": 4,
+        "section": "3 ARCHITECTURE",
+        "quote": "After each iteration, given the block output ˜x, it constrains the update with alpha: x ←x + α(˜x −x), (1) where α ∈(0, 1] is a configurable scaling factor, comparable to the step size in an optimization procedure; α = 1 means no scaling, and smaller values reduce the magnitude of each update, pre- venting the residual stream from diverging as L increases."
+      }
+    },
+    {
+      "point": "预训练时循环次数 L 从对数正态泊松分布采样（E[L]=6，裁剪到 [1,8]），且只在最后一轮计算交叉熵损失，迫使模型用满给定预算。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 PRETRAINING",
+        "quote": "In contrast, we compute the cross-entropy loss only at the final iteration, training the model to achieve peak performance at the given L."
+      }
+    },
+    {
+      "point": "两阶段预训练：Stage 1 全反传 500K 步；Stage 2 长上下文继续预训练 30K 步，用窗口 k=5 的 TBPTT 降低显存。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 PRETRAINING",
+        "quote": "We use truncated backpropagation through time (TBPTT) (Geng et al., 2021) with a window of k = 5, propagating gradients only through the final five loops and detaching earlier ac- tivations."
+      }
+    },
+    {
+      "point": "早退门：冻结主干，用训练集行嵌入的 43 维特征（压缩状态、状态变化、循环深度编码、历史门输出、数据集大小编码）经两层 MLP 输出退出概率，累计概率超过阈值 λ 即停止。",
+      "evidence": {
+        "page": 5,
+        "section": "3 ARCHITECTURE",
+        "quote": "A compact MLP uses only training-set representations, combining the current state, its rate of change, the iteration index, and dataset size to produce an exit probability λ ∈(0, 100).1 Further details are provided in Appendix A.4."
+      }
+    },
+    {
+      "point": "解码器为注意力检索式、目标置换等变：测试行作 query、训练行作 key，按 one-hot 标签分别累积每类注意力质量并跨头平均得到类概率。",
+      "evidence": {
+        "page": 4,
+        "section": "3 ARCHITECTURE",
+        "quote": "(2026), we use an attention-based retrieval decoder that is target-permutation equivariant (Arbel et al., 2026)."
+      }
+    },
+    {
+      "point": "推理时用 N=8 集成，成员在特征顺序、类标签置换与预处理上做不同变换后平均预测。",
+      "evidence": {
+        "page": 5,
+        "section": "3 ARCHITECTURE",
+        "quote": "At test time, we use an ensemble of N=8 members, each receiving a differently transformed view of the data (permuted feature order, shuffled class labels, varied preprocessing); predictions are averaged across members."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同 FLOPs 下与 TabICLv2 竞争，同时参数少 88.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 (RQ3)",
+        "quote": "Notably, LoopICL achieves this at 88.2% fewer parameters."
+      }
+    },
+    {
+      "point": "循环模型在开发集任务上比同深度堆叠模型泛化更好，且对更大上下文扩展更稳。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 (RQ1)",
+        "quote": "On the synthetic priors tasks, the stacked model achieves lower in-distribution loss, potentially reflecting its larger parameter count and greater capacity.2 In contrast, the recurrent variants achieve lower loss on the development set tasks, indicating better generalization to unseen tasks."
+      }
+    },
+    {
+      "point": "分布条件编码同时降低梯度范数、提升训练稳定性与预测性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 (RQ1)",
+        "quote": "More interestingly, comparing the and curves shows that our distributional encoding not only reduces gradient norm and, thus, improves training stability, but also achieves a better predictive performance across both synthetic priors and the development set."
+      }
+    },
+    {
+      "point": "残差缩放使模型能稳定外推到超过预训练上限的循环次数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 (RQ2)",
+        "quote": "Residual scaling enables stable extrapolation to loop counts beyond pretraining."
+      }
+    },
+    {
+      "point": "早退门提供推理成本与精度的可调权衡，λ=90 时在两个基准上同时获得加速与胜率提升。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 (RQ3)",
+        "quote": "At λ=90 we observe both a speedup and a win-rate gain over the 16-loop baseline on both benchmarks."
+      }
+    },
+    {
+      "point": "作者声称这是首个在大规模表格 ICL 上展示的循环 Transformer 架构。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "INTRODUCTION",
+        "quote": "We propose LoopICL, to the best of our knowledge, the first recurrent Transformer architecture demonstrated at scale for tabular ICL, combining parameter sharing with iterative com- putation."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "RQ1：Stage 1 检查点，1000 个合成先验任务 + TabICLv2/TabPFNv2 的 54 个开发集 10 折，无集成，最多 2048 行；基线为 6 个堆叠块（对应 E[L]=5.21）与 L=6 的 LoopICL 三种 α。",
+      "result": "堆叠模型在合成先验上 in-distribution loss 更低，循环变体在开发集上 loss 更低；循环模型梯度范数更大、更难优化。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 (RQ1)",
+        "quote": "On the synthetic priors tasks, the stacked model achieves lower in-distribution loss, potentially reflecting its larger parameter count and greater capacity.2 In contrast, the recurrent variants achieve lower loss on the development set tasks, indicating better generalization to unseen tasks."
+      }
+    },
+    {
+      "setting": "RQ2：Stage 2 继续预训练 10K 步，逐循环评估至 L=12 及 1–36 循环，比较 α ∈ {1, 1/√L, 1/L}。",
+      "result": "α=1 在预训练范围内最好但高循环数时退化；α=1/L 随循环数稳步提升并可外推；α=1/L 下最优循环数约等于 L，呈预算感知计算。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 (RQ2)",
+        "quote": "In contrast, adaptive residual scaling using (α = 1/L, ) steadily improves performance with more loops even extrapolates beyond the pre-training limit."
+      }
+    },
+    {
+      "setting": "RQ2 表示分析：5 个二分类开发集任务、L=6 的 PCA，以及嵌入相似度、跨步探针分类器、类分离间隙。",
+      "result": "α=1/L 使循环步在潜空间中近乎均匀编码、轨迹近似线性；循环模型跨步探针 AUC 高，堆叠块接近随机。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 (RQ2)",
+        "quote": "α = 1/L yields more stable and uniform encoding of loop steps, leading to smoother latent representation trajectories and more consistent iterative refinement."
+      }
+    },
+    {
+      "setting": "RQ3：TabArena 与 TALENT 基准，8 成员集成，α=1，比较固定循环数 L 与早退门阈值 λ。",
+      "result": "性能随循环数提升，约 L=12 时与 TabICLv2 竞争；早退在 TabArena 上 38 个数据集中 33 个更快、12 个同时提速提准，最大相对误差增加在 6% 内；TALENT 上增益与损失幅度更大（约 10% 与 20%）。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 (RQ3)",
+        "quote": "Specifying L, the performance of LoopICL improves with more loops, peaking at around L = 12 loop steps, competitive with TabICLv2."
+      }
+    },
+    {
+      "setting": "长度泛化：随上下文样本数增加比较堆叠与循环模型，并在 Stage 2 长上下文训练后复测。",
+      "result": "循环模型扩展略好，α=1/L 最明显；长上下文训练后堆叠模型几乎追平循环模型。",
+      "evidence": {
+        "page": 17,
+        "section": "D.1 LENGTH GENERALIZATION",
+        "quote": "As shown in Figure 9, the recurrent models scale slightly better than the stacked model, with the performance gap between the stacked ( ) and recurrent models ( , , ) widening as the context size increases."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "当前模型只支持分类任务，回归任务留待未来工作。",
+      "evidence": {
+        "page": 10,
+        "section": "5 CONCLUSION",
+        "quote": "The current model supports classification tasks; extending it to regression tasks is left for future work."
+      }
+    },
+    {
+      "point": "未来需要在模型规模与循环次数上扩展，例如重复 N 层而非单层，并研究表格基础模型的缩放律。",
+      "evidence": {
+        "page": 10,
+        "section": "5 CONCLUSION",
+        "quote": "Future work should scale LoopICL in both model size and the number of recurrent iterations, for example by repeating N layers rather than a single layer."
+      }
+    },
+    {
+      "point": "循环模型因梯度不稳定更难优化。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 (RQ1)",
+        "quote": "Recurrence makes optimization challenging due to greater gradient instability."
+      }
+    },
+    {
+      "point": "α=1/L 的缩放因子依赖需预先确定的循环数 L，而 α=1 时 L 无需预设、可随时退出。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 (RQ2)",
+        "quote": "However, as the scaling factor depends on the number of loops which, in practice, must be determined in advance."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖分类任务与 TabArena/TALENT 两个基准，回归、更多表格模态与更广基准上的表现未被验证。",
+    "Wiki 推断：主结果依赖 8 成员集成与两阶段合成先验预训练，单成员、少预训练预算下的参数效率结论可能不同。",
+    "Wiki 推断：早退门在 TALENT 上的误差波动可达约 20%，说明按数据集难度自适应退出并非在所有任务上都稳健。",
+    "Wiki 推断：Stage 2 使用窗口 k=5 的 TBPTT，训练时梯度只覆盖最后 5 次循环，超长循环下的训练信号完整性未被单独消融。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Tabular In-Context Learning",
+    "Tabular Foundation Model",
+    "Residual Scaling",
+    "Early-Exit Gate",
+    "Cell/Row Dual Stream"
+  ],
+  "research_questions": [
+    "单个循环 Transformer 块能否匹配或超过对应固定深度 TFM 的预测性能？",
+    "LoopICL 在循环步之间如何精化表示，残差缩放如何影响收敛与外推？",
+    "与规模大得多的固定深度前沿 TFM 相比，LoopICL 的成本效率如何？"
+  ],
+  "study_questions": [
+    "LoopICL 的 cell 流与 row 流各自承担什么角色，为什么不能只用压缩的 row 表示？",
+    "α=1、1/√L、1/L 三种残差缩放在循环次数外推与早退场景下分别有什么取舍？",
+    "为什么作者把早退决策建立在训练集嵌入而非逐查询置信度上，这对 TFM 的一次前向范式意味着什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致：Amir Rezaei Balef 标注 1,2,3（TU Dortmund、Lamarr、Tübingen），Katharina Eggensperger 标注 1,2（TU Dortmund、Lamarr），无需修正。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 的页码、章节与引文均可在原文中定位。",
+    "related_work 中 Universal Transformers 的 related_paper_id 1807.03819 与原文引用（Mostafa et al., 2019, ICLR）一致，保留。",
+    "wiki_limitations 均标注为 Wiki 推断，未混入作者结论，保留。"
+  ],
+  "audit_issues": []
+}

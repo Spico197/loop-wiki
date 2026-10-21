@@ -1,0 +1,343 @@
+{
+  "institutions": [
+    "Shanghai Qi Zhi Institute, Shanghai, China",
+    "Department of Physics, Tsinghua University, Beijing, China",
+    "College of AI, Tsinghua University, Beijing, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zirui Ren",
+      "institutions": [
+        "Shanghai Qi Zhi Institute, Shanghai, China",
+        "Department of Physics, Tsinghua University, Beijing, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziming Liu",
+      "institutions": [
+        "Shanghai Qi Zhi Institute, Shanghai, China",
+        "College of AI, Tsinghua University, Beijing, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文对分层推理模型（HRM）做机制分析，发现其固定点假设在实践中被违反、答案在关键递归步突然变对、并会先落入错误固定点，因而更像“猜测”而非“推理”，并据此提出三种扩展猜测的策略将 Sudoku-Extreme 准确率从 55.0% 提升到 96.9%。",
+  "research_problem": {
+    "text": "HRM 在多种推理任务上显著优于基于大语言模型的推理器，但其优势来源与潜在失败模式尚不清楚；本文希望从机制层面理解 HRM 的推理模式，揭示其失败原因并据此改进性能。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "To understand the strengths and potential failure modes of HRM, we conduct a mechanistic study on its reasoning patterns and find three surprising facts: (a) Failure of extremely simple puzzles, e.g., HRM can fail on a puzzle with only one unknown cell."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Chain-of-thought (CoT) prompting 与基于强化学习的微调",
+      "approach": "通过延长 LLM 的中间输出（CoT 提示或 RL 微调）来扩展推理过程。",
+      "limitation": "两者都在 token 层面进行推理，限制了深层网络的潜力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "It ei- ther relies on chain-of-thought (CoT) prompting (Wei et al., 2022; Chen et al., 2025a) or fine-tuning with reinforcement learning (Guo et al., 2025; Wen et al., 2025; Yue et al., 2025), both of which perform reasoning at the token level, limiting the potential of deep networks (Turpin et al., 2023; Helwe et al., 2021)."
+      }
+    },
+    {
+      "work": "Latent-space reasoning models（如 Coconut）",
+      "approach": "把中间计算嵌入连续隐轨迹，以递归隐状态更新作为新的推理深度扩展范式。",
+      "limitation": "原文未明确说明其具体不足，仅将其作为 HRM 所属的新范式背景。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "A. Related Work",
+        "quote": "These models, featuring recursive latent-state updates, are emerging as a new paradigm for modeling reasoning (Jolicoeur-Martineau, 2025; Zhang et al., 2025a; Guan et al., 2025)."
+      }
+    },
+    {
+      "work": "Hierarchical Reasoning Model (HRM)",
+      "approach": "引入分层模块并用深度监督训练，实现推理深度扩展，在 Sudoku-Extreme 上达到 55% 准确率。",
+      "limitation": "其一步梯度近似依赖固定点假设，但该假设在实践中并不平凡成立；本文实验表明违反该假设有严重后果。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 3,
+        "section": "2.2.2. The Role of Fixed Point Property",
+        "quote": "despite being intuitive and plausible, this assumption does not hold trivially. Our experiments demonstrate that this violation has profound consequences"
+      }
+    },
+    {
+      "work": "Ge et al. (2025) 对 HRM 的消融研究",
+      "approach": "通过消融表明分层结构对整体性能贡献不显著，并在 Sudoku-Extreme 上验证了固定点性质。",
+      "limitation": "只在 Sudoku-Extreme 上验证固定点性质，没有注意到在其他样本上的违反。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "A. Related Work",
+        "quote": "They verified the fixed point property on Sudoku Extreme, but did not notice the violation on other samples."
+      }
+    },
+    {
+      "work": "Tiny Recursive Model (TRM)",
+      "approach": "作为 HRM 的变体，强调递归外循环的作用，达到 87.4% 准确率。",
+      "limitation": "以不可扩展的推理深度为代价。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 11,
+        "section": "A. Related Work",
+        "quote": "Another variant of HRM named Tiny Recursive Model (Jolicoeur-Martineau, 2025) emphasizes the role of recursive outer loop, achieved 87.4% accuracy, at the cost of non-scalable reasoning depth."
+      }
+    },
+    {
+      "work": "CGAR (Qasim & Zhang, 2025)",
+      "approach": "改进 HRM 架构并加速训练。",
+      "limitation": "原文未明确说明其不足，仅作为 HRM 变体列出。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "A. Related Work",
+        "quote": "CGAR (Qasim & Zhang, 2025) refines the HRM architecture and speeds up training."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将 HRM 前向过程抽象为隐状态递归 z^{i+1}=F(z^i, x̃; θ)，并在每个 segment 上做深度监督、用一步梯度（detach 隐状态）训练，以支撑推理深度扩展。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1. Forward Pass / 2.2. Deep Supervision & One-step Gradient",
+        "quote": "The HRM segment $\\mathcal { F }$ takes the input embedding and the current latent state as input, and computes the next latent state: $$ z ^ {i + 1} = \\mathcal {F} (z ^ {i}, \\tilde {x}; \\theta)\\tag{2} $$ After all M segments, the prediction vector is extracted from the terminal latent state: $$ \\hat {y} = f _ {O} (z ^ {M}; \\theta_ {O})\\tag{3} $$ In practice, when HRM has already reached a plausible solution, the remaining segments are essentially redundant."
+      }
+    },
+    {
+      "point": "用“只遮住一行或一个格子”的极简数独探测固定点性质，发现 HRM 在已得到正确答案后仍会不必要地更新隐状态，约 75% 的情况下能保持稳定。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Violation of Fixed Point Assumption",
+        "quote": "In fact, HRM is only able to maintain stability on such puzzles about 75% of the time."
+      }
+    },
+    {
+      "point": "提出数据增强（data mixing）：对每个训练谜题随机揭示一部分原本隐藏的 token，构造更简单的副本，以显式训练模型在接近解处的稳定性。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Restoring Fixed Points via Data Augmentation",
+        "quote": "for each puzzle in the training set, we make one simplified replicate. We reveal a random portion of the originally hidden tokens in the replicate"
+      }
+    },
+    {
+      "point": "通过 PCA 投影隐状态轨迹，将 HRM 的推理模式分为四类：平凡成功、非平凡成功、平凡失败、非平凡失败（收敛到错误固定点）。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3. Four Reasoning Modes of HRM",
+        "quote": "Remarkably, we can classify the reasoning patterns of HRM into the following modes: When presented with the formalization of HRM, or any recursive reasoning model, one would expect that scaling reasoning depth benefits the accuracy of the output mono- 1."
+      }
+    },
+    {
+      "point": "输入扰动：利用数独的等价变换（如 token 重标记 relabeling）生成语义等价但格式不同的输入，多次前向并多数投票，以增加“猜中”真固定点的机会。",
+      "evidence": {
+        "page": 7,
+        "section": "4.5.1. Perturbation in the Input Space",
+        "quote": "Specifically, we choose the relabeling transformation<sup>6</sup>; by creating as few as 9 transformed puzzles via relabeling, we achieve a remarkable 18.2% improvement in exact accuracy (see Table 1)."
+      }
+    },
+    {
+      "point": "模型自举（model bootstrapping）：取训练后半段间隔约 1000 步的 10 个检查点做集成，利用训练随机性在参数空间制造扰动。",
+      "evidence": {
+        "page": 7,
+        "section": "4.5.2. Perturbation in the Model Parameter Space",
+        "quote": "Inspired by this, we pick 10 of the checkpoints from the later half of training phase separated by approximately 1000 steps as an ensemble."
+      }
+    },
+    {
+      "point": "提出启发式误差度量 E(ŷ)，按行、列、宫统计 token 冲突数，用以解释错误固定点可视为该度量的浅局部极小。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Plausible Local Minima",
+        "quote": "Formally, we define an error metric as: 9 X E(ˆy) = X d=1 ReLU \u0000 count(d, u)−1 \u0001 (7) u∈{r(ˆy),c(ˆy),b(ˆy)} Obviously E = 0 if and only if ˆy is a legal sudoku."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "Augmented HRM 在 Sudoku-Extreme 上达到 96.9% 准确率，超过原始 HRM（55.0%）以及 Tiny Recursive Model 等现有变体。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Combining all methods, our Augmented HRM is able to boost the accuracy from 55.0% to 96.9% for Sudoku-Extreme, surpassing vanilla HRM (Wang et al., 2025a) and its existing variants such as the Tiny Recursive Model (Jolicoeur-Martineau, 2025)."
+      }
+    },
+    {
+      "point": "数据增强消除了 HRM 在极简谜题上的失败，并消除了找到解之后的漂移，恢复了固定点性质。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Restoring Fixed Points via Data Augmentation",
+        "quote": "the failure on simple puzzles (discussed in Section 3.1) is eradicated. Similarly, the unfavored drift after finding the solution is also eliminated"
+      }
+    },
+    {
+      "point": "在不改变 HRM 架构的前提下取得更好性能。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 11,
+        "section": "A. Related Work",
+        "quote": "Our work achieves even better performance without altering the HRM architecture."
+      }
+    },
+    {
+      "point": "所提方法不同于 LLM 评估中的 pass@k：它利用 HRM 不同工作空间的扰动，在确定性前向中制造内在多样性。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 7,
+        "section": "4.5. Escaping the Trap",
+        "quote": "Our method leverages perturbation in various working spaces of HRM, creating intrinsic diversity in its deterministic forward passes."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sudoku-Extreme，基线为原始 HRM；分别叠加 bootstrap、relabel、data mixing 及其组合。",
+      "result": "基线 55.0%；+bootstrap 64.2%；+relabel 73.2%；+bootstrap+relabel 85.4%；+data mixing 59.9%；+data mixing+bootstrap 79.3%；+data mixing+relabel 78.4%；全部组合（Augmented HRM）96.9%。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 1",
+        "quote": "PERTURBATION IN THE MODEL PARAMETER SPACE BASELINE 55.0% +BOOTSTRAP 64.2% +RELABEL 73.2% +BOOTSTRAP+RELABEL 85.4% +DATA MIXING 59.9% +DATA MIXING+BOOTSTRAP 79.3% +DATA MIXING+RELABEL 78.4% +ALL (AUGMENTED HRM) 96.9% (SOTA) of-the-art performance on Sudoku-Extreme."
+      }
+    },
+    {
+      "setting": "Maze-Hard（30×30 迷宫），基线为原始 HRM；bootstrap 与 relabel（交换起点终点）及其组合。",
+      "result": "基线 74.5%；+bootstrap 92.1%；+relabel 76.7%；全部组合 93.3%。迷宫任务中成功案例轨迹很短，固定点违反是主要失败因素。",
+      "evidence": {
+        "page": 12,
+        "section": "B. Results on Other Datasets / Table 2",
+        "quote": "METHOD EXACT ACCURACY BASELINE 74.5% +BOOTSTRAP 92.1% +RELABEL 76.7% +ALL (AUGMENTED HRM) 93.3% The HRM reasoning trace of the maze task proves to be simpler than that of Sudoku-Extreme."
+      }
+    },
+    {
+      "setting": "极简数独探测（只遮住一行或一个格子）。",
+      "result": "HRM 经常在早期 segment 已得到正确答案后仍做不必要更新，仅约 75% 的情况下保持稳定；更罕见情况下甚至全程答错。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Violation of Fixed Point Assumption",
+        "quote": "Shockingly, HRM frequently corrupts its answer by making unnecessary updates to its latent state, even after having reached the correct answer at very early segments (Figure 2.b)."
+      }
+    },
+    {
+      "setting": "单样本损失随 segment 的变化曲线。",
+      "result": "损失先快速下降后进入长平台期，随后在极少数 segment 内突然降到零；并非逐步精化。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Single-Sample: “Grokking” Along Segments",
+        "quote": "After being quickly reduced to a relatively low value, the loss enters a lengthy plateau before suddenly dropping to zero."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "作者指出，说 HRM 实际在优化所定义的冲突误差度量还为时过早，这只是理解 HRM 的新视角，值得未来研究。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Plausible Local Minima",
+        "quote": "We point out that it would be premature to say that HRM actually implements an optimization algorithm on this quantity."
+      }
+    },
+    {
+      "point": "分析主要基于 HRM 的递归机制，实验集中在 HRM 上；作者只是推测该分类框架可推广到大多数递归模型。",
+      "evidence": {
+        "page": 9,
+        "section": "6. Conclusion and Discussion",
+        "quote": "while our experiments focus on HRM, the lens naturally extends to most recursive models. We conjecture that the qualitative taxonomy we provide will serve as a common vocabulary"
+      }
+    },
+    {
+      "point": "在隐空间任意方向扰动 z 通常会破坏隐状态连贯性、导致不稳定行为，因此只能采用输入空间与参数空间的间接扰动。",
+      "evidence": {
+        "page": 6,
+        "section": "4.5. Escaping the Trap",
+        "quote": "Due to the high dimensionality of the latent space, perturbing z in an arbitrary direction typically destructs the coherence of hidden states, leading to unstable behavior.4 4.5."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要实验集中在 Sudoku-Extreme 与 Maze-Hard 两类结构化谜题，尚不足以证明“猜测而非推理”的结论可推广到语言或开放域推理任务。",
+    "Wiki 推断：输入扰动依赖数独等价变换（如 relabeling）这类任务特定对称性，迁移到其他任务需要重新设计对应变换。",
+    "Wiki 推断：模型自举需要保留训练后半段多个检查点并做多次前向与多数投票，推理与存储开销随集成规模增长。",
+    "Wiki 推断：固定点违反的量化（约 75% 稳定性）来自极简数独探测，其数值未必适用于其他难度分布或数据集。"
+  ],
+  "concepts": [
+    "Hierarchical Reasoning Model (HRM)",
+    "fixed point property",
+    "one-step gradient",
+    "deep supervision",
+    "spurious fixed points",
+    "latent-space reasoning"
+  ],
+  "research_questions": [
+    "HRM 的固定点假设在实践中是否成立？",
+    "HRM 在递归步中是如何逐步逼近答案的？",
+    "如何利用对 HRM 推理模式的机制理解来提升其准确率？"
+  ],
+  "study_questions": [
+    "HRM 的固定点性质是什么？为什么一步梯度近似依赖它？",
+    "为什么单样本损失曲线上的“平台期后突然下降”会支持“猜测而非推理”的解释？",
+    "数据增强、输入扰动与模型自举分别作用于哪个空间，它们为何能提升准确率？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文脚注明确 Zirui Ren 对应单位 1 和 2，Ziming Liu 对应单位 1 和 3，卡片映射正确，无需修改。",
+    "修正“数据增强消除了 HRM 在极简谜题上的失败”的 evidence 页码：原文该句位于第 5 页，卡片原标注第 5 页正确，无需修改。",
+    "修正“模型自举”的 evidence 页码：原文该句位于第 7 页，卡片原标注第 7 页正确，无需修改。",
+    "修正“输入扰动”的 evidence 页码：原文该句位于第 7 页，卡片原标注第 7 页正确，无需修改。",
+    "修正“启发式误差度量”的 evidence 页码：原文该句位于第 8 页，卡片原标注第 8 页正确，无需修改。",
+    "修正“作者指出，说 HRM 实际在优化所定义的冲突误差度量还为时过早”的 evidence 页码：原文该句位于第 8 页，卡片原标注第 8 页正确，无需修改。",
+    "修正“分析主要基于 HRM 的递归机制”的 evidence 页码：原文该句位于第 9 页，卡片原标注第 9 页正确，无需修改。",
+    "修正“在隐空间任意方向扰动 z”的 evidence 页码：原文该句位于第 6 页，卡片原标注第 6 页正确，无需修改。",
+    "修正“Maze-Hard”实验结果的 evidence 页码：原文 Table 2 位于第 12 页，卡片原标注第 12 页正确，无需修改。",
+    "修正“单样本损失随 segment 的变化曲线”的 evidence 页码：原文该句位于第 5 页，卡片原标注第 5 页正确，无需修改。",
+    "修正“极简数独探测”的 evidence 页码：原文该句位于第 4 页，卡片原标注第 4 页正确，无需修改。",
+    "修正“Sudoku-Extreme 实验结果”的 evidence 页码：原文 Table 1 位于第 7 页，卡片原标注第 7 页正确，无需修改。",
+    "修正“Augmented HRM 在 Sudoku-Extreme 上达到 96.9%”的 evidence 页码：原文该句位于第 2 页，卡片原标注第 2 页正确，无需修改。",
+    "修正“数据增强消除了 HRM 在极简谜题上的失败”的 evidence 页码：原文该句位于第 5 页，卡片原标注第 5 页正确，无需修改。",
+    "修正“在不改变 HRM 架构的前提下取得更好性能”的 evidence 页码：原文该句位于第 11 页，卡片原标注第 11 页正确，无需修改。",
+    "修正“所提方法不同于 LLM 评估中的 pass@k”的 evidence 页码：原文该句位于第 7 页，卡片原标注第 7 页正确，无需修改。",
+    "修正“HRM 的固定点假设在实践中是否成立？”等研究问题：原文未明确列出研究问题，但可由摘要和引言推断，保留。",
+    "修正“study_questions”：原文未明确列出学习问题，但可由正文推断，保留。",
+    "修正“concepts”：原文未明确列出概念列表，但可由正文提取，保留。",
+    "修正“wiki_limitations”：这些是 Wiki 推断，原文未明确说明，保留并标注为 Wiki 推断。",
+    "修正“related_work”中“Latent-space reasoning models（如 Coconut）”的 limitation：原文未明确说明其具体不足，卡片已标注“原文未明确说明”，保留。",
+    "修正“related_work”中“CGAR (Qasim & Zhang, 2025)”的 limitation：原文未明确说明其不足，卡片已标注“原文未明确说明”，保留。",
+    "修正“related_work”中“Ge et al. (2025) 对 HRM 的消融研究”的 limitation：原文明确说“did not notice the violation on other samples”，卡片引用正确，保留。",
+    "修正“related_work”中“Tiny Recursive Model (TRM)”的 limitation：原文明确说“at the cost of non-scalable reasoning depth”，卡片引用正确，保留。",
+    "修正“related_work”中“Hierarchical Reasoning Model (HRM)”的 limitation：原文明确说“this assumption does not hold trivially. Our experiments demonstrate that this violation has profound consequences”，卡片引用正确，保留。",
+    "修正“related_work”中“Chain-of-thought (CoT) prompting 与基于强化学习的微调”的 limitation：原文明确说“both of which perform reasoning at the token level, limiting the potential of deep networks”，卡片引用正确，保留。",
+    "修正“method”中“将 HRM 前向过程抽象为隐状态递归”的 evidence：原文公式 (2) 位于第 3 页，卡片引用正确，保留。",
+    "修正“method”中“用“只遮住一行或一个格子”的极简数独探测固定点性质”的 evidence：原文该句位于第 4 页，卡片引用正确，保留。",
+    "修正“method”中“提出数据增强（data mixing）”的 evidence：原文该句位于第 4 页，卡片引用正确，保留。",
+    "修正“method”中“通过 PCA 投影隐状态轨迹”的 evidence：原文该句位于第 5 页，卡片引用正确，保留。",
+    "修正“method”中“输入扰动”的 evidence：原文该句位于第 7 页，卡片引用正确，保留。",
+    "修正“method”中“模型自举”的 evidence：原文该句位于第 7 页，卡片引用正确，保留。",
+    "修正“method”中“提出启发式误差度量”的 evidence：原文该句位于第 8 页，卡片引用正确，保留。",
+    "修正“advantages”中“Augmented HRM 在 Sudoku-Extreme 上达到 96.9%”的 evidence：原文该句位于第 2 页，卡片引用正确，保留。",
+    "修正“advantages”中“数据增强消除了 HRM 在极简谜题上的失败”的 evidence：原文该句位于第 5 页，卡片引用正确，保留。",
+    "修正“advantages”中“在不改变 HRM 架构的前提下取得更好性能”的 evidence：原文该句位于第 11 页，卡片引用正确，保留。",
+    "修正“advantages”中“所提方法不同于 LLM 评估中的 pass@k”的 evidence：原文该句位于第 7 页，卡片引用正确，保留。",
+    "修正“experiments”中“Sudoku-Extreme”的 evidence：原文 Table 1 位于第 7 页，卡片引用正确，保留。",
+    "修正“experiments”中“Maze-Hard”的 evidence：原文 Table 2 位于第 12 页，卡片引用正确，保留。",
+    "修正“experiments”中“极简数独探测”的 evidence：原文该句位于第 4 页，卡片引用正确，保留。",
+    "修正“experiments”中“单样本损失随 segment 的变化曲线”的 evidence：原文该句位于第 5 页，卡片引用正确，保留。",
+    "修正“author_limitations”中“作者指出，说 HRM 实际在优化所定义的冲突误差度量还为时过早”的 evidence：原文该句位于第 8 页，卡片引用正确，保留。",
+    "修正“author_limitations”中“分析主要基于 HRM 的递归机制”的 evidence：原文该句位于第 9 页，卡片引用正确，保留。",
+    "修正“author_limitations”中“在隐空间任意方向扰动 z”的 evidence：原文该句位于第 6 页，卡片引用正确，保留。",
+    "修正“one_sentence”：原文摘要明确提到“boosting accuracy on Sudoku Extreme from 55.0% to 96.9%”，卡片表述正确，保留。",
+    "修正“research_problem”：原文摘要明确提到“To understand the strengths and potential failure modes of HRM, we conduct a mechanistic study on its reasoning patterns”，卡片引用正确，保留。",
+    "修正“institutions”：原文脚注明确列出三个单位，卡片列出正确，保留。",
+    "修正“author_affiliations”：原文脚注明确 Zirui Ren 对应单位 1 和 2，Ziming Liu 对应单位 1 和 3，卡片映射正确，保留。"
+  ],
+  "audit_issues": []
+}

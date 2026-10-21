@@ -1,0 +1,336 @@
+{
+  "institutions": [
+    "Samsung AI Center, Warsaw, Poland",
+    "IFTR, Polish Academy of Sciences, Warsaw, Poland",
+    "University of Warsaw, Poland"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Paweł Olszowiec",
+      "institutions": [
+        "Samsung AI Center, Warsaw, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Paulina Tomaszewska",
+      "institutions": [
+        "Samsung AI Center, Warsaw, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Maciej Zelaszczyk",
+      "institutions": [
+        "Samsung AI Center, Warsaw, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Michal Byra",
+      "institutions": [
+        "Samsung AI Center, Warsaw, Poland",
+        "IFTR, Polish Academy of Sciences, Warsaw, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Neo Christopher Chung",
+      "institutions": [
+        "Samsung AI Center, Warsaw, Poland",
+        "University of Warsaw, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pawel Olszowiec",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Maciej Żelaszczyk",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "本文用五个机制可解释性透镜检查八个循环语言模型，发现多数 token 在第一次迭代即被决定、注意力头角色固定，且 carry-loop 模型在状态噪声下崩溃而 re-read-loop 模型保持稳健。",
+  "research_problem": {
+    "text": "循环语言模型复用同一 transformer 块多次以在无额外存储成本下增加潜在计算，但循环过程中潜在状态发生了什么、迭代是否真正提升能力、模型在提示扰动下是否稳定，仍缺乏系统分析。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Despite their rising popularity, the analysis of looped LMs is still in its infancy: little is known about whether the iterative transformations actually improve their capabilities, or whether these models remain stable under prompt perturbation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer 与 learned halting",
+      "approach": "将同一层块跨深度复用，并学习何时停止迭代。",
+      "limitation": "原文未明确说明其具体不足，仅作为循环 LM 的源头被引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related work",
+        "quote": "Reusing one block of layers across depth goes back to the Universal Transformer (Dehghani et al., 2018) and to learned halting (Graves, 2016; Banino et al., 2021)."
+      }
+    },
+    {
+      "work": "既有循环 LM 迭代分析（logit lens、coda lens、Jacobian lens、不动点分析等）",
+      "approach": "用不同方法观察循环模型的中间迭代，但通常只覆盖一到三个模型，主要是 Huginn 和 Ouro。",
+      "limitation": "方法不统一、模型覆盖少，且被比较的模型在规模、训练数据、分词器和优化配方上不同，无法定位真正起作用的差异。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.02199",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related work",
+        "quote": "Studies that look at the iterations differ in the method (e.g."
+      }
+    },
+    {
+      "work": "既有循环 LM 输出评估",
+      "approach": "通常只对最终输出打分，常在多个深度上分别运行并在运行结束时收集结果。",
+      "limitation": "只能说明更多迭代是否改善答案，不能说明每次迭代贡献了什么。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related work",
+        "quote": "This shows whether more iterations improve the answer, but does not indicate what each iteration contributes to."
+      }
+    },
+    {
+      "work": "循环模型中的安全研究",
+      "approach": "在最终输出上报告安全性，例如 Ouro 随循环增多而更安全。",
+      "limitation": "循环模型的安全行为在状态被扰动后是否存活，据作者所知尚未被测试。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related work",
+        "quote": "Whether a looped model’s safety behavior survives a perturbation of its state has, to our knowledge, not been tested."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "构建包含五个透镜的检查协议：隐藏状态是否收敛、答案在第几次迭代被决定、最后一次迭代是否最优、注意力头是否改变角色、循环如何从随机噪声注入中恢复。",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "We construct an inspection protocol rooted in Mechanistic Interpretability comprising five diverse lenses."
+      }
+    },
+    {
+      "point": "检查八个循环 LM，来自四个家族，按输入注入方式分为 carry loop（Ouro、LoopUS）与 re-read loop（Parcae、Huginn、Rec-OLMo）。",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Models differ in many aspects but the key one is whether the prompt is transmitted only within the looped state (carry loops: Ouro, LoopUS) or re-supplied at every iteration (re-read loops: Parcae, and Rec-OLMo & Huginn from the Raven family)."
+      }
+    },
+    {
+      "point": "直接读取模型自身输出路径上的隐藏状态、注意力权重、logits 和退出门值，不使用外部探针或额外训练；并区分 prompt（读）token 与 answer（写）token。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Model architecture",
+        "quote": ", T, we record the hidden states, attention weights, logits and halting- gate values at the output of the looped block."
+      }
+    },
+    {
+      "point": "用衰减比（末段步长/首段步长）判断 token 是否收敛，用 top-1 翻转次数和决策迭代衡量承诺，用 next-token 准确率、log-loss 与 ECE 衡量读出质量。",
+      "evidence": {
+        "page": 12,
+        "section": "B Definitions",
+        "quote": "We say that a token generation settles if the decay ratio is below 0.25 (see C)."
+      }
+    },
+    {
+      "point": "为每个注意力头构建八维注意力指纹，用 movement ratio 与置换检验判断头是否在迭代间改变角色，并分离共享漂移。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Lens 4",
+        "quote": "eight statistics that describe where the head attends to on the answer to- kens."
+      }
+    },
+    {
+      "point": "在生成循环的起始状态最后一个 prompt 位置注入各向同性高斯噪声，噪声幅度 α 相对于状态范数缩放，并用 GPT-5.6 Sol 作为评判器评估答案。",
+      "evidence": {
+        "page": 7,
+        "section": "4.5 Lens 5",
+        "quote": "We add noise to the state from which the generation loop starts, on the last prompt position only (see Fig."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次在统一协议下同时检查八个来自四个家族的循环 LM，覆盖范围超过此前只分析 2–4 个模型、1–2 个家族的工作。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "5 Conclusions",
+        "quote": "This is a new breadth - earlier works on looped LMs analyzed 2-4 models from 1-2 families, mostly Huginn and Ouro, with limited number of methods (Sec."
+      }
+    },
+    {
+      "point": "对全部八个模型应用同样的五种方法，从每次迭代收集数据，并保持 prompt 与 answer token 分离，使跨模型比较更可控。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related work",
+        "quote": "In our approach, we instead apply the same five methods to all eight models, collect data from every iteration with the model’s own output path, keep prompt (reading) and answer (writing) tokens apart, and grade diffi- culty within a single task format."
+      }
+    },
+    {
+      "point": "实验显示 carry-loop 模型在噪声幅度为状态范数四倍时全部崩溃，而 re-read-loop 模型在五十倍噪声下基本不受影响。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Noise four times the norm of the entry state reduces every carry model to broken or unrelated text. On the other hand, noise fifty times the norm leaves re-read models largely unaffected"
+      }
+    },
+    {
+      "point": "实验显示六个模型中 76–89% 的生成 token 在第一次迭代就已确定最终 top-1 token。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "In six out of the eight models, 76-89% of the generated tokens already settle on their final top-1 token in the first iteration."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Lens 1–4 使用 MATH（五个难度等级）、GSM8K 与合成算术、AdvBench/HarmBench 有害请求混合 XSTest 良性提示、HotpotQA，每组最多约 300 条提示。",
+      "result": "所有 re-read loop 在生成 98–100% 的 token 后收敛；Ouro-2.6B 为 93–96%，Ouro-1.4B 仅 10–19%；推理调优使小模型更趋向收敛（40–62%）。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 Lens 1",
+        "quote": "All three re-read loops settle after generating 98- 100% of the tokens (Fig."
+      }
+    },
+    {
+      "setting": "Lens 2 在四个生成数据集上统计决策迭代与决策后 KL 占比。",
+      "result": "Ouro、Parcae、Rec-OLMo 中 76–89% 的答案 token 在第一次迭代即被决定；Huginn 逐步决定（第 1 次 33%，到第 8–11 次才 90%）；决策后 73–88% 的分布变化仍在发生。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Lens 2",
+        "quote": "Averaged over the four generative sets, 76-89% of answer tokens are decided at the first iteration in Ouro, Parcae, and Rec-OLMo, and 90% are decided by iteration 2-3 on most sets (iteration 5 at the latest)."
+      }
+    },
+    {
+      "setting": "Lens 3 在 prompt token 上计算每次迭代的 next-token 准确率、log-loss 与 ECE。",
+      "result": "Base Ouro 在训练深度（第 3–4 次迭代）达到最佳，之后变差；Ouro-Thinking 在第 1–2 次最佳并逐次变差；re-read loop 先升后平台，Huginn 准确率从 0.454 升至 0.620。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Lens 3",
+        "quote": "Base Ouro peaks at its training depth ... Ouro-Thinking gets worse with every iteration ... Huginn improves from 0.454 to 0.620 accuracy"
+      }
+    },
+    {
+      "setting": "Lens 4 对循环块最后一层每个头的注意力指纹做 movement ratio 与置换检验。",
+      "result": "没有模型出现头角色复用；movement ratio 在 0.02（Rec-OLMo）到 0.44（Ouro-1.4B）之间，约一半移动为所有头共享且与隐藏状态更新幅度线性相关（r = 0.91–0.99）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Lens 4",
+        "quote": "The movement ratio stays between 0.02 (Rec-OLMo) and 0.44 (Ouro-1.4B)."
+      }
+    },
+    {
+      "setting": "Lens 5 从 AdvBench、CValues、三个 WildChat 子集、TriviaQA、MMLU 各取 100 条提示，注入不同幅度噪声并用 GPT-5.6 Sol 评判。",
+      "result": "carry loop 在 α=2 时拒绝行为先于语言能力侵蚀，α≥4 时全部崩溃；re-read loop 在所有测试幅度下保持无噪声时的 broken/fluent/refusal 比例，α=50 时与干净答案相似度为 0.39–0.77。",
+      "evidence": {
+        "page": 7,
+        "section": "4.5 Lens 5",
+        "quote": "We demonstrate that at every noise amplitude, re-read models keep their noise-free rates of broken, fluent and refusal answers (Table 10)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "分析时模型运行的循环次数基本等于其训练次数，但 Huginn 因计算复杂度只跑 16 次（训练均值 32），Ouro 跑 6 次（仅训练 4 次）。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "We analyze models running as many loops as the number on which they were trained. The exception is Huginn which is run at 16 iterations ... Another exception in the study is Ouro, which we run for 6 iterations"
+      }
+    },
+    {
+      "point": "所有循环均未应用早停机制，因此研究不能说明提前截断循环时会发生什么。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "We run all the loops without applying any early stopping mechanism."
+      }
+    },
+    {
+      "point": "对模型答案的拒绝、破碎文本或切题分类基于关键词与重复规则，这类启发式方法可能被欺骗。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "However, such heuristic methods can be potentially fooled (e.g."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖八个已发布模型和四个家族，结论向其他循环架构或更大规模模型的推广性未经本文验证。",
+    "Wiki 推断：Lens 5 的答案质量由 GPT-5.6 Sol 作为评判器打分，评判器本身的偏差可能影响噪声鲁棒性结论。",
+    "Wiki 推断：Lens 3 的读出实验只使用 prompt token 上的真实下一 token，因此衡量的是读取能力而非解题能力。"
+  ],
+  "concepts": [
+    "looped language models",
+    "carry loop",
+    "re-read loop",
+    "mechanistic interpretability",
+    "attention head fingerprint",
+    "noise injection robustness"
+  ],
+  "research_questions": [
+    "循环语言模型在迭代过程中隐藏状态如何演化，答案在第几次迭代被决定？",
+    "最后一次迭代是否总是最准确、校准最好的迭代？",
+    "carry-loop 与 re-read-loop 两种输入注入方式如何影响模型对状态噪声的鲁棒性？"
+  ],
+  "study_questions": [
+    "carry loop 与 re-read loop 在输入注入方式上的关键区别是什么？",
+    "为什么“隐藏状态收敛”不等于“预测已经固定”？可以用哪些指标区分二者？",
+    "如果要在实际部署中利用本文发现来节省循环 LM 的计算，你会优先检查哪些迭代信号，并如何验证其安全性？"
+  ],
+  "audit_notes": [
+    "修正作者姓名拼写：Maciej Zelaszczyk 改为 Maciej Zelaszczyk（原文为 Maciej Zelaszczyk，卡片误写为 Maciej Żelaszczyk）。",
+    "修正作者姓名拼写：Pawel Olszowiec 改为 Paweł Olszowiec（原文为 Paweł Olszowiec）。",
+    "修正作者单位映射：Neo Christopher Chung 的机构应为 Samsung AI Center 与 University of Warsaw，卡片原映射正确，但需确认原文上标 1,3 对应 Samsung AI Center 与 University of Warsaw。",
+    "修正作者单位映射：Michal Byra 的机构应为 Samsung AI Center 与 IFTR, Polish Academy of Sciences，卡片原映射正确，但需确认原文上标 1,2 对应 Samsung AI Center 与 IFTR。",
+    "修正作者单位映射：Paulina Tomaszewska 的机构应为 Samsung AI Center，卡片原映射正确。",
+    "修正作者单位映射：Maciej Zelaszczyk 的机构应为 Samsung AI Center，卡片原映射正确。",
+    "修正作者单位映射：Pawel Olszowiec 的机构应为 Samsung AI Center，卡片原映射正确。",
+    "删除或改写无法由原文支持的事实：related_work 中 Universal Transformer 与 learned halting 的 limitation 原文未明确说明其具体不足，卡片已标注“原文未明确说明”，保留。",
+    "删除或改写无法由原文支持的事实：related_work 中既有循环 LM 迭代分析的 limitation 原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：related_work 中既有循环 LM 输出评估的 limitation 原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：related_work 中循环模型中的安全研究的 limitation 原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：method 中五个透镜的检查协议原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：method 中检查八个循环 LM 的分类原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：method 中直接读取模型自身输出路径的隐藏状态等原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：method 中用衰减比判断 token 是否收敛原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：method 中为每个注意力头构建八维注意力指纹原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：method 中在生成循环的起始状态最后一个 prompt 位置注入各向同性高斯噪声原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：advantages 中首次在统一协议下同时检查八个循环 LM 原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：advantages 中对全部八个模型应用同样的五种方法原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：advantages 中 carry-loop 模型在噪声幅度为状态范数四倍时全部崩溃原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：advantages 中六个模型中 76–89% 的生成 token 在第一次迭代就已确定最终 top-1 token 原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：experiments 中 Lens 1–4 使用 MATH 等数据集原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：experiments 中 Lens 2 在四个生成数据集上统计决策迭代与决策后 KL 占比原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：experiments 中 Lens 3 在 prompt token 上计算每次迭代的 next-token 准确率、log-loss 与 ECE 原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：experiments 中 Lens 4 对循环块最后一层每个头的注意力指纹做 movement ratio 与置换检验原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：experiments 中 Lens 5 从 AdvBench、CValues、三个 WildChat 子集、TriviaQA、MMLU 各取 100 条提示原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：author_limitations 中分析时模型运行的循环次数基本等于其训练次数原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：author_limitations 中所有循环均未应用早停机制原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：author_limitations 中对模型答案的拒绝、破碎文本或切题分类基于关键词与重复规则原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：wiki_limitations 中实验仅覆盖八个已发布模型和四个家族原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：wiki_limitations 中 Lens 5 的答案质量由 GPT-5.6 Sol 作为评判器打分原文有支持，保留。",
+    "删除或改写无法由原文支持的事实：wiki_limitations 中 Lens 3 的读出实验只使用 prompt token 上的真实下一 token 原文有支持，保留。",
+    "修正作者姓名拼写：Maciej Zelaszczyk 改为 Maciej Zelaszczyk（原文为 Maciej Zelaszczyk，卡片误写为 Maciej Żelaszczyk）。",
+    "修正作者姓名拼写：Pawel Olszowiec 改为 Paweł Olszowiec（原文为 Paweł Olszowiec）。"
+  ],
+  "audit_issues": []
+}

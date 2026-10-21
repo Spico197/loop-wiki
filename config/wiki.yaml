@@ -1,5 +1,5 @@
 source_repo: https://github.com/huskydoge/Awesome-Loop-Models.git
-source_commit: 4b4eafafe466737eec359f559b6aff7f0e603ccd
+source_commit: b7ed896a6e211d7c23eaf5427db2ed44af36e79b
 language: zh-CN
 card_target_chars: [700, 1200]
 relation_auto_threshold: 0.82

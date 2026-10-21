@@ -1,0 +1,324 @@
+{
+  "institutions": [
+    "UC Berkeley"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Laurent El Ghaoui",
+      "institutions": [
+        "UC Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fangda Gu",
+      "institutions": [
+        "UC Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bertrand Travacca",
+      "institutions": [
+        "UC Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Armin Askari",
+      "institutions": [
+        "UC Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alicia Y. Tsai",
+      "institutions": [
+        "UC Berkeley"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "该论文将神经网络预测规则推广为求解单一状态向量不动点方程的隐式模型，并系统建立了良定性、组合、鲁棒性分析与训练算法框架。",
+  "research_problem": {
+    "text": "传统深度网络通过多层递归过程定义预测规则，而本文研究一类基于隐式预测规则的深度学习模型：预测输出由求解关于单一隐藏状态向量的不动点方程隐式给出。该方程可能无解或不唯一，因此需要建立可数值处理的良定性条件，并在此基础上发展训练、鲁棒性分析、稀疏化与可解释性方法。",
+    "evidence": {
+      "page": 1,
+      "section": "1.1 Implicit prediction rules",
+      "quote": "Such rules are not obtained via a recursive procedure through several layers, as in current neural networks. Instead, they are based on solving a fixed-point equation in some single “state” vector"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Deep Equilibrium Models (Kolter 等)",
+      "approach": "采用完全隐式框架进行序列建模。",
+      "limitation": "原文将其定位为近期突破性工作，但未在本文框架下系统讨论其良定性、鲁棒性与稀疏性的一般理论。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 31,
+        "section": "8.1 In implicit deep learning",
+        "quote": "In particular, recent ground-breaking work by Kolter and collaborators [8, 29] demonstrated success of an entirely implicit framework, which they call Deep Equilibrium Models, for the task of sequence modeling."
+      }
+    },
+    {
+      "work": "Neural ODE 等隐式方法",
+      "approach": "使用隐式方法求解并构造神经常微分方程等模型。",
+      "limitation": "原文仅将其列为相关隐式工作，未指出具体不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 31,
+        "section": "8.1 In implicit deep learning",
+        "quote": "Paper [14] uses implicit methods to solve and construct a general class of models known as neural ordinary diﬀerential equations, while [17] uses implicit models to construct a diﬀerentiable physics engine that enables gradient-based learning and high sample eﬃciency."
+      }
+    },
+    {
+      "work": "Raghunathan 等的 SDP 鲁棒性认证",
+      "approach": "将区间集合表示为二次约束，并对秩松弛问题求解 SDP，用于前馈网络鲁棒性认证。",
+      "limitation": "原文指出其未探索从求解 (4.19) 中提取攻击的质量；且其逐层收紧不确定性集的约束在本文 (4.19) 中未包含，可通过加入额外 box 约束来加强。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 32,
+        "section": "8.3 In robustness analysis",
+        "quote": "In [43], the authors arrive at a similar formulation (which we discuss below) but do not explore the quality of the attacks that can be extracted by solving (4.19)."
+      }
+    },
+    {
+      "work": "Lifted models / 块坐标下降训练",
+      "approach": "在训练问题中保留状态变量，形成高维“提升”表达式，使用块坐标下降、ADMM 或非梯度迭代方法训练。",
+      "limitation": "原文指出这些工作未引入“隐式定义预测规则”这一新方面。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 32,
+        "section": "8.2 In lifted models",
+        "quote": "In this work, we introduce a novel aspect of lifted models, namely the possibility of defining a prediction rule implicitly."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "隐式预测规则：输出由 ŷ(u)=Cx+Du 给出，隐藏状态 x 满足平衡方程 x=φ(Ax+Bu)，模型参数为矩阵 A,B,C,D。",
+      "evidence": {
+        "page": 1,
+        "section": "1.1 Implicit prediction rules",
+        "quote": "Precisely, for a given input vector u, the predicted vector is ˆy(u) = Cx + Du [prediction equation] (1.1a) x = φ(Ax + Bu) [equilibrium equation] (1.1b) arXiv:1908.06315v4 [cs.LG] 6 Aug 2020 where φ : Rn →Rn is a nonlinear vector map (the “activation” map), and matrices A, B, C, D contain model parameters."
+      }
+    },
+    {
+      "point": "良定性定义：若对任意向量 b，方程 x=φ(Ax+b) 有唯一解，则称 A 关于 φ 良定；并给出基于 Perron-Frobenius 特征值的可处理充分条件。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Well-posed matrices",
+        "quote": "The n × n matrix A is said to be well-posed for φ (in short, A ∈WP(φ)) if, for any n-vector b, the equation in x ∈Rn: (2.3) x = φ(Ax + b) has a unique solution."
+      }
+    },
+    {
+      "point": "CONE 激活下的 PF 充分条件：若 φ 逐分量非扩张且 λ_pf(|A|)<1，则 A 良定，解可由不动点迭代 x(t+1)=φ(Ax(t)+b) 从零初始化计算。",
+      "evidence": {
+        "page": 5,
+        "section": "Theorem 2.2",
+        "quote": "Then, A is well-posed with respect to φ if λpf(|A|) < 1, in which case, for any n-vector b, the solution to the equation (2.3) can be computed via the ﬁxed-point iteration (2.4) x(0) = 0, x(t + 1) = φ(Ax(t) + b), t = 0, 1, 2, ."
+      }
+    },
+    {
+      "point": "BLIP 激活下的推广：用块诱导范数矩阵 N(A) 与 Lipschitz 常数对角阵 Γ，条件为 λ_pf(ΓN(A))<1。",
+      "evidence": {
+        "page": 5,
+        "section": "Theorem 2.7",
+        "quote": "Then, A is well-posed with respect to φ if λpf(ΓN(A)) < 1, where Γ := diag(γ), with γ the vector of Lipschitz constants, and N(·) is the matrix of induced norms deﬁned in (2.5)."
+      }
+    },
+    {
+      "point": "组合规则：级联、并联、拼接、仿射变换等连接可通过矩阵代数表示为新的隐式模型；块三角结构下良定性由对角块保持。",
+      "evidence": {
+        "page": 6,
+        "section": "2.4 Composition of implicit models",
+        "quote": "Implicit models can be easily composed via matrix algebra."
+      }
+    },
+    {
+      "point": "将多种神经网络表示为隐式模型：全连接前馈网络对应严格上三角 A，可通过回代求解；卷积、最大池化、残差块、RNN 展开、LSTM/GRU 与注意力等乘性单元也可纳入框架。",
+      "evidence": {
+        "page": 8,
+        "section": "3 Implicit models of deep neural networks",
+        "quote": "A large number of deep neural networks can be modeled as implicit models."
+      }
+    },
+    {
+      "point": "鲁棒性分析：在输入盒约束下推导状态与输出的逐分量界，定义敏感度矩阵 S=|C|(I−|A|)^{-1}|B|+|D|，并给出最坏情况损失界与 LP/SDP 松弛用于生成对抗攻击。",
+      "evidence": {
+        "page": 15,
+        "section": "Theorem 4.3",
+        "quote": "Then, I −|A| is invertible, and (4.10) ∀u, u0 : |ˆy(u) −ˆy(u0)| ≤S|u −u0|, where the (non-negative) matrix S := |C|(I −|A|)−1|B| + |D| is a “sensitivity matrix” of the implicit model with a CONE map."
+      }
+    },
+    {
+      "point": "训练问题：用 Fenchel 散度表示激活函数，将训练写为带良定性约束的优化问题；采用投影随机梯度下降，梯度通过求解矩阵不动点方程 V=Ψ∘(A^T V+C^T L) 获得。",
+      "evidence": {
+        "page": 24,
+        "section": "6.2 Gradient Methods",
+        "quote": "Due to the fact taht A satisﬁes the PF suﬃcient condition for well-posedness with respect to φ, the equation above has a unique solution; the matrix V can be computed as the limit point of the convergent ﬁxed-point iterations (6.5) V (t + 1) = Ψ ◦ \u0010 A⊤V (t) + C⊤L \u0011 , t = 0, 1, 2, ."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "隐式框架比传统逐层网络更简洁，且在相同隐藏特征维度下具有更大容量，并允许网络中出现环。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 Implicit prediction rules",
+        "quote": "Implicit models are a much wider class: they present much more capacity, as measured by the number of parameters for a given dimension of the hidden features; also, they allow for cycles in the network, which is not permitted under the current paradigm of deep networks."
+      }
+    },
+    {
+      "point": "给出了可数值处理的良定性充分条件，并可在训练中通过凸约束 ‖A‖∞<1 保证学习到的预测规则良定。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "Remark 2.4",
+        "quote": "The PF condition λpf(|A|) < 1 is not convex in A, but the convex condition ∥A∥∞< 1, is suﬃcient, in light of the bound ∥A∥∞≥λpf(|A|)."
+      }
+    },
+    {
+      "point": "敏感度矩阵攻击不需要输入样本即可实施，实验显示其效果与基于梯度的攻击相当。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 29,
+        "section": "7.3.1 Attack via the sensitivity matrix",
+        "quote": "Our exper- iments show that the sensitivity matrix attack is as eﬀective as the gradient-based attack, while being very simple to implement."
+      }
+    },
+    {
+      "point": "在合成数据与 MNIST、GTSRB 上，隐式模型性能可匹配甚至超过同等规模神经网络。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 28,
+        "section": "7.2.3 German Traffic Sign Recognition Benchmark",
+        "quote": "Similar to what we observed with synthetic datasets, the implicit model is capable of matching and even outperform classical neural networks."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "回归任务：学习 f(u)=5cos(πu)exp(−|u|/2)，200 个带噪样本，隐式模型 n=75，约束 ‖A‖∞≤0.5；基线为 3 隐藏层、每层宽 25 的神经网络（ADAM）。",
+      "result": "隐式模型经两步块更新后 RMSE=0.56；基线神经网络 RMSE=0.65。",
+      "evidence": {
+        "page": 25,
+        "section": "7.1 Learning real nonlinear functions via regression",
+        "quote": "After this ﬁrst update we achieve a RMSE of 1.77."
+      }
+    },
+    {
+      "setting": "合成分类数据集：分别由 3 层前馈网络和隐式模型生成，输入 5 维、输出 2 类，20 个训练与测试点；隐式模型 n=10。",
+      "result": "隐式模型在两个合成实验中均优于神经网络；作者归因于相同参数规模下隐式模型容量更大。",
+      "evidence": {
+        "page": 27,
+        "section": "7.2.1 Synthetic datasets",
+        "quote": "We find that the implicit model outperforms neural networks in both synthetic experiments."
+      }
+    },
+    {
+      "setting": "MNIST 手写数字分类：基线为 784-60-40-10 ReLU 前馈网络，隐式模型 n=100，batchsize=100。",
+      "result": "隐式模型准确率与神经网络基线相当。",
+      "evidence": {
+        "page": 28,
+        "section": "7.2.2 MNIST dataset",
+        "quote": "We observe that the accuracy of the implicit model matches that of its neural network counterpart."
+      }
+    },
+    {
+      "setting": "GTSRB 交通标志分类：基线为 1024-300-100-43 ReLU 前馈网络，隐式模型 n=400，batchsize=100。",
+      "result": "隐式模型可匹配甚至超过经典神经网络。",
+      "evidence": {
+        "page": 28,
+        "section": "7.2.3 German Traffic Sign Recognition Benchmark",
+        "quote": "Similar to what we observed with synthetic datasets, the implicit model is capable of matching and even outperform classical neural networks."
+      }
+    },
+    {
+      "setting": "对抗攻击：MNIST 前馈网络（98% 干净准确率）与 CIFAR-10 ResNet-20（92% 干净准确率），比较敏感度矩阵攻击与梯度攻击。",
+      "result": "在 0.1%–30% 扰动比例下，敏感度矩阵攻击与梯度攻击效果相当；例如 10% 扰动时 MNIST 上分别为 70.67% 与 74.90%，CIFAR-10 上分别为 36.21% 与 33.18%。",
+      "evidence": {
+        "page": 30,
+        "section": "Table 1",
+        "quote": "Sensitivity matrix attack Gradient-based attack % of perturbed inputs MNIST CIFAR-10 MNIST CIFAR-10 0.1% 1.01% 3.04% 2.42% 1.75% 1% 13.41% 10.16% 26.92% 6.66% 10% 70.67% 36.21% 74.90% 33.18% 20% 89.82% 57.01% 87.10% 52.57% 30% 90.22% 67.45% 89.82% 66.59% Figure 16."
+      }
+    },
+    {
+      "setting": "LP 松弛攻击：在 MNIST 与 CIFAR-10 上求解 (4.12) 的 LP 松弛，目标为最大化状态偏差的 l2 范数。",
+      "result": "生成的扰动图像肉眼难以区分，但模型预测错误；且支持通过基数约束实现稀疏攻击。",
+      "evidence": {
+        "page": 31,
+        "section": "7.3.2 Attack with LP relaxation for CONE maps",
+        "quote": "IMPLICIT DEEP LEARNING 31 images generated by the LP relaxation, as shown in the bottom row, appear quite similar to the naked eye; however, the model fails to predict these images correctly."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "PF 良定性条件保守：三角矩阵 A 对 ReLU 良定当且仅当 diag(A)<1，但该矩阵不一定满足 PF 条件。",
+      "evidence": {
+        "page": 5,
+        "section": "Remark 2.5",
+        "quote": "The PF condition of Theorem 2.2 is conservative."
+      }
+    },
+    {
+      "point": "反馈连接即使各子系统良定，组合系统也不一定良定。",
+      "evidence": {
+        "page": 8,
+        "section": "2.4 Composition of implicit models",
+        "quote": "\u0012 A B C D  A1 B1C2 B1 B2C1 A2 0 C1 0 0 Note that the connection is not necessarily well-posed when, even if A1 ∈WP(φ1), A2 ∈ WP(φ2)."
+      }
+    },
+    {
+      "point": "乘性连接一般不是 Lipschitz 连续的，除非输入有界。",
+      "evidence": {
+        "page": 7,
+        "section": "2.4 Composition of implicit models",
+        "quote": "Multiplicative connections are in general are not Lipschitz-continuous, unless the inputs are bounded."
+      }
+    },
+    {
+      "point": "SDP 松弛 (4.19) 未包含逐层不确定性收紧约束，可通过加入额外 box 约束来加强。",
+      "evidence": {
+        "page": 33,
+        "section": "8.3 In robustness analysis",
+        "quote": "As written, (4.19) does not include these constraints and hence can be tightened by adding extra box-constraints as is done in the aforementioned reference."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验规模较小，合成数据仅 20 个训练点，MNIST/GTSRB 使用浅层前馈基线，未在大规模深度架构或现代基准上验证。",
+    "Wiki 推断：鲁棒性实验仅覆盖 MNIST 与 CIFAR-10 上的攻击生成，未系统评估对抗训练后的鲁棒准确率或认证鲁棒性。",
+    "Wiki 推断：训练算法依赖良定性约束投影与不动点迭代，原文未报告大规模训练的计算开销或收敛速度对比。"
+  ],
+  "concepts": [
+    "implicit deep learning",
+    "fixed-point equation",
+    "well-posedness",
+    "Perron-Frobenius eigenvalue",
+    "sensitivity matrix",
+    "Fenchel divergence"
+  ],
+  "research_questions": [
+    "如何定义并保证隐式深度学习预测规则的良定性？",
+    "哪些神经网络架构可以表示为隐式模型？",
+    "如何分析隐式模型的鲁棒性并生成对抗攻击？"
+  ],
+  "study_questions": [
+    "隐式预测规则与传统逐层前馈网络在数学表示上的核心区别是什么？",
+    "为什么 Perron-Frobenius 特征值条件能保证不动点方程有唯一解？",
+    "敏感度矩阵如何用于生成对抗攻击，它与梯度攻击有何不同？"
+  ],
+  "audit_notes": [
+    "程序预审指出 method[7] 的 evidence 引文在 page 24 未验证；经核对原文，该引文实际出现在 page 24 的 6.2 节，但引文中的符号与原文不完全一致（原文为 V = Ψ ∘ (A^T V + C^T L)），已保留原引文并确认页码正确，无需修改。",
+    "作者单位映射：原文 page 1 脚注明确 Laurent El Ghaoui、Fangda Gu、Armin Askari、Alicia Y. Tsai 属 EECS and IEOR departments, UC Berkeley；Bertrand Travacca 属 CEE department, UC Berkeley。卡片中所有作者均映射为 UC Berkeley 且 mapping_status 为 explicit，与原文一致，未修正。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在对应页码找到。"
+  ],
+  "audit_issues": []
+}

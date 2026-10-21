@@ -7,25 +7,53 @@ topic: vision
 
 ## 论文时间线
 
+- 2016 · [[Papers/1511.04491|Deeply-Recursive Convolutional Network for Image Super-Resolution]]
 - 2020 · [[Papers/2006.08656|Multiscale Deep Equilibrium Models]]
-- 2026 · [[Papers/2602.09080|Looping Back to Move Forward: Recursive Transformers for Efficient and Flexible Large Multimodal Models]]
+- 2022 · [[Papers/2111.05297|Sliced Recursive Transformer]]
+- 2022 · [[Papers/2111.14576|Recurrent Vision Transformer for Solving Visual Reasoning Problems]]
+- 2022 · [[Papers/2207.00787|Object Representations as Fixed Points: Training Iterative Refinement Algorithms with Implicit Differentiation]]
+- 2026 · [[Papers/2602.02156|LoopViT: Scaling Visual ARC with Looped Transformers]]
 - 2026 · [[Papers/2604.09168|ELT: Elastic Looped Transformers for Visual Generation]]
-- 2026 · [[Papers/2605.18464|PERL: Parameter Efficient Reasoning in CLIP Latent Space]]
+- 2026 · [[Papers/2604.11279|A Deep Equilibrium Network for Hyperspectral Unmixing]]
+- 2026 · [[Papers/2605.01220|Visual Implicit Autoregressive Modeling]]
+- 2026 · [[Papers/2605.03999|RD-ViT: Recurrent-Depth Vision Transformer for Semantic Segmentation with Reduced Data Dependence Extending the Recurrent-Depth Transformer Architecture to Dense Prediction]]
 - 2026 · [[Papers/2605.19705|i-DEQ: A stable inertial deep equilibrium model for image restoration]]
-- 2026 · [[Papers/2605.30215|Déjà View: Looping Transformers for Multi-View 3D Reconstruction]]
-- 2026 · [[Papers/2605.31215|Fixed-Point Masked Generative Modeling]]
-- 2026 · [[Papers/2606.00114|Recursive Vision Transformer with Dynamic Depth and Width Adjustment for Resource-Efficient Image Semantic Communication]]
-- 2026 · [[Papers/2606.03287|BA-T: An Iterative Transformer for Two-View Bundle Adjustment]]
-- 2026 · [[Papers/2607.28989|SILVA Networks as Structured Implicit Layers and Vector Attractors via Dynamic Interaction Fields]]
-- 2026 · [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
+- 2026 · [[Papers/2607.00774|Soft Mixture-of-Recursions: Going Deeper with Recursive Vision Transformers]]
 - 2026 · [[Papers/2608.09888|BDH-CQ: In-Context Learning with Recurrent Latent Reasoning]]
+- 2026 · [[Papers/2608.13141|MergeOver: Post-Training Token Merging for Recursive Vision Transformers]]
 - 2026 · [[Papers/2608.20524|Frozen CLIP Priors for Robust Self-Supervised Poisson Inverse Problems]]
+- 2026 · [[Papers/2609.03216|ProgResViT: Progressive Resolution and Width for Adaptive Vision Transformers]]
+- 2026 · [[Papers/2609.11516|LoopVAE: Recurrent Depth Across Scales for Visual Tokenization]]
+- 2026 · [[Papers/2609.13688|SONAR: A Structure-Consistent Neural Operator for Null-Space-Aware Sparse View CT Reconstruction]]
+- 2026 · [[Papers/2609.21870|Neural Cellular Automata Learn General Features in their Hidden Channels]]
+- 2026 · [[Papers/2609.33270|Structured Sparse Memory for Recurrent Reasoning]]
+- 2026 · [[Papers/2609.33306|LoopTrack: A Simple Baseline for Parameter-Efficient Transformer Tracking]]
+- 2026 · [[Papers/2609.40305|Looped Diffusion Transformer]]
+- 2026 · [[Papers/2610.05109|LoopMoEVR: Loop-Based Degradation-Aware Mixture-of-Experts for Unified UHD Video Restoration]]
+- 2026 · [[Papers/2610.05538|LiFT: Loop Flow Transformers]]
+- 2026 · [[Papers/2610.09876|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]]
+- 2026 · [[Papers/2610.12448|One Block, Multiple Depths: Recurrent Vision Transformers with Depth-Programmed Experts]]
+- 2026 · [[Papers/2610.17877|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]
+- 2026 · [[Papers/2610.23302|Look, Reason, Draw a Region: Recursive Refinement for Spatial Context Prediction]]
+- 2026 · [[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
 
 ## 已验证的论文关系
 
-- [[Papers/2604.09168|ELT: Elastic Looped Transformers for Visual Generation]] — `uses_same_mechanism` → [[Papers/2605.30215|Déjà View: Looping Transformers for Multi-View 3D Reconstruction]]：两篇论文都使用共享权重的循环 Transformer 块，通过重复应用同一模块来替代深层独立参数，并支持推理时可变循环次数。2604.09168 在视觉生成中使用循环块和 ILSD 训练；2605.30215 在多视图重建中使用循环块和可变 K 训练。两者共享“权重共享循环块”这一具体机制，且都强调参数效率和推理时计算可调。
-- [[Papers/2605.19705|i-DEQ: A stable inertial deep equilibrium model for image restoration]] — `uses_same_mechanism` → [[Papers/2605.31215|Fixed-Point Masked Generative Modeling]]：两篇论文都使用深度平衡模型（DEQ）和固定点迭代机制，并采用无雅可比反向传播（JFB）进行训练。2605.19705 提出 i-DEQ 用于图像复原，2605.31215 提出 FP-MGM 用于掩码生成。两者共享 DEQ 的核心机制和训练技术，但应用领域不同。
-- [[Papers/2605.30215|Déjà View: Looping Transformers for Multi-View 3D Reconstruction]] — `uses_same_mechanism` → [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]：两篇论文都研究循环Transformer架构，具体采用共享权重的循环块（looped block）在深度上迭代，并探讨其与独立参数化深度的对比。2605.30215提出DéjàView，使用共享循环块进行多视图重建；2608.04879固定bViT架构，研究循环视觉Transformer的训练和推理范式。两者共享'共享权重循环块'这一具体机制，且都涉及与独立参数化深度的比较。
+- [[Papers/2111.05297|Sliced Recursive Transformer]] — `uses_same_mechanism` → [[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]：两文都在视觉 Transformer 中沿深度方向递归复用共享权重以提升参数利用率，且都引入非共享/异质化组件来避免共享导致的表征退化（SReT 的非线性投影层 NLL，Edge-RecViT 的 token 级动态递归路径），机制高度对应。
+- [[Papers/2111.14576|Recurrent Vision Transformer for Solving Visual Reasoning Problems]] — `uses_same_mechanism` → [[Papers/2607.00774|Soft Mixture-of-Recursions: Going Deeper with Recursive Vision Transformers]]：两篇论文都采用“共享 Transformer 块参数并沿深度维重复应用”的递归权重共享机制：RViT 在 T 层间共享编码器权重形成循环编码器；SoftMoR 的 SR-ViT 把中间 Transformer 块组织为递归单元，参数跨递归步复用。二者共享的是有辨识度的具体机制（递归权重共享），而非泛泛的 Transformer 相似。
+- [[Papers/2111.14576|Recurrent Vision Transformer for Solving Visual Reasoning Problems]] — `uses_same_mechanism` → [[Papers/2608.13141|MergeOver: Post-Training Token Merging for Recursive Vision Transformers]]：两篇论文都采用递归权重共享的 Transformer 机制：RViT 在深度维共享编码器权重形成循环编码器；MergeOver 作用于权重共享的 Sliced Recursive Transformer（SReT），其核心是把序列递归路由过相同块、跨连续循环冻结参数。二者共享“递归/循环权重共享 Transformer”这一具体机制。
+- [[Papers/2111.14576|Recurrent Vision Transformer for Solving Visual Reasoning Problems]] — `uses_same_mechanism` → [[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]：两篇论文都采用“在深度维共享 Transformer 编码器权重、形成循环/递归 Transformer”这一具体机制：RViT 在所有 T 层间共享编码器权重形成循环编码器；Edge-RecViT 的递归 Transformer 由 head、共享 hidden、tail 三组参数构成，token 在共享 hidden 中迭代。共享深度维权重是二者可辨识的共同机制，而非宽泛的“都是 Transformer”。
+- [[Papers/2602.02156|LoopViT: Scaling Visual ARC with Looped Transformers]] — `uses_same_mechanism` → [[Papers/2610.23302|Look, Reason, Draw a Region: Recursive Refinement for Spatial Context Prediction]]：两者都采用权重共享的循环 Transformer 主干反复精化潜状态，并以动态停机/自适应退出控制计算深度；Loop-ViT 用熵阈值退出，Spatial-TRM 沿用 TRM 的学习停机头（ACT 思想），机制高度可辨识。
+- [[Papers/2605.01220|Visual Implicit Autoregressive Modeling]] — `uses_same_mechanism` → [[Papers/2207.00787|Object Representations as Fixed Points: Training Iterative Refinement Algorithms with Implicit Differentiation]]：VIAR 与 implicit slot attention 都采用 Jacobian-Free / 一阶 Neumann 近似来训练不动点层：VIAR 使用随机多步 JFB，而 implicit slot attention 的一阶 Neumann 截断等价于在不动点上再应用一次更新并反传，二者共享同一隐式微分梯度机制。
+- [[Papers/2605.01220|Visual Implicit Autoregressive Modeling]] — `uses_same_mechanism` → [[Papers/2605.19705|i-DEQ: A stable inertial deep equilibrium model for image restoration]]：VIAR 与 i-DEQ 都以深度平衡模型（DEQ）的不动点层替代深层显式堆叠，并用 Jacobian-Free 反传训练；共享机制具体且可辨识（隐式不动点求解 + JFB），故判为 uses_same_mechanism。
+- [[Papers/2605.19705|i-DEQ: A stable inertial deep equilibrium model for image restoration]] — `uses_same_mechanism` → [[Papers/2207.00787|Object Representations as Fixed Points: Training Iterative Refinement Algorithms with Implicit Differentiation]]：两篇论文都把迭代精炼/优化过程视为不动点并用隐式微分训练，且都采用 Jacobian-Free / 一阶 Neumann 近似（在不动点上再应用一次更新并反传）作为核心梯度机制；i-DEQ 明确使用 JFB，而 implicit slot attention 的一阶 Neumann 截断正是同一机制。
+- [[Papers/2609.03216|ProgResViT: Progressive Resolution and Width for Adaptive Vision Transformers]] — `addresses_same_problem` → [[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]：两篇论文都针对 ViT 推理成本高、固定计算分配忽略输入差异的问题，提出在单一共享主干内按输入难度动态分配计算的自适应高效 ViT 方案；ProgResViT 沿分辨率与宽度轴渐进，Edge-RecViT 沿 token 级递归深度轴分配，研究问题高度一致。
+- [[Papers/2609.11516|LoopVAE: Recurrent Depth Across Scales for Visual Tokenization]] — `uses_same_mechanism` → [[Papers/2610.09876|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]]：两篇论文都把 TRM 式权重共享递归推理器作为核心组件：LoopVAE 在视觉 tokenizer 中复用共享核心块，PaTh 则把 TRM 式递归推理器嵌入去噪步，二者共享同一递归精炼机制。
+- [[Papers/2609.33306|LoopTrack: A Simple Baseline for Parameter-Efficient Transformer Tracking]] — `uses_same_mechanism` → [[Papers/2609.40305|Looped Diffusion Transformer]]：两篇论文都采用“共享 Transformer 块在单次前向内重复执行”的循环计算机制：LoopTrack 保留 M 个块构成共享循环单元循环 K 次，Looped-DiT 把中间 5 个 MMDiT 块以共享参数重复 N 次；共享块循环是具体可辨识的机制而非宽泛相似。
+- [[Papers/2609.33306|LoopTrack: A Simple Baseline for Parameter-Efficient Transformer Tracking]] — `uses_same_mechanism` → [[Papers/2610.17877|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]：两篇论文都把 Transformer 块设为共享参数的循环单元，在单次前向/单次评估内重复执行同一组权重以增加有效深度而不增加参数副本；LoopTrack 用共享循环单元做模板-搜索交互，LoopREG 用共享循环块做扩散去噪精化，机制具体且可辨识。
+- [[Papers/2610.05538|LiFT: Loop Flow Transformers]] — `addresses_same_problem` → [[Papers/2610.17877|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]：两篇论文都针对同一个具体问题：循环扩散 Transformer 在超出训练深度后性能退化，并研究如何通过监督设计使额外循环在推理时继续带来收益。LiFT 明确指出中间监督方法在超过训练深度后 FID 变差，LoopREG 也以“naive recurrence can degrade generation beyond its training depth”为出发点，二者研究问题高度一致。
+- [[Papers/2610.09876|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]] — `uses_same_mechanism` → [[Papers/2610.17877|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]：两篇都把权重共享的循环块作为推理期增加有效深度的核心机制：同一组参数被反复调用以精化隐状态，且都强调额外循环计算不增加权重副本。虽然应用领域（扩散视觉推理 vs 扩散图像生成）不同，但共享的“共享块重复调用以增加有效深度”机制具体且有辨识度。
+- [[Papers/2610.09876|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]] — `uses_same_mechanism` → [[Papers/2610.23302|Look, Reason, Draw a Region: Recursive Refinement for Spatial Context Prediction]]：两篇都明确采用 TRM 的权重共享递归精化机制：维护推理状态与答案状态、在深度监督步内多次更新隐状态再读出答案，并沿用 TRM 的自适应停机头。这是有辨识度的具体机制共享，而非宽泛的“循环”相似。
 
 ## 研究问题
 

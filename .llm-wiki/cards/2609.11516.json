@@ -1,0 +1,334 @@
+{
+  "institutions": [
+    "University of Science and Technology of China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhiying Lu",
+      "institutions": [
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopVAE 在视觉 tokenizer 的编码器与解码器分支内，用同一组四块核心在多个空间尺度与循环步上重复执行（每分支 28 次块应用），以约 65% 更少的存储参数取得有竞争力的重建质量，但算术量与延迟反而上升。",
+  "research_problem": {
+    "text": "层级视觉 tokenizer 通常为不同空间尺度分配不同的处理块，本文追问：这部分计算中有多少可以复用同一套参数？作者希望把循环深度（共享核心）从语言模型扩展到视觉层级，同时保留改变分辨率的独立过渡模块。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Hierarchical visual tokenizers typically allocate different processing blocks to different spatial scales. We ask how much of this computation can use the same parameters."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers / 循环 Transformer",
+      "approach": "在深度方向复用权重，用浅层共享网络表达迭代计算。",
+      "limitation": "这些工作区分了执行深度与独立参数深度，但未研究在视觉自编码器中同时跨循环步与跨空间尺度共享核心。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Universal Transformers [5] reuse weights across depth, and looped Transformers can express iterative computation with a shallow shared network [11]."
+      }
+    },
+    {
+      "work": "Geiping et al. 的 recurrent-depth 语言模型",
+      "approach": "以可变循环次数训练循环深度语言模型，并研究测试时增加计算。",
+      "limitation": "本文的固定调度实验既不建立测试时深度外推，也不建立计算匹配下的优势。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Our fixed-schedule experiments establish neither test-time depth extrapolation nor a compute-matched advantage."
+      }
+    },
+    {
+      "work": "SMELT",
+      "approach": "在 MoE Transformer 中研究中层循环，并尽量匹配每 token FLOPs、存储参数与 KV cache。",
+      "limitation": "其研究对象是语言 MoE Transformer，而非跨空间尺度的视觉 tokenizer 核心共享。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "2609.01343",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "SMELT [24] studies middle-layer looping in MoE Transformers while closely matching per-token FLOPs, stored parameters, and KV cache."
+      }
+    },
+    {
+      "work": "Toderici et al. 的循环图像压缩",
+      "approach": "使用带量化的循环编码器与解码器支持可变码率压缩。",
+      "limitation": "其渐进编码目标与本文的连续隐变量接口及跨空间层级复用核心不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Their progressive coding objective differs from our continuous latent interface and reuse of a core across a spatial hierarchy."
+      }
+    },
+    {
+      "work": "ELT: Elastic Looped Transformers",
+      "approach": "在视觉生成骨干中复用块，并用循环内自蒸馏改善中间预测。",
+      "limitation": "本文研究的是 tokenizer；截断诊断表明不能仅由权重共享推断中间输出质量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.09168",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "LoopVAE instead studies the tokenizer; our truncation diagnostics highlight why intermediate-output quality should not be inferred from weight sharing alone."
+      }
+    },
+    {
+      "work": "SD3 VAE / FLUX-VAE 等连续视觉 tokenizer",
+      "approach": "通过更强压缩、Transformer 扩展、语义监督或替代重建目标改进 tokenizer。",
+      "limitation": "这些方法主要改变目标函数、瓶颈或表示监督来源，未把“同一固定分辨率算子能否贯穿空间层级复用”作为架构变量研究。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "These methods primarily change the objective, bottleneck, or source of representation supervision. LoopVAE studies an orthogonal architectural variable"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "把传统层级编码器 h_{s+1}=T_s(F_s(h_s)) 中随尺度变化的处理模块 {F_s} 替换为一个条件化共享算子 F_θ；下采样、上采样、输入/输出投影等改变张量几何的模块仍保留独立参数。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 From Scale-Specific Stages to a Shared Operator",
+        "quote": "LoopVAE keeps Ts scale specific but replaces the collection {Fs} with one conditioned operator Fθ."
+      }
+    },
+    {
+      "point": "用可学习的尺度嵌入 e_s 与循环嵌入 e_t 之和 c_{s,t}=e_s+e_t 条件化每次残差更新；每个尺度执行 L_s 次核心更新，首轮不加输入注入，后续轮在进入整个 K 块核心前注入一次门控的尺度特定投影。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Scale-Conditioned Depth Recurrence",
+        "quote": "The first iteration omits this injection. On later iterations, it is added once before the entire K-block core, not before every block."
+      }
+    },
+    {
+      "point": "三尺度模型使用 K=4 个块、循环调度 [1,2,4]：编码器按 2x→4x→8x 遍历，解码器按 8x→4x→2x 遍历，因此解码器在更细尺度上循环更多；每分支执行 4×(1+2+4)=28 次核心块应用，但只存 4 个块。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Scale-Conditioned Depth Recurrence",
+        "quote": "Each branch stores four core blocks but performs dcore = K X s Ls = 4(1 + 2 + 4) = 28 (5) core block applications in each forward pass through the encoder or decoder."
+      }
+    },
+    {
+      "point": "给出全局共享、按尺度共享、完全非共享三种设计的核心参数量公式 P_global=Kp、P_scale=SKp、P_unshared=KpΣ_sL_s；共享只改变读取哪些权重，不改变块被执行多少次。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Scale-Conditioned Depth Recurrence",
+        "quote": "Sharing changes which weights are read, not how often a block is executed."
+      }
+    },
+    {
+      "point": "算子实例化：CNN 分支用条件化 ConvNeXt 风格块（GroupNorm 即 AdaLN、7×7 深度卷积与 1×1 扩展 MLP）；Transformer 分支用 DiT 风格自注意力块（无仿射 LayerNorm、二维 RoPE、高分辨率用局部窗口）。调制向量由零初始化投影产生，使块初始为恒等映射。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Operator Instantiations",
+        "quote": "Zero-initialized gates make each block initially an identity."
+      }
+    },
+    {
+      "point": "LoopVAE-Single 输出 f8d16 隐变量（16×32×32），可直接替换常规 f8d16 VAE；LoopVAE-Multi 把层级扩展到 2x–32x，在最后三个尺度挂独立后验头（通道 16/64/128），解码器按所选尺度进入同一共享合成层级。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 Single- and Multi-Resolution Tokenizers",
+        "quote": "Independent posterior heads are attached at the last three scales: {q(z8x | x), q(z16x | x), q(z32x | x)} = Emulti(x)."
+      }
+    },
+    {
+      "point": "两阶段训练：Stage 1 为非对抗预训练（L1 + LPIPS + KL，默认 600k 步）；Stage 2 从 Stage 1 权重继续，加入 hinge 对抗损失，主 CNN 使用冻结 DINOv2 特征加可学习判别头、可微增强与 lazy R1。",
+      "evidence": {
+        "page": 7,
+        "section": "3.5 Training Objective",
+        "quote": "Stage 2 initializes the autoencoder from the Stage-1 weights and continues training with a hinge adversarial loss to sharpen high-frequency detail: L = Lrec + λaLadv."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "参数经济性：29M 的 LoopVAE-CNN 在约 30 epoch 两阶段预算下达到 0.28 rFID、32.54 dB PSNR、0.048 LPIPS、0.91 SSIM，参数比 84M 参考 VAE 少约 65%，SSIM 与 FLUX-VAE 持平。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Reconstruction Results",
+        "quote": "It uses approximately 65% fewer parameters than the 84M baselines and matches FLUX-VAE’s displayed SSIM, while FLUX-VAE has better rFID, PSNR, and LPIPS."
+      }
+    },
+    {
+      "point": "共享范围消融：在固定执行图的非对抗 Transformer 对比中，全局共享（4 个存储块）取得最高 PSNR 与 SSIM，比完全非共享高 0.120 dB 和 0.0023，而存储核心块仅为后者的七分之一。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Non-Adversarial Sharing Ablation",
+        "quote": "Global sharing has the highest PSNR and SSIM, exceeding fully unshared processing by 0.120 dB and 0.0023, respectively, while using one seventh as many stored core blocks."
+      }
+    },
+    {
+      "point": "训练后的循环确实贡献有用计算：在 16 张 TokBench 图像上，四个多轮阶段（编码器 f4/f8、解码器 f4/f2）的 PSNR 与 SSIM 随保留前缀增加而逐图非降；全部 224 次单轮旁路都降低 PSNR。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 Recurrent Depth and Loop-Position Sensitivity",
+        "quote": "All four multi-pass stages—encoder f4/f8 and decoder f4/f2—have non-decreasing PSNR and SSIM on every evaluated image."
+      }
+    },
+    {
+      "point": "同一模型可提供多个隐变量接口：联合训练的 8x 与 16x 接口重建质量相近，32x 接口质量下降；作者将其定位为“一个骨干、多个接口”的演示，而非优于三个独立训练 tokenizer。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "4.5 Multi-Resolution Reconstruction",
+        "quote": "These operating points demonstrate one backbone with several latent interfaces, not superiority over three separately trained tokenizers."
+      }
+    },
+    {
+      "point": "学到的隐变量可支撑下游扩散：冻结 tokenizer 训练 LightningDiT-B/2 与 XL/2，在 50k 生成样本、无 CFG 下 FID-50k 分别为 39.906 与 18.198。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "4.6 Downstream Diffusion",
+        "quote": "The B/2 and XL/2 runs reach FID-50k values of 39.906 and 18.198, respectively, demonstrating that the learned latents support downstream diffusion."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ImageNet-1k 256×256 重建，f8d16 隐变量，与 SD3 VAE、FLUX-VAE（均 84M）对比；约 30 epoch 两阶段预算，后验众数解码，单检查点评估。",
+      "result": "LoopVAE-CNN（29M）0.28 rFID / 32.54 PSNR / 0.048 LPIPS / 0.91 SSIM；LoopVAE-ViT（34M）0.32 rFID / 31.43 PSNR。FLUX-VAE 在 rFID、PSNR、LPIPS 上更好；训练配方未受控，质量差异不能单独归因于循环或算子选择。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Reconstruction Results",
+        "quote": "Training recipes are not controlled, so quality differences cannot be attributed solely to recurrence or operator choice."
+      }
+    },
+    {
+      "setting": "共享范围消融：V3 Transformer 在 Stage-1 400k 非对抗检查点上，固定执行图，比较全局（4 块）、按尺度（12 块）、完全非共享（28 块）。",
+      "result": "全局共享 PSNR 31.163、SSIM 0.8875 最高；完全非共享 LPIPS 0.0797 最低（比全局好 0.0055）；按尺度共享 PSNR/SSIM 最低。单次运行，未量化种子方差。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Non-Adversarial Sharing Ablation",
+        "quote": "Fully unshared processing achieves the lowest LPIPS, improving over global sharing by 0.0055."
+      }
+    },
+    {
+      "setting": "循环干预：Stage-2 610k CNN 检查点，16 张 TokBench 图像，做单阶段前缀截断与单轮旁路，共 14 条前缀记录与 14 条旁路记录/图。",
+      "result": "编码器 f8 前缀 1→4 轮 PSNR 为 20.32/21.85/24.50/32.28 dB；解码器 f2 为 14.54/15.26/19.36/32.28 dB。编码器 f8 旁路第 1–4 轮平均损失 3.66/9.87/7.54/7.78 dB；解码器 f2 为 8.44/11.42/13.16/12.92 dB。第 4 个编码器 f8 轮特征相对变化仅 7.47–9.36%，旁路却损失 4.00–11.94 dB。",
+      "evidence": {
+        "page": 10,
+        "section": "4.4 Recurrent Depth and Loop-Position Sensitivity",
+        "quote": "The fourth encoder f8 pass changes the feature by only 7.47–9.36% across images, yet bypassing it loses 4.00–11.94 dB PSNR (mean 7.78 dB)."
+      }
+    },
+    {
+      "setting": "截断输出范围诊断：解码器 f2 保留 1/2/3/4 轮，统计裁剪前后 PSNR 与越界像素比例。",
+      "result": "裁剪 PSNR 14.54/15.26/19.36/32.28 dB；原始 PSNR −1.04/3.42/14.45/32.25 dB；越界像素 96.72%/93.44%/68.34%/6.14%。完整模型平均裁剪收益仅 0.028 dB，说明裁剪掩盖了早期退出的严重失真。",
+      "evidence": {
+        "page": 12,
+        "section": "4.4 Recurrent Depth and Loop-Position Sensitivity",
+        "quote": "Clipping therefore masks substantial early-exit distortion rather than creating the full-depth advantage: the complete model’s mean clipping benefit is only 0.028 dB."
+      }
+    },
+    {
+      "setting": "多分辨率重建：Stage-2 220k 联合检查点，8x（16×32×32）、16x（64×16×16）、32x（128×8×8）三个接口。",
+      "result": "8x：0.768 rFID / 29.156 PSNR；16x：0.718 / 29.197；32x：1.436 / 27.107，LPIPS 与 SSIM 也变差。",
+      "evidence": {
+        "page": 12,
+        "section": "4.5 Multi-Resolution Reconstruction",
+        "quote": "Its 8x and 16x interfaces have similar paired reconstruction quality, while 32x reduces PSNR, LPIPS quality, and SSIM."
+      }
+    },
+    {
+      "setting": "运行时剖析：单张 96 GB GPU、256²、bfloat16、batch 8、10 次预热 + 100 次计时，比较循环 CNN/ViT 与 Flux 风格 CNN、ViT-B/L。",
+      "result": "8x 下循环 CNN 比 Flux 风格参考少存 65.3% 参数，但 MACs 为 1.57×、批延迟为 2.85×（281.05 vs 98.73 ms），峰值显存更高；最细解码器 f2 的 4 轮占空间线性核心工作的 63.4%。",
+      "evidence": {
+        "page": 13,
+        "section": "4.7 Parameters, Arithmetic, and Runtime",
+        "quote": "At 8x, the looped CNN stores 65.3% fewer parameters than the Flux-style reference, but uses 1.57× its estimated MACs and takes 2.85× its batch latency (281.05 versus 98.73 ms)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "参数共享是容量选择而非推理捷径：最终 CNN 结果展示了有用的参数–质量工作点，但基线训练配方不匹配，不能建立循环的因果优势；测得的算术、延迟与激活显存不支持执行效率主张。",
+      "evidence": {
+        "page": 14,
+        "section": "5 Discussion and Limitations",
+        "quote": "Parameter storage may motivate this design; the measured arithmetic, latency, and activation memory do not support an execution-efficiency claim."
+      }
+    },
+    {
+      "point": "共享消融是单次运行的非对抗 Transformer 实验，种子变化、相同数据顺序，以及尺度嵌入、循环嵌入、输入注入各自的独立作用均未解决。",
+      "evidence": {
+        "page": 14,
+        "section": "5 Discussion and Limitations",
+        "quote": "The sharing comparison is a single-run, non-adversarial Transformer experiment; seed variation, identical data order, and separate effects of scale embeddings, loop embeddings, and input injection remain unresolved."
+      }
+    },
+    {
+      "point": "循环研究只是 TokBench 上的定向案例分析，不是完整基准评测，未测文本识别准确率、人脸相似度或 LPIPS。",
+      "evidence": {
+        "page": 14,
+        "section": "5 Discussion and Limitations",
+        "quote": "The loop study is a targeted TokBench case analysis, not a full benchmark evaluation, and does not measure text-recognition accuracy, face similarity, or LPIPS."
+      }
+    },
+    {
+      "point": "多分辨率头同时改变通道容量与空间尺寸，且缺少分别训练的对照；两个生成结果使用 FID-50k，但没有匹配的替代 tokenizer 与完整评测采样器记录。",
+      "evidence": {
+        "page": 14,
+        "section": "5 Discussion and Limitations",
+        "quote": "Multi-resolution heads change channel capacity as well as spatial size and lack separately trained controls."
+      }
+    },
+    {
+      "point": "更高分辨率迁移、视频与文本条件生成尚未测试；所有报告检查点使用固定循环调度，测试时额外循环未评估。",
+      "evidence": {
+        "page": 15,
+        "section": "5 Discussion and Limitations",
+        "quote": "Higher-resolution transfer, video, and text-conditioned generation remain untested."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：重建对比仅覆盖 ImageNet-256 的 f8d16 单一隐变量形状，未在更高分辨率、视频或文本条件生成上验证，结论外推范围有限。",
+    "Wiki 推断：共享消融与主重建结果来自不同检查点与训练阶段（非对抗 400k Transformer vs 两阶段约 30 epoch CNN/ViT），两者不能直接合并为同一因果结论。",
+    "Wiki 推断：循环干预仅 16 张图像且为定向非随机选择，作者虽做了剔除试点图的敏感性检查，但仍不能建立总体层面的单调性。",
+    "Wiki 推断：运行时对比是架构级合成输入剖析，不是预训练检查点的精度匹配比较，延迟数字未必迁移到其他 GPU。",
+    "Wiki 推断：下游扩散只报告 FID-50k 且无 CFG、无匹配替代 tokenizer，无法把生成质量差异归因于 tokenizer 设计。"
+  ],
+  "concepts": [
+    "recurrent depth",
+    "visual tokenization",
+    "weight sharing",
+    "hierarchical VAE",
+    "scale conditioning",
+    "loop intervention"
+  ],
+  "research_questions": [
+    "在层级视觉 tokenizer 中，把固定分辨率处理核心在空间尺度与循环步上全局共享，能否保持重建质量？",
+    "训练后的循环深度是否仍贡献有用计算，还是部分轮次冗余？",
+    "参数复用带来怎样的执行代价（算术量、延迟、显存）？"
+  ],
+  "study_questions": [
+    "LoopVAE 中哪些模块被共享、哪些保持独立？为什么这样划分共享范围？",
+    "共享范围消融中全局共享、按尺度共享、完全非共享分别在 PSNR、SSIM、LPIPS 上表现如何，说明了什么权衡？",
+    "截断与旁路干预如何区分“循环有用”与“中间状态可提前退出”？原始 PSNR 与越界像素比例揭示了什么？"
+  ],
+  "audit_notes": [
+    "修正 method[1] 的 evidence：原引文公式在 page 4 无法逐字核验，改为 page 4 可核验的输入注入描述句。",
+    "修正 method[2] 的 evidence：原引文公式在 page 4 无法逐字核验，改为 page 4 可核验的“每分支存四块但执行多次”句。",
+    "修正 experiments[3] 的 evidence：原引文位于 page 12 而非 page 19，页码改为 12。",
+    "修正 experiments[4] 的 evidence：原引文位于 page 13 而非 page 13 的 4.7 节（原文 4.7 在 page 13），页码保持 13 但确认引文可核验。",
+    "作者单位映射经原文 page 1 核验为显式（Zhiying Lu, University of Science and Technology of China），保留。",
+    "未发现需删除的原文外事实；所有数字与结论均可在原文对应页核验。"
+  ],
+  "audit_issues": []
+}

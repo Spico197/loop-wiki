@@ -2,7 +2,19 @@
 
 由作者明确局限、Wiki 保守推断和学习问题汇总；不等同于已验证结论。
 
-## [[Papers/1511.08228|Neural GPUs Learn Algorithms]]
+## [[Papers/1511.04491\|Deeply-Recursive Convolutional Network for Image Super-Resolution]]
+
+- 作者局限：基础递归模型用标准梯度下降难以收敛，作者未能成功训练深层递归网络，必须依赖递归监督与跳连。
+- 作者局限：重建网合并跳连输入的函数形式较简单，更复杂的合并函数留待未来探索。
+- 作者局限：未来可尝试更多递归以利用图像级上下文，并推广到去噪、压缩伪影去除等其他图像复原问题；这些尚未在本文验证。
+- Wiki 推断：实验仅覆盖单图像超分辨率的亮度分量与四个基准数据集，未验证彩色通道、其他复原任务或更大规模数据上的表现。
+- Wiki 推断：训练需约 6 天单 GPU，且递归深度上限为 16，作者未报告更深递归的可行性或收益。
+- Wiki 推断：与基线的比较依赖公开代码和统一评测框架，原文指出 PSNR 可能与各原论文略有差异。
+- 可继续追问：DRCN 的三个子网各自承担什么角色，为什么只有推理网需要递归？
+- 可继续追问：递归监督与 deep-supervision 的关键区别是什么，为什么前者不引入新参数？
+- 可继续追问：在什么条件下增加递归深度会带来收益，作者用什么实验支持这一结论？
+
+## [[Papers/1511.08228\|Neural GPUs Learn Algorithms]]
 
 - 作者局限：使用十进制输入时性能下降，无法学习长十进制乘法。
 - 作者局限：在729次网格搜索中，只有少数模型能泛化到2000位，训练可靠性有待提高。
@@ -12,7 +24,7 @@
 - 可继续追问：参数共享松弛的具体步骤是什么？它如何平衡训练难度与最终参数共享？
 - 可继续追问：为什么 dropout 在循环连接上有效？这与传统RNN的经验有何不同？
 
-## [[Papers/1603.08983|Adaptive Computation Time for Recurrent Neural Networks]]
+## [[Papers/1603.08983\|Adaptive Computation Time for Recurrent Neural Networks]]
 
 - 作者局限：时间惩罚参数τ需要手动选择，且网络行为对其值敏感。
 - 作者局限：在字符预测任务中，ACT并未带来大的性能提升。
@@ -24,7 +36,19 @@
 - 可继续追问：时间惩罚参数τ如何影响网络的计算步数和性能？
 - 可继续追问：ACT在字符预测中如何揭示数据边界，其计算分配模式有何特点？
 
-## [[Papers/1807.03819|Universal Transformers]]
+## [[Papers/1803.06396\|Reviving and Improving Recurrent Back-Propagation]]
+
+- 作者局限：CG-RBP 所用正规方程的条件数是原系统的平方，实践中可能收敛更慢，更快的数值方法（如 LSQR）留待未来工作。
+- 作者局限：收缩映射虽能保证收敛，但会大幅限制模型容量且对一般神经网络难以满足。
+- 作者局限：未来工作是将 RBP 扩展到大规模深度神经网络的超参数优化。
+- Wiki 推断：实验仅覆盖连续 Hopfield 网络、两个引文网络与小型全连接网络的超参数优化，未在长序列语言建模等大规模任务上验证。
+- Wiki 推断：Neumann-RBP 的等价性与误差界依赖 Neumann 级数收敛（如谱半径小于 1），对不满足该条件的网络适用性未在实验中检验。
+- Wiki 推断：超参数优化实验将小批量视为独立同分布、以期望意义下的稳态近似，这一假设在非平稳数据流下可能不成立。
+- 可继续追问：RBP 为什么可以绕过完整的时间展开？它依赖隐函数定理的哪两个条件？
+- 可继续追问：Neumann-RBP 的 K 阶截断与 K 步 TBPTT 在什么假设下等价？该假设在实验中如何体现？
+- 可继续追问：CG-RBP 与 Neumann-RBP 都求解同一个线性系统，为什么在 Cora 上表现差异明显？这说明了什么数值性质？
+
+## [[Papers/1807.03819\|Universal Transformers]]
 
 - 作者局限：动态停止机制在机器翻译上略微降低了结果。
 - 作者局限：在算法任务上，UT 未达到 Neural GPU 的完美结果，但 Neural GPU 使用了课程学习。
@@ -34,7 +58,44 @@
 - 可继续追问：动态停止机制如何决定每个位置的计算步数？在 bAbI 任务中，平均停止时间与所需支持事实数量有何关系？
 - 可继续追问：为什么 Universal Transformer 在算法任务上能更好地泛化到更长序列？请结合其递归深度和权重共享解释。
 
-## [[Papers/1909.01377|Deep Equilibrium Models]]
+## [[Papers/1807.05353\|Recurrent Stacking of Layers for Compact Neural Machine Translation Models]]
+
+- 作者局限：ALT 极低资源场景下循环堆叠的收益趋势不清晰，作者推测与低资源下训练不可靠有关。
+- 作者局限：模型未学到超出训练循环数的复杂特征，解码循环数超过训练值后质量下降；训练/解码超过 6 层循环的极限留待未来研究。
+- 作者局限：未来工作才计划与知识蒸馏结合，并探索更复杂的循环信息计算机制。
+- Wiki 推断：实验仅覆盖日英、英日、土耳其语-英语等少数语言对与 BLEU 单一指标，未报告其他语言家族或人工评价结果。
+- Wiki 推断：循环堆叠模型在表中所有设置下均未超过 6 层独立参数基线，所谓“可比”是接近而非持平或超越。
+- Wiki 推断：解码循环步数需与训练时一致，模型不具备推理时按需增减计算量的自适应能力。
+- Wiki 推断：参数压缩倍数依赖具体语言对（3.26 倍与 2.12 倍不同），未给出跨设置的统一结论。
+- 可继续追问：RSNMT 与普通 N 层堆叠在参数和计算上的具体差别是什么？
+- 可继续追问：为什么作者认为参数共享会迫使高层学习更复杂的特征，这一解释有哪些实验支持？
+- 可继续追问：若要把该方法迁移到非 Transformer 架构或非翻译任务，需要额外考虑哪些因素？
+
+## [[Papers/1810.06682\|Trellis Networks for Sequence Modeling]]
+
+- 作者局限：作者承认尚未对 TrellisNet 做充分的性能优化，例如对门控激活 f 做架构搜索或进行更系统的超参数调优可能进一步提升精度。
+- 作者局限：作者指出尚未建立 TrellisNet 与基于自注意力的 Transformer 架构之间的联系，因而还未统一三类主流序列建模方法。
+- Wiki 推断：实验仅覆盖语言建模与像素序列分类基准，未涉及机器翻译等工业级任务，作者也将其列为未来应用方向。
+- Wiki 推断：TrellisNet 依赖截断 RNN 等价性，其有效记忆视野受深度与截断长度约束，论文未给出无限长依赖下的理论保证。
+- Wiki 推断：主要结果依赖从 RNN/TCN 移植的大量正则化与训练技巧（变分 dropout、DropConnect、辅助损失、权重归一化），这些组件的贡献在消融中显著，说明性能对调参较敏感。
+- 可继续追问：TrellisNet 的一个基本单元如何计算？权重绑定和输入注入分别发生在哪里？
+- 可继续追问：定理 1 如何把 M 截断 RNN 构造为具有稀疏核的 TrellisNet？为什么说稠密核的 TrellisNet 是更一般的模型？
+- 可继续追问：消融实验中输入注入频率从每层降到每 20 层导致困惑度大幅上升，这说明了什么？
+
+## [[Papers/1908.06315\|Implicit Deep Learning]]
+
+- 作者局限：PF 良定性条件保守：三角矩阵 A 对 ReLU 良定当且仅当 diag(A)<1，但该矩阵不一定满足 PF 条件。
+- 作者局限：反馈连接即使各子系统良定，组合系统也不一定良定。
+- 作者局限：乘性连接一般不是 Lipschitz 连续的，除非输入有界。
+- 作者局限：SDP 松弛 (4.19) 未包含逐层不确定性收紧约束，可通过加入额外 box 约束来加强。
+- Wiki 推断：实验规模较小，合成数据仅 20 个训练点，MNIST/GTSRB 使用浅层前馈基线，未在大规模深度架构或现代基准上验证。
+- Wiki 推断：鲁棒性实验仅覆盖 MNIST 与 CIFAR-10 上的攻击生成，未系统评估对抗训练后的鲁棒准确率或认证鲁棒性。
+- Wiki 推断：训练算法依赖良定性约束投影与不动点迭代，原文未报告大规模训练的计算开销或收敛速度对比。
+- 可继续追问：隐式预测规则与传统逐层前馈网络在数学表示上的核心区别是什么？
+- 可继续追问：为什么 Perron-Frobenius 特征值条件能保证不动点方程有唯一解？
+- 可继续追问：敏感度矩阵如何用于生成对抗攻击，它与梯度攻击有何不同？
+
+## [[Papers/1909.01377\|Deep Equilibrium Models]]
 
 - 作者局限：DEQ的运行时间依赖于Broyden迭代次数，通常比基于层的深度网络慢。
 - 作者局限：某些正则化技术（如辅助损失）难以直接应用于DEQ，因为没有显式的层概念。
@@ -46,7 +107,55 @@
 - 可继续追问：DEQ在WikiText-103上的实验结果表明其内存消耗大幅降低，但运行时间较慢，请分析原因。
 - 可继续追问：DEQ的收敛性依赖于f_θ的稳定性，请举例说明哪些设计选择有助于保证稳定性，并讨论其局限性。
 
-## [[Papers/2006.08656|Multiscale Deep Equilibrium Models]]
+## [[Papers/1909.11942\|ALBERT: A Lite BERT for Self-supervised Learning of Language Representations]]
+
+- 作者局限：ALBERT-xxlarge 虽然参数少于 BERT-large 且结果更好，但由于结构更大，计算上更昂贵。
+- 作者局限：去掉 dropout 能提升性能这一发现仅基于 ALBERT 这一 Transformer 特例，是否适用于其他 Transformer 架构仍需进一步实验。
+- 作者局限：作者假设当前自监督训练损失可能尚未捕捉到其他可提供额外表示能力的维度。
+- Wiki 推断：跨层全共享在本文消融中造成约 1.5–2.5 平均分下降，说明参数效率与性能之间存在权衡，论文未给出在更大规模下消除该差距的方案。
+- Wiki 推断：主要实验基于英文 BOOKCORPUS 与维基百科，未系统验证其他语言或领域上的泛化。
+- Wiki 推断：SOP 的收益主要体现在多句输入任务，单句任务上的增益有限，论文未逐任务分析其适用边界。
+- Wiki 推断：xxlarge 主要报告 12 层结果，深度收益在共享参数下饱和，因此该方法对“更深模型”的扩展性证据有限。
+- 可继续追问：ALBERT 的分解式嵌入如何把嵌入参数量从 O(V×H) 降到 O(V×E+E×H)，为什么在 H≫E 时收益显著？
+- 可继续追问：跨层参数共享在本文消融中造成多大性能下降，下降主要来自共享哪部分参数？
+- 可继续追问：SOP 与 NSP 在内在任务和下游任务上的表现差异说明了什么，为什么作者认为 NSP 只学到了主题偏移？
+
+## [[Papers/1910.10593\|Neural Execution of Graph Algorithms]]
+
+- 作者局限：忽略负权环等边角输入，留待未来工作。
+- 作者局限：现有聚合指标（末步/平均步准确率）不足以评估执行器对原算法的忠实度，更好的单一指标留待未来工作。
+- 作者局限：边级输出与图级输入输出虽在框架上支持，但本文实验未涉及。
+- Wiki 推断：实验仅覆盖 BFS、Bellman-Ford、Prim 三种算法与七类合成无向图，未验证真实世界图或更多算法族。
+- Wiki 推断：训练图规模仅 20 节点（附录 C 为 100 节点），外推到 1500 节点时末步准确率降至 67.66%，规模泛化仍有明显衰减。
+- Wiki 推断：正向迁移的论证依赖附录 B 的信息论直觉，未给出迁移收益的定量上界或普适条件。
+- 可继续追问：为什么作者假设 max 聚合比 sum/mean 更适合图算法执行？
+- 可继续追问：no-reach 与 no-algo 两个消融分别验证了什么结论？
+- 可继续追问：共享处理器 P 与算法特定编码/解码器分离的设计对多算法联合学习有何作用？
+
+## [[Papers/2003.12039\|RAFT: Recurrent All-Pairs Field Transforms for Optical Flow]]
+
+- 作者局限：全对相关体规模为 O(N²)，虽只计算一次且实测仅占 1088×1920 视频推理时间的 17%，但仍是潜在瓶颈，需依赖按需查找的替代实现。
+- 作者局限：网络在 1/8 分辨率输出光流，需依赖学习到的上采样模块恢复到全分辨率，作者承认上采样模块在运动边界附近才体现出相对双线性的优势。
+- Wiki 推断：方法依赖全对 4D 相关体，显存与计算随像素数平方增长，在超高分辨率或长视频场景下的可扩展性受限于原文所述的 O(N²) 规模。
+- Wiki 推断：精度依赖在 FlyingChairs/FlyingThings 等合成数据上的预训练与数据集特定微调，原文未报告完全脱离合成预训练的训练设置。
+- Wiki 推断：循环更新次数在推理时需人为设定（如 Sintel 32 次、KITTI 24 次），原文未提出自适应的停止准则。
+- 可继续追问：RAFT 的三个主要组件分别是什么，各自对应传统优化方法中的哪一步？
+- 可继续追问：为什么相关金字塔在池化后两维的同时要保留前两维？查找半径与金字塔层级如何共同决定感受野？
+- 可继续追问：消融实验中权重共享与不共享的参数量和精度差异说明了什么？推理迭代次数增加时精度为何先快速提升后趋于饱和？
+
+## [[Papers/2006.08591\|Monotone operator equilibrium networks]]
+
+- 作者局限：使用 FFT 做卷积逆要求卷积为循环卷积；虽可用零填充避免边界环绕，但这是额外处理。
+- 作者局限：Peaceman-Rachford 需要涉及权重矩阵 W 的逆，对卷积或多层模型并非直接可用，需要额外设计。
+- 作者局限：训练中 I−W 的 Lipschitz 常数 L 会增大，导致 Peaceman-Rachford 在前向与反传中所需迭代次数增加。
+- Wiki 推断：实验仅覆盖 MNIST、SVHN、CIFAR-10 三个小图像分类基准，未验证大规模或序列/语言任务上的表现。
+- Wiki 推断：模型规模最大约 1M 参数，尚未证明可扩展到现代深层大模型规模。
+- Wiki 推断：单调参数化与 FFT 逆带来额外实现复杂度，且卷积逆比普通前向经验上慢 2–3 倍。
+- 可继续追问：monDEQ 如何把权重共享网络的平衡点问题转化为单调算子分裂问题？
+- 可继续追问：为什么参数化 W=(1−m)I−A^T A+B−B^T 能保证 I−W 强单调，从而保证唯一平衡点？
+- 可继续追问：Peaceman-Rachford 相比前向-后向分裂在收敛性与计算代价上各有什么取舍？
+
+## [[Papers/2006.08656\|Multiscale Deep Equilibrium Models]]
 
 - 作者局限：MDEQ在训练时比显式网络慢，主要因为所有分辨率特征始终被维护，而显式模型逐渐下采样减少计算。
 - 作者局限：高分辨率输入下平衡求解更具挑战性，需要更多Broyden迭代。
@@ -56,7 +165,119 @@
 - 可继续追问：MDEQ如何通过多尺度融合实现不同任务（分类和分割）的联合训练？
 - 可继续追问：为什么MDEQ在训练时内存占用为常数，但速度较慢？请结合其设计解释。
 
-## [[Papers/2111.05177|On Training Implicit Models]]
+## [[Papers/2009.06211\|Implicit Graph Neural Networks]]
+
+- 作者局限：与许多 GNN 一样，本文未直接处理公平性与可解释性问题，作者建议后续工作关注。
+- 作者局限：异质网络中不同关系处理的公平性尚未探索，现实应用中可能存在歧视风险。
+- Wiki 推断：实验主要在中小规模图（如 Chains、MUTAG、ACM）上进行，最大为 Amazon 约 33 万节点，未报告超大规模图上的可扩展性。
+- Wiki 推断：训练依赖投影梯度下降与不动点迭代，每步需多次迭代求解，未报告与基线相比的训练时间或收敛速度对比。
+- Wiki 推断：DBLP 与 NCI1 上未取得最佳，说明优势并非在所有图结构上一致成立。
+- Wiki 推断：良定性依赖 CONE 激活与 PF 谱条件，对非 CONE 激活或谱半径接近 1 的图缺乏实验验证。
+- 可继续追问：IGNN 的前向表示与普通 T 层 GNN 的聚合过程有何本质区别？
+- 可继续追问：为什么 Perron-Frobenius 条件能保证不动点解存在且唯一？
+- 可继续追问：投影梯度下降中的凸约束与 PF 条件之间是什么关系，为什么可以无损失地替换？
+
+## [[Papers/2012.04124\|Parameter Efficient Multimodal Transformers for Video Representation Learning]]
+
+- 作者局限：视觉表示学习较音频更具挑战性，因为 CNN 仅通过 Transformer 间接获得自监督信号；作者建议先对 CNN 做 3D 旋转预测预训练或对 CNN 嵌入做对比学习以进一步改进。
+- 作者局限：在 UCF-101 上仍低于 AVTS（85.8/89.0），作者承认除 AVTS 外优于大多数基线。
+- Wiki 推断：论文仅在音视频视频表示学习上验证参数共享方案，未证明该低秩跨模态共享策略可推广到视觉-语言或其他多模态组合。
+- Wiki 推断：预训练依赖 64 张 V100 和 220K 迭代，端到端训练的实际算力门槛仍然较高，论文未报告单卡或低资源场景下的可行性。
+- Wiki 推断：下游评估以线性分类器或浅层 MLP 为主，未系统检验更复杂下游任务（如检测、检索、生成）上的表现。
+- Wiki 推断：负采样依赖 CNN 嵌入距离，论文未分析 CNN 嵌入质量对 CANS 稳定性的敏感度。
+- 可继续追问：论文如何把 Transformer 权重分解为模态共享部分和模态私有部分？这样做的参数节省来自哪里？
+- 可继续追问：MEP 和 CPP 两个预训练目标分别让模型学习什么信息？消融实验说明了什么？
+- 可继续追问：为什么 mid-level fusion 在支持缺失模态的同时还能保持较好的跨模态性能？与 early/late fusion 相比有何取舍？
+
+## [[Papers/2101.00234\|Subformer: Exploring Weight Sharing for Parameter Efficiency in Generative Transformers]]
+
+- 作者局限：当三明治层维度远大于模型维度（d_s≫d_m）时，推理速度可能比基线慢 10–30%，原因是运算更多。
+- 作者局限：语言建模实验未使用 SAFE，而是改用自适应输入嵌入，因此 SAFE 在该任务上的效果未被验证。
+- 作者局限：预训练可能以无监督方式捕获并放大数据中的偏见；作者仅将其列为伦理考量，未做缓解或测量。
+- Wiki 推断：三明治共享只保留首尾两层独立参数，中间层数增加时共享层容量是否足够未在更深（L 远大于 8/12）设定下验证。
+- Wiki 推断：SAFE 的收益依赖 d_e≪d_m 的设定，词表规模与 d_e 的交互未做系统扫描。
+- Wiki 推断：实验仅覆盖翻译、摘要、语言建模三类任务，未涉及其他生成模态或大规模预训练场景。
+- Wiki 推断：与剪枝/量化等压缩方法正交但未做组合实验，叠加后的实际收益未知。
+- 可继续追问：Subformer 的三明治式参数共享与 ALBERT 的完全跨层共享在结构上有何区别，为什么作者认为前者更适合生成任务？
+- 可继续追问：SAFE 如何把嵌入参数量从 V×d_m 降到 V×d_e+5d_e²+d_e×d_m，这一替换在什么条件下收益最大？
+- 可继续追问：从表 3–表 7 的结果看，Subformer 的参数削减与性能提升分别在哪些任务和模型规模上得到支持，哪些结论仍属作者推测？
+
+## [[Papers/2103.12803\|JFB: Jacobian-Free Backpropagation for Implicit Networks]]
+
+- 作者局限：JFB 使用的不动点迭代比 Broyden 方法更简单，但作者未将其与 Anderson 加速结合，留作未来工作。
+- 作者局限：理论分析假设 T_Θ 为压缩映射且相关矩阵良条件，但实验中批归一化会破坏严格压缩性，作者仅通过经验检查未触发警告来支撑。
+- 作者局限：未来工作将分析随机设定下的 JFB，当前理论主要针对确定性设定。
+- Wiki 推断：实验仅覆盖 MNIST、SVHN、CIFAR-10 三个图像分类数据集，未验证大规模数据集或非视觉任务上的表现。
+- Wiki 推断：JFB 的下降保证依赖 Assumption 3.3 中矩阵 M 满列秩与条件数上界，实际训练中该假设是否普遍成立未被系统检验。
+- Wiki 推断：推理阶段仍需迭代求解不动点，因此 JFB 只加速训练，不降低推理延迟。
+- 可继续追问：隐式网络的标准反向传播为什么需要求解 Jacobian 线性系统？
+- 可继续追问：JFB 省略 J_Θ^{-1} 后，为什么仍能保证（或近似保证）下降方向？
+- 可继续追问：在什么条件下 JFB 的下降保证会失效，实验中的批归一化为何不破坏训练？
+
+## [[Papers/2104.06022\|Lessons on Parameter Sharing across Layers in Transformers]]
+
+- 作者局限：研究依赖经验观察，缺乏对所提参数共享策略的理论论证。
+- 作者局限：未做“预训练后微调”配置（如与 BERT 对比）的实验，受计算预算限制，无法断言该场景下同样高效。
+- 作者局限：难以断定三种策略中哪个最优；最佳策略依赖任务与 Transformer 架构（Post-LN 或 Pre-LN），且可能存在更优的分配方式未被探索。
+- Wiki 推断：实验均为从零训练的小到中等规模模型（最大约 514M 参数对照、本文模型 61M–343M），未验证十亿级大模型或长上下文场景。
+- Wiki 推断：共享策略的超参数 M、N 需人工设定，论文未给出自动选择 M/N 的方法。
+- Wiki 推断：评估以 BLEU、WER、困惑度为主，未涉及推理延迟、显存峰值等部署指标的细粒度测量。
+- Wiki 推断：CYCLE (REV) 的动机来自高层梯度范数更大的经验观察，该观察在 Pre-LN 架构下是否成立未被系统验证。
+- 可继续追问：SEQUENCE、CYCLE 与 CYCLE (REV) 三者在参数分配顺序上的具体差别是什么？当 M=3、N=6 时各自如何分配？
+- 可继续追问：为什么 Universal Transformer 在参数量相当时训练时间会超过 vanilla 两倍？本文的 M 层方案如何缓解这一点？
+- 可继续追问：论文在哪些任务与架构上观察到“最佳策略随任务/架构变化”？这对实际选用共享策略意味着什么？
+
+## [[Papers/2106.04537\|Can You Learn an Algorithm? Generalizing from Easy to Hard Problems with Recurrent Networks]]
+
+- 作者局限：作者不提供确定性答案，仅用代表性案例证明循环有助于从简单训练数据跃迁到困难测试样例。
+- 作者局限：按难度划分数据存在微妙问题；国际象棋中 Lichess 评分可能只是算法复杂度的弱代理。
+- 作者局限：模型是流行架构的循环版本，其他网络设计的深入探究留作未来工作。
+- Wiki 推断：实验仅覆盖前缀和、迷宫、国际象棋三类离散网格/序列任务，未验证连续控制、语言或视觉识别等更广任务上的外推。
+- Wiki 推断：困难测试集与训练集规模不同但任务形式相同，未考察任务结构本身变化时的外推能力。
+- Wiki 推断：国际象棋上的增益被作者描述为“modest”，说明该方法在高复杂度搜索空间上的收益有限。
+- Wiki 推断：未提供测试时迭代次数的最优选择准则，仅以最高置信度迭代输出作为评估方式。
+- 可继续追问：循环模型与前馈模型在训练时的唯一结构差异是什么？这一差异为何使测试时深度可变？
+- 可继续追问：为什么作者要用相同感受野的前馈模型作对照，以排除“感受野增大”这一替代解释？
+- 可继续追问：在迷宫任务中，训练迭代次数与测试时额外迭代次数如何共同影响困难实例的准确率？
+
+## [[Papers/2106.14342\|Stabilizing Equilibrium Models by Jacobian Regularization]]
+
+- 作者局限：Jacobian 正则化并未从根本上解决训练中不稳定性增长的问题，只是经验上缓解，因此需要小心平衡主损失与辅助损失。
+- 作者局限：存在无法绕过的“物理规律”：感受野受限的浅层卷积 DEQ 在大图像上难以仅用 6 次迭代到达不动点，强行用大 γ 会损害性能，因此方法效果仍依赖结构。
+- 作者局限：正则化会带来一定精度下滑，作者推测是约束模型参数化所致。
+- 作者局限：训练内存因需对 Frobenius 范数项反传而增加约 25%（3.9GB 到 4.8GB，不含嵌入）。
+- Wiki 推断：实验仅覆盖 1D 合成回归、WikiText-103 语言建模与 CIFAR-10/ImageNet 分类，未涉及分割、生成或其他隐式模型（如 Neural ODE、隐式图网络）任务，泛化性证据有限。
+- Wiki 推断：正则强度 γ 与施加频率 p 需按任务手工设定并随训练调度（如 WikiText-103 用 1.6→2.5、ImageNet 用 2.0→3.0），论文未给出自动选取准则。
+- Wiki 推断：谱半径监测依赖幂法且仅在验证集前 100K 步进行，完整 Jacobian 谱因规模过大（如 ImageNet 下 [(B·198K)×(B·198K)]）无法核验，Frobenius 范数只是谱半径的上界。
+- Wiki 推断：加速效果与结构相关，ImageNet 上仅约 2 倍加速且精度下降，说明方法对感受野受限的卷积结构收益有限。
+- 可继续追问：DEQ 的反向传播公式中 (I − J_fθ(z*))⁻¹ 为何使平衡点处 Jacobian 的谱半径决定训练稳定性？
+- 可继续追问：为什么选择 Frobenius 范数而不是谱归一化来正则化 Jacobian，Hutchinson 估计器在这里起什么作用？
+- 可继续追问：论文中 γ 与施加概率 p 的取值如何在前向迭代数、精度与训练内存之间形成权衡？
+
+## [[Papers/2107.05407\|PonderNet: Learning to Ponder]]
+
+- 作者局限：组合多个 PonderNet 模块时网络规模随模块数指数增长，因为损失需以每个模块在各步停止为条件估计；ACT 则可线性串联。
+- 作者局限：相比 ACT 的单一 τ，PonderNet 引入两个损失超参数 λ_p 与 β，二者作用并不等价。
+- Wiki 推断：实验仅覆盖奇偶校验、bAbI 与 PAI 三类任务，未在大规模视觉或语言建模基准上验证，泛化性证据有限。
+- Wiki 推断：评估阶段按伯努利采样停止，预测具有随机性，原文未报告多次采样的方差或置信区间。
+- Wiki 推断：训练时 N 由累计停止概率阈值 ε=0.05 决定，该阈值对训练成本与稳定性的影响原文未做消融。
+- 可继续追问：PonderNet 中 p_n 为什么构成合法概率分布？它与 ACT 的 λ_n 在含义上有何不同？
+- 可继续追问：损失中的 KL 正则项为何能同时起到偏向先验步数和鼓励探索的作用？
+- 可继续追问：在奇偶校验外推实验中，PonderNet 思考步数增加说明了什么？这与 ACT 停留在随机水平的原因可能是什么？
+
+## [[Papers/2110.07732\|The Neural Data Router: Adaptive Control Flow in Transformers Improves Systematic Generalization]]
+
+- 作者局限：当前仅验证编码器架构，尚未扩展到完整的序列到序列模型。
+- 作者局限：模型层数依赖按任务计算图深度设定的启发式，需要额外层用于读出与列间通信。
+- 作者局限：绝对/相对位置编码的门控组合可能是过于针对任务的特定偏置。
+- Wiki 推断：实验仅覆盖三个合成算法任务（CTL、简单算术、ListOps 变体），未在自然语言或真实序列到序列任务上验证，泛化结论的外推范围有限。
+- Wiki 推断：模型深度需按任务计算图深度手工设定，且 ListOps 测试时需手动增加层数，说明其“自适应”主要体现在层内路由而非自动决定总计算步数。
+- Wiki 推断：几何注意力的 O(N²) 复杂度与标准自注意力相同，论文未报告长序列下的效率或内存对比。
+- 可继续追问：copy gate 与普通残差连接在“跳过整层”这一行为上有何本质区别？
+- 可继续追问：geometric attention 中的 (1−P) 连乘项如何实现“只关注最近匹配”的归纳偏置？
+- 可继续追问：为什么作者认为模型深度必须至少等于计算图的最深路径，消融实验如何支持这一点？
+
+## [[Papers/2111.05177\|On Training Implicit Models]]
 
 - 作者局限：幻影梯度的超参数（尤其是阻尼因子λ）需要调节，直接影响精度、条件数、正则化效果和泛化。
 - Wiki 推断：论文实验主要基于MDEQ、DEQ和IGNN等特定隐式模型，未覆盖所有隐式模型类型（如ODE-based），其泛化性未充分验证。
@@ -65,7 +286,66 @@
 - 可继续追问：定理1中的条件如何保证幻影梯度是上升方向？
 - 可继续追问：UPG和NPG在内存和稳定性上有何不同？为什么UPG具有隐式正则化效果？
 
-## [[Papers/2209.11142|A Generalist Neural Algorithmic Learner]]
+## [[Papers/2111.05297\|Sliced Recursive Transformer]]
+
+- 作者局限：递归会因循环带来额外计算开销，牺牲执行效率以换取更好的参数表征利用；本文用分组注意力近似来缓解但未完全消除。
+- 作者局限：分组数越多 FLOPs 越低但性能略差，需要在精度与计算之间做权衡。
+- 作者局限：外部循环设计虽更紧凑，但结构不灵活、表征能力有限，因此本文默认采用内部循环。
+- Wiki 推断：主要实验集中在 ImageNet-1K 分类与两个翻译数据集，未在检测、分割等密集预测任务上验证。
+- Wiki 推断：递归次数与分组数的选择依赖消融实验，缺少跨数据集或跨架构的自动配置方法。
+- Wiki 推断：极深共享层（100/1000 层）的可扩展性主要作为主张提出，正文未给出对应的大规模精度结果。
+- 可继续追问：SReT 中 NLL 层的作用是什么？如果去掉它，递归会退化成什么行为？
+- 可继续追问：定理 1 中递归次数 N_ℓ 与分组数 G_ℓ 的关系如何决定 FLOPs？为什么 N_ℓ < G_ℓ 能降低计算量？
+- 可继续追问：从 Table 3 的消融结果看，各组件（NLL、去 class token、LRC、Stem、软蒸馏）分别贡献了多少精度？这些增益是否可叠加？
+
+## [[Papers/2111.14576\|Recurrent Vision Transformer for Solving Visual Reasoning Problems]]
+
+- 作者局限：本文未包含动态停机机制，而是用固定最大时间步加最大置信度选择来替代。
+- 作者局限：作者将扩展到更难的抽象推理任务（如 RAVEN 矩阵）以及加入动态停机机制列为未来工作，说明当前工作尚未覆盖这些范围。
+- Wiki 推断：实验仅覆盖 SVRT 的四个关系型子问题，未报告其余 19 个子问题或 SVRT 全集上的表现，结论的适用范围限于所选的 same-different 任务。
+- Wiki 推断：训练与测试图像均由 SVRT 原始代码生成，未涉及真实图像或分布外泛化评测，因此数据效率优势的普适性未被验证。
+- Wiki 推断：推理时需运行全部 T=9 个时间步再挑选最置信预测，未采用动态停机，因此相对单次前向的推理开销未被量化。
+- Wiki 推断：P.21 在 28k 设置下准确率（约 78%）明显低于其他三个问题，说明模型在同时含旋转、缩放与平移的变换下仍有明显短板。
+- 可继续追问：RViT 中“循环”具体指什么？权重在哪些维度上共享，与标准 ViT 有何不同？
+- 可继续追问：为什么作者在推理时选择置信度最高时间步的预测，而不是最后一个时间步的预测？
+- 可继续追问：消融实验中 Conv. ViT 与 Conv. RViT 的差距说明了什么？Steerable CNN 又主要改善了哪些问题？
+
+## [[Papers/2202.05826\|End-to-end Algorithm Synthesis with Recurrent Networks: Extrapolation without Overthinking]]
+
+- 作者局限：研究结论仅限于所考虑的三个领域，方法在其他设置下的表现仍需进一步探索。
+- 作者局限：棋题上从简单题到更难题的泛化现象留待未来工作研究。
+- Wiki 推断：实验仅覆盖前缀和、二维迷宫与棋题三类离散推理任务，未涉及语言建模、视觉或连续控制等更广泛场景。
+- Wiki 推断：训练需固定最大迭代数 m 并做多次随机采样与截断反传，计算开销随 m 增长，论文未系统报告训练成本与迭代数的权衡曲线。
+- Wiki 推断：渐进损失中的权重 α 需按任务网格搜索（前缀和 1、迷宫 0.01、棋 0.5），跨任务迁移时需重新调参。
+- 可继续追问：Recall 架构具体改变了循环块的哪一部分输入，为什么能防止问题实例被遗忘？
+- 可继续追问：渐进式训练中随机采样 n 和 k 的作用是什么，去掉随机性会带来什么影响？
+- 可继续追问：如何从特征差分范数和扰动实验判断一个循环模型是收敛到不动点还是发散？
+
+## [[Papers/2204.08442\|Deep Equilibrium Optical Flow Estimation]]
+
+- 作者局限：性能与效率提升的代价是训练流程略复杂，涉及定点求解器、IFT、非精确梯度等配置。
+- 作者局限：仍需关注稳定性：若求解器收敛差甚至发散，DEQ 光流估计行为将不良好定义；更难样本通常导致更长收敛路径。
+- 作者局限：稀疏定点校正的通用性仅限光流任务验证，作者将其推广到一般隐式模型留作未来工作。
+- Wiki 推断：实验仅覆盖光流估计任务与 Sintel/KITTI 等数据集，未验证其他视觉或序列任务上的泛化性。
+- Wiki 推断：DEQ 的收益依赖黑盒求解器（Broyden/Anderson）的收敛质量，求解器步数与残差阈值构成额外超参数。
+- Wiki 推断：内存节省仅作用于迭代细化阶段，特征提取与相关体部分的内存开销未被改善，可能成为新瓶颈。
+- 可继续追问：DEQ 光流估计器如何定义其前向固定点，与 RAFT 的有限步 GRU 展开有何本质区别？
+- 可继续追问：隐函数定理如何使 DEQ 光流实现 O(1) 训练内存？非精确梯度又做了什么近似？
+- 可继续追问：稀疏定点校正为什么能稳定训练，且相比 Jacobian 正则化在精度上更有优势？
+
+## [[Papers/2207.00787\|Object Representations as Fixed Points: Training Iterative Refinement Algorithms with Implicit Differentiation]]
+
+- 作者局限：理论上仍缺乏理解 slot attention 的 slots 是否/如何优化良定义目标（如 ELBO），因此没有收敛到不动点的理论保证，只能凭前向相对残差经验观察其近似收敛。
+- 作者局限：COCO 上重建质量对 vanilla 与隐式方法都较差，注意力掩码也不稳定对应连贯物体，反映当前对象中心方法离实际需求仍有差距。
+- 作者局限：当前对象中心模型的优化目标仍欠定义：同一场景存在多种可能分解，未必符合人类对视觉实体的直觉。
+- Wiki 推断：实验主要围绕 slot attention/SLATE 这一对象中心管线，未在更广泛的迭代精炼任务上验证隐式微分收益。
+- Wiki 推断：图像分辨率受算力限制最高为 96x96，结论在高分辨率或更复杂真实场景上的可扩展性未被检验。
+- Wiki 推断：一阶 Neumann 近似虽被采用，但不同隐式梯度估计器（如 IB）的稳定性差异说明方法对求解器组合仍有一定敏感性。
+- 可继续追问：为什么对展开迭代做反向传播会导致 slot attention 训练不稳定？
+- 可继续追问：一阶 Neumann 近似在计算图上具体等价于什么操作，为什么它只需一行代码且反向复杂度为 O(1)？
+- 可继续追问：本文用哪些实验区分“隐式微分本身有效”与“只是减少了迭代次数或换了求解器”？
+
+## [[Papers/2209.11142\|A Generalist Neural Algorithmic Learner]]
 
 - 作者局限：门控机制在单任务中有效，但在多任务中反而降低性能，因此多任务模型未采用门控。
 - 作者局限：分块训练改变了提示损失和输出损失的平衡，可能影响某些算法（如Bellman-Ford）的性能。
@@ -76,7 +356,19 @@
 - 可继续追问：本文为提升单任务性能提出了哪些具体改进？这些改进如何帮助多任务学习？
 - 可继续追问：多任务训练中分块（chunking）的作用是什么？它如何影响提示损失和输出损失的平衡？
 
-## [[Papers/2301.13196|Looped Transformers as Programmable Computers]]
+## [[Papers/2211.09961\|Path Independent Equilibrium Models Can Better Exploit Test-Time Computation]]
+
+- 作者局限：实验仅基于 prefix-sum 与 mazes 两个任务，需更多样任务验证现象普遍性。
+- 作者局限：尚不清楚哪些任务会从更多测试时计算中受益；对图像分类等感知类任务，额外测试时计算的必要性不如 prefix sum 和 mazes 明显。
+- 作者局限：求解器选择（Anderson 一阶 vs. Broyden 二阶）如何影响经验 AA 分数尚需系统研究；例如用 Broyden 训练的网络在测试时用不动点迭代难以找到不动点。
+- Wiki 推断：主要因果性干预实验集中在 prefix sum 的 12 个网络配置上，mazes 主要用于相关性分析，跨任务因果证据有限。
+- Wiki 推断：AA 分数依赖用其他输入的不动点作初始化并计算余弦相似度，对求解器行为与初始化分布敏感，原文也承认求解器选择影响经验 AA。
+- Wiki 推断：路径无关性在逐样本层面主要受求解器发散影响，发散样本上 AA 低且准确率低，实际部署需处理求解失败。
+- 可继续追问：什么是平衡模型的路径无关性？它与收敛到唯一不动点、极限环分别是什么关系？
+- 可继续追问：AA 分数如何计算，为什么选择余弦相似度而不是雅可比范数或对抗初始化？
+- 可继续追问：本文如何通过训练干预建立路径无关性与向上泛化之间的因果联系，这些干预各有什么代价？
+
+## [[Papers/2301.13196\|Looped Transformers as Programmable Computers]]
 
 - 作者局限：构造的Transformer与真实语言模型的训练方式无相似之处，因此关于GPT-3等模型内部子程序的推测需谨慎。
 - 作者局限：将算法推广到任意深度网络时，代码长度会随网络层数增加，循环次数与网络深度成正比。
@@ -86,7 +378,20 @@
 - 可继续追问：FLEQ指令如何实现条件分支和函数调用？
 - 可继续追问：论文如何证明循环Transformer可以模拟图灵机？
 
-## [[Papers/2310.10845|CoTFormer: A Chain-of-Thought Driven Architecture with Budget-Adaptive Computation Cost at Inference]]
+## [[Papers/2310.07096\|Sparse Universal Transformer]]
+
+- 作者局限：SUT 并未解决组合泛化的所有方面，SCAN 的 add_jump 和 length 等较难泛化方面可能需要不同类型的泛化方法。
+- 作者局限：虽然展示了通过 SMoE 扩展 UT，但还需在更大规模设置上进一步实验才能确定其在大规模系统中的可行性。
+- 作者局限：进一步扩展 SUT 时可能还会出现其他问题，作者认为可借鉴现有文献寻找解决方案。
+- Wiki 推断：实验最大规模仅为 WMT'14 上约 110M 参数的 SUT big，未验证十亿级参数或大规模预训练场景下的扩展性。
+- Wiki 推断：CFQ 上最佳配置退化为 E=1、k=1 的 UT 设置，说明稀疏专家在该小规模任务上未带来额外收益，SUT 的稀疏优势主要体现在翻译任务。
+- Wiki 推断：推理时计算节省比例依赖任务与停机模式，WMT 翻译仅能减 9% 计算，远低于形式语言任务的约 50%，部署收益因任务而异。
+- Wiki 推断：Logical Inference 的组合泛化 split C 上 SUT 仅 52，与 Transformer 的 51 接近，说明递归结构对最难组合分割帮助有限。
+- 可继续追问：SUT 中 FFD 的 (E,k,D) 与 MoMHA 的 (E,k,H,D,W) 分别控制什么，为什么固定 k 能使 MACs 不随规模增长？
+- 可继续追问：stick-breaking 停机公式 α_l = α̂_l ∏(1−α̂_{l'}) 与 UT 原始门控凸和相比，如何缓解梯度消失并支持 ACT 损失？
+- 可继续追问：在 WMT'14、CFQ 和 Logical Inference 三个任务上，SUT 的计算节省比例与性能变化为何差异显著？
+
+## [[Papers/2310.10845\|CoTFormer: A Chain-of-Thought Driven Architecture with Budget-Adaptive Computation Cost at Inference]]
 
 - 作者局限：自适应CoTFormer与非自适应固定5次重复的模型之间存在性能差距，可能由于梯度信息不足。
 - 作者局限：与标准Transformer相比，要达到相同性能需要更多重复次数，例如24层模型需要5次重复才能超过48层模型，而理论上只需2次。
@@ -98,7 +403,7 @@
 - 可继续追问：Mixture of Repeats如何通过随机容量采样实现训练时的探索与推理时的预算调整？
 - 可继续追问：根据实验结果，CoTFormer在哪些情况下优于Block Universal Transformer？在哪些情况下可能不如？
 
-## [[Papers/2311.12424|Looped Transformers are Better at Learning Learning Algorithms]]
+## [[Papers/2311.12424\|Looped Transformers are Better at Learning Learning Algorithms]]
 
 - 作者局限：循环Transformer在训练分布内能模拟不动点迭代，但存在固有误差下限，且对分布外提示性能有限，无法学习真正泛化的算法。
 - 作者局限：b和T的最优值需要超参数调优，且较大的T可能导致训练不稳定，除非使用正则化技术。
@@ -108,7 +413,32 @@
 - 可继续追问：训练循环Transformer时，b和T的选择如何影响模型的收敛性和稳定性？为什么？
 - 可继续追问：循环Transformer在稀疏线性回归任务上表现更好的可能原因是什么？这种归纳偏置在什么情况下会带来负面影响？
 
-## [[Papers/2402.13572|AlgoFormer: An Efficient Transformer Framework with Algorithmic Structures]]
+## [[Papers/2402.01107\|Simulation of Graph Algorithms with Looped Transformers]]
+
+- 作者局限：模拟受有限精度限制：可枚举节点数受 δ̂ 约束（至多 ⌊2πδ̂^-1⌋），条件选择受 Ω 约束，比较受 ε 约束；不满足假设的图可能导致错误结果甚至不终止。
+- 作者局限：尽管存在可模拟的参数，但通过梯度训练恢复这些参数很困难，因为需要用连续函数逼近不连续函数，导致严重病态。
+- 作者局限：Dijkstra 模拟仅适用于有理边权，且图直径受 O(Ωε) 限制；BFS/DFS 节点数受 min(O(δ̂^-1), O(Ω)) 限制；SCC 受 Ω/3 节点限制。
+- Wiki 推断：实验仅在 CLRS 基准的 16/64 节点图上验证，未展示更大规模或真实世界图上的模拟表现。
+- Wiki 推断：构造依赖 hardmax 与精确舍入，实际 softmax 实现需额外温度与舍入处理，理论保证与实现之间存在差距。
+- Wiki 推断：论文只给出存在性构造，未提供可扩展的训练算法来从数据中学习这些参数。
+- 可继续追问：论文如何在不把邻接矩阵放入输入特征的情况下让 Transformer 访问图结构？
+- 可继续追问：为什么条件选择函数需要参数 Ω，它如何同时决定可模拟的图规模与算法正确性？
+- 可继续追问：作者为何认为即使存在可模拟参数，梯度训练也难以恢复它们？这对神经算法推理的泛化意味着什么？
+
+## [[Papers/2402.04029\|Positive concave deep equilibrium models]]
+
+- 作者局限：方法因权重非负约束与凹激活函数而显得受限，但作者认为这些限制是获得不动点唯一性与迭代收敛保证所必需的。
+- 作者局限：理论仅保证几何收敛，而第 5.3 节的经验收敛分析提示实际收敛速率可能为线性，更强收敛速率的保证留作未来工作。
+- 作者局限：作者将削弱 pcDEQ 构造假设、纳入更广类别的权重算子与激活函数列为未来方向，说明当前框架尚未覆盖这些情形。
+- Wiki 推断：实验仅覆盖 MNIST、SVHN、CIFAR-10 三个图像分类数据集，未涉及语言建模、检测、分割等 DEQ 常见应用，结论的跨任务泛化性未被检验。
+- Wiki 推断：基线结果直接引用 Dupont et al. (2019) 与 Winston & Kolter (2020) 的报道数值，而非在同一实验条件下重跑，比较公平性受原始设置差异影响。
+- Wiki 推断：pcDEQ 的精度优势并非在所有设置下都成立，例如 SVHN 上单卷积 pcDEQ 低于 monDEQ-MT，说明优势依赖架构规模与激活函数选择。
+- Wiki 推断：非负权重通过反向传播后截断负值实现，该投影操作对优化动态的影响未被理论分析。
+- 可继续追问：标准干扰（SI）映射的定义包含哪两个性质？为什么正凹映射是 SI 映射的子类，而非负凹映射一般不是？
+- 可继续追问：pcDEQ-1 与 pcDEQ-2 在输入符号条件和允许的激活函数上有何区别？这些区别如何对应 Lemma 4.2 的两个充分条件？
+- 可继续追问：为什么作者在实验中刻意不使用 Anderson 加速或 Broyden 方法？这与本文理论保证的边界有何关系？
+
+## [[Papers/2402.13572\|AlgoFormer: An Efficient Transformer Framework with Algorithmic Structures]]
 
 - 作者局限：设计依赖任务先验知识，对无结构的语言任务可能难以设计最优架构。
 - 作者局限：更复杂的算法结构（如嵌套循环）会增加训练难度和计算成本。
@@ -119,7 +449,7 @@
 - 可继续追问：AlgoFormer 的训练策略如何利用多个循环迭代的损失？
 - 可继续追问：在哪些实验条件下 AlgoFormer 优于基线，哪些条件下不占优势？
 
-## [[Papers/2405.16039|MoEUT: Mixture-of-Experts Universal Transformers]]
+## [[Papers/2405.16039\|MoEUT: Mixture-of-Experts Universal Transformers]]
 
 - 作者局限：当前MoE实现使用Triton内核，训练速度比标准Transformer慢1.5-2倍。
 - 作者局限：实验规模有限，未进行大规模训练。
@@ -130,7 +460,7 @@
 - 可继续追问：MoEUT在哪些实验设置下优于标准Transformer？其优势的规模依赖性如何？
 - 可继续追问：MoEUT的专家选择机制在不同层和上下文中表现出哪些动态特性？
 
-## [[Papers/2409.15647|Looped Transformers for Length Generalization]]
+## [[Papers/2409.15647\|Looped Transformers for Length Generalization]]
 
 - 作者局限：n-RASP-L定义不支持多个循环串联的任务。
 - 作者局限：直接循环训练在步数过大时计算成本高。
@@ -143,7 +473,7 @@
 - 可继续追问：本文提出的FOP训练与传统的NTP有何不同？为什么FOP有助于长度泛化？
 - 可继续追问：在推理时，如何决定循环步数？最大置信度准则的原理是什么？
 
-## [[Papers/2410.01405|On Expressive Power of Looped Transformers: Theoretical Analysis and Enhancement via Timestep Encoding]]
+## [[Papers/2410.01405\|On Expressive Power of Looped Transformers: Theoretical Analysis and Enhancement via Timestep Encoding]]
 
 - 作者局限：分析仅限于单层循环Transformer，多层架构的扩展是开放问题。
 - 作者局限：理论分析未考虑层归一化，且构造性证明依赖softmax近似hardmax。
@@ -153,7 +483,44 @@
 - 可继续追问：本文定义的三种连续性模量分别刻画了函数的哪些变化？
 - 可继续追问：时间步调制如何从理论上消除权重共享带来的记忆误差？
 
-## [[Papers/2410.20672|Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA]]
+## [[Papers/2410.08292\|Can Looped Transformers Learn to Implement Multi-step Gradient Descent for In-context Learning?]]
+
+- 作者局限：理论分析限于线性注意力、线性回归与高斯数据分布，未处理注意力层中的非线性。
+- 作者局限：n 接近或小于 d 时的收敛性仅有实验观察，尚无理论证明。
+- 作者局限：测试时循环超过训练循环数仍能持续改善损失这一经验现象尚缺乏理论解释。
+- Wiki 推断：理论结论仅覆盖线性自注意力与线性回归，不能直接外推到含 softmax 非线性或一般任务分布的 Transformer。
+- Wiki 推断：收敛性证明依赖 Σ*=I 与 u=0 的初始化/约束条件，对一般协方差与任意初始化的收敛性未在定理中覆盖。
+- Wiki 推断：实验规模较小（d=10、合成高斯数据），未报告真实语言任务或大规模模型上的验证。
+- 可继续追问：循环 Transformer 与多层非循环 Transformer 在参数共享和表达能力上有何区别？
+- 可继续追问：为什么梯度支配条件能够在非凸损失下保证梯度流收敛？其幂次 (2L-1)/L 与循环数 L 有何关系？
+- 可继续追问：定理 3.2 中 A^opt 接近 Σ*^{-1} 的误差项 δ 随样本数 n 增大而减小，这对实际训练需要多少上下文样本有何启示？
+
+## [[Papers/2410.11268\|Bypassing the Exponential Dependency: Looped Transformers Efficiently Learn In-context by Multi-step Gradient Descent]]
+
+- 作者局限：实验仅为初步的合成数据实验，用于验证理论分析，未涉及真实大语言模型或真实任务。
+- 作者局限：理论分析限定在线性循环 Transformer 与线性向量生成任务（与线性回归对偶）上，且要求输入数据条件数为常数。
+- Wiki 推断：理论结论依赖线性注意力、线性向量生成任务与常数条件数假设，向非线性注意力、非线性任务及病态数据的推广未在本文中给出证据。
+- Wiki 推断：实验仅覆盖 d=4、n∈{16,32,64,128}、T=200 的合成高斯数据，未报告真实 LLM 推理或下游任务上的效果。
+- Wiki 推断：论文只与 [GSR+24] 的误差界做了理论对比，未与其他循环 Transformer 的 ICL 理论工作在统一实验条件下比较。
+- 可继续追问：线性循环 Transformer 的单层注意力输出为什么可以写成与梯度下降更新式相近的形式？
+- 可继续追问：条件数 κ 如何进入误差界 \|α\|·exp(−T/(2κ))，为什么 κ 为常数时误差随 T 指数衰减？
+- 可继续追问：本文的误差界与 [GSR+24] 的 8Td²2^{2T}/√n 在 T 增大时的行为有何本质差异，实验如何支持本文结论？
+
+## [[Papers/2410.15059\|Deep Equilibrium Algorithmic Reasoning]]
+
+- 作者局限：对齐算法仍可改进，以缩小 Prim 与二分搜索的差距。
+- 作者局限：需要更好的模型选择方法来判断哪些 DEAR 在 OOD 上表现好。
+- 作者局限：CGP 可能导致过拟合，可能需要图重连技术。
+- 作者局限：顺序算法可能需要算法对齐的不动点判据以提升 OOD 泛化。
+- Wiki 推断：实验仅覆盖 CLRS-30 的十个关键算法，未验证全部 30 个算法上的普适性。
+- Wiki 推断：二分搜索任务上 DEAR 明显过拟合，说明平衡求解对数值比较类任务未必稳定。
+- Wiki 推断：CGP 在 DFS/SCC 等任务上反而降低精度，图重连策略的收益依赖任务。
+- Wiki 推断：对齐损失从未降到零，说明 DEAR 轨迹与 NAR 轨迹的对应仍不完美。
+- 可继续追问：DEAR 与标准 NAR 在训练和推理流程上的关键区别是什么？
+- 可继续追问：为什么作者要用指称语义和域理论来论证平衡求解的合理性？
+- 可继续追问：在哪些算法上 DEAR 的优势最明显、哪些任务上反而失败，可能原因是什么？
+
+## [[Papers/2410.20672\|Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA]]
 
 - 作者局限：吞吐提升是基于oracle-exiting的模拟，实际部署需要基于置信度的早退出算法。
 - 作者局限：松弛模型在批处理推理中计算多个LoRA模块存在开销，当前合并LoRA权重引入冗余。
@@ -165,7 +532,18 @@
 - 可继续追问：Stepwise和Average初始化方法分别适用于哪种递归模型？为什么？
 - 可继续追问：连续深度批处理如何利用递归结构提升吞吐？其理论加速的前提是什么？
 
-## [[Papers/2502.05171|Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach]]
+## [[Papers/2410.21698\|On the Role of Depth and Looping for In-Context Learning with Task Diversity]]
+
+- 作者局限：研究局限于简化的上下文线性回归设定，尚未扩展到推理等其他任务。
+- 作者局限：自适应深度与损失单调性仅作为初步观察，作者认为值得未来进一步研究。
+- Wiki 推断：理论分析主要针对线性注意力或受限注意力结构，对完整非线性 Transformer 的适用性未在实验中验证。
+- Wiki 推断：实验仅在线性回归的合成高斯数据上进行，未涉及真实语言或视觉任务。
+- Wiki 推断：Looped Transformer 的鲁棒性结论依赖训练分布满足右散布（right-spread-out）假设，该假设在一般预训练分布中是否成立未讨论。
+- 可继续追问：任务多样化线性回归与以往单任务高斯 ICL 设定有何本质区别，为什么常数层不再足够？
+- 可继续追问：本文如何用 Chebyshev 多项式构造匹配下界的上界，受限注意力与无限制注意力的下界为何不同？
+- 可继续追问：为什么权重共享（Looped）反而能同时带来表达力和鲁棒性？右散布假设在其中起什么作用？
+
+## [[Papers/2502.05171\|Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach]]
 
 - 作者局限：模型仍是概念验证，训练运行受限于计算和时间，数据混合未经消融。
 - 作者局限：由于计算限制，未能对数据混合进行消融。
@@ -178,7 +556,7 @@
 - 可继续追问：本文如何训练循环深度模型？训练目标中的随机循环次数和截断反向传播有何作用？
 - 可继续追问：实验结果表明循环深度在哪些任务上提升最明显？为什么？
 
-## [[Papers/2502.07827|Implicit Language Models are RNNs: Balancing Parallelization and Expressivity]]
+## [[Papers/2502.07827\|Implicit Language Models are RNNs: Balancing Parallelization and Expressivity]]
 
 - 作者局限：自迭代引入额外计算成本，可能仅在需要长序列状态追踪的特定问题上摊销。
 - 作者局限：隐式模型在WINOGRANDE和OPENBOOKQA任务上表现不如显式模型。
@@ -189,7 +567,7 @@
 - 可继续追问：隐式SSM在S5字问题上的表现如何？为什么传统SSM无法解决？
 - 可继续追问：隐式模型在自然语言任务上的优势体现在哪些方面？其局限性是什么？
 
-## [[Papers/2502.17416|Reasoning with Latent Thoughts: On the Power of Looped Transformers]]
+## [[Papers/2502.17416\|Reasoning with Latent Thoughts: On the Power of Looped Transformers]]
 
 - 作者局限：测试的推理问题有限，未涵盖多模态和常识推理等。
 - 作者局限：对推理问题的形式化定义仍是一个开放问题。
@@ -201,7 +579,7 @@
 - 可继续追问：论文中如何通过实验和理论证明循环模型在推理任务上的有效性？
 - 可继续追问：循环启发的正则化是如何工作的？它如何在不损害困惑度的情况下提升推理性能？
 
-## [[Papers/2506.21734|Hierarchical Reasoning Model]]
+## [[Papers/2506.21734\|Hierarchical Reasoning Model]]
 
 - 作者局限：HRM内部实现的推理算法尚不明确，可视化仅提供初步观察。
 - 作者局限：维度层级与性能之间的因果关系尚未证实，证据是相关性的。
@@ -214,7 +592,7 @@
 - 可继续追问：一步梯度近似如何基于DEQ的隐函数定理推导，其与BPTT相比有何优势？
 - 可继续追问：HRM在ARC、Sudoku和Maze任务上的表现如何支持其声称的通用计算能力？
 
-## [[Papers/2507.02199|Latent Chain-of-Thought? Decoding the Depth-Recurrent Transformer]]
+## [[Papers/2507.02199\|Latent Chain-of-Thought? Decoding the Depth-Recurrent Transformer]]
 
 - 作者局限：结果不能完全排除潜在CoT的存在，可能比所用工具能检测到的更微妙或更分布式。
 - Wiki 推断：实验仅基于Huginn-3.5B模型和算术/数学推理任务，结论可能不适用于其他深度循环架构或更广泛的任务类型。
@@ -223,7 +601,7 @@
 - 可继续追问：Logit Lens和Coda Lens在探测深度循环Transformer时为何会出现不一致？
 - 可继续追问：本文的实验结果对设计具有潜在推理能力的循环架构有何启示？
 
-## [[Papers/2507.07996|Skip a Layer or Loop it? Test-Time Depth Adaptation of Pretrained LLMs]]
+## [[Papers/2507.07996\|Skip a Layer or Loop it? Test-Time Depth Adaptation of Pretrained LLMs]]
 
 - 作者局限：作者未明确列出局限性，但提到OLMoE的绝对改进较小，可能因为其已有稀疏专家选择。
 - Wiki 推断：实验仅在数学和常识推理基准（ARC、DART-Math）上评估，未涵盖其他任务类型（如代码、翻译、对话），因此CoLa的泛化性可能受限于这些领域。
@@ -233,7 +611,7 @@
 - 可继续追问：MCTS在CoLa搜索中扮演什么角色？其UCB目标函数如何平衡准确率和路径长度？
 - 可继续追问：实验结果表明CoLa在哪些任务上提升最大？为什么跳过和重复的组合优于单独使用？
 
-## [[Papers/2507.10524|Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation]]
+## [[Papers/2507.10524\|Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation]]
 
 - 作者局限：实验规模受限于1.7B参数，未在更大规模（如超过3B）上验证。
 - 作者局限：专家选择路由在训练后难以调整top-k容量，因为辅助损失使路由器输出几乎完美分离，限制了推理时容量调整的灵活性。
@@ -244,7 +622,20 @@
 - 可继续追问：递归级KV缓存与递归共享KV缓存各自的优缺点是什么？在什么场景下选择哪种策略？
 - 可继续追问：MoR在等FLOPs下如何实现比Vanilla更低的困惑度和更高的吞吐量？其局限性有哪些？
 
-## [[Papers/2509.23314|Two-Scale Latent Dynamics for Recurrent-Depth Transformers]]
+## [[Papers/2508.16745\|Beyond Memorization: Extending Reasoning Depth with Recurrence, Memory and Test-Time Compute Scaling]]
+
+- 作者局限：基准是确定性、完全可观测的合成环境，外部效度有限，可能不反映真实世界推理的模糊性与复杂性。
+- 作者局限：多数实验使用小模型，LLM 仅通过自然语言代理评测，覆盖有限。
+- 作者局限：精确匹配指标可能低估部分推理能力，评测流程引入少量抽取噪声。
+- 作者局限：仅探索部分训练与推理策略，基准成功不保证推理可解释或可泛化。
+- Wiki 推断：基准仅覆盖一维二值元胞自动机与群乘法两类合成任务，结论向自然语言多步推理迁移的强度未被本文实验直接检验。
+- Wiki 推断：ACT 的增益在 4 层小模型上测得，未报告更大模型或更长 rollout 下是否仍为约 +1 步。
+- Wiki 推断：GRPO 与 CoT 的深度扩展依赖可生成/可监督的中间 token，本文未评估无中间 token 预算时的替代方案。
+- 可继续追问：为什么用训练/测试规则不相交的 1dCA 能排除记忆？它如何把规则归纳与状态传播分开？
+- 可继续追问：固定深度 Transformer 在 k=1 与 k≥2 上的准确率差距说明了什么？增加层数与增加宽度为何效果不同？
+- 可继续追问：ACT、GRPO 与 token 级 CoT 分别以什么机制扩展有效推理深度？它们的增益边界在哪里？
+
+## [[Papers/2509.23314\|Two-Scale Latent Dynamics for Recurrent-Depth Transformers]]
 
 - 作者局限：证据是观察性的、基于迭代的，而非机制性的；PCA将几何降至2D；实验仅使用单个GPT-2规模模型和特定循环模式；测量在token上平均。
 - Wiki 推断：实验仅在GPT-2规模（12层）和FineWeb数据集上进行，未验证在更大模型或不同架构上的泛化性。
@@ -254,7 +645,7 @@
 - 可继续追问：加速度早停准则与步长范数和KL散度相比有哪些优势和劣势？
 - 可继续追问：作者承认了哪些局限性？这些局限性如何影响结论的普适性？
 
-## [[Papers/2510.04871|Less is More: Recursive Reasoning with Tiny Networks]]
+## [[Papers/2510.04871\|Less is More: Recursive Reasoning with Tiny Networks]]
 
 - 作者局限：并非所有设计选择在每个数据集上都是最优的，例如 MLP 在 Sudoku 上有效但在其他任务上不佳。
 - 作者局限：递归为何比使用更大更深的网络更有效仍缺乏理论解释。
@@ -266,7 +657,33 @@
 - 可继续追问：为什么 TRM 在 Sudoku 上使用 MLP 优于自注意力，但在 Maze 和 ARC 上相反？
 - 可继续追问：TRM 的深度监督和递归机制如何共同作用以提升泛化？
 
-## [[Papers/2510.24824|Parallel Loop Transformer for Efficient Test-Time Computation Scaling]]
+## [[Papers/2510.10089\|What Makes Looped Transformers Perform Better Than Non-Recursive Ones]]
+
+- 作者局限：理论分析基于单层线性注意力的简化模型，将共享河流上游的形式化证明从简化线性模型推广到深层非线性 Transformer 仍是未来工作。
+- 作者局限：River-U-Valley 与 River-V-Valley 两个景观猜想仅由经验观察驱动，尚未从递归架构严格推导出 Hessian 几何性质，形式化证明超出当前范围。
+- 作者局限：实际 GPT-2 模型上难以直接分析 Hessian，只能说明其表现与 River-V-Valley 猜想预测的优化优势一致。
+- Wiki 推断：理论结论依赖块结构二次损失、近似对角权重矩阵、PSD 等假设（Setting 1、Setting 2、Assumptions 2~6），这些假设在真实深层非线性模型中的满足程度未被验证。
+- Wiki 推断：实验规模有限，玩具模型为单层注意力、实际模型为 GPT-2 级别，任务限于合成 Markov 数据与五个算法推理任务，未覆盖大规模语言模型预训练或开放域推理。
+- Wiki 推断：SHIFT 的切换准则 SCP 含四个超参数（δ1、P、δ2、W），其敏感性分析仅在有限范围内进行，跨任务的最优配置未给出通用方案。
+- Wiki 推断：实际模型上从 Single-Attn 切换到 Looped-Attn 会造成明显的暂时准确率下降，论文仅定性归因于基础架构复杂度，未给出定量预测或缓解机制。
+- 可继续追问：论文用哪两个层级的经验观察来区分 Single-Attn 与 Looped-Attn 的学习过程？这些观察分别对应什么现象？
+- 可继续追问：River-U-Valley 与 River-V-Valley 在条件数、逆 Hessian 平均能量和优化动态上有何区别？为什么 V 形谷能带来更大的累积力？
+- 可继续追问：SHIFT 为什么先在 Single-Attn 上训练再切换到 Looped-Attn？SCP 切换准则依据什么信号，其理论依据（共享河流上游）是什么？
+
+## [[Papers/2510.14961\|Efficient Parallel Samplers for Recurrent-Depth Models]]
+
+- 作者局限：未实现批处理或连续批处理推理引擎，作者将其留作局限与未来工作。
+- 作者局限：采样器不减少 FLOPs，且 prelude/coda 成本与一次 recurrent block 相当，存在额外编解码开销；若收敛变慢还可能产生级联成本。
+- 作者局限：收敛性保证依赖 recurrent block 为收缩映射的假设，而大规模循环深度模型在实践中难以证明满足该假设。
+- 作者局限：模型仍是因果的，因此扩散模型非因果并行带来的优势尚未实现。
+- Wiki 推断：实验仅在 batch size 为 1 的单序列设置下测量，未验证高并发服务场景下的吞吐与显存表现。
+- Wiki 推断：加速效果依赖模型具备输入注入、稳健循环与 KV 共享等架构属性，对不满足条件的循环模型需重新训练，泛化性未在本文实验中覆盖。
+- Wiki 推断：评测仅覆盖 GSM8K、MATH500、HumanEval、MBPP 四个生成基准，未涉及长文本生成或更大规模模型。
+- 可继续追问：diffusion-forcing 采样器为什么能在每次前向传播中同时精化多个位置的潜在状态？
+- 可继续追问：输入注入、稳健循环和 KV 缓存共享这三个架构条件分别对采样器起什么作用？
+- 可继续追问：自适应退出阈值与最大波前大小如何影响速度—精度权衡，其理论依据是什么？
+
+## [[Papers/2510.24824\|Parallel Loop Transformer for Efficient Test-Time Computation Scaling]]
 
 - Wiki 推断：实验主要基于MoE和dense模型在通用语言理解和推理基准上的评估，未覆盖长文本生成、多模态或代码生成等场景，因此PLT在这些领域的泛化能力尚未验证。
 - Wiki 推断：PLT的跨循环并行依赖于解码时的内存受限特性，在计算受限（如高batch size）场景下，其延迟优势可能减弱，但文中实验显示高吞吐下仍有明显改进。
@@ -274,7 +691,7 @@
 - 可继续追问：KV缓存共享和G-SWA分别解决了什么问题，它们如何协同工作？
 - 可继续追问：PLT在相同参数和相同精度两种对比下分别展示了哪些效率优势？
 
-## [[Papers/2510.25741|Scaling Latent Reasoning via Looped Language Models]]
+## [[Papers/2510.25741\|Scaling Latent Reasoning via Looped Language Models]]
 
 - 作者局限：RLVR 对齐尝试未带来显著性能提升，主要原因是动态早期退出机制与现有推理基础设施不兼容。
 - 作者局限：循环深度外推性能在训练深度之后下降，模型未学会在超过训练步数时继续递归推理。
@@ -287,7 +704,7 @@
 - 可继续追问：熵正则化目标如何防止退出分布坍缩，并实现无偏深度探索？
 - 可继续追问：为什么 LoopLM 能提升知识操纵能力而不增加知识容量？请结合合成实验解释。
 
-## [[Papers/2511.07384|Teaching Pretrained Language Models to Think Deeper with Retrofitted Recurrence]]
+## [[Papers/2511.07384\|Teaching Pretrained Language Models to Think Deeper with Retrofitted Recurrence]]
 
 - 作者局限：训练深度循环模型比非循环模型更昂贵，因为每个参数需要更多FLOPs。
 - 作者局限：如何构建能在测试时循环更深以解决更难问题的模型仍未解决。
@@ -301,7 +718,7 @@
 - 可继续追问：本文提出的“循环改造”方法包括哪些关键步骤？请解释模型手术、循环次数课程和数据课程的作用。
 - 可继续追问：根据实验结果，深度循环模型在哪些任务上表现优于非循环模型？其局限性有哪些？
 
-## [[Papers/2511.08577|Think-at-Hard: Selective Latent Iterations to Improve Reasoning Language Models]]
+## [[Papers/2511.08577\|Think-at-Hard: Selective Latent Iterations to Improve Reasoning Language Models]]
 
 - 作者局限：与官方 Qwen3 模型相比，本文模型仅使用公开数据上的 SFT，可能性能有差异。
 - 作者局限：当前实现未在系统层面优化，动态控制流的 Python 实现导致 LoRA 切换和簿记开销较高。
@@ -312,7 +729,7 @@
 - 可继续追问：双因果注意力与标准因果注意力有何不同？它如何实现跨深度信息流且保持并行训练？
 - 可继续追问：TaH 的两阶段训练方案如何解耦骨干模型与迭代决策器的学习？与端到端联合训练相比有何优势？
 
-## [[Papers/2512.14693|Universal Reasoning Model]]
+## [[Papers/2512.14693\|Universal Reasoning Model]]
 
 - 作者局限：非线性消融中未移除RMSNorm和注意力点积交互，因其难以移除或影响训练稳定性。
 - Wiki 推断：实验仅在ARC-AGI和Sudoku等抽象推理任务上验证，未涉及自然语言推理或大规模语言建模，因此URM在更广泛任务上的泛化能力未知。
@@ -321,7 +738,20 @@
 - 可继续追问：ConvSwiGLU模块如何增强模型的非线性表达能力？
 - 可继续追问：截断反向传播在训练中起什么作用？其截断长度如何影响性能？
 
-## [[Papers/2601.21582|Depth-Recurrent Attention Mixtures: Giving Latent Reasoning the Attention it Deserves]]
+## [[Papers/2601.10679\|Are Your Reasoning Models Reasoning or Guessing? A Mechanistic Analysis of Hierarchical Reasoning Models]]
+
+- 作者局限：作者指出，说 HRM 实际在优化所定义的冲突误差度量还为时过早，这只是理解 HRM 的新视角，值得未来研究。
+- 作者局限：分析主要基于 HRM 的递归机制，实验集中在 HRM 上；作者只是推测该分类框架可推广到大多数递归模型。
+- 作者局限：在隐空间任意方向扰动 z 通常会破坏隐状态连贯性、导致不稳定行为，因此只能采用输入空间与参数空间的间接扰动。
+- Wiki 推断：主要实验集中在 Sudoku-Extreme 与 Maze-Hard 两类结构化谜题，尚不足以证明“猜测而非推理”的结论可推广到语言或开放域推理任务。
+- Wiki 推断：输入扰动依赖数独等价变换（如 relabeling）这类任务特定对称性，迁移到其他任务需要重新设计对应变换。
+- Wiki 推断：模型自举需要保留训练后半段多个检查点并做多次前向与多数投票，推理与存储开销随集成规模增长。
+- Wiki 推断：固定点违反的量化（约 75% 稳定性）来自极简数独探测，其数值未必适用于其他难度分布或数据集。
+- 可继续追问：HRM 的固定点性质是什么？为什么一步梯度近似依赖它？
+- 可继续追问：为什么单样本损失曲线上的“平台期后突然下降”会支持“猜测而非推理”的解释？
+- 可继续追问：数据增强、输入扰动与模型自举分别作用于哪个空间，它们为何能提升准确率？
+
+## [[Papers/2601.21582\|Depth-Recurrent Attention Mixtures: Giving Latent Reasoning the Attention it Deserves]]
 
 - 作者局限：对于浅层模型（深度≤16），DR可能优于DR+DA，DA在更深模型中更有效，但需要更严格的缩放定律。
 - 作者局限：DA存在内存移动开销，但通过使用单头DA保持较小。
@@ -334,7 +764,18 @@
 - 可继续追问：深度注意力（DA）如何缓解隐藏尺寸瓶颈？其实现中如何利用KV缓存和RoPE？
 - 可继续追问：论文如何确保FLOP、参数和内存的公平比较？这种匹配对结论有何影响？
 
-## [[Papers/2602.05999|On the Role of Computation in Reinforcement Learning]]
+## [[Papers/2602.02156\|LoopViT: Scaling Visual ARC with Looped Transformers]]
+
+- 作者局限：原文未明确说明作者承认的局限；结论仅称希望 Loop-ViT 成为未来更复杂推理任务的强基线。
+- Wiki 推断：评测集中于 ARC-AGI-1/2 网格谜题，未给出其他视觉推理或真实图像任务的证据，泛化范围有限。
+- Wiki 推断：动态退出的阈值 τ=0.05 与 T_max 区间为人工设定，原文未报告阈值敏感性分析。
+- Wiki 推断：依赖每任务 TTT 微调与增强，推理成本与任务适配流程未与基线做等条件对比。
+- Wiki 推断：训练使用固定展开步数、推理才启用动态退出，训练与推理的停止机制不一致可能带来分布差异，原文未量化。
+- 可继续追问：Loop-ViT 的状态更新公式 z_{t+1}=M_θ(z_t+e_t) 中，步嵌入 e_t 起什么作用，推理超出训练步数时如何处理？
+- 可继续追问：Heterogeneous ConvGLU 为什么对任务 token 和图像 token 采用不同的处理路径？
+- 可继续追问：熵阈值退出与 ACT/PonderNet 的软停止在监督信号和参数开销上有何本质区别？
+
+## [[Papers/2602.05999\|On the Role of Computation in Reinforcement Learning]]
 
 - 作者局限：使用固定数量的循环步数，未演示自适应计算量。
 - 作者局限：未探索基于Transformer的架构。
@@ -346,7 +787,7 @@
 - 可继续追问：Policy Hierarchy Theorem 和 Long Horizon Generalization 定理的核心结论是什么？
 - 可继续追问：IRU架构如何实现可变计算？实验如何支持理论？
 
-## [[Papers/2602.07845|Recurrent-Depth VLA: Implicit Test-Time Compute Scaling of Vision-Language-Action Models via Latent Iterative Reasoning]]
+## [[Papers/2602.07845\|Recurrent-Depth VLA: Implicit Test-Time Compute Scaling of Vision-Language-Action Models via Latent Iterative Reasoning]]
 
 - 作者局限：深度泛化边界：超过最优迭代次数后，性能可能饱和或下降。
 - 作者局限：未对模型进行超参数优化，使用较小骨干（0.5B），预期更大规模可提升性能。
@@ -358,7 +799,7 @@
 - 可继续追问：文中提出的自适应停止准则（基于KL散度）是如何工作的？它如何平衡性能与效率？
 - 可继续追问：RD-VLA在LIBERO和CALVIN基准上的实验结果如何支持其声称的优势？
 
-## [[Papers/2602.08864|Understanding Dynamic Compute Allocation in Recurrent Transformers]]
+## [[Papers/2602.08864\|Understanding Dynamic Compute Allocation in Recurrent Transformers]]
 
 - 作者局限：在自然语言任务中，计算分配难以解释，且与简单任务复杂度概念不相关。
 - 作者局限：自适应计算并未带来算法泛化，模型在未见输入尺寸上表现不佳。
@@ -369,7 +810,7 @@
 - 可继续追问：为什么计算分配与复杂度对齐并不保证算法泛化？
 - 可继续追问：在自然语言任务中，为什么计算分配难以解释？
 
-## [[Papers/2602.09080|Looping Back to Move Forward: Recursive Transformers for Efficient and Flexible Large Multimodal Models]]
+## [[Papers/2602.09080\|Looping Back to Move Forward: Recursive Transformers for Efficient and Flexible Large Multimodal Models]]
 
 - 作者局限：作者未在原文中明确列出局限性，但指出递归步数超过 2 时在多数基准上收益递减，且训练数据和目标并非针对幻觉缓解设计。
 - Wiki 推断：实验仅在单一基础模型（Ming-Lite-Omni）和 8 个视觉-语言基准上进行，未验证在其他 LMM 架构或更多样化任务上的泛化性。
@@ -379,7 +820,7 @@
 - 可继续追问：单调递归损失是如何定义的？它如何保证性能随递归深度单调提升？
 - 可继续追问：根据实验结果，递归步数对模型性能有何影响？在哪些任务上递归深度增加反而有益？
 
-## [[Papers/2602.10520|Prioritize the Process, Not Just the Outcome: Rewarding Latent Thought Trajectories Improves Reasoning in Looped Language Models]]
+## [[Papers/2602.10520\|Prioritize the Process, Not Just the Outcome: Rewarding Latent Thought Trajectories Improves Reasoning in Looped Language Models]]
 
 - 作者局限：RLTT 需要保留每循环的 log-probabilities，增加内存占用，限制每 GPU 可打包的 token 数。
 - 作者局限：RLTT 仅适用于循环架构，不适用于标准非循环架构。
@@ -391,7 +832,7 @@
 - 可继续追问：RLTT 的三种循环权重策略分别是什么？它们对性能有何影响？
 - 可继续追问：RLTT 在受限推理预算下为何更鲁棒？请结合理论分析说明。
 
-## [[Papers/2602.11451|LoopFormer: Elastic-Depth Looped Transformers for Latent Reasoning via Shortcut Modulation]]
+## [[Papers/2602.11451\|LoopFormer: Elastic-Depth Looped Transformers for Latent Reasoning via Shortcut Modulation]]
 
 - 作者局限：全局（序列级）而非实例或 token 自适应的预算分配。
 - 作者局限：多轨迹一致性训练增加了训练开销（约 1.5 倍 FLOPs）。
@@ -403,7 +844,7 @@
 - 可继续追问：捷径一致性训练在训练和推理中分别起什么作用？
 - 可继续追问：实验如何证明 LoopFormer 避免了表示崩溃并提升了推理性能？
 
-## [[Papers/2602.11698|SpiralFormer: Looped Transformers Can Learn Hierarchical Dependencies via Multi-Resolution Recursion]]
+## [[Papers/2602.11698\|SpiralFormer: Looped Transformers Can Learn Hierarchical Dependencies via Multi-Resolution Recursion]]
 
 - 作者局限：无重叠因果设置（s_t ≥ g_t）会降低质量，但提供部署时流水线机会，缩小质量差距并保持并行性仍是开放方向。
 - Wiki 推断：实验仅在语言建模和下游任务上评估，未涉及其他模态或任务类型，因此多分辨率递归的通用性尚未验证。
@@ -413,7 +854,7 @@
 - 可继续追问：多分辨率递归如何诱导跨循环的功能特化？
 - 可继续追问：循环比例对模型性能有何影响？
 
-## [[Papers/2603.01914|AdaPonderLM: Gated Pondering Language Models with Token-Wise Adaptive Depth]]
+## [[Papers/2603.01914\|AdaPonderLM: Gated Pondering Language Models with Token-Wise Adaptive Depth]]
 
 - 作者局限：方法对 λ 和 k 的选择敏感。
 - 作者局限：实验限于相对较小的语言模型和数据集，扩展到全规模预训练尚未充分验证。
@@ -425,7 +866,19 @@
 - 可继续追问：与固定深度循环模型相比，AdaPonderLM 在推理效率和性能上取得了怎样的权衡？实验证据是什么？
 - 可继续追问：作者指出了哪些局限性？你认为这些局限性对实际应用有何影响？
 
-## [[Papers/2603.04971|Mixture of Universal Experts: Scaling Virtual Width via Depth-Width Transformation]]
+## [[Papers/2603.02193\|Symbol-Equivariant Recurrent Reasoning Models]]
+
+- 作者局限：全文仅使用 2M 参数的 SE-RRM，远少于 TRM（7M）与 HRM（27M），参数减少可部分抵消训练与推理时增加的计算和内存复杂度。
+- 作者局限：SE-RRM 的计算复杂度为 O(I²K + K²I)、内存 O(IK)，当 K≫I 时由 O(K²I) 主导，可能使 SE-RRM 不实用。
+- Wiki 推断：16×16 与 25×25 数独上 FSR 为 0，说明外推仅体现在部分单元格准确率上，尚未真正求解更大规模问题。
+- Wiki 推断：ARC-AGI-2 上 SE-RRM（7.1%）略低于 TRM（7.8%），作者所称竞争力主要来自 ARC-AGI-1 与参数效率，而非全面超越。
+- Wiki 推断：符号等变在 Maze 这类符号语义不等价的任務上必须关闭，方法适用范围受任务符号对称性假设约束。
+- Wiki 推断：实验仅覆盖数独、ARC-AGI、迷宫三类网格任务，未验证其他结构化推理领域。
+- 可继续追问：SE-RRM 的符号嵌入张量 D×I×K 与普通 RRM 的 D×I 嵌入有何区别，为什么前者能保证符号等变？
+- 可继续追问：为什么 HRM/TRM 无法外推到 16×16 和 25×25 数独，而 SE-RRM 可以？
+- 可继续追问：在 Maze 任务上作者为何主动打破符号等变，这说明了符号等变方法的什么适用边界？
+
+## [[Papers/2603.04971\|Mixture of Universal Experts: Scaling Virtual Width via Depth-Width Transformation]]
 
 - Wiki 推断：实验主要基于中等规模模型（160M-700M）和少量公开检查点，未在更大规模（如数十亿参数）上验证，其可扩展性可能受限。
 - Wiki 推断：论文未报告推理时的实际延迟或吞吐量，仅声称激活参数不变，但通用路由器的额外计算可能影响效率。
@@ -433,7 +886,7 @@
 - 可继续追问：交错旋转拓扑和UELB分别解决什么问题？它们如何协同工作？
 - 可继续追问：渐进式热启动策略的步骤是什么？为什么需要课程式logit抑制？
 
-## [[Papers/2603.05234|Recursive Inference Machines for Neural Reasoning]]
+## [[Papers/2603.05234\|Recursive Inference Machines for Neural Reasoning]]
 
 - 作者局限：TabRIM的正确性依赖于三个假设：发射模型准确编码噪声领域知识、迭代次数足够使Gibbs采样收敛、TabPFN准确建模全条件分布。
 - 作者局限：RIMformer在Sudoku Extreme上性能下降，可能因高容量Transformer重加权器对简单约束过拟合。
@@ -443,7 +896,7 @@
 - 可继续追问：RIMA和RIMformer在重加权机制上有何不同？为什么动态重加权在Sudoku上优于静态？
 - 可继续追问：TabRIM如何利用Gibbs采样思想处理噪声表格数据？其理论保证依赖哪些假设？
 
-## [[Papers/2603.08082|Tiny Autoregressive Recursive Models]]
+## [[Papers/2603.08082\|Tiny Autoregressive Recursive Models]]
 
 - 作者局限：结果是基于“微小”模型和小数据规模，可能不适用于更大的自回归递归模型。
 - 作者局限：学习动态对超参数和训练设置非常敏感。
@@ -453,7 +906,7 @@
 - 可继续追问：作者如何将TRM机制适配到自回归设置？他们解决了哪些挑战？
 - 可继续追问：根据实验结果，为什么自回归TRM未能提供一致收益？作者对此提出了哪些可能解释？
 
-## [[Papers/2603.08391|Adaptive Loops and Memory in Transformers: Think Harder or Know More?]]
+## [[Papers/2603.08391\|Adaptive Loops and Memory in Transformers: Think Harder or Know More?]]
 
 - 作者局限：实验规模较小（约200M参数，12层，14B tokens），结论是否适用于数十亿参数规模尚不清楚。
 - 作者局限：数学评估使用BPB而非准确率，限制了对推理能力的强声明。
@@ -465,7 +918,7 @@
 - 可继续追问：局部记忆与全局记忆在功能上有何区别？门控偏置初始化如何影响模型性能？
 - 可继续追问：根据实验结果，循环和记忆分别对哪些任务更有效？作者如何解释这一现象？
 
-## [[Papers/2603.19714|LoopRPT: Reinforcement Pre-Training for Looped Language Models]]
+## [[Papers/2603.19714\|LoopRPT: Reinforcement Pre-Training for Looped Language Models]]
 
 - 作者局限：未来工作包括扩展到更大规模和更广泛的数据混合，以及提高早退校准在分布偏移下的鲁棒性。
 - Wiki 推断：实验仅在OMNI-MATH数据集上训练，且模型规模限于1.4B和2.6B，未验证在更大规模或更通用语料上的有效性。
@@ -474,7 +927,7 @@
 - 可继续追问：EMA教师和噪声潜在rollout在提供逐步奖励和稳定训练中起什么作用？
 - 可继续追问：LoopRPT的消融实验揭示了哪些组件对准确率和效率的关键贡献？
 
-## [[Papers/2603.21676|Thinking Deeper, Not Longer: Depth-Recurrent Transformers for Compositional Generalization]]
+## [[Papers/2603.21676\|Thinking Deeper, Not Longer: Depth-Recurrent Transformers for Compositional Generalization]]
 
 - 作者局限：模型规模较小（<1M参数）。
 - 作者局限：感知接口是手动设计的。
@@ -486,7 +939,19 @@
 - 可继续追问：在三个任务中观察到的计算前沿现象有何不同？为什么图任务精确但脆弱，逻辑任务近似但鲁棒？
 - 可继续追问：中间监督为何会导致捷径学习？静默思考如何避免这一问题？
 
-## [[Papers/2604.07822|Loop, Think, & Generalize: Implicit Reasoning in Recurrent-Depth Transformers]]
+## [[Papers/2603.29057\|LA-Sign: Looped Transformers with Geometry-aware Alignment for Skeleton-based Sign Language Recognition]]
+
+- 作者局限：自适应 Lorentz 变体相比静态 Lorentz 出现轻微性能下降，作者归因于在 Lorentz 约束形式下动态调整曲率参数可能带来的优化不稳定或数值精度挑战。
+- 作者局限：额外特征注入实验显示，注入随机噪声或时序特征会破坏循环间的潜在连续性、削弱跨迭代表示整合，因此模型主要依赖内部自洽精炼而非外部扰动。
+- Wiki 推断：实验仅覆盖 WLASL 与 MSASL 两个骨架式孤立手语识别基准，未在连续手语识别或手语翻译任务上验证，跨任务泛化性未知。
+- Wiki 推断：所有对比均在 pose-only 设置下进行，未评估与 RGB 或多模态输入的融合效果，结论不能直接外推到多模态场景。
+- Wiki 推断：循环次数与唯一层数的组合仅在 2/4/6 层与 2/3/6 次循环的小范围内搜索，更优的深度-循环配比未被系统探索。
+- Wiki 推断：依赖 RTM-Pose 提取的 69 关键点骨架，骨架质量与关键点配置变化对性能的影响未做敏感性分析。
+- 可继续追问：LA-Sign 中“循环深度”与“层堆叠深度”在参数数量和计算深度上分别如何对应？
+- 可继续追问：为什么作者在几何感知对齐中跳过初始状态 i=0，并对仅编码器循环的中间解码梯度做 detach？
+- 可继续追问：从 Table 1 的消融看，循环机制与自适应 Poincaré 几何各自的贡献如何区分，二者是否存在交互作用？
+
+## [[Papers/2604.07822\|Loop, Think, & Generalize: Implicit Reasoning in Recurrent-Depth Transformers]]
 
 - 作者局限：实验仅覆盖单一隐式推理任务族，未涵盖现代语言模型相关的全部推理问题。
 - 作者局限：实验规模较小，结果可能无法直接外推到现代LLM。
@@ -499,7 +964,7 @@
 - 可继续追问：循环深度Transformer如何通过共享层迭代实现系统泛化？其训练动态有何特点？
 - 可继续追问：深度外推中，训练时迭代次数和推理时迭代次数分别起什么作用？过度思考现象如何影响性能？
 
-## [[Papers/2604.09168|ELT: Elastic Looped Transformers for Visual Generation]]
+## [[Papers/2604.09168\|ELT: Elastic Looped Transformers for Visual Generation]]
 
 - 作者局限：当唯一层数N过小时（如1N×32L），单层表示能力不足，无论循环次数多少性能都差。
 - 作者局限：当推理循环数显著超过训练最大循环数时，质量可能下降。
@@ -511,7 +976,7 @@
 - 可继续追问：ILSD的训练目标包含哪些部分？为什么学生路径是教师路径的前缀？
 - 可继续追问：在图像和视频生成实验中，ELT相比基线取得了哪些具体改进？
 
-## [[Papers/2604.09870|Relational Preference Encoding in Looped Transformer Internal States]]
+## [[Papers/2604.09870\|Relational Preference Encoding in Looped Transformer Internal States]]
 
 - 作者局限：所有实验仅使用Ouro-2.6B-Thinking，缺乏跨架构验证。
 - 作者局限：HH-RLHF数据集存在25-30%的标注者分歧，可能影响结果解释。
@@ -524,7 +989,7 @@
 - 可继续追问：论文中提到的“关系性偏好编码”是什么意思？如何通过实验验证？
 - 可继续追问：勘误中提到的评估错误（E1、E2、E3）分别是什么？它们如何影响原始结论？
 
-## [[Papers/2604.11279|A Deep Equilibrium Network for Hyperspectral Unmixing]]
+## [[Papers/2604.11279\|A Deep Equilibrium Network for Hyperspectral Unmixing]]
 
 - 作者局限：原文未明确说明局限。
 - Wiki 推断：实验仅在合成数据和两个真实数据集（Samson、Apex）上进行，未在更大规模或更多样化的高光谱数据集上验证，其泛化性可能受限。
@@ -533,7 +998,7 @@
 - 可继续追问：为什么用可训练卷积网络替代梯度算子能够捕获光谱-空间信息？其网络结构如何设计？
 - 可继续追问：DEQ-Unmix如何通过隐式微分实现常数内存反向传播？与展开方法相比有何优势？
 
-## [[Papers/2604.11791|A Mechanistic Analysis of Looped Reasoning Language Models]]
+## [[Papers/2604.11791\|A Mechanistic Analysis of Looped Reasoning Language Models]]
 
 - 作者局限：仅关注循环循环，不适用于顺序循环（多个独立循环块）。
 - 作者局限：未从分析上解释为何某些架构选择导致稳定不动点，也未判断稳定行为对推理任务是否有利。
@@ -543,7 +1008,7 @@
 - 可继续追问：输入注入和归一化结构如何影响循环模型的不动点收敛？
 - 可继续追问：循环模型中的推理阶段如何自组织形成？与训练偏差有何关系？
 
-## [[Papers/2604.12946|Parcae: Scaling Laws For Stable Looped Language Models]]
+## [[Papers/2604.12946\|Parcae: Scaling Laws For Stable Looped Language Models]]
 
 - 作者局限：缩放定律观察仅限于小规模架构，未验证大规模 FLOP 预算下的表现。
 - 作者局限：随着 μ_rec 增加，测试时达到同等质量所需的步数增加，需要研究减少推理步数的技术。
@@ -554,7 +1019,7 @@
 - 可继续追问：Parcae 的训练缩放定律表明，在固定 FLOP 预算下，最优的循环深度和 token 数遵循什么关系？
 - 可继续追问：测试时循环深度的缩放规律是什么？它与训练深度有何联系？
 
-## [[Papers/2604.14442|Hierarchical vs. Flat Iteration in Shared-Weight Transformers]]
+## [[Papers/2604.14442\|Hierarchical vs. Flat Iteration in Shared-Weight Transformers]]
 
 - 作者局限：所有结果仅在约1.2B参数和OpenWebText上获得，未进行下游任务评估，泛化性未知。
 - 作者局限：在标准化等超参数评估下，HRM落后于Transformer L=4约0.20 nats。
@@ -570,7 +1035,7 @@
 - 可继续追问：为什么平坦共享权重迭代（Universal Transformer）会停滞在约7.6 nats，而层级结构能达到4.18？
 - 可继续追问：HRM-LM的存储参数和KV缓存优势分别在什么条件下成立？其推理延迟代价如何？
 
-## [[Papers/2604.15259|Stability and Generalization in Looped Transformers]]
+## [[Papers/2604.15259\|Stability and Generalization in Looped Transformers]]
 
 - 作者局限：框架预测哪些架构能进入稳定区域，但不能预测哪个架构对给定任务最优；内部和外部模型的相对排名因任务而异，当前理论无法解释。
 - 作者局限：实证分析使用小型单层Transformer，发现是否自然扩展到更大模型是未来工作。
@@ -581,7 +1046,7 @@
 - 可继续追问：为什么自主网络的不动点集是可数的？这如何限制其输入依赖性？
 - 可继续追问：外层归一化如何通过收缩谱半径和Brouwer不动点定理同时保证可达性和输入依赖性？
 
-## [[Papers/2604.17224|LASER: Low-Rank Activation SVD for Efficient Recursion]]
+## [[Papers/2604.17224\|LASER: Low-Rank Activation SVD for Efficient Recursion]]
 
 - 作者局限：仅在单一任务（迷宫路径规划）上评估，可能不代表更复杂任务。
 - 作者局限：自适应秩增长需要手动调整超参数。
@@ -592,7 +1057,7 @@
 - 可继续追问：保真度指标F_t与余弦相似度的等价性如何证明？
 - 可继续追问：为什么MLP中间层激活比隐藏状态更可压缩？这对架构设计有何启示？
 
-## [[Papers/2604.18839|One Step Forward and K Steps Back: Better Reasoning with Denoising Recursion Models]]
+## [[Papers/2604.18839\|One Step Forward and K Steps Back: Better Reasoning with Denoising Recursion Models]]
 
 - 作者局限：DRM在Sudoku上表现远差于TRM，因为Sudoku需要大量测试时搜索，而DRM未通过TBPTT训练长序列。
 - 作者局限：DRM在ARC2-Eval上存在8个TRM能解决而DRM不能解决的任务，其中5个需要类似Sudoku的测试时搜索。
@@ -604,7 +1069,7 @@
 - 可继续追问：为什么DRM在Sudoku上表现不佳，而在ARC-AGI上表现良好？
 - 可继续追问：DRM中的“前向一步”和“后向k步”如何帮助解决长程训练问题？
 
-## [[Papers/2604.21106|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
+## [[Papers/2604.21106\|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
 
 - 作者局限：仅固定一种架构配置：20 层有效深度，prelude/coda 为 (2,2)，不同深度分配可能改变 φ。
 - 作者局限：等深度设置将循环次数上限限制为 r_max=16，r^φ 形式是饱和前的局部近似，未包含架构上限。
@@ -615,7 +1080,7 @@
 - 可继续追问：本文如何通过等深度设计隔离参数共享与有效深度？
 - 可继续追问：截断反向传播和超连接如何影响 φ？为什么验证损失下降但 φ 可能下降或上升？
 
-## [[Papers/2604.21254|Hyperloop Transformers]]
+## [[Papers/2604.21254\|Hyperloop Transformers]]
 
 - 作者局限：实验规模有限，不确定在更大规模下效率优势是否保持。
 - Wiki 推断：实验仅在 FineWeb-Edu 数据集上进行，未验证在其他领域或任务上的泛化性。
@@ -625,7 +1090,7 @@
 - 可继续追问：为什么在循环级别而非层级别应用超连接更有效？
 - 可继续追问：根据实验，Hyperloop Transformer 在哪些场景下优势明显，哪些场景下可能受限？
 
-## [[Papers/2604.21999|Universal Transformers Need Memory: Depth-State Trade-offs in Adaptive Recursive Reasoning]]
+## [[Papers/2604.21999\|Universal Transformers Need Memory: Depth-State Trade-offs in Adaptive Recursive Reasoning]]
 
 - 作者局限：所有结果仅在 Sudoku-Extreme 单一任务上验证，阈值可能具有任务特异性。
 - 作者局限：记忆 token 的必要性是架构特定的，不适用于 HRM、TRM、URM 等其他递归架构。
@@ -640,7 +1105,7 @@
 - 可继续追问：为什么默认的 ACT 初始化会导致训练失败？深度启动初始化如何解决这一问题？
 - 可继续追问：记忆 token 数量与递归深度之间的权衡是如何体现的？在什么条件下会出现稀释边界？
 
-## [[Papers/2604.25551|On Halting vs Converging in Recurrent Graph Neural Networks]]
+## [[Papers/2604.25551\|On Halting vs Converging in Recurrent Graph Neural Networks]]
 
 - 作者局限：主要结果仅针对无向图，对于有向图，模拟可能失败，是否所有中止型RGNN都能被收敛型模拟仍开放。
 - 作者局限：简单性证明对聚合函数敏感，使用均值聚合时可能无法保持简单性，是否可恢复仍开放。
@@ -652,7 +1117,7 @@
 - 可继续追问：收敛型RGNN和中止型RGNN的停止条件有何本质不同？
 - 可继续追问：“交通灯”协议如何解决顶点间的异步协调问题？
 
-## [[Papers/2604.27981|ITS-Mina: A Harris Hawks Optimization-Based All-MLP Framework with Iterative Refinement and External Attention for Multivariate Time Series Forecasting]]
+## [[Papers/2604.27981\|ITS-Mina: A Harris Hawks Optimization-Based All-MLP Framework with Iterative Refinement and External Attention for Multivariate Time Series Forecasting]]
 
 - 作者局限：未来工作包括扩展自适应停止标准、集成辅助信息、应用到其他时间序列任务。
 - Wiki 推断：实验仅在六个公开数据集上进行，未涵盖更多样化的时间序列类型（如金融、医疗等），泛化性可能受限。
@@ -661,7 +1126,34 @@
 - 可继续追问：外部注意力模块与自注意力在复杂度和正则化效果上有何区别？
 - 可继续追问：HHO 算法如何平衡探索与开发来搜索 dropout 率？
 
-## [[Papers/2605.06510|Is One Layer Enough? Understanding Inference Dynamics in Tabular Foundation Models]]
+## [[Papers/2605.01220\|Visual Implicit Autoregressive Modeling]]
+
+- 作者局限：总训练时间对比中 VAR 的总时间只是估计：作者未自行把 VAR 完整训练到收敛，训练轮数取自公开 VAR 训练脚本，应视为下界。
+- 作者局限：S-JFB 中 m 或 n 过大会拖慢训练且无明显收益，甚至在算子局部 Lipschitz 常数较大时使早期优化不稳定。
+- Wiki 推断：实验仅在 ImageNet 256×256 类条件生成上报告主结果，未给出更高分辨率、文生图或多数据集证据，泛化范围有限。
+- Wiki 推断：效率对比主要针对 VAR-d30 与单张 RTX 4090，未与 FastVAR、ScaleKV 等高效 VAR 方法做端到端实测，仅论证机制正交。
+- Wiki 推断：每尺度迭代调度依赖启发式或阈值规则，未给出在固定预算下求解式(13)最优调度的完整算法与收敛保证。
+- 可继续追问：VIAR 中 pre 块、隐式平衡层与 post 块各自承担什么角色，输入注入 x_k 为什么需要融合投影？
+- 可继续追问：S-JFB 为什么只对最后 m 步带梯度迭代反传，n 与 m 的采样范围如何影响稳定性与内存？
+- 可继续追问：在固定总计算预算下，如何为不同尺度分配迭代次数 c_k，递减调度与常数调度分别在什么条件下更优？
+
+## [[Papers/2605.03999\|RD-ViT: Recurrent-Depth Vision Transformer for Semantic Segmentation with Reduced Data Dependence Extending the Recurrent-Depth Transformer Architecture to Dense Prediction]]
+
+- 作者局限：心脏实验模型较小（2.6–10.3M 参数）且仅用单一数据集 ACDC（100 名患者），需更大模型与多中心数据验证。
+- 作者局限：3D MoE 变体因专家路由开销约比基线慢 2 倍。
+- 作者局限：未评估 OpenMythos 中的 Multi-Latent Attention，其可能改善 3D 体数据的显存效率。
+- 作者局限：牙科结果来自单阶段模型，未在 ToothFairy2 官方测试服务器与多阶段基线直接比较。
+- 作者局限：受算力限制仅训练 100–200 epoch，作者认为更长训练（400+ epoch）会进一步提升结果。
+- 作者局限：尚未深入分析牙科 MoE 专家是否按切牙、尖牙、前磨牙、磨牙分组特化。
+- Wiki 推断：3D 数据效率实验未包含 MoE 变体，因此“MoE 可缩小 3D 差距”仅为作者推测，缺少本文实验证据。
+- Wiki 推断：所有实验在单张 T4 或 RTX 4090 上完成，batch size 较小（2D 为 8，3D 为 4），未报告多随机种子方差，结论稳定性有限。
+- Wiki 推断：牙科任务仅报告单阶段结果且训练曲线在 200 epoch 仍在上升，当前 89.1% FDI 准确率并非收敛上限。
+- Wiki 推断：与标准 ViT 的对比使用相同有效深度但参数预算不同，RD-ViT Small 需 1.8 倍参数才能匹配标准 ViT，参数效率优势并非在所有容量下成立。
+- 可继续追问：RD-ViT 如何用单个共享 Transformer 块替代深层独立堆叠，并保持训练稳定？
+- 可继续追问：为什么 LTI 参数化能保证深度外推不退化？其谱半径条件与收缩映射有何关系？
+- 可继续追问：在 2D 与 3D 心脏分割中 RD-ViT 与标准 ViT 的表现为何反转？这对架构选择有何启示？
+
+## [[Papers/2605.06510\|Is One Layer Enough? Understanding Inference Dynamics in Tabular Foundation Models]]
 
 - 作者局限：未详细研究有效深度何时变得必要，留待未来工作。
 - 作者局限：Tabular Logit Lens使用TabICL先验，可能对更复杂先验设计的模型次优。
@@ -674,7 +1166,7 @@
 - 可继续追问：文中哪些实验证据支持迭代推理假设？
 - 可继续追问：循环单层模型nanoTabPFN_looped是如何构建的？其性能与六层模型相比如何？
 
-## [[Papers/2605.06609|Transformers Efficiently Perform In-Context Logistic Regression via Normalized Gradient Descent]]
+## [[Papers/2605.06609\|Transformers Efficiently Perform In-Context Logistic Regression via Normalized Gradient Descent]]
 
 - 作者局限：理论仅针对指数损失的线性分类，是简化设置。
 - 作者局限：表达能力结果基于仅注意力的构造，未完全刻画MLP等组件与NGD机制的交互。
@@ -685,7 +1177,7 @@
 - 可继续追问：训练单层transformer时，为什么使用梯度下降教师仍能学到归一化梯度下降？
 - 可继续追问：本文的OOD泛化界与现有工作相比有何优势？
 
-## [[Papers/2605.07277|Bifurcation Models: Learning Set-Valued Solution Maps with Weight-Tied Dynamics]]
+## [[Papers/2605.07277\|Bifurcation Models: Learning Set-Valued Solution Maps with Weight-Tied Dynamics]]
 
 - 作者局限：多分支发现并非自动，在Allen-Cahn中能量最小化可能坍缩到主导分支。
 - 作者局限：显式多样性促进带来精度-多样性权衡。
@@ -695,7 +1187,7 @@
 - 可继续追问：Theorem 2.2和2.3分别保证了什么性质？它们对学习多解问题有何意义？
 - 可继续追问：在Allen-Cahn实验中，为什么能量最小化会导致分支坍缩？显式多样性正则如何工作？其权衡是什么？
 
-## [[Papers/2605.07721|Memory-Efficient Looped Transformer: Decoupling Compute from Memory in Looped Language Models]]
+## [[Papers/2605.07721\|Memory-Efficient Looped Transformer: Decoupling Compute from Memory in Looped Language Models]]
 
 - 作者局限：推理时循环次数固定，无法根据输入复杂度动态调整。
 - 作者局限：当前实现未采用分组查询注意力（GQA），导致内存效率略低于使用 GQA 的模型。
@@ -707,7 +1199,7 @@
 - 可继续追问：两阶段训练（插值过渡和注意力对齐蒸馏）各自的作用是什么？
 - 可继续追问：MELT 在内存和性能上与 Ouro 及标准 Transformer 相比有何权衡？
 
-## [[Papers/2605.09165|Sparse Layers are Critical to Scaling Looped Language Models]]
+## [[Papers/2605.09165\|Sparse Layers are Critical to Scaling Looped Language Models]]
 
 - 作者局限：μP转移在深度变化时不成立，因此本研究保持深度恒定，仅缩放宽度。
 - 作者局限：由于计算限制，未将四种架构扩展到超过305M/711M（活跃/存储）参数，依赖小规模拟合的扩展定律预测更大模型性能。
@@ -719,7 +1211,7 @@
 - 可继续追问：本文如何设计实验来隔离稀疏专家对循环扩展性的影响？请描述四种架构和isoFLOP设置。
 - 可继续追问：为什么MoE路由在循环间发生分歧？这种分歧如何帮助恢复表达能力？
 
-## [[Papers/2605.09226|Quantum Injection Pathways for Implicit Graph Neural Networks]]
+## [[Papers/2605.09226\|Quantum Injection Pathways for Implicit Graph Neural Networks]]
 
 - 作者局限：实验在模拟环境和小量子比特数下进行。
 - 作者局限：未报告与非量子节点级静态条件基线匹配的对照，无法分离独立注入机制与量子模块本身的贡献。
@@ -731,7 +1223,7 @@
 - 可继续追问：本文提出的三种量子注入路径（ID、SD、BD）在结构上有何区别？
 - 可继续追问：为什么独立注入（ID）在实验中表现最好？其理论依据是什么？
 
-## [[Papers/2605.11011|LoopUS: Recasting Pretrained LLMs into Looped Latent Refinement Models]]
+## [[Papers/2605.11011\|LoopUS: Recasting Pretrained LLMs into Looped Latent Refinement Models]]
 
 - 作者局限：实验仅限于文本、仅解码器语言模型，未验证多模态模型。
 - 作者局限：未在异构或混合架构（如 MoE、状态空间模块）上验证。
@@ -744,7 +1236,7 @@
 - 可继续追问：选择性门控如何缓解隐藏状态漂移？其数学形式是什么？
 - 可继续追问：随机深度监督如何减少训练内存和梯度问题？
 
-## [[Papers/2605.12466|Solve the Loop: Attractor Models for Language and Reasoning]]
+## [[Papers/2605.12466\|Solve the Loop: Attractor Models for Language and Reasoning]]
 
 - 作者局限：作者未明确列出局限性，但指出未来工作可进一步研究平衡内化现象及与有限循环递归的差异。
 - Wiki 推断：实验主要基于语言建模和特定推理任务（Sudoku、Maze），未在更广泛的下游任务（如代码、数学、多模态）上验证，因此其通用性尚不明确。
@@ -753,7 +1245,7 @@
 - 可继续追问：为什么隐式微分能带来常数内存？一步近似为何在实验中足够有效？
 - 可继续追问：平衡内化现象是如何产生的？它对推理效率有何影响？
 
-## [[Papers/2605.12578|Recurrent Transformer-Based Near- and Far-Field THz Wideband Channel Estimation for UM-MIMO]]
+## [[Papers/2605.12578\|Recurrent Transformer-Based Near- and Far-Field THz Wideband Channel Estimation for UM-MIMO]]
 
 - 作者局限：训练需要大量计算资源（约36小时），但推理高效。
 - 作者局限：模型对带宽变化敏感，若不微调则性能下降。
@@ -765,7 +1257,7 @@
 - 可继续追问：在线数据集生成策略如何缓解过拟合？相比离线数据集有何优势？
 - 可继续追问：在宽带场景中，将子载波作为token处理如何利用频谱相关性？与独立处理子载波的方法相比有何优势？
 
-## [[Papers/2605.16048|Looped SSMs: Depth-Recurrence and Input Reshaping for Time Series Classification]]
+## [[Papers/2605.16048\|Looped SSMs: Depth-Recurrence and Input Reshaping for Time Series Classification]]
 
 - 作者局限：本文仅关注时间序列分类，未扩展到预测等其他序列建模任务。
 - 作者局限：实验固定L=6，未探索其他深度。
@@ -776,7 +1268,19 @@
 - 可继续追问：为什么循环SSM在假设类更小的情况下仍能匹配或超越独立SSM？
 - 可继续追问：输入重塑如何针对低维和高维输入分别操作？其背后的直觉是什么？
 
-## [[Papers/2605.17811|One Model, Two Roles: Emergent Specialization in a Shared Recurrent Transformer]]
+## [[Papers/2605.16343\|LoopQ: Quantization for Recursive Transformers]]
+
+- 作者局限：量化可能改变模型输出，包括与偏见、有害内容和隐私相关的行为；本文的准确率与效率结果不能证明这些行为被保留，部署量化检查点应单独评估这些风险。
+- 作者局限：Ouro 模型因在四个循环中复用完整 Transformer 栈，循环间量化层更多，W4A4 下相对 BF16 的精度差距大于 LoopFormer 与 Parcae。
+- 作者局限：吞吐比较中每个运行时单独选择并发度，速度提升代表实际达到的吞吐而非匹配并发下的执行。
+- Wiki 推断：实验仅覆盖四个 LoopLM 骨干（最大 2.6B）与五个分类/困惑度任务，未验证更大规模或非 LoopLM 架构上的泛化。
+- Wiki 推断：SLT 的共享敏感度分数依赖 GGN 局部二次近似，原文承认其用于递归校准损失时只是局部近似，极端分布下选择可能不最优。
+- Wiki 推断：吞吐与内存数据基于 RTX 5090 与特定 vLLM 配置，其他硬件或推理栈下的收益可能不同。
+- 可继续追问：LoopQ 识别出的三个量化退化来源分别是什么？它们与共享量化配置有何关系？
+- 可继续追问：LAS、SLT、CTA 与 TAC 各自解决哪一类误差，消融实验如何支持这些设计？
+- 可继续追问：为什么 SLT 选择的循环相关变换组集中在共享栈末端？这与循环边界误差有何联系？
+
+## [[Papers/2605.17811\|One Model, Two Roles: Emergent Specialization in a Shared Recurrent Transformer]]
 
 - 作者局限：实验仅在两个合成、完全可观察、基于网格的组合任务上进行，结论不具普遍性。
 - 作者局限：仅研究4层共享Transformer、两个潜在状态、默认C_L=C_H=2的更新周期；机制证据在Sudoku上最强，注意力权重只是计算的部分视图。
@@ -788,7 +1292,7 @@
 - 可继续追问：论文如何通过冻结实验和注意力分析来证明z_H和z_L的角色分工？
 - 可继续追问：为什么输入注入不对称性（而非注入形式）是诱导功能特化的关键？水平token的三种注入方式为何效果不同？
 
-## [[Papers/2605.18464|PERL: Parameter Efficient Reasoning in CLIP Latent Space]]
+## [[Papers/2605.18464\|PERL: Parameter Efficient Reasoning in CLIP Latent Space]]
 
 - 作者局限：在 EuroSAT 和 Flowers102 上落后最强方法 5-13 点，表明纹理和细粒度类别仍需要更大适应预算。
 - 作者局限：参数节省以计算成本为代价：每个模态需要 K+1 次细化模块评估，导致约 2.67 倍编码器前向计算。
@@ -799,7 +1303,7 @@
 - 可继续追问：PERL 的锚定损失在训练中起什么作用？为什么只锚定视觉嵌入？
 - 可继续追问：根据消融实验，推理层位置和推理步数对性能有何影响？
 
-## [[Papers/2605.18797|Simply Stabilizing the Loop via Fully Looped Transformer]]
+## [[Papers/2605.18797\|Simply Stabilizing the Loop via Fully Looped Transformer]]
 
 - 作者局限：研究仅限于所评估的模型规模和架构，更深骨干、更大模型和更多样化设置需进一步验证。
 - 作者局限：由于预训练成本，每个配置仅运行一次，未报告训练运行的误差棒。
@@ -810,27 +1314,27 @@
 - 可继续追问：全循环架构和注意力注入分别针对哪个不稳定源？它们如何协同工作？
 - 可继续追问：FLT在哪些实验条件下表现出优势？其局限性有哪些？
 
-## [[Papers/2605.19376|Generative Recursive Reasoning]]
+## [[Papers/2605.19376\|Generative Recursive Reasoning]]
 
 - 作者局限：深度监督的序列性限制了训练效率，相比 Transformer 构成扩展至更大基础模型的障碍。
 - Wiki 推断：实验仅覆盖受控的符号推理和简单图像生成任务（Sudoku、ARC-AGI、N-Queens、Graph Coloring、binarized MNIST），未在真实世界或大规模语言模型场景中验证，因此其在实际应用中的泛化能力未知。
 - Wiki 推断：与大型推理模型（如 Gemini 3 Pro）相比，GRAM 在 ARC-AGI 上的准确率仍较低（ARC-1 52.0% vs 75.0%），表明在抽象少样本推理上可能不如大规模模型。
 - Wiki 推断：并行采样增加推理计算成本，且需要 LPRM 或多数投票来选择候选，可能引入额外开销和选择偏差。
-- 可继续追问：GRAM 如何将递归推理建模为潜在变量生成过程？请解释其条件分布 pθ(y|x) 和随机潜在转移的机制。
+- 可继续追问：GRAM 如何将递归推理建模为潜在变量生成过程？请解释其条件分布 pθ(y\|x) 和随机潜在转移的机制。
 - 可继续追问：GRAM 的层次化结构（高层 h 和低层 l）如何工作？为什么随机性只注入高层？
 - 可继续追问：在 N-Queens 和 Graph Coloring 多解任务中，GRAM 相比确定性递归模型（如 TRM）有哪些优势？请结合覆盖率数据说明。
 
-## [[Papers/2605.19705|i-DEQ: A stable inertial deep equilibrium model for image restoration]]
+## [[Papers/2605.19705\|i-DEQ: A stable inertial deep equilibrium model for image restoration]]
 
 - 作者局限：i-DEQ 仍比扩散方法（如 DiffPIR）慢，需要进一步加速策略。
 - 作者局限：在高噪声等挑战性场景下，i-DEQ 的训练仍可能不稳定。
 - Wiki 推断：实验仅覆盖 MRI、修复和 Rician 去噪三类任务，且数据集规模较小（训练图像仅 100 张），未在更大规模或更多样化的逆问题（如 CT、泊松去噪）上验证，因此其泛化性可能受限。
 - Wiki 推断：i-DEQ 的收敛性分析依赖于光滑性和二阶光滑性假设，对于不满足这些假设的退化算子或网络结构，其理论保证可能不成立。
 - 可继续追问：i-DEQ 与经典 DEQ 在模型定义上的核心区别是什么？这种区别如何带来训练稳定性的提升？
-- 可继续追问：文中 Proposition 3.1 给出的收敛率 $\mathcal{O}(n^{-4/7})$ 与标准 RED 的 $\mathcal{O}(n^{-1/2})$ 相比有何改进？该收敛率是在哪些假设下成立的？
+- 可继续追问：文中 Proposition 3.1 给出的收敛率 \$\mathcal{O}(n^{-4/7})\$ 与标准 RED 的 \$\mathcal{O}(n^{-1/2})\$ 相比有何改进？该收敛率是在哪些假设下成立的？
 - 可继续追问：在 Rician 去噪实验中，为什么 ELDER 训练会发散而 i-DEQ 仍能稳定训练？这说明了惯性机制在非凸优化中的什么作用？
 
-## [[Papers/2605.19943|Probabilistic Tiny Recursive Model]]
+## [[Papers/2605.19943\|Probabilistic Tiny Recursive Model]]
 
 - 作者局限：实验仅关注推理谜题，而非通用任务。
 - 作者局限：仅测试了 PPBench 谜题的子集。
@@ -843,7 +1347,7 @@
 - 可继续追问：PTRM 在哪些基准上取得了显著提升？在哪些任务上提升较小？为什么？
 - 可继续追问：PTRM 的局限性有哪些？未来工作可能如何改进？
 
-## [[Papers/2605.20389|Nonlocal operator learning for fMRI encoding and decoding tasks]]
+## [[Papers/2605.20389\|Nonlocal operator learning for fMRI encoding and decoding tasks]]
 
 - 作者局限：本文未建立脑功能的直接机制性解释，因为观察基于fMRI的BOLD信号，且较长窗口带来的性能提升可能部分源于统计稳定性增加。
 - 作者局限：编码任务的绝对性能仍然中等，表明该任务难度大，模型未能完全恢复目标动态。
@@ -853,7 +1357,7 @@
 - 可继续追问：ANIE模型如何通过固定点迭代学习潜在表征？
 - 可继续追问：为什么较长的时间窗口对ANIE模型有益，但对其他模型可能有害？
 
-## [[Papers/2605.20613|HRM-Text: Efficient Pretraining Beyond Scaling]]
+## [[Papers/2605.20613\|HRM-Text: Efficient Pretraining Beyond Scaling]]
 
 - 作者局限：HRM-Text 未实现检索或条件记忆，知识覆盖仍受限于模型规模和数据广度。
 - 作者局限：HRM-Text 未使用自适应计算时间模块，推理时计算量高于单遍 Transformer。
@@ -866,7 +1370,7 @@
 - 可继续追问：MagicNorm 如何利用前向与后向计算视野的不对称性来稳定循环训练？
 - 可继续追问：任务完成目标与 PrefixLM 掩码如何协同提高样本效率？
 
-## [[Papers/2605.20670|LT2: Linear-Time Looped Transformers]]
+## [[Papers/2605.20670\|LT2: Linear-Time Looped Transformers]]
 
 - 作者局限：未研究完整的循环级混合，即不同迭代使用不同注意力家族。
 - 作者局限：未设计显式的跨循环循环状态携带机制。
@@ -877,7 +1381,7 @@
 - 可继续追问：LT2-hybrid (GDN+DSA) 和 LT2-hybrid (Full+GDN) 在效率和性能上各有何优势？
 - 可继续追问：蒸馏过程中，数据组成和循环级监督对最终性能有何影响？
 
-## [[Papers/2605.20784|Interaction Locality in Hierarchical Recursive Reasoning]]
+## [[Papers/2605.20784\|Interaction Locality in Hierarchical Recursive Reasoning]]
 
 - 作者局限：分析比较的是已发布检查点而非精度匹配的训练扫描，且ARC-AGI使用HRM在ARC-AGI-2上、TRM在ARC-AGI-1上，因此声明仅针对可用紧凑推理模型中观察到的机制，而非架构准确性。
 - 作者局限：框架是几何依赖的：邻域定义适用于Maze、Sudoku、ARC-AGI和MTU3D对象距离分析，但未穷尽所有可能空间关系，如Sudoku的行列约束、ARC-AGI跨同色对象边界的变换、3D具身模型中的度量距离、接触、视点和不确定性。
@@ -887,7 +1391,7 @@
 - 可继续追问：有限噪声激活修补与SAE特征消融在测量因果空间范围上有何不同？为什么作者强调有限扰动作为主要因果证据？
 - 可继续追问：在MTU3D实验中，结构空间偏置与因果局部性为何分离？这对解释递归推理与具身模型有何启示？
 
-## [[Papers/2605.21488|Equilibrium Reasoners: Learning Attractors Enables Scalable Reasoning]]
+## [[Papers/2605.21488\|Equilibrium Reasoners: Learning Attractors Enables Scalable Reasoning]]
 
 - 作者局限：作者未对可学习初始化进行更系统的研究，仅测试了简单 MLP 初始器，未覆盖更多参数化、架构或正则化策略。
 - 作者局限：由于计算资源有限，随机尺度扫描和种子稳定性实验仅报告单次运行，未提供方差估计。
@@ -899,7 +1403,7 @@
 - 可继续追问：EqR 提出的两种训练干预（RI 和 NI）分别如何影响吸引子的可达性和稳定性？
 - 可继续追问：在深度和广度扩展下，收敛性如何作为选择信号？其可靠性条件是什么？
 
-## [[Papers/2605.23872|Training-Free Looped Transformers]]
+## [[Papers/2605.23872\|Training-Free Looped Transformers]]
 
 - 作者局限：在子3B蒸馏检查点上，部分知识MC任务（如Llama-3.2-1B的MMLU和MMLU-Pro）即使经过逐单元调整也无法翻转，表明这些模型缺乏循环所依赖的中间层冗余。
 - 作者局限：窗口位置搜索可能过拟合到16任务聚合，某些配置在16任务上增益但在MMLU 5-shot上回归，因此需要两阶段验证。
@@ -911,7 +1415,7 @@
 - 可继续追问：为什么朴素循环会导致性能下降？阻尼子步方法如何从数值分析角度解决这一问题？
 - 可继续追问：在MoE模型中，为什么层模式迭代优于块模式迭代？请结合专家路由机制解释。
 
-## [[Papers/2605.26106|Looped Diffusion Language Models]]
+## [[Papers/2605.26106\|Looped Diffusion Language Models]]
 
 - 作者局限：循环块和自适应停止规则是手动指定的，学习更灵活的计算分配策略尚未探索。
 - 作者局限：实验主要针对中等规模扩散语言模型，扩展到十亿级模型仍需研究。
@@ -924,7 +1428,7 @@
 - 可继续追问：在 GSM8K 实验中，LoopMDM 如何证明其增益超越单纯深度增加？
 - 可继续追问：自适应循环策略如何根据隐藏状态变化分配计算，其效果如何？
 
-## [[Papers/2605.26733|Stabilizing Recurrent Dynamics for Test-Time Scalable Latent Reasoning in Looped Language Models]]
+## [[Papers/2605.26733\|Stabilizing Recurrent Dynamics for Test-Time Scalable Latent Reasoning in Looped Language Models]]
 
 - 作者局限：由于计算资源限制，实验主要集中在数学推理，对其他复杂推理领域（如常识或战略规划）的泛化性尚不清楚。
 - 作者局限：即使在这些任务上，STARS 虽能防止灾难性崩溃并支持超出训练深度的扩展，但性能并不总是随步数单调提升。
@@ -935,7 +1439,7 @@
 - 可继续追问：随机循环采样在 STARS 中起到什么作用？它与 JSRR 如何协同？
 - 可继续追问：根据实验结果，STARS 在哪些任务上表现出优势？其局限性有哪些？
 
-## [[Papers/2605.28919|CosmicFish-HRM: Adaptive Reasoning via Hierarchical Recurrent Mechanisms in Compact Language Models]]
+## [[Papers/2605.28919\|CosmicFish-HRM: Adaptive Reasoning via Hierarchical Recurrent Mechanisms in Compact Language Models]]
 
 - 作者局限：在紧凑规模下，自适应推理基础设施占用部分参数和计算预算，导致基准性能低于同规模传统 Transformer。
 - 作者局限：当前基准主要衡量通用语言建模和浅层推理能力，并非专门评估自适应迭代推理行为，因此实验应视为初步研究而非长期推理潜力的最终测量。
@@ -948,7 +1452,7 @@
 - 可继续追问：自适应暂停机制如何训练和推理？探索概率和暂停偏置的作用是什么？
 - 可继续追问：根据实验结果，为什么 CosmicFish-HRM 在基准上不如同规模传统 Transformer？作者如何解释这一现象？
 
-## [[Papers/2605.30215|Déjà View: Looping Transformers for Multi-View 3D Reconstruction]]
+## [[Papers/2605.30215\|Déjà View: Looping Transformers for Multi-View 3D Reconstruction]]
 
 - 作者局限：训练好的循环无法外推到步数范围之外：当 K_inf 超过 K_max 时，少数通道发散。
 - 作者局限：可变 K 训练在相同推理预算下仅匹配而非超过固定 K，以原始质量换取跨预算灵活性。
@@ -960,7 +1464,7 @@
 - 可继续追问：可变 K 训练如何实现单一检查点覆盖多个推理预算？其与固定 K 训练在质量上的权衡是什么？
 - 可继续追问：论文如何证明共享权重优于独立参数？其消融实验和动态分析提供了哪些证据？
 
-## [[Papers/2605.30757|Chain-of-Thought and Compressed Looped Transformers: A Memory-Budget Separation]]
+## [[Papers/2605.30757\|Chain-of-Thought and Compressed Looped Transformers: A Memory-Budget Separation]]
 
 - 作者局限：形式分离是渐近的和有条件的，依赖于P ⊄ DSPACE(polylog n)假设和log-precision logspace-uniform模型。
 - 作者局限：实验是有限规模探针，而非对渐近定理的测试，不证明任务级下界。
@@ -970,7 +1474,7 @@
 - 可继续追问：为什么压缩循环即使增加循环步数也无法超越其持久状态大小的限制？请从空间模拟角度解释。
 - 可继续追问：本文的分离定理依赖哪些假设？这些假设若不成立，结论会如何变化？
 
-## [[Papers/2605.31215|Fixed-Point Masked Generative Modeling]]
+## [[Papers/2605.31215\|Fixed-Point Masked Generative Modeling]]
 
 - 作者局限：实验规模有限，仅涵盖OWT规模的语言建模和ImageNette图像生成，未验证更大模型、更大数据集或多模态生成。
 - 作者局限：FP-MGM引入额外设计选择，如固定点块位置、求解器迭代次数、重用系数和预算分配，当前配方部分启发式。
@@ -982,7 +1486,7 @@
 - 可继续追问：三态重用（3SR）与全重用有何不同？为什么在掩码生成中更有效？
 - 可继续追问：跨步一致性损失如何影响低预算生成质量？其与自蒸馏的关系是什么？
 
-## [[Papers/2606.00114|Recursive Vision Transformer with Dynamic Depth and Width Adjustment for Resource-Efficient Image Semantic Communication]]
+## [[Papers/2606.00114\|Recursive Vision Transformer with Dynamic Depth and Width Adjustment for Resource-Efficient Image Semantic Communication]]
 
 - Wiki 推断：实验仅在CIFAR-10数据集上进行，未在更高分辨率或更复杂数据集（如ImageNet）上验证，其泛化性未知。
 - Wiki 推断：动态调整策略的额外开销（如停止分数计算、剪枝决策）未在FLOPs统计中明确体现，实际能效可能低于报告值。
@@ -991,7 +1495,7 @@
 - 可继续追问：动态深度调整中的累积停止分数机制是如何工作的？它如何与信道条件结合？
 - 可继续追问：联合宽度-深度优化为何采用宽度优先的顺序？这种顺序对性能有何影响？
 
-## [[Papers/2606.00605|Looped Transformers with Layer Normalization Provably Learn the Power Method]]
+## [[Papers/2606.00605\|Looped Transformers with Layer Normalization Provably Learn the Power Method]]
 
 - 作者局限：分析限于简化架构和总体损失训练，未包含MLP层等更现实的组件。
 - Wiki 推断：本文实验仅验证了线性注意力（无softmax）和特定初始化下的情况，未涵盖softmax注意力或更通用的初始化，因此结论可能不直接适用于标准Transformer。
@@ -1000,7 +1504,7 @@
 - 可继续追问：本文如何证明带LN的循环Transformer收敛到幂法？关键步骤是什么？
 - 可继续追问：层归一化如何影响Transformer的训练动态和算法学习能力？
 
-## [[Papers/2606.01495|CART: Context-Anchored Recurrent Transformer -- A Parameter-Efficient Architecture with Learned Stability]]
+## [[Papers/2606.01495\|CART: Context-Anchored Recurrent Transformer -- A Parameter-Efficient Architecture with Learned Stability]]
 
 - 作者局限：所有实验在单 GPU 上进行，限制了规模和多种子平均。
 - 作者局限：大尺度下 token 预算低于 Chinchilla 最优，d=1024 仅达到有效参数的 23-28%。
@@ -1014,7 +1518,7 @@
 - 可继续追问：Stage 1 和 Stage 2 的 R 收益排序为何发生反转？作者提出了哪些可能解释？
 - 可继续追问：诊断消融实验如何将 CART 与 Dense 基线的差距分解为不同机制？
 
-## [[Papers/2606.03287|BA-T: An Iterative Transformer for Two-View Bundle Adjustment]]
+## [[Papers/2606.03287\|BA-T: An Iterative Transformer for Two-View Bundle Adjustment]]
 
 - 作者局限：当前实现和训练主要聚焦于两视图重建，更广泛的多视图配置尚未探索。
 - 作者局限：几何重建的改进幅度小于位姿，因为几何更新是间接的，且采用逐视图重建方式。
@@ -1025,7 +1529,7 @@
 - 可继续追问：BA-T 的迭代监督策略（公式 11）如何影响训练？为什么后期迭代权重更高有助于渐进式精化？
 - 可继续追问：在消融实验中，移除几何变换组件为何会同时损害位姿和几何精度？这说明了跨视图对齐在隐式精化中的关键作用。
 
-## [[Papers/2606.03741|When to Re-Plan: Subgoal Persistence in Hierarchical Latent Reasoning]]
+## [[Papers/2606.03741\|When to Re-Plan: Subgoal Persistence in Hierarchical Latent Reasoning]]
 
 - 作者局限：绝对增益较小，评估仅限于ARC风格任务（在ConceptARC-mini上进行了保留验证），需要更广泛的验证。
 - 作者局限：过甜点消融使用单一固定种子（训练集LM损失在一个步骤），尽管主研究的重复方差（std≈0.045）远大于E与B的差距，限制了单种子变异性远低于对比幅度。
@@ -1037,7 +1541,7 @@
 - 可继续追问：文中如何通过实验证明持久性机制（而非注入机制）是改进的来源？请描述P=1和P=3的结果。
 - 可继续追问：过甜点消融实验如何隔离出学习到的方向性结构是干扰的来源？请解释A_full、B_baseline和E_random三个条件的差异。
 
-## [[Papers/2606.04438|LoopMoE: Unifying Iterative Computation with Mixture-of-Experts for Language Modeling]]
+## [[Papers/2606.04438\|LoopMoE: Unifying Iterative Computation with Mixture-of-Experts for Language Modeling]]
 
 - 作者局限：评估数据集未覆盖所有领域，可能限制对特定或代表性不足领域的评估。
 - 作者局限：评估仅使用英语，未考虑多语言场景。
@@ -1049,7 +1553,7 @@
 - 可继续追问：容量平衡策略如何恢复注意力-FFN 激活参数比，并为何需要调整 LoRA 秩和专家隐藏维度？
 - 可继续追问：根据 BBH 子任务分析，循环迭代对哪些类型的任务提升最大，原因是什么？
 
-## [[Papers/2606.04678|Test-Time Compute Scaling for ASR with Depth-Conditioned Looped Transformers]]
+## [[Papers/2606.04678\|Test-Time Compute Scaling for ASR with Depth-Conditioned Looped Transformers]]
 
 - 作者局限：评估主要限于 LibriSpeech，未充分表征在对话语音、口音、多语言、噪声、远场或重叠说话人上的行为。
 - 作者局限：LARM 使用固定循环预算，未学习输入相关的停止规则，循环数必须外部选择。
@@ -1061,7 +1565,7 @@
 - 可继续追问：延迟预测反馈在 LARM 中如何传播从左到右的 token 级连续性，并影响识别性能？
 - 可继续追问：根据消融实验，FiLM 深度条件相比其他条件方法（如嵌入或 MLP）为何更有效？
 
-## [[Papers/2606.06245|MPCoT: Reward-Guided Multi-Path Latent Reasoning for Test-Time Scalable Vision-Language-Action]]
+## [[Papers/2606.06245\|MPCoT: Reward-Guided Multi-Path Latent Reasoning for Test-Time Scalable Vision-Language-Action]]
 
 - 作者局限：实验仅限于受控的 LIBERO/CALVIN 基准，未涵盖实体变化、传感噪声、硬件延迟或接触丰富的失败，因此不能确立真实世界的鲁棒性或安全性。
 - 作者局限：全奖励使用冻结的 Qwen3-VL 作为可替换的训练时进度标签提供者，虽然推理时移除，但评估器偏差可能传播到评分器。
@@ -1072,7 +1576,7 @@
 - 可继续追问：MPCoT 的奖励引导路径偏好学习包含哪些信号，这些信号在训练和推理时如何使用？
 - 可继续追问：在 LIBERO 和 CALVIN 上，MPCoT 相比基线取得了哪些具体改进，这些改进如何归因于深度、宽度和奖励监督？
 
-## [[Papers/2606.06574|Skip a Layer or Loop It? Learning Program-of-Layers in LLMs]]
+## [[Papers/2606.06574\|Skip a Layer or Loop It? Learning Program-of-Layers in LLMs]]
 
 - 作者局限：实验仅聚焦于数学推理及相关基准，高 stakes 领域需进一步评估鲁棒性、校准、可解释性和安全性。
 - 作者局限：POLAR的程序表示限制为最多单次重复，且段长度≤4，可能无法覆盖所有有效程序。
@@ -1083,7 +1587,20 @@
 - 可继续追问：MCTS在POLAR中扮演什么角色？为什么不用它直接推理？
 - 可继续追问：POLAR与DR.LLM在路由方式上有何本质区别？
 
-## [[Papers/2606.14498|A Fixed-Point Neural Operator for Size- and Functional-Transferable Hamiltonian Prediction]]
+## [[Papers/2606.09357\|Rethinking Depth: A study of the Recursive-Transformer for Speech Recognition]]
+
+- 作者局限：为保证对固定循环次数 L 影响的受控分析，未探索自适应早停等动态深度策略，留待未来工作。
+- 作者局限：研究仅聚焦编码器，解码器固定为 24 层且其参数不计入报告，因此结论不覆盖解码器侧的递归效果。
+- 作者局限：未来工作才探索自动选择最优循环次数 L 以及在共享递归块中引入低秩适配。
+- Wiki 推断：实验仅覆盖 LibriSpeech 与 AISHELL-1 两个语料，跨语言泛化证据有限，其他语种与噪声场景未验证。
+- Wiki 推断：参数统计不含解码器，因此 66% 参数缩减仅适用于编码器部分，端到端模型的实际压缩比例未被报告。
+- Wiki 推断：未报告推理延迟或吞吐指标，递归带来的计算量增加对实际部署的影响无法从本文结果判断。
+- Wiki 推断：层相似性分析仅基于 Whisper-medium 一个预训练编码器，结论对其他预训练模型的适用性未验证。
+- 可继续追问：Recursive-Transformer 与 Latent-Recursive-Transformer 在结构上的核心区别是什么？
+- 可继续追问：为什么作者认为中间层可以被压缩为共享递归块？其证据来自哪里？
+- 可继续追问：循环次数过少或过多分别会导致什么问题，本文用什么实验现象支持这一结论？
+
+## [[Papers/2606.14498\|A Fixed-Point Neural Operator for Size- and Functional-Transferable Hamiltonian Prediction]]
 
 - 作者局限：迭代推理比单步回归模型慢。
 - 作者局限：当前实现使用固定 AO 基组 (def2-SVP)，扩展到不同基组仍是挑战。
@@ -1095,7 +1612,7 @@
 - 可继续追问：Stage 2 中密度矩阵监督的作用是什么？它如何改善轨道能量等物理量的预测？
 - 可继续追问：在跨泛函适应实验中，HamEvo 如何用少量数据适应不同泛函？其推理时间为何几乎不随泛函复杂度变化？
 
-## [[Papers/2606.18023|LoopCoder-v2: Only Loop Once for Efficient Test-Time Computation Scaling]]
+## [[Papers/2606.18023\|LoopCoder-v2: Only Loop Once for Efficient Test-Time Computation Scaling]]
 
 - 作者局限：原文未明确说明局限，但作者在结论中提出未来方向，暗示当前方法未涵盖自适应偏移机制和动态循环分配。
 - Wiki 推断：实验仅在7B参数规模的PLT编码器上进行，未验证其他规模或非编码任务上的结论。
@@ -1105,7 +1622,7 @@
 - 可继续追问：本文如何定义和量化CLP引起的位置偏移成本？为什么该成本在循环间近似恒定？
 - 可继续追问：为什么两循环是PLT的最佳操作点？作者提供了哪些诊断指标（如有效秩）来指导循环数选择？
 
-## [[Papers/2606.18206|Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers]]
+## [[Papers/2606.18206\|Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers]]
 
 - 作者局限：仅在算法任务上测试，未涉及自然语言。
 - 作者局限：尽管基础架构可扩展至其他模型，但实验仅限于Transformer。
@@ -1117,7 +1634,7 @@
 - 可继续追问：为什么post-norm在循环模型中能保持激活有界，但会引发信号传播问题？pre-norm与残差缩放如何同时解决这两个问题？
 - 可继续追问：在状态跟踪实验中，为什么TRM+conv+ACT在A5上性能下降，而FPRM能保持高精度并平滑扩展计算？这说明了什么？
 
-## [[Papers/2606.18208|Looped World Models]]
+## [[Papers/2606.18208\|Looped World Models]]
 
 - 作者局限：论文未提供更完整的跨任务和计算范围的缩放定律表征。
 - 作者局限：论文的呈现范围有限，未完全展示已完成的验证广度。
@@ -1127,7 +1644,7 @@
 - 可继续追问：谱稳定性约束是如何实现的？它如何保证长时程滚动的稳定性？
 - 可继续追问：延迟解码与标准逐步解码有何不同？它在哪些场景下更有优势？
 
-## [[Papers/2606.18524|On the Residual Scaling of Looped Transformers: Stability and Transferability]]
+## [[Papers/2606.18524\|On the Residual Scaling of Looped Transformers: Stability and Transferability]]
 
 - 作者局限：理论分析将循环块抽象为共享权重 MLP，忽略了多头注意力机制；形式化结果假设 ReLU 激活，而实验使用 SwiGLU。
 - 作者局限：分析未考虑优化器状态动态、归一化变体或数据相关的特征学习。
@@ -1139,7 +1656,7 @@
 - 可继续追问：因子化参数化 ε=λ/(N√L) 中，1/N 和 1/√L 分别控制什么？它们如何共同保证残差流范数有界？
 - 可继续追问：本文如何证明 1/N 缩放能使最优学习率与循环次数 N 无关？实验证据有哪些？
 
-## [[Papers/2606.22462|Adaptive Recurrent Message Passing for Test Time Computing on Graphs]]
+## [[Papers/2606.22462\|Adaptive Recurrent Message Passing for Test Time Computing on Graphs]]
 
 - 作者局限：AdaR仍受预定义最大迭代预算S限制（实践中设为300），自动推断最优迭代预算的输入自适应标准仍是开放问题。
 - Wiki 推断：实验主要基于节点分类和链接预测等任务，未覆盖图级任务（如图分类）的测试时计算扩展。
@@ -1148,7 +1665,20 @@
 - 可继续追问：AdaR的训练损失函数如何设计，其作用是什么？
 - 可继续追问：AdaR在零样本归纳转移中的性能提升主要来源于哪些设计？
 
-## [[Papers/2606.26488|What Survives When You Compress a Recursive Reasoner for the Edge?]]
+## [[Papers/2606.24898\|Dense Supervision Is Not Enough: The Readout Blind Spot in Looped Language Models]]
+
+- 作者局限：主要受控证据来自 44M 与 129M、WikiText-103、移除循环间归一化的循环语言模型；具有循环间归一化、门控、裁剪或其他循环状态控制的架构可能按构造避免该失效模式。
+- 作者局限：机制是局部的而非全局的：只刻画通过读出看到的即时交叉熵信号，不排除未来循环的间接梯度，也未完全刻画更大规模、更长训练或不同数据机制下的优化动力学。
+- 作者局限：自适应深度评估使用 teacher-forced 语言模型打分而非生产自回归生成，服务行为在 KV 缓存、大 batch 推理或部署负载下可能不同。
+- 作者局限：1.4B Ouro 规模实验仅作为尺度 sanity check，不是完整 2×2 消融、不是带种子的因果比较，也不是自适应深度加速结果。
+- Wiki 推断：受控实验仅覆盖 44M/129M 两个规模与 WikiText-103 单一语料，结论向更大模型或其他数据分布的泛化性尚未由受控消融建立。
+- Wiki 推断：动态停止评估为序列级而非 token 级，且未测 KV 缓存与自回归生成，因此实际部署中的加速与质量收益可能不同。
+- Wiki 推断：raw 读出同时改变 logit 尺度、校准、输出权重使用与梯度幅度，作者也承认其本身不是因果证明，尺度可见性解释依赖多种控制收敛。
+- 可继续追问：什么是“读出盲点”？它和“稠密监督不足”有什么区别？
+- 可继续追问：Lemma 1 与 Lemma 2 分别说明尺度为什么不可见、又为什么仍然活跃？
+- 可继续追问：在什么条件下范数惩罚、raw 读出与循环间归一化可以互相替代，各自代价是什么？
+
+## [[Papers/2606.26488\|What Survives When You Compress a Recursive Reasoner for the Edge?]]
 
 - 作者局限：研究集中于TRM家族，HRM仅在Sudoku上评估，跨架构和任务的泛化未测试。
 - 作者局限：校准INT4的恢复仅在Sudoku上测量了完整系统精度，ARC上仅报告了携带轨迹保真度（0.94），未重新测量精度。
@@ -1162,7 +1692,7 @@
 - 可继续追问：为什么朴素INT4在MLP-mixing架构上导致Sudoku崩溃，而在attention架构上保持性能？
 - 可继续追问：本文提出的部署方案（INT8单循环、校准INT4）在哪些任务上有效，哪些任务上不适用？
 
-## [[Papers/2606.29983|Stabilizing Extrapolation in Looped Transformers via Learned Stochastic Stopping]]
+## [[Papers/2606.29983\|Stabilizing Extrapolation in Looped Transformers via Learned Stochastic Stopping]]
 
 - 作者局限：随机调度可稳定次优计算，不保证外推最优。
 - 作者局限：玩具分析仅解释稳定化机制，不保证外推改进。
@@ -1174,7 +1704,7 @@
 - 可继续追问：随机化停止调度如何通过梯度平均和轨迹一致性稳定模型？请结合论文中的玩具分析解释。
 - 可继续追问：RL-Halting与PonderNet在训练目标上有何区别？为什么RL-Halting在实验中更稳定？
 
-## [[Papers/2606.31779|Bridging the Gap Between Latent and Explicit Reasoning with Looped Transformers]]
+## [[Papers/2606.31779\|Bridging the Gap Between Latent and Explicit Reasoning with Looped Transformers]]
 
 - 作者局限：仅在数学基准上评估，未验证其他领域。
 - 作者局限：块预算 K、宽度 c 和循环深度 R 是固定超参数，链长超过 K 时退化为自回归完成。
@@ -1185,7 +1715,7 @@
 - 可继续追问：LOTUS 的潜在表示如何通过直接读取恢复金标准 CoT？
 - 可继续追问：LOTUS 在 3B 规模上的性能提升主要归因于循环骨干还是监督设计？
 
-## [[Papers/2606.31796|CHERRY: Compressed Hierarchical Experts with Recurrent Representational Yield]]
+## [[Papers/2606.31796\|CHERRY: Compressed Hierarchical Experts with Recurrent Representational Yield]]
 
 - 作者局限：纯GT监督（α=1）会导致损失崩溃，锚项是必要的。
 - 作者局限：对比激活的GT发现方法在小于1B模型上性能下降。
@@ -1198,7 +1728,7 @@
 - 可继续追问：深度压缩如何通过相邻层平均和循环展开实现？
 - 可继续追问：MoEE如何通过压缩专家融合提升性能？
 
-## [[Papers/2607.00341|DiscoLoop: Looping Discrete Embeddings and Continuous Hidden States for Multi-hop Reasoning]]
+## [[Papers/2607.00341\|DiscoLoop: Looping Discrete Embeddings and Continuous Hidden States for Multi-hop Reasoning]]
 
 - 作者局限：预训练实验受限于中等规模模型，更大规模验证仍待进行。
 - 作者局限：尚未测试 DiscoLoop 的长度泛化能力，即训练时最多 k 跳，能否外推到更多跳。
@@ -1209,7 +1739,18 @@
 - 可继续追问：文中提出的训练无关干预（式 3）如何验证了表示错位是泛化差距的主要原因？
 - 可继续追问：DiscoLoop 在符号任务、合成语言任务和真实预训练中的表现如何？其优势是否随推理深度增加而扩大？
 
-## [[Papers/2607.02491|G-RRM: Guiding Symbolic Solvers with Recurrent Reasoning Models]]
+## [[Papers/2607.00774\|Soft Mixture-of-Recursions: Going Deeper with Recursive Vision Transformers]]
+
+- 作者局限：CKA 分析仅被视为定性诊断证据，说明递归单元组织影响表示相似度演化，而非严格因果结论。
+- 作者局限：为稳定更深递归模型的训练，需要随递归深度增加而延长 warmup 轮数（T=2/3/4 分别为 5/10/20），说明深层递归带来额外训练稳定性成本。
+- Wiki 推断：实验仅覆盖 ImageNet-1K、COCO 与 ADE20K 三类视觉任务，未涉及视频、多模态或生成任务，跨任务泛化性证据有限。
+- Wiki 推断：SR-ViT 的递归深度 T 在训练时固定，论文未展示推理时动态调整递归深度或按输入自适应分配深度的能力。
+- Wiki 推断：递归深度增加会显著增加 FLOPs（如 SR-ViT-S 从 T=2 的 8.5G 增至 T=4 的 16.3G），参数高效不等于计算高效。
+- 可继续追问：SoftMoR 的路由器输入是什么，混合权重如何计算并用于聚合各递归步输出？
+- 可继续追问：为什么 naive recursion 在 T=3 时反而低于非递归基线，而 Soft Mixture 能避免这一退化？
+- 可继续追问：coarse-to-fine 的递归单元组织为何优于 coarse-grained、fine-grained 与 fine-to-coarse？
+
+## [[Papers/2607.02491\|G-RRM: Guiding Symbolic Solvers with Recurrent Reasoning Models]]
 
 - 作者局限：所有报告的墙钟时间仅指符号求解器，不包括 SE-RRM 的推理时间。
 - 作者局限：研究仅限于数独领域，未在其他领域验证。
@@ -1220,7 +1761,7 @@
 - 可继续追问：为什么在 9x9 数独上回溯法加速显著，而 CaDiCaL 没有？
 - 可继续追问：根据实验结果，G-RRM 在哪些条件下可能带来实际加速？请结合搜索空间和求解器特性说明。
 
-## [[Papers/2607.06527|RSF-GLLM: Bridging the Semantic Gap in Multi-Hop Knowledge Graph QA via Recurrent Soft-Flow and Decoupled LLM Generation]]
+## [[Papers/2607.06527\|RSF-GLLM: Bridging the Semantic Gap in Multi-Hop Knowledge Graph QA via Recurrent Soft-Flow and Decoupled LLM Generation]]
 
 - 作者局限：K-hop 子图覆盖限制：CWQ 中 19.3% 的测试问题答案实体在子图外，导致理论 Hit@1 上限约 80.7%。
 - 作者局限：LLM 生成器的流行度偏差：在多个候选答案存在时，LLM 可能选择参数记忆中更流行的实体而非正确答案。
@@ -1232,7 +1773,7 @@
 - 可继续追问：流稀疏正则化如何促使模型选择清晰的推理路径，其理论依据是什么？
 - 可继续追问：与基于 LLM 的代理式方法相比，RSF-GLLM 在效率和准确性上有哪些优势和不足？
 
-## [[Papers/2607.10110|Looped State-Space Language Models with Adaptive Exit-State Selection]]
+## [[Papers/2607.10110\|Looped State-Space Language Models with Adaptive Exit-State Selection]]
 
 - 作者局限：实验仅限于370M参数以下模型，未验证十亿参数规模的行为。
 - 作者局限：预训练预算为100B-150B tokens，相对现代大规模训练较小。
@@ -1246,7 +1787,22 @@
 - 可继续追问：CHASE方法如何通过缓存孔一致训练解决状态空间骨干上的早期退出问题？其训练目标与Ouro有何区别？
 - 可继续追问：在等参数和等FLOPs设置下，Looped Mamba在语言建模和下游任务上的表现如何？CHASE的推理加速受哪些因素影响？
 
-## [[Papers/2607.10541|RecRec: Recursive Refinement for Sequential Recommendation]]
+## [[Papers/2607.10128\|Energy-guided Recursive Model]]
+
+- 作者局限：推理对比未把 Hopfield 能量的局部项与离散规则检查器或全局惩罚项分离，无法判断各组成部分的独立贡献。
+- 作者局限：规则未知的任务需要额外方法推断合适的记忆与约束。
+- 作者局限：语言建模只在一个语料代理集上评估，且是在固定 EBT 上隔离推理增益，未与 Transformer++ 基线比较，不能证明相对 Transformer++ 的优势。
+- 作者局限：能量稳定并不保证答案正确，早停实验也未直接与训练过的 ACT 控制器比较。
+- 作者局限：早停实验只说明递归步数减少，未测实际墙钟时间收益，也未把 PT 与停止机制分离。
+- Wiki 推断：推理实验全部基于 EqR 骨干与固定候选池，结论是否迁移到其他递归架构（如 HRM、TRM、循环 Transformer）未在本文验证。
+- Wiki 推断：语言实验仅用 6 块、44.86M 参数的 S2 EBT 与单一训练种子，未覆盖十亿参数级循环语言模型。
+- Wiki 推断：能量依赖人工设计的任务记忆与全局约束，对无显式规则或规则难以枚举的开放任务，方法的可扩展性未被检验。
+- Wiki 推断：PT 的增益仅来自 Sudoku 三题，且未报告多种子方差，采样扩展的稳健性证据薄弱。
+- 可继续追问：ERM 的能量公式如何从 Modern Hopfield 检索能量推导而来，log-sum-exp 与全局惩罚项各起什么作用？
+- 可继续追问：为什么在 Maze 上 D=16 反而优于 D=64，这与“更深递归不一定更好”的论断有何关系？
+- 可继续追问：若把 ERM 迁移到规则未知的任务，需要解决哪些记忆构造与约束发现问题？
+
+## [[Papers/2607.10541\|RecRec: Recursive Refinement for Sequential Recommendation]]
 
 - 作者局限：递归精炼超过一定步数后性能下降，表明存在误差累积，需要自适应停止或收敛机制。
 - Wiki 推断：实验仅在三个特定领域数据集（美妆、视频游戏、Steam）上评估，未覆盖其他推荐场景（如新闻、电影），泛化性未知。
@@ -1256,7 +1812,7 @@
 - 可继续追问：RecRec 的递归精炼过程包含哪些状态和循环？请描述内循环和外循环的作用。
 - 可继续追问：根据实验结果，递归步数 T 对性能有何影响？为什么过深递归会导致性能下降？
 
-## [[Papers/2607.10681|LayerNorm as Implicit Gain Control in Looped Transformers]]
+## [[Papers/2607.10681\|LayerNorm as Implicit Gain Control in Looped Transformers]]
 
 - 作者局限：所有实验规模较小（d≤32，最多4个头），定量行为在更大规模未测试。
 - 作者局限：Lipschitz估计是经验性的，缺乏解析界。
@@ -1271,7 +1827,7 @@
 - 可继续追问：为什么谱半径比算子范数更能刻画循环Transformer的收敛性？
 - 可继续追问：本文通过哪些实验证明线性carry不是深度记忆机制？边界条件是什么？
 
-## [[Papers/2607.11116|The Equilibrium Is the Initialization: Lazy Identity Collapse in Physics-Structured Deep Equilibrium Reasoning]]
+## [[Papers/2607.11116\|The Equilibrium Is the Initialization: Lazy Identity Collapse in Physics-Structured Deep Equilibrium Reasoning]]
 
 - 作者局限：负面主张的范围限于一个架构族（端口-哈密顿动力学与学习初始化）和两个二分类任务，不声称所有DEQ或循环模型必然失败。
 - 作者局限：两个流水线在后向传播覆盖上不同：ProofWriter流水线后向传播延伸到初始化器，而图流水线自定义VJP对z0和上下文返回零余切，导致初始化器未训练。
@@ -1285,7 +1841,7 @@
 - 可继续追问：本文提出的'替代测试'（T1）与传统的归零消融有何不同？为什么替代测试能更准确地隔离计算贡献？
 - 可继续追问：梯度饥饿如何导致惰性恒等坍缩？本文通过哪些受控干预臂验证了这一机制？
 
-## [[Papers/2607.12945|RecRec: Latent Interests Recursive Reasoning for Sequential Recommendation]]
+## [[Papers/2607.12945\|RecRec: Latent Interests Recursive Reasoning for Sequential Recommendation]]
 
 - 作者局限：未设计学习式停止机制，无法根据序列难度自适应调整推理步数。
 - 作者局限：推理状态和预测状态目前被限制为相同的 R×d 形状，无法让推理状态携带更多容量。
@@ -1297,7 +1853,7 @@
 - 可继续追问：深度监督和分离步骤如何支持推理深度外推？
 - 可继续追问：兴趣多样性正则化如何防止潜在兴趣坍缩并提升性能？
 
-## [[Papers/2607.13491|DeepLoop: Depth Scaling for Looped Transformers]]
+## [[Papers/2607.13491\|DeepLoop: Depth Scaling for Looped Transformers]]
 
 - 作者局限：p-sweep 规模有限，仅在一个尺度、一个循环深度和一个优化步数预算下进行。
 - 作者局限：未来工作需直接测量 κ_R 或跨轮梯度对齐，并测试更大规模或其他参数化下的边界。
@@ -1308,7 +1864,7 @@
 - 可继续追问：访问对齐系数 κ_R 如何定义？它在什么情况下取 O(1) 或 Θ(R)？
 - 可继续追问：在分层循环模型中，为什么低层模块需要 p=1/2 而高层模块只需 p=1/4？
 
-## [[Papers/2607.15456|Looped Latent Attention: Cross-Loop KV Compression for Looped Transformers]]
+## [[Papers/2607.15456\|Looped Latent Attention: Cross-Loop KV Compression for Looped Transformers]]
 
 - 作者局限：在 21.3× 压缩下，同策略细化改善终止但不改善准确率，表明信息损失不可逆。
 - 作者局限：解耦 RoPE 路径的保真度受限于冻结查询与全 RoPE 键的不匹配。
@@ -1320,7 +1876,7 @@
 - 可继续追问：为什么最终循环重用基线失败，而 LLA 成功？
 - 可继续追问：同策略细化与离策略蒸馏在长生成中的区别是什么？
 
-## [[Papers/2607.16051|Loop the Loopies!]]
+## [[Papers/2607.16051\|Loop the Loopies!]]
 
 - 作者局限：后训练实验主要关注数学和代码推理任务，未广泛探索科学问答、指令跟随、对话偏好对齐或智能体任务。
 - 作者局限：由于计算资源限制，未能对监督预训练进行足够全面的消融研究。
@@ -1333,7 +1889,21 @@
 - 可继续追问：Loopie Recipe如何实现计算匹配？请解释其三个步骤及背后的内存效率原理。
 - 可继续追问：监督预训练（SPT）与传统SFT和PT有何不同？它如何避免过拟合和灾难性遗忘？
 
-## [[Papers/2607.18618|LatentMT: Machine Translation with Latent Reasoning]]
+## [[Papers/2607.16237\|Quantizing Recursive Reasoning Models]]
+
+- 作者局限：评估覆盖TRM的Sudoku-Extreme与Maze-Hard，并扩展到EqR、PTRM、QAT/LSQ与ARC-AGI；HRM规模的一般性与训练内随机性（GRAM）留作未来工作。
+- 作者局限：Proposition 1只是条件性局部模型与定性脚手架，不是紧界或完整的不动点扰动理论；未直接估计δ，L+δ<1由观测漂移推断而非数学验证。
+- 作者局限：整数数据通路的收益只是动机而非实测：MXInt4与MXFP4同为4.25 bit/元素，仅逐元素数据通路不同，且两者都需要块级缩放累加，而主流边缘整数加速器并不原生支持；实测kernel与块感知累加支持是未来工作。
+- 作者局限：微缩放结果具有工况特异性，与大LLM的MXFP4有损共识一致；除逐张量PTQ与QAT/RAQ为三种子均值±标准差外，其余测量为单种子或确定性结果。
+- Wiki 推断：主要证据来自TRM（约7M参数）与单个公开EqR Sudoku检查点，模型规模与任务域（Sudoku、Maze、ARC-AGI网格题）有限，不能据此推断大语言模型或HRM规模递归推理器的量化行为。
+- Wiki 推断：ARC-AGI结果为单种子点估计，且ARC-AGI-2单个任务即值6.25%，因此其上的格式排序（如MXInt4高于Int8）不具备统计校准意义。
+- Wiki 推断：MXInt4相对MXFP4的整数数据通路优势未被实测，论文只报告了准确率与内存足迹，未给出能耗、延迟或硬件kernel测量。
+- Wiki 推断：块级缩放的有效性在本文任务上成立，但作者明确其为工况特异结果，尚不清楚在更大模型或更宽激活分布下是否仍与MXFP4竞争。
+- 可继续追问：为什么在权重共享递归模型中，逐张量4-bit量化会造成系统性偏差，而8-bit量化却表现为可收缩的低偏置扰动？
+- 可继续追问：MXInt4的块级2的幂尺度是如何同时降低扰动幅度ε与系统偏差‖μ_Q‖，从而把系统推回收缩区的？
+- 可继续追问：如果复用是漂移的放大器，为什么去绑定权重（复用减少7倍）后Int4精确准确率仍只有1.6%？这对理解根因意味着什么？
+
+## [[Papers/2607.18618\|LatentMT: Machine Translation with Latent Reasoning]]
 
 - 作者局限：作者未明确列出局限性，但指出 Ouro 骨干在预训练中中文数据极少，且未在中间训练和后期训练中出现中文，可能限制高资源中文性能。
 - Wiki 推断：实验仅覆盖 32 个翻译方向，且高资源仅包含英中，未涵盖其他高资源语言对，因此对高资源语言的普遍性结论有限。
@@ -1343,7 +1913,7 @@
 - 可继续追问：在 DRT 和 ArzEn-MultiGenre 上，循环深度从 u=1 增加到 u=6 时，BLEU 和 COMET 的变化趋势如何？
 - 可继续追问：为什么潜在推理的收益在早期步骤后饱和？请从隐藏表示差异和 top-1 翻转率的角度解释。
 
-## [[Papers/2607.20519|Adaptive Depth in Looped Transformers: Diagnosing Learned Halting Gates and Trajectory Readouts]]
+## [[Papers/2607.20519\|Adaptive Depth in Looped Transformers: Diagnosing Learned Halting Gates and Trajectory Readouts]]
 
 - 作者局限：作者未明确列出局限性，但指出Ouro评估中部分差异较小且为单次运行。
 - Wiki 推断：本文主要基于合成任务（MANO和奇偶校验）以及Ouro-1.4B/2.6B检查点，未在其他大规模循环语言模型或更广泛任务上验证，因此结论的泛化性可能有限。
@@ -1352,7 +1922,37 @@
 - 可继续追问：固定先验深度监督与学习门训练在轨迹形成上有何不同？为什么固定先验能产生更好的早期退出信号？
 - 可继续追问：在Ouro模型上，为什么简单的后验读出能匹敌或超越预训练的暂停门？这对自适应计算设计有何启示？
 
-## [[Papers/2607.27656|Looped Transformers with Source-Centered State Evolution]]
+## [[Papers/2607.20594\|When Does Recurrence Become an Algorithm? Convergence Selection in Weight-Tied Looped Transformers]]
+
+- 作者局限：预算律被表述为稳健经验规律而非选择定理；要证明同一契约下存在更快但同样可训练的解且被避开，需要本文未执行的构造性搜索。
+- 作者局限：主张范围限于 ≤25M 参数、逐位置算法序列任务上的权重共享循环端到端训练选择；S5 结果是 \|G\|=120 合成算子优化成本的陈述，不是 NC1 不可能性主张。
+- 作者局限：预训练深度循环语言模型（Huginn、Ouro）不在范围内；将 τ 扩展到它们需要解决分词与格式混淆，留作未来工作。
+- 作者局限：τ 报告可解码输出稳定化的时刻，上界但不等同于底层计算完成；机制主张仅限经损伤锥验证的模型。
+- 作者局限：尾部饱和命题被当作解释观察到的饱和，而非已验证前提；小更新范数一致于但严格来说不证明收缩尾部。
+- 作者局限：开放基准验证是机制验证而非 SOTA 泛化主张；卷积架构因局部性强制线性前沿而在该基准上仍更强。
+- Wiki 推断：实验集中于群词问题、parity 与 prefix-sums 等逐位置算法序列任务，未覆盖自然语言或视觉任务，机制结论向这些领域的迁移性未被检验。
+- Wiki 推断：模型规模上限约 25M 参数，预算律与算子墙在更大规模下是否保持未被本文数据覆盖。
+- Wiki 推断：τ 仪器要求已解输入且至少 3 个已解长度，对紧预算或长输入失败模型需改用前沿速度 v 替代，仪器适用范围受限。
+- Wiki 推断：权重绑定被证明是负载承载的归纳偏置，但实验仅比较 G=1 到 G=12 的绑定阶梯，未探索更细粒度或结构化共享方案。
+- 可继续追问：什么是线性计算前沿？为什么说它既不是常数深度捷径、也不是对数深度扫描或不动点精化？
+- 可继续追问：预算律 v≈n_tr/T_tr 如何从实验中测得，它为什么能给出停机规则 T*≈n/v？
+- 可继续追问：尾部仪器在固定点饱和的命题为什么成立？τ(n,i) 仪器如何通过激活 patch 获得因果解释力？
+
+## [[Papers/2607.22083\|Nanbeige4.2-3B: Unlocking Agentic Capabilities in a Compact Model]]
+
+- 作者局限：预训练中仅混入少量 agentic 轨迹数据，只是 agentic 预训练的初步尝试，agentic 数据的多样性、质量与覆盖仍需扩展。
+- 作者局限：KV 缓存共享虽能降低推理显存，但性能低于完整循环，本文为性能优先而放弃该效率方案。
+- 作者局限：Agentic RL 被限制在相对简单、短轨迹任务上，更难或更长程任务上的训练稳定性与收益未解决。
+- 作者局限：对齐类基准上并非全面领先，IF-Bench 与 Recruit-Bench 弱于 Gemma4-12B。
+- Wiki 推断：评测主要依赖作者自建或内部脚手架（如 in-house harness、Recruit-Bench、Rapid Validation Tasks），跨论文可比性受评测协议差异影响。
+- Wiki 推断：多个基准使用模型作为裁判（如 DeepSeek-V4-Pro、GLM-5.1、Qwen3.7-Plus），存在裁判偏差风险，原文未报告人工复核。
+- Wiki 推断：循环深度固定为两遍，未展示推理时按难度自适应调整循环次数的实验。
+- Wiki 推断：未报告与同规模非循环 Transformer 在相同 token 预算下的严格等算力对照，循环架构的净收益归因有限。
+- 可继续追问：Looped Transformer 如何在参数量不变的情况下提升有效深度？两遍循环相比更多遍数为何更优？
+- 可继续追问：为什么作者选择从零训练循环架构而不是 upcycling？这一结论依赖哪些实验条件？
+- 可继续追问：长度控制奖励中的难度感知惩罚项如何设计，才能既压缩简单题推理又不抑制难题探索？
+
+## [[Papers/2607.27656\|Looped Transformers with Source-Centered State Evolution]]
 
 - Wiki 推断：实验主要基于语言建模任务（WikiText、OpenWebText、C4、LAMBADA），未在代码生成、数学推理等非语言任务上验证，因此SCSE的通用性可能有限。
 - Wiki 推断：模型规模最大为95.6M参数，未在更大规模（如数亿参数）上验证，其可扩展性有待进一步研究。
@@ -1361,7 +1961,7 @@
 - 可继续追问：SCSE如何通过零偏差掩码实现锚点不变性？请解释其数学机制。
 - 可继续追问：SCSE在深度外推上的优势是如何通过实验验证的？请列举关键实验和结果。
 
-## [[Papers/2607.28751|ReLoop-UME: Recurrent Depth with Learnable Retrieval Registers for Universal Multimodal Embedding]]
+## [[Papers/2607.28751\|ReLoop-UME: Recurrent Depth with Learnable Retrieval Registers for Universal Multimodal Embedding]]
 
 - 作者局限：视频任务上表现不如某些基线，可能因为循环重用未充分强调跨帧时间信息。
 - 作者局限：阶段定位的适用范围有限，当骨干、数据混合、读出或目标改变时需要重新运行。
@@ -1373,7 +1973,7 @@
 - 可继续追问：可学习检索寄存器与显式推理token或潜在自回归状态有何本质区别？
 - 可继续追问：为什么循环深度T=4比T=8效果更好？这说明了什么关于计算分配的原则？
 
-## [[Papers/2607.28989|SILVA Networks as Structured Implicit Layers and Vector Attractors via Dynamic Interaction Fields]]
+## [[Papers/2607.28989\|SILVA Networks as Structured Implicit Layers and Vector Attractors via Dynamic Interaction Fields]]
 
 - 作者局限：大多数实验使用截断反向传播训练有限展开的求解器，不提供 O(1) 内存保证；即使使用伴随求解，GMRES 数值近似也导致梯度近似。
 - 作者局限：视觉隐藏通道图和 top-k 全局注意力变体的离散邻域选择不可处处可微，隐式微分将所选图视为冻结。
@@ -1386,7 +1986,7 @@
 - 可继续追问：在 CLUSTER 基准上，全局交互项为何带来显著提升，而在 MNIST 和引文网络上却无益？请结合实验证据解释。
 - 可继续追问：SILVA 的路径和解释如何将有限求解器深度与有效刺激到状态的影响联系起来？该解释的适用条件是什么？
 
-## [[Papers/2608.03263|The Ignition Is Real, and It Lives at the Readout: Latent composition, difficulty-clocked ignition, and the interface-constituted commit in a recurrent-depth reasoner]]
+## [[Papers/2608.03263\|The Ignition Is Real, and It Lives at the Readout: Latent composition, difficulty-clocked ignition, and the interface-constituted commit in a recurrent-depth reasoner]]
 
 - 作者局限：近阈值零假设仅包含71个控制步骤，全部来自k=6-10；较低k的项目在1-2次迭代内提交，因此没有接近阈值的非事件步骤。
 - 作者局限：统计区间以采样的合成世界为条件；跨世界实现的泛化需要重新训练或评估独立生成的事实系统。
@@ -1402,7 +2002,7 @@
 - 可继续追问：作者如何证明提交事件是方向性的而非仅由幅度变化引起？他们使用了哪些控制？
 - 可继续追问：为什么作者认为提交事件是'界面构成的'而非'端口'？这一区分对理解循环深度推理器的机制有何意义？
 
-## [[Papers/2608.03624|LoopMTP: A looped transformer guided by latent multi-token prediction]]
+## [[Papers/2608.03624\|LoopMTP: A looped transformer guided by latent multi-token prediction]]
 
 - 作者局限：领域专家实验仅覆盖数学领域，其他专业领域的迁移性未验证。
 - 作者局限：领域专家模型仅使用单一随机种子训练，受计算预算限制。
@@ -1414,7 +2014,7 @@
 - 可继续追问：门控聚合机制如何帮助保留跨循环信息？
 - 可继续追问：为什么MTP信号在数学任务上效果显著，而在其他任务上效果较弱？
 
-## [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
+## [[Papers/2608.04879\|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
 
 - 作者局限：本文不旨在建立新的SOTA架构，而是提供受控实证表征。
 - 作者局限：深度监督不提升名义精度，且需要额外计算。
@@ -1425,7 +2025,20 @@
 - 可继续追问：为什么残差循环块的连续时间对应是状态减去向量场？如果错误地使用黑盒向量场会有什么后果？
 - 可继续追问：阶段式深度监督如何提升外推鲁棒性？它为什么不能提升名义精度？
 
-## [[Papers/2608.08113|Think Deep, Speak Once: ReLIT, A Recursive Latent Implicit Transformer Framework]]
+## [[Papers/2608.06727\|bioMoR: Biology-Guided Mixture-of-Recursions for Effective Genomic Learning]]
+
+- 作者局限：过强的图贡献可能模糊真正不同的 token，因此 λ 需由验证损失学习平衡而非手工固定。
+- 作者局限：辅助损失系数增大某一项会强调其行为，但可能削弱主预测目标，系数须用验证数据选择，不能解释为独立性能增益。
+- 作者局限：更多活跃 token 或更深递归可改善细化，但会增加 FLOPs 并可能带来递减回报。
+- Wiki 推断：主文仅报告八个代表性数据集，完整 14 个数据集结果放在补充材料，主文结论的外部有效性受此展示范围限制。
+- Wiki 推断：生物知识来源固定为 Genomap 共表达矩阵与 Reactome 通路关系，未覆盖其他组学知识源，跨知识库泛化性未被检验。
+- Wiki 推断：超参数按模态固定、未做逐数据集调参，虽降低过拟合风险，但也可能低估各数据集上的最优性能。
+- Wiki 推断：生存预测仅报告“有竞争力”，未给出具体 C-index 数值，难以量化其相对优势。
+- 可继续追问：bioMoR 如何把基因共表达或通路关系转化为路由信号？
+- 可继续追问：为什么 Site 3 的零初始化设计能避免噪声生物知识在训练初期干扰路由？
+- 可继续追问：在什么条件下生物图注入可能反而损害性能，论文如何缓解？
+
+## [[Papers/2608.08113\|Think Deep, Speak Once: ReLIT, A Recursive Latent Implicit Transformer Framework]]
 
 - 作者局限：信息瓶颈：由于冻结骨干的语义锚 x 可能是有损的，递归无法恢复被丢弃的信息，导致固定点可能收敛到次优解。
 - 作者局限：当前实现仅支持单 token 推理，扩展到多 token 自回归生成面临计算挑战。
@@ -1435,7 +2048,7 @@
 - 可继续追问：Recall-Then-Learn 协议如何实现深度递归训练而不增加内存开销？其数学原理是什么？
 - 可继续追问：根据附录 A.3，ReLIT 存在什么理论瓶颈？作者提出了哪些缓解方案？
 
-## [[Papers/2608.08888|Full-bandwidth transformer]]
+## [[Papers/2608.08888\|Full-bandwidth transformer]]
 
 - 作者局限：实验规模限于1B参数模型，未在更大规模上验证。
 - 作者局限：反馈遍调度基于启发式，缺乏严格消融和更原则性的方法。
@@ -1447,7 +2060,7 @@
 - 可继续追问：为什么训练时仅使用两遍批次会导致反馈映射在超出训练深度时发散，而加入少量三遍批次能稳定？
 - 可继续追问：潜在反馈解码在哪些任务上增益最大，为什么指令微调后简洁推理效果消失？
 
-## [[Papers/2608.09444|Depth-adaptive Inference of Looped Language Models via Continuous Depth Batching]]
+## [[Papers/2608.09444\|Depth-adaptive Inference of Looped Language Models via Continuous Depth Batching]]
 
 - 作者局限：lookahead gate强制最小深度为2，减少了可用的退出范围，限制了可实现的加速，尤其在低r_max时。
 - 作者局限：仅评估了共享KV缓存，其他布局可能表现不同，需要专门实现。
@@ -1457,7 +2070,7 @@
 - 可继续追问：CDB如何通过队列调度和异步执行解决阶段异构、关键路径退出和KV缓存不规则的问题？
 - 可继续追问：根据论文的FLOP上界和roofline模型，为什么refill模式在内存受限区域最有效？
 
-## [[Papers/2608.09888|BDH-CQ: In-Context Learning with Recurrent Latent Reasoning]]
+## [[Papers/2608.09888\|BDH-CQ: In-Context Learning with Recurrent Latent Reasoning]]
 
 - 作者局限：部分任务存在测试对部分正确但任务未解决的情况，表明规则应用不一致。
 - 作者局限：生成分析存在范围限制，如任务生成缺陷、标签一致性、去重和每条件仅 40 任务。
@@ -1469,7 +2082,7 @@
 - 可继续追问：在受控实验中，BDH-CQ 在哪些操作上表现出良好的外推能力，在哪些操作上失败？支持演示如何影响其表现？
 - 可继续追问：论文如何论证 BDH-CQ 在 ARC-AGI-1 上的成本效率优势？其声称的帕累托前沿突破基于哪些实验证据？
 
-## [[Papers/2608.11233|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]
+## [[Papers/2608.11233\|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]
 
 - 作者局限：结果集中在 Qwen2.5-0.5B 和受控合成或生成表面。
 - 作者局限：Phase A 未匹配训练 token、优化器历史、FLOPs、延迟或推理计算。
@@ -1492,7 +2105,7 @@
 - 可继续追问：作者如何证明模型学到的是可复用的过程而非终端答案查找？请列举至少两个实验证据。
 - 可继续追问：在适配器预算下，安装机制对后续口头任务学习有何影响？这一结果说明了什么？
 
-## [[Papers/2608.11352|ODE-Based Transformer Decoders for Iterative Sign Language Translation]]
+## [[Papers/2608.11352\|ODE-Based Transformer Decoders for Iterative Sign Language Translation]]
 
 - 作者局限：作者区分参数效率与计算效率，并报告迭代数和解码器深度以澄清精度-效率权衡，暗示RK方法增加计算成本。
 - Wiki 推断：实验仅在两个手语翻译数据集（PHOENIX-14T和CSL-Daily）上验证，未在更大规模或开放域数据集（如YouTube-SL25）上测试，因此泛化性有限。
@@ -1501,7 +2114,22 @@
 - 可继续追问：RK-2和RK-4更新如何在不增加参数的情况下增加计算量？
 - 可继续追问：在PHOENIX-14T和CSL-Daily上，哪种RK变体表现最佳，其配置有何差异？
 
-## [[Papers/2608.14856|BRAID: Learning Equilibrium Maps in Interdependent Security Games via Weight-Tied Iterative Graph Neural Networks]]
+## [[Papers/2608.13141\|MergeOver: Post-Training Token Merging for Recursive Vision Transformers]]
+
+- 作者局限：评估仅限 SReT-Tiny-Distill，无法分离递归权重共享、层级金字塔与其他架构特性各自的影响；需在更大递归模型、非递归层级骨干和标准 ViT 上验证泛化性。
+- 作者局限：规范调度与 stage-wise 调度在参数化、深度索引和削减轨迹上都不同，未在等量削减预算下比较匹配的每阶段分数 constant 与 linear 调度，因此不能证明观察到的调度行为是递归架构特有的。
+- 作者局限：GPU 峰值激活内存用 CUDA 分配器测量，CPU 内存用进程 RSS 变化测量，后者包含分配器缓存、后端工作区与物理页驻留行为，不隔离激活内存，二者不可直接比较。
+- 作者局限：thop 的 FLOPs 估计未完全覆盖 BSM 匹配、令牌质量追踪、序列操作与 Unmerge 追踪，且未做底层剖析或优化，因此平台与批大小相关的性能差异原因无法被隔离。
+- 作者局限：MergeOver 仅与未压缩递归基线比较，未证明其优于常规高效 ViT；Raspberry Pi 批大小 1 的有限延迟改善说明实际单流边缘部署仍有挑战。
+- Wiki 推断：实验只在 ImageNet-1K 验证集上做分类评估，未涉及检测、分割等密集预测任务，令牌合并对空间定位敏感任务的影响未知。
+- Wiki 推断：精度与效率结论均基于单一 SReT-Tiny-Distill 检查点，未报告不同预训练权重或随机种子下的方差，1.47 个百分点差距的稳定性无法判断。
+- Wiki 推断：GPU 批大小 1 吞吐下降、ARM 批大小 1 延迟仅降 2.4%，说明该方法在单流边缘推理场景的收益有限，且未与量化等后训练技术组合验证。
+- Wiki 推断：Unmerge 栈与质量张量追踪带来额外开销，但论文未做底层剖析，因此其开销占比与可优化空间无法从所给证据判断。
+- 可继续追问：为什么直接把 ToMe 套到 SReT 上会失败？文中列出的三类架构摩擦分别是什么？
+- 可继续追问：Unmerge 栈如何在不逆转特征聚合的前提下恢复序列的 2D 空间维度，从而满足级间卷积池化？
+- 可继续追问：为什么 stage-wise single-shot 调度在批大小 16 时优于全局 constant/linear 调度，而批大小 1 时 GPU 吞吐反而下降？
+
+## [[Papers/2608.14856\|BRAID: Learning Equilibrium Maps in Interdependent Security Games via Weight-Tied Iterative Graph Neural Networks]]
 
 - 作者局限：边权敏感性仍是最难的情况，尤其是log-CES ρ=0.7时，需要更丰富的边表示和边聚焦正则化。
 - 作者局限：框架可扩展至行为概率加权效用和Stackelberg或重复博弈设置，但尚未实现。
@@ -1512,7 +2140,7 @@
 - 可继续追问：内部均衡训练和输入噪声正则化如何改善敏感性恢复？它们各自的作用是什么？
 - 可继续追问：为什么边权敏感性比成本敏感性更难恢复？文中给出了什么解释？
 
-## [[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]
+## [[Papers/2608.15062\|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]
 
 - 作者局限：推理时循环深度R固定，没有逐token停止机制。
 - 作者局限：门控偏置和噪声幅度可能需要在GPT-2家族之外重新调整。
@@ -1524,7 +2152,7 @@
 - 可继续追问：在isoFLOPs和isoPARAMS两种评估机制下，GRT分别取得了哪些关键结果？
 - 可继续追问：GRT的机制分析揭示了哪些关于循环深度和门控行为的洞见？
 
-## [[Papers/2608.16085|Behaviour Is an Incomplete Measure of Reasoning Development: Cross-surface pre-arrival accessibility and the limits of developmental inference in a recurrent-depth reasoner]]
+## [[Papers/2608.16085\|Behaviour Is an Incomplete Measure of Reasoning Development: Cross-surface pre-arrival accessibility and the limits of developmental inference in a recurrent-depth reasoner]]
 
 - 作者局限：结果仅涉及一个封闭合成世界和一种循环深度架构类，不自动推广到前沿语言模型。
 - 作者局限：答案宇宙固定为四十类，未测试未见答案或未见头泛化。
@@ -1541,7 +2169,7 @@
 - 可继续追问：为什么纵向探针曲线在此设计中不可识别？请解释“selection coupled to the measurand”的含义。
 - 可继续追问：本文的局限性有哪些？这些局限性如何影响结论的普遍性？
 
-## [[Papers/2608.17981|Recirculation]]
+## [[Papers/2608.17981\|Recirculation]]
 
 - 作者局限：最优超参数（源层、目标层、α、β）可能依赖任务或领域，缺乏通用性。
 - 作者局限：对模型家族有依赖性，Gemma架构可能比其他模型获益更大。
@@ -1555,7 +2183,7 @@
 - 可继续追问：论文如何排除再循环效果仅来自温度调整或数据伪影的替代解释？
 - 可继续追问：自适应再循环如何学习混合系数？其相对于固定系数再循环的优势体现在哪些方面？
 
-## [[Papers/2608.18171|Looped Language Models Improve Compositional Tool Calling]]
+## [[Papers/2608.18171\|Looped Language Models Improve Compositional Tool Calling]]
 
 - 作者局限：Ouro模型没有在相同预训练条件下公开的非循环对应物，因此匹配比较是近似的。
 - 作者局限：所有三个基准都是静态的、单轮评估，未涵盖实时多轮设置。
@@ -1565,7 +2193,7 @@
 - 可继续追问：在BFCL、NESTful和API-Bank三个基准中，循环模型在哪些任务上提升最大？为什么？
 - 可继续追问：固定深度推理与自适应推理在计算-性能权衡上有何差异？自适应推理如何实现更优的权衡？
 
-## [[Papers/2608.18222|Think Shallow, Solve Deep: Controlling Recurrent Dynamics for Reliable Test-Time Depth]]
+## [[Papers/2608.18222\|Think Shallow, Solve Deep: Controlling Recurrent Dynamics for Reliable Test-Time Depth]]
 
 - 作者局限：严格超出训练深度的转换在carry任务上未得到稳健复现，因此作者不声称严格超出训练深度的转换。
 - 作者局限：转换并非自动随固定点目标出现，而是任务和架构依赖的；settling是必要的但不充分。
@@ -1578,7 +2206,7 @@
 - 可继续追问：论文提出的四个操作性标准R1-R4分别是什么？为什么需要同时满足？
 - 可继续追问：固定点目标如何影响动力学状态？在哪些架构上有效，哪些架构上无效？
 
-## [[Papers/2608.18230|Allocating Recurrent Compute in Looped Language Models]]
+## [[Papers/2608.18230\|Allocating Recurrent Compute in Looped Language Models]]
 
 - 作者局限：本文未在 softmax 注意力、其他线性混合器、稀疏 FFN 和更大规模上验证结论。
 - Wiki 推断：实验仅在 15M 和 110M 参数规模、Gated DeltaNet 混合器以及单一数据集（ClimbMix）上进行，结论可能不适用于其他架构或更大规模。
@@ -1587,7 +2215,7 @@
 - 可继续追问：ITR 和边际 ITR 是如何定义的？它们分别衡量什么？
 - 可继续追问：为什么 MixerLoop 在 15M 规模下优于 FullLoop，但在 110M 规模下不如 FullLoop？
 
-## [[Papers/2608.20083|SABET-QA: Temporal Knowledge Graph Question Answering]]
+## [[Papers/2608.20083\|SABET-QA: Temporal Knowledge Graph Question Answering]]
 
 - 作者局限：依赖预训练的时间知识图谱嵌入和冻结的语言模型/KG组件，可能限制对新领域或演化图结构的适应性。
 - 作者局限：假设实体和时间戳接地可用，当标注缺失或不可靠时性能下降。
@@ -1600,7 +2228,7 @@
 - 可继续追问：双向实体-时间打分机制如何工作？它在消融实验中贡献如何？
 - 可继续追问：硬监督（时间边界注入）在哪些场景下有效？为什么在 TimeQuestions 上非硬变体时间准确率略高？
 
-## [[Papers/2608.20524|Frozen CLIP Priors for Robust Self-Supervised Poisson Inverse Problems]]
+## [[Papers/2608.20524\|Frozen CLIP Priors for Robust Self-Supervised Poisson Inverse Problems]]
 
 - 作者局限：当前实现假设泊松缩放参数已知或训练前估计，未处理未知噪声水平的情况。
 - Wiki 推断：实验仅覆盖CFA去马赛克和卷积去模糊两类线性算子，未验证对其他逆问题（如超分辨率、压缩感知）的适用性。
@@ -1609,10 +2237,10 @@
 - 可继续追问：GR2R损失和等变成像正则化分别解决什么问题？为什么需要两者结合？
 - 可继续追问：从消融实验看，冻结CLIP编码器相比从零训练CLIP或使用传统去噪器（如DnCNN）的优势体现在哪里？
 
-## [[Papers/2608.21207|Curriculum-Aware Interpolate-then-Refine: Learned Physiological Time-Series Imputation under Realistic Missingness]]
+## [[Papers/2608.21207\|Curriculum-Aware Interpolate-then-Refine: Learned Physiological Time-Series Imputation under Realistic Missingness]]
 
 
-## [[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
+## [[Papers/2608.23725\|Response Renormalization for Critical Deep Equilibrium Models]]
 
 - 作者局限：方法要求收敛的平衡点、精确的局部乘积、解析的临界子空间和正有界有效分母；无提升情况恢复精确隐式伴随。
 - 作者局限：密集规则需要解析的临界奇异子空间，因为欧几里得奇异模式依赖于状态坐标，重复奇异簇附近只有子空间可识别。
@@ -1625,7 +2253,7 @@
 - 可继续追问：CMR和Phi-CMR如何选择性地提升临界奇异值分母？它们与Tikhonov正则化有何本质区别？
 - 可继续追问：在SILVA实验中，CMR和Phi-CMR相对于精确隐式微分的误差比和激活频率如何？这说明了什么？
 
-## [[Papers/2608.24136|Steering Recurrent Reasoners at Inference Time with Readout Feedback]]
+## [[Papers/2608.24136\|Steering Recurrent Reasoners at Inference Time with Readout Feedback]]
 
 - 作者局限：证据仅限于两个谜题基准（Sudoku Extreme, Maze Hard）和三个小规模循环推理架构，不涵盖语言模型，直接迁移到LLM可能因词汇量大而稀释token间耦合。
 - 作者局限：六个模型-任务对中有两个（ItrSA++ on Sudoku和TRM on Maze）在RoFB下没有有意义的改进，且目前缺乏先验诊断来预测RoFB是否有效。
@@ -1636,7 +2264,7 @@
 - 可继续追问：RoFB在哪些模型-任务对上有效？在哪些对上无效？作者如何解释这些差异？
 - 可继续追问：RoFB与现有的推理时方法（如C-voting）有何异同？其潜在的应用场景和局限性是什么？
 
-## [[Papers/2608.26556|Dynamical phase selection controls compute scaling in looped transformers]]
+## [[Papers/2608.26556\|Dynamical phase selection controls compute scaling in looped transformers]]
 
 - 作者局限：本文的相分类是针对所探索的模型，而非排除性定理。
 - 作者局限：Neimark–Sacker相中未发现类似fold的幂律，但仅分析了该相的一个网络，且rigid和monostable网络无fold，因此无法产生相同减慢定律。
@@ -1648,7 +2276,7 @@
 - 可继续追问：fold相中，参数无关关系Π(ε)=π是如何推导的？它如何验证法式约化的有效性？
 - 可继续追问：为什么Neimark–Sacker相中没有fold缩放定律？这对预测测试时计算成本有何启示？
 
-## [[Papers/2608.26973|Squeezing More from Limited Data with Recursive Transformers]]
+## [[Papers/2608.26973\|Squeezing More from Limited Data with Recursive Transformers]]
 
 - 作者局限：超参数调优有限，未针对每个组合单独重调。
 - 作者局限：仅覆盖递归 Transformer 设计空间的一小部分，未使用自适应计算时间或深度调度，增加深度会显著增加训练和推理成本。
@@ -1659,7 +2287,7 @@
 - 可继续追问：在有限数据下，为什么标准 Transformer 的嵌入层会成为瓶颈？分解嵌入如何缓解？
 - 可继续追问：根据论文实验，RecursiveGPT 在哪些评估上优于标准模型？在哪些方面仍有不足？
 
-## [[Papers/2608.29376|Evaluating Tiny Recursive Models Across Training for Code Generation]]
+## [[Papers/2608.29376\|Evaluating Tiny Recursive Models Across Training for Code Generation]]
 
 - 作者局限：TRM-AR与iso-parameter控制同时存在递归和深度监督差异，未进行消融。
 - 作者局限：语料无单元测试，无法使用pass@k，依赖代理指标。
@@ -1673,7 +2301,7 @@
 - 可继续追问：本文如何设计对照实验来分离参数数量和有效深度的影响？
 - 可继续追问：为什么单检查点评估可能产生误导？本文提出的轨迹感知评估方法如何解决这一问题？
 
-## [[Papers/2608.31067|Universal Transformers for Circuit Computations: Perfect Length Generalization in Tiny Transformers]]
+## [[Papers/2608.31067\|Universal Transformers for Circuit Computations: Perfect Length Generalization in Tiny Transformers]]
 
 - 作者局限：假设输入是完全括号化的良构表达式，无法处理需要隐式推断结构的问题。
 - 作者局限：模型通过迭代局部归约工作，不支持具有全局顺序依赖的算法（如带进位的长加法）。
@@ -1686,7 +2314,7 @@
 - 可继续追问：为什么使用线性注意力而非标准softmax注意力？这对计算复杂度有何影响？
 - 可继续追问：作者承认的局限性有哪些？这些局限性如何影响模型在更复杂任务上的适用性？
 
-## [[Papers/2609.01117|Latent Recurrent Thoughts: Recurrent Refinement of Proposed Latents for Reasoning with Frozen LLMs]]
+## [[Papers/2609.01117\|Latent Recurrent Thoughts: Recurrent Refinement of Proposed Latents for Reasoning with Frozen LLMs]]
 
 - 作者局限：LRT 是每任务族训练的潜在增强，不是零样本通用模型，每新任务需训练新模块。
 - 作者局限：泛化是任务内而非跨任务，未测试跨任务或难度级别的迁移。
@@ -1700,7 +2328,7 @@
 - 可继续追问：LRT 如何通过有界残差修正和截断梯度展开实现高效训练？
 - 可继续追问：LRT 在哪些任务上优于思考模式？这说明了什么？
 
-## [[Papers/2609.01343|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]
+## [[Papers/2609.01343\|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]
 
 - 作者局限：设计消融仅在 200M 规模（最多 3.9B 非嵌入参数）进行，最优循环跨度或次数在更大规模可能不同。
 - 作者局限：仅研究最简单的循环形式：重复连续块且完全共享权重。
@@ -1713,7 +2341,1822 @@
 - 可继续追问：为什么循环中间一半层比全栈循环效果更好？请结合消融实验数据说明。
 - 可继续追问：SMELT 在下游任务上的增益为何超过验证损失预测？文中提出了哪些可能的解释？
 
-## [[Papers/openreview-chaingpt|ChainGPT: Dual-Reasoning Model with Recurrent Depth and Multi-Rank State Updates]]
+## [[Papers/2609.01449\|Diffusion as a Training Curriculum for Timestep-Free Iterative Reasoning]]
+
+- 作者局限：关于解的多重性影响稳定性的实验未隔离多重性本身：两种训练机制的线索数量与掩码几何也不同，作者将其视为探索性结果，把解数匹配的比较留待未来工作。
+- Wiki 推断：主要实验集中在 Sudoku-Extreme 与 Maze-Unique/Maze-Hard 两类确定性、唯一解任务上，未给出在开放生成或非唯一解任务上的定量结果。
+- Wiki 推断：推理时依赖每步注入新鲜噪声，若部署环境要求确定性或低随机性推理，性能可能显著下降（原文报告无噪声注入时 Sudoku 降至 49.39%）。
+- Wiki 推断：训练依赖退火腐蚀课程，固定噪声或无噪声训练性能大幅下降，说明方法对训练调度设计较敏感。
+- 可继续追问：为什么在每步都用全新噪声重新腐蚀输入时，持久隐藏状态成为唯一未被破坏的信息通道？
+- 可继续追问：截断反传窗口 L 过小或过大分别会导致什么问题，作者如何解释？
+- 可继续追问：在最大腐蚀下持续注入噪声为何既能探索解空间又能收敛到稳定解？
+
+## [[Papers/2609.01924\|Looped Transformers under the Jacobian Lens: Does the Global Workspace Survive Recurrence?]]
+
+- 作者局限：仪器限制：平均 Jacobian 镜头是线性化摘要且使用单 token 概念词表；超出验证视野后停止读取状态，镜头族间距不均时会报告平铺而非模型，且对不驱动当前下一 token 的内容结构性失明；读出计数依赖估计器，单方向干预可能低估子空间承载的内容。
+- 作者局限：跨架构比较每个家族只用一个预训练检查点，架构与训练配方、规模混杂；需要跟踪预训练全程检查点以检验结论稳定性，并系统扫描 Huginn 的测试时递归次数。
+- 作者局限：无法确定循环模型是否应重注入输入编码：Huginn 与 Ouro 同时在注入、监督和训练配方上不同，本文不把 Huginn 的内容持续性归因于注入路径；需要匹配的小型循环模型受控训练。
+- 作者局限：无法区分持续计算是内置自我纠正还是可被更好迭代接口移除的开销；两个已发布检查点同时在监督、注入和训练配方上不同，不能分离这些可能。
+- Wiki 推断：实验仅覆盖 Ouro-2.6B、Huginn-0125 与 Qwen3.6-27B 三个检查点，结论向其他循环架构、规模或训练配方的外推未经验证。
+- Wiki 推断：工作区套件依赖单 token 概念词表与 8 个演示提示，多 token 概念或更丰富任务下的占用度与因果结果可能不同。
+- Wiki 推断：Huginn 的读写窗口约两个递归是在 r=16 下测得，测试时递归次数变化对窗口边界的影响未系统扫描。
+- Wiki 推断：内省成功仅见于显式逐迭代监督的 Ouro，不能据此断言其他监督形式（如课程式或稀疏末端监督）同样无效。
+- 可继续追问：Jacobian lens 的读出与干预分别是什么操作？为什么它在前馈堆叠上有效，而在循环模型上需要虚拟展开适配器？
+- 可继续追问：Ouro 的检查点接口与 Huginn 的原始潜在交接在传输结构、内容维护和因果干预范围上各有什么差异？
+- 可继续追问：如果要在新的循环架构上复现本文的工作区套件，你会如何设计镜头目标间距与距离控制，以避免把仪器伪影误读为架构效应？
+
+## [[Papers/2609.02982\|Equation Recast for Canonical Operator Learning Across Parametric PDEs]]
+
+- 作者局限：要求参数引起的算子变化可解析已知，因此最适用于控制方程及其参数依赖可获得的场景。
+- 作者局限：有效外推范围最终受限于所学规范逆算子的质量与覆盖；当目标算子本身奇异时无法提供有界逆。
+- 作者局限：Tokamak 实验只验证已知几何的统一训练，未评估对未见几何的外推。
+- 作者局限：Tokamak 基准只建模电子温度更新，未包含完整 MHD 状态与平流输运。
+- 作者局限：如何刻画有效源空间的结构与覆盖、并据此构造规范训练分布，仍是未解决问题。
+- Wiki 推断：方法依赖解析算子差 O_δ 的实现，对参数以非解析或未知方式进入算子的 PDE 家族适用性未在实验中检验。
+- Wiki 推断：几何规范化仅覆盖二维单连通域与调和映射，复杂几何需更优映射，作者也指出这是未来方向。
+- Wiki 推断：迭代推理成本高于单次代理前向（约 0.99 ms），在实时性极强场景下存在额外开销。
+- Wiki 推断：失效诊断只给出收敛与否及迭代次数，未提供误差上界或置信区间。
+- 可继续追问：equation recast 中“有效源”是如何由原始源项和算子差构造的？它为什么能把参数变化从学习中分离出去？
+- 可继续追问：在 Helmholtz 共振例子中，为什么增加异构数据仍无法恢复越过共振的外推？这与不动点收缩性有何关系？
+- 可继续追问：Tokamak 多装置实验中，几何差异通过什么数学对象进入规范域方程？该实验验证了什么、又没有验证什么？
+
+## [[Papers/2609.03181\|Jina-OCR-v1: Efficient Document Parsing with Speculative Decoding and Dense Verifiable Rewards]]
+
+- 作者局限：投机加速依赖验证器步成本：CUDA graph 下验证器步变便宜，固定约 9 ms 的投机开销使最佳深度降为 k=1，加速仅 1.17×。
+- 作者局限：条件接受率随草稿深度下降（0.83→0.65），每增加一层贡献递减而成本固定。
+- 作者局限：在 OmniDocBench v1.6 与 olmOCR-Bench 上均非专用模型第一，分别落后 PaddleOCR-VL-1.6 与 chandra-ocr-2。
+- Wiki 推断：投机解码实验仅在 NVIDIA L4、vLLM 0.20.1、batch size 1 下报告，未给出其他 GPU 或更大批量下的加速结论。
+- Wiki 推断：解析质量比较仅覆盖 olmOCR-Bench 与 OmniDocBench v1.6 两个基准，未报告其他文档类型或语言上的泛化结果。
+- Wiki 推断：吞吐比较中部分系统缺少已发布总体分数（如 PaddleOCR-VL-1.6、HunyuanOCR-1.5、DeepSeek-OCR-2），质量与速度的联合排名并不完整。
+- Wiki 推断：GRPO 的温度、KL 系数、完成长度上限与基线策略按 run 变化，原文未给出统一的超参数选择依据。
+- 可继续追问：FastMTP 为什么能让草稿参数量不随预测深度 K 增长？其训练时如何在序列位置与深度两个维度上对齐目标？
+- 可继续追问：贪心验证下的投机解码为什么是无损的？接受前缀、拒绝替换与 bonus token 分别如何工作？
+- 可继续追问：为什么在 eager 模式下最佳深度是 k=3，而在 CUDA graph 模式下变为 k=1？请用速度分解 S=τ/c 解释。
+
+## [[Papers/2609.03216\|ProgResViT: Progressive Resolution and Width for Adaptive Vision Transformers]]
+
+- 作者局限：对最终轮仍被误分类的不确定输入可能花费额外计算，尤其当不确定性来自歧义或分布偏移而非计算不足时；当前熵路由器无法显式区分这类输入与真正受益于精化的输入。
+- 作者局限：虽然可引入拒识机制减少这类无谓计算，但作者认为这会损害与其他基线比较的公平性，因此未纳入。
+- Wiki 推断：实验以 ImageNet-1K 分类为主，分割仅在 ADE20K 上验证，未覆盖检测、视频或其他视觉任务，跨任务泛化性证据有限。
+- Wiki 推断：默认配置仅两轮，三轮变体峰值精度反而略低（82.130% vs 82.206%），更多轮次的收益与调度设计尚未充分验证。
+- Wiki 推断：路由阈值需按目标工作点调节，且精度–计算前沿依赖校准后的熵分布，跨数据集迁移时阈值可能需要重新选择。
+- Wiki 推断：吞吐与显存测量仅在单张 NVIDIA L40 上进行，未报告边缘设备或不同硬件上的部署表现。
+- 可继续追问：ProgResViT 的一轮推理由哪些超参数定义？第 1 轮与第 2 轮在分辨率、头数和宽度上有何不同？
+- 可继续追问：PSG 使用哪些元数据、调制哪些路径？为什么末层零初始化很重要？
+- 可继续追问：跨分辨率 token 投影如何同时解决 token 网格变化与嵌入维度变化？若去掉它会怎样？
+- 可继续追问：熵路由与学习路由器在相同继续率下的差异说明了什么？作者为何仍选择熵路由？
+
+## [[Papers/2609.03358\|Time Without Timesteps: Simulating Coupled Dynamical Systems via Self-Consistency]]
+
+- 作者局限：研究系统规模小：20 个耦合振子与神经元对；形式化本身不特定于该规模，但未在更大规模上演示，关于顺序深度的结构性主张在 10^3 个模块上会更有说服力。
+- 作者局限：代理误差 1–4% 远未达到求解器级别，且不动点条件数会放大它：收敛的不动点只与其构建所用的算子同等有意义；本文报告的精确算子下界（振子 0.0%，神经元 1.9%）界定了更好代理在同一形式化内能达到的上限。
+- 作者局限：只报告顺序深度（4–10 次迭代对 1500 时间步）而不报告实际墙钟加速：实现与参考积分器都未优化，比较没有意义；实际加速主张需要尚未构建的优化实现。
+- 作者局限：主要实际失效模式是训练分布覆盖：两次实验触及数据生成器从未采样的参数范围（一次驱动幅度、一次递归权重），误差最初都被误归因于方法；组合学习算子使问题更严重，因为不动点迭代本身决定算子看到的输入，而这些输入事先未知；生成覆盖耦合所诱导分布的训练数据是这类方法的核心未解问题。
+- 作者局限：实验只覆盖线性或突触耦合的 ODE 系统；PDE、刚性多尺度系统、混沌动力学、不连续与事件驱动系统需要另行研究；对慢波形松弛收敛的经典补救——时间轴加窗——会直接降低 ρ，是自然但本文未做的下一步。
+- 作者局限：自一致性残差衡量的是学习代理下的一致程度，而非对原始微分方程的满足程度，因此 10^-12 的残差可与显著物理误差共存（如 k_c=2 时）；必须同时报告残差、轨迹误差与精确算子下界，数字才可解释。
+- 作者局限：方法不消除轨迹表示的需要，也不消除近似误差；作者明确不主张 TWT 取代经典数值积分，经典求解器在精度、可靠性与广泛适用性上仍是标准工具。
+- Wiki 推断：实验仅涉及 20 个振子与神经元对的小规模系统，且未报告墙钟时间，因此“迭代数替代时间步数”的效率主张在更大规模与优化实现下尚未得到验证。
+- Wiki 推断：代理误差 1–4% 且不动点条件数会放大误差，神经元系统在 w_rec=5 时不收敛，说明方法在强耦合/病态条件下可能失效。
+- Wiki 推断：训练分布覆盖是主要失效来源，且耦合诱导的输入分布事先未知，因此方法在参数范围外推时的可靠性缺乏保证。
+- Wiki 推断：实验限于线性或突触耦合的 ODE，未覆盖 PDE、刚性多尺度、混沌与事件驱动系统，适用边界尚不明确。
+- 可继续追问：为什么经典波形松弛的每次迭代与一次完整仿真同样昂贵，而换成学习轨迹算子后 Newton–Krylov 才变得可行？
+- 可继续追问：为什么算子孤立精度更高不一定带来更好的耦合求解？谱半径在其中起什么作用？
+- 可继续追问：隐式微分得到的线性系统 (I−J_F^⊤)v=∇J 为什么不含时间递归，它与展开反向传播和 Neumann 级数在什么条件下分别失效？
+
+## [[Papers/2609.03379\|RecurTrace: Adaptive Latent Reasoning with Loop-Time Memory]]
+
+- 作者局限：停机是序列级的，对整个样本分配一个深度而非逐 token 分配。
+- 作者局限：Loop Memory Attention 只读取固定三循环窗口内同位置的状态，排除了更早状态与跨位置记忆。
+- 作者局限：实验仅使用冻结的 Qwen3 解码器模型与直接答案目标，其他架构与长文本生成未测试。
+- 作者局限：潜空间循环与思维链使用不同形式的计算，是互补而非直接替代，结合二者留待未来工作。
+- Wiki 推断：受控自适应停机比较只在 1.7B 的 MathQA 上进行，4B 与 8B 的扩展结果均为固定两循环、未调用停机头，因此大规模下的自适应停机收益未被验证。
+- Wiki 推断：训练数据以短答案直接回答为主，未覆盖长文本生成与思维链解码，结论不能外推到开放式生成场景。
+- Wiki 推断：停机头依赖离线预计算的深度 1–16 oracle 损失，需要额外的深度展开前向成本（Stage 2 增加不到 20% FLOPs），在更大深度预算下该成本会增长。
+- Wiki 推断：记忆窗口固定为 3，且只读取同层同位置状态，对需要跨层或跨位置长程记忆的任务可能不足。
+- Wiki 推断：增益在经典常识基准上较混合（BoolQ −0.4、WinoGrande −0.6），说明方法主要作用于需要潜在推理深度的任务而非通用能力。
+- Wiki 推断：所有实验基于 Qwen3 系列与冻结骨干的两阶段训练，迁移到其他预训练模型或端到端训练设置的效果未知。
+- 可继续追问：Loop Memory Attention 为什么只沿循环时间轴做注意力就不会泄漏未来 token？它与普通自注意力在信息混合范围上有何区别？
+- 可继续追问：oracle 停机标签 y_t 的定义中 margin δ 与“更深循环降低损失”这一判据分别起什么作用？为什么作者认为它优于置信度或 token 不匹配信号？
+- 可继续追问：从表 5 的消融看，普通循环在 1.7B/4B/8B 上反而使 NLL 上升，而加入记忆后转为下降，这说明了循环深度与循环记忆之间怎样的依赖关系？
+
+## [[Papers/2609.03807\|Free Pause Tokens]]
+
+- 作者局限：实验仅限单一规模（1B）与单一主种子；作者称预训练过程足够稳健使结果超出噪声，但范围仍限于此。
+- 作者局限：共享门控 FFN 并非完全函数保持：初始化时该子层向两流各加 1/2 FFN(1/2 ā + 1/2 p̄)，而非分别加 FFN(ā) 与 FFN(p̄)，切换后需要一定训练才能稳定。
+- 作者局限：共享 FFN 相对两遍形式有真实质量代价，约 0.005–0.010 nats/token。
+- 作者局限：在真实等 FLOPs（约 1.9 倍）下对照拥有更多 token，full pause 的边际略转负、phased 增量约减半，尽管排序不变。
+- 作者局限：与多 token 预测、推测解码的结合留待后续工作。
+- Wiki 推断：全部证据来自 1B 规模、100B–150B token 的预训练与单一主种子，无法据此判断更大模型或更长训练下 2–3 centinats 的增益是否保持。
+- Wiki 推断：下游结论主要依赖 DCLM CORE 与 BPB 两项聚合指标，原文称单项 lm-eval 任务分数落在 95% 置信区间内，因此逐任务能力变化未被分辨。
+- Wiki 推断：推理“免费”的结论来自 B200 上的解码步微基准与 vLLM 双流实现，未覆盖其他硬件、其他服务框架或大 batch 场景。
+- Wiki 推断：等算力比较以 node-hours 计并依赖第二遍约 20% 的更高利用率，换硬件或换实现时该折算可能改变。
+- 可继续追问：free pause 的预测流为什么“不占位置”？它只写 query、不写 key/value 这一设计分别对推理和训练带来什么后果？
+- 可继续追问：四个降本机制（两遍拆分、w=0、共享门控 FFN、phasing）各自削减了哪一部分开销，又各自付出多少质量代价？
+- 可继续追问：为什么作者强调等 node-hours 而非等 FLOPs 的比较？在真实等 FLOPs 下结论会怎样变化？
+
+## [[Papers/2609.04963\|Fractal basins trap latent reasoning]]
+
+- 作者局限：作者指出推理模型并非按物理系统设计，其动力学可能产生单瞬态与双瞬态之外的类型；但作者预期多数模型会表现出某种双瞬态混沌。
+- 作者局限：作者在统计中排除多稳态或不一致求解的切片，以及超过 1% 像素达到最大循环数的切片。
+- Wiki 推断：实验主要覆盖数独、迷宫、Countdown 与有限域线性系统，尚未证明该机制可外推到开放域语言推理或大规模前沿模型。
+- Wiki 推断：盆地分析依赖可逐循环提取并解码潜状态的循环推理模型，对不暴露中间潜状态的黑箱模型适用性有限。
+- Wiki 推断：作者未提出并验证缓解分形盆地或过思考的具体训练或推理干预方法。
+- 可继续追问：什么是收敛时间盆地，为什么在二维初始条件切片上可以把它可视化？
+- 可继续追问：鞍点如何延迟轨迹收敛，并导致瞬态混沌与分形盆地？
+- 可继续追问：训练中的分岔与模型获得多步推理能力之间有何证据联系？
+
+## [[Papers/2609.05988\|DART: Distributional Adversarial Recurrent Training for Algorithm Learning]]
+
+- 作者局限：DART 主要缓解不稳定性，而非解决底层搜索问题；当前 RRM 缺乏显式验证、结构化探索与回溯机制。
+- 作者局限：软目标分布不枚举多个语义上不同的有效离散解，扰动在 argmax 下保持观测目标，只提供该目标周围的平滑连续监督。
+- 作者局限：在 Chess 与 Sudoku 等由策略深度、歧义与组合结构主导的任务上增益更有限；DART 单独不能完全消除 Chess 的晚期迭代 overthinking。
+- 作者局限：训练时 critic 镜像生成器骨干，可训练参数约翻倍，训练时间约为 CE 的 1.77 倍；推理时 critic 被丢弃，推理成本不变。
+- Wiki 推断：实验仅覆盖 Maze、Chess 与 masked Sudoku 三类结构化任务，未验证自然语言或视觉推理等更广泛分布偏移场景。
+- Wiki 推断：DTS 实验统一使用 Recall 架构与固定训练迭代 T=30，未系统考察其他循环骨干或不同训练步数下 DART 的增益是否保持。
+- Wiki 推断：Sudoku 的 easy-to-hard 设定由作者通过改变掩码比例重新构造，与原 TRM 固定掩码训练评估协议不同，跨论文比较需谨慎。
+- Wiki 推断：critic 与生成器同构且训练参数约翻倍，在更大模型上的可扩展性与计算开销未被本文实验覆盖。
+- 可继续追问：DART 如何构造软目标分布，并保证 argmax 解码仍还原原始离散解？
+- 可继续追问：critic 在 DART 中扮演什么角色，为什么无 critic 的 Gaussian softened target 在 Maze 上不稳定？
+- 可继续追问：DART 与 progressive training 分别针对哪类失败模式，为什么二者在 Maze 与 Chess 上的相对重要性相反？
+
+## [[Papers/2609.06746\|Reason Through the Latent! Making Latent Visual Reasoning Necessary]]
+
+- 作者局限：视觉读取边界依赖具体骨干网络，需要针对每个基座重新定位。
+- 作者局限：机制分析主要基于多项选择设置。
+- 作者局限：当前设计依赖持久而非自适应获取的视觉证据。
+- Wiki 推断：主要实验基于 Qwen2.5-VL-7B-Instruct 单一骨干，跨骨干结果仅在附录中给出且效应强度随架构变化，泛化结论的稳健性仍需更多基座验证。
+- Wiki 推断：训练与评估集中于 Visual CoT 及四个多项选择式 VQA 基准，未覆盖开放式生成或需要自适应视觉获取的任务，结论外推范围有限。
+- Wiki 推断：循环深度 T=4 为默认且非单调（T=6 下降、T=8 回升），说明最优深度依赖任务与训练设置，缺少自适应停止机制。
+- 可继续追问：CVRR 如何选择循环起始层，为什么从原生多模态问题状态而不是文本状态或原始视觉特征初始化？
+- 可继续追问：严格解码接口移除了哪些图像条件路径，为什么仅靠路径必要性还不足以证明循环计算有用？
+- 可继续追问：消融与因果干预分别如何区分“潜在信息性”与“潜在计算被预测实际使用”？
+
+## [[Papers/2609.09691\|Looped GPT-BERT: Trading Parameters for Computation in Small Language Modeling]]
+
+- 作者局限：数据与分词器：主实验只用一份清洗语料和一个 8k 分词器，未独立消融原始数据、规则清洗、替代清洗流程与分词方案。
+- 作者局限：训练方差：每个模型只用一个随机种子，亚百分点差异可能落在训练方差内。
+- 作者局限：计算匹配：4×12 的层应用与计算量远多于 12 层非循环基线，这是参数效率研究而非 FLOP 匹配比较。
+- 作者局限：目标混合：改变 BERT:GPT 比例同时改变监督密度与注意力可见性，不同比例下的混合训练损失并非完全同质。
+- 作者局限：能力边界：最终模型在 AoA 与 Entity Tracking 上较弱，表明认知相似性与状态追踪能力有限。
+- 作者局限：适用范围：结论限于约 12M 参数、7.48M 词语料、10 epoch、最大序列长 128，不应直接外推到更大模型或更长上下文。
+- Wiki 推断：主实验仅使用单一 8k 分词器与单一清洗语料，无法区分性能来自循环结构还是数据清洗与分词选择。
+- Wiki 推断：所有结果基于单一种子，BLiMP 上 4×3 相对非循环的 0.67 分优势可能不具统计显著性。
+- Wiki 推断：4×12 的计算量远高于 12 层非循环基线，因此“更少参数取得可比性能”的结论不适用于等计算预算场景。
+- Wiki 推断：Entity Tracking 在多数循环配置下明显下降，说明共享四层参数难以替代独立层在状态追踪上的表示灵活性。
+- Wiki 推断：结论仅覆盖约 12M 参数、128 序列长与 7.48M 词规模，不能外推到更大模型或更长上下文。
+- 可继续追问：Looped GPT-BERT 的 4×12 结构具体如何定义前向计算，参数量与“有效深度”分别由什么决定？
+- 可继续追问：为什么 1:3 的 GPT 偏重比例在 BLiMP 等句法任务上更好，却在 Entity Tracking 上明显更差？
+- 可继续追问：在参数效率、推理延迟与下游性能之间，4×3、4×6、4×12 应如何取舍，本文证据支持到什么程度？
+
+## [[Papers/2609.11516\|LoopVAE: Recurrent Depth Across Scales for Visual Tokenization]]
+
+- 作者局限：参数共享是容量选择而非推理捷径：最终 CNN 结果展示了有用的参数–质量工作点，但基线训练配方不匹配，不能建立循环的因果优势；测得的算术、延迟与激活显存不支持执行效率主张。
+- 作者局限：共享消融是单次运行的非对抗 Transformer 实验，种子变化、相同数据顺序，以及尺度嵌入、循环嵌入、输入注入各自的独立作用均未解决。
+- 作者局限：循环研究只是 TokBench 上的定向案例分析，不是完整基准评测，未测文本识别准确率、人脸相似度或 LPIPS。
+- 作者局限：多分辨率头同时改变通道容量与空间尺寸，且缺少分别训练的对照；两个生成结果使用 FID-50k，但没有匹配的替代 tokenizer 与完整评测采样器记录。
+- 作者局限：更高分辨率迁移、视频与文本条件生成尚未测试；所有报告检查点使用固定循环调度，测试时额外循环未评估。
+- Wiki 推断：重建对比仅覆盖 ImageNet-256 的 f8d16 单一隐变量形状，未在更高分辨率、视频或文本条件生成上验证，结论外推范围有限。
+- Wiki 推断：共享消融与主重建结果来自不同检查点与训练阶段（非对抗 400k Transformer vs 两阶段约 30 epoch CNN/ViT），两者不能直接合并为同一因果结论。
+- Wiki 推断：循环干预仅 16 张图像且为定向非随机选择，作者虽做了剔除试点图的敏感性检查，但仍不能建立总体层面的单调性。
+- Wiki 推断：运行时对比是架构级合成输入剖析，不是预训练检查点的精度匹配比较，延迟数字未必迁移到其他 GPU。
+- Wiki 推断：下游扩散只报告 FID-50k 且无 CFG、无匹配替代 tokenizer，无法把生成质量差异归因于 tokenizer 设计。
+- 可继续追问：LoopVAE 中哪些模块被共享、哪些保持独立？为什么这样划分共享范围？
+- 可继续追问：共享范围消融中全局共享、按尺度共享、完全非共享分别在 PSNR、SSIM、LPIPS 上表现如何，说明了什么权衡？
+- 可继续追问：截断与旁路干预如何区分“循环有用”与“中间状态可提前退出”？原始 PSNR 与越界像素比例揭示了什么？
+
+## [[Papers/2609.11801\|Thinking with Looped Flows]]
+
+- 作者局限：共享噪声在理论上允许模型用线性消去捷径直接从输入提取目标，作者承认这一理论风险，仅以实验观察论证实践中很少依赖该捷径。
+- 作者局限：未来工作需发展保留 looped flows 优势的 simulation-free 训练算法，暗示当前训练仍需沿循环 rollout 前向。
+- Wiki 推断：实验集中在 Sudoku、Maze、ARC-AGI、N-Queens、Graph Coloring 等小规模结构化推理任务，模型仅 5–7M 参数，未验证大规模语言建模或开放域推理。
+- Wiki 推断：训练需在 k=16 步循环 rollout 上做前向并维护多步状态，且 ARC 训练需 1–2 天，训练成本高于单步局部监督的基线。
+- Wiki 推断：多解能力依赖随机初始噪声与 SDE 采样，覆盖率在 10 顶点图着色上仅 55.2%，较大实例仍有明显提升空间。
+- Wiki 推断：共享噪声捷径风险仅由步数增加带来性能提升这一间接观察排除，缺少直接的机制性验证。
+- 可继续追问：looped flows 的训练目标与标准 looped 模型的逐步停止梯度目标有何异同，为什么它不需要沿轨迹做 BPTT？
+- 可继续追问：时间对齐中的“噪声水平递减”和“共享噪声”分别起什么作用，消融结果如何支持这两项设计？
+- 可继续追问：推理时使用更细时间网格与 SDE 随机积分分别带来什么收益，又如何与 best-Q 集成互补？
+
+## [[Papers/2609.13640\|FlowTSFM: Turning Encoder Depth into Quantile Transport]]
+
+- 作者局限：证据仍属初步：精度与几何评估使用不同的单次运行检查点。
+- 作者局限：Chronos-2 的早期状态未按本文方式训练或监督，轨迹对比不完全对等。
+- 作者局限：新目标的消融实验以及不同 K 值的测试尚未完成。
+- Wiki 推断：精度结论仅基于 GIFT-Eval 与 TIME 两个基准的单次运行，未报告多次随机种子或方差，稳定性无法从原文判断。
+- Wiki 推断：CosMean 对比中 Chronos-2 的中间状态未经同等监督，0.919 对 0.350 的差距可能部分来自监督方式差异而非架构本身。
+- Wiki 推断：缺少对 λ_ds、λ_qf、λ_0 及采样出口数量的消融，路径监督各成分的贡献无法归因。
+- Wiki 推断：K=10 与 12 次循环调用的配置固定，未验证深度预算变化下的精度与轨迹性质。
+- 可继续追问：FlowTSFM 的循环更新公式与普通 K 层编码器在参数和计算上有何本质区别？
+- 可继续追问：分位数流目标中的路径匹配项为什么使用 stop-gradient，它对终端预测有何影响？
+- 可继续追问：CosMean 指标衡量什么，为什么作者强调需要匹配的中间状态探测协议才能跨模型比较？
+
+## [[Papers/2609.13688\|SONAR: A Structure-Consistent Neural Operator for Null-Space-Aware Sparse View CT Reconstruction]]
+
+- 作者局限：实际 CT 实现中的互补视角算子并非 Null(A) 的精确正交投影器，伪测量质量依赖预训练 A-UDNO 精度，在极稀疏采样、不规则角度模式或显著分布偏移下可能退化。
+- 作者局限：未系统评估受控光子计数水平、不同剂量、电子噪声或几何模型扰动，噪声鲁棒性与跨稀疏泛化的独立贡献尚待量化。
+- 作者局限：临床评估仅限单一 PCCT 系统的腕部数据，且为螺旋采集重排的二维扇束数据；全视角 FBP 作为参考可能引入残余噪声与重建偏差。
+- 作者局限：跨分辨率评估仅到 512×512 网格，更大矩阵受探测器采样、系统调制传递特性与显存限制。
+- Wiki 推断：跨分辨率结论仅覆盖 256×256 训练到 384×384、512×512 的零样本迁移，未验证更细网格或由粗到细以外的迁移方向。
+- Wiki 推断：PAIL 在未见视角与跨分辨率设置下因实现限制未参与比较，因此这些设置下与 PAIL 的相对优势未被实验覆盖。
+- Wiki 推断：临床数据仅来自单一腕部 PCCT 系统与二维扇束重排，结论向其他解剖部位、扫描轨迹与原生三维重建的外推缺乏证据。
+- Wiki 推断：31 视角下 SONAR 与 MVMS-RCN 的 PSNR/RMSE/SSIM 差异在标准差量级内，极端欠采样下的优势并不稳健。
+- 可继续追问：SONAR 中的伪测量与普通正弦图补全有何区别，为什么互补视角投影可以作为零空间敏感坐标？
+- 可继续追问：双残差分支中的 ε_m 与 ε_n 分别对应什么误差来源，图像域 UDNO 正则为何能防止残差解释真实解剖结构？
+- 可继续追问：A-UDNO 的角度周期性与探测器非周期性建模如何影响跨视角泛化，消融实验如何排除“拟合容量增加”这一替代解释？
+
+## [[Papers/2609.13899\|URCHIN: A Horizontal Spiking Language Model for Data-Constrained Pretraining]]
+
+- 作者局限：单层小网络限制容量，在 BLiMP、EWoK 等语法与世界知识基准上落后于 Transformer 基线。
+- 作者局限：学习过程不具生物性：预训练与微调都用标准反向传播，只有推理是事件驱动脉冲网络，片上学习的局部可塑性规则留待未来。
+- 作者局限：发育合理性是架构层面而非过程层面：使用普通因果目标，未结合课程学习等认知动机训练策略。
+- 作者局限：部分结果来自单一训练种子，未报告方差估计。
+- 作者局限：习得年龄（AoA）相关性不显著，作者归因于训练数据未按习得年龄排序。
+- Wiki 推断：实验仅覆盖 BabyLM 三个赛道与单层 128 神经元配置，未验证更宽、更深或多层变体在同一数据预算下的表现。
+- Wiki 推断：并行/串行等价性只在本文 4.23M 参数模型与所列 66 个基准上验证，不能外推到更大规模或未列任务。
+- Wiki 推断：算力比较采用只计矩阵乘、嵌入按 0 FLOP 的约定，换用其他计数约定时 15–50 倍的结论可能变化。
+- Wiki 推断：单种子结果且无方差估计，基准分数差异的统计显著性无法从所给证据判断。
+- 可继续追问：URCHIN 的 token 内多传输循环与序列轴递归分别如何计算，为什么这样设计能并行训练？
+- 可继续追问：Dale 定律的符号约束在模型中如何实现，它对 E/I 群体结构意味着什么？
+- 可继续追问：并行与串行实现为何能给出相同分数，0.02% 的预测翻转说明了什么？
+
+## [[Papers/2609.13920\|Finite-Time Node Separation in Recurrent Graph Neural Networks with Persistent Gaussian Perturbations]]
+
+- 作者局限：固定时间与有限时域高概率界依赖对节点对（以及时间步）的并集界，未利用不同成对或时间近碰撞事件之间的依赖，因此偏保守；在 27 配置中经验 5% 分位均高于解析尺度，比值中位数 1.44。
+- 作者局限：非中心细化在图级闭合数值保证上需要非中心参数 λ_ij^(t) 的信息，实验保留通用中心基准，未经验证非中心细化带来的额外收紧。
+- 作者局限：未建立图级通用性：不能证明两个非同构图必然产生不同的随机表示分布。
+- 作者局限：有限时间结果不蕴含不变分布的存在性或唯一性，遍历性需要额外动力学假设。
+- 作者局限：证明依赖加性非退化高斯结构；向更广噪声分布的推广仅作为未来方向提出。
+- 作者局限：实验为受控合成研究，不建立跨架构、数据集或训练模型的通用经验行为。
+- Wiki 推断：实验仅覆盖 n=30 的三种合成图、固定随机权重与 tanh 更新，未涉及真实图数据集或训练后的模型，因此结论在真实任务上的适用性未被检验。
+- Wiki 推断：有限时域界随 T·C(n,2) 线性增长，在大图或长时域下界会迅速饱和为 1，实际可用性受规模限制。
+- Wiki 推断：非中心卡方细化虽在理论上更紧，但缺少对 λ 的可计算估计，实际部署时仍只能使用较松的中心界。
+- Wiki 推断：分布等变仅保证输出分布不变，单次采样输出仍随节点重标号变化，对需要确定性输出的场景不提供保证。
+- 可继续追问：为什么平稳 Dirichlet 能量为正不能推出任意节点对在有限深度下保持分离？
+- 可继续追问：精确二阶矩分解中的 2σ²d 项来自哪里，为什么它与图拓扑和模型参数无关？
+- 可继续追问：非中心卡方刻画相比中心最坏情形界在什么条件下更紧，其实际使用还缺少什么信息？
+
+## [[Papers/2609.15160\|T-LoopFormer: Token-Level Elastic-Depth Looped Transformers for Latent Reasoning With Dynamic Routing]]
+
+- 作者局限：每个 token 的循环数由初始隐藏状态一次性决定，不在循环过程中重算，因此 token 对上下文的理解可能受限，导致推理性能下降；当初始状态决定的循环数超过模型最大循环上限时，解码结果会退化。
+- 作者局限：在 12× 与 6× FLOPs 下，最大循环数减少使部分需要更多循环的 token 推理不足，模型在困惑度与零样本推理上落后于非循环 base。
+- 作者局限：推理期 scatter 需要额外的位置簿记（ρ^(i) 的捕获与传播）以及有效性掩码，这是训练阶段不存在的推理专属负担。
+- Wiki 推断：实验规模限于约 1B 参数、25B token 的 NanoGPT 配置，作者在结论中把更大规模预训练列为未来工作，因此更大模型与更多 token 下的收益尚未验证。
+- Wiki 推断：评测集中于困惑度与 10 个零样本选择题基准，未覆盖长链显式推理、生成质量或安全类评测，token 级深度分配对复杂推理的影响仍不明确。
+- Wiki 推断：路由深度由初始隐藏状态一次决定且不可在循环中修正，对需要迭代修正中间状态的 token 可能系统性欠算，这一风险在现有实验中未被单独量化。
+- Wiki 推断：recursion-wise KV cache 为每个循环分配独立缓存，缓存总量随最大循环数 M 增长，在长上下文与更大 M 下的显存—延迟权衡未在文中给出。
+- 可继续追问：T-LoopFormer 的路由器如何把初始隐藏状态转换为每个 token 的递归深度，阈值 0.5 起什么作用？
+- 可继续追问：recursion-wise KV cache 与常规 KV cache 驱逐/量化方法在机制和目标上有何本质区别？
+- 可继续追问：为什么在 12× 与 6× FLOPs 下 T-LoopFormer 会落后于非循环 base，而在 24× 下反超？这说明了 token 级弹性深度的什么边界条件？
+
+## [[Papers/2609.15498\|Same path, different: a mechanistic comparison of looped and stacked transformer encoders on 12-lead ECG]]
+
+- 作者局限：为隔离权重共享这一单一架构变量，训练配方被固定；研究仅使用一个语料（PTB-XL），两个标签层级只提供不同学习问题上的内部重复。
+- 作者局限：本文定位为受控机制研究而非竞争性基准评测，固定了数据分布、patch 分词与优化流程。
+- Wiki 推断：结论仅建立在 PTB-XL 单一 ECG 语料与 12 步、d=256 的小模型上，向其他模态、更大深度或更大宽度模型的外推未被验证。
+- Wiki 推断：鲁棒性结论依赖 Jacobian 谱范数、参与率、CKA 等代理指标，未报告临床终点（如误诊代价、亚组公平性）的直接测量。
+- Wiki 推断：OOD 探针是沿随机方向人工构造的合成点，而非真实外部医院队列，因此“部署更安全”的论断仍属代理证据。
+- Wiki 推断：比较对象仅为同配方的 ViT 与 BVIT，未与 MiniViT、Sliced Recursive Transformer 等权重共享变体做实证对照。
+- 可继续追问：为什么作者选择 BVIT 而非 MiniViT 或 Sliced Recursive Transformer 作为受控比较对象？
+- 可继续追问：相对步长、参与率与 Jacobian 谱范数分别刻画了表示演化的哪个侧面，它们如何共同支持“动力学不同但终点相同”的结论？
+- 可继续追问：如果要把本文的机制分析迁移到语言模型或更大规模的循环 Transformer，需要额外控制哪些变量、可能遇到哪些方法学障碍？
+
+## [[Papers/2609.15932\|Recurrent Graph Neural Networks with Set-Based Aggregation]]
+
+- 作者局限：实验只是经验验证，不是机器检查的证明；且只覆盖 BΣ⋄ 的一个子片段（平坦布尔组合与同极性嵌套至深度 3）。
+- 作者局限：net-to-logic 编译产生的闭公式可能因 Bekič 消去而指数级增大；线性规模只对共享定义的方程组成立。
+- 作者局限：深度有界编译器的类型集合规模是塔式指数，与模态公式 HIntikka 范式的数量相关。
+- Wiki 推断：实验仅使用随机有向图与 13 个手工选取的分支时间性质，未覆盖真实图数据或其他逻辑片段，泛化性证据有限。
+- Wiki 推断：收缩与单调是充分条件而非必要条件，论文未给出判定一般网络是否属于 Ratchet 类的算法复杂度分析。
+- Wiki 推断：逻辑到网络编译按证明逐字生成寄存器，未做寄存器最小化，所得网络规模可能远大于必要。
+- 可继续追问：正则性（regularity）为什么能保证固定点嵌入只依赖邻居固定点而不依赖瞬态轨迹？
+- 可继续追问：收缩条件与单调条件分别如何保证词汇表有限、博弈可容许且有序？
+- 可继续追问：必要性屏障如何说明 µX.□X 与 νY.♢Y 不能被任何 Ratchet 网计算？
+
+## [[Papers/2609.16485\|Certified Inference and Training for Deep Equilibrium Networks: A Continuation Framework with Polynomial Complexity Guarantees]]
+
+- 作者局限：多项式计算要求多项式有界的几何与精度预算、高效门实现以及成本包含证书检查的数值后端；仅因子化与光滑性不能建立这些要求。
+- 作者局限：Lean 4 检查数学核心，数值比较仅说明加载触发机制，而非验证每个证书。
+- 作者局限：折叠扩展需要多项式有界的分支长度与证书化横截终端穿越，不是对任意平衡路径的无条件保证。
+- 作者局限：自动局部证书的多项式保证仍要求定量几何界与可靠的终端选择监视器；这是声明承诺类内的自动局部构造，不是平衡复杂度的一般判定过程。
+- 作者局限：定理 7.9 是收敛与成本组合定理，并不独立构造任意 DEQ 的多项式时间训练器；对具体族建立此类训练器需要从该族原始操作推导门、区域、编码与后端界。
+- 作者局限：机器检查层覆盖所述抽象蕴含及其假设，支持数学可靠性，但不替代架构可实现性或实验验证。
+- 作者局限：历史数值运行说明预期机制，但不证明该步骤，也不测试有限通过算法的所有契约。
+- 作者局限：第 8 节表明，在全局有限通过证书下，一次成功修复且推理良态仍可能需要指数多次更新，尽管另一种证书化更新可高效求解该例。
+- 作者局限：剩余边界是一般几何证书构造及其比特成本分析，包括切线与终端括号生成；有限编码跟踪器不建立这些单独的后端承诺。
+- 作者局限：下一步实际工作是构造更大 DEQ 的高效门与区域证书；当前结果只精确指出这些证书进入复杂度保证的位置。
+- Wiki 推断：实验仅包含标量 tanh 折叠示例、小规模前馈比较与抽象成本核算，未在真实大规模 DEQ 基准上验证多项式比特复杂度或证书化训练。
+- Wiki 推断：数值实验使用普通双精度而非定向区间算术，因此不能作为证书化执行的证据。
+- Wiki 推断：训练定理依赖 Assumption 7.8 的后端与通过区域证书，论文未对非平凡 DEQ 族构造这些证书，故实际可覆盖的架构范围尚不明确。
+- Wiki 推断：折叠穿越与自动局部证书的保证限于声明承诺类，对承诺类外的实例只能返回不结论，不能据此判断内在复杂度。
+- 可继续追问：输入同伦与舍入跟踪器分别需要哪些证书，为什么仅小残差不足以确立所选分支答案谓词？
+- 可继续追问：加载 Tikhonov 求解如何诊断参数到输出方向不足，休眠秩一通道的编程与激活为何能保持当前输出不变？
+- 可继续追问：本文的多项式比特复杂度结论依赖哪些承诺与后端契约，为什么作者称其为条件性组合定理而非任意 DEQ 的多项式时间训练器？
+
+## [[Papers/2609.16665\|Right Direction, Wrong Step: Geometric Analysis of Finite-Step Failure in Looped Transformers]]
+
+- 作者局限：研究只考察冻结循环 Transformer 在 teacher forcing 下的单次循环更新，每次干预缩放已算出的提议并在继续循环前评估，未覆盖生成过程中的累积效应。
+- 作者局限：若在生成中应用此类干预，还需评估其对后续状态、答案质量与计算成本的影响；单次更新内的可恢复损失如何沿循环轨迹累积仍待建立。
+- 作者局限：曲率界 L_D 只对 Ouro 的仿射读出由 FP64 导数界获得，Huginn 没有这样的界。
+- Wiki 推断：实验仅覆盖 Ouro-1.4B、Ouro-2.6B 与 Huginn 0125 及数学、常识任务，结论向其他循环架构、模态与长链生成的外推未在原文验证。
+- Wiki 推断：恢复率以参考答案效用为度量，未报告下游答案正确率或生成质量，因此不能直接等同于任务准确率提升。
+- Wiki 推断：曲率界选尺度依赖逐题计算路径导数与 FP64 读出，原文未给出该干预的推理开销评估。
+- 可继续追问：有限步失败与方向失败在定义上有什么区别？为什么 A>0 仍可能 φ(1)<0？
+- 可继续追问：路径曲率分解和局部二次模型分别提供了什么信息，累积曲率偏差 C(1) 如何约束预测误差？
+- 可继续追问：固定四分之一步、二次尺度规则与曲率界选尺度三种干预各在什么条件下有效，它们的恢复率说明了什么？
+
+## [[Papers/2609.17184\|LoopSpec: Pipelined Self-Speculative Decoding for Looped Transformers]]
+
+- 作者局限：γ 只衡量串行循环步数减少，不含 P 与 C 的计算成本；更小的 d1 会增加起草与分支初始化开销，在前后层较重的 Raven 模型上可能抵消循环步节省，导致更高 γ 但更低墙钟加速。
+- 作者局限：实现要求 d2 与 R 均为 d1 的倍数且 d1<d2<R，以对齐提案与验证阶段并批处理 P、C。
+- Wiki 推断：实验均为单批设置，未报告多批/高并发服务场景下的吞吐与延迟表现。
+- Wiki 推断：评测仅覆盖 Ouro 与 Raven 两族循环 Transformer，未验证其他循环架构或更大规模模型。
+- Wiki 推断：与 DFlash 的对比只在 Ouro thinking 模型上进行，未覆盖 Raven 族或基座模型。
+- Wiki 推断：最优深度闭式解依赖经验拟合的幂律包络参数 α、β，换模型需重新拟合。
+- 可继续追问：LoopSpec 中一个分支从深度 d1 起草到深度 R 验证的完整流程包含哪些步骤？
+- 可继续追问：为什么残差第二提案 q2=p_d2 ⊖ p_d1 的重启概率界只依赖 d2 而不依赖 d1？
+- 可继续追问：门控机制如何影响活跃分支数与有效批大小，进而影响墙钟加速？
+
+## [[Papers/2609.17251\|Persistent Recurrent Memory Between Transformer Layers - Improves Language Model Generalization]]
+
+- 作者局限：所有实验均为 22M 参数模型，在注意力容量更大的更大规模上该效应是否持续未知。
+- 作者局限：TinyStories 只是简单短叙事，更长上下文、复杂依赖的任务可能表现不同。
+- 作者局限：PRM 困惑度更低但有时生成文本流畅度更差，可能与探针观察到的不确定性平滑效应有关。
+- 作者局限：结果在 5 个种子上一致且置信区间很窄，但 10 个以上种子会进一步增强证据。
+- 作者局限：PRM 只插在中点，是“最简单的对称配置”，系统性的插入位置研究留待未来工作。
+- Wiki 推断：实验仅限 22M 参数、6 层、64 token 序列的 TinyStories 小规模设定，无法据此判断该拓扑在更大模型或长上下文任务上的收益。
+- Wiki 推断：评测以留出集交叉熵与线性探针为主，未报告下游任务或生成质量的人类/自动评估，因此“泛化改善”的证据范围限于语言建模损失。
+- Wiki 推断：PRM 只在中点插入且 L=2，未做插入位置与递归次数的系统扫描，最优配置未被验证。
+- Wiki 推断：探针显示 PRM 的不确定性编码弱于标准模型（84% vs 97%），作者仅给出“置信度平滑”的推测解释，未做因果验证。
+- 可继续追问：PRM 模块的 observe、update、influence 三步各自做什么，为什么作者称其为与递归算子无关的通用原语？
+- 可继续追问：GRU Memory 与 Random Aux 两个对照分别排除了哪种解释，从而把因果归因到拓扑？
+- 可继续追问：若把该模块用于更长上下文或更大模型，作者列出的哪些局限会首先影响结论的可推广性？
+
+## [[Papers/2609.19107\|How Model Growth, Recursion, and Boundary Operators Influence Scaling Exponents]]
+
+- 作者局限：7.4B 与 GPT-3 13B 的比较使用不同数据，GPT-3 参考值来自另一评估流程的估计，约 20 倍差距只是指示性的而非受控比较。
+- 作者局限：KL 有效深度只是计算深度的代理：落入阈值不代表后续块不再改变预测，网络中间未使用的块也无法被检测。
+- 作者局限：计算深度视角下的解释（两种浪费随规模增长、各干预消除其一）是假设，而非被直接证明的机制。
+- Wiki 推断：实验阶梯主要覆盖约 10^18–10^20 FLOPs，指数结论在更大规模上依赖外推与单个 7.4B 运行点，尚未有多点大规模验证。
+- Wiki 推断：数据受限结论基于 100M 唯一 token、十轮重复的单一语料设置，其他重复程度与数据分布下的最优循环数规律未在正文给出。
+- Wiki 推断：增长时机与 token 分配在作者自己的敏感性测试中收益很小，说明配方对超参细节的鲁棒性结论仅限其测试范围。
+- Wiki 推断：与 GPT-3 13B 的对比非受控，不能据此推断同等数据与训练流程下的精确效率倍数。
+- 可继续追问：论文如何用计算乘数区分“常数改善”和“指数改善”？两者随规模的行为有何不同？
+- 可继续追问：边界算子的两个组成部分（归一化与注入 prelude 输出）各自解决什么问题，消融结果如何支持这一点？
+- 可继续追问：为什么在单轮新数据上 tied 循环只落后常数因子，而在多轮重复数据上 tied 循环反而成为更优的扩容方式？
+
+## [[Papers/2609.19521\|LSTM-UT and Recurrent-Depth Transformers on Cellular Automata]]
+
+- 作者局限：LSTM 单元内部角色未解决：未直接干预单元、未检查门随深度的变化，也未检验特定单元状态对回忆是否必要或充分。
+- 作者局限：记忆使用证据仅限确定性二元元胞自动机及其延迟回忆扩展；语言建模只测训练质量与成本，不测记忆使用，且每配置一个种子。
+- 作者局限：参数匹配不匹配计算、内存流量或运行时；元胞自动机实验种子数量有限且共享数据种子。
+- 作者局限：Rule 30 不重现自然语言推理与学习世界模型的语义多样性、部分可观测性、随机动态或开放式输出。
+- Wiki 推断：深度外推结论主要来自 Rule 30 这一确定性二元任务，尚未在随机或部分可观测动态上验证。
+- Wiki 推断：语言建模每配置仅一个种子，困惑度上数十分之一的差异只能视为指示性而非确证。
+- Wiki 推断：参数匹配比较未匹配计算量、内存流量与运行时，因此不能排除这些因素对优势的贡献。
+- Wiki 推断：CoTFormer 缓存诊断基于选定检查点与验证集，且使用手动注意力实现，属于机制性证据而非总体估计。
+- 可继续追问：LSTM-UT 的单元状态与 BUT 的隐藏序列、CoTFormer 的键值缓存在信息保留方式上有何本质区别？
+- 可继续追问：为什么 CoTFormer 的缓存块在回忆时既不必要也不充分，这对其“历史即记忆”的假设意味着什么？
+- 可继续追问：若要把 LSTM-UT 的优势推广到自然语言推理，需要补充哪些随机动态、部分可观测或多随机种子实验？
+
+## [[Papers/2609.19818\|CoRELoop: Parameter-Efficient Controlled Recurrent Refinement for Audio Deepfake Detection]]
+
+- 作者局限：评估仅限音频深度伪造检测与固定训练/测试数据集集合，不能证明该精炼设计可推广到其他语音任务。
+- 作者局限：主评估最多三遍；六遍展开只是事后诊断，不能替代对更深循环的受控训练研究。
+- 作者局限：后期增益小与门衰减和相互抵消的预测翻转相关，改变门的因果效应尚未解决。
+- 作者局限：精炼可能推翻正确预测，且收益随测试条件变化；停止头用原始训练数据标签训练，其在进一步分布偏移下的路由行为仍待研究。
+- 作者局限：计时仅基于单张 V100、批大小 1、4 秒输入，部署成本可能随硬件、批处理和时长变化；多种子结果复用同一冻结检查点，未测量独立训练基检测器的方差。
+- Wiki 推断：主实验仅覆盖 24 层 W2V-BERT 与 3/6/12 层变体，未验证其他 SSL 编码器或非语音前端上的可迁移性。
+- Wiki 推断：14 个测试条件并非统一意义上的“新生成器”，部分条件主要是新数据集、信道或录音条件，因此聚合增益不能直接解读为对全新生成器的普遍提升。
+- Wiki 推断：自适应停止的宏平均 EER 在 12 层模型上明显差于固定 T=2（3.11% vs 2.72%），说明按样本分配深度在条件层面可能带来回归。
+- Wiki 推断：六遍外推中 LibriSeVoc 随深度显著恶化（T=3 0.44%→T=6 2.71%），表明超出训练范围的循环可能损害部分条件。
+- 可继续追问：CoReLoop 的首遍为什么必须绕过所有精炼模块？这对基线可比性有什么意义？
+- 可继续追问：LoopBridge、ExitBridge 与循环专用 LoRA 分别解决冻结编码器循环中的哪类表示不匹配？
+- 可继续追问：为什么第三遍精炼的池化 EER 变化很小？候选变化与施加变化、门值以及纠正/回归平衡如何共同解释这种饱和？
+
+## [[Papers/2609.19934\|Beyond Depth Truncation: Controlled Evaluation of Depth Utilization in Recursive Language Models]]
+
+- 作者局限：确认性阳性深度测量仅在单一递归架构、单一参数规模（542.8M）和同一预训练谱系的三个检查点上进行。
+- 作者局限：所有检查点相对现代计算标准训练不足，不同迭代贡献约零的结论可能反映训练阶段而非架构能力。
+- 作者局限：bootstrap 置信区间只捕获文档采样噪声，不包含检查点或随机种子方差；检查点间方差可超过区间宽度二十倍。
+- 作者局限：深度与块身份部分混淆：k≤4 只执行第一个推理块，块内消融调度尚未实现。
+- 作者局限：质量仅用教师强制 NLL 和下一 token 准确率衡量，未使用下游生成任务准确率。
+- 作者局限：四模型比较是观察性的，采样深度模型同时在规模、分词器和训练语料上不同。
+- 作者局限：评估仅限留出数学文本，校准份额是否随领域分布变化尚未验证。
+- 作者局限：动力学测量比较的五个配置同时在规模、分词和训练分布上不同，无法识别导致收缩性的机制。
+- Wiki 推断：论文仅在数学文本和 FineWeb 非数学切片上评估，未覆盖代码、多语言或长上下文等场景，结论的领域外推需谨慎。
+- Wiki 推断：主模型 Sona 为 542.8M 且训练不足，不同深度贡献接近零的结论不能直接推广到更大规模或充分训练的递归模型。
+- Wiki 推断：DCP 的 repeat 控制依赖深度权重共享，无法直接用于稠密 Transformer 的层剪枝评估，因此对稠密模型的诊断能力有限。
+- Wiki 推断：受控训练干预只持续 1,000 步且单种子，采样深度训练能否从初始化避免全深度性能损失尚未验证。
+- 可继续追问：为什么在稠密 Transformer 上无法构造 DCP 的 repeat 控制？
+- 可继续追问：DCP 如何将朴素深度差距分解为四个分量，并保证分解精确且穷尽？
+- 可继续追问：受控训练干预如何将跨模型观察提升为因果证据，其结论边界在哪里？
+
+## [[Papers/2609.20623\|PhGS: Post-Hoc Pruning and Refinement of Single-View Feed-Forward 3D Gaussian Reconstructions]]
+
+- 作者局限：固定 50% 保留率训练的模型对未见保留率泛化不对称，在 0.75 时出现显著 PSNR 退化，需依赖 krMix 训练策略缓解。
+- 作者局限：循环精修带来额外推理时延，完整推理吞吐下降 30.8%，仅在后续新视角渲染吞吐上获益。
+- 作者局限：在 SHARP 骨干上 50% 压缩时 IM 与 RM 结果相同，作者归因于其原生点云极密（>1M 原语）、冗余仍很高，需在更低保留率下才能体现掩码差异。
+- 作者局限：精修模块需针对每个冻结骨干分别训练，并非完全免训练；且训练依赖源视图与目标视图监督。
+- Wiki 推断：评测仅覆盖 RealEstate10K 域内及 KITTI、DL3DV 零样本，且跨域实验只使用 Flash3D 一个骨干，其他骨干的跨域泛化未被验证。
+- Wiki 推断：方法依赖输入图像边缘先验与预测不透明度，对背景不透明度接近 1.0 的骨干（如 Niagara）重要性图趋于平坦，剪枝选择接近随机。
+- Wiki 推断：精修反馈仅使用源视图残差，缺少多视图或目标视图信息，在遮挡与大幅视角变化下的恢复能力受限于单视图监督信号。
+- Wiki 推断：与多视图紧凑方法的对比是在单视图输入下强行运行对方模型，并非其原生设定，比较结论的公平性有限。
+- 可继续追问：为什么单视图前馈 3DGS 的 K-Gaussians-per-ray 策略会产生冗余，而多视图的融合式压缩方法为何不适用？
+- 可继续追问：重要性分数 S_{k,i}=λ_edge E_i + λ_op α_{k,i} 中两个分量各自起什么作用，消融实验如何支持这一设计？
+- 可继续追问：循环精修模块为何避免 kNN 与全局注意力，改用逐高斯 MLP 加平均池化全局特征？这一设计在参数量、时延与质量之间如何权衡？
+
+## [[Papers/2609.21108\|REFINEPPO: Learning Continuous Control Policies by Iterative Action Refinement]]
+
+- 作者局限：本文只把 IAR 与 PPO 集成，尚未验证其与其他策略梯度或 actor–critic 方法（如 SAC、TD3）结合时收益是否仍然成立。
+- 作者局限：精化步数目前是固定超参数，尚未实现按状态自适应决定需要多少步精化。
+- 作者局限：评估仅限基准仿真控制任务，尚未在真实机器人操作等更复杂系统上验证其通用性与实用价值。
+- Wiki 推断：评估仅覆盖 Gymnasium 的 classic control、Box2D 与 MuJoCo 共 14 个任务，未包含真实机器人或高维视觉输入场景，结论向真实系统的外推需谨慎。
+- Wiki 推断：精化深度与调度均为人工设定的固定超参数，且 K=4 到 K=8 出现性能回落，说明最优深度依赖任务与调参，缺少自动选择机制。
+- Wiki 推断：机制证据主要来自 HumanoidStandup-v5 单一环境的轨迹分析，跨任务、跨动作维度的普适性尚未系统验证。
+- 可继续追问：IAR 的更新式 m_{k+1} = m_k + c_{k+1} fθ(s, m_k) 中，为什么 m0 取零向量、且 K=1 时等价于普通 PPO 的直接映射？
+- 可继续追问：在动作分量存在依赖的玩具例子中，IAR 如何借助中间提案把复合映射 ψ(s, φ(s)) 拆成两步构造？这与单次前向的隐式学习有何计算结构差异？
+- 可继续追问：若把精化调度从 Uniform 改为 Average（Σc_k=1），修正量的累积方式发生什么变化，为什么实验上 Average 表现最好？
+
+## [[Papers/2609.21383\|Prediction Dynamics in Depth-Recurrent Language Models]]
+
+- 作者局限：研究仅覆盖两个模型家族、三个检查点的多项选择预测；完成轨迹的深度面积描述几何余量，在线停止策略还需从前缀预测未来相对更新。
+- 作者局限：能量匹配后，直接读出几何在四个报告条件下并未优于常数分配参考；大的共同分量或有利的回顾性边际都不能单独识别未来更新的预测模型。
+- 作者局限：前缀研究中商排序优于原始比较，但仍落后于均值中心与训练集选出的更丰富比较器；回顾性几何增益需要单独的预测评估才能用于停止策略。
+- 作者局限：扩展到开放式生成需要处理变化的候选集以及循环深度与生成上下文的交互。
+- Wiki 推断：主要几何结论基于多项选择任务的固定候选集与完整轨迹，不能直接外推到候选集动态变化的开放式生成。
+- Wiki 推断：方向与配对贡献是回顾性分解，论文自身的预测实验显示其不能直接转化为优于常数基线的在线分配策略。
+- Wiki 推断：部分结果依赖评分构造与数值精度（如零跨度增量在 BF16 出现、FP32 消失），跨精度不变性未被普遍建立。
+- 可继续追问：振荡半范数 osc(δ) 为什么能刻画所有候选两两比较变化的最大值？
+- 可继续追问：定理 3.2 中平移项、方向项与配对项分别对应什么几何或组合现象？
+- 可继续追问：在什么条件下对比能量份额上升而对比与共同绝对能量同时下降？
+
+## [[Papers/2609.21605\|Trading Depth for Time in Recurrent Transformers]]
+
+- 作者局限：仅在两种 NanoChat MoE 骨干规模上以语言建模 BPB 为主要指标研究，是否适用于更大模型、其他架构和下游推理任务尚待确定。
+- 作者局限：观察到的趋势只刻画测试范围，不构成通用缩放律。
+- 作者局限：推理时对所有词表 token 分配相同思考步数，未学习按 token 需求分配计算。
+- 作者局限：超出训练范围的额外思考步数不能稳定提升性能，推理时更多思考步的可靠泛化仍是开放问题。
+- Wiki 推断：实验仅覆盖 16/20 层 NanoChat MoE 与 FineWeb-Edu 语言建模 BPB，未验证视觉、语音或多模态任务。
+- Wiki 推断：最终 0.001 BPB 的缩放差距未被解释为统计等价，作者明确提示不应如此解读。
+- Wiki 推断：思考 token 扩展了注意力序列长度，全注意力计算约四倍增长，实际 FLOPs 与延迟权衡依赖具体窗口与实现。
+- Wiki 推断：跨 token 消融只移除 0.014 BPB 优势中的 0.009，剩余 0.005 的来源未被完全识别。
+- 可继续追问：思考 token 与普通词表 token 在参数共享、位置索引和注意力可见性上有何不同？
+- 可继续追问：为什么一个思考 token 能与加倍物理深度具有相同的解码块数，却只需约一半参数？
+- 可继续追问：消融实验如何把 LRT 相对 PonderLM-2 的优势分解为跨 token 循环、KV 反馈和可变思考步训练的贡献？
+
+## [[Papers/2609.21870\|Neural Cellular Automata Learn General Features in their Hidden Channels]]
+
+- 作者局限：实验仅限结构简单、单色的 MNIST 变体，尺度不变特征与状态迁移能否扩展到高分辨率彩色数据集（如 CIFAR-10、ImageNet）尚待验证。
+- 作者局限：虽参数极少，但训练与推理需模拟数十个发育步，BPTT 带来可观计算与时间开销，是相对单次前馈架构的扩展瓶颈。
+- 作者局限：除全局循环模型外，与其他模型的比较未完全反映能力差异，因为循环模型获得了更高的计算预算。
+- Wiki 推断：所有结论均来自 MNIST 及其缩放变体，未在彩色或多类别复杂视觉数据上验证，跨域泛化性未知。
+- Wiki 推断：教师与学生共享同一 NCA 架构与通道划分（0 输入、1–10 读出、11–15 计算），跨架构或跨通道配置的迁移未做消融。
+- Wiki 推断：机制分析基于单个教师与单个 1-shot 学生模型，正交性与尺度不变性的统计稳健性未在多种子下量化。
+- 可继续追问：NCA 的隐藏通道与读出通道在空间方差上表现出怎样的分工？
+- 可继续追问：为什么注入教师隐藏状态能帮助学生绕过发育早期的混沌阶段？
+- 可继续追问：仅用 0–5 数字训练的教师为何能帮助学生学习 6–9 数字？
+
+## [[Papers/2609.22197\|Dissecting Hierarchical Reasoning Models: A Mechanistic Study]]
+
+- 作者局限：ARC-AGI-2 仅作为表示层复现，其异构任务使模块级因果结论难以解释。
+- 作者局限：BPTT 对照仅覆盖 Sudoku，且比较的是从零训练模型，绝对效应量不可与公开检查点直接比较。
+- 作者局限：研究聚焦约 27M 参数的 HRM，其他规模或其他潜推理模型是否有不同内部组织仍未知。
+- Wiki 推断：因果干预主要在 Sudoku 与 Maze 上完成，ARC-AGI-2 仅做表示层探针与 SAE 分析，因此跨任务结论的因果强度不均衡。
+- Wiki 推断：SAE 与探针结论依赖所选字典规模、稀疏惩罚与 top-k 排序准则，论文虽做了超参扫描，但未覆盖基于归因排序等其他特征基。
+- Wiki 推断：所有分析基于公开检查点或小规模从零训练模型，未验证更大规模 HRM 或 TRM 等其他递归推理器上的可迁移性。
+- 可继续追问：HRM 的高层状态 z_H 与低层状态 z_L 在 Sudoku 和 Maze 中分别扮演什么角色？为什么同一层级结构在不同任务上功能不同？
+- 可继续追问：为什么线性探针能达到约 90% 的解码准确率，却无法通过方向消融证明其因果重要性？这对机制可解释性方法意味着什么？
+- 可继续追问：SAE 特征消融比探针方向消融更具破坏性，但 top-k 特征不优于随机子集，这一结果如何支持 HRM 的分布式计算观点？
+
+## [[Papers/2609.23033\|WaveFront Decoding: Parallelized Self-Speculative Decoding for Looped Language Models]]
+
+- 作者局限：评估仅限单 GPU 执行与两个公开 checkpoint。
+- 作者局限：长上下文下无 KV 共享时，混合深度位置访问不同递归专属 KV 槽，KV 流量随波前宽度增长并逐渐侵蚀 WFD 加速比。
+- 作者局限：带跨递归 KV 共享的 WFD 是近似扩展，不保证复现逐递归 KV 缓存的 AR 解码，因为共享 KV 状态可能在不同更新阶段被波前位置观察到。
+- 作者局限：Ouro 未经跨递归 KV 共享训练或验证，朴素事后共享无法保持其基线精度，因此 Ouro 未采用 KV 共享。
+- 作者局限：自适应草稿深度、自适应递归深度与分布式 P/R/C 执行留作未来工作，未做实证评估。
+- Wiki 推断：实验仅覆盖 Ouro-2.6B 与 Huginn-3.5B 两个 checkpoint，无法据此判断 WFD 在其他循环模型规模或架构变体上的加速幅度。
+- Wiki 推断：主结果使用贪心解码与用户批大小 1，采样解码与更大批大小下的加速比未在正文主表中给出。
+- Wiki 推断：加速比依赖解码阶段受内存带宽限制这一前提；在计算受限或内核启动开销主导（如 Ouro eager 模式）的场景下，相对加速比会变化。
+- Wiki 推断：跨递归 KV 共享的精度保持仅在 Huginn 上得到验证，Ouro 上该组合未被评估。
+- 可继续追问：WFD 的波前宽度 W = ⌈T/T_d⌉ 是如何由递归深度 T 与草稿深度 T_d 决定的？为什么稳态下每 T_d 次批量 R 调用提交一个 token？
+- 可继续追问：在成本模型中，为什么 WFD 的每 token 延迟能达到 DtV 在 γ→∞ 时的渐近极限，而拒绝代价却只与波前宽度而非草稿块长度相关？
+- 可继续追问：跨递归 KV 共享为什么能同时降低 KV 流量并提高接受率？为什么作者仍将其视为近似扩展而非精确等价？
+
+## [[Papers/2609.24042\|Q-DEQ: Discrete Solving and Quantization for Deep Equilibrium Models in Time Series Forecasting under Edge Deployment Coding Constraints]]
+
+- 作者局限：当前定点迭代、候选方向构造与局部导数估计仍使用连续精度，QUBO 耦合系数与偏置也以浮点提交给优化后端；在 MCU/FPGA/边缘 SoC 上部署需把这些计算与离散求解整合为一个系统。
+- 作者局限：尚未测量延迟、功耗与运行时内存，无法说明 QUBO 构造、后端求解、数据传输与整体推理各阶段对部署成本的贡献。
+- 作者局限：评估停留在任务级预测误差，缺少收敛率、最终相对残差与平均迭代次数等求解器级指标，因而无法解释数据集间差异（包括预测长度 336 时更大的精度差距）。
+- 作者局限：CIM 实验每个后端仅一次运行，未做固定检查点与输入下的重复实验，也未比较目标值、解一致性与求解延迟。
+- 作者局限：精度差距随预测长度增大而扩大，作者明确表示其来源需要进一步考察求解器行为。
+- Wiki 推断：主实验仅覆盖五个多变量预测数据集与 iTransformer 骨干，图匹配附录也仅单次运行，跨架构与跨任务的泛化证据有限。
+- Wiki 推断：CIM 验证只涉及 64 变量规模的 QUBO 实例，更大规模问题在物理后端上的可扩展性未被检验。
+- Wiki 推断：存储压缩数字为静态权重存储口径，未包含激活、优化器状态或运行时内存，不能直接等同于端到端部署占用。
+- Wiki 推断：多预测长度实验每个长度仅一次运行，336 长度下精度差距扩大的结论缺少方差信息。
+- 可继续追问：Q-DEQ 如何从当前残差与历史信息构造候选方向，并把系数选择写成 QUBO？
+- 可继续追问：为什么 W8A8 量化被放在定点求解之后的重前向阶段，而不是在迭代过程中逐步量化？
+- 可继续追问：在什么条件下 Q-DEQ 相对显式基线的精度差距会扩大，现有实验能支持多强的结论？
+
+## [[Papers/2609.24196\|LoopCD: Loop-wise Contrastive Decoding for Improving Reasoning in Looped Language Models]]
+
+- 作者局限：LoopCD 依赖免训练启发式选择对比信号，所选业余循环未必对每个 token、任务或模型都最优；未来可通过学习验证器或解码时自适应选择对比循环索引改进。
+- 作者局限：当后期迭代偏离更好的早期预测时，LoopCD 可能强化错误；附录报告 Late-Flip 约占生成 token 的 2–3%，且替换实验显示晚期修正有害多于有益。
+- 作者局限：隐式选择性并不完美，可能对简单 token 进行不必要干预（如 margin flip 0.82%）或改变初始 token 导致轨迹分叉（约 1.2%）。
+- Wiki 推断：实验仅覆盖 Huginn-0125 与 Ouro-1.4B 两个 LoopLM，未验证更大规模或不同循环架构的模型，泛化性证据有限。
+- Wiki 推断：StrategyQA 使用训练集（2,290 题）而非隐藏测试标签，该基准上的绝对数值不宜与其他使用官方测试集的报告直接比较。
+- Wiki 推断：困难 token 的定义依赖固定阈值 ε=1.5 且仅在 Huginn-0125 上分析，Ouro 上困难 token 的界定与选择性机制未单独验证。
+- Wiki 推断：方法需要访问循环中间迭代的 logits，对不暴露中间循环状态的部署接口可能不适用。
+- 可继续追问：LoopCD 如何定义“专家”和“业余”分布？为什么选择最终循环作为专家、较早循环作为业余？
+- 可继续追问：从 margin 分解的角度，解释为什么 LoopCD 对简单 token 基本不改变 top-1，却能翻转困难 token 的预测。
+- 可继续追问：如果让你把 LoopCD 扩展到其他递归架构（如 DEQ 或 Universal Transformer），需要解决哪些与循环索引选择和中间状态访问相关的问题？
+
+## [[Papers/2609.25778\|Statistical Gains from Looped Estimation under Parameter Budgets]]
+
+- 作者局限：统计保证针对经验似然的近似最大化者（容差 ε_n），达到该容差是独立的计算问题；共享参数使系数变化在所有重复更新间耦合，而非共享更新可分别调整，达到该容差所需计算量的比较仍未解决。
+- 作者局限：具体比较仅覆盖第 3.2 节指定的稠密残差 ReLU 与 post-LN Transformer 族（有界系数、仿射端点、同一栈内共同块维度、单 softmax 头、固定正归一化稳定项）；不同归一化或掩码约定、变宽栈、增长 token 数、压缩参数描述需要各自的逼近与复杂度分析。
+- 作者局限：迭代调度使用已知光滑度 s，对未知光滑度的自适应仍未解决；非共享预算的尖锐阈值也是开放问题，复制共享块得到的是更大的充分预算，需要更尖锐的非共享逼近与下界来缩小差距。
+- 作者局限：分离区间内 T_n/B_n → ∞，稠密残差 FFN 循环每次前向约需 B_n T_n 次参数相关运算，而非共享栈约 B_n 次；逼近构造编码越来越精确的 Taylor 表码，FFN 构造使用幅值增长的中间状态，因此需要联合约束参数数、数值精度、优化与计算。
+- 作者局限：数值实验描述其拟合流程下的有限样本行为，而定理针对全类筛 MLE 的最坏情形风险；样本量实验固定迭代数，迭代实验把额外迭代与继续训练混在一起。
+- Wiki 推断：理论结果依赖已知 Hölder 光滑度 s 与已知似然模型参数（如 σ、τ），在光滑度未知或模型误设时，所给速率与分离结论不能直接套用。
+- Wiki 推断：分离结论要求预算 B 足够大且迭代数按 n 增长（固定预算下 T_n 随 n 增长，增长预算下 T_n/B_n → ∞），因此在小预算或固定小迭代数的实际训练中，理论优势未必出现。
+- Wiki 推断：数值验证仅覆盖残差 FFN 的回归、能量生成与真实数据预测，Transformer 结果仅为理论；对 Transformer 的实证支持在本文范围内缺失。
+- Wiki 推断：真实数据上多个对比的配对标准误与均值差同量级（如 Wall Robot、White wine、Power plant），因此“循环更优”在这些任务上不具统计显著性保证。
+- 可继续追问：循环表示与非共享表示在参数计数上有何本质区别？为什么循环的参数数 B_L(λ) 与迭代数 T 无关，而非共享的 B_U(λ,T) 随 T 线性增长？
+- 可继续追问：筛 MLE oracle 不等式中的逼近项、估计项与优化项分别如何随迭代数 T 变化？为什么增加 T 会同时降低逼近误差并提高拟合类复杂度？
+- 可继续追问：固定预算分离定理中 T_n 的选取如何平衡 (log T_n/T_n)^a 与 T_n/n？若光滑度 s 或维度 d 改变，速率 n^{-2s/(2s+d)} 与所需迭代数会如何变化？
+
+## [[Papers/2609.26487\|When Recursive Models Finish Computing]]
+
+- 作者局限：512 步仍是有限地平线，无法确定 PERSISTENT 轨迹的渐近命运。
+- 作者局限：完整困难数独分析只覆盖两个注意力检查点和一个 MLP 检查点；更广泛结论需要更多检查点、架构与任务。
+- 作者局限：Jacobian 分析仅局部于访问状态，且使用完整评估集的子集；最昂贵的扰动测量使用更小子集。
+- Wiki 推断：主要证据集中在数独任务，跨任务控制（Easy Sudoku、Maze-Hard）只做名义 16 步评估，未做完整 512 步扩展递归分析。
+- Wiki 推断：完成判据是首次精确解码，少数轨迹会短暂回退，因此“完成”并非严格单调或不可逆状态。
+- Wiki 推断：各向异性稳定性结论基于局部 Jacobian 与有限时域扰动，不能直接外推为全局收敛或渐近 Lyapunov 稳定性。
+- 可继续追问：论文如何定义“完成计算”，以及 EARLY、LATE、PERSISTENT 三组如何划分？
+- 可继续追问：为什么 γ_nat<1 与 σ_max>1 可以同时成立，这说明了什么方向性稳定性？
+- 可继续追问：注意力模型与 MLP 模型在完成后的扰动命运上有何差异，作者如何解释？
+
+## [[Papers/2609.27032\|LexLattice: Multilingual Extractive Summarization via Neural Cellular Automata on Document Hierarchies]]
+
+- 作者局限：依赖规则解析器恢复文档层级，因此预设文本带有结构标记，对没有显式分节的文档会退化。
+- 作者局限：抽取式方法受源文本与固定长度预算限制，覆盖度有上限，且放弃抽象式摘要的流畅性。
+- 作者局限：多数语言唯一已发表的基线是抽取式 LexRank，因此比较依赖有限的外部基线。
+- 作者局限：伦理声明中承认：抽取式设计虽保持可溯源并限制编造内容，但不保证完整性与忠实性，资源最稀缺语言的质量更弱。
+- Wiki 推断：结构解析依赖人工核验的多语言关键词表，论文未报告解析器在各语言上的准确率或失败率，因此结构恢复质量对最终 ROUGE 的影响未被单独量化。
+- Wiki 推断：48×32 固定格与 clamp-and-merge 策略对超长文档会合并段落向量，论文未给出被合并段落比例及其对选择质量的影响分析。
+- Wiki 推断：BERTScore 上部分语言被更大的 Qwen 基线微弱领先，说明 ROUGE 优势未必在所有语义相似度指标上一致成立。
+- Wiki 推断：LLM-as-a-Judge 仅使用单一固定裁判模型，未报告裁判间一致性或多裁判稳健性检验。
+- Wiki 推断：所有实验使用 seed 0，未报告多次运行的方差或显著性检验。
+- 可继续追问：LexLattice 的二维语义格中行与列分别代表什么，占用掩码起什么作用？
+- 可继续追问：为什么作者要设置容量匹配的 1D-NCA 对照，它能排除哪些替代解释？
+- 可继续追问：从跨语言保留率与英→西零样本结果，可以如何论证整合器学到的是语言无关的语义几何而非表层形式？
+
+## [[Papers/2609.27373\|Attention Routing Stabilizes Early: Working-Set Inference for Recurrent Language Models]]
+
+- 作者局限：路由–表示分离的排序并非对任意跨量校准不变：在路由用很严、表示用很松的非对称设置下，HotpotQA 平均间隔为 -1.57，仅 1/30 例保持正间隔，因此作者不声称阈值无关的排序。
+- 作者局限：延迟发现为何有益的跨骨干解释只是提示性的：保存的轨迹缺少精确的逐单元 B=32 支撑身份与注意力质量，无法直接测量早期到后期块级 Jaccard 相似度或头级路由专门化。
+- 作者局限：系统实现是面向特定工作负载的稀疏内核，而非与 FlashAttention 完全协同设计的稀疏对应物，更紧的架构特定调度与内存搬运集成留作后续方向。
+- 作者局限：超参数敏感性实验仅限基准原生上下文与单参数扰动，不能确立长上下文超参数鲁棒性，也不能确立 η、t_d、w 联合交互下的鲁棒性。
+- 作者局限：4K 是模型级最大有效上下文（Huginn 旋转位置表示最多支持 4096 位置），未报告模型级 8K 质量结果。
+- Wiki 推断：质量评估主要基于 HotpotQA 与 2WikiMultiHopQA 两个多跳 QA 基准，且行为比较仅用 100 例固定队列，结论对更广泛任务与更大样本的泛化性尚未由本文证据确立。
+- Wiki 推断：系统加速仅在 NVIDIA RTX A6000 上针对 Huginn 的注意力几何（4 个循环注意力层、55 头、头维 96）测得，其他硬件与其他循环骨干的实际加速未被本文测量。
+- Wiki 推断：4K 上下文出现 3.3 个点 F1 下降，说明在最长评估上下文下质量–效率权衡并非无损，更长上下文的行为未知。
+- Wiki 推断：Recurrent-Llama-T32 上未建立相对精确尺寸匹配早期静态支撑的下游 F1 优势，WISE 的收益条件依赖早期路由是否持续重组，方法适用边界尚需更直接证据。
+- 可继续追问：论文如何定义“注意力支撑”和“工作集”，二者与普通稀疏注意力中的键集合有何区别？
+- 可继续追问：为什么作者强调只复用路由支撑、而继续重算支撑内注意力权重与隐藏状态？Freeze-A@12 实验如何支持这一点？
+- 可继续追问：在什么条件下延迟发现工作集比第一步就固定支撑更有益？跨骨干结果对这一条件给出了什么证据与保留？
+
+## [[Papers/2609.28809\|Stream Recursion Model (SRM)]]
+
+- 作者局限：训练仅约 0.5B tokens（约 1000 步）用于超参数选择，限制了结论的准确性。
+- 作者局限：无法确定 4 层反传深度对所有超参数组合都是计算最优，需进一步研究层数与反传层数的敏感性。
+- 作者局限：post-steps 的性能收益可能仅来自参数增加，而非结构优势，作者因此未采用。
+- 作者局限：高维流（512 维）下 KL 散度数值不稳定，只能用余弦距离漂移替代。
+- Wiki 推断：实验仅覆盖 OpenWebText 语言建模与约 5B tokens 的短训练，未验证长训练、下游推理任务或 ARC 类任务上的表现。
+- Wiki 推断：SRM 达到 GPT-2 水平需要约 6–7 倍计算时间，参数效率优势以显著计算开销为代价。
+- Wiki 推断：可解释性分析主要基于相关性指标（路由频率、余弦相似度、消融 KL），未与字典学习等既有可解释性方法做定量对比。
+- Wiki 推断：作者提出的“流专门化类似人脑区域”仅为未来工作展望，本文未提供神经科学或因果验证。
+- 可继续追问：SRM 的连接函数与 HRM 的流间相加通信有何本质区别，为什么这一区别对语言建模重要？
+- 可继续追问：SRM 的更新函数中 RMSNorm 的位置和 step-function 的调用顺序如何影响梯度流动与性能？
+- 可继续追问：流消融与 stream-wise logit lens 的结果如何支持或限制“流具有专门化功能”这一解释？
+
+## [[Papers/2609.29755\|On Growth and Form, and Function: Reusable Regulatory Handles Control Phenotypic Variation]]
+
+- 作者局限：调控权重空间仍部分难以解释：高保真重建单个 NCA 动力学需要数千个主成分，主导方向只覆盖尺寸、颜色、整体风格等共享特征。
+- 作者局限：提取的方向并非完全特征特异：主导尺度方向也改变亮度，风格迁移方向同时改变表型尺寸。
+- 作者局限：NCA 权重无法直接对应到具体基因、形态发生素、生理信号或发育事件，所识别超方向缺乏明确生物物理含义。
+- 作者局限：学习到的缩放超方向与经验 PCA 尺度方向仅约 10% 余弦相似度，说明同一宏观特征可由不同参数方向实现（退化性）。
+- 作者局限：从非再生到再生的权重空间映射未得到可泛化的超方向，相关尝试基本失败。
+- Wiki 推断：实验均在 2D emoji 表型与 67×67 网格的抽象 NCA 上进行，结论向真实生物发育或三维形态的可迁移性未被检验。
+- Wiki 推断：零样本迁移仅在共享同一冻结骨架 W0 的 NCA 之间验证，对独立训练、权重规范不同的 NCA 是否成立原文未给出实验。
+- Wiki 推断：风格与分裂方向由数据集均值差构造，其有效性依赖该约 25,000 个适配器数据集的构成，跨数据集稳健性未知。
+- 可继续追问：LoRA 在 NCA 中调制的是什么对象，为什么冻结骨架后仍能改变宏观形态？
+- 可继续追问：为什么秩一适配器足以控制缩放，而对数系数 β(s)=β0 log(s/s0) 的设计有何作用？
+- 可继续追问：学习得到的缩放超方向与 PCA 经验方向仅约 10% 相似却控制同一特征，这对“调控手柄”的唯一性意味着什么？
+
+## [[Papers/2609.29768\|Depth through recurrence: Looped transformers for flow-matching TTS]]
+
+- 作者局限：证据只覆盖单一模型规模与英语客观评估，未来工作将补充听测。
+- 作者局限：SEQUENCE 的对比只支持“参数更少时质量有竞争力”，并未证明与基线等价。
+- 作者局限：复用顺序改变质量权衡但没有产生普遍胜者。
+- 作者局限：每种布局只训练一次，统计区间不反映训练种子方差。
+- Wiki 推断：所有结论基于修改版 F5-TTS Small（宽度 768）与 LibriTTS 训练数据，未验证更大模型或更多训练数据下布局排序是否保持。
+- Wiki 推断：质量评估全部为客观指标（Whisper WER、SIM-o、UTMOS 预测），缺少人类听测，因此“质量有竞争力”的结论在主观听感上尚未确认。
+- Wiki 推断：每种布局仅一次训练运行，布局间差异可能混入训练随机性，配对 bootstrap 区间无法覆盖这一来源。
+- Wiki 推断：诊断实验（调用移除、访问余弦）在 Seed-TTS 16 步或 LibriSpeech-PC 子集上进行，与主表 32/4 步设置不完全一致，机制解释向主表结论的外推需谨慎。
+- Wiki 推断：Middle 的排名优势仅体现在 WER，作者明确指出其在 SIM-o 与 UTMOS 上并不领先，因此不能据此推荐 Middle 为全面最优布局。
+- 可继续追问：为什么在流匹配 TTS 中“执行深度”和“采样步数”是两个独立的计算维度？块调用预算 B=2ND 是如何得到的？
+- 可继续追问：CYCLE 9×2 与 SEQUENCE 9×2 参数与执行深度完全相同，为什么二者在 WER 与 UTMOS 上呈现相反的取舍？访问更新余弦的差异说明了什么？
+- 可继续追问：Prefix 与 Suffix 在 32 步几乎持平、在 4 步却相差 3.44/5.97 pp，这一现象对实际部署中选择循环布局有什么启示？还有哪些未被本文覆盖的验证需要补充？
+
+## [[Papers/2609.29812\|FlashLoop: Fast and Memory-Efficient Looped Transformers via Lazy Updates]]
+
+- 作者局限：thinking 模型对跨循环压缩更敏感，精度下降幅度大于 base 模型。
+- 作者局限：2-bit KV 残差量化会造成明显性能退化，因此实际采用 4-bit。
+- 作者局限：GPU 引擎专为 NVIDIA GPU 上的 BF16 激活推理设计，定位为参考实现。
+- Wiki 推断：评测仅覆盖 Ouro 系列与 Huginn-3.5B 两类循环模型，对其它循环架构（如 Universal Transformer 变体、循环 MoE）的适用性未在本文实验中验证。
+- Wiki 推断：稀疏度配置依赖 WikiText-2 采样的 128 条序列校准，并固定用于所有下游任务，校准集与目标任务分布不匹配时的鲁棒性未在本文实验中检验。
+- Wiki 推断：效率测量限于单张 A100-SXM4-40GB，未报告多卡、其它硬件或批处理规模下的加速与内存表现。
+- Wiki 推断：方法依赖“后期循环变化稀疏且稳定”的经验观察，对循环数很少或早期即收敛/发散的模型是否仍成立，原文未给出系统性边界。
+- 可继续追问：循环 Transformer 的推理成本为什么随循环深度线性增长？FlashLoop 从哪三个层面削减这种增长？
+- 可继续追问：循环感知稀疏注意力中缓存的“全局概率质量”起什么作用，若去掉它会发生什么？
+- 可继续追问：为什么跨循环 KV 残差比完整 KV 状态更适合低比特量化？这一性质与 token 稀疏更新如何互补？
+
+## [[Papers/2609.30277\|Fixed Points Without Fixed Diffusion: Implicit Neural Sheaves for Convergent Test-Time Computation]]
+
+- 作者局限：参数初始化种子间的变异是主要训练局限，可能使 SheafDEQ 无法稳定实现自适应 sheaf 传播的表达潜力。
+- 作者局限：在训练迭代预算下，实验未显示均衡保证机制带来一致的预测优势。
+- 作者局限：命题 3.1 的构造依赖标签，只说明模型可表示什么，而非训练会学到什么。
+- 作者局限：未来工作需改进训练可靠性并评估向归纳式真实图数据集的迁移。
+- Wiki 推断：实验全部基于合成基准（链图、MNIST 派生地形图、随机坐标图、合成社区图），未在真实世界图数据集上验证。
+- Wiki 推断：EIGNN 仅在 Counting 上报告，Sums 与 MNIST Terrain 因节点数超过安全上限未运行，Coordinates 无有效结果，因此跨任务比较并不完整。
+- Wiki 推断：有界陈旧性实验只使用单个训练检查点与固定 L_hetero=7 图，结论的统计稳健性有限。
+- Wiki 推断：Loop Transformer 的陈旧性结果被作者称为描述性而非匹配的均衡比较，不能作为严格基线。
+- 可继续追问：为什么仅写出不动点方程不足以保证 Picard 迭代收敛？已有隐式 GNN 用什么机制补上这一保证，代价是什么？
+- 可继续追问：预限制归一化如何使限制映射对状态尺度不变，并由此推出传播算子的正齐次性？
+- 可继续追问：定理 3.2 的收缩性如何延伸到部分异步与有界通信延迟（推论 3.3），实验中又如何用 d_out 检验这一点？
+
+## [[Papers/2609.30820\|Quantizing Looped Transformers: Feedback Exposure and Calibration Blindness]]
+
+- 作者局限：评估只覆盖最多 4.17B 参数的九个检查点。
+- 作者局限：轨迹校准并不总能恢复全精度性能。
+- 作者局限：秩增益本身不能预测恢复幅度。
+- 作者局限：逐层代理与 GPTQ 都独立处理各层，冻结轨迹代理丢弃了跨步耦合项，因此小的代理增益不一定转化为更低的模型级困惑度。
+- 作者局限：恒等旁路实验改变了 bf16 rollout（最终步 token 一致率 10.82%），因此只支持局部结构性结论。
+- Wiki 推断：主表恢复实验使用模拟的分组 INT4 FakeQuant，真实内核只在一个检查点（Huginn）与一种内核（Marlin W4A16）上验证，其他架构的部署收益未被直接测量。
+- Wiki 推断：反馈暴露的因果证据主要来自 Huginn 与 R-Llama 的适配器结构，Ouro、LoopFormer 等无适配器架构只通过轨迹校准间接评估，未做同等强度的受控注入。
+- Wiki 推断：Mamba 实验只测分量散度而非 step-0 Hessian 秩扫描，因此校准盲区结论未在 SSM 上验证。
+- Wiki 推断：skip-0 消融显示排除 step 0 的效果依赖架构（Ouro-2.6B 与 Parcae-1.3B 改善，LoopFormer 与 Ouro-1.4B 变差），说明全累积并非对所有架构都是最优校准窗口。
+- 可继续追问：什么是反馈暴露？为什么非残差适配器上的量化误差比残差核心更危险？
+- 可继续追问：step-0 Hessian 的秩缺陷如何导致 GPTQ 把舍入误差推向部署时才使用的方向？
+- 可继续追问：轨迹校准的代理目标与一步 GPTQ 的目标有何区别，其收益在哪些架构上更明显、哪些上不明显？
+
+## [[Papers/2609.31360\|Programs-of-Layers in LLMs through the Lens of Cortical Areas]]
+
+- 作者局限：由于路由器 top-1 总是塌缩为默认前向传播，无法在分布外数据上评估训练好的路由器。
+- 作者局限：即使尽量匹配原文设置，若干基于 MCTS 的发现仍无法精确复现原文数字。
+- 作者局限：操作集只代表生物路由的一小部分，尚未加入并行层执行等操作。
+- Wiki 推断：实验仅覆盖 5 个 Qwen/LLaMA 系列模型与 DART-Math、MMLU-Pro、ASDiv、MAWPS，结论对其他模型族与任务（如代码、长上下文）的泛化性未验证。
+- Wiki 推断：MCTS 每问题仅 200 次模拟且 K_max=4，搜索空间受限，所发现的“最优程序”可能只是有限预算下的局部结果。
+- Wiki 推断：路由器塌缩的机制解释（正样本监督、训练边际邻近性）被作者称为“consistent with (though not conclusively proven by)”，尚未被因果实验证实。
+- Wiki 推断：MMLU-Pro 上的位置过拟合提示基于 MCTS 监督的程序质量在多项选择格式下可能被高估，DART-Math 上的 rescuing 结论未必能直接迁移。
+- 可继续追问：什么是 program-of-layers？它如何用 skip/keep/repeat 操作改变一个冻结 LLM 的前向计算路径？
+- 可继续追问：为什么 MCTS 搜索到的程序能提升准确率，而学习路由器却在 top-1 上塌缩为 identity 程序？
+- 可继续追问：程序脆弱性与 MMLU-Pro 上的位置过拟合对“层程序反映真实推理”这一解释提出了什么挑战？
+
+## [[Papers/2609.33144\|Beyond the Training Horizon: Mechanisms and Limits of Length Generalization in Looped Transformers]]
+
+- 作者局限：MR-Loop 与 DR-Loop 是完整模型—训练配置的描述性简称，并非受控的仅循环消融；两者在输入重注入、归一化、掩码与读出细节上另有差异。
+- 作者局限：整残差替换可能同时转移语义内容、计算状态与其他上下文信息，因此需要针对性反事实、控制干预与互补表示分析来区分。
+- 作者局限：DR-Loop 的机制复现只在额外 KG 配置上进行，因为多项式与 FSC 设置并不总能呈现清晰可解码、与任务对齐的中间轨迹；因此不能据此主张任务通用的 DR-Loop 机制。
+- 作者局限：MR-Loop 的复现实验每个报告配置只用一个检查点、一个随机方向种子，且未对多项式与 FSC 做对应的跨样本供体—接收者复合测试。
+- 作者局限：DR-Loop 的因果移植中，整残差补丁也会转移计算相位与其他前缀信息，且直接长程注意力路径仍然可用，因此不能确立精确的位置不变性或排他性的局部注意力通路。
+- 作者局限：可压缩性只是对可用解空间的约束，并不决定行为成功或学到的算法；模型容量、优化、循环分配与任务难度同样重要。
+- 作者局限：未来工作应做循环 Transformer 的结构消融，并在更大规模与更自然的推理场景中检验这些原则。
+- Wiki 推断：主实验模型规模很小（3 个共享块、2 个注意力头、宽度 256、无位置嵌入），结论能否迁移到大规模语言模型未在本文验证。
+- Wiki 推断：三个任务族均为合成或受控构造（模算术、随机函数库、随机置换关系图），未涉及自然语言推理数据。
+- Wiki 推断：机制分析主要依赖 logit lens 与整残差替换，前者是表示性证据而非因果证据，后者可能混淆多种被转移的属性。
+- Wiki 推断：MR-Loop 与 DR-Loop 的对比混合了循环调度之外的架构差异，因此无法把观察到的机制差异单独归因于循环方案本身。
+- Wiki 推断：DR-Loop 的推进前沿机制只在知识图谱配置上复现，其他任务族上的机制尚未刻画。
+- 可继续追问：MR-Loop 与 DR-Loop 在循环调度和读出方式上的关键差别是什么，为什么作者强调这不是受控消融？
+- 可继续追问：如何用注意力分析、logit lens 与状态交换干预三类证据共同支撑“固定累加器 + 推进选择”这一机制？
+- 可继续追问：如果中间状态在语义上仍可解码却无法参与下一步计算，这对“更多测试时计算即更好推理”的假设意味着什么？
+
+## [[Papers/2609.33270\|Structured Sparse Memory for Recurrent Reasoning]]
+
+- 作者局限：沿用 XRM 训练协议，使用公开评测任务的示范对但从不使用其测试输出；作者引用 ARC Prize 团队分析称这不构成数据泄漏。
+- 作者局限：第 5 节的未见谜题适配结果是把 ARC-AGI-1 训练模型迁移到 ARC-AGI-2，不能与最终结果直接比较。
+- 作者局限：XRM 训练成本限制部分实验只能单次运行，作者优先覆盖架构变体而非重复相同配置，探索性运行可能提前终止。
+- Wiki 推断：主要结论建立在 ARC-AGI 与作者自建的 CAR、nanochat 语言建模设置上，未在更广泛的下游推理基准上验证。
+- Wiki 推断：Re-ARC2 由编码智能体生成并经人工与跨模型审计，仍存在 7 个被确认为真实合成数据问题的任务，数据质量依赖人工流程。
+- Wiki 推断：部分消融为单次运行，报告的标准差与显著性在短训练划分上可能偏大。
+- 可继续追问：为什么单纯把任务表分解为谜题、二面体与颜色三个因子会损失能力？
+- 可继续追问：COSE 中低秩残差分支与组合分支各自解决什么问题？
+- 可继续追问：在什么条件下循环深度带来的收益会被学习视野或过拟合抵消？
+
+## [[Papers/2609.33306\|LoopTrack: A Simple Baseline for Parameter-Efficient Transformer Tracking]]
+
+- 作者局限：参数减少不必然带来计算量成比例下降，循环特征细化仍需重复执行块。
+- 作者局限：TAL 与 GTM 带来的参数和 MACs 增幅虽小，但不意味着运行时开销同样小（吞吐从 108 降至 98 FPS）。
+- Wiki 推断：实验仅在四个跟踪基准上验证，未涉及其他视觉任务或更大规模视频场景。
+- Wiki 推断：GTM 依赖定位响应质量，外观候选仍可能被不准确预测污染，作者仅以门控缓解而未完全消除。
+- Wiki 推断：循环深度超过 8 后精度不再提升，说明额外循环计算未被有效利用。
+- 可继续追问：LoopTrack 的循环单元与普通堆叠 Transformer 块在参数和计算上有何本质区别？
+- 可继续追问：TAL 中的空间响应与目标外观更新分别解决循环交互中的什么问题？
+- 可继续追问：GTM 的门控写入系数为何要依据定位可靠性，而不是无条件更新记忆？
+
+## [[Papers/2609.33540\|Reasoning on the Simplex: Geometric Fixed-Point Models]]
+
+- 作者局限：基线数字为引用而非在匹配训练配方与推理预算下重跑，因此无法分离状态空间本身带来的增益份额。
+- 作者局限：语言模型比较未做计算量匹配，且评分的是答案似然而非生成文本；实验规模小（一个 201M 模型、6B token、四个基准），作者视作概念验证。
+- 作者局限：少数 Sudoku 谜题收敛到稳定但错误的网格；训练 rollout 仅数十步而测试预算可达 35,000 步，超出训练视野的行为属于外推。
+- 作者局限：训练不保证测试时收敛；固定点存在性只保证存在，不保证唯一或从均匀起点可达，到达哪个平衡点由训练决定。
+- 作者局限：Sudoku 一致性多面体读出仅与普通单纯形积持平（94.99% 对 94.95%），尚未带来提升。
+- Wiki 推断：语言模型实验仅覆盖一个 201M 模型、6B token 与四个似然型多选题基准，未验证更大规模或生成式任务上的表现。
+- Wiki 推断：S5 结果来自单种子，且训练长度至多 32、测试长度 128，长度泛化结论的统计稳健性有限。
+- Wiki 推断：Maze-Hard 上 GFPR 使用二面体增广而 FPRM 未使用，表格对比混合了训练配方差异，不能单独归因于状态空间。
+- Wiki 推断：结构化约束仅在 Maze-Hard 上显示明确增益，Sudoku 上持平，S5 上与无约束版本同为 100%，约束的普适收益尚未确立。
+- 可继续追问：GFPR 的状态为什么放在单纯形积上，而不是无约束的 R^d 潜向量？这对固定点存在性和可解释性分别意味着什么？
+- 可继续追问：训练时为什么要从与推理相同的起点展开、并随机化 rollout 深度 D？如果只在收敛后的状态上计算损失会有什么问题？
+- 可继续追问：论文如何诊断 FPRM 的停止状态不是固定点？该诊断的证据强度有哪些作者自己承认的边界？
+
+## [[Papers/2609.34218\|Loop Dropout: Regularizing Shared Updates in Looped Language Models]]
+
+- 作者局限：实验范围有限：仅覆盖 Ouro 两个模型规模的数学微调与四个适配器秩、Ouro-1.4B 的 rank-16 指令微调，以及附录中 LoopUS-Qwen3-4B 与 Huginn 的额外数学评估。
+- 作者局限：曲率分析只是局部描述，有限掩码混合才给出目标的精确形式；对照实验比较的是完整掩码分布，包括门控支撑集与高阶矩。
+- Wiki 推断：实验主要围绕 Ouro 系列与数学/指令微调任务，未报告在更大规模预训练循环模型或长上下文任务上的表现，泛化边界尚不清楚。
+- Wiki 推断：默认 p=0.5 虽在 p∈{0.25,0.5,0.75} 中表现最好，但 LoopUS 上需选 p=0.3，说明最优掩码概率依赖模型与循环深度，缺少自动选择机制。
+- Wiki 推断：深度外推实验只到八循环，且随评估深度增加绝对精度下降（四循环训练在八循环为 75.6%），更深的零样本外推未被验证。
+- 可继续追问：什么是循环语言模型中的“后期循环偏置”，论文用什么诊断方法测量它？
+- 可继续追问：为什么单独随机丢弃适配器应用不能提升性能，逆生存重缩放如何从一阶上修正训练–推理不匹配？
+- 可继续追问：消融实验中的 Dose control、Module-wise 与平行噪声分别排除了哪些替代解释，它们的结果说明了什么？
+
+## [[Papers/2609.34488\|FlexLoop: Depth-Elastic Looped Policies for Adaptive Test-Time Computation in Deep RL]]
+
+- 作者局限：未来工作包括把深度弹性扩展到训练深度之外、开发超越当前深度一致性准则的基于学习的自适应推理机制，以及在更大规模循环架构（如 transformer）上研究深度弹性。
+- 作者局限：浅层循环深度更难弹性化：后训练中改进速度随深度变浅单调下降，作者解释为浅策略计算容量更少，需同时满足独立决策、跨深度一致与分布偏移鲁棒。
+- 作者局限：底层 RL 形式影响弹性获取：GC-DQN 的 BoxPick 改进最大，PPO 与离线 IQL 增益较小，作者假设源于价值学习与策略执行的耦合差异。
+- Wiki 推断：实验仅覆盖 IRU 与 LSTM 两类循环主干，未在 transformer 类循环架构上验证，作者也把 transformer 列为未来工作，因此跨架构结论需谨慎。
+- Wiki 推断：自适应停止依赖固定阈值 ε 与最小深度 k_min，且附录指出更深预训练策略需要更小阈值，阈值选择本身需要按环境/预训练深度调参。
+- Wiki 推断：主要评测为 30 个目标条件长时程环境，未涉及真实机器人部署或非目标条件 RL 任务，实际部署收益仍需外部验证。
+- 可继续追问：什么是循环深度特化？论文用什么现象说明固定深度训练没有带来深度弹性？
+- 可继续追问：FlexLoop 的两个训练目标分别起什么作用？为什么只做蒸馏或只继续 RL 训练都不够？
+- 可继续追问：命题 4.2 如何把相邻深度策略散度与浅深度性能差距联系起来，并支撑按状态自适应停止？
+
+## [[Papers/2609.34538\|Shallow Queries, Mature Values: Depth-Asynchronous Self-Speculation for Looped Transformers]]
+
+- 作者局限：命题 1 的贪心目标保持性依赖精确算术，有限精度执行可能引入数值差异。
+- 作者局限：携带状态不应被解释为某一循环深度的普通目标状态，其计算历史跨多个精炼轮次并可能以相继的候选猜测为条件。
+- 作者局限：初始活跃宽度诊断改变总活跃位置工作量，因此是调度敏感性研究而非等计算量比较。
+- Wiki 推断：主实验仅覆盖四个循环模型检查点与数学、代码四类任务，未报告通用对话、长文本或其他模态上的表现。
+- Wiki 推断：所有主延迟测量为单 GPU、batch size 1、贪心解码，未验证批量服务或采样解码下的加速。
+- Wiki 推断：DAS-Wave 的调度参数（γ、J、k、W_init）按模型分别选取，跨模型迁移成本与自动选择方法原文未明确说明。
+- 可继续追问：为什么让浅层草稿读取全深度前缀 value 是合理的？论文用哪些通道替换实验支持这一点？
+- 可继续追问：DAS-Wave 的携带式并行精炼与普通并行草稿有何区别，为什么携带状态不能视为某一循环深度的目标状态？
+- 可继续追问：在什么条件下增加每轮循环更新数反而降低吞吐加速？这对调度参数选择意味着什么？
+
+## [[Papers/2609.34585\|Compute Time Scaling with Recursive Models for Combinatorial Optimization]]
+
+- 作者局限：骨干通用，但编码器与解码器仍依赖具体问题，降低这一依赖是自然的下一步。
+- 作者局限：在 ER-[700-800] 上，RLSA 与 COExpander+RLSA 以很小一部分成本达到相同或更低差距，采样器在该基准上占优。
+- 作者局限：与在循环内运行 Lin–Kernighan 或破坏-修复搜索的混合方法相比仍有明显差距，后者以更低成本达到更低差距。
+- 作者局限：自标注与部署解码器存在错配：用一次性解码做标注会反转顺序剥离的收益，需用部署解码器标注与选检查点才能消除。
+- Wiki 推断：评测仅覆盖 TSP 与 MIS 两类问题，且 TSP 实例为均匀分布于单位方形的合成数据，未给出其他分布或真实世界实例上的证据。
+- Wiki 推断：MIS 的顺序剥离使推理成本约为 \|S\|/k_p 次递归重跑，高宽度设置下每图数百秒，成本优势依赖具体宽度与剥离参数。
+- Wiki 推断：TSP-10000 的 40 次 rollout 超出 24GB 显存，需换卡并按比例换算时间，说明宽度扩展受内存约束。
+- Wiki 推断：与混合启发式方法相比仍有差距，说明纯神经递归在超大实例上尚不能替代内嵌局部搜索的混合管线。
+- 可继续追问：TRM4CO 的深度 D 与宽度 K 分别指什么，为什么总成本随 K×D 线性增长？
+- 可继续追问：为什么 MIS 需要把邻接矩阵注入注意力，而 TSP 只需坐标的正弦编码？
+- 可继续追问：自标注在 MIS 与 TSP 上的效果差异可能由什么因素解释？
+
+## [[Papers/2609.35274\|Multi-Attractor GNNs: Set-Valued Expressivity Beyond Unique Equilibria]]
+
+- 作者局限：理论保证是表示性的，不是对训练的保证；组件映射为任意连续映射而非固定 MLP 参数化。
+- 作者局限：分支捕获保证是对图与初始化的联合概率，而非每张图每个盆地的正质量。
+- 作者局限：实验（含标量状态、超出定理 2 的 q≥2 设定）不证明渐近收敛或完整覆盖；基线使用各自报告预算，推理计算未匹配。
+- 作者局限：化学反应实验只证明多个残差合格预测与高数值沉降率，不证明互异精确根或完整根覆盖；基线目标与推理预算不同，比较未隔离等计算成本下的循环优势。
+- 作者局限：定理 3 的失败概率依赖算子，未声称跨模型的统一下界。
+- 作者局限：训练如何塑造收敛与解覆盖仍是重要开放方向。
+- Wiki 推断：理论结果依赖正则稳定图族、分支局部 Lipschitz、初始化分布具密度与全支撑等假设，对退化或分支塌缩模式不稳定的图未给出保证。
+- Wiki 推断：实验仅覆盖三类科学任务与一个三节点玩具任务，未在通用图基准或大规模真实图上验证多吸引子表示的普适性。
+- Wiki 推断：多吸引子模型需要多次随机初始化并迭代数百至数千步，推理成本随候选数线性增长，论文未与基线做等计算量比较。
+- Wiki 推断：化学反应任务中约 2.77% 轨迹呈振荡、1.11% 未解析，说明学习到的动力学并不总能数值沉降。
+- 可继续追问：为什么在对称图上针对单一目标训练会强加任意的对称破缺选择？请用四节点环的二着色例子说明。
+- 可继续追问：定理 1 与定理 2 分别保证了什么？为什么说消息传递本身无法区分对称节点，而演化状态可以充当节点标识？
+- 可继续追问：定理 3 的阻碍结论对唯一平衡点模型意味着什么？它与本文在 Ising、蛋白质和化学反应实验中的观察如何对应？
+
+## [[Papers/2609.35748\|Improving Test-Time Scaling with Adaptive Looped Transformers]]
+
+- 作者局限：TaH2 的训练 FLOPs 高于标准 SFT（M=2 时为 Standard 的 1.87×，其中标签前瞻占 20–24%），但作者认为后训练总算力远低于预训练，仍具实用性。
+- 作者局限：方法仅在 SFT 下研究，扩展到 on-policy 蒸馏与强化学习留作未来工作。
+- Wiki 推断：主实验集中在 1.7B 的 Qwen3-Base 后训练设定，4B/8B 仅报告 M=2 的平均结果，更大规模与更深上限的组合未系统验证。
+- Wiki 推断：准确率–算力斜率基于 AIME24–26 的线性拟合（Standard 的 R²=0.955），样本量小（每题 30 题、avg@32），斜率估计的稳健性有限。
+- Wiki 推断：运行时收益依赖连续深度批处理引擎，batch=1 时吞吐仍只有 Standard 的 0.71×，FLOPs 节省未必转化为墙钟加速。
+- Wiki 推断：推理上限超过训练上限（12）不带来额外准确率，说明方法收益受训练深度上限约束。
+- 可继续追问：论文用什么指标衡量测试时缩放，为什么选择“解码 FLOPs 每翻倍的准确率增益”而不是匹配参数量比较？
+- 可继续追问：TaH2 的在线前瞻深度标签如何从预测损失差构造，覆盖率 ρ 与代价敏感权重各起什么作用？
+- 可继续追问：为什么 Ouro 的退出门在同等算力下仍不如非循环基线，而联合训练骨干与决策器能缓解这一问题？
+
+## [[Papers/2609.35751\|How to Loop MoE: Flatten the Experts, Untie the Attention]]
+
+- 作者局限：缺少等参数等计算的非循环对照：与 (8,8,2) 专家参数和调用相同的非循环模型是 (4,16,1)，它把激活比例 k/E 提高到 1/2，混淆了跨层共享专家与激活稀疏性。
+- 作者局限：除一次种子复现外每个模型只训练一个种子；复现差异为 −0.0003 ± 0.0009 nat，损失标准误因相邻步不独立而偏乐观。
+- 作者局限：所有结果只在单一宽度 d_model=1024 下取得。
+- 作者局限：消融使用共享注意力，而共享注意力下 flatten 的收益在第一步后消失；解绑注意力才让收益延续，因此消融趋势对 Foil 本身的大小可能不同。
+- Wiki 推断：主实验规模约 553.7M 参数、100B token 以内，未验证更大模型或更长训练下 flatten 收益是否持续。
+- Wiki 推断：下游评测仅报告 7 个有效零样本任务（主文 3 个），未覆盖生成、推理或长上下文等能力维度。
+- Wiki 推断：路由度量 B_2 与 MMR 均依赖每层专家数 E，跨不同 E 的绝对值不可直接比较，作者只在等形状下解读。
+- Wiki 推断：flattening 保持专家参数与专家调用不变，但线性路由打分随 E×D×L 增长，E_comp 并不等于含路由与分发的总 FLOPs。
+- 可继续追问：Foil 的一步 flattening 把 (E, D, L) 变成什么，哪些量保持不变、哪些量被放大？
+- 可继续追问：为什么在共享注意力下 flatten 会丢弃参数，而解绑注意力能在不增加计算的前提下恢复它们？
+- 可继续追问：作者如何用 B_2 与 MMR 两个度量区分“负载均衡”与“健康专家专门化”，其证据边界在哪里？
+
+## [[Papers/2609.36108\|LoopICL: Looping a single transformer block to solve tabular tasks]]
+
+- 作者局限：当前模型只支持分类任务，回归任务留待未来工作。
+- 作者局限：未来需要在模型规模与循环次数上扩展，例如重复 N 层而非单层，并研究表格基础模型的缩放律。
+- 作者局限：循环模型因梯度不稳定更难优化。
+- 作者局限：α=1/L 的缩放因子依赖需预先确定的循环数 L，而 α=1 时 L 无需预设、可随时退出。
+- Wiki 推断：实验仅覆盖分类任务与 TabArena/TALENT 两个基准，回归、更多表格模态与更广基准上的表现未被验证。
+- Wiki 推断：主结果依赖 8 成员集成与两阶段合成先验预训练，单成员、少预训练预算下的参数效率结论可能不同。
+- Wiki 推断：早退门在 TALENT 上的误差波动可达约 20%，说明按数据集难度自适应退出并非在所有任务上都稳健。
+- Wiki 推断：Stage 2 使用窗口 k=5 的 TBPTT，训练时梯度只覆盖最后 5 次循环，超长循环下的训练信号完整性未被单独消融。
+- 可继续追问：LoopICL 的 cell 流与 row 流各自承担什么角色，为什么不能只用压缩的 row 表示？
+- 可继续追问：α=1、1/√L、1/L 三种残差缩放在循环次数外推与早退场景下分别有什么取舍？
+- 可继续追问：为什么作者把早退决策建立在训练集嵌入而非逐查询置信度上，这对 TFM 的一次前向范式意味着什么？
+
+## [[Papers/2609.36636\|What Makes Recurrence Effective in Looped Language Models?]]
+
+- 作者局限：受计算约束，实验仅在约 1B 参数规模的模型（Llama3.1-1B 与 Qwen3-0.6B 配置）和固定 token 预算下进行。
+- 作者局限：外推仅到训练视界的固定倍数，循环次数为人工指定，未探索按输入自适应决定迭代次数的机制。
+- 作者局限：包括计算交互度在内的几何分析旨在提供对循环动态的补充洞察，其与下游性能的关系仍需进一步研究才能更充分确立。
+- Wiki 推断：所有结论来自从零预训练的约 1B 规模模型与固定 token 预算，未验证更大规模或持续预训练改造场景下的可迁移性。
+- Wiki 推断：知识组仅含 SciQ、ARC-Easy、PIQA 三个任务且等权平均，知识退化的幅度估计对任务选择较敏感。
+- Wiki 推断：时间步与历史状态条件化的收益在 2×14 等配置上不出现甚至为负，说明所提设计并非普适，需按配置逐一验证。
+- Wiki 推断：外推深度上限为训练视界的固定倍数（组合实验至 3 倍），更极端预算下的行为未被覆盖。
+- 可继续追问：为什么在相同有效训练深度下，物理深度与循环次数的不同分配会导致截然不同的外推行为？
+- 可继续追问：历史状态注入为何比初始状态注入更能保持知识，而时间步条件化为何更利于推理外推？
+- 可继续追问：计算交互度这一几何指标如何解释条件化机制的互补性，它与单纯的表示变化幅度有何区别？
+
+## [[Papers/2609.36653\|Scheduling Recursive Reasoning in Looped Transformers]]
+
+- 作者局限：理论依赖把轨迹统计量与任务贡献联系起来的条件，将这些保证推广到更广泛的循环动力学仍是开放问题。
+- 作者局限：TAPS 目前仅以局部轨迹统计量作为可观测代理，引入更丰富的信号可能带来更有效的循环计算控制。
+- 作者局限：训练—推理协同设计只是初步一步，更深入的训练整合与更广泛架构留待未来工作。
+- Wiki 推断：主要实验集中在 Sudoku、Maze 等结构化推理任务与若干语言基准，未覆盖长链数学证明、代码生成或多模态推理等场景，跨任务泛化性证据有限。
+- Wiki 推断：协同设计实验仅在 Sudoku-Extreme 上以 TRM 检查点初始化进行（1000 epochs / 2600 步），其训练成本与在其他架构上的可迁移性未被系统评估。
+- Wiki 推断：对高层隐状态 z_H 施加强噪声时自适应方法偶尔不如单位步长基线，说明方法依赖足够可靠的高层更新信号。
+- Wiki 推断：控制器刷新频率存在非单调权衡，且控制器本身带来额外开销，需依赖代数化简与算子融合才能保持端到端加速。
+- 可继续追问：TAPS 如何从连续两次隐状态更新中区分“持续进展”与“中心波动”，并把这一区分映射为放大或阻尼步长？
+- 可继续追问：为什么固定步长（无论 0.8 还是 1.2）在语言模型与 Maze 上会显著退化，而自适应步长能稳定获益？
+- 可继续追问：TAPS 的理论保证依赖哪些假设？这些假设在什么情况下可能不成立，从而削弱其加速效果？
+
+## [[Papers/2609.37379\|Looped Transformers as Optimizers]]
+
+- 作者局限：局部目标与用于端到端训练的因果语言建模损失不同，循环步长 η_l 也不同于训练学习率，衰减算子 Λ_l 不同于训练权重衰减系数；闭式转移只表示一次状态更新，并非局部目标的闭式极小点。
+- 作者局限：推导中固定目标 t_l 仅为代数上得到闭式转移的约定，并不意味着训练时停止梯度；目标与状态相关映射在各循环步重新计算并端到端传播梯度。
+- 作者局限：Loop3 与 Loop6 分别训练并在各自训练深度评测，其比较同时改变了训练与推理计算，并非纯推理期扩展的对照。
+- Wiki 推断：实验仅覆盖 5B/18L 与 10B/32L 两个 MoE 规模及 300B/500B token 量级，未验证更大规模或非 MoE 骨干下的结论。
+- Wiki 推断：循环模型在 PPL 与常识 LL 准确率上仍略逊于非循环基线，优势主要体现在 EM 生成类平均，结论依赖评测口径。
+- Wiki 推断：OperLoop 的增益随任务与规模变化（如 5B 规模 ARC 低于基线），并非所有子任务一致提升。
+- Wiki 推断：框架分析依赖负内积或 delta 等特定局部目标与固定目标约定，其他目标形式下的映射与收益未被实验覆盖。
+- 可继续追问：循环 Transformer 中的“循环转移”具体指什么？它与普通堆叠 Transformer 的逐层计算有何区别？
+- 可继续追问：为什么把循环隐藏状态视为 fast weight 后，投影的读入映射与写出映射需要满足转置关系？Parcae 与 HyperLoop 分别在哪里违背了这一点？
+- 可继续追问：OperLoop 的 delta 目标与负内积目标在更新信号上有何本质差异，消融结果如何支持这一设计选择？
+
+## [[Papers/2609.37432\|Looped Actor: Depth-Recurrent Reasoning Models for Reinforcement Learning]]
+
+- 作者局限：理论构造只说明自适应策略可以更高效，并不保证 Looped Actor 在实践中学到计算最优策略
+- 作者局限：只考虑步内计算，不在环境步之间携带内部推理，如何与记忆和部分可观测性结合仍开放
+- Wiki 推断：实验仅覆盖六个环境（Boxoban、Rush Hour 与四个 OGBench 环境），未涉及部分可观测、长时程记忆或真实机器人部署场景。
+- Wiki 推断：离线实验只让 actor 循环、价值函数与评论家仍为 MLP，因此结论不能直接外推到循环评论家或循环世界模型。
+- Wiki 推断：停机阈值 τ 在全部环境中固定为 10^-3，论文未报告该阈值或最大循环数上限的敏感性分析。
+- Wiki 推断：在部分 OGBench 任务（swap、rearrange hard、stack）上 Looped Actor 低于 Iso-FLOPs，说明优势并非在所有任务上一致。
+- 可继续追问：Looped Actor 的停机判据与 FPRM 原始判据有何不同，为什么这样改？
+- 可继续追问：论文如何用 Iso-Parameters 与 Iso-FLOPs 两个基线分离“参数共享”和“计算量”的贡献？
+- 可继续追问：潜状态探针实验如何支持“循环逐步精化多步计划”这一解释，其证据边界在哪里？
+
+## [[Papers/2609.37818\|Thinking in Depth, Speaking Directly: Recurrent Latent Reasoning for Paralinguistically Grounded Spoken Dialogue]]
+
+- 作者局限：循环深度收益非单调：R6 因格式遵循退化导致推理准确率与多数回复质量下降，有效隐式推理依赖合适深度。
+- 作者局限：推理时执行更多已训练 pass 的扫描会混淆额外计算与训练/推理深度不匹配的影响，作者因此另用固定深度块替换控制来隔离通用深度效应。
+- 作者局限：相对匹配 CoT-SFT 基线，LoopSLM 的 C4（语音信息相关性）分数仍较低。
+- Wiki 推断：训练数据 71% 为合成音频、CoT 轨迹由 Gemini-3.5-Flash 自动标注，真实人类语音上的监督质量与分布偏移未被单独评估。
+- Wiki 推断：实验主要围绕 Qwen2.5-Omni-7B 单一骨干与 EchoMind 等基准，循环块位置（L9–11）与 R=4 的选择来自该骨干上的放置实验，跨骨干与跨语言的泛化性证据有限。
+- Wiki 推断：评测回复质量依赖 DeepSeek V4 Flash 与 Gemini-3.7-Flash 作为裁判模型，未报告人工评测或裁判一致性分析。
+- 可继续追问：LoopSLM 中 Prelude、Loop、Transition、Coda 各自承担什么角色，为什么选择循环 L9–11 而不是更晚的层？
+- 可继续追问：ReCue 如何在每次循环 pass 中重新注入声学证据，零初始化门控起什么作用？
+- 可继续追问：两阶段训练为什么必须把 CoT 监督与回复学习分开，联合训练或去掉 Stage 2 会导致什么结果？
+
+## [[Papers/2609.37905\|Beyond Interaction Capacity: Estimator Scaling with Recursive Models for CTR Prediction]]
+
+- 作者局限：EMA 与输出空间 logit 平均的联系依赖预测器的局部线性化，该近似不必全局成立，因此轨迹缩放是经验评估而非分析的精确推论。
+- 作者局限：蒸馏压缩跨运行均值 logit 的等价性依赖学生容量与优化充分，实际为近似，剩余压缩误差通过实验测量。
+- 作者局限：BCE 改进与可约方差成正比的理论推导是二阶近似，当估计器分布较宽或重尾时，三阶及以上余项可能不可忽略。
+- 作者局限：理论比例直接适用于期望 BCE，与 AUC 的关联是经验性的，并非由推导蕴含。
+- Wiki 推断：实验仅在五个公开 CTR 基准上评估，未报告工业级在线 A/B 或真实广告系统部署结果，实际生产收益未知。
+- Wiki 推断：RECAP 依赖预计算的独立教师模型做蒸馏，教师训练成本未计入部署参数比较，训练总开销可能高于单模型基线。
+- Wiki 推断：路由聚合在推理时需执行 K 条路由，推理计算随 K 增长，论文未给出延迟或吞吐测量。
+- Wiki 推断：ML-1M 上相对最强基线仅提升 0.01 个百分点，部分基准上的优势幅度很小，统计显著性未在原文中报告。
+- 可继续追问：论文如何用二阶展开把期望 BCE 分解为均值预测器损失与曲率加权的均值方差项？
+- 可继续追问：非共享预测方差 τ²(1-ρ)(1-1/M) 如何解释独立运行、轨迹检查点与推理路径三种来源的增益差异？
+- 可继续追问：RECAP 的 EMA、集成蒸馏与路由聚合分别对应输出空间分析的哪种近似，各自的近似误差来源是什么？
+
+## [[Papers/2609.38426\|LoopVL: Recurrent Visual Intelligence]]
+
+- 作者局限：推理导向的后训练实验主要聚焦数学推理；在当前有限数据设置下，延长推理偶尔出现重复 token 或重复推理片段，可能中断推理过程、无法完成有效解答。
+- 作者局限：受算力限制，未训练一个更通用 Model-Loop 架构的匹配视觉-语言模型作为对照，因此不能完全确定 Visual Aha Moment 是 Model-Loop 计算内在关联还是依赖 LoopVL 特定架构/训练选择。
+- 作者局限：采用基于 HRM-Text 的层级循环语言架构，结果只刻画一种特定层级框架下的循环视觉计算，未穷尽更广的循环架构设计空间。
+- 作者局限：当前研究主要考虑使用冻结视觉编码器的图像视觉-语言任务，未探索原生多图理解、视频以及交互/智能体环境，也未联合适配视觉编码器与循环骨干。
+- 作者局限：注意力图只作为分配诊断而非独立因果解释；空间重分配本身不应直接等同于准确率提升，所选案例也不估计该现象的普遍频率。
+- Wiki 推断：评测以图像单图任务为主且视觉编码器冻结，结论不能外推到视频、多图或端到端视觉编码器联合训练场景。
+- Wiki 推断：推理时改变循环调度会显著掉点（H1L1–H1L3 接近零分、H4L3 大幅下降），说明该检查点对训练匹配调度高度敏感，部署时缺乏灵活的计算预算调节能力。
+- Wiki 推断：与同规模模型的对比中，LoopVL 在 VMCBench、ChartQA、AI2D、HallusionBench、MMEval-Pro 等基准上并非全面领先，优势主要集中在视觉推理与部分数学/科学子项。
+- Wiki 推断：Visual Aha Moment 的证据来自 32 个样例的注意力统计与少量定性案例，未给出该现象在全体样本上的普遍性或与正确率的因果关联。
+- 可继续追问：LoopVL 中 Module-Loop 与 Model-Loop 分别指什么？为什么 32 个唯一层能产生 128 次层调用？
+- 可继续追问：为什么在相同展开层数下（如 H1L3 与 H2L1 都是 64 层），不同的 L/H 更新顺序会导致不同性能？
+- 可继续追问：Visual Aha Moment 用什么指标度量？这些证据为什么不足以证明注意力重分配导致了准确率提升？
+
+## [[Papers/2609.39277\|A Tilted Bowl Is Not a Slippery Slope: Compressing Looped Models]]
+
+- 作者局限：压缩的最大循环模型只有几十亿参数，无法判断更大模型是否同样收敛。
+- 作者局限：成本由权重流量建模，未在硬件上计时。
+- 作者局限：深度结论只覆盖监督步与外循环，部分序列在快速内循环上变宽，作者不作声明。
+- 作者局限：固定误差下 attention mixer 有时能修复差距，原因未找到；单一共享 room 高估 MLP mixer、低估 attention。
+- 作者局限：Ouro 不收敛，本文图景对其解释力有限。
+- 作者局限：room 是拟合而非直接测量；沿压缩方向答案改变的实测距离不能预测容忍度。
+- Wiki 推断：实验以 batch size 1 的权重流量为成本口径，未计入激活流量、kernel 启动与权重集切换，因此结论不能直接外推到高并发或算力受限的部署场景。
+- Wiki 推断：控制器依赖模型自带 halting head，隐式模型与循环语言模型没有该头，只能退化为其他停止规则，其收益在这些家族上未被同等验证。
+- Wiki 推断：预测崩溃的共享 room 只在谜题、卷积网与隐式三个家族上拟合验证，循环语言模型需要逐模型设定保真度阈值，说明该预测工具尚未统一到全部家族。
+- 可继续追问：为什么“固定误差”与“每次重抽的新鲜误差”在更多循环下表现不同？这与压缩定理中的不动点扰动界有什么关系？
+- 可继续追问：push 与 room 的比值如何把权重误差大小、模型敏感度与准确率减半点联系起来？该预测在哪些家族上失效、为什么？
+- 可继续追问：控制器的“停止+8-bit 收尾”为何能在更低权重流量下超过固定深度？其增益主要来自哪些模型，随机选择收尾对象会损失多少？
+
+## [[Papers/2609.39456\|Mutual Equilibrium: Multimodal Representation Learning through Reciprocal Feedback]]
+
+- 作者局限：残差惩罚在 VQA v2 上存在退化解：恒等映射使残差恰为零，学到的门控关闭到约 1e-7，跨模态信息不再流动；关闭该惩罚是配置选择而非结构性修复。
+- 作者局限：结构性替代方案不充分：给门控设 0.1 下限只恢复 2.30 pp 且未恢复耦合；直接惩罚非对角块虽恢复跨模态敏感性，但准确率 53.35 相对塌缩组为 −0.94 pp，在配对 2σ=1.52 pp 内不被称为有效。
+- 作者局限：VQA v2 的划分是按问题而非按图像，99.7% 的留出问题所用图像也出现在训练中，因此其结果应读作留出问题估计而非留出图像估计。
+- 作者局限：超过两个模态的推广仅作为未来工作提出：层次组合受混合顺序影响且引入额外参数，完全图组合下 Jacobian 分析不再给出 Lemma 1 那样的简洁形式。
+- 作者局限：作者承认混合器选择与迭代后额外混合都不能解释增益，架构贡献仍需更多研究确认或反驳。
+- Wiki 推断：实验仅覆盖五个分类/定位基准，且编码器固定为冻结的 CLIP 与 BERT-base，未验证在其他模态组合或端到端微调编码器下的表现。
+- Wiki 推断：读取深度 K=10 与阻尼系数、正则权重等均为逐基准手工设定（VQA v2 单独关闭残差惩罚），缺少自动选择机制。
+- Wiki 推断：由于读取的是截断迭代而非真正求根，且多数基准上未阻尼映射谱半径大于 1，模型并非在所有数据集上都达到严格不动点。
+- Wiki 推断：CMU-MOSEI 上未观察到优于基线的结果，作者将其归因于基准特性，但该结论依赖其特定特征管线，未与其他管线交叉验证。
+- 可继续追问：MEQ 中 F 与 G 的输入输出分别是什么，为什么最终表示要定义为迭代的不动点而不是某一步的输出？
+- 可继续追问：Lemma 1 中的总影响项如何分解为自影响与跨模态影响，谱半径过大和过小分别会导致什么问题？
+- 可继续追问：为什么作者选择截断的阻尼不动点迭代而不是 Anderson 或 Broyden 求解器，这一选择在实验上有什么代价与收益？
+
+## [[Papers/2609.39892\|Shared Weights, Selected Computations: How Looped Transformers Route What Each Loop Does]]
+
+- 作者局限：控制器在更长组合下退化：一次或两次循环有效，但长程复用准确率大幅下降，长程循环推理需要与反复路由兼容的状态。
+- 作者局限：深度外推不保证：在映射训练范围内准确延续并不意味着更大深度仍准确。
+- 作者局限：机制实验的骨干是按读出轨迹挑选的（seed 6/10/13），均值描述的是被选案例而非随机种子样本。
+- 作者局限：Ouro 无法确认评估图身份未出现在骨干训练中，且结果不建立与完全转向的等价性或跨独立训练 Ouro 骨干的可复现性。
+- 作者局限：监督对照中加中间损失改变了总损失与梯度尺度，未与 final-only 归一化匹配；结论限于所测映射族与拟合流程。
+- Wiki 推断：主要机制证据来自合成图游走、parity 与规则式语言任务，未在自然语言推理或大规模预训练场景中验证注意力路由是否为同一因果通路。
+- Wiki 推断：状态控制依赖额外训练的映射 J（图任务 25,088 参数、Ouro 稠密映射 4,196,352 参数），其收益不能直接等同于无需额外参数的循环模型能力。
+- Wiki 推断：注意力替换实验只覆盖第二层（D8L6）或第 41/43/47 层的选定头（Ouro），未穷尽其他层与头的贡献。
+- 可继续追问：为什么“权重共享”本身不能推出“每个循环做同一件事”？本文用什么观察证据说明同一模型内不同循环的推进速度不同？
+- 可继续追问：线性层 J 在冻结骨干上如何改变下一目标？为什么作者强调 J 不能跨 token 聚合信息，这对解释实验结果有何意义？
+- 可继续追问：注意力模式替换实验如何区分“改变读取位置”与“替换被检索内容”？监督对照实验又为何支持“J 只选择骨干已学计算”这一解释？
+
+## [[Papers/2609.39967\|What Limits Recursive Reasoning Models: Optimization, Architecture and Test-Time Scaling]]
+
+- 作者局限：联合训练负结果实验在名义 2000 epoch 的第 300 epoch 被停止，且仅单种子，无法区分跨域优化干扰、数据混合失衡、容量不足或优化日程不当等解释。
+- 作者局限：Game of Life 单种子训练动态分析仅用于刻画训练过程，不能作为种子平均结果或架构/优化方法的因果比较依据。
+- 作者局限：参数量小并不意味着推理成本成比例小：权重共享减少参数存储，但共享块仍被反复执行，本文配置的相对计算量约为 6T。
+- Wiki 推断：主实验在评测时关闭自适应停机并执行完整 ACT 预算，因此报告的精度未体现学习式停机在真实推理中的效率收益。
+- Wiki 推断：ARC-AGI 采用转导式训练协议，同一任务的演示对被转为训练样本，结果不能直接外推到非转导的少样本设定。
+- Wiki 推断：六个域分别训练独立模型，联合多域训练实验未成功，因此该配方作为通用求解器的可扩展性尚未得到支持。
+- Wiki 推断：容量与测试时计算的扩展结论仅覆盖所测试的层数、隐藏维度、注意力头与 ACT 预算范围，不能推广到更大规模。
+- 可继续追问：为什么在相同有效批量下，物理批量 8192 与 4 步梯度累积会产生如此大的 OOD 精度差异？
+- 可继续追问：梯度路径 (1,3) 与 (2,2) 微分相同数量的循环应用，为什么 OOD 表现相差悬殊？
+- 可继续追问：如果显式层级结构并非必要，那么共享模块在哪些域上仍不如分离模块，可能的原因是什么？
+
+## [[Papers/2609.40305\|Looped Diffusion Transformer]]
+
+- 作者局限：实验仅覆盖约 260M 参数、512×512 分辨率的 MiniT2I/MMDiT 模型，向更大模型、潜空间架构与更高分辨率的可扩展性尚不明确。
+- 作者局限：受资源限制，采用固定 [6,5,6] 划分与训练循环深度 4，未穷举循环位置、训练深度与共享块比例的设计空间。
+- 作者局限：深监督增加训练计算（中间循环状态需额外解码），虽不影响推理，但训练开销仍待降低。
+- 作者局限：关于潜在视觉推理的证据主要是行为与表示层面的，未给出机制性解释。
+- Wiki 推断：主结果仅在 512×512 像素空间、约 260M 参数规模上验证，未提供更大规模或潜空间扩散模型的证据。
+- Wiki 推断：循环划分与训练深度为固定默认值，未报告不同划分或深度的敏感性分析。
+- Wiki 推断：推理效率对比在单张 H100、batch size 1 下测量，未覆盖其他硬件或批量设置。
+- Wiki 推断：潜在推理结论基于定性样例与表示探针，缺少机制层面的因果验证。
+- 可继续追问：Looped-DiT 的前循环、循环、后循环三段各自承担什么角色，循环深度 N 如何影响有效计算深度？
+- 可继续追问：深监督为什么能缓解早期循环状态缺乏直接学习信号的问题，它为何不增加推理开销？
+- 可继续追问：XSA 与 Gated Attention 在调制注意力更新上的机制差异是什么，实验如何支持 XSA 更适合循环场景？
+
+## [[Papers/2609.40316\|Scaling Laws for Looped Mixture of Experts]]
+
+- 作者局限：渐近极限是映射性质而非超出观测循环范围后的保证。
+- 作者局限：仅考虑权重内存，KV 缓存及其他运行时状态的内存优化不在范围内。
+- 作者局限：采用标准中间块循环策略，其他循环策略留待未来工作。
+- Wiki 推断：缩放扫描的活跃模型规模仅覆盖 0.3B–1.0B、循环 R≤8，联合优化中 1.6B/2.4B、E>16、R>8 属于外推范围，结论在更大规模上的可靠性未由本文实验直接验证。
+- Wiki 推断：万亿 token 案例仅比较一个循环 MoE 与一个非循环 MoE 配置，且循环 MoE 在 Overall 上落后，参数效率结论主要限于推理任务。
+- Wiki 推断：稀疏度条件映射以专家路径多样性统计为动机，但该统计本身不是缩放律的拟合项，稀疏度对循环增益的因果机制未被单独验证。
+- 可继续追问：有界循环映射与线性、幂律映射在函数形式上有何区别，为什么前者能更好预测留出循环次数的损失？
+- 可继续追问：稀疏度条件映射中的 θ 如何同时影响循环增益的渐近上限和饱和速度？
+- 可继续追问：在匹配训练算力下，循环 MoE 相对更大非循环 MoE 的参数效率优势在哪些任务类别上成立、在哪些类别上不成立？
+
+## [[Papers/2610.00368\|DeepJEPA: Scaling World Models from Within]]
+
+- 作者局限：每任务 halting 阈值从测量扫描中选取而非留出验证集，所得数值刻画可达的成功-计算前沿，而非部署时阈值选择规则。
+- 作者局限：平均所选深度是架构计算度量，在批处理执行下不意味着成比例的墙钟时间减少，因为少数继续的候选仍可能保留一次同步更新的成本。
+- 作者局限：PushT 成功率绝对值仍然很低。
+- 作者局限：接触与探针研究每任务只用一个检查点，其不确定性只量化采样根或转移，而非训练变化。
+- 作者局限：受益/受损回合标签依赖学习模型与采样的 CEM 种群，不是初始状态的永久语义类别。
+- Wiki 推断：主实验仅覆盖五个视觉控制设定（Reacher、Cube Single/Double/Triple、PushT），未涉及语言、多模态或真实机器人部署，结论的跨域泛化性未被检验。
+- Wiki 推断：continue head 的监督信号是潜预测误差的相对改进代理，作者明确不声称其等于真实价值计算，因此在代理与规划收益不一致的任务上 halting 行为可能失准。
+- Wiki 推断：精英稳定性命题只分析单次 CEM 迭代且固定采样动作序列，不保证有限随机 CEM 运行的全局最优性。
+- 可继续追问：DeepJEPA 中的 continue head 在训练时用什么信号监督，测试时又依据什么决定停止？
+- 可继续追问：为什么作者说均匀深度 K=4 不能超过 K=1，这对“更深即更好”的直觉意味着什么？
+- 可继续追问：精英集稳定性命题如何解释内部精修有时完全不影响 CEM 提议，而有时小修正却能改变所选动作？
+
+## [[Papers/2610.00541\|Random Recursive Models]]
+
+- 作者局限：实验仅在所考虑的任务与规模上提供初步证据，更广的架构、规模与复用策略仍待研究。
+- 作者局限：学习式采样策略未获得有用收益：策略平均用 T=7.99、保留全部八层，准确率 85.07%，既无参数也无计算优势；使学习排序有效仍是重要方向。
+- 作者局限：随机层复用为何有效尚不清楚，其理论基础留待未来工作。
+- 作者局限：测试时扩展并非普遍有益：任务受益于更长迭代计算时额外应用提升性能，所需计算较少时收益饱和甚至退化；当 T_test<T_train 且差距增大时性能下降，理解该行为需进一步研究。
+- 作者局限：L=2 相比 L=1 同时增加参数，因此该比较无法把随机排序的贡献与额外模型容量分离。
+- 作者局限：在 Sudoku-Extreme 与 ARC-AGI-1 上深度监督对训练很重要；没有它 RRM 会记住 Sudoku-Extreme 训练数据且泛化差。
+- Wiki 推断：实验覆盖 CIFAR-10、Sudoku、Zebra、Sudoku-Extreme、Maze-Hard、ARC-AGI-1 六类任务，但模型规模最大仅 27M 参数级别，未验证更大模型或语言建模场景。
+- Wiki 推断：RRM 的随机层采样在训练与推理时均引入随机性，单次前向结果存在方差；论文以多种子均值±标准差报告，但未系统分析方差对部署稳定性的影响。
+- Wiki 推断：PTRM 概率式测试时扩展使用 K=100 条轨迹且仅在 1,000 题子集上评估，计算开销大，其可扩展性未在全文规模上验证。
+- Wiki 推断：RRM 与 MoE 的兼容性仅在相关工作部分作为可能性提及，未提供实验证据。
+- 可继续追问：RRM 中 L 与 T 分别控制什么？为什么说固定顺序深度与固定递归深度都是 RRM 的特例？
+- 可继续追问：RRM 的训练目标如何对随机层序列取期望？梯度只更新被应用层会带来什么优化特性？
+- 可继续追问：在什么任务条件下测试时增加 T 有益、饱和或退化？这与作者提到的 overthinking 有何联系？
+
+## [[Papers/2610.00673\|Closing the Loop: Practical Training Recipes for Looped Language Models]]
+
+- 作者局限：在匹配推理计算时，LoopLM 在知识与常识基准上仍落后 3.9B 稠密模型 2–9 分，因为更多参数存储了更多事实。
+- 作者局限：Looped Qwen 在每个基准上仍落后 Qwen3-4B-Base；转换不能替代更大规模预训练获得的知识与容量。
+- 作者局限：与已发表模型的对比（表 3）因评估协议和预训练预算差异很大，只应作为上下文而非受控比较。
+- 作者局限：RLTT 能否改进一个已中训练检查点、且任务被专门选为产生混合 rollout 解出率，仍是开放问题；有用解出率范围的下端也未解决。
+- 作者局限：本文复现 Think-at-Hard 时未能在自己的数据和训练设置下重现其报告的增益，重复步 LM 损失从未低于第一步损失。
+- 作者局限：发布材料不含运行配置、评估代码、数据准备、归一化变体与强化学习代码。
+- Wiki 推断：从零 LoopLM 的受控结论仅覆盖 1.4B 参数、T=4、310B token 这一配置，原文未给出其他规模或深度的受控验证。
+- Wiki 推断：转换实验只基于 Qwen3-1.7B-Base 一个源检查点，原文未验证该配方对其他预训练模型或更大模型的适用性。
+- Wiki 推断：受控基准对比使用固定深度评估（LoopLM 固定 k=3，Looped Qwen 固定 k=2），学习到的退出门在推理时的自适应收益未被单独测量。
+- Wiki 推断：转换增益强烈依赖继续训练数据，精选指令混合上的增益明显大于网页混合，原文未给出选择该数据的通用准则。
+- 可继续追问：退出门坍缩是什么现象？为什么学习率预热和更大的 KL 系数 β 能分别防止和修复它？
+- 可继续追问：在从零 LoopLM 的受控对比中，参数匹配与推理计算匹配两种基线分别说明了循环的什么优势与什么局限？
+- 可继续追问：把 Qwen3-1.7B-Base 直接循环使用为什么会退化？单个标量 w 与平滑退出损失各自解决了哪个问题？
+
+## [[Papers/2610.01153\|Looping Beyond Twice: A Scalable Recipe for Looped Mixture-of-Experts]]
+
+- 作者局限：非等 FLOP 扫描中性能增益随循环加深逐渐饱和，最高七任务平均出现在 12 次循环，说明更深循环的边际收益有限。
+- 作者局限：分段反向传播与全量反向传播的对比未在激活显存上匹配：最深的全量反向传播运行因显存预算而减小了 micro-batch。
+- Wiki 推断：实验最大规模为约 1.7B 参数、60B token，未验证十亿级以上更大模型或更长训练下的循环扩展性。
+- Wiki 推断：近等 FLOP 实验使用无共享专家的 80 专家配置，与主实验的 30 路由+2 共享专家配置不同，结论跨配置的可迁移性未被直接检验。
+- Wiki 推断：评估限于困惑度与七个零样本常识任务，未涉及生成质量、长上下文或推理密集型基准。
+- Wiki 推断：逐循环路由器为每个循环增加路由参数，循环数增大时参数与路由开销的增长未被单独量化。
+- 可继续追问：LOOM 中 γ = λ/(H√M) 的两个分母分别控制什么？
+- 可继续追问：逐循环路由器与 Looping Residual 分别针对哪一个失效模式，二者为何互补？
+- 可继续追问：分段反向传播为什么能在保持前向信息的同时降低显存并提升深层循环的稳定性？
+
+## [[Papers/2610.01926\|LAST: Looped Audio Spectrogram Transformer]]
+
+- 作者局限：图 1 中每个数据点都是单独训练的模型，因此结果不能说明已训练模型能否从额外推理遍中获益。
+- 作者局限：结论限定在测试过的训练配方下，作者表述为类 token 循环优于全 token 循环。
+- 作者局限：所有模型仅用单随机种子训练十二个 epoch，未报告多种子方差。
+- Wiki 推断：评测集中在音频分类与冻结特征迁移，未涉及生成式音频任务或其他模态，跨域外推需谨慎。
+- Wiki 推断：鲁棒性对比只覆盖顺序 D=12 与 LAST D=6/R=10 两组模型，未系统扫描其他深度与循环组合。
+- Wiki 推断：迁移评测使用固定超参的线性探针，结论依赖该探针设置，未报告微调结果。
+- 可继续追问：LAST 的第一遍与后续遍在更新哪些 token、缓存哪些量上有何区别？
+- 可继续追问：为什么缓存类 token 一遍的复杂度中 N 的二次项会消失，这对有效深度意味着什么？
+- 可继续追问：论文用哪些证据支持“收益来自类 token 循环而非单纯增加计算”，这些证据的边界在哪里？
+
+## [[Papers/2610.02185\|Decoding Looped Transformers Better for (Almost) Free]]
+
+- 作者局限：FLOP 计数反映理论算术工作量而非端到端墙钟加速；减深度实验仅在多项选择套件上评估。
+- 作者局限：GSM8K 结果混合：十行中六行提升，但 Huginn-0125 R=32 下降最多 1.29 点；Looped-Qwen3 数学推理 pass@1 下降而 pass@10 上升。
+- 作者局限：生成任务的操作窗口较窄（ω∈[0.2,0.3]），较大强度会导致复合错误和性能急剧下降。
+- Wiki 推断：减深度实验仅覆盖多项选择套件，未在数学推理或代码生成上验证半深度下的性能恢复，因此计算节省结论在这些任务上的外推需谨慎。
+- Wiki 推断：LoopCD-Hidden 的增益保留程度依赖 coda 深度（浅 coda 保留更多，深 coda 仅保留约六成），对无 coda 或深 coda 架构需分别调参，通用性受架构影响。
+- Wiki 推断：Huginn 因噪声初始化，隐藏状态参考需选择 burn-in 后迭代，且第一隐藏状态参考为负增益，说明方法对初始化方式敏感，并非所有循环模型都能直接套用 h_1 参考。
+- 可继续追问：LoopCD 为什么可以把循环 Transformer 的早期迭代当作“弱预测器”？它与标准对比解码获取弱参考的方式有何不同？
+- 可继续追问：LoopCD-Logits 与 LoopCD-Hidden 在计算图和输出分布上的关键区别是什么？为什么 LoopCD-Hidden 能实现零额外输出开销？
+- 可继续追问：自适应引导强度公式如何利用前两个 token 的概率边际？它为什么能缓解固定强度下的过冲问题？
+
+## [[Papers/2610.02383\|The Surprising Effectiveness of Shared Memory in Looped Transformers]]
+
+- 作者局限：LPT 不是计算最优的：它用时间换质量，五次递归时解码 FLOPs 是 STD 的 4.3–4.8 倍，与 LT 相当，且对每个 token 花费相同递归次数，按 token 选择递归次数留作未来工作。
+- 作者局限：所有比较都是参数匹配的，没有训练解码 FLOPs 匹配的标准 Transformer（五次递归时后者会有数倍参数）。
+- 作者局限：只在一个语料、4096 token 上下文、最多 1B 参数上训练，未测试长上下文任务，也未测试非常高级的任务。
+- 作者局限：分析主要使用 S 和 M 模型，因为并非所有配置都在 L 上训练；只有 detach 消融考察了训练动态。
+- 作者局限：detach 实验支持共享缓存梯度的作用，但不能区分更短梯度路径与梯度尺度或方向的变化。
+- Wiki 推断：实验仅覆盖 FineWeb-Edu 单一预训练语料与 4096 token 上下文，结论向其他语料、长上下文或多语言场景的外推未经验证。
+- Wiki 推断：主表每个配置只报告一次运行，种子方差检验仅在 S 规模进行，M/L 规模的质量差距统计显著性未直接给出。
+- Wiki 推断：GPU 解码测量来自单一研究实现而非优化服务引擎，绝对吞吐数字不宜直接外推到生产部署。
+- Wiki 推断：九次递归时 LPT 在 L 规模准确率下降、M/L 困惑度变差，说明共享记忆的收益并非在所有深度与规模上单调。
+- 可继续追问：LPT 与标准循环 Transformer 在 KV 缓存写入和读取规则上的具体差别是什么？式(3)如何描述每次递归的注意力集合？
+- 可继续追问：论文用哪些实验把“共享记忆”的效应与“短局部窗口”的效应分离开来？ω=4096 的设置为什么关键？
+- 可继续追问：梯度高速公路假说如何解释 LPT 的稳定性与质量增益？detach 消融的结果在多大程度上支持这一假说，又留下了什么未区分的问题？
+
+## [[Papers/2610.02741\|On the Chain-of-Thought Monitorability of Looped Language Models]]
+
+- 作者局限：受开源 LoopLM 可用性限制，循环深度的受控分析仅集中于 Ouro 家族，趋势能否推广到更大模型或其他循环架构尚不清楚。
+- 作者局限：实验排除了任务难度、模型欠佳与 CoT 长度等简单解释，但未确立特定任务上可监控性下降的确切机制。
+- 作者局限：跨模型比较无法完全控制训练数据、后训练、架构与能力差异，不应被解读为循环与非循环架构的严格因果比较。
+- Wiki 推断：受控循环深度实验仅覆盖 1.4B 与 2.6B 两个 Ouro 模型，结论对更大规模循环模型的外推性未经验证。
+- Wiki 推断：跨模型比较中非循环基线来自不同训练数据与后训练流程，其可监控性差异可能混入架构之外的因素。
+- Wiki 推断：评测仅使用 MonitorBench 的八个任务，未覆盖 agent 与 coding 等更难任务，任务覆盖范围有限。
+- Wiki 推断：可监控性下降的机制仅通过定性示例与相关性排除法讨论，缺少因果干预证据。
+- 可继续追问：什么是循环语言模型？循环深度 T 与有效深度 L_eff 之间是什么关系？
+- 可继续追问：MonitorBench 的 monitorability score 如何通过输入干预与总效应定义？为什么要在 TE>0 的问题上取平均？
+- 可继续追问：为什么在同一模型家族内改变循环深度比跨模型比较更能隔离循环架构的影响？两类证据各自的局限是什么？
+
+## [[Papers/2610.04198\|ALoDLM: Adaptively Looped Diffusion Language Models]]
+
+- 作者局限：由于预填充阶段需为完整循环深度构建 KV cache，ALoDLM 的首 token 时延可能长于可比 AR 模型，对短回复或延迟敏感应用会削弱并行解码收益。
+- 作者局限：生成速度本质依赖输入：循环计算量与同时提交的 token 数取决于置信度与自适应停机决策，吞吐在不同提示、数据集与领域间差异显著；在训练数据覆盖不足的领域可能需更多循环精炼、并行提交更少，甚至完全逆转相对优化 AR 基线的速度优势。
+- Wiki 推断：质量对比表为公平起见约束所有方法每步只生成一个 token，因此表 1 的平均分不能直接代表并行解码模式下的质量。
+- Wiki 推断：吞吐与 GFLOPs 对比主要在 GSM8K 与单一 B200 单流设置下进行，跨硬件、批处理与多数据集的效率结论尚未给出。
+- Wiki 推断：模型由 Qwen3 经 SFT 转换而来，其能力上限与 Qwen3 基座及 5B token 语料强相关，未验证从零训练或其他基座的可迁移性。
+- Wiki 推断：深度感知 KV cache 的匹配深度查找与最深可用回退属于服务近似，原文指出其输出不必等于在每个深度重算所有前缀 token 的结果。
+- 可继续追问：ALoDLM 的内循环中，已提交 token 与未解决 token 分别如何影响后续循环传递的输入状态？
+- 可继续追问：为什么作者不直接对联合退出调度求和，而要用变分分布加条件 NELBO？几何先验与 (α, β) 松弛各起什么作用？
+- 可继续追问：从 τ 与 q 的扫描结果看，提交阈值与停机阈值分别控制质量—效率权衡的哪一端？这与作者承认的输入依赖型吞吐限制有何联系？
+
+## [[Papers/2610.05109\|LoopMoEVR: Loop-Based Degradation-Aware Mixture-of-Experts for Unified UHD Video Restoration]]
+
+- 作者局限：模型为 UHD 输入设计，在非 UHD 分辨率上优势较小；低分辨率高频细节较少，限制了迭代收益。
+- 作者局限：动态深度候选被限制在 {3,4,5}：K=2 相对 K=3 省 87 ms 但损失 0.89 dB PSNR 且 tLPIPS 增加 0.0300；K=6 相对 K=5 多花 98 ms 仅得 0.03 dB 增益且 tLPIPS 略升。
+- Wiki 推断：主实验集中在 UHV-4K-AIO 单一基准及 MOT17/DAVIS-test 的非 UHD 设置，跨数据集泛化证据有限。
+- Wiki 推断：真实世界评估以 UHD 图像（非视频）定性展示为主，缺少真实退化视频的定量结果。
+- Wiki 推断：深度预测器依赖第一阶段生成的质量-代价标签，其标签构造依赖推理时间与显存等硬件相关量，迁移到其他硬件时可能需要重新标定。
+- Wiki 推断：专家路由为片段级共享同一专家集合，未验证逐帧或逐位置路由的收益。
+- 可继续追问：LoopMoEVR 中循环条件 e_τ 由哪几部分构成，低秩残差起什么作用？
+- 可继续追问：IterAda3DN 如何把局部时空特征、全局视频状态与跨迭代动量结合成逐位置仿射调制？
+- 可继续追问：跨迭代参数共享与动态深度分配分别带来多大的参数与时间收益，其证据来自哪些消融？
+
+## [[Papers/2610.05265\|Loopy: Low-Bit Quantization Framework for Looped Language Models]]
+
+- 作者局限：Recurrent-Llama 在 W4A4 下退化大于 W4A8，且在该检查点上 LOOPY 的 W4A4 平均准确率（32.0）低于 SpinQuant（32.5），作者将其列为工作局限之一，并归因于其继承的 Llama 预归一化结构与 Ouro/Huginn 不同。
+- 作者局限：选择遗憾界是条件性的：调度本身不证明 ε_r，界不保证留出泛化或在同等计算下更优；精确恢复最优候选还需唯一性与间隔条件。
+- 作者局限：校准深度消融中匹配部署深度困惑度最好但选择成本更高，且作者指出需要额外运行评估变异性。
+- 作者局限：吞吐对比比较的是实现而非隔离变换开销：LOOPY 使用 group-128 Triton packed-W4 核，而适配的 QuaRot/SpinQuant 核使用逐输出通道权重尺度；W4A4 带星号条目超出 BF16 容差，其吞吐不能直接与 BF16 路径质量结果配对。
+- Wiki 推断：主实验仅覆盖四个检查点（Ouro-1.4B/2.6B、Huginn-0125、Recurrent-Llama-3.2-1B），未覆盖更大规模或更多循环语言模型家族，跨架构泛化性证据有限。
+- Wiki 推断：W4A4 下 Recurrent-Llama 上 LOOPY 平均准确率低于 SpinQuant，说明方法并非在所有架构上一致占优。
+- Wiki 推断：W3A3 困惑度急剧上升，表明方法在更激进精度下不适用。
+- Wiki 推断：KV 量化实验仅针对 Ouro-1.4B 且固定已有 LOOPY 配置、不做额外搜索，结论范围有限。
+- Wiki 推断：吞吐基准仅在单张 NVIDIA H20 上、batch 1/128 与 4/2048 两种配置下测量，硬件与批配置覆盖有限。
+- 可继续追问：为什么在循环语言模型中，较小的局部重建误差不一定意味着较低的最终预测损失？
+- 可继续追问：LOOPY 的渐进式全深度选择与浅层筛选相比，在计算成本和选择质量上各自付出与获得什么？
+- 可继续追问：选择遗憾界中的深度失配项 β_{τ,T} 与估计误差项 ε_r 分别对应什么实际风险，为什么 LOOPY 令前者为零？
+
+## [[Papers/2610.05538\|LiFT: Loop Flow Transformers]]
+
+- 作者局限：评估仅限 256×256 类别条件图像生成且不使用 classifier-free guidance，是否推广到其他模态或引导采样仍开放。
+- 作者局限：优势依赖尺度与工作点：B/2 上稠密模型在每个评估成本下都更强，且在训练深度处每个 LiFT 检查点都落后于同尺度稠密参考。
+- 作者局限：每个结果来自单次训练运行与单组样本，小 FID 差异未做统计显著性检验。
+- 作者局限：只报告参数数量与解析 FLOPs 估计，未测设备级延迟、能耗或峰值内存，部署含义需硬件评估。
+- 作者局限：推理深度是预先指定的，联合分配研究只覆盖一个检查点的有限网格，自适应深度选择与内外算力预算的更广优化留待未来。
+- Wiki 推断：全部实验为 ImageNet-1k 256×256 类别条件生成，未涉及文本、视频、科学数据等其他模态，跨模态结论不可外推。
+- Wiki 推断：主实验只用 SD-VAE 潜空间与 Euler 积分、无 classifier-free guidance，换用其他采样器或引导强度时深度外推行为未验证。
+- Wiki 推断：每个配置仅一次训练与一组 50,000 样本评估，接近平台区的小幅 FID 差异（如 10.95 与 10.96）不足以支撑细粒度排序结论。
+- Wiki 推断：B/2 尺度上循环收益不足，说明方法有效性依赖共享 core 容量与数据预算的匹配，小模型场景的适用性有限。
+- Wiki 推断：算力比较基于解析 FLOPs 而非实测延迟，循环带来的顺序依赖可能使实际墙钟收益小于 FLOPs 比例所示。
+- 可继续追问：LiFT 的参考路径 ū_s=(1−s)sg(u0)+s u* 为什么能让每个循环承担不同的修正任务，而端点 s=1 又退化为标准 flow-matching 目标？
+- 可继续追问：训练时随机采样深度坐标相比固定均匀网格，为什么能改善训练深度之外的鲁棒性？
+- 可继续追问：在什么尺度与工作点条件下循环才优于稠密模型，B/2 的失败说明了什么？
+
+## [[Papers/2610.06949\|AdaLoop: Adaptive-Depth Latent Reasoning for Audio Language Models]]
+
+- 作者局限：在单次粗略表示已足够即可解决的任务上存在性能天花板，提升空间有限。
+- 作者局限：MiMo-Audio 的连接器架构不支持中间方法（SFT、Fixed-4）的直接替换，因此该模型只报告 Base 与 AdaLoop。
+- Wiki 推断：实验仅覆盖 7B 量级、三个英文/通用音频基准，未验证更小或更大模型及其他语言/领域基准上的泛化。
+- Wiki 推断：训练数据来自 EvoAudio 的 5 万合成/可验证问答对，深度分配行为可能依赖该数据分布，跨分布迁移未报告。
+- Wiki 推断：音频输入被截断至约 30 秒，长音频场景下的自适应深度效果未评估。
+- Wiki 推断：未报告推理延迟或实际计算节省的量化数据，仅报告迭代次数分布。
+- 可继续追问：AdaLoop 的循环潜变量块每次迭代包含哪三个操作，参数如何在迭代间共享？
+- 可继续追问：停机单元为什么要把问题嵌入与音频状态一起作为输入，消融实验如何支持这一设计？
+- 可继续追问：从 SFT 到 Fixed-4 再到 AdaLoop 的增益分解说明了什么，这一分解有何局限？
+
+## [[Papers/2610.07559\|TAFFY: A Task-Adaptive Tabular Foundation Model with In-Context Diversity]]
+
+- 作者局限：任务条件仅使用单一任务级标量门控作用于最终细化，无法按样本、特征、层或更早循环分配不同细化强度；与更细粒度门控在匹配参数和计算预算下的比较是重要扩展。
+- 作者局限：支持标签熵和缺失比例与门控 α 无稳定关联，需要更复杂的条件架构才能更充分利用此类数据集特定信息。
+- Wiki 推断：主要比较基于平均排名与 Elo，原文明确说明这不是计算匹配比较或统计显著性检验，因此不能据此断言在同等算力下全面优于基线。
+- Wiki 推断：门控分析基于 TALENT 中类别数不超过 20、支持单元不超过一百万的子集，结论向更大表格或更多类别任务的外推未被验证。
+- Wiki 推断：回归使用单独训练的模型，分类与回归配置不共享同一检查点，跨任务类型的统一性未被实验覆盖。
+- 可继续追问：TAFFY 的上下文多样性先验如何从共享因果原型构造多个环境，并如何组装成一个支持—查询任务？
+- 可继续追问：任务门控 α_S 由哪些统计量计算，它为什么只调节最后一次循环更新而不改变循环次数？
+- 可继续追问：消融、门控干预和循环深度实验分别支持了论文的哪些设计选择，又留下了哪些未验证的问题？
+
+## [[Papers/2610.07730\|SanSi: A Looped Typed Decision Model for System 1.5 Thinking]]
+
+- 作者局限：结论限于一个预训练循环的骨干家族（Ouro-1.4B 与 Ouro-2.6B），多数分析用 1.4B 模型；循环增益依赖这种预训练，向其他及更大循环骨干的推广是未来工作。
+- 作者局限：循环以计算换准确率：八圈决策约需 Qwen3.5-4B 的 3.3 倍 GPU 时间，四圈 1.6 倍，SanSi-2.6B 约 6.3 倍；内存优势仅适用于每次调用一个决策，若从缓存前缀回答同一状态的多个问题则需每圈的键值。
+- 作者局限：停止规则只在存储概率上测试：静态批处理下退出门的节省从 44% 降到约 25% 的圈数，让完成项离开批次的 serving 留待未来工作。
+- 作者局限：推理深度分析依赖两个程序生成任务，更深项也更长，但最深项最多 336 token，远少于主套件的长文档；验证器案例只用一个数据集和一个生成器，仅示意一种用法，不评估 SanSi 作为通用奖励模型。
+- 作者局限：测试套件为英文且由现有数据集组装，类型混合是作者选择；不能排除骨干在预训练中见过部分公开数据集；主比较模型用三个种子训练，小测试组上一两点差异应结合区间解读。
+- Wiki 推断：主实验的循环增益建立在 Ouro 这一预训练循环骨干上，且消融显示给未预训练循环的 SmolLM2 加循环无增益（33.5% 与 58.3%），因此不能据此推断任意非循环预训练模型加循环都能获得同等收益。
+- Wiki 推断：八圈推理需 7.7 倍单圈 GPU 时间，且运行超过训练圈数会降低准确率（第 16 圈 70.1%），故循环带来的准确率提升以显著计算开销和训练圈数上限为代价。
+- Wiki 推断：校准只在第 3 圈前改善，之后置信度在答案稳定后继续上升，错误答案置信度也上升（19.7% 的错误置信度≥0.9），因此概率不宜直接作为高置信自动化决策的停止或接受信号。
+- Wiki 推断：深度控制任务仅两个程序生成任务且最长 336 token，未见深度上八圈仍只达 72.6%（说谎者链）与 63.7%（物体交换），循环并未解决超出训练范围的深度推理。
+- 可继续追问：SanSi 如何在每一圈读取选项概率，为什么一次前向就能服务 1 到 8 圈的预算？
+- 可继续追问：为什么作者要训练每一圈而不是只训练最后一圈，消融结果说明了什么？
+- 可继续追问：循环在哪些类型的决策上增益最大、在哪些上最小，这与“单次通过已足够”的假设有何关系？
+- 可继续追问：Ouro 的退出门如何在保持第 8 圈准确率的同时平均只用 4.5 圈，其局限是什么？
+
+## [[Papers/2610.07940\|Hybrid Latent Attention for Looped Language Models]]
+
+- 作者局限：冻结权重下 HLA 不能完全匹配完整缓存，且差距随上下文长度增大；超过 16K 的上下文未测试，差距可能更大。
+- 作者局限：HLA 只加速生成；提示处理仍用精确注意力，单序列在几千 token 以内反而更慢（1K 时慢 26%），约 4K 才持平。
+- 作者局限：证据只覆盖 T=4 的一个模型家族两个规模；窗口与潜在大小在 Ouro-1.4B 上选定后直接用于 2.6B；微调只在数学推理上测试，且每步需两次前向。
+- 作者局限：HLA 与降低缓存精度或减少 token 数的方法互补，但未评估这些组合。
+- Wiki 推断：评测仅基于 Ouro 系列（1.4B/2.6B、T=4）的冻结权重 uptraining，未从头预训练，因此无法判断潜在表示在更大模型或更多循环数下是否仍足够。
+- Wiki 推断：吞吐与内存数据来自 A100 80GB 与 vLLM 0.26 的特定实现，其他硬件或推理引擎下的收益幅度可能不同。
+- Wiki 推断：长上下文评测上限为 16K，且 RULER 中两个问答任务改用聊天模板与 2048 新 token 的评测设置，与其他任务的原始设置不同，跨设置比较需谨慎。
+- 可继续追问：HLA 中主潜在表示与首循环潜在表示分别由什么输入生成，为什么首循环要单独处理？
+- 可继续追问：精确滑动窗口在 HLA 中解决什么问题？去掉窗口后各基准下降多少？
+- 可继续追问：两遍微调为什么必要？它与标准完整缓存微调的并行训练方式有何不同？
+
+## [[Papers/2610.08518\|2D Spatial Reasoning with Adaptive Neural Cellular Automata]]
+
+- 作者局限：自适应感知带来比固定卷积基线更高的每步计算成本。
+- 作者局限：当前架构仅针对规则 2D 网格，向不规则图、3D 场景与可变分辨率输入的推广留作未来工作。
+- 作者局限：图像数独端到端训练存在权衡：rollout 要么产生清晰 MNIST 字形但不满足数独约束，要么满足约束但字形漂移，因此需引入独立编解码器。
+- Wiki 推断：实验仅覆盖规则 2D 网格上的数独、迷宫与颜色平衡三类合成/公开基准，未验证 3D 场景、不规则图或真实视觉输入上的空间推理。
+- Wiki 推断：图像数独结果依赖冻结编解码器，编码器完美棋盘率仅 74.58%，流水线整体性能受该外部模块制约。
+- Wiki 推断：aNCA 在 Hard 数独上的标准差较大（±6.74），且 9×9 固定核基线出现 ±37.15 的不稳定，说明高难度设置下训练可复现性仍是风险点。
+- Wiki 推断：颜色平衡任务上 aNCA 相对 5×5 NCA 的优势在运行间波动范围内，自适应感知在该任务上的收益并不稳健。
+- 可继续追问：aNCA 的感知模块与标准 k×k 卷积、膨胀卷积、DCNv1 在采样机制上有何本质区别？
+- 可继续追问：为什么作者要固定更新模块 U_φ 与训练协议，只改变感知模块 P_φ？这一设计对实验结论的可归因性有何作用？
+- 可继续追问：从数独 Hard 桶的标准差、9×9 固定核的不稳定以及颜色平衡任务的波动来看，如何评价 aNCA 优势的稳健性与适用边界？
+
+## [[Papers/2610.08830\|MoR-MLLM: Mixture of Recursions for Efficient Multimodal Large Language Models]]
+
+- 作者局限：作者指出自适应递归的收益随任务而异：在由幻觉检测、视觉文本识别或专门数学知识主导的基准上，性能更多取决于视觉编码器、输入分辨率与任务特定监督，而这些并非 MoR 机制直接修改的部分。
+- 作者局限：作者承认方法学贡献不在递归参数共享或自适应路由本身（二者继承自原始 MoR），而在于多模态适配与优化框架。
+- 作者局限：作者指出直接同时把 LLM 转为 MLLM 并引入递归稀疏会导致优化不稳定与严重性能退化，因此需要三阶段训练来规避。
+- Wiki 推断：精度对比中 MoR-MLLM 为 3.6B 参数、2.2M 训练样本，而部分对比基线（如 InternVL2、Qwen2-VL）使用更大规模数据，跨模型精度比较受数据规模与训练配方差异影响，原文未给出数据量对齐的受控精度对比。
+- Wiki 推断：效率指标（TFLOPs、延迟、吞吐）在八张 RTX 4090 上测得，未报告其他硬件或批大小下的表现，实际部署收益可能随硬件与负载变化。
+- Wiki 推断：最大递归深度 S=32 与阈值 P_β=80 为固定上界，最坏情况计算预算仍由 S 决定，原文未讨论极端长序列或高分辨率输入下的显存峰值。
+- Wiki 推断：路由行为分析基于 GQA、MMBench、TextVQA 三个基准的统计，未覆盖全部九个基准，路由规律在其他任务上的普适性原文未明确说明。
+- 可继续追问：MoR 块中专家选择路由与 token 选择路由在决策时机和计算分配上有何本质区别？
+- 可继续追问：为什么三阶段 MoR-Tuning 比单阶段联合训练效果更好？各阶段分别解决了什么优化问题？
+- 可继续追问：熵正则项如何防止路由器塌缩？若去掉它，路由深度分布与精度会如何变化？
+
+## [[Papers/2610.09013\|Enabling Dynamic Computation in Looped LMs]]
+
+- 作者局限：受算力限制未能进行 LLM 规模预训练，结果能否推广到更大规模模型仍是开放问题。
+- 作者局限：vLLM 实现并非最优，ragged 模式吞吐仍有提升空间；嵌套调度器执行了 823 次深度传递，而理想下界为 574.2 次。
+- 作者局限：未探索 prefill 与 decode ragged 的机制层面差异、Ouro-2.6B 在 ETE-Ragged 模式下的缺陷，也未对阈值调度做激进优化。
+- 作者局限：由于采用保守的 β 调度，160M 模型在 20B 预训练 token 结束时先验并未被完全落实。
+- Wiki 推断：Ragged KV 的收益依赖退出门控给出的退出深度，若门控本身质量差或阈值选择不当，节省与性能的权衡可能退化。
+- Wiki 推断：ETE-Ragged 在非思考模型上因信息密集的少样本提示需要更深处理而出现性能下降，说明全程 ragged 并非对所有场景都适用。
+- Wiki 推断：深度批处理的吞吐收益依赖批次构成与实现质量，当前实现在大 batch 下反而慢于固定深度，实际部署收益需按负载评估。
+- Wiki 推断：实验主要基于 Ouro 系列与 160M 自训练模型，结论对不具备早退门控的循环模型（如 Nanbeige）不直接适用。
+- 可继续追问：Ragged KV 中 b_i = min(d, e_i) 的含义是什么？它为什么能同时满足因果性和不增加额外计算这两个约束？
+- 可继续追问：局部先验约束与全局先验约束在数学形式上有何区别？为什么后者能让单个 token 的退出分布变得尖锐而整体仍贴近先验？
+- 可继续追问：论文用什么证据说明 Ragged KV 在 Ouro 上开箱即用的原因？这一解释与局部先验导致的固定低深度行为有何联系？
+
+## [[Papers/2610.09876\|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]]
+
+- 作者局限：PaTh 要求 Thinker 的 token 与条件在空间上对齐；条件被池化到固定 token 网格，每个 token 覆盖固定图像区域，只有该对应关系跨实例成立时才能把约束附着到位置。
+- 作者局限：当条件保持未变换的谜题网格而目标被随机平移/缩放时，对应关系被破坏，谜题准确率与格子准确率都跌到随机水平（九数字 11.1%），把 token 从 81 增到 144 也无济于事。
+- 作者局限：约束场景同样依赖带空间结构的条件：仅关系 token 得 51.2% 空间准确率与 7.8% 属性绑定，只有质心掩码能同时提升两者；PaTh 无法从无锚定的符号规格中恢复该结构。
+- 作者局限：DiT Painter 变体（0.542）明显低于 UNet Painter（0.712），作者归因于耦合方式且未进一步调优。
+- 作者局限：在数独注入错误恢复实验中，PaTh 在 70% 采样标记处最终被扩散模型反超。
+- Wiki 推断：实验集中在视觉简单、规则可精确验证的合成任务（MNIST 数独、迷宫、Queens、CLEVR、GeoSolvers），未在自然图像或开放域约束生成上验证。
+- Wiki 推断：CLEVR 上属性绑定 53.8% 略低于 DM 的 54.6%，说明 Thinker 主要改善关系约束而非物体属性保真度。
+- Wiki 推断：圆形迷宫上两个模型都急剧退化，PaTh 的优势仅在尺寸 11 以内保持，说明方法在部分几何结构上仍有边界。
+- Wiki 推断：依赖空间对齐条件意味着方法难以直接用于只有抽象符号规格、没有像素级空间锚定的场景。
+- 可继续追问：PaTh 中 Painter 与 Thinker 各自负责什么，为什么作者选择冻结 Painter 而不是联合训练？
+- 可继续追问：为什么连续扩散的中间状态 x_t 不能像离散扩散的掩码 token 那样标记“待定”，PaTh 如何用隐状态 z 绕开这一限制？
+- 可继续追问：从约束违反曲线、注入错误恢复和隐状态探针三类诊断看，作者如何论证增益来自递归推理而非更多算力？
+
+## [[Papers/2610.10381\|ResidualQuant: KV Cache Quantization for Looped Transformers with 2-Bit Residuals]]
+
+- 作者局限：Last-loop 策略下当前 token 的锚点要等最后一轮完成才可得，因此解码时当前 token 的 KV 必须暂存为 BF16，量化与入缓存被推迟。
+- 作者局限：残差量化需额外存储 BF16 的 LS 系数，使有效位宽增加约 0.1 bit（Ouro-1.4B 为 0.094 bit）。
+- 作者局限：旋转带来的增益依赖精度与旋转方法，并非所有配置都提升（如 INT4 下 OptR-H 使残差量化从 74.2% 降至 74.4% 附近，OSCAR 则升至 77.2%）。
+- 作者局限：LoopQ 缺少作者代码，本文按已发表方法尽力复现并对齐其报告结果，复现结果可能与原实现存在差异。
+- Wiki 推断：实验仅覆盖 Ouro-1.4B 与 Huginn-3.5B 两个模型，且 Huginn-3.5B 采用每 4 循环分组量化，结论对更大规模或循环结构差异较大的模型是否成立尚未验证。
+- Wiki 推断：吞吐实验在 RTX 5090 与 RTX PRO 6000 Blackwell 上进行，依赖自定义 CUDA 核与 vLLM 集成，其他硬件或推理框架下的加速比可能不同。
+- Wiki 推断：精度评估集中于数学推理与代码生成四基准，未覆盖长上下文检索、多语言或对话等场景。
+- Wiki 推断：与 FlashLoop 的结合实验仅在 Ouro-1.4B 与 MATH500 上完成，未在 Huginn-3.5B 或多基准上验证。
+- 可继续追问：为什么循环 Transformer 的 KV cache 会随循环深度增长，而参数共享并不能消除这一开销？
+- 可继续追问：Last-loop 参考策略相比 Previous-loop 在精度和内存访问次数上分别有什么取舍？
+- 可继续追问：LS 缩放、残差旋转与锚点 INT4 混合精度三者各自解决了量化中的什么问题，如何从消融表中看出它们的贡献？
+
+## [[Papers/2610.10623\|Recurrent Self-Improvement: Dynamic Cross-Loop On-Policy Distillation for Looped Language Models]]
+
+- 作者局限：RLTT 因跨循环保留学习信号的显存开销，只能使用 2,048 token 的 rollout 长度；作者指出用 31,744 token 训练 RLTT 超出其可用显存预算，说明逐循环奖励监督扩展到长 rollout 存在实际限制。
+- 作者局限：理论保证是局部、充分条件式的：需要两个循环的任务梯度与蒸馏梯度对齐为正且步长足够小；附录反例表明更强的终端教师本身并不保证终端循环也下降。
+- Wiki 推断：实验仅覆盖 Ouro-1.4B/2.6B-Thinking 两个 LoopLM 规模与 ℓ=2、L=4 的固定循环配置，其他循环深度与更大模型上的有效性未在本文验证。
+- Wiki 推断：训练数据仅为 DAPO-Math-17k 数学数据，非数学领域的后训练收益只以 MMLU 与代码基准的迁移结果间接体现。
+- Wiki 推断：D-LoopOPD 的教师每步刷新，理论上存在教师-学生共同漂移的风险，本文只给出局部下降的充分条件，未给出全局收敛保证。
+- 可继续追问：LoopOPD 中“教师”的优势来自哪里？它与 OPD、OPSD 的教师构造有何本质区别？
+- 可继续追问：为什么共享参数会使更新学生同时改变终端教师，D-LoopOPD 又如何利用这一点？
+- 可继续追问：定理 1 的充分条件中 γ_{d,t}>0 与步长上界各自起什么作用？附录反例说明了什么？
+
+## [[Papers/2610.10625\|Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models]]
+
+- 作者局限：原文未明确说明作者承认的局限；结论部分仅提出未来工作需要显式考虑循环计算的安全对齐方法，未列出具体局限。
+- Wiki 推断：实验仅覆盖 Ouro-1.4B 与 Ouro-2.6B 两个规模，结论对其他 LoopLM 家族与更大规模的泛化性未经验证。
+- Wiki 推断：桥接源深度固定为 2、目标集合按规模固定，未探索源/目标深度的自适应选择或更深的循环层数。
+- Wiki 推断：安全评估依赖 HarmBench Llama-2-13B 分类器判定有害性，分类器本身的偏差可能影响 ASR 结论。
+- Wiki 推断：攻击仅限 GCG、AutoDAN、PAIR 三类文本越狱，未覆盖多模态或其他攻击范式。
+- 可继续追问：为什么同一个循环语言模型在不同循环深度会对同一有害查询给出不同的安全行为？
+- 可继续追问：SafeBridge 中深度特定调制与门控状态桥分别解决了跨深度安全的哪个问题？
+- 可继续追问：如果只评估模型最终深度的攻击成功率，会遗漏哪些风险？本文的实验如何说明这一点？
+
+## [[Papers/2610.10996\|Invariant-Measure Reasoners: Stable Representations for Latent Reasoning]]
+
+- 作者局限：实验使用固定停止深度，尚未开发在预测准确率与计算量之间权衡的自适应停止规则。
+- 作者局限：不变测度可能依赖初始状态；收敛到同一测度是理想性质但非本文假设所要求，某些输入与初始状态下动力学仍可能把轨迹引向错误预测对应的子集。
+- Wiki 推断：实验仅覆盖 Maze-Unique、Sudoku-Extreme 与 OOD 迷宫三类结构化网格任务，未涉及自然语言或开放域推理，结论向其他任务的外推需谨慎。
+- Wiki 推断：从零训练使用 3 个随机种子，部分配置（如不带 prefix 的 EqR）准确率标准差很大（82.9 ± 20.9），说明训练稳定性存在波动。
+- Wiki 推断：ImR (FT) 在 Sudoku-Extreme 上准确率低于原始 EqR（95.4% vs 96.2%），仅微调预测头的收益并非在所有设置下成立。
+- Wiki 推断：不变测度近似依赖经验测度弱收敛假设，有限深度下平均 logits 仍可能依赖停止深度，论文未给出收敛速率的理论保证。
+- 可继续追问：什么是不变测度，为什么它在循环更新下保持不变？
+- 可继续追问：ImR 如何用有限潜轨迹的经验测度近似不变测度下的期望 logits？
+- 可继续追问：在非不动点轨迹上，ImR 为何仍能给出稳定且正确的预测，其实验证据是什么？
+
+## [[Papers/2610.11472\|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]
+
+- 作者局限：所有实验只使用 1.7B 参数主干，收益能否扩展到更大模型尚不清楚。
+- 作者局限：评估仅限代码生成任务，未证明对其他推理领域的泛化。
+- 作者局限：峰值显存高于 Reasoning SFT、解析 FLOPs 高于其他推理方法，加速来自把串行推理换成更可并行的计算，而非降低总计算成本。
+- 作者局限：工作区大小与精炼深度必须预先选定，不能按输入难度动态调整。
+- 作者局限：潜在推理不暴露中间思维，可能降低可解释性，使模型推理更难检查或监控，部署需外部评估与安全控制。
+- Wiki 推断：精度结论仅覆盖 HumanEval/HumanEval+/MBPP/MBPP+ 四个代码基准，且均值是四个点估计的未加权算术平均、不带额外置信区间，不能外推到数学、常识或多模态推理。
+- Wiki 推断：与 Reasoning SFT 的“精度相当”基于单次配置与固定任务集，论文未报告跨训练种子的方差，因此不能据此断言统计显著优于或劣于 Reasoning SFT。
+- Wiki 推断：效率优势依赖 batch size 1 与单张 H100 的测量协议，且峰值显存与 NF-CoT 同为 6.3 GiB，显存受限场景下该加速未必成立。
+- Wiki 推断：循环深度消融显示性能对 R 非单调且 R=6 明显下降，说明方法对精炼深度这一超参数较敏感，缺少按输入自适应选择深度的机制。
+- 可继续追问：LLoCoT 的推理流程中哪些模块只在训练时存在、哪些在推理时执行？请按 VAE、目标空间流、循环 Transformer、答案解码器分别说明。
+- 可继续追问：均值反馈与辅助中间监督各自起什么作用？为什么用预测均值而不是采样值做反馈，而直接用预测均值条件化答案解码器反而大幅掉点？
+- 可继续追问：从表 2 与表 4 出发，如何解释“循环更深不一定更好”以及“墙钟更快但 FLOPs 更高”这两个看似矛盾的现象？
+
+## [[Papers/2610.11570\|Scaling to Tens of Thousands of Test-Time Iterations with Loop-Native Attention Residuals]]
+
+- 作者局限：FLOP 与层评估计数不比较实测运行时间，且不计归一化、激活、旋转位置编码等逐元素运算与数据搬运。
+- 作者局限：聚合状态的统一范数界还要求候选状态范数本身有界，凸包性质只保证不放大到超过最大候选。
+- Wiki 推断：实验集中在 7M 参数的嵌套循环推理器与符号/视觉推理基准，未给出在语言模型规模或开放域任务上的验证。
+- Wiki 推断：与 Full Attention Residuals 的对比主要基于复杂度分析，未提供同规模下的直接精度对照实验。
+- Wiki 推断：深度扩展实验主要在 Sudoku-Extreme 上进行，其他基准的测试时深度曲线未在原文中报告。
+- 可继续追问：carry-last 规则与 InfiLoop 的注意力残差在信息保留上有何本质区别？
+- 可继续追问：为什么共享打分器加指数衰减可以导出精确的 O(d) 流式递推？
+- 可继续追问：如何从自适应步长 γ_t 的行为解释模型在解出谜题前后的状态变化？
+
+## [[Papers/2610.12448\|One Block, Multiple Depths: Recurrent Vision Transformers with Depth-Programmed Experts]]
+
+- 作者局限：动态形式的延迟测量基于通用 PyTorch 实现，未做跨输入缓存或定制 kernel，只反映当前实现而非优化部署。
+- 作者局限：与 Raptor 的蒸馏比较因目标不同（仅最终层 vs 中间层）不是受控消融。
+- 作者局限：专家删除分析中 CKA 下降同时反映合并权重变化幅度与其在循环中的位置，难以分离单个专家的贡献。
+- 作者局限：固定深度导出需为每个深度物化一个 FFN，以扩大部署存储换取常规稠密执行。
+- Wiki 推断：主要证据集中在 ImageNet-1k 分类与 DINOv2 蒸馏后的线性探针，未报告检测、生成或大规模多模态任务上的表现。
+- Wiki 推断：弹性深度实验只覆盖 L=8 至 L=24 的测试范围，超出该范围的深度外推能力未被验证。
+- Wiki 推断：MoE 机制比较依赖作者对原始方法的适配（专家宽度、激活数、辅助损失均有改动），结论仅适用于该受控测试床而非原系统排名。
+- Wiki 推断：动态形式在 batch 64 下延迟开销升至 39%，高吞吐部署场景的收益未被证明。
+- 可继续追问：reViT 如何用归一化深度坐标把一个小型 FFN 专家库合并成每个深度一个稠密 FFN？
+- 可继续追问：为什么在单 FFN 计算预算下权重空间合并优于 token 分发和输出混合？
+- 可继续追问：弹性深度训练与固定深度导出分别带来什么收益和代价？
+
+## [[Papers/2610.12582\|One Model to Loop Them All: Elastic Latent Recurrence for Language Models]]
+
+- 作者局限：第二循环之后收益递减，作者认为与后续循环出现在更少训练样本中一致，但未测试重新加权循环次数分布能否恢复收益。
+- 作者局限：条件化在中间深度缩小了与固定深度专家的差距，但在端点没有，作者未分离原因。
+- 作者局限：服务设置固定每个请求的循环次数；与按请求或按 token 自适应深度结合、以及后训练 MoE 变体是后续工作。
+- 作者局限：Koi-4B 没有匹配的非循环基线，其单循环准确率只能与同规模开放模型比较，而非同数据训练的模型。
+- 作者局限：末循环 KV 缓存在 GDPval 上更多任务超时失败（k=2、3、4 分别 13、29、52 次，逐循环缓存为 1、6、12 次），且每任务多 17–19% 的 agent 轮次，因此未报告其 AA-Index 综合分。
+- Wiki 推断：主实验仅覆盖 4B 稠密与 30B-A3B MoE 两种混合骨干，未验证纯 Transformer 或更大规模下的单循环持平是否成立。
+- Wiki 推断：Koi-4B 的指数分数来自作者自建评测框架而非 Artificial Analysis 官方，跨模型比较可能受评测实现差异影响。
+- Wiki 推断：跨循环路由重放假设首循环路由在后续循环仍有用，实测单 token 在第四循环仅保留 53% 的首循环专家，该假设在更深循环或不同 MoE 配置下的稳健性未被检验。
+- Wiki 推断：末循环 KV 缓存未在 GDPval 上给出可比的 Elo 或综合指数，其在高延迟敏感 agent 任务上的代价尚不完整。
+- 可继续追问：什么是 one-loop tax，为什么它会使单独训练的非循环模型在延迟敏感场景中仍优于弹性深度模型？
+- 可继续追问：自适应 delta 更新与同一步内混合循环次数分别解决单循环保持中的哪个问题，消融如何支持这两点？
+- 可继续追问：延迟混合深度训练、跨循环路由重放与末循环 KV 缓存各自以什么代价换取什么收益，这些代价在什么条件下可能不再可接受？
+
+## [[Papers/2610.13041\|RAMP: Recurrent Adaptive Mixed Precision for Efficient Prefill in Recurrent-Depth Language Models]]
+
+- 作者局限：短上下文下低精度执行开销相对被加速的循环矩阵计算过大，RAMP 比 BF16 更慢，收益只在长上下文成立。
+- 作者局限：PG19 上两种同预算调度的似然差异未被统计分辨，且 PG19 的 ΔNLL 随上下文变长呈轻微正向趋势。
+- 作者局限：误差分析依赖局部收缩假设（0≤ρ_t<1）与每步均匀扰动界 δ，而非循环算子的全局收缩，该条件仅在实验中经验检验。
+- Wiki 推断：全部实验只在 Huginn-0125（T=32）与 WikiText、PG19 两个语言建模语料上完成，未验证其他循环深度模型、其他循环深度取值或其他任务（如推理基准）上的可迁移性。
+- Wiki 推断：效率结论仅来自单请求、单张 H100 的首轮 prefill 测量，未报告批量吞吐、解码阶段或非 H100 硬件上的表现。
+- Wiki 推断：方法只对循环块内“符合条件的稠密线性算子”做 FP8，隐藏状态与周边算子仍为 BF16，因此加速上限受限于这部分可量化计算所占比例。
+- Wiki 推断：K=24 是手工设定的单一精度切换点，论文未给出按输入或按上下文长度自适应选择 K 的机制。
+- 可继续追问：为什么在循环深度模型里把同样的 FP8 预算放在前面比放在后面误差更小？
+- 可继续追问：定理 3.1 的误差上界中，乘积项 Πρ_j 起什么作用，局部收缩假设为何重要？
+- 可继续追问：RAMP 的 1.16 倍加速为何只在长上下文出现，短上下文变慢说明了什么系统层面的权衡？
+
+## [[Papers/2610.13106\|Scaling RNA Foundation Models through Iterative Refinement]]
+
+- 作者局限：模型权重、推理代码与评估配置计划在稍后公开发布，当前尚未公开。
+- Wiki 推断：适应度评估为零样本且使用野生型边际评分，未在 RNAGym 上做任务特定微调，因此结论不覆盖微调后的适应度预测表现。
+- Wiki 推断：深度扫描固定检查点、输入、初始状态与预测头，只改变迭代次数，未探索训练时深度采样分布与推理深度选择策略的联合优化。
+- Wiki 推断：计算–性能前沿基于 512 核苷酸输入的单次前向 FLOPs 估计，未计入训练成本或更长上下文下的实际延迟。
+- Wiki 推断：二级结构与反应性任务使用单独微调的骨干副本，深度收益不能直接迁移到未微调的同一检查点。
+- 可继续追问：Eco-RNA 的 prelude、共享核心与 coda 各自执行多少次，迭代次数 K 如何改变执行计算量而不改变参数量？
+- 可继续追问：单侧重建锚的 hinge 形式与 stopgrad 设计为什么能在深层端点劣于浅层参考时只增加监督而不惩罚超过参考的改进？
+- 可继续追问：为什么序列级分类在少数迭代内饱和，而核苷酸级与配对级预测在更深迭代仍有增益？这一解释对选择推理深度有何启示？
+
+## [[Papers/2610.13660\|Pretraining and Test-Time Training Budgets Matter for ARC: A Controlled Study of VARC and TRM]]
+
+- 作者局限：仅覆盖 ARC-AGI-1，因为两模型在该基准上已有强结果，留出实验空间；ARC-AGI-2 等更难基准未纳入。
+- 作者局限：每个结果只报告一次运行，小幅性能差异应谨慎解读，结论依赖跨配置的较大且一致的变化。
+- 作者局限：两模型参数量差异大（18M vs 7M），结果衡量的是各家族内部的预算敏感性，而非两架构的排名。
+- 作者局限：候选生成预算因模型而异（VARC 每变体 10 个预测，TRM 每变体 1 个），oracle 值应主要在各模型家族内部解读。
+- Wiki 推断：实验只使用 VARC-ViT-18M 与 TRM 两个参考架构，未覆盖 LoopViT、FPRM、Embed-TTT 等衍生或后续变体，预算结论对其他架构的可迁移性未验证。
+- Wiki 推断：为控制变量而移除了 VARC 的 RE-ARC 外部数据与 TRM 的转导设置，因此本文报告的绝对分数不能与两模型原论文的 54.5% 与 44.6% 直接对比。
+- Wiki 推断：预算网格只取两档变体数（51/1001）与两档样本呈现量（约 15.3k/300.3k），中间预算与更细粒度曲线的形状未被刻画。
+- 可继续追问：样本呈现预算 B = D × V × P 中三个因子分别代表什么，为什么固定 B 而增大 V 会减少 P？
+- 可继续追问：为什么增加 TTT 任务变体数能提升 TRM 的 pass@2，却主要只拓宽 VARC 的候选列表而不提升其两候选得分？
+- 可继续追问：如果学术团队只有有限 GPU 预算，应优先把预算投在预训练还是每个任务的 TTT 上？本文的数据如何支持这一决策？
+
+## [[Papers/2610.14252\|Adaptive-Depth Is a Finishing Stage]]
+
+- 作者局限：回忆曲线只反映峰值回忆与随服务深度衰减的差异，不能说明固定优先较慢的衰减是否对应收敛的、与深度无关的计算。
+- 作者局限：更新诊断表明收尾阶段能快速纠正深度特化，但不能证明深更新在整个训练轨迹上都不必要。
+- 作者局限：事实回忆实验比较的是学习速度而非最终存储容量。
+- Wiki 推断：实验仅覆盖200M与1B两个规模、K≤16的服务范围与两类语料，更大规模或更长服务深度下的算力节省与NLL差距未被验证。
+- Wiki 推断：算力节省以建模结构FLOPs为主，墙钟收益依赖具体实现，且仅在本文硬件与配置下测得。
+- Wiki 推断：下游评测仅HellaSwag、PIQA、ARC-Easy三项，未覆盖生成式或推理密集型任务。
+- Wiki 推断：收尾阶段为何可短的机制解释基于单步更新诊断，属于相关性证据而非因果证明。
+- 可继续追问：固定优先训练与均匀深度训练在训练算力开销上的差别来自哪里？
+- 可继续追问：为什么固定深度训练会产生深度特化，而短促的均匀收尾能缓解它？
+- 可继续追问：若把切换点从67%推迟到80%，算力节省与NLL代价之间如何权衡，本文数据支持怎样的结论？
+
+## [[Papers/2610.14456\|Learning to Extrapolate in Depth with Looped Transformers]]
+
+- 作者局限：分析假设线性注意力、行归一化、总体训练与对称初始化；扩展到softmax注意力与有限样本训练是重要方向。
+- 作者局限：充分测试深度窗口可以收紧，ER实验显示成功深度超出理论认证范围。
+- 作者局限：类似行为是否出现在其他算法任务上仍是开放问题。
+- Wiki 推断：理论仅覆盖无softmax的线性注意力与行归一化块，未验证softmax注意力或含残差/前馈子层的标准Transformer块。
+- Wiki 推断：保证为总体训练与渐近意义，有限样本、有限计算预算下的外推窗口未被理论刻画，实验也显示大K在匹配计算下可能无法达到总体最优。
+- Wiki 推断：实验集中于图连通性（路径与ER图），结论向其他算法任务或真实语言模型规模的迁移未被本文证据支持。
+- Wiki 推断：认证窗口是充分条件而非必要条件，实际可用深度可能超出理论端点，因此理论端点不能直接当作最优测试深度。
+- 可继续追问：为什么循环线性注意力块的前向映射只依赖单一比值γ，且每次循环把图算子立方？
+- 可继续追问：命题1中测试深度窗口的下端点和上端点分别由什么因素决定，为什么过多循环会产生假连接？
+- 可继续追问：定理2中的外推增益Θ(H3^{K-H})如何随训练深度与训练硬度的差距变化，实验中为何大K不一定更好？
+
+## [[Papers/2610.14594\|SpikCTU: A Compact Spiking Network with Adaptive Recurrent Computation for Speech Command Recognition]]
+
+- 作者局限：CTU 读取固定组合记忆，自适应深度不能消除构建与保留该记忆的固定成本；未来可研究可写稀疏记忆与无矩阵读取。
+- 作者局限：停止规则在训练后校准而非在显式计算预算下学习，循环超参数固定未系统扫描，事后校准可能无法迁移到其他感官分辨率或部署约束。
+- 作者局限：证据仅限监督式闭集语音分类，需在流式、开放词汇及其他事件模态上评估迁移性。
+- Wiki 推断：能量为 45nm 代理估计，未包含内存移动、非线性、归一化、脉冲神经元更新与控制开销，也未在神经形态硬件上实测。
+- Wiki 推断：SHD 主结果种子间标准差 0.71 点，单种子深度与消融扫描仅描述敏感性，不构成显著性检验。
+- Wiki 推断：早退阈值依赖验证集或训练子集校准，跨任务单一阈值不可迁移，部署时需重新校准。
+- 可继续追问：SpikCTU 的固定记忆与共享 CTU 分别承担什么角色，为什么键来自脉冲而值保持连续？
+- 可继续追问：全深度聚合与置信度早退在计算路径和训练监督上有何区别，各自适合什么任务深度？
+- 可继续追问：消融与深度扫描结果如何说明时间组合、阶段适配器和自适应聚合的必要性？
+
+## [[Papers/2610.14982\|Fitting Every Hint Is Not Enough: Premature Floods in Recurrent Algorithmic Reasoners]]
+
+- 作者局限：只测试 BFS 一个算法与作者自己的一族处理器；未测试 DFS、Dijkstra 或 eccentricity，且处理器只有一个训练预算，失败率不声称普适。
+- 作者局限：对求和聚合，聚合规模不能解释全部失败，作者描述了 stall 但未解释，漂移探针对其 flood 也给不出单一读数。
+- 作者局限：残差变体在没有尾部输入时也失败，其 BPTT flood 在每 2 或 4 步重置 h 后仍存在，作者未解释。
+- 作者局限：触发机制的解释只适用于 GRU 处理器；基准自带模型从几乎相同步数 flood，但作者未探测其状态携带什么。
+- 作者局限：起点判据不能排除所有计数成分：只探测六个模型、使用合成均匀输入，未识别 h 内部什么在移动，六个中有三个介于漂移与计数之间。
+- 作者局限：文献补救各只在一个设置下、且仅在 BPTT 下测试；Holm 校正后只有求和对均值、以及两规则在 ER n=800 的比较保留，深单元上的规则比较（p=0.031，校正后 0.16）不保留。
+- Wiki 推断：结论建立在单一算法 BFS 与单一 GRU 处理器族上，向其他 SALSA-CLRS 任务或其他循环架构的外推未被实验覆盖。
+- Wiki 推断：K=1 的保护不具一般性——在求和聚合与残差更新下仍失败，因此不能作为通用补救方案。
+- Wiki 推断：基准自带模型的 flood 只在部分种子出现（GIN 3/7、PGN 1/10、RecGNN 0/8），且其状态机制未被探测，故第二条路径的因果解释弱于第一条。
+- Wiki 推断：主要规则比较在 Holm 校正后不显著，深单元上的 K=1 优势应视为探索性证据而非确证性结论。
+- 可继续追问：什么是 premature flood？它与普通的节点可达预测错误在时序上有何区别？
+- 可继续追问：作者如何用 switch 与 transplant 干预区分“计数”与“漂移”两种机制，为什么结论是混合而非计数？
+- 可继续追问：为什么 K=1 在 GRU 处理器上消除了 flood，却在求和聚合与残差更新下失效？这对“截断反传是通用补救”的说法意味着什么？
+
+## [[Papers/2610.14998\|Recurrent In-Context Learning for Tabular Foundation Models]]
+
+- 作者局限：仅一个随机种子，作者将结果读作等价而非更优。
+- 作者局限：阶段 2 的深度扩展是测试时计算扩展，而非等成本下的参数效率：k=12 是 48 次块应用，为基线的 4 倍；k=16 约 5.3 倍。
+- 作者局限：深循环训练移动而非拓宽工作点：k=3 时阶段 2 模型在两个基准上都弱于自己的阶段 1 检查点。
+- 作者局限：阶段 2 训练计算未匹配，且 Tab-Loop 未训练到阶段 3，因此该结果只作为“旋钮范围可学习”的证据，而非等计算比较。
+- 作者局限：为每张表自适应选择推理深度留作未来工作；受约束的 carry 也留作未来工作。
+- Wiki 推断：实验仅覆盖分类任务与合成先验预训练，未涉及回归、时间序列或其他表格任务，结论向这些场景的外推未被检验。
+- Wiki 推断：主要等计算比较基于单一随机种子与 10.4M 参数规模，更大模型或更多种子下“共享深度匹配非共享深度”的结论是否稳定，原文未提供证据。
+- Wiki 推断：Tab-Loop 只训练到阶段 2 而基线完成阶段 3，长上下文（最多 60,000 行）场景下的对比不完整。
+- Wiki 推断：推理深度需全局设定，未实现按表自适应，因此“计算随数据难度分配”的潜在收益在本文中未被实测。
+- 可继续追问：Tab-Loop 与 TabICLv2 基线、4 块非共享对照三者在参数量、块应用次数和训练计算上分别如何对应？
+- 可继续追问：为什么作者要设置“参数匹配但多 32% 训练数据”的对照？它排除了什么替代解释？
+- 可继续追问：在 k=1 时 Tab-Loop 弱于 4 块非共享对照，这一现象说明了循环计算在模型中是如何分布的？
+
+## [[Papers/2610.15106\|RELAGRAM: Recursive Latent Graph Model for the Capacitated Vehicle Routing Problem]]
+
+- 作者局限：模型未达到 state-of-the-art，匹配的贪心对照未发现递归的显著优势，作者将其定位为概念验证。
+- 作者局限：稀疏 RL 信号是重要局限，y 与 z 只收到间接 RL 信号，使学习更困难。
+- 作者局限：与 DeepACO 的比较并非算力匹配：DeepACO 见两倍基础图、训练时间长 1.87 倍。
+- 作者局限：递归进展非单调，更深阶段可能先变差，最深输出不总是最强。
+- Wiki 推断：实验仅覆盖 CVRP 一种问题与最多 1000 个客户的规模，未验证其他组合优化问题或更大规模。
+- Wiki 推断：与 DeepACO 的对比非算力匹配，因此“接近 DeepACO”的结论只在 256 候选、较大规模下成立，不能推广为整体竞争力。
+- Wiki 推断：递归优势缺乏统计显著证据，深度扩展收益在训练规模上仅 0.05 个百分点，实际价值主要依赖迁移到更大实例。
+- Wiki 推断：自模仿权重扫描在 CVRP-32 与 1.707M 参数模型上进行，与主实验的 0.53M 模型和 CVRP-100 设置不同，超参数结论未必直接迁移。
+- 可继续追问：RELAGRAM 如何在边 token 上维护答案状态 y 与工作区状态 z，二者在每层深度如何更新？
+- 可继续追问：为什么作者认为传递潜状态而非候选解能避免信息瓶颈？这一论点在实验中被如何检验？
+- 可继续追问：匹配单次前向对照的零结果对“潜递归有效”这一主张意味着什么，作者如何重新定位其贡献？
+
+## [[Papers/2610.15218\|Running Fewer Loops Removes Refusal Behaviour in Recurrent-Depth Language Models]]
+
+- 作者局限：1 循环时文本质量过滤剔除最多回答，1.4B 模型的单循环单元样本较小（如 98 有害/75 无害）。
+- 作者局限：不生成文本的测量在 Ouro-2.6B-Thinking 上无效应，该检查点的证据依赖过滤后的生成结果。
+- 作者局限：安全训练缓解效应只来自每个目标一次训练运行，未用多随机种子重复。
+- 作者局限：未改变判分模型的模型族，唯一尝试的门控替代模型不可用。
+- 作者局限：Huginn-0125 原版本身拒答差弱（+0.333）、合规 0.455，可失去的安全行为有限，故作者自行训练后再测。
+- 作者局限：加回单一方向只能证明拒答沿 u 产生，不足以作为修复手段。
+- Wiki 推断：实验仅覆盖 Ouro 与 Huginn 两个循环深度模型族及两个稠密对照模型，结论对其他循环架构（如循环 MoE、循环视觉模型）的适用性未验证。
+- Wiki 推断：安全评估依赖单一判分模型族与固定的有害/无害提示集（共 460 条），对提示分布与判分器偏差的稳健性只在附录中部分检查。
+- Wiki 推断：随机循环训练的有效性只在 LoRA 适配器与给定数据配方下验证，未与全参数微调或其他对齐方法比较。
+- Wiki 推断：论文未给出循环数—安全曲线的理论预测，无法在训练前预判某模型在何深度开始失去拒答。
+- 可继续追问：为什么用拒答差 D 而不是单纯的拒答率来衡量浅层模型的安全？
+- 可继续追问：探针 AUC 在 1 循环仍很高，这一事实如何支持“信息在、方向未定”的解释？
+- 可继续追问：随机循环损失与最终循环损失在浅层安全上的差别，为什么体现在对无害提示的拒答率上？
+
+## [[Papers/2610.16368\|LoopQuant: Accurate and Efficient Post-Training Quantization for Looped Transformers]]
+
+- 作者局限：实验只评估预测性能与系统效率，不评估安全性、公平性、隐私或鲁棒性保证；量化模型可能继承甚至改变全精度模型的行为。
+- 作者局限：与 LoopQ 的比较不是完全受控复现，因为 LoopQ 未提供公开实现与完整实验配置，只能比较重叠模型与指标。
+- Wiki 推断：评测模型规模限于 1.4B–3B 级 LoopLM，未给出更大规模或更长循环 T 下的结果，方法在更大 T 时的贪心分配与校准开销尚不清楚。
+- Wiki 推断：效率数据来自 PyTorch 在单张 RTX PRO 6000 上的测量，未报告专用低比特内核或端侧硬件实测，实际部署加速可能不同。
+- Wiki 推断：ILPA 的敏感度与交互估计依赖校准集上的完整递归前向，循环数增大时评估成本上升，论文仅给出 O(T^2) 贪心求解复杂度而未给出端到端校准时间。
+- 可继续追问：LoopLM 的量化误差为什么不能像前馈 Transformer 那样按层局部校准？
+- 可继续追问：CLDC 的正交旋转与通道重排如何在不破坏参数共享的前提下改善激活量化？
+- 可继续追问：ILPA 的 Shapley 式敏感度与交互项相比均匀或局部敏感度分配，优势来自哪里？
+
+## [[Papers/2610.16427\|Resample the Answer: Where to Spend Test-Time Compute in Recursive Reasoning]]
+
+- 作者局限：PTRM 的 PPBench checkpoint 当时不公开，其论文未给出 tokenisation 与 epoch 数，本文的 PPBench checkpoint 是基于其数据管线重建训练的，可能影响跨论文比较。
+- 作者局限：GAR 继承 halting head，而该 head 漏掉 12.5% 的 PPBench 验证集失败，并可能在错误网格上结束搜索。
+- 作者局限：未在 Maze-Hard（head 对齐差）、ARC-AGI 或 TRM 以外的模型上测试 GAR。
+- 作者局限：PPBench 上的可填充掩码 M(x) 依赖按谜题类型手写的静态线索表；在 nurikabe 和 heyawake 上增益较小。
+- 作者局限：PPBench 的噪声尺度 σ* 是在所报告 split 的标签上选出的，且 golden split 仅 49 题，y 与 z 的比较及继续与重启的比较在该 split 上不具结论性。
+- Wiki 推断：实验仅覆盖 Sudoku-Extreme 与 PPBench 两类结构化谜题，且 PPBench 只报告 5 种类型，结论向其他推理任务（如 ARC-AGI、Maze-Hard）的外推未被验证。
+- Wiki 推断：GAR 的效果依赖 halting head 的判别质量；在 head 对齐较差的基准上，门控可能漏掉失败或在错误网格上提前停止。
+- Wiki 推断：PPBench 上的可填充单元掩码需要按谜题类型手工指定，这限制了方法在无显式线索结构的新任务上的直接迁移。
+- Wiki 推断：与 PTRM 的比较基于作者自行重建的 checkpoint，跨论文的绝对精度对比只能视为指示性。
+- 可继续追问：TRM 中 y 与 z 的更新频率和读取方式有何不同，这如何解释重采样 y 比重采样 z 更有效？
+- 可继续追问：GAR 的 harness 中门控、停止规则与 fallback 各自起什么作用，为什么它们能保证不丢失已解谜题？
+- 可继续追问：在 PPBench 上 GAR 的增益为何小于 Sudoku-Extreme，作者用哪些测量差异来解释这一差距？
+
+## [[Papers/2610.17877\|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]
+
+- 作者局限：实验范围限于类别条件 ImageNet、SiT 骨干与 DINOv2 监督。
+- 作者局限：有用深度存在有限最优，且 FID 改善常伴随召回下降。
+- 作者局限：尚不能在生成扫描之外选择深度，这是自然的下一步。
+- 作者局限：等步数的不同视界或监督方法之间训练 FLOPs 并不匹配。
+- 作者局限：原始产物显示不同运行的世界大小或每 GPU batch 不同，因此不是匹配噪声的配对比较；恢复分支跳过已完成 batch 的采样器，不能笼统声称恢复与不中断生成逐位一致。
+- 作者局限：L/2 主结果曲线仅以四位小数的服务器摘要 Markdown 提供，其原始指标/配置 JSON 尚未纳入证据集。
+- 作者局限：未合成标准误或置信区间（单种子）。
+- 作者局限：测试的局部特征近似无法提供预测性停止规则，深度选择诊断仅用 5K 或 4,096 张图像。
+- Wiki 推断：所有主结果均为单种子、50K 样本的 FID 比较，缺少多种子方差估计，因此 4.91 与 5.34 等差异的稳定性无法从所给证据判断。
+- Wiki 推断：深度选择依赖对生成曲线的实测扫描，部署时若要为新骨干或新数据选 K_infer，仍需额外采样开销。
+- Wiki 推断：FID 改善伴随召回下降（如 XL/2 从 0.6347 降到 0.5490），在强调覆盖度的生成任务上收益可能打折。
+- Wiki 推断：结论建立在 DINOv2 教师与 REG 语义 token 路径之上，若换用其他表示监督形式，共置原则是否仍成立未被验证。
+- Wiki 推断：额外推理访问增加块执行次数（B/2 从 13 到 14），论文未报告墙钟时间收益，实际加速比未知。
+- 可继续追问：LoopREG 中 K_train 与 K_infer 分别指什么？为什么增加 K_infer 不需要改变任何权重？
+- 可继续追问：论文用哪些对照（LoopSiT、LoopREPA、独立副本、位置干预）来分离“表示监督”“监督位置”“参数共享”三个因素的作用？
+- 可继续追问：如果要把 LoopREG 迁移到非 ImageNet 或非 DINOv2 监督的生成任务，根据论文的证据与局限，你会优先验证哪几个假设？
+
+## [[Papers/2610.18127\|Monitoring latent reasoning in looped language models]]
+
+- 作者局限：分析时模型运行的循环次数基本等于其训练次数，但 Huginn 因计算复杂度只跑 16 次（训练均值 32），Ouro 跑 6 次（仅训练 4 次）。
+- 作者局限：所有循环均未应用早停机制，因此研究不能说明提前截断循环时会发生什么。
+- 作者局限：对模型答案的拒绝、破碎文本或切题分类基于关键词与重复规则，这类启发式方法可能被欺骗。
+- Wiki 推断：实验仅覆盖八个已发布模型和四个家族，结论向其他循环架构或更大规模模型的推广性未经本文验证。
+- Wiki 推断：Lens 5 的答案质量由 GPT-5.6 Sol 作为评判器打分，评判器本身的偏差可能影响噪声鲁棒性结论。
+- Wiki 推断：Lens 3 的读出实验只使用 prompt token 上的真实下一 token，因此衡量的是读取能力而非解题能力。
+- 可继续追问：carry loop 与 re-read loop 在输入注入方式上的关键区别是什么？
+- 可继续追问：为什么“隐藏状态收敛”不等于“预测已经固定”？可以用哪些指标区分二者？
+- 可继续追问：如果要在实际部署中利用本文发现来节省循环 LM 的计算，你会优先检查哪些迭代信号，并如何验证其安全性？
+
+## [[Papers/2610.18174\|Looped Reasoning Finishes Earlier Than You Think]]
+
+- 作者局限：QRR 的每 LFWD 运行时间约 1.5 倍、峰值内存约 1.3 倍于 FPRM，反映复值规范等变操作与显式相位传输的额外开销。
+- 作者局限：QRR 在 Sudoku-Extreme 上的覆盖率 98.0% 低于 FPRM 的 100.0%，即并非所有样本都在上限内停止。
+- 作者局限：QRR 不假设其规范方向与其他推理器中识别的慢模式对应，对称性如何改变学习动力学是经验问题；商空间仍保留振荡模式，只是不形成孤立主导慢模式。
+- Wiki 推断：实验仅覆盖 Sudoku-Extreme、Maze-Hard、Maze-Unique、Mini-ARC 四类小规模结构化推理任务，未涉及语言建模或大规模预训练场景，结论外推需谨慎。
+- Wiki 推断：QRR 的规范等变实现依赖复值表示与逐 token 相位传输，其收益与额外计算/内存开销的权衡仅在 Sudoku-Extreme 的 A100 运行时中报告，其他任务未给出同等成本对比。
+- Wiki 推断：理论分析（定理 3.2）仅针对解根附近的局部线性化与单一慢振荡模式，未覆盖全局非线性轨迹中多个模式交互的情形。
+- 可继续追问：论文如何用 Sylvester 分解把互补状态拆成自身瞬态与慢振荡模式传输的响应？这一分解说明了什么？
+- 可继续追问：QRR 的逐 token U(1)^S 规范对称与商空间固定点残差停止准则之间是什么关系？为什么原始状态仍在运动时商状态可以已收敛？
+- 可继续追问：在 FPRM 上早期抑制振荡模式为何会降低准确率，而 QRR 的商空间方法为何能避免这一矛盾？
+
+## [[Papers/2610.18547\|Input-Conditioned Search for Efficient Test-Time Scaling of Recursive Reasoners]]
+
+- 作者局限：严格证书仅针对单独训练的小型 4×4 Sudoku 模型，大模型上的延拓结果只是数值证据。
+- 作者局限：证书覆盖临界点邻域，而非最终条件 λ=1 下不存在所有错误吸引子。
+- 作者局限：机制研究的案例计数不能估计该机制在主测试集上的普遍性。
+- Wiki 推断：主要实验集中在谜题类推理任务，尚未验证在开放域语言推理或非结构化任务上的泛化。
+- Wiki 推断：ICS 依赖任务特定的假设空间和重述变换，迁移到新任务可能需要额外设计。
+- Wiki 推断：无证书选择时仍依赖模型自身分数，其可靠性可能影响最终准确率。
+- 可继续追问：ICS 中的假设注入和保有效性重述分别如何改变递归推理器的输入和更新映射？
+- 可继续追问：为什么深度缩放和基于扰动的宽度缩放可能无法跳出错误吸引子？
+- 可继续追问：ICS 的搜索与答案选择策略如何在没有任务证书时保证返回正确答案？
+
+## [[Papers/2610.18649\|Tiny Recursive Message Passing]]
+
+- 作者局限：截断梯度的代价随图直径增大而增加，布线选择成为截断鲁棒性与跨规模迁移之间的权衡。
+- 作者局限：在 SAT 困难划分上，格模型落后于无格模型的 best-of-64 噪声 rollout。
+- 作者局限：更长的信用视界更难训练，部分配置在默认学习率下发散，需要更小的学习率。
+- Wiki 推断：实验集中在 Sudoku、Maze、N-Queens 与 SAT 四类约束满足任务，未验证在更一般的图学习任务（如分子、知识图谱）上的表现。
+- Wiki 推断：N-Queens 与 SAT 的零样本迁移依赖 factor graph 中端口数不随规模变化的特殊设计，peer graph 无法直接迁移。
+- Wiki 推断：格模型在 SAT 困难划分上不如无格模型，说明格方法的优势并非在所有难度区间一致。
+- 可继续追问：为什么在消息传递网络上直接使用分离递归会丢弃沿边传播的关键梯度？
+- 可继续追问：深监督、截断递归、自适应停机与演绎格分别解决了训练中的什么问题？
+- 可继续追问：图直径如何影响截断梯度的有效性，进而影响布线选择与跨规模迁移？
+
+## [[Papers/2610.19220\|Riding the Fixed-Point Curve: Image Classification in the Continuous Thought Machine]]
+
+- 作者局限：未回答是什么决定了固定点轨迹的形状，尤其是产生行波的相位组织。
+- 作者局限：注意力查询可预测不应被解读为注意力调度驱动固定点曲线；冻结查询时曲线大部分运动仍存在。
+- 作者局限：结果限于单一检查点、验证图像子样本与图像分类任务，其他任务是否出现类似动力学尚待检验。
+- 作者局限：平衡放大结构的功能角色仍开放；行波并非由瞬时前馈级联组织。
+- Wiki 推断：所有结论基于官方 ImageNet 检查点且不再训练，未验证从头训练或不同超参下固定点曲线与滞后是否同样成立。
+- Wiki 推断：部分分析（材料化 Jacobian、Schur 形式）样本量小（如 60 个固定点、16 张图像），统计结论的稳健性受样本规模限制。
+- Wiki 推断：7% 准确率损失与 R^2=0.98 的预测均在 ImageNet 验证子样本上测得，未报告其他数据集或更大规模模型上的复现。
+- Wiki 推断：小模型对照仅 MNIST 与 CIFAR-10 两个 D=128 模型，无法据此推断瞬态放大随规模变化的普遍规律。
+- 可继续追问：为什么冻结记忆上下文后，一次 tick 可以视为普通映射？固定点与 Jacobian 分别刻画了什么？
+- 可继续追问：谱半径小于 1 与最大奇异值大于 1 同时出现意味着什么？为什么这解释了状态滞后固定点一步？
+- 可继续追问：如果注意力查询跨图像打乱只损失 7% 准确率，那么图像特定信息主要通过什么途径影响最终分类？
+
+## [[Papers/2610.19552\|Test-Time Forecasting: Recurrent Depth Enables In-Context Dynamics Prediction]]
+
+- 作者局限：循环深度模型的训练与评估计算成本可能超过固定深度对应模型，TTF 模型因循环训练配方也不例外，而该配方似乎是实现循环缩放所必需的，尤其对 eTTF。
+- 作者局限：更复杂的内层优化算法带来更大内存开销（如 AdamW 的动量缓冲），可能阻碍 eTTF 模型扩展；iTTF 因无需 Hessian 向量积且可编译循环块而更便宜。
+- 作者局限：循环深度模型引入更多超参数，设计空间广本身构成一种局限；eTTF 还继承内层优化器和上下文预测器的复杂度。
+- 作者局限：eTTF 存在批大小依赖，且因双重反向传播无法使用 torch.compile；多于 1 层的卷积 eTTF 预测器代价过高，因此 PDE 实验选用 FNO。
+- 作者局限：理论收敛证明依赖 Koopman 不变子空间、固定未训练编码器/解码器等假设，作者承认这些假设在许多 TTF 实例表现良好的场景中可能不现实。
+- Wiki 推断：实验仅覆盖一维周期域 PDE（平流-扩散、KdV、KS）和低维 ODE（8 维 LDS、4 维 Duffing），未验证高维或复杂几何 PDE。
+- Wiki 推断：OOD 划分基于单一难度参数扫描，未测试多参数同时偏移或真实观测噪声下的泛化。
+- Wiki 推断：eTTF 的内层优化器设置（学习率、权重衰减、动量）在推理时固定为训练值，未系统评估内层超参数失配的影响。
+- Wiki 推断：KS 实验显示高波数过度注入能量，说明谱保真度在强混沌区域仍有缺口。
+- 可继续追问：为什么单个线性注意力层重复应用可以等价于对 DMD 目标做梯度下降？推导中预测空间投影 Z_ℓ = X M_ℓ^T 起了什么作用？
+- 可继续追问：iTTF 与 eTTF 在“深度即优化”的实现上有何本质区别，各自的计算与内存代价来自哪里？
+- 可继续追问：论文的风险分解三项分别对应什么误差来源，为什么作者说测试时回归风险随循环次数趋于零依赖 EDMD 的凸性与步长条件？
+
+## [[Papers/2610.19768\|Learning to Compute Is Not Learning to Retain or Reuse in Looped Transformers]]
+
+- 作者局限：全向量、块后干预不能识别唯一编码、遗忘的微观原因或通用修复方法；干预可能改变非符号特征或重启计算，下游恢复只涉及一个位置、一步与一个年龄。
+- 作者局限：范围限于一个合成执行任务族与一个主要架构，外加有限的迷宫外部检查；原始训练比较用六个配对种子，新对照只用三个，重叠检查点的重评不是独立模型复制。
+- 作者局限：采样监督仍需要中间标签；预算对照只匹配期望循环数，渐进对照只匹配前向工作量而反向工作量不同，二者都未匹配实测总 FLOPs。
+- 作者局限：有限窗口的保持不能证明隐藏状态收敛或一致的长度外推；H32 的保持不保证改善长度外推，H64 评测中没有任何条件改善所有读出。
+- 作者局限：未在新训练对照或随机预算模型上测试下游重置，因此它们的保持增益不能确立相同的下游机制。
+- Wiki 推断：主要证据来自程序生成的 Mealy 机合成任务与单一权重共享 Transformer 架构，结论向自然语言或视觉等真实任务的可迁移性尚未被本文实验覆盖。
+- Wiki 推断：外部迷宫检查只有一个检查点、每尺寸 32 个迷宫且无训练种子，架构、任务与目标同时不同，无法隔离任一因素。
+- Wiki 推断：SAMPLED-PREFIX 与 MATCHED RANDOM EXIT 的冻结延迟差异同时来自损失与训练工作量不同，不能唯一归因于某一训练因素。
+- Wiki 推断：冻结实验是探索性的，协议虽在查看结果前写定，但不是独立确认；新对照仅三个种子，统计结论为描述性而非显著性检验。
+- 可继续追问：为什么仅凭跨循环的端点准确率曲线无法区分“未计算”“未保持”和“不可复用”三种失败？本文用什么实验设计把三者分开？
+- 可继续追问：SAMPLED-PREFIX 与 FINAL-ONLY 每样例都只监督一个位置，为什么前者在 loop 64 保持 99.8% 而后者只有 22.3%？这与 ALL-PREFIX 的密集监督有何区别？
+- 可继续追问：如果逐位置停机在答案首次可读时就冻结状态，会带来什么后果？延迟两到四个循环为何能恢复，这对自适应计算的设计意味着什么？
+
+## [[Papers/2610.19975\|LatentLoop: Scaling Looped MoE Models with Asymmetric Compute Allocation]]
+
+- 作者局限：驱动非对称算力分配的残差系数不对称机制尚未被完全理解，尤其是三次与四次访问下观察到的系数模式，作者留待未来工作。
+- Wiki 推断：实验仅覆盖 1.3B–7B 参数与最多 140B 参考 token 预算，更大规模与更长训练下的收益是否保持未被验证。
+- Wiki 推断：与 SpiralFormer-L 的对比使用不同训练数据、tokenizer 与训练预算，且引用其原文报告分数，不能视为严格受控比较。
+- Wiki 推断：压缩因子仅测试 k=2/3/4，且 k=2 最优，更大压缩比或自适应压缩策略未探索。
+- Wiki 推断：下游评估仅九个基准、单一随机种子与一次评测，未报告方差或显著性检验。
+- 可继续追问：论文用什么实验证据说明两次循环访问的残差更新尺度不对称？
+- 可继续追问：LatentLoop 的均值编码器与缩放解码器分别如何实现，写回系数学到了什么模式？
+- 可继续追问：为什么作者选择共享 MoE 而解绑注意力，而不是反过来解绑 MoE？
+
+## [[Papers/2610.20951\|LEV: Thinking Fast and Deep with Looped Decision Models]]
+
+- 作者局限：研究只覆盖 1.4B–3B 的公开循环骨干，更大循环模型上的深度曲线未知。
+- 作者局限：JevBench 结果仅基于 231 个公开条目，需要更多决策基准来拓宽结论。
+- 作者局限：按需深度的成本以循环步数计，尚未转化为不同深度请求批处理下的实际墙钟时间。
+- 作者局限：延迟为单请求测量，未使用融合核、图捕获或状态缓存，优化服务留待未来工作。
+- Wiki 推断：按需深度的节省以循环步数计，且延迟测量未做批处理与状态缓存优化，因此 15%–24% 的计算节省不能直接等同于生产环境中的墙钟时间收益。
+- Wiki 推断：停止器以“与最深答案一致”为目标，对 12.6% 浅层正确而最深错误的题目无法恢复，这构成按需深度相对最深读出的精度上限。
+- Wiki 推断：实验骨干限于 1.4B–3B 的公开循环模型，且 JevBench 仅 231 个公开条目，结论向更大模型与其他决策基准的外推需谨慎。
+- 可继续追问：LEV 的指针头如何在每个循环步后把隐藏状态映射为各选项的概率，为什么所有步联合训练能让一个检查点服务任意深度？
+- 可继续追问：停止器为什么选择“与最深答案一致”而不是“答案正确”作为预测目标，阈值在无标签请求上如何确定？
+- 可继续追问：在什么条件下按需深度能胜过固定深度前沿，本文的哪些实验证据支持或限制了这一优势？
+
+## [[Papers/2610.21323\|AdaLoop: Thinking with the Vision Encoder]]
+
+- 作者局限：循环带来比参数匹配单次模型更高的训练与推理成本。
+- 作者局限：深度监督在每个深度都监督时，单次更新训练 FLOPs 约为单次 AdaLN 的 2.9 倍。
+- 作者局限：Variant A 在超出训练深度后准确率退化更明显。
+- Wiki 推断：实验仅覆盖 VisRO-Core6 六个程序化任务与四个通用 VQA 基准，未验证开放域、真实图像或需要外部知识的视觉推理。
+- Wiki 推断：循环跨度、训练深度与停止耐心等关键超参按骨干分别设定，跨架构迁移时可能需要重新调参。
+- Wiki 推断：FLOPs 为算术估计而非延迟测量，实际部署开销未给出。
+- Wiki 推断：视觉编码器权重冻结，方法未探索端到端微调视觉编码器时的表现。
+- 可继续追问：AdaLoop 中 prelude、loop body 与 coda 各自承担什么角色？
+- 可继续追问：为什么问题条件化 AdaLN 与循环是互补而非重复的机制？
+- 可继续追问：在近似匹配训练 FLOPs 时，循环与延长单次训练在任务准确率和通用能力保留上如何权衡？
+
+## [[Papers/2610.21594\|LoopAhead: Speculating Ahead for Faster Decoding in Looped Language Models]]
+
+- 作者局限：需要针对模型做适配：不同循环次数的模型中间表示与可用反馈深度不同，需为每个模型族训练草稿器并选择反馈深度与调度设置，迁移到新架构需基于开发数据重新选择。
+- 作者局限：相对无需训练的 LoopSpec，部分模型–基准对上的增益有限；草稿预测不准时，额外前瞻会引入验证计算而不足以抵消成本，调度无法完全弥补差草稿。
+- 作者局限：调度规则与预算预先固定，未随候选质量或服务负载自适应；评估为每 GPU 单请求，并发服务下的请求长度变化、GPU 负载与内存压力未覆盖。
+- Wiki 推断：实验仅在 Ouro 与 Raven 两个循环模型族、最多 32 次循环的设置上验证，未覆盖其他循环架构或更大循环深度，跨架构泛化性未知。
+- Wiki 推断：吞吐计时为单请求单 GPU 的离线测量，未报告批处理或并发服务场景下的端到端延迟与显存占用。
+- Wiki 推断：草稿器训练依赖混合域教师轨迹（9,025 条训练提示），新增了训练成本，论文未量化该训练开销相对推理收益的摊销。
+- 可继续追问：LoopAhead 的 LAD 草稿器输入由哪几部分组成，为什么它能在一次前向中预测多个未来位置而不把已选草稿 token 回灌？
+- 可继续追问：反馈引导调度中的“冲突”“保护区”“挂起与恢复”“剪枝”分别如何定义，它们如何共同限制错误分支的计算？
+- 可继续追问：论文的消融显示单独启用 LAD 可能变慢，这说明了 LAD 与调度之间怎样的互补关系？在什么条件下这种互补会失效？
+
+## [[Papers/2610.22075\|Retrofitting Recurrent Vision-Language Models from Pretrained Backbones]]
+
+- 作者局限：固定循环次数的模型只在训练深度有效，邻近深度性能下降、更远深度崩溃，缺乏测试时深度稳定性。
+- 作者局限：采样循环模型虽可在多深度工作，但性能在训练深度后饱和，未实现测试时扩展。
+- 作者局限：每个循环步保留独立 KV 缓存，使缓存为基线的 2.55×，与权重减少形成权衡。
+- 作者局限：基础视觉理解基准（GQA、POPE、TVQA、SQA）未从循环中获益，仅与基线持平。
+- Wiki 推断：全部实验只在 TinyLLaVA-1.4B 单一骨干上完成，未验证更大或不同架构 VLM 的可迁移性。
+- Wiki 推断：改造未引入任何新的视觉语言数据，增益是否依赖基座训练数据分布无法从所给证据判断。
+- Wiki 推断：与 HIVE 等更大模型不可直接比较，跨模型规模的结论仅为作者复现的基线范围内成立。
+- 可继续追问：RR-VLM 的 prelude/循环块/coda 划分与线性适配器分别解决什么问题？
+- 可继续追问：为什么三阶段训练中 S0 的文本修复比 S1 的投影器对齐更关键？
+- 可继续追问：固定循环与采样循环在测试时深度上的行为差异说明了循环模型的什么性质？
+
+## [[Papers/2610.22796\|Causal Latent Workspaces for Looped Transformers]]
+
+- 作者局限：小预算 enwik8 上条件稠密循环更强（3.8431 vs 3.8968），且工作区在该格的标准差 0.2019 大于其他小模型格，说明并非所有字节分布都领先。
+- 作者局限：门控、学习键与读取投影各自的贡献尚未分离，作者将组件消融列为后续工作。
+- 作者局限：训练时间记录包含检查点 I/O 与训练器执行的有限留出评估，因此只描述观测运行，而非受控内核吞吐测量。
+- 作者局限：作者指出需要更长训练日程评估优势是否持续，更长上下文与子词语言建模可检验该机制在不同序列表示下的表现。
+- Wiki 推断：实验仅覆盖三个字节级语料、512 上下文与 257 类字节词表，未验证子词级或更长上下文下的表现。
+- Wiki 推断：两个参数预算（约 0.918M 与 101.71M）与固定 20,000 次更新、81.92M 计分目标的日程限制了结论向更大规模或更长训练的推广。
+- Wiki 推断：工作区每轮重计算前缀摘要并物化 B×L×S×m 激活张量，其额外内存与计算开销在原文中未被系统测量，仅给出含 I/O 的训练阶段时间。
+- Wiki 推断：种子标签在不同架构间不保证相同小批量顺序，因此逐种子比较的统计强度有限。
+- 可继续追问：因果工作区的写入与读取分别如何保证不泄露未来 token？
+- 可继续追问：为什么用 sqrt(门质量和) 而不是加权平均来归一化槽记忆，这对摘要幅度意味着什么？
+- 可继续追问：在什么实验条件下工作区相对条件稠密循环的优势会消失，这对架构选择有何启示？
+
+## [[Papers/2610.23036\|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]
+
+- 作者局限：注入对定量推理的负面效应只确立了行为层面的权衡，未隔离其机制，机制可能依赖写入强度、注入位置或固定 prelude 状态与演化状态的交互。
+- 作者局限：关于随机初始化的结论不应被解读为反对随机初始化本身：评测未直接测量多起点路径独立性，也未测量超出训练所用循环深度的外推。
+- 作者局限：H/L 层级无收益的结论仅限共享模块设定，不排除 HRM-Text 那种分别参数化的 H/L 模块带来收益；该变体仍在评测中，未纳入本文比较。
+- 作者局限：作者承认循环模型的架构设计空间仍未被充分探索，需要更多受控消融；许多问题仍开放，包括循环架构与条件稀疏性的交互以及架构–系统协同设计。
+- Wiki 推断：全部受控消融集中在 730M 存储参数、112 次逻辑块执行的单一规模与单一数据配方（TxT360、8192 序列长），结论是否在更大稠密规模上成立未被验证。
+- Wiki 推断：MoE 迁移只覆盖 8B-A0.8B（展开 32B-A3B）与 500B token 一种配置，且前馈 MoE 总体仍领先，循环相对前馈的总体优势未被证明。
+- Wiki 推断：评测为十个基准上的固定提示与停止规则，未涉及长上下文、多语言或对齐/安全类评估，能力结论的适用范围有限。
+- Wiki 推断：三明治包络在知识密集与代码接口约束任务上无一致增益，说明该设计并非普适改进，需按任务类型选择。
+- 可继续追问：为什么把循环放在 prelude 与 coda 之间、而不是复用整叠块，会在数学推理上带来更大提升？
+- 可继续追问：持续输入注入为什么有利于上下文检索与代码生成，却可能损害定量推理？
+- 可继续追问：在 MoE 中冻结跨迭代的专家路由身份为何会显著降低准确率，这对循环与稀疏性的交互意味着什么？
+
+## [[Papers/2610.23302\|Look, Reason, Draw a Region: Recursive Refinement for Spatial Context Prediction]]
+
+- 作者局限：单一凸多边形无法表达孔洞或不连通的合法区域，且形状本身不能证明区域无障碍、可提供支撑或容纳特定物体，用于机器人动作还需额外几何与任务检查。
+- 作者局限：监督来自稀疏点标注导出的凸包掩码，可能不覆盖全部有效位置或跨越占用区域；点准确率与掩码重叠都不能单独证明整个预测区域物理有效。
+- 作者局限：模型规模减小不等于计算量减小：冻结编码器与重复精化步骤仍计入推理成本，且本文未测量推理速度与计算成本。
+- 作者局限：失败模式：杂乱场景中小或远物体有时无法接地，错误起源于接地阶段；预测掩码常捕捉到关系却未尊重场景上下文，可能与其他物体相交，因为目标函数未显式监督占用或避碰。
+- 作者局限：训练数据中 above 与 below 合计仅 2.36%，而基准中占 23.8%，关系覆盖不均衡可能影响性能；透视歧义也可能导致错误。
+- 作者局限：基准仅 122 个上下文问题，每个正确题约贡献 0.82 个百分点，检查点间波动较粗；验证选出的检查点 29.51% 比第 600 轮峰值 31.97% 低 2.46 个百分点。
+- 作者局限：需要训练词表外关系零样本泛化的基准超出本文评估范围；训练未使用深度信息，也未过滤低质量样本。
+- Wiki 推断：外部基线分数取自不同来源、未在统一协议下重评，提示方式、点选择与模型版本可能不同，因此表 2 的排名不宜视为严格受控比较。
+- Wiki 推断：主结果依赖单一 122 题基准与检查点选择启发式，绝对准确率（29.51%）仍偏低，且未报告多次随机种子的方差。
+- Wiki 推断：IoU 0.11、Dice 0.16 表明预测区域与标注掩码重叠有限，区域级质量证据弱于点级准确率。
+- Wiki 推断：训练仅限 Matterport3D、3RScan、ScanNetv2 的室内场景，向室外或桌面操作场景的迁移未被验证。
+- 可继续追问：Spatial-TRM 的两个递归状态 z 和 y 分别承担什么角色，一个深度递归周期内的更新顺序是怎样的？
+- 可继续追问：为什么作者认为点准确率和掩码重叠都不能单独证明预测区域有效？这与凸包监督的构造有何关系？
+- 可继续追问：如果把递归预算的三个维度分别压缩到 1，准确率会如何变化？这些结果对“递归带来增益”的解释有何限制？
+
+## [[Papers/2610.23353\|RTSM: Adapting Recursive Models to Multivariate Time-Series Classification]]
+
+- 作者局限：推理时扩展探针只覆盖 28 个数据集，EigenWorms 与 InsectWingbeat 因未在分配算力内完成而被排除。
+- 作者局限：被评测的 RTSM 检查点未使用 EqR 式随机初始化与噪声注入训练，因此这类训练能否在时间序列分类上带来类似扩展尚未验证。
+- 作者局限：状态更新幅度变小与准确率提升是精化的两个不同结果，测量只刻画状态稳定化，并未证明收敛到不动点。
+- 作者局限：架构消融比较的是参数量与计算成本不同的完整配置，因此不能把差异单独归因于某一组件。
+- 作者局限：RTSM 基准包含两种历史归一化实现（划分前在完整训练集拟合或在 80% 子集拟合），归一化拟合范围在不同历史运行与模型管线间不一致。
+- Wiki 推断：主评测只报告种子 2021 的单次结果，逐数据集结论的方差未被量化；多种子平均仅出现在 8 个数据集的消融中。
+- Wiki 推断：验证协议下只比较深度模型，五个非深度基线仅出现在 MambaSL 协议比较中，因此 72.81% 的“最高均值”限定于 17 个深度模型。
+- Wiki 推断：推理预算探针的归一化与部分历史基准运行不同，深度–宽度结论只在探针自身的预处理管线内成立。
+- Wiki 推断：权重复用带来的片上驻留与内存流量收益只是基于参数量的推算，论文未在边缘设备上实测延迟或能耗。
+- 可继续追问：RTSM 的 tokenizer 与精化模块各自承担什么角色，为什么精化模块可以不含位置编码？
+- 可继续追问：为什么作者在八个数据集上选择单状态而非 TRM/HRM 式的双状态组织，这一比较的公平性边界在哪里？
+- 可继续追问：推理时增加深度或宽度为何没有带来明显准确率提升，oracle headroom 与可实现选择器之间的差距说明了什么？
+
+## [[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion\|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
+
+- 作者局限：全层参数共享会导致明显精度下降（68.9%），因此本文只共享中间层，并非真正全隐藏层共享。
+- 作者局限：去掉 DU-loss 后 token 深度分配坍塌到前 2–3 层，说明动态深度分配对正则化高度敏感。
+- Wiki 推断：实验仅覆盖 ImageNet-1K 与 CIFAR-10/100 的图像分类，未给出检测、分割等密集预测任务的证据。
+- Wiki 推断：所有模型均从 DeiT 监督检查点初始化并微调，未报告从零训练的大规模结果（仅 CIFAR-10 150 epoch 从零训练 91.5%）。
+- Wiki 推断：FLOPs 按 224×224 统一脚本计算，未报告实际边缘设备上的延迟、内存或能耗。
+- Wiki 推断：EARR 与递归深度的收益依赖正则化系数 λ_stb、λ_du，原文未给出其敏感性分析。
+- 可继续追问：EARR 输出的深度概率如何转化为每个 token 的实际递归次数？[CLS] 为何被固定为最大深度？
+- 可继续追问：为什么作者只共享中间隐藏层而不共享 head 和 tail？消融表如何支持这一设计？
+- 可继续追问：STB-loss 与 DU-loss 分别防止什么失败模式？去掉它们后精度和 FLOPs 如何变化？
+
+## [[Papers/implicitly-defined-neural-networks-for-sequence-labeling\|Implicitly-Defined Neural Networks for Sequence Labeling]]
+
+- 作者局限：BiCG-STAB 的迭代次数没有已知上界，条件数随问题变化，因此只能经验估计序列长度与运行时间的关系。
+- 作者局限：计算代价高：隐式实验需 3–5 天，而显式实验仅 1–3 小时；作者将加速 (I − ∇_H F)^{-1} 的计算列为未来工作。
+- 作者局限：实验范围有限：仅一个真实任务（词性标注）与一个人工任务，作者计划未来扩展到其他架构与更困难、数据更丰富的应用。
+- Wiki 推断：词性标注上的领先幅度很小（97.37 对 97.33/97.28），且作者自述 97% 以上提升困难，因此该优势的稳健性在原文中未被进一步验证。
+- Wiki 推断：随机游走任务中 b=2.0 时 INN 反而略差于 b-LSTM，说明其优势依赖偏差较小、依赖更全局的设定。
+- Wiki 推断：原文只报告单次运行的准确率与误差，未给出多次重复的方差或显著性检验。
+- Wiki 推断：求解器迭代上限固定为 40，且大 n 时内层迭代常触上限，收敛质量与序列长度的关系未被系统评估。
+- 可继续追问：INN 与标准 RNN、b-LSTM 在状态依赖结构上的区别是什么？
+- 可继续追问：为什么前向求解与梯度计算都可以归结为对 (I − ∇_H F) 求逆，稀疏性在这里起什么作用？
+- 可继续追问：从随机游走与词性标注两个实验看，INN 的优势在什么条件下出现、代价是什么？
+
+## [[Papers/openreview-chaingpt\|ChainGPT: Dual-Reasoning Model with Recurrent Depth and Multi-Rank State Updates]]
 
 - Wiki 推断：实验主要基于 0.5B 和 1.5B 参数模型，未在更大规模（如 7B 以上）上验证，其可扩展性尚待证实。
 - Wiki 推断：理论证明依赖理想化条件（如无限精度、无限工作空间），实际实现中可能受数值精度和资源限制影响。
@@ -1722,7 +4165,7 @@
 - 可继续追问：SGSA 的“锚点写入 + 稀疏指针读取”机制如何解决 RNN 的状态瓶颈？
 - 可继续追问：ChainGPT 的循环深度方法如何与自适应早停结合，平衡推理深度与计算预算？
 
-## [[Papers/openreview-modr|MoDr: Mixture-of-Depth-Recurrent Transformers for Test-Time Reasoning]]
+## [[Papers/openreview-modr\|MoDr: Mixture-of-Depth-Recurrent Transformers for Test-Time Reasoning]]
 
 - 作者局限：实际部署需要高效的 KV 缓存策略，这是未来工作的关键挑战。
 - 作者局限：在极具挑战性的 Super-GPQA 基准上，MoDr 的绝对性能仍不理想，可能受限于模型规模（3.5B）和预训练语料（0.8T tokens）。
@@ -1732,3 +4175,41 @@
 - 可继续追问：MoDr 的核心思想是什么？它如何将 Huginn 的单一循环推理转变为多分支动态接力？
 - 可继续追问：MoDr 的硬门控路由和无辅助损失负载均衡分别解决了什么问题？它们如何协同工作？
 - 可继续追问：根据实验，MoDr 在哪些任务上提升显著？在哪些情况下性能可能下降？作者提出了哪些未来改进方向？
+
+## [[Papers/polymorphic-universal-transformer\|Polymorphic Universal Transformer]]
+
+- 作者局限：自适应路由与稀疏调度机制引入额外复杂度与计算开销，尤其在训练阶段，可能限制超大规模模型或实时应用中的可扩展性。
+- 作者局限：方法效果依赖稀疏衰减率、门控阈值等超参的精细调优，可能无法在不同任务或领域间最优泛化。
+- Wiki 推断：实验规模限于约 137M–500M 参数、50B–150B token 预训练，未验证更大模型或更长训练下的表现。
+- Wiki 推断：评测集中于常识、阅读理解与逻辑类基准及 ARC-AGI 1，未覆盖生成、多模态或长上下文任务。
+- Wiki 推断：摘要声称的 64.7% 计算节省未在正文表格中直接给出对应条目，其适用条件需谨慎对待。
+- Wiki 推断：深度稀疏的收益依赖幂律调度超参，跨任务迁移性尚未被系统检验。
+- 可继续追问：Power Method 类比如何解释 UT 的表示秩坍缩？
+- 可继续追问：条件稀疏子空间与 ReLU 门控如何在共享权重下产生逐步不同的算子？
+- 可继续追问：深度稀疏的幂律调度与 ℓ1 正则反馈如何共同决定计算–性能权衡？
+
+## [[Papers/towards-looped-models-done-right-part-ii\|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
+
+- 作者局限：模型最大 1.6B 参数，每个配置仅一个随机种子，消融未穷尽设计空间；更大规模与其他模型配置未测试，实际应用可行性需进一步研究。
+- 作者局限：蒸馏预填充与教师的下游差距随规模增大，作者将更好的蒸馏目标、学生架构与蒸馏 token 预算分配留作未来工作。
+- 作者局限：RL 中复用状态虽加速更新，但 rollout 生成仍占训练时间的大部分，端到端未必更快。
+- Wiki 推断：实验仅覆盖最高 1.6B 参数、单一随机种子，结论向更大规模或不同架构的外推需谨慎。
+- Wiki 推断：蒸馏预填充的精度损失随规模增大（S 1.0 分到 L 4.5 分），在大模型上该捷径的收益—代价平衡尚未验证。
+- Wiki 推断：终端 KV 共享与 rollout 状态复用的有效性依赖模型确实收敛到不动点，论文未在长形式推理或非收敛模型上系统评估。
+- 可继续追问：什么是不动点，为什么循环状态接近不动点后端点可以替代整条轨迹？
+- 可继续追问：截断反传、终端 KV 共享、蒸馏预填充和 rollout 状态复用分别利用了不动点的哪个性质？
+- 可继续追问：学习深度先验中的熵项为什么对终端 KV 共享至关重要？去掉它会发生什么？
+
+## [[Papers/universal-speech-transformer\|Universal Speech Transformer]]
+
+- 作者局限：动态深度在实验中往往偏小，因此需人为设定编码器 10、解码器 6 的最小深度，只在达到最小深度后才做动态深度计算。
+- 作者局限：最大深度 L 仍需事先设定（编码器 24、解码器 16），并非完全免调参。
+- 作者局限：去除深度嵌入的合理性建立在语音帧窗仅 25ms、信息量少于词嵌入的假设之上，属于假设性论证而非严格证明。
+- 作者局限：未来工作仅提出探索不同语言之间的计算资源差异，说明跨语言分析尚未完成。
+- Wiki 推断：实验仅覆盖 LibriSpeech 100h、Switchboard 300h、AISHELL-1 150h 三个中小规模语料，未验证大规模数据或工业级系统下的表现。
+- Wiki 推断：对比对象限于 ESPnet 基线、原始 Universal Transformer 与 [13] 的极深 Transformer，未与其他动态深度或参数共享方法（如 LayerDrop 类方法）做直接实验比较。
+- Wiki 推断：平均深度约 21 层且需设最小深度，说明“动态”幅度有限，逐时间步深度分布与计算节省的定量分析未在原文给出。
+- Wiki 推断：结论基于单一工具链（ESPnet）与固定超参配置（4 头、256 维注意力、2048 维前馈），对其他配置的稳健性未知。
+- 可继续追问：本文的停机机制如何由 p_i^j、halt_i^j 与阈值 ε 决定每个时间步的层数 N_i，整层深度 N 又为何取最大值？
+- 可继续追问：为什么作者认为逐层重复叠加位置与深度嵌入会稀释声学信息？这一论证依赖哪些关于语音帧与词嵌入的假设？
+- 可继续追问：从表 3 的两个消融结果看，去除深度嵌入与改用全隐状态更新各自贡献了多少性能，能否据此判断哪个修改更关键？

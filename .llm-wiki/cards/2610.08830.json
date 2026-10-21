@@ -1,0 +1,380 @@
+{
+  "institutions": [
+    "Center for Future Media and School of Computer Science and Engineering, University of Electronic Science and Technology of China, Chengdu 611731, China",
+    "School of Computing, Kyung Hee University, Yongin-si, South Korea",
+    "School of Computer Science and Technology, Tongji University, Shanghai 200092, China",
+    "Nota Inc., Seoul, South Korea"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Pengcheng Zheng",
+      "institutions": [
+        "Center for Future Media and School of Computer Science and Engineering, University of Electronic Science and Technology of China, Chengdu 611731, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chaoning Zhang",
+      "institutions": [
+        "Center for Future Media and School of Computer Science and Engineering, University of Electronic Science and Technology of China, Chengdu 611731, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiaxin Yan",
+      "institutions": [
+        "Center for Future Media and School of Computer Science and Engineering, University of Electronic Science and Technology of China, Chengdu 611731, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sihan Cao",
+      "institutions": [
+        "Center for Future Media and School of Computer Science and Engineering, University of Electronic Science and Technology of China, Chengdu 611731, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jianwei Zhang",
+      "institutions": [
+        "Center for Future Media and School of Computer Science and Engineering, University of Electronic Science and Technology of China, Chengdu 611731, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xudong Wang",
+      "institutions": [
+        "School of Computing, Kyung Hee University, Yongin-si, South Korea"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiaquan Zhang",
+      "institutions": [
+        "Center for Future Media and School of Computer Science and Engineering, University of Electronic Science and Technology of China, Chengdu 611731, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jewon Lee",
+      "institutions": [
+        "Nota Inc., Seoul, South Korea"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tae-Ho Kim",
+      "institutions": [
+        "Nota Inc., Seoul, South Korea"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yang Yang",
+      "institutions": [
+        "Center for Future Media and School of Computer Science and Engineering, University of Electronic Science and Technology of China, Chengdu 611731, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Heng Tao Shen",
+      "institutions": [
+        "School of Computer Science and Technology, Tongji University, Shanghai 200092, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "MoR-MLLM 把 Mixture-of-Recursions 引入多模态大模型，用共享递归块与逐 token 专家选择路由替代 Phi-2 的中间层，并配合三阶段 MoR-Tuning 与熵正则，在九个视觉语言基准上以约 86.6% 的平均 TFLOPs 降幅保持有竞争力的精度。",
+  "research_problem": {
+    "text": "多模态大模型的计算与显存开销阻碍实际部署；现有轻量路线要么参数稠密（每个 token 激活全部权重），要么如 MoE-LLaVA 那样稀疏但静态（每个 token 走固定层数），无法按 token 语义复杂度分配计算深度。作者希望把 MoR 的逐 token 自适应递归深度引入 MLLM，但直接套用会造成优化不稳定与性能退化。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract / I. Introduction",
+      "quote": "While recent efforts reduce costs by employing lightweight language backbones, existing paradigms remain computation-dense due to their static sparsity and depth allocation, which cannot adapt to the semantic complexity of each token."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "采用基于自注意力的循环机制减少参数冗余",
+      "limitation": "采用固定递归深度，计算低效且对语义复杂 token 表达不足",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "II. Related Work - A. Recursive Models",
+        "quote": "However, both methods adopt a fixed recursion depth, resulting in inefficient computation and insufficient expressiveness for semantically complex tokens."
+      }
+    },
+    {
+      "work": "Looped Transformers",
+      "approach": "优化递归循环以更好模拟迭代推理算法",
+      "limitation": "同样为固定递归深度，无法按 token 复杂度动态调整",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2311.12424",
+      "evidence": {
+        "page": 2,
+        "section": "II. Related Work - A. Recursive Models",
+        "quote": "Looped Transformers [24] optimize recursive loops to better simulate iterative reasoning algorithms. However, both methods adopt a fixed recursion depth"
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers",
+      "approach": "引入 LoRA 适配器放松键值缓存中的递归约束",
+      "limitation": "递归深度仍是静态的，不能动态适应 token 复杂度",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 2,
+        "section": "II. Related Work - A. Recursive Models",
+        "quote": "Nevertheless, the recursion depth in these models remains static and cannot adapt dynamically to token complexity."
+      }
+    },
+    {
+      "work": "RecursiveVLM",
+      "approach": "把递归 Transformer 扩展到多模态理解",
+      "limitation": "采用固定递归深度加单调递归损失，而非 token 自适应路由",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.09080",
+      "evidence": {
+        "page": 2,
+        "section": "II. Related Work - A. Recursive Models",
+        "quote": "Concurrently, RecursiveVLM [27] also extends recursive Transformers to multimodal understanding, yet it adopts a fixed recursion depth coupled with a monotonic recursion loss, rather than token-adaptive routing."
+      }
+    },
+    {
+      "work": "MoE-LLaVA",
+      "approach": "首个把 MoE 路由引入多模态 LLM，按 token 条件激活部分专家",
+      "limitation": "稀疏性仍是静态的：每个 token 经过固定层数，深度在预定范围内决定",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "I. Introduction",
+        "quote": "Parameter-sparse models like MoE-LLaVA [21] alleviate this burden by conditionally activating only a subset of experts, yet their sparsity is still static: each token traverses a fixed number of layers, and the decision is made within a pre-determined depth."
+      }
+    },
+    {
+      "work": "参数稠密轻量 MLLM（MiniCPM-V、MobileVLM）",
+      "approach": "采用紧凑架构与更小 LLM 降低开销",
+      "limitation": "推理时全部参数激活，每个 token 无论语义复杂度都占用全部参数",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "I. Introduction",
+        "quote": "However, dense models remain inherently inefficient, since each token engages all parameters regardless of its semantic complexity."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构替换：保留首尾两层 Transformer，把中间 n-2 层均分为 m 组，每组替换为一个 MoR 块；每个 MoR 块含共享 Transformer 子模块 M(·) 与轻量线性+sigmoid 路由器 r(·)。",
+      "evidence": {
+        "page": 4,
+        "section": "III-B. MoR-MLLM Architecture and Adaptive Recursion",
+        "quote": "The remaining intermediate n -2 layers are evenly divided into m groups, and each group is replaced by a single MoR block."
+      }
+    },
+    {
+      "point": "采用专家选择路由：每步由路由器给出标量门控 λ，仅当 λ 超过该步路由信号的 β 分位数时 token 才进入共享子模块，否则隐状态保持不变；递归最多 S 步。",
+      "evidence": {
+        "page": 4,
+        "section": "III-B. MoR-MLLM Architecture and Adaptive Recursion",
+        "quote": "We adopt the expert-choice variant, which has been shown to yield superior performance as it stabilizes optimization by decoupling routing decisions across recursion steps and allows token-wise adaptive depth selection without early commitment [22]."
+      }
+    },
+    {
+      "point": "三阶段 MoR-Tuning：Stage I 投影预热（仅对齐视觉特征，不启用 MoR）；Stage II 路由器预热（用分组共享策略初始化 M(·)，联合训练共享模块与路由器，路由器加负偏置鼓励浅递归）；Stage III 联合微调（解冻共享模块，结合 LoRA，并加入熵正则）。",
+      "evidence": {
+        "page": 2,
+        "section": "III-C. Three-Stage Recursive Adaptation",
+        "quote": "MoR-Tuning decouples these objectives through projection warm-up, joint adaptation of the grouped-shared recursive modules and routers, and end-to- end multimodal fine-tuning."
+      }
+    },
+    {
+      "point": "损失函数：总目标为任务损失加熵正则项，熵正则最大化每个 token 深度分配分布的熵，防止所有 token 塌缩到同一深度。",
+      "evidence": {
+        "page": 5,
+        "section": "III-D. Loss Functions",
+        "quote": "To prevent degenerate routing distributions where all tokens are assigned to the same depth, we encourage lower negative entropy, i.e., maximize the entropy, in the router’s output distribution: $$ \\mathcal {L} _ {\\mathrm{ent}} = \\frac {1}{T} \\sum_ {i = 1} ^ {T} \\sum_ {k = 1} ^ {S} \\pi (k \\mid x _ {i}) \\log \\pi (k \\mid x _ {i}),\\tag{12} $$ where $T$ is the total number of tokens, S is the maximum recursion depth (ablated in Section IV-D1b), and $\\pi ( k \\mid x _ { i } )$ is the router probability of assigning token $x _ { i }$ to depth k."
+      }
+    },
+    {
+      "point": "视觉与文本 token 拼接后共用同一个路由器，不按模态拆分路由规则，由路由器基于演化中的隐表示逐步决策。",
+      "evidence": {
+        "page": 11,
+        "section": "IV-D. Routing Behavior Analysis",
+        "quote": "MoR-MLLM does not explicitly assign different routing rules to visual and textual tokens. Instead, the shared router makes step-wise decisions from their evolving hidden representations"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相对 LLaVA-1.5-7B，在五个基准上平均降低 TFLOPs 86.6%、显存 54.1%、首 token 延迟 54.5%，吞吐提升 153.8%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "IV-C. Quantitative Analysis - Inference Efficiency",
+        "quote": "On average, MoR-MLLM reduces TFLOPs, memory usage, and latency by 86.6%, 54.1%, and 54.5%, respectively, while improving throughput by 153.8%."
+      }
+    },
+    {
+      "point": "训练效率：预训练加微调共 65 GPU 小时，相比 LLaVA 与 IMP 分别减少约 48% 与 24%，且训练阶段显存占用最低。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "IV-C. Quantitative Analysis - Training Efficiency",
+        "quote": "In total, its pre-training and fine-tuning require only 65 GPU hours, representing reductions of approximately 48% and 24% compared with LLaVA [42] and IMP [44], respectively."
+      }
+    },
+    {
+      "point": "受控对比显示同等视觉编码器、投影层、Phi-2 骨干与训练配置下，MoR-MLLM 以 0.61 TFLOPs 接近稠密基线 2.40 TFLOPs 的性能，并全面优于固定深度递归基线，说明收益主要来自 token 自适应递归。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "IV-D5. Controlled Attribution of the MoR Mechanism",
+        "quote": "These controlled results show that the performance–efficiency gains primarily arise from tokenadaptive recursion rather than changes to the vision encoder, projector, or language backbone."
+      }
+    },
+    {
+      "point": "作者声称是首个基于 MoR 的计算稀疏 MLLM，并声称在九个基准上取得性能与效率的 SoTA 折中。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "I. Introduction - Contributions",
+        "quote": "• We present MoR-MLLM, the first MoR-based computation-sparse MLLM, which integrates recursive parameter sharing and adaptive per-token recursion routing mechanisms for efficient MLLMs."
+      }
+    },
+    {
+      "point": "路由行为分析显示计算按语义相关性非均匀分配：GQA 上视觉 token 平均递归深度 13.3、文本 8.4；低置信度样本获得更深递归（13.6 对 10.9）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "IV-D7. Routing Behavior Analysis",
+        "quote": "On GQA, the average recursion depths of visual and textual tokens are 13.3 and 8.4, respectively, indicating that substantially more computation is allocated to visual representations."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "效率对比：以 LLaVA-1.5-7B 为参照，在 MME、MMB、POPE、GQA、TextVQA 上比较 TFLOPs、延迟、显存、吞吐，基线含 IMP-3.1B、Qwen2-VL-2B、InternVL2-2B、FlashSloth-HD-3.2B。",
+      "result": "MoR-MLLM-2.7B 平均 0.61 TFLOPs、0.05 延迟、7.2 GB 显存、16.5 吞吐；各任务 TFLOPs 降幅 79.4%–90.5%，TextVQA 降幅最小。",
+      "evidence": {
+        "page": 6,
+        "section": "Table I / Inference Efficiency",
+        "quote": "Compared with LLaVA-1.5-7B, MoR-MLLM reduces TFLOPs by 84.6%, 89.1%, 89.8%, 90.5%, and 79.4% on MME, MMBench, POPE, GQA, and TextVQA, respectively."
+      }
+    },
+    {
+      "setting": "精度对比：9 个基准（POPE、MME、MMB、MM-Vet、SEED、MathVista、GQA、SQA、DocVQA），仅用 2.2M 训练样本，对比 LLaVA-1.5、LLaVA-NeXT、Eagle-X5、MiniCPM-V-2、InternVL 系列、Qwen2-VL/2.5-VL、FlashSloth、MoE-LLaVA 等。",
+      "result": "GQA 62.3 与 SEED 72.7 为最佳，DocVQA 89.2 排名第二；作者指出幻觉检测、识别与专门数学知识类任务受视觉编码器与分辨率约束，递归收益有限。",
+      "evidence": {
+        "page": 7,
+        "section": "Table II / IV-C2",
+        "quote": "Trained on only 2.2M samples, it attains the best performance on GQA and SEED, and ranks second on DocVQA."
+      }
+    },
+    {
+      "setting": "路由策略消融：token-choice、仅视觉、仅文本、分模态路由器与共享专家选择路由，在相同骨干、训练流程与计算预算下比较。",
+      "result": "共享专家选择路由最优（GQA 62.3、POPE 87.7、MME 1798.0、MMB 69.9），token-choice 最低（60.8/86.9/1746.5/66.7）。",
+      "evidence": {
+        "page": 9,
+        "section": "Table VIII / IV-D4",
+        "quote": "As shown in Table VIII, expert-choice routing achieves 62.3 on GQA, 87.7 on POPE, 1798.0 on MME, and 69.9 on MMBench, outperforming token-choice routing, which obtains 60.8, 86.9, 1746.5, and 66.7, respectively."
+      }
+    },
+    {
+      "setting": "训练策略消融：Stage I 后、Stage I–II 后、单阶段联合训练（有/无熵正则）与完整 MoR-Tuning，总优化步数均为 60K。",
+      "result": "完整 MoR-Tuning 加熵正则最优（62.3/87.7/1798.0/69.9），单阶段无熵正则为 60.9/86.9/1748.6/66.1，说明增益来自分阶段解耦而非更多训练。",
+      "evidence": {
+        "page": 9,
+        "section": "Table VI / IV-D2",
+        "quote": "Since the compared one-stage and staged variants use the same total training budget, the consistent improvements demonstrate that the main gains arise from progressively decoupling visual–language alignment, recursive routing adaptation, and downstream multimodal specialization, rather than merely from additional training."
+      }
+    },
+    {
+      "setting": "超参消融：λ_ent ∈ {0.10,0.30,0.50}、分组数 m ∈ {3,5,10}、最大递归深度 S ∈ {8,16,24,32,48}、路由阈值 P_β ∈ {60,70,80,90}。",
+      "result": "λ_ent=0.10、m=5、S=32、P_β=80 最优；S 增至 48 无额外收益且显存从 7.20 GB 升至 8.59 GB；P_β=80 对应稀疏度 0.62。",
+      "evidence": {
+        "page": 8,
+        "section": "Table III–V / IV-D1",
+        "quote": "Increasing S further to 48 does not yield additional improvements, with corresponding results of 77.4, 61.2, and 65.5, while GPU memory increases from 7.20 GB to 8.59 GB."
+      }
+    },
+    {
+      "setting": "初始化消融：均值初始化与分组共享初始化对比。",
+      "result": "分组共享全面更优，MME 从 1744.1 提升到 1798.0。",
+      "evidence": {
+        "page": 9,
+        "section": "Table VII / IV-D3",
+        "quote": "Grouped sharing improves performance across all four benchmarks, increasing GQA from 61.8 to 62.3, POPE from 87.4 to 87.7, MME from 1744.1 to 1798.0, and MMBench from 69.5 to 69.9."
+      }
+    },
+    {
+      "setting": "骨干泛化：把同一 MoR-Tuning 与路由机制用于 LLaMA-3.1-8B。",
+      "result": "推理计算从 6.95 降至 1.77 TFLOPs，性能接近稠密 LLaMA-3.1-8B（GQA 64.5 对 64.7）。",
+      "evidence": {
+        "page": 10,
+        "section": "Table X / IV-D6",
+        "quote": "As shown in Table X, MoR-MLLM reduces inference computation from 6.95 to 1.77 TFLOPs while maintaining performance close to the dense LLaMA-3.1-8B counterpart."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "作者指出自适应递归的收益随任务而异：在由幻觉检测、视觉文本识别或专门数学知识主导的基准上，性能更多取决于视觉编码器、输入分辨率与任务特定监督，而这些并非 MoR 机制直接修改的部分。",
+      "evidence": {
+        "page": 7,
+        "section": "IV-C2. Performance Evaluation Against Recent MLLMs",
+        "quote": "In contrast, performance on benchmarks dominated by hallucination detection, visual-text recognition, or specialized mathematical knowledge depends more strongly on the visual encoder, input resolution, and task-specific supervision, which are not directly modified by the MoR mechanism."
+      }
+    },
+    {
+      "point": "作者承认方法学贡献不在递归参数共享或自适应路由本身（二者继承自原始 MoR），而在于多模态适配与优化框架。",
+      "evidence": {
+        "page": 2,
+        "section": "I. Introduction",
+        "quote": "Importantly, the methodological contribution of MoR-MLLM does not lie in recursive parameter sharing or adaptive routing individually, which are inherited from the original MoR framework."
+      }
+    },
+    {
+      "point": "作者指出直接同时把 LLM 转为 MLLM 并引入递归稀疏会导致优化不稳定与严重性能退化，因此需要三阶段训练来规避。",
+      "evidence": {
+        "page": 1,
+        "section": "I. Introduction",
+        "quote": "We observe that simultaneously converting an LLM into an MLLM while introducing recursive sparsity often causes optimization instability and severe performance degradation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：精度对比中 MoR-MLLM 为 3.6B 参数、2.2M 训练样本，而部分对比基线（如 InternVL2、Qwen2-VL）使用更大规模数据，跨模型精度比较受数据规模与训练配方差异影响，原文未给出数据量对齐的受控精度对比。",
+    "Wiki 推断：效率指标（TFLOPs、延迟、吞吐）在八张 RTX 4090 上测得，未报告其他硬件或批大小下的表现，实际部署收益可能随硬件与负载变化。",
+    "Wiki 推断：最大递归深度 S=32 与阈值 P_β=80 为固定上界，最坏情况计算预算仍由 S 决定，原文未讨论极端长序列或高分辨率输入下的显存峰值。",
+    "Wiki 推断：路由行为分析基于 GQA、MMBench、TextVQA 三个基准的统计，未覆盖全部九个基准，路由规律在其他任务上的普适性原文未明确说明。"
+  ],
+  "concepts": [
+    "Mixture-of-Recursions",
+    "Multimodal Large Language Model",
+    "Expert-choice routing",
+    "Token-adaptive recursion",
+    "Entropy regularization",
+    "MoR-Tuning"
+  ],
+  "research_questions": [
+    "如何把逐 token 自适应递归深度稳定地引入多模态大模型，同时保持视觉语言对齐？",
+    "token 级递归稀疏相比参数稠密与静态稀疏（MoE）能带来多大的计算与显存节省？",
+    "共享路由器在视觉与文本 token 上会学到怎样的差异化递归深度分配？"
+  ],
+  "study_questions": [
+    "MoR 块中专家选择路由与 token 选择路由在决策时机和计算分配上有何本质区别？",
+    "为什么三阶段 MoR-Tuning 比单阶段联合训练效果更好？各阶段分别解决了什么优化问题？",
+    "熵正则项如何防止路由器塌缩？若去掉它，路由深度分布与精度会如何变化？"
+  ],
+  "audit_notes": [
+    "作者单位映射已按原文修正：Jiaquan Zhang 与 Yang Yang 归入电子科技大学（原文第1页脚注），Jewon Lee 与 Tae-Ho Kim 归入 Nota Inc.，Heng Tao Shen 归入同济大学，Xudong Wang 归入庆熙大学。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在原文对应页码与章节中找到。",
+    "wiki_limitations 均为基于原文的跨论文比较推断，已标注为 Wiki 推断，未混入作者声称。"
+  ],
+  "audit_issues": []
+}

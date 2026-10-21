@@ -1,0 +1,327 @@
+{
+  "institutions": [
+    "University of Tubingen, Tubingen AI Center",
+    "KE:SAI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Madhav Iyengar",
+      "institutions": [
+        "University of Tubingen, Tubingen AI Center"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Andreas Geiger",
+      "institutions": [
+        "University of Tubingen, Tubingen AI Center",
+        "KE:SAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hilde Kühne",
+      "institutions": [
+        "University of Tubingen, Tubingen AI Center"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出首个面向预训练视觉语言模型的“先剪枝再循环”改造方案：删除语言骨干中间层、循环执行剩余层并用线性适配器注入前序表示，再以三阶段恢复训练与蒸馏恢复性能，在 TinyLLaVA-1.4B 上以少 23.3% 语言参数取得 58.13 的平均分（基线 55.80）。",
+  "research_problem": {
+    "text": "现有视觉语言模型的测试时算力扩展多依赖思维链、潜在推理 token、候选搜索或测试时强化学习，每个生成 token 都需完整前向并扩展上下文，推理成本高；深度循环可把算力花在迭代层块而非生成 token 上，但现有循环 VLM 要么从循环语言模型事后加视觉骨干，要么不剪枝直接循环已有 VLM。本文研究第三种路线：对预训练 VLM 做剪枝后再安装循环，复用已有权重而非从头预训练循环模型。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "These methods usually come with higher inference costs as each generated token requires a full forward pass and expands the context window."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Huginn / Ouro / Loopie 等从头训练的循环语言模型",
+      "approach": "Huginn 将模型分为 prelude、循环块与 coda；Ouro 循环全部层；Loopie 逐层循环。",
+      "limitation": "三者均从头训练，没有任何已有模型预初始化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "In all three cases, the model is trained from scratch without any pre-initialization by existing models."
+      }
+    },
+    {
+      "work": "HIVE（在预训练循环语言模型 Huginn-3.5B 上加视觉编码器）",
+      "approach": "在预训练循环语言模型上附加 InternViT-300M 视觉编码器，用 6.5M 样本三阶段训练。",
+      "limitation": "基于显著更大的模型、训练样本约为本文五倍，无法与其 checkpoint 直接比较；本文改为复现其流程作为基线。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "As such HIVE is based on a significantly larger model and trained on five times more training samples than the proposed model, preventing a direct comparison to those checkpoints."
+      }
+    },
+    {
+      "work": "RecursiveVLM、ReLoop-UME（不剪枝直接循环预训练 VLM）",
+      "approach": "在预训练 VLM 上循环层，参数量近乎不变。",
+      "limitation": "不减少参数；本文走剪枝后再循环的路线以降低参数足迹。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.28751",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Current works either loop layers of a pretrained VLM without pruning, with a near-constant number of parameters (Xu et al., 2026; Wang et al., 2026), or build one on a natively recurrent language backbone (Zhang et al., 2026)."
+      }
+    },
+    {
+      "work": "McLeish et al. (2025) 的文本循环改造",
+      "approach": "删除 TinyLlama-1.1B 第 4–9 层，得到 4/8/4 分配并经线性适配器循环。",
+      "limitation": "仅在纯文本设置中改造；本文将其扩展到视觉语言并指出循环层只能贡献存储层容量的一部分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.07384",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "we take inspiration from McLeish et al. (2025), who drop layers 4 to 9 of TinyLlama-1.1B to obtain a 4/8/4 layer allocation looped through a linear adapter."
+      }
+    },
+    {
+      "work": "Shen et al. (2026) 的剪枝加小循环块 VLA",
+      "approach": "剪枝 VLM 并循环一个小块用于机器人动作策略。",
+      "limitation": "处于根本不同的领域，且其剪枝变体缺少仅剪枝的基线。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "the pruned variant of Shen et al. (2026) lacks a prune-only baseline"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "模型手术：把语言模型 m 层划分为 p+d+b+c 四组，删除中间 d 层，得到 prelude P、循环块 B 与 coda C；改造模型为 F^{r}_{p/b/c}=C∘(B∘A)^r∘P，每个 token 经过 p+rb+c 层但只存储 p+b+c 个不同层。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 RETROFITTING EXISTING VLMS",
+        "quote": "Note that every input token traverses mr = p + rb + c layers, but the model stores only p + b + c distinct layers."
+      }
+    },
+    {
+      "point": "线性适配器：把循环块输出 s 与 prelude 上下文 h 按 token 拼接成双维度，再用学习到的 W∈R^{H×2H} 压回原维度；首次循环的 s0 从正态分布采样。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 RETROFITTING EXISTING VLMS",
+        "quote": "The prelude $P$ computes a context h from the token input u as $h = P ( u )$ The adapter A then concatenates the tokens of the recurrent block output s with the tokens of prelude context h, resulting in the same number of tokens with double dimension, and then compresses the tokenwise concatenated representation back to the original dimension H through a learned linear layer $W \\in \\mathbb { R } ^ { H \\times 2 H }$ (McLeish et al., 2025)."
+      }
+    },
+    {
+      "point": "循环次数可训练为固定常数 r，或按对数正态泊松分布逐步采样（均值 r̄）；推理时可独立设定。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 RETROFITTING EXISTING VLMS",
+        "quote": "During training, it can be defined in two ways: (1) as a constant, defining the model F r, or (2) as a per-step sample from a log-normal Poisson distribution (Geiping et al., 2025) with mean ¯r, defining the model F ˜r."
+      }
+    },
+    {
+      "point": "三阶段恢复训练：S0 仅用文本数据修复剪枝后的语言骨干；S1 仅重训视觉-语言投影器恢复图文对齐；S2 用视觉指令数据端到端微调，并按比例交错文本批次。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 TRAINING STRATEGY",
+        "quote": "We propose a three-stage curriculum that restores the VLM and trains the adapter: First, in stage S0 we focus on repairing by training only the pruned language backbone on text-only data, freezing all other components."
+      }
+    },
+    {
+      "point": "知识蒸馏：以原始未剪枝模型为教师，损失为 (1−λ)L_CE + λτ²KL(softmax(F/τ)‖softmax(F^r/τ))，在 S0 与 S2 使用，防止语言骨干偏离投影器已对齐的表示。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 TRAINING STRATEGY",
+        "quote": "To this end, we incorporate a distillation term at stage S0 training, using the original, unpruned baseline model F as the teacher to limit the drift of the pruned, recurrent model F r and to allow an easier realignment in stage S1: L = (1 −λ) LCE + λ τ 2 KL \u0000 softmax(F/τ) softmax(F r/τ) \u0001 ."
+      }
+    },
+    {
+      "point": "具体配置：在 TinyLLaVA-1.4B 上删除第 4–9 层（d=6），得到 4/8/4 分配，固定 r=6，等效深度 56 层；语言模型含适配器 844.4M 参数（原 1,100.3M，−23.3%），适配器为 8.4M 的单线性层。",
+      "evidence": {
+        "page": 5,
+        "section": "4 IMPLEMENTATION DETAILS",
+        "quote": "After surgery, the language model including the adapter contains 844.4M parameters compared to the 1,100.3M of the language backbone of the base model (−23.3%)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "改造后的循环 VLM 平均分 58.13，高于同数据恢复训练的未剪枝基线 55.80，同时语言参数少 23.3%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 COMPARISON TO BASELINES",
+        "quote": "Compared to that, the proposed RR-VLM model is able to outperform all baseline models on average by at least 2.3 pp."
+      }
+    },
+    {
+      "point": "增益来自循环本身而非恢复训练：仅剪枝单次前向模型 F^1 平均 52.41，明显低于循环版本。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 COMPARISON TO BASELINES",
+        "quote": "Model LM (B) GQA POPE TVQA SQA MMB RWQA SEED AI2D CV2D Avg Baseline TinyLLaVA-1.4B 1.10 57.6 85.1 46.7 59.6 49.7 45.4 54.1 39.4 38.6 52.91 Baselines, no recurrence Baseline+(S1, S2) 1.10 59.9 86.9 45.5 57.8 55.6 47.3 59.8 41.3 43.4 55.27 Baseline+(S0, S1, S2) 1.10 60.4 86.7 47.3 60.2 55.5 46.4 60.4 43.2 42.2 55.80 Baseline(pruned)+(S0, S1, S2) (F 1) 0.84 58.0 86.1 37.7 50.3 48.6 47.6 58.3 38.1 47.1 52.41 Converted recurrent LM (McLeish et al., 2025) Recurrent LM+ViT+(S1, S2) 0.84 58.8 86.3 41.5 52.5 52.7 50.6 60.7 43.6 53.7 55.59 Pruned and looped (ours) RR-VLM F 6 4/8/4 0.84 59.2 86.7 47.7 59"
+      }
+    },
+    {
+      "point": "直接改造预训练 VLM 优于把预训练循环语言模型事后转成 VLM（后者平均 55.59）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 COMPARISON TO BASELINES",
+        "quote": "Model LM (B) GQA POPE TVQA SQA MMB RWQA SEED AI2D CV2D Avg Baseline TinyLLaVA-1.4B 1.10 57.6 85.1 46.7 59.6 49.7 45.4 54.1 39.4 38.6 52.91 Baselines, no recurrence Baseline+(S1, S2) 1.10 59.9 86.9 45.5 57.8 55.6 47.3 59.8 41.3 43.4 55.27 Baseline+(S0, S1, S2) 1.10 60.4 86.7 47.3 60.2 55.5 46.4 60.4 43.2 42.2 55.80 Baseline(pruned)+(S0, S1, S2) (F 1) 0.84 58.0 86.1 37.7 50.3 48.6 47.6 58.3 38.1 47.1 52.41 Converted recurrent LM (McLeish et al., 2025) Recurrent LM+ViT+(S1, S2) 0.84 58.8 86.3 41.5 52.5 52.7 50.6 60.7 43.6 53.7 55.59 Pruned and looped (ours) RR-VLM F 6 4/8/4 0.84 59.2 86.7 47.7 59"
+      }
+    },
+    {
+      "point": "作者声称这是首个在 VQA 上评估的预训练 VLM“先剪枝再循环”改造。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "To the best of our knowledge, this work presents the first prune-then-loop retrofit of a pretrained VLM evaluated on VQA."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "九个基准（GQA、POPE、TVQA、SQA、MMB、RWQA、SEED、AI2D、CV2D），VLMEvalKit 评测；基线包括原始 TinyLLaVA-1.4B、未剪枝+ (S1,S2)、未剪枝+ (S0,S1,S2)、剪枝不循环 F^1、循环 LM+ViT。",
+      "result": "RR-VLM F^6_{4/8/4} 平均 58.13，未剪枝基线 55.80，原始模型 52.91，剪枝不循环 52.41，循环 LM+ViT 55.59；增益集中在推理型基准，基础视觉理解与基线持平。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 COMPARISON TO BASELINES",
+        "quote": "Model LM (B) GQA POPE TVQA SQA MMB RWQA SEED AI2D CV2D Avg Baseline TinyLLaVA-1.4B 1.10 57.6 85.1 46.7 59.6 49.7 45.4 54.1 39.4 38.6 52.91 Baselines, no recurrence Baseline+(S1, S2) 1.10 59.9 86.9 45.5 57.8 55.6 47.3 59.8 41.3 43.4 55.27 Baseline+(S0, S1, S2) 1.10 60.4 86.7 47.3 60.2 55.5 46.4 60.4 43.2 42.2 55.80 Baseline(pruned)+(S0, S1, S2) (F 1) 0.84 58.0 86.1 37.7 50.3 48.6 47.6 58.3 38.1 47.1 52.41 Converted recurrent LM (McLeish et al., 2025) Recurrent LM+ViT+(S1, S2) 0.84 58.8 86.3 41.5 52.5 52.7 50.6 60.7 43.6 53.7 55.59 Pruned and looped (ours) RR-VLM F 6 4/8/4 0.84 59.2 86.7 47.7 59"
+      }
+    },
+    {
+      "setting": "训练阶段消融（表 2）。",
+      "result": "去掉 S0 平均降 3.68 pp（CV2D −7.3、MMB −6.8、AI2D −4.6）；去掉 S1 降 1.28 pp。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 ABLATIONS",
+        "quote": "We find that S0 is crucial to the recovery training, as removing it reduces the performance of the resulting model by 3.68 pp on average."
+      }
+    },
+    {
+      "setting": "层分配消融，固定等效深度 56 层，7.5B S0 文本 token 预算。",
+      "result": "4/8/4（r=6）55.75 优于 4/6/4（r=8）54.15 与 6/4/6（r=11）52.56，即同等算力下更大的循环块更好。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 ABLATIONS",
+        "quote": "Namely, the 4/8/4 allocation outperforms a 6/4/6 allocation at r=11 by 3.19 pp."
+      }
+    },
+    {
+      "setting": "适配器消融（4/6/4，r=6）。",
+      "result": "线性适配器 55.02 最佳；无适配器 54.29；Parcae 适配器 53.76；门控适配器 52.98。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 ABLATIONS",
+        "quote": "3) achieves the highest performance."
+      }
+    },
+    {
+      "setting": "循环方式消融（4/6/4）。",
+      "result": "块级循环 r=6 为 55.02，逐层循环 r=2 为 52.19、r=6 为 49.62。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 ABLATIONS",
+        "quote": "(a) Layer allocation, 56 layers (b) Adapter, 4/6/4, r=6 (c) Looping variant, 4/6/4 6/4/6, r=11 52.56 4/6/4, r=8 54.15 4/8/4, r=6 55.75 per-layer looping, r=2 52.19 per-layer looping, r=6 49.62 block looping, r=6 55.02 A∅(none) 54.29 Asc 52.98 Apc 53.76 Alin 55.02 performance compared to introducing a vision encoder into a recurrent language model to create a recurrent VLM."
+      }
+    },
+    {
+      "setting": "知识蒸馏消融（表 4）。",
+      "result": "S2 蒸馏始终有益；同时用图文与纯文本蒸馏最好，比无蒸馏提升 1.48 pp（58.13 vs 56.65）；未剪枝基线同法仅得 0.25 pp。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 ABLATIONS",
+        "quote": "Overall, it shows that knowledge distillation in S2 always improves the overall performance, and that having both image-text as well as text-only data leads to the most significant improvement, improving over the undistilled version by 1.48 pp."
+      }
+    },
+    {
+      "setting": "固定深度 vs 采样深度（表 5，GQA，测试深度 r=2 到 16）。",
+      "result": "固定 r=6 的模型只在 r=6 工作（59.7），r=5 降至 43.1、r=8 降至 50.9，其余深度崩溃；采样均值 6 的模型在 r=2–16 内保持最佳值 2 pp 内，但超过训练深度不再提升，未观察到测试时扩展。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 ABLATIONS",
+        "quote": "We find that the model trained with a fixed recurrence only works at the depth it was trained for, degrades at the neighbouring depths and collapses beyond r=8 or below r=5."
+      }
+    },
+    {
+      "setting": "推理时 KV 缓存共享（表 6）。",
+      "result": "n=6 平均 58.13（缓存 2.55×）；n=3 为 57.38（1.45×）；n=1 为 52.70（0.727×，代价 5.43 pp）；训练时启用共享也仅部分弥补（键共享 −0.73 pp，键值共享 −2.94 pp）。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 ABLATIONS",
+        "quote": "With n=3 the cache shrinks to 1.45× that of the base model at a cost of 0.75 pp, and with n=1 it shrinks to 0.727×, below the base model itself, at a cost of 5.43 pp."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "固定循环次数的模型只在训练深度有效，邻近深度性能下降、更远深度崩溃，缺乏测试时深度稳定性。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 ABLATIONS",
+        "quote": "We therefore find that a fixed recurrence model is the less expensive approach to train a recurrent VLM, but it comes at the price of test-time stability to varying recurrences."
+      }
+    },
+    {
+      "point": "采样循环模型虽可在多深度工作，但性能在训练深度后饱和，未实现测试时扩展。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 ABLATIONS",
+        "quote": "its performance saturates and does not improve beyond the trained depth. Consequently, we do not observe test-time scaling."
+      }
+    },
+    {
+      "point": "每个循环步保留独立 KV 缓存，使缓存为基线的 2.55×，与权重减少形成权衡。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 ABLATIONS",
+        "quote": "Since every pass through the recurrent block keeps its own keys and values, our model holds 2.55× the KV cache of the base model, in line with the 56 against 22 traversed layers per token, while it stores 18.1% fewer weights and outperforms it (Table 1)."
+      }
+    },
+    {
+      "point": "基础视觉理解基准（GQA、POPE、TVQA、SQA）未从循环中获益，仅与基线持平。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 COMPARISON TO BASELINES",
+        "quote": "Analyzing the performance per dataset, we see that more basic visual understanding datasets, such as GQA, POPE, TVQA and SQA, do not profit as much from the recurrent architecture, and that the RR-VLM performs on par with the baseline model."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：全部实验只在 TinyLLaVA-1.4B 单一骨干上完成，未验证更大或不同架构 VLM 的可迁移性。",
+    "Wiki 推断：改造未引入任何新的视觉语言数据，增益是否依赖基座训练数据分布无法从所给证据判断。",
+    "Wiki 推断：与 HIVE 等更大模型不可直接比较，跨模型规模的结论仅为作者复现的基线范围内成立。"
+  ],
+  "concepts": [
+    "depth recurrence",
+    "prune-then-loop retrofit",
+    "vision-language model",
+    "linear input-injection adapter",
+    "knowledge distillation",
+    "KV cache sharing"
+  ],
+  "research_questions": [
+    "能否通过剪枝预训练 VLM 的语言骨干并循环剩余层，在减少参数的同时保持或提升 VQA 性能？",
+    "剪枝与循环造成的性能损失需要怎样的恢复训练课程来修复？",
+    "直接改造预训练 VLM 与把循环语言模型事后扩展为 VLM，哪条路线更好？"
+  ],
+  "study_questions": [
+    "RR-VLM 的 prelude/循环块/coda 划分与线性适配器分别解决什么问题？",
+    "为什么三阶段训练中 S0 的文本修复比 S1 的投影器对齐更关键？",
+    "固定循环与采样循环在测试时深度上的行为差异说明了循环模型的什么性质？"
+  ],
+  "audit_notes": [
+    "修正 experiments[0].evidence：原 quote \"RR-VLM F_{4/8/4}^{6} ... 58.13\" 未能在第 6 页原文中逐字验证（原文表格为 \"RR-VLM  $F_{4/8/4}^{6}$\" 与 \"58.13\" 分列，且含 LaTeX 空格），改为第 6 页可逐字验证的句子 \"the proposed RR-VLM model is able to outperform all baseline models on average by at least 2.3 pp\"。",
+    "作者单位映射核对：原文第 1 页标注 Madhav Iyengar^1、Andreas Geiger^{1,2}、Hilde Kuhne^1，且 ^1 University of Tubingen, Tubingen AI Center、^2 KE:SAI，卡片映射与原文一致，未作改动。",
+    "其余事实性内容（参数 844.4M/1,100.3M/−23.3%、8.4M 适配器、4/8/4 与 r=6、各消融数值、KV 缓存 2.55×/0.727×/5.43 pp、蒸馏 1.48 pp 等）均可在所给原文对应页码与章节中找到支持，予以保留。",
+    "wiki_limitations 三条均标注为 Wiki 推断，未作为原文事实陈述，保留。"
+  ],
+  "audit_issues": []
+}

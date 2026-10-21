@@ -1,0 +1,263 @@
+{
+  "institutions": [
+    "School of AI and Advanced Computing, Xi’an Jiaotong-Liverpool University, Suzhou, China",
+    "Bilibili Inc."
+  ],
+  "author_affiliations": [
+    {
+      "author": "YiZhou Li",
+      "institutions": [
+        "School of AI and Advanced Computing, Xi’an Jiaotong-Liverpool University, Suzhou, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jinyi Xu",
+      "institutions": [
+        "School of AI and Advanced Computing, Xi’an Jiaotong-Liverpool University, Suzhou, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mingyu Yin",
+      "institutions": [
+        "Bilibili Inc."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xianyi Zhao",
+      "institutions": [
+        "School of AI and Advanced Computing, Xi’an Jiaotong-Liverpool University, Suzhou, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Edge-RecViT 将边缘感知的 token 级动态递归深度分配与全共享隐藏层递归 Transformer 结合，在 ImageNet-1K 上以约 73% 更少参数和约 31% 更少 FLOPs 达到与 DeiT 相当或更高的 Top-1 精度。",
+  "research_problem": {
+    "text": "ViT 部署成本高；token 自适应方法虽降低 FLOPs，但全局注意力使语义弱的前景 token 获得最深计算、边缘 token 过早退出，且参数规模未减、深层权重利用率低；ViT 中全参数共享又易导致表征坍塌。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Token-adaptive methods reduce FLOPs through dynamic depth computation, but they face two limitations: (1) Global attention overemphasizes highly similar foreground regions, causing token-adaptive modules to assign the deepest computation to semantically weak foreground tokens while prematurely exiting edge tokens rich in structural cues (as shown in Fig."
+    }
+  },
+  "related_work": [
+    {
+      "work": "DynamicViT / A-ViT / ATS / EViT 等 token 自适应方法",
+      "approach": "在层间插入过滤或早退模块，按 token 重要性分配计算或剪枝。",
+      "limitation": "缺乏边缘感知，把深层计算分配给整个前景而非边界/轮廓 token；深层参数很少被激活，参数效率低。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1. Efficient Vision Transformers",
+        "quote": "Existing dynamic ViTs exhibit two key limitations: (1) They do not sufficiently exploit token-level semantic complexity—lack edge awareness and assign deep computation to the entire foreground region instead of selectively focusing on boundary or contour tokens; (2) Despite adaptive ranking, a large portion of deep-layer parameters are rarely activated, resulting in low parameter efficiency."
+      }
+    },
+    {
+      "work": "EA-ViT / MiniViT 等 ViT 参数共享方法",
+      "approach": "在注意力头、MLP 或嵌入维度等子模块中共享部分权重。",
+      "limitation": "只共享少量参数，模型规模缩减有限，对主导计算成本 FLOPs 帮助小，部署效率有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1. Efficient Vision Transformers",
+        "quote": "These methods only share a small subset of parameters across layers, achieving limited reduction in model size while offering little benefit for the dominant computational cost (FLOPs)."
+      }
+    },
+    {
+      "work": "ALBERT 等 NLP 递归 Transformer",
+      "approach": "跨层绑定权重，迭代应用一个或多个 Transformer 块，以共享权重实现多层特征细化。",
+      "limitation": "原文未明确说明其在视觉任务中的不足；本文仅将其作为递归结构灵感来源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.11942",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Recursive Transformers",
+        "quote": "[18] is the most notable example, tying weights across all layers to drastically reduce memory while preserving accuracy comparable to much larger models."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformer / Mixture-of-Recursions (MoR)",
+      "approach": "用逐层 LoRA 放松层绑定约束；或用轻量排序网络为 token 分配递归深度并结合递归 KV 缓存。",
+      "limitation": "原文未明确说明其不足；本文将其视为更灵活的递归结构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Recursive Transformers",
+        "quote": "The Mixture of Recursions (MoR) framework [2] further enhances efficiency by dynamically assigning token-specific recursion depths through lightweight ranking networks and combining them with recursive key-value (KV) caching."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "EARR 是置于 Transformer 前的两层 MLP，将 token 表示映射为 L=12 个深度 logits，经 softmax 取最大概率对应深度；[CLS] 固定为最大深度。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Edge-Aware Ranker (EARR)",
+        "quote": "Edge-Aware Ranker (EARR) EARR is a lightweight two-layer MLP mapping token representations to depth scores: $$ \\begin{array}{c} \\mathbf {H} ^ {(1)} = \\operatorname{GELU} (\\mathbf {W} _ {1} \\mathbf {X} ^ {\\prime}) , \\\\ \\mathbf {Z} = \\mathbf {W} _ {2} \\mathbf {H} ^ {(1)}, \\end{array}\\tag{2} $$ where $\\mathbf { W } _ { 1 } ~ \\in ~ \\mathbb { R } ^ { 2 C \\times C }$ and $\\mathbf { W } _ { 2 } ~ \\in ~ \\mathbb { R } ^ { L \\times 2 C }$ are learnable weight matrices (both without bias), and $\\mathbf { Z } \\in \\mathbb { R } ^ { L \\times N }$ represents the depth logits for all tokens."
+      }
+    },
+    {
+      "point": "递归 Transformer 仅含三组参数：head、共享 hidden、tail；token 先过 head，再按预测深度在共享 hidden 中迭代最多 10 次，达到 d_i=12 的 token 进入 tail。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Recursive Transformer Block",
+        "quote": "The recursive transformer block consists of three independent parameter layers: a head layer, a shared hidden layer, and a tail layer."
+      }
+    },
+    {
+      "point": "EARR 为每个 token 分配不同递归路径，在共享网络中引入 token 级异质性，从而缓解全参数共享导致的表征坍塌，使递归在 ViT 中可行。",
+      "evidence": {
+        "page": 4,
+        "section": "3. Method",
+        "quote": "With EARR, however, each token is assigned a distinct recursive path. This introduces token-wise heterogeneity into an otherwise shared network, restoring the functional diversity that fixed layers usually provide."
+      }
+    },
+    {
+      "point": "训练目标由置信度加权分类损失 CCE、稳定 logits 的 STB-loss 和防止深度分配坍塌的 DU-loss 组成。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Regularization Losses for Stable Ranking",
+        "quote": "The total objective is\n\nN\nX\n\n¯c = 1\n\nN\n\ni=1\nci.\n(12)\n\nLtotal = LCCE + λstb Lstb + λdu Ldu.\n(6)\n\nSTB-Loss: Preventing Logit Instability\n\nLet Y denote the original CLS logit vector. We obtain\nthe confidence-modulated prediction by applying a scalar\ndiscount YC = ¯c · Y . The final classification objective is\nthe cross-entropy loss between the discounted prediction YC\nand the ground-truth label ˆy:\n\nTo stabilize the depth ranking"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 ImageNet-1K 上 Tiny/Small/Base 三档均以更少参数和 FLOPs 达到与 DeiT 相当或更高的 Top-1。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Comparison to Prior Art",
+        "quote": "At Base, it achieves 82.0% vs. DeiT-B (81.8%) with the same ≈ 73% parameter reduction (86.0→23.2M) and ≈ 31% fewer FLOPs (35.2→24.39G)."
+      }
+    },
+    {
+      "point": "EARR 将深度集中到语义边缘 token，在精度几乎不变的情况下显著降低 FLOPs。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. Ablation Study",
+        "quote": "As shown in Table 3, dynamic ranking substantially reduces FLOPs with nearly unchanged accuracy."
+      }
+    },
+    {
+      "point": "仅共享中间层可在参数压缩与精度之间取得最佳折中，避免全共享带来的精度骤降。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation Study",
+        "quote": "Firstly, Recursion (Middle layers Shared) attains the highest accuracy (82.0%), indicating that middle- only recursion alleviates over-smoothing and rising inter- token similarity while keeping parameters low (23M)."
+      }
+    },
+    {
+      "point": "作者声称 Edge-RecViT 是首个将 token 自适应计算与参数共享统一起来的视觉 Transformer。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "1. Introduction",
+        "quote": "• Edge-RecViT is the first unified vision transformer that combine token-adaptive computation with parameter sharing."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ImageNet-1K，与 DeiT、ViT、DynamicViT、A-ViT、EViT、ATS、ToMe、FastViT、EfficientViT、SHViT、Vim、EfficientVMamba、ResNet、RegNet 等比较。",
+      "result": "Tiny 72.4%（1.6M/1.7G）对 DeiT-Ti 72.2%（5.8M/2.6G）；Small 80.3%（6.0M/6.3G）对 DeiT-S 79.8%（22.2M/9.2G）；Base 82.0%（23.2M/24.39G）对 DeiT-B 81.8%（86.0M/35.2G）。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Comparison to Prior Art",
+        "quote": "At Tiny, it attains 72.4% Top-1 with only 1.6M parameters and 1.7 GFLOPs, essentially matching DeiT-Ti (72.2%) while using ≈ 72% fewer parameters (5.8→1.6M) and ≈ 35% fewer FLOPs (2.6→1.7G)."
+      }
+    },
+    {
+      "setting": "CIFAR-10/100，与 DeiT、ViT、EA-ViT、TinyViT 等比较。",
+      "result": "Tiny 99.00±0.3%/90.11±0.4%，Small 99.05±0.2%/90.30±0.2%，Base 99.16±0.2%/90.78±0.2%，均以更少参数和 FLOPs 达到或超过 DeiT 对应档。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Comparison to Prior Art",
+        "quote": "At Tiny (1.6M/1.72G), it reaches 99.00 ± 0.3% (CIFAR-10) and 90.11 ± 0.4% (CIFAR-100), outperform- ing DeiT-Ti (98.19% / 86.61%) with ≈72% fewer pa- rameters and ≈34% fewer FLOPs, and surpassing EA- ViT while using nearly an order-of-magnitude less compute (16.0→1.72G)."
+      }
+    },
+    {
+      "setting": "ImageNet-1K 消融：无 ranker 固定深度 vs. 有 ranker 动态排序。",
+      "result": "固定深度 82.1%/35.2G，动态排序 82.0%/24.4G，FLOPs 大幅下降而精度几乎不变。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. Ablation Study",
+        "quote": "No Ranker (Fixed Depth) 23 35.2 82.1 With Ranker (Ours) 23 24.4 82.0 Model Name Efficiency Top-1 Acc."
+      }
+    },
+    {
+      "setting": "ImageNet-1K 消融：参数共享策略（全独立 / 仅中间共享 / 全层共享）。",
+      "result": "全独立 81.4%/86M，仅中间共享 82.0%/23M，全层共享 68.9%/7M。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation Study",
+        "quote": "Finally, Recursion (Full layers Shared) minimizes parameters (7M) yet exhibits a clear accuracy drop (68.9%), reflecting loss of expressiveness under excessive sharing."
+      }
+    },
+    {
+      "setting": "ImageNet-1K 消融：排序正则化（Full Reg. / w/o STB / w/o DU / w/o All）。",
+      "result": "Full Reg. 82.0%/24.39G；去掉 STB 降至 69.2%；去掉 DU 降至 61.1%/9.5G；全去掉 55.7%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation Study",
+        "quote": "Table 5 shows that removing either loss degrades stability and accuracy, and removing both is worst."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "全层参数共享会导致明显精度下降（68.9%），因此本文只共享中间层，并非真正全隐藏层共享。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation Study",
+        "quote": "Finally, Recursion (Full layers Shared) minimizes parameters (7M) yet exhibits a clear accuracy drop (68.9%), reflecting loss of expressiveness under excessive sharing."
+      }
+    },
+    {
+      "point": "去掉 DU-loss 后 token 深度分配坍塌到前 2–3 层，说明动态深度分配对正则化高度敏感。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation Study",
+        "quote": "In contrast, removing the DU-loss leads to a collapse, where tokens are assigned only very shallow depths (as illustrated in Fig."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 ImageNet-1K 与 CIFAR-10/100 的图像分类，未给出检测、分割等密集预测任务的证据。",
+    "Wiki 推断：所有模型均从 DeiT 监督检查点初始化并微调，未报告从零训练的大规模结果（仅 CIFAR-10 150 epoch 从零训练 91.5%）。",
+    "Wiki 推断：FLOPs 按 224×224 统一脚本计算，未报告实际边缘设备上的延迟、内存或能耗。",
+    "Wiki 推断：EARR 与递归深度的收益依赖正则化系数 λ_stb、λ_du，原文未给出其敏感性分析。"
+  ],
+  "concepts": [
+    "Edge-Aware Ranker (EARR)",
+    "Recursive Transformer",
+    "Token-Adaptive Computation",
+    "Parameter Sharing",
+    "Dynamic Depth Allocation",
+    "Early Exit"
+  ],
+  "research_questions": [
+    "如何在 ViT 中按 token 语义丰富度而非前景区域分配递归计算深度？",
+    "全参数共享在 ViT 中为何会导致表征坍塌，又如何通过 token 级异质性缓解？",
+    "边缘感知动态递归能否在降低参数与 FLOPs 的同时保持或提升分类精度？"
+  ],
+  "study_questions": [
+    "EARR 输出的深度概率如何转化为每个 token 的实际递归次数？[CLS] 为何被固定为最大深度？",
+    "为什么作者只共享中间隐藏层而不共享 head 和 tail？消融表如何支持这一设计？",
+    "STB-loss 与 DU-loss 分别防止什么失败模式？去掉它们后精度和 FLOPs 如何变化？"
+  ],
+  "audit_notes": [
+    "修正 method[3].evidence：原文第5页的公式为“\\mathcal {L} _ {\\mathrm {total}} = \\mathcal {L} _ {\\mathrm {CCE}} + \\lambda_ {\\mathrm {stb}} \\mathcal {L} _ {\\mathrm {stb}} + \\lambda_ {\\mathrm {du}} \\mathcal {L} _ {\\mathrm {du}}.”，原卡片引用的“L_total = L_CCE + λ_stb L_stb + λ_du L_du.”未在原文中逐字出现，已替换为原文公式。",
+    "修正 experiments[0].evidence：原文第7页对应句子为“At Tiny, it attains 72.4% Top-1 with only 1.6M parameters and 1.7 GFLOPs, essentially matching DeiT-Ti (72.2%) while using ≈ 72% fewer parameters (5.8→1.6M) and ≈ 35% fewer FLOPs (2.6→1.7G).”，原卡片引用的短句缺少“while using ≈ 72% fewer parameters (5.8→1.6M) and ≈ 35% fewer FLOPs (2.6→1.7G).”，已替换为完整原文短句。",
+    "作者单位映射经核对与原文第1页一致：YiZhou Li、Jinyi Xu、Xianyi Zhao 属西安利物浦大学，Mingyu Yin 属 Bilibili Inc.，无需修正。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限、Wiki 推断、概念、研究问题、学习问题）均可在原文中找到对应证据或明确标注为 Wiki 推断，未发现需删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

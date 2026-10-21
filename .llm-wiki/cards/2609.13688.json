@@ -1,0 +1,384 @@
+{
+  "institutions": [
+    "Department of Electrical and Computer Engineering, University of Massachusetts Lowell, Lowell, MA 01854",
+    "Institute of Medical Technology, Peking University Health Science Center, Beijing, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Song Ni",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, University of Massachusetts Lowell, Lowell, MA 01854"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haijun Yu",
+      "institutions": [
+        "Institute of Medical Technology, Peking University Health Science Center, Beijing, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haodong Li",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, University of Massachusetts Lowell, Lowell, MA 01854"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Changsheng Fang",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, University of Massachusetts Lowell, Lowell, MA 01854"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shuyi Fan",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, University of Massachusetts Lowell, Lowell, MA 01854"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yixing Huang",
+      "institutions": [
+        "Institute of Medical Technology, Peking University Health Science Center, Beijing, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hengyong Yu",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, University of Massachusetts Lowell, Lowell, MA 01854"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "SONAR 将稀疏视角 CT 重建表述为在展开优化网络中分离测量残差与伪测量残差、并用各向异性与图像域神经算子分别约束其结构效应的零空间感知重建框架。",
+  "research_problem": {
+    "text": "稀疏视角 CT 是严重病态逆问题，缺失信息位于成像算子的零空间与近零空间；现有学习方法在高维图像空间估计零空间信息、混淆物理测量误差与预测误差，且依赖固定离散化，难以跨采样密度与图像分辨率泛化。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Existing learning-based methods often estimate this information in high-dimensional image space, conflate physical measurement errors with prediction errors, and depend on fixed discretizations."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Deep Null Space Learning / DDN",
+      "approach": "用零空间投影器配合网络估计零空间分量，DDN 进一步分离 range-space 误差与 null-space 修正。",
+      "limitation": "直接估计完整高维零空间分量，在稀疏测量下高度不确定，易过平滑或产生无支撑结构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "II. RELATED THEORIES",
+        "quote": "However, a key limitation of this type of methods is that the high-dimensional nullspace component makes its direct estimation from limited measurements highly uncertain and prone to oversmoothing or unsupported structures."
+      }
+    },
+    {
+      "work": "NPN",
+      "approach": "用低维子零空间投影矩阵 S 与网络 G(y) 估计低维零空间坐标，而非完整零空间图像。",
+      "limitation": "虽承认预测失配，但重建目标直接惩罚预测表示与 Sx 的差异，未显式建模该预测误差的结构效应。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "III.B",
+        "quote": "Although NPN [?] acknowl- edges prediction mismatch, its reconstruction objective directly penalizes the discrepancy between the predicted representation and Sx."
+      }
+    },
+    {
+      "work": "扩散类零空间方法（DDNM、CSN、DDMM-CT）",
+      "approach": "在反向扩散中主要更新零空间内容，并结合成像物理或跨模态几何先验。",
+      "limitation": "迭代反向扩散与反复物理操作带来较高计算成本与较长推理时间。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "I.A.1",
+        "quote": "These approaches effectively confine generative modeling to poorly constrained image components, but their iterative reverse diffusion and repeated physics operations require substantial computational cost and long inference times."
+      }
+    },
+    {
+      "work": "隐式零空间估计（WNet、MVMS-RCN、DRONE、DREAM-Net、PAIL、LEARN++、LAMA 等）",
+      "approach": "通过缺失视角补全、残差驱动物理一致性校正或投影-图像交替优化来约束解。",
+      "limitation": "投影补全、残差校正与双域方法通常把测量误差与预测误差混在一起，联合传播可能引入结构化伪影。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "I.A.2",
+        "quote": "Projection completion, residual correction, and dual-domain methods typically mix measurement errors with prediction errors despite their distinct origins, and their joint propagation through backprojection or iterative updates may introduce structured artifacts and progressively degrade reconstruction quality."
+      }
+    },
+    {
+      "work": "CTO（UDNO）",
+      "approach": "在正弦图与图像域使用 U 形 DISCO 神经算子，实现跨投影采样率与图像分辨率的函数空间参数化。",
+      "limitation": "正弦图域 DISCO 块使用统一算子配置与共享支撑半径，未显式参数化角度与探测器维度的不同物理尺度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "I.B",
+        "quote": "Nevertheless, its sinogram-space DISCO blocks use a common operator configuration and a shared support radius for the sinogram domain."
+      }
+    },
+    {
+      "work": "INR 类连续表示方法",
+      "approach": "用隐式神经表示提供连续图像，可在任意坐标求值。",
+      "limitation": "许多方法需要针对每个实例优化隐式网络，测试时计算量大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "I.B",
+        "quote": "INR- based approaches provide continuous image representations and can naturally be evaluated at arbitrary spatial coordinates, but many require instance-specific optimization of the implicit network, resulting in substantial test-time computation [34]– [37]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "零空间感知伪测量学习：用互补视角选择算子 S = P_Ωc R 作为对零空间/近零空间敏感的表示算子，预训练 A-UDNO 预测器 H_η 从稀疏测量 y 估计 Sx*，提供低维伪测量而非完整零空间图像。",
+      "evidence": {
+        "page": 4,
+        "section": "III.B.1",
+        "quote": "A pretrained predictor Hη⋆estimates the reference repre- sentation Sx⋆from the acquired measurements, thereby pro- viding null-space-aware pseudo-measurements."
+      }
+    },
+    {
+      "point": "双残差结构一致性：引入测量残差 ε_m 与伪测量残差 ε_n，分别经 A† 与 S† 提升到图像域，再由两个独立图像域 UDNO 约束其结构效应，使残差可吸收容许误差但不解释真实解剖结构。",
+      "evidence": {
+        "page": 6,
+        "section": "III.B.2",
+        "quote": "Consequently, the residuals may accommodate admissible errors without freely explaining anatomical structures or introducing unsupported content."
+      }
+    },
+    {
+      "point": "顶层目标函数：联合最小化测量数值一致性、伪测量数值一致性及两项图像域结构正则，α、μ 控制数值项，β、ν 控制结构项。",
+      "evidence": {
+        "page": 5,
+        "section": "III.A",
+        "quote": "(13) Gθn \u0000 S†ϵn \u0001 2 2 ∥Sx −Hη∗(y) + ϵn∥2 2 + ν 2 Here, The parameters α and µ weight the two numerical- consistency terms, while β and ν control the corresponding structural constraints."
+      }
+    },
+    {
+      "point": "各向异性正弦图算子 A-UDNO：角度维用 wrapped 位移保持周期性，探测器维用非周期坐标，ρ_θ 与 ρ_r 独立控制连续支撑，编码器仅沿角度维做 2×1 平均池化。",
+      "evidence": {
+        "page": 6,
+        "section": "III.C.1",
+        "quote": "We therefore lift the residuals into the image domain: where ρθ and ρr independently control the continuous supports along the angular and detector dimensions."
+      }
+    },
+    {
+      "point": "图像域 UDNO：两个结构算子共享 U 形架构但参数独立，采用各向同性 DISCO 核，分辨率变化时仅更新采样坐标与求积权重即可在新网格上重新离散化。",
+      "evidence": {
+        "page": 7,
+        "section": "III.C.2",
+        "quote": "When the image resolution changes, the same continuous kernels are evaluated on the new spatial grid by updating only the sampling coordinates and quadrature weights."
+      }
+    },
+    {
+      "point": "优化启发的 K 阶段展开：用收缩式残差更新 ε_m^{k+1}=(y−Ax^k)/(1+λ_m)、ε_n^{k+1}=(p−Sx^k)/(1+λ_n)，再经物理提升与 UDNO 结构校正更新图像。",
+      "evidence": {
+        "page": 7,
+        "section": "III.D.1",
+        "quote": "(26) Thus, each stage successively performs residual estimation, physics-based lifting, and structure-aware image correction."
+      }
+    },
+    {
+      "point": "两阶段训练：先按 L2 目标预训练并冻结 A-UDNO 预测器，再端到端训练 K 阶段重建网络，损失为 L1 加图像梯度与感知差异组成的结构损失。",
+      "evidence": {
+        "page": 7,
+        "section": "III.D.2",
+        "quote": "Freezing Hη∗maintains a stable pseudo-measurement target, allowing the remaining network parameters to focus on integrating the two complementary information sources and suppressing structurally implausible residual components."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "以低维伪测量替代完整高维零空间估计，降低零空间信息估计的不确定性与复杂度。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "I.C",
+        "quote": "The predicted representation supplies learnable pseudo-measurements for poorly observable image components, thereby reducing the effective complexity and uncertainty of null-space information estimation."
+      }
+    },
+    {
+      "point": "显式分离测量误差与预测误差并分别做结构约束，避免二者混淆导致的结构化伪影。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "III.A",
+        "quote": "By explicitly separating the two branches, the formulation prevents physical measurement uncertainty and learned prediction uncertainty from being conflated and allows each information source to contribute through an independent soft constraint."
+      }
+    },
+    {
+      "point": "在 AAPM 数据集 62 视角下 PSNR 比最强基线 PAIL 高 1.87 dB，RMSE 低 3.43 HU。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "IV.B.1",
+        "quote": "At 62 views, it improves PSNR by 1.87 dB and reduces RMSE by 3.43 HU relative to PAIL, the strongest competing method under this setting."
+      }
+    },
+    {
+      "point": "零样本迁移到 512×512 网格时 PSNR 比最强竞争方法高 7.63 dB，RMSE 低 31.32 HU。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "IV.B.3",
+        "quote": "At 512 × 512, the corresponding margins increase to 7.63 dB and 31.32 HU, while SONAR also achieves the highest SSIM."
+      }
+    },
+    {
+      "point": "A-UDNO 在训练视角下与各向同性 UDNO 相当，但迁移到 37 与 62 视角时性能显著更稳定，说明增益来自几何感知的连续表示而非拟合容量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "IV.D.2",
+        "quote": "In contrast, A-UDNO maintains considerably more stable performance across different numbers of views."
+      }
+    },
+    {
+      "point": "参数量 19.5M，显著小于 CTO 的 172M，推理 0.69 s/层，快于 CvG-Diff 的 0.89 s。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "IV.E",
+        "quote": "In contrast, our proposed method adopts a more compact configuration with 22 hidden channels, resulting in 19.5M parameters."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "AAPM 低剂量 CT 挑战数据，患者级划分 9 训练/1 验证/1 测试，训练视角 62、47、37，测试未见 41、31 视角；基线 FBP、CvG-Diff、CTO、MVMS-RCN、PAIL。",
+      "result": "三个已见视角下 PSNR/SSIM/RMSE 均第一；41 视角 PSNR 比 MVMS-RCN 高 0.60 dB、RMSE 低 1.53 HU；31 视角与 MVMS-RCN 总体相当，PSNR 略高、RMSE 略低而 SSIM 略低。",
+      "evidence": {
+        "page": 10,
+        "section": "IV.B.2",
+        "quote": "At 41 views, SONAR improves PSNR by 0.60 dB and reduces RMSE by 1.53 HU relative to MVMS-RCN, while both methods yield nearly identical SSIM."
+      }
+    },
+    {
+      "setting": "在 256×256 训练，零样本直接重建 384×384 与 512×512 网格，无微调或插值；PAIL 因需重训不参与。",
+      "result": "384×384 上 PSNR 比最强竞争结果高 3.10 dB、RMSE 低 10.44 HU；512×512 上分别高 7.63 dB 与 31.32 HU，SSIM 也最高。",
+      "evidence": {
+        "page": 10,
+        "section": "IV.B.3",
+        "quote": "At 384 × 384, SONAR improves PSNR by 3.10 dB and reduces RMSE by 10.44 HU relative to the strongest competing results."
+      }
+    },
+    {
+      "setting": "临床 MARS 光子计数 CT 腕部数据，8 名受试者按 6/1/1 划分，120 kV、35 μA、160 ms/视角、8 个能量仓，评估第 1、5、8 仓；已见 93、62 视角，未见 74、53 视角。",
+      "result": "所有评估临床设置总体最优；93 视角 PSNR 分别提升 1.43 dB（7–35 keV）与 1.03 dB（55–60 keV），62 视角提升 0.98 与 0.93 dB；53 视角提升 1.48 与 0.88 dB。",
+      "evidence": {
+        "page": 11,
+        "section": "IV.C.2",
+        "quote": "Under the more sparsely sam- pled 53-view condition, SONAR improves PSNR by 1.48 dB for the 7–35 keV bin and by 0.88 dB for the 55–60 keV bin relative to the strongest baselines, while also producing the lowest RMSE."
+      }
+    },
+    {
+      "setting": "临床数据零样本跨分辨率：256×256 训练直接重建 384×384 与 512×512。",
+      "result": "两个网格上 PSNR、SSIM、RMSE 均最优，相对最强竞争方法 PSNR 分别高 0.32 dB 与 0.41 dB。",
+      "evidence": {
+        "page": 12,
+        "section": "IV.D.3",
+        "quote": "Relative to the strongest competing method, it improves PSNR by 0.32 dB at 384 × 384 and by 0.41 dB at 512 × 512, while also achieving the highest SSIM and lowest RMSE."
+      }
+    },
+    {
+      "setting": "级联数消融：62、47、37 视角下将级联数从 1 增至 10。",
+      "result": "性能随级联数增加而提升，8 到 10 级联几乎饱和，故采用 8 级联作为精度与计算成本的折中。",
+      "evidence": {
+        "page": 12,
+        "section": "IV.D.1",
+        "quote": "Because two additional cascades increase the computational and training costs without providing a meaningful performance gain, eight cascades are used in all subsequent experiments as a favorable trade-off between reconstruction accuracy and computational efficiency."
+      }
+    },
+    {
+      "setting": "A-UDNO 消融：仅用 47 视角训练，比较 A-UDNO 与各向同性 UDNO，并迁移到 37 与 62 视角。",
+      "result": "训练视角下二者相当；偏离训练采样密度时 UDNO 性能显著下降，A-UDNO 保持稳定，嵌入完整框架后差异更明显。",
+      "evidence": {
+        "page": 13,
+        "section": "IV.D.2",
+        "quote": "The performance of UDNO decreases substantially at both 37 and 62 views, as reflected by the marked reduction in PSNR and SSIM and the increase in RMSE."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实际 CT 实现中的互补视角算子并非 Null(A) 的精确正交投影器，伪测量质量依赖预训练 A-UDNO 精度，在极稀疏采样、不规则角度模式或显著分布偏移下可能退化。",
+      "evidence": {
+        "page": 14,
+        "section": "V. DISCUSSION",
+        "quote": "First, the complementary-view operator used in the practical CT implementation is not an exact orthogonal projector onto Null(A); rather, it provides coordinates sensi- tive to both null- and near-null-space variations."
+      }
+    },
+    {
+      "point": "未系统评估受控光子计数水平、不同剂量、电子噪声或几何模型扰动，噪声鲁棒性与跨稀疏泛化的独立贡献尚待量化。",
+      "evidence": {
+        "page": 14,
+        "section": "V. DISCUSSION",
+        "quote": "Second, although the clinical PCCT data inherently contain realistic measurement noise, the current study does not systematically evaluate controlled photon-count levels, varying dose conditions, electronic noise, or geometric model perturbations."
+      }
+    },
+    {
+      "point": "临床评估仅限单一 PCCT 系统的腕部数据，且为螺旋采集重排的二维扇束数据；全视角 FBP 作为参考可能引入残余噪声与重建偏差。",
+      "evidence": {
+        "page": 14,
+        "section": "V. DISCUSSION",
+        "quote": "Third, the clinical evaluation is restricted to wrist data acquired from a single PCCT system, utilizing two- dimensional fan-beam data rebinned from helical acquisitions."
+      }
+    },
+    {
+      "point": "跨分辨率评估仅到 512×512 网格，更大矩阵受探测器采样、系统调制传递特性与显存限制。",
+      "evidence": {
+        "page": 14,
+        "section": "V. DISCUSSION",
+        "quote": "Finally, the cross- resolution evaluation is currently constrained to grids up to 512 × 512."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：跨分辨率结论仅覆盖 256×256 训练到 384×384、512×512 的零样本迁移，未验证更细网格或由粗到细以外的迁移方向。",
+    "Wiki 推断：PAIL 在未见视角与跨分辨率设置下因实现限制未参与比较，因此这些设置下与 PAIL 的相对优势未被实验覆盖。",
+    "Wiki 推断：临床数据仅来自单一腕部 PCCT 系统与二维扇束重排，结论向其他解剖部位、扫描轨迹与原生三维重建的外推缺乏证据。",
+    "Wiki 推断：31 视角下 SONAR 与 MVMS-RCN 的 PSNR/RMSE/SSIM 差异在标准差量级内，极端欠采样下的优势并不稳健。"
+  ],
+  "concepts": [
+    "sparse-view CT",
+    "null-space learning",
+    "neural operator",
+    "DISCO convolution",
+    "unrolled optimization",
+    "anisotropic U-shaped neural operator"
+  ],
+  "research_questions": [
+    "如何在不直接估计完整高维零空间分量的情况下，为稀疏视角 CT 提供可靠的零空间感知约束？",
+    "如何将物理测量误差与学习预测误差分离，并分别约束其图像域结构效应？",
+    "如何让单一模型在未见视角密度与未见图像分辨率上零样本泛化？"
+  ],
+  "study_questions": [
+    "SONAR 中的伪测量与普通正弦图补全有何区别，为什么互补视角投影可以作为零空间敏感坐标？",
+    "双残差分支中的 ε_m 与 ε_n 分别对应什么误差来源，图像域 UDNO 正则为何能防止残差解释真实解剖结构？",
+    "A-UDNO 的角度周期性与探测器非周期性建模如何影响跨视角泛化，消融实验如何排除“拟合容量增加”这一替代解释？"
+  ],
+  "audit_notes": [
+    "修正 experiments[0].evidence：原引文“At 41 views, SONAR improves PSNR by 0.60 dB and reduces RMSE by 1.53 HU relative to MVMS-RCN”实际位于第 10 页 IV.B.2，而非第 9 页 Table I；已改为 page 10、section IV.B.2。",
+    "核对作者单位映射：原文第 1 页脚注明确 Song Ni、Haodong Li、Changsheng Fang、Shuyi Fan、Hengyong Yu 属 University of Massachusetts Lowell；Haijun Yu、Yixing Huang 属 Peking University Health Science Center，映射无误，未改动。",
+    "核对 advantages 中 62 视角 1.87 dB/3.43 HU 证据：原文第 8 页 IV.B.1 确有该句，保留。",
+    "核对 advantages 中 512×512 的 7.63 dB/31.32 HU 证据：原文第 10 页 IV.B.3 确有该句，保留。",
+    "核对 experiments[3] 临床跨分辨率 0.32/0.41 dB 证据：原文第 12 页 IV.D.3 确有该句，保留。",
+    "核对 experiments[2] 53 视角 1.48/0.88 dB 证据：原文第 11 页 IV.C.2 确有该句，保留。",
+    "核对 experiments[5] A-UDNO 消融引文：原文第 13 页 IV.D.2 确有该句，保留。",
+    "核对 experiments[4] 级联数引文：原文第 12 页 IV.D.1 确有该句，保留。",
+    "核对 author_limitations 四条引文：均见于第 14 页 V. DISCUSSION，保留。",
+    "核对 related_work 各条引文：DDN 引文见第 4 页 II；NPN 引文见第 6 页 III.B；扩散类引文见第 1 页 I.A.1；隐式零空间引文见第 2 页 I.A.2；CTO 引文见第 2 页 I.B；INR 引文见第 2 页 I.B，均保留。",
+    "核对 method 各条引文：均可在第 5–7 页对应小节找到，保留。",
+    "核对 advantages 中参数量/推理时间证据：原文第 13 页 IV.E 确有 19.5M 参数与 0.69 s、CvG-Diff 0.89 s，保留。",
+    "未发现需删除的作者单位或事实性内容；仅修正一处页码/小节定位错误。"
+  ],
+  "audit_issues": []
+}

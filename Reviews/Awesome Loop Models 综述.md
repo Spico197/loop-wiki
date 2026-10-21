@@ -4,9 +4,9 @@ title: Awesome Loop Models 综述
 aliases:
   - Loop Models 全景综述
   - Awesome Loop Models Survey
-source_commit: 4b4eafafe466737eec359f559b6aff7f0e603ccd
-corpus_size: 151
-updated: 2026-09-03
+source_commit: b7ed896a6e211d7c23eaf5427db2ed44af36e79b
+corpus_size: 337
+updated: 2026-10-20
 tags:
   - review
   - loop-models
@@ -20,12 +20,12 @@ tags:
 
 ## 0. 范围、定义与引用方式
 
-本文基于 Awesome-Loop-Models 固定版本 `4b4eafafe466737eec359f559b6aff7f0e603ccd` 以及本 Vault 中全部 **151 篇论文**。当前库的实际数量是 151，而不是约数 150；下文所有 151 篇均进入相应的研究脉络，并通过作者—年份链接指向本地论文卡片。
+本文基于 Awesome-Loop-Models 固定版本 `b7ed896a6e211d7c23eaf5427db2ed44af36e79b` 以及本 Vault 中全部 **337 篇论文**。正文围绕问题和方法组织，不按发表时间逐篇罗列；正文未单独展开的工作收录在文末分主题导航中，因此全部 337 篇都能从本页进入本地论文卡片。
 
 本文采用宽口径定义：只要模型反复应用共享或部分共享的变换来更新同一潜在状态，并把循环次数、停止条件或平衡点求解作为计算轴，就属于 loop model。典型形式可以写成“输入前奏 → 循环核心 → 输出尾声”：前奏产生初始状态，核心执行 `h(t+1) = F(h(t), x)`，尾声从任意一步读出预测。它不同于按 token 展开的传统 RNN，也不同于通过生成更多文字 token 增加计算的显式 Chain-of-Thought（CoT）；loop model 的主要计算发生在隐藏状态或隐式求解过程中。
 
 > [!warning] 证据边界
-> 当前语料中 122/151 篇标记为 2026 年工作，很多仍是预印本。本文所说的“共识”是库内多篇论文在各自设置中呈现的一致趋势，不代表已经得到长期、跨机构复现。本文没有联网抓取实时 citation 数；末尾阅读清单依据库内 `foundation`、`must_read`、历史奠基地位以及后续工作依赖程度整理。
+> 当前语料中 274/337 篇标记为 2026 年工作，很多仍是预印本。本文所说的“共识”是库内多篇论文在各自设置中呈现的一致趋势，不代表已经得到长期、跨机构复现。本文没有联网抓取实时 citation 数；末尾阅读清单依据库内 `survey_core`、`must_read`、历史奠基地位以及后续工作依赖程度整理。
 
 ## 1. 研究背景：三个源头汇成一条路线
 
@@ -49,6 +49,12 @@ Loop model 的第一个源头是 neural algorithm learning。[[Papers/1511.08228
 
 有限 loop 与 DEQ 的差别由此变得清晰：前者关心“执行有限的第几步最好”，后者关心“最终吸引点是什么”。二者共享动力系统视角，却不应因都出现收敛轨迹而被视为同一种训练方法。
 
+### 1.4 被补回的谱系：共享深度早已跨越语言、视觉和算法执行
+
+新目录补全后，loop model 不再像一条从 Universal Transformer 突然开始的窄线。[[Papers/1511.04491|Deeply-Recursive Convolutional Network]] 在超分辨率中把同一卷积层递归到 16 次，并以递归监督和 skip connection 解决训练困难（Kim et al., 2016）；[[Papers/1909.11942|ALBERT]] 将跨层参数共享带入大规模语言预训练，说明“减少独立层”也可以服务表示学习而非显式推理（Lan et al., 2020）；[[Papers/2003.12039|RAFT]] 则把共享更新器变成光流估计的迭代优化器（Teed & Deng, 2020）。三者共同说明，循环的历史主线不是某一种 Transformer 结构，而是**把任务写成可重复应用的状态更新**。
+
+算法学习与自适应计算的中间环节也更完整了。[[Papers/2106.04537|Can You Learn an Algorithm?]] 让 recurrent residual network 在测试时执行更多步来解决更难实例（Schwarzschild et al., 2021）；[[Papers/2107.05407|PonderNet]] 用概率停止分布替代 ACT 的确定性余量机制（Banino et al., 2021）；[[Papers/2202.05826|End-to-end Algorithm Synthesis with Recurrent Networks]] 通过 recall 与 progressive training 抑制长循环 overthinking（Bansal et al., 2022）。在 implicit 分支，[[Papers/2006.08591|Monotone Operator Equilibrium Networks]] 用单调算子保证平衡点唯一且可稳定求解（Winston & Kolter, 2020），而 [[Papers/2211.09961|Path Independent Equilibrium Models]] 把额外测试时迭代是否有效与 path independence 联系起来（Anil et al., 2022）。这批工作使“可扩深”从经验现象变成了同时涉及表示、优化与动力系统的研究问题。
+
 ## 2. 现代 Loop Language Models 的核心问题
 
 ### 2.1 循环深度能否成为新的 scaling axis？
@@ -66,6 +72,12 @@ Loop model 的第一个源头是 neural algorithm learning。[[Papers/1511.08228
 MoE 是另一种补容量方法。[[Papers/2405.16039|Csordás et al. (2024)]] 的 MoEUT 以专家层分组和专门归一化，让 Universal Transformer 在语言建模中获得虚拟宽度。[[Papers/2603.04971|Chen et al. (2026)]] 的 Mixture of Universal Experts 让不同深度调用共享专家池，把执行深度转成可路由宽度。[[Papers/2606.04438|Chen et al. (2026)]] 的 LoopMoE 用迭代条件调制和容量平衡，使同一个 token 在不同循环访问不同专家；其 3B 与 9B compute-matched 实验显示相对 Vanilla MoE 的优势随规模扩大。[[Papers/2605.09165|Lee et al. (2026)]] 也发现，稀疏层对 looped LM 的规模化尤为关键。
 
 这些结果支持一个较稳妥的判断：循环擅长复用“怎么处理信息”的参数，但未必擅长压缩“需要记住多少知识”。因此 memory、MoE 和循环是互补轴，而不是互相替代的压缩技巧。
+
+### 2.3 从“多跑几步”转向 loop-native 设计
+
+2026 年 10 月之后，研究重点进一步从证明循环有效，转向让模型从训练、状态到系统都原生支持多深度。[[Papers/2610.01153|LOOM]] 通过残差缩放、逐循环输入重注入和独立 router，把 looped MoE 稳定扩展到 9–12 次循环（He et al., 2026）；[[Papers/2610.12582|Elastic Latent Recurrence]] 用 gated delta update、混合深度训练和预算条件，使同一 4B/30B-A3B checkpoint 在一循环不付精度税、增加循环后继续获益（Ladhak et al., 2026）；[[Papers/2610.19975|LatentLoop]] 则把首次低分辨率处理与后续全分辨率循环结合，在 matched budget 下重新分配序列计算（He et al., 2026）。这些工作共同表明，循环数不是推理时随意调大的旋钮，而是必须进入训练分布、状态更新和计算分配的一级变量。
+
+同一结论也来自系统化消融。[[Papers/2610.23036|Towards Looped Models Done Right, Part I]] 在 matched scale 下拆分 recurrence placement、input injection 与 recurrent state，支持 prelude–core–coda 加输入注入的组合（Huang et al., 2026）；[[Papers/towards-looped-models-done-right-part-ii|Part II: Rethinking at Fixed Points]] 进一步讨论接近固定点后如何截断反向传播、共享终端 KV、蒸馏 prefill 和复用 rollout state（Huang et al., 2026）。这条路线把“循环架构”重新定义为训练轨迹、终点几何和部署缓存的联合设计问题。
 
 ## 3. 如何让每一次循环真的推进推理
 
@@ -175,6 +187,12 @@ Layer-loop 与 model-loop 即便理论 FLOPs 相同，设备行为也不同。Ga
 
 [[Papers/2605.30757|Zhang et al. (2026)]] 比较 CoT 与 compressed loop，证明若循环只能携带固定大小的持久状态，增加循环步数也不能替代 CoT 随生成 token 增长的工作记忆；指针追逐实验中，当状态槽少于链数量时准确率明显崩溃。这给“潜在循环能完全替代显式 CoT”划出重要边界：时间更多不代表工作空间更大。
 
+### 7.4 Loop-native 系统：缓存、量化、动态退出与推测解码
+
+近期系统工作不再把每次循环简单视为一次完整 Transformer 重放。[[Papers/2610.02383|The Surprising Effectiveness of Shared Memory]] 只让首轮写入完整 KV，后续循环读取共享记忆和短局部窗口，显示缓存共享本身可以成为训练归纳偏置（Monea et al., 2026）；[[Papers/2610.07940|Hybrid Latent Attention]] 把旧 token 压成每轮可读的 latent，在 Ouro 上同时缩小 KV 和提高并发（Chen et al., 2026）。[[Papers/2610.09013|Ragged KV]] 进一步让不同 token 以不同深度退出，而无需被 batch 中最深 token 拖住（Mishra et al., 2026）。
+
+压缩与执行也开始利用跨循环相关性。[[Papers/2610.10381|ResidualQuant]] 以末轮 KV 为锚、把其他循环存成 2-bit residual（Kim et al., 2026）；[[Papers/2610.13041|RAMP]] 根据误差会被后续循环衰减的观察，在 Huginn prefill 前段使用 FP8、末段回到 BF16（Wan & Chen, 2026）；[[Papers/2610.21594|LoopAhead]] 从早期循环状态推测未来 token，并用中间循环反馈暂停错误分支（Liu et al., 2026）。这些结果把评估单位从“每 token FLOPs”扩展到 cache bytes、并发数、prefill/decode 吞吐和动态 batch 利用率。
+
 ## 8. 实验范式：怎样证明 Loop 真有用
 
 ### 8.1 三类预算对照
@@ -243,6 +261,12 @@ Layer-loop 与 model-loop 即便理论 FLOPs 相同，设备行为也不同。Ga
 
 [[Papers/2608.09888|Engdahl et al. (2026)]] 的 BDH-CQ 把 in-context learning 与小型 recurrent latent reasoner 结合，在 ARC-AGI-1 上探索低参数、低单任务成本的适配。这一类工作把 loop 从通用预训练架构转成任务现场的计算模块。
 
+### 9.7 新前沿：循环成为跨模态的“内部优化器”
+
+新增工作显示，loop 的可迁移部分往往不是 Transformer 形状，而是“保持任务状态并反复修正”的接口。在生成模型中，[[Papers/2610.04198|ALoDLM]] 在 diffusion language model 的每个去噪步内加入 token-wise latent loop（Fang et al., 2026），[[Papers/2610.05538|LiFT]] 用连续深度坐标监督 diffusion Transformer 的每轮流匹配更新（Derakhshani et al., 2026），[[Papers/2610.17877|LoopREG]] 则把已有 representation-supervised block 在推理时重复访问（Wang et al., 2026）。它们说明“扩深”既可以发生在序列解码之外，也可以嵌入另一条时间轴。
+
+在感知与科学任务中，[[Papers/2610.01926|LAST]] 只迭代音频分类 token、复用缓存的 spectrogram keys/values（Al-Tahan et al., 2026）；[[Papers/2610.06949|AdaLoop for Audio Language Models]] 用问题条件停止器选择音频特征精炼深度（Lee & Qi, 2026）；[[Papers/2610.13106|Eco-RNA]] 以采样深度和 fixed-point displacement 训练 RNA foundation model（Chen et al., 2026）；[[Papers/2610.23353|RTSM]] 把 TRM 式共享更新迁移到多变量时序分类（Tenzing et al., 2026）。这些应用的共同点是任务本身存在可解释的 refinement target；仅把分类器机械地多跑几遍，通常不足以复制收益。
+
 ## 10. 当前 Insights 与 Commonsense
 
 以下均为 **Wiki 的跨论文归纳**，不是某一篇论文的单独主张。
@@ -273,6 +297,8 @@ Layer-loop 与 model-loop 即便理论 FLOPs 相同，设备行为也不同。Ga
 - **参数效率、推理效率和训练效率必须分别声称。** 只有 parameter/FLOPs/token/cache 等预算匹配，才能得出系统级效率结论。
 - **结构化任务最能证明深度外推，开放域任务最能暴露知识容量问题。** 两类基准缺一不可。
 - **循环最适合具有自然 refinement operator 的任务。** 算法、图传播、几何优化、控制、SCF 和逆问题通常比无结构的一次性分类更符合 loop 的归纳偏置。
+- **安全与可监控性也是深度函数。** [[Papers/2610.02741|Monitorability study]] 没有发现 looped LM 总体必然更不可监控，但不同深度会改变线索可见性（Wang et al., 2026）；[[Papers/2610.10625|SafeBridge]] 与 [[Papers/2610.15218|Running Fewer Loops Removes Refusal Behaviour]] 都表明安全行为会随循环数漂移（Wang et al., 2026; Azizi et al., 2026）。因此安全评估不能只检查默认深度。
+- **“最终能算对”不代表中间状态会保留和复用信息。** [[Papers/2610.19768|Learning to Compute Is Not Learning to Retain or Reuse]] 将三种能力分开，并显示随机位置监督显著改善超训练深度的保持率（Zhou et al., 2026）；这为中间监督提供了比“更易优化”更具体的解释。
 
 ## 11. 开放问题
 
@@ -319,3 +345,148 @@ Layer-loop 与 model-loop 即便理论 FLOPs 相同，设备行为也不同。Ga
 先读 [[Papers/1603.08983|ACT]]、[[Papers/1807.03819|Universal Transformer]] 和 [[Papers/1909.01377|DEQ]]，分别建立“可变步数”“共享深度”“固定点”三种基本语义；再读 [[Papers/2502.05171|Huginn]]、[[Papers/2510.25741|Ouro]] 与 [[Papers/2604.12946|Parcae]]，理解现代 latent test-time compute、规模化和稳定性。随后根据兴趣选择：算法泛化读 [[Papers/1511.08228|Neural GPU]]、[[Papers/2301.13196|Programmable Computers]] 与 [[Papers/2603.21676|Thinking Deeper, Not Longer]]；层级推理读 [[Papers/2506.21734|HRM]]、[[Papers/2510.04871|TRM]] 和 [[Papers/2605.21488|Equilibrium Reasoners]]；大模型系统读 [[Papers/2606.04438|LoopMoE]]、[[Papers/2607.16051|Loopies]]、[[Papers/2605.07721|MELT]] 与 [[Papers/2608.09444|Continuous Depth Batching]]；机制研究读 [[Papers/2507.02199|Latent CoT?]]、[[Papers/2604.11791|Mechanistic Analysis]]、[[Papers/2608.18222|Think Shallow, Solve Deep]] 与 [[Papers/2607.11116|Lazy Identity Collapse]]。
 
 阅读任一论文时建议固定追问五件事：**循环状态是什么；每步是否重新看到输入；训练覆盖哪些深度；比较匹配了哪种预算；作者如何证明更多循环带来的是任务进展而不是重复或漂移。**
+
+<!-- LLMWIKI:CORPUS-COVERAGE:START -->
+## 附录：正文未逐篇展开的文献导航
+
+本附录只承担完整覆盖与跳转，不替代上文的综合论证。论文按主要研究问题归组；横跨多个方向的工作只在主要方向出现一次。
+
+### 具身智能与其他任务
+
+- [[Papers/2608.06727|bioMoR: Biology-Guided Mixture-of-Recursions for Effective Genomic Learning]]（Howlader et al. (2026)）；[[Papers/2609.13640|FlowTSFM: Turning Encoder Depth into Quantile Transport]]（Abdessalem et al. (2026)）；[[Papers/2609.21108|REFINEPPO: Learning Continuous Control Policies by Iterative Action Refinement]]（Weerasekara et al. (2026)）；[[Papers/2609.36108|LoopICL: Looping a single transformer block to solve tabular tasks]]（Balef et al. (2026)）。
+- [[Papers/2609.37432|Looped Actor: Depth-Recurrent Reasoning Models for Reinforcement Learning]]（Rusch et al. (2026)）；[[Papers/2609.37905|Beyond Interaction Capacity: Estimator Scaling with Recursive Models for CTR Prediction]]（Chopra et al. (2026)）；[[Papers/2610.00368|DeepJEPA: Scaling World Models from Within]]（Jin et al. (2026)）。
+
+### 光流、立体与三维
+
+- [[Papers/2204.08442|Deep Equilibrium Optical Flow Estimation]]（Bai et al. (2022)）；[[Papers/2609.20623|PhGS: Post-Hoc Pruning and Refinement of Single-View Feed-Forward 3D Gaussian Reconstructions]]（Yagawa et al. (2026)）。
+
+### 图、结构数据与科学建模
+
+- [[Papers/2410.15059|Deep Equilibrium Algorithmic Reasoning]]（Georgiev et al. (2024)）；[[Papers/2609.02982|Equation Recast for Canonical Operator Learning Across Parametric PDEs]]（Cheng et al. (2026)）；[[Papers/2609.03358|Time Without Timesteps: Simulating Coupled Dynamical Systems via Self-Consistency]]（Zerihun et al. (2026)）；[[Papers/2609.13920|Finite-Time Node Separation in Recurrent Graph Neural Networks with Persistent Gaussian Perturbations]]（Chehreghani (2026)）。
+- [[Papers/2609.29755|On Growth and Form, and Function: Reusable Regulatory Handles Control Phenotypic Variation]]（Hartl et al. (2026)）；[[Papers/2609.30277|Fixed Points Without Fixed Diffusion: Implicit Neural Sheaves for Convergent Test-Time Computation]]（Bourgerie et al. (2026)）；[[Papers/2609.34585|Compute Time Scaling with Recursive Models for Combinatorial Optimization]]（Zhang et al. (2026)）；[[Papers/2610.07559|TAFFY: A Task-Adaptive Tabular Foundation Model with In-Context Diversity]]（Li et al. (2026)）。
+- [[Papers/2610.14998|Recurrent In-Context Learning for Tabular Foundation Models]]（Vaidhya et al. (2026)）；[[Papers/2610.15106|RELAGRAM: Recursive Latent Graph Model for the Capacitated Vehicle Routing Problem]]（Bickov et al. (2026)）。
+
+### 语言、语音与多模态
+
+- [[Papers/universal-speech-transformer|Universal Speech Transformer]]（Zhao et al. (2020)）；[[Papers/2012.04124|Parameter Efficient Multimodal Transformers for Video Representation Learning]]（Lee et al. (2021)）；[[Papers/2603.29057|LA-Sign: Looped Transformers with Geometry-aware Alignment for Skeleton-based Sign Language Recognition]]（Pu et al. (2026)）；[[Papers/2606.09357|Rethinking Depth: A study of the Recursive-Transformer for Speech Recognition]]（Rolland et al. (2026)）。
+- [[Papers/2609.03181|Jina-OCR-v1: Efficient Document Parsing with Speculative Decoding and Dense Verifiable Rewards]]（García et al. (2026)）；[[Papers/2609.06746|Reason Through the Latent! Making Latent Visual Reasoning Necessary]]（Park et al. (2026)）；[[Papers/2609.19818|CoRELoop: Parameter-Efficient Controlled Recurrent Refinement for Audio Deepfake Detection]]（Feng et al. (2026)）；[[Papers/2609.27032|LexLattice: Multilingual Extractive Summarization via Neural Cellular Automata on Document Hierarchies]]（Rittikar et al. (2026)）。
+- [[Papers/2609.29768|Depth through recurrence: Looped transformers for flow-matching TTS]]（Ai et al. (2026)）；[[Papers/2609.37818|Thinking in Depth, Speaking Directly: Recurrent Latent Reasoning for Paralinguistically Grounded Spoken Dialogue]]（Cai et al. (2026)）；[[Papers/2609.38426|LoopVL: Recurrent Visual Intelligence]]（Qian et al. (2026)）；[[Papers/2610.14594|SpikCTU: A Compact Spiking Network with Adaptive Recurrent Computation for Speech Command Recognition]]（Jin et al. (2026)）。
+- [[Papers/2610.21323|AdaLoop: Thinking with the Vision Encoder]]（Han et al. (2026)）。
+
+### 视觉识别、恢复与生成
+
+- [[Papers/2111.05297|Sliced Recursive Transformer]]（Shen et al. (2022)）；[[Papers/2111.14576|Recurrent Vision Transformer for Solving Visual Reasoning Problems]]（Messina et al. (2022)）；[[Papers/2602.02156|LoopViT: Scaling Visual ARC with Looped Transformers]]（Shu et al. (2026)）；[[Papers/2605.01220|Visual Implicit Autoregressive Modeling]]（Jiang et al. (2026)）。
+- [[Papers/2605.03999|RD-ViT: Recurrent-Depth Vision Transformer for Semantic Segmentation with Reduced Data Dependence Extending the Recurrent-Depth Transformer Architecture to Dense Prediction]]（He (2026)）；[[Papers/2607.00774|Soft Mixture-of-Recursions: Going Deeper with Recursive Vision Transformers]]（Lee et al. (2026)）；[[Papers/2609.11516|LoopVAE: Recurrent Depth Across Scales for Visual Tokenization]]（Lu (2026)）；[[Papers/2609.13688|SONAR: A Structure-Consistent Neural Operator for Null-Space-Aware Sparse View CT Reconstruction]]（Ni et al. (2026)）。
+- [[Papers/2609.33306|LoopTrack: A Simple Baseline for Parameter-Efficient Transformer Tracking]]（Peng et al. (2026)）；[[Papers/2609.40305|Looped Diffusion Transformer]]（Chng et al. (2026)）；[[Papers/2610.05109|LoopMoEVR: Loop-Based Degradation-Aware Mixture-of-Experts for Unified UHD Video Restoration]]（Xin et al. (2026)）；[[Papers/2610.09876|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]]（Skierś et al. (2026)）。
+- [[Papers/2610.23302|Look, Reason, Draw a Region: Recursive Refinement for Spatial Context Prediction]]（Tahir et al. (2026)）；[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]（Li et al. (2026)）。
+
+### 深度控制与停止
+
+- [[Papers/2609.03216|ProgResViT: Progressive Resolution and Width for Adaptive Vision Transformers]]（Hojjat et al. (2026)）；[[Papers/2609.15160|T-LoopFormer: Token-Level Elastic-Depth Looped Transformers for Latent Reasoning With Dynamic Routing]]（Yu et al. (2026)）；[[Papers/2609.34488|FlexLoop: Depth-Elastic Looped Policies for Adaptive Test-Time Computation in Deep RL]]（Wang et al. (2026)）；[[Papers/2609.35748|Improving Test-Time Scaling with Adaptive Looped Transformers]]（You et al. (2026)）。
+- [[Papers/2609.36653|Scheduling Recursive Reasoning in Looped Transformers]]（Wang et al. (2026)）；[[Papers/2610.10996|Invariant-Measure Reasoners: Stable Representations for Latent Reasoning]]（Inui et al. (2026)）；[[Papers/2610.14252|Adaptive-Depth Is a Finishing Stage]]（Piterbarg et al. (2026)）；[[Papers/2610.18174|Looped Reasoning Finishes Earlier Than You Think]]（Park et al. (2026)）。
+- [[Papers/2610.20951|LEV: Thinking Fast and Deep with Looped Decision Models]]（Song et al. (2026)）。
+
+### 混合循环架构
+
+- [[Papers/1810.06682|Trellis Networks for Sequence Modeling]]（Bai et al. (2019)）；[[Papers/2310.07096|Sparse Universal Transformer]]（Tan et al. (2023)）；[[Papers/2609.11801|Thinking with Looped Flows]]（Suleymanzade et al. (2026)）；[[Papers/2609.13899|URCHIN: A Horizontal Spiking Language Model for Data-Constrained Pretraining]]（Chiang (2026)）。
+- [[Papers/2609.35751|How to Loop MoE: Flatten the Experts, Untie the Attention]]（Wang et al. (2026)）。
+
+### 残差、输入注入与初始化
+
+- [[Papers/2609.33540|Reasoning on the Simplex: Geometric Fixed-Point Models]]（Daulbaev et al. (2026)）；[[Papers/2609.37379|Looped Transformers as Optimizers]]（Huang et al. (2026)）；[[Papers/2610.11570|Scaling to Tens of Thousands of Test-Time Iterations with Loop-Native Attention Residuals]]（Li et al. (2026)）。
+
+### 共享方式与逐步特化
+
+- [[Papers/2104.06022|Lessons on Parameter Sharing across Layers in Transformers]]（Takase et al. (2023)）；[[Papers/2610.00541|Random Recursive Models]]（Mohamud et al. (2026)）；[[Papers/2610.12448|One Block, Multiple Depths: Recurrent Vision Transformers with Depth-Programmed Experts]]（Bulat et al. (2026)）；[[Papers/polymorphic-universal-transformer|Polymorphic Universal Transformer]]（Chen et al. (2026)）。
+
+### 循环状态与记忆
+
+- [[Papers/2609.03379|RecurTrace: Adaptive Latent Reasoning with Loop-Time Memory]]（Wang et al. (2026)）；[[Papers/2609.17251|Persistent Recurrent Memory Between Transformer Layers - Improves Language Model Generalization]]（Hering (2026)）；[[Papers/2609.19521|LSTM-UT and Recurrent-Depth Transformers on Cellular Automata]]（Kavuncu (2026)）；[[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]（García et al. (2026)）。
+- [[Papers/2610.22796|Causal Latent Workspaces for Looped Transformers]]（Zaznov (2026)）。
+
+### 循环拓扑
+
+- [[Papers/2609.03807|Free Pause Tokens]]（Langford et al. (2026)）；[[Papers/2609.36636|What Makes Recurrence Effective in Looped Language Models?]]（Zhuang et al. (2026)）。
+
+### 参数、数据与计算效率
+
+- [[Papers/2609.09691|Looped GPT-BERT: Trading Parameters for Computation in Small Language Modeling]]（Fan et al. (2026)）；[[Papers/2609.33270|Structured Sparse Memory for Recurrent Reasoning]]（Zhao et al. (2026)）。
+
+### 表达能力与推理容量
+
+- [[Papers/2402.01107|Simulation of Graph Algorithms with Looped Transformers]]（Luca et al. (2024)）；[[Papers/2410.08292|Can Looped Transformers Learn to Implement Multi-step Gradient Descent for In-context Learning?]]（Gatmiry et al. (2024)）；[[Papers/2410.21698|On the Role of Depth and Looping for In-Context Learning with Task Diversity]]（Gatmiry et al. (2024)）；[[Papers/2410.11268|Bypassing the Exponential Dependency: Looped Transformers Efficiently Learn In-context by Multi-step Gradient Descent]]（Chen et al. (2025)）。
+- [[Papers/2609.15932|Recurrent Graph Neural Networks with Set-Based Aggregation]]（Bonet (2026)）；[[Papers/2609.25778|Statistical Gains from Looped Estimation under Parameter Budgets]]（Tian et al. (2026)）；[[Papers/2609.35274|Multi-Attractor GNNs: Set-Valued Expressivity Beyond Unique Equilibria]]（Liu (2026)）；[[Papers/2610.19552|Test-Time Forecasting: Recurrent Depth Enables In-Context Dynamics Prediction]]（Lai et al. (2026)）。
+
+### 长度、难度与组合泛化
+
+- [[Papers/2110.07732|The Neural Data Router: Adaptive Control Flow in Transformers Improves Systematic Generalization]]（Csordás et al. (2022)）；[[Papers/2603.02193|Symbol-Equivariant Recurrent Reasoning Models]]（Freinschlag et al. (2026)）；[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]（Yang et al. (2026)）。
+
+### 算法执行与迭代处理器
+
+- [[Papers/1910.10593|Neural Execution of Graph Algorithms]]（Veličković et al. (2020)）；[[Papers/2610.08518|2D Spatial Reasoning with Adaptive Neural Cellular Automata]]（Spitznagel et al. (2026)）。
+
+### 跨深度参数共享
+
+- [[Papers/1807.05353|Recurrent Stacking of Layers for Compact Neural Machine Translation Models]]（Dabre et al. (2019)）；[[Papers/2101.00234|Subformer: Exploring Weight Sharing for Parameter Efficiency in Generative Transformers]]（Reid et al. (2021)）。
+
+### 隐式层与平衡模型
+
+- [[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]（Kazi et al. (2017)）；[[Papers/2009.06211|Implicit Graph Neural Networks]]（Gu et al. (2020)）；[[Papers/1908.06315|Implicit Deep Learning]]（Ghaoui et al. (2021)）；[[Papers/2609.39456|Mutual Equilibrium: Multimodal Representation Learning through Reciprocal Feedback]]（Park et al. (2026)）。
+
+### 把深度折叠进时间
+
+- [[Papers/2609.21605|Trading Depth for Time in Recurrent Transformers]]（Huang et al. (2026)）。
+
+### Compute-optimal scaling
+
+- [[Papers/2609.19107|How Model Growth, Recursion, and Boundary Operators Influence Scaling Exponents]]（Chen et al. (2026)）；[[Papers/2609.40316|Scaling Laws for Looped Mixture of Experts]]（Chen et al. (2026)）。
+
+### 测试时扩展
+
+- [[Papers/2607.10128|Energy-guided Recursive Model]]（Zhao et al. (2026)）；[[Papers/2609.24196|LoopCD: Loop-wise Contrastive Decoding for Improving Reasoning in Looped Language Models]]（Yu et al. (2026)）；[[Papers/2610.02185|Decoding Looped Transformers Better for (Almost) Free]]（Liu et al. (2026)）；[[Papers/2610.07730|SanSi: A Looped Typed Decision Model for System 1.5 Thinking]]（Gan et al. (2026)）。
+- [[Papers/2610.16427|Resample the Answer: Where to Spend Test-Time Compute in Recursive Reasoning]]（Illouz (2026)）；[[Papers/2610.18547|Input-Conditioned Search for Efficient Test-Time Scaling of Recursive Reasoners]]（Shi et al. (2026)）。
+
+### 批处理、调度与并行
+
+- [[Papers/2510.14961|Efficient Parallel Samplers for Recurrent-Depth Models]]（Geiping et al. (2026)）；[[Papers/2609.17184|LoopSpec: Pipelined Self-Speculative Decoding for Looped Transformers]]（Cho et al. (2026)）；[[Papers/2609.23033|WaveFront Decoding: Parallelized Self-Speculative Decoding for Looped Language Models]]（Ha et al. (2026)）；[[Papers/2609.34538|Shallow Queries, Mature Values: Depth-Asynchronous Self-Speculation for Looped Transformers]]（Li et al. (2026)）。
+
+### KV cache 与内存
+
+- [[Papers/2609.27373|Attention Routing Stabilizes Early: Working-Set Inference for Recurrent Language Models]]（Wan et al. (2026)）；[[Papers/2609.29812|FlashLoop: Fast and Memory-Efficient Looped Transformers via Lazy Updates]]（Yang et al. (2026)）。
+
+### 量化与边缘部署
+
+- [[Papers/2605.16343|LoopQ: Quantization for Recursive Transformers]]（Fang et al. (2026)）；[[Papers/2607.16237|Quantizing Recursive Reasoning Models]]（Ingolfsson et al. (2026)）；[[Papers/2608.13141|MergeOver: Post-Training Token Merging for Recursive Vision Transformers]]（Kim et al. (2026)）；[[Papers/2609.24042|Q-DEQ: Discrete Solving and Quantization for Deep Equilibrium Models in Time Series Forecasting under Edge Deployment Coding Constraints]]（Yang et al. (2026)）。
+- [[Papers/2609.30820|Quantizing Looped Transformers: Feedback Exposure and Calibration Blindness]]（Li (2026)）；[[Papers/2609.39277|A Tilted Bowl Is Not a Slippery Slope: Compressing Looped Models]]（Kolawole et al. (2026)）；[[Papers/2610.05265|Loopy: Low-Bit Quantization Framework for Looped Language Models]]（Li et al. (2026)）；[[Papers/2610.16368|LoopQuant: Accurate and Efficient Post-Training Quantization for Looped Transformers]]（Zhao et al. (2026)）。
+
+### 后训练与强化学习
+
+- [[Papers/2607.22083|Nanbeige4.2-3B: Unlocking Agentic Capabilities in a Compact Model]]（Lab et al. (2026)）；[[Papers/2609.34218|Loop Dropout: Regularizing Shared Updates in Looped Language Models]]（Zhu et al. (2026)）；[[Papers/2610.10623|Recurrent Self-Improvement: Dynamic Cross-Loop On-Policy Distillation for Looped Language Models]]（Wang et al. (2026)）；[[Papers/2610.13660|Pretraining and Test-Time Training Budgets Matter for ARC: A Controlled Study of VARC and TRM]]（Deliege et al. (2026)）。
+
+### 预训练模型循环化
+
+- [[Papers/2609.31360|Programs-of-Layers in LLMs through the Lens of Cortical Areas]]（Westerhoff et al. (2026)）；[[Papers/2610.08830|MoR-MLLM: Mixture of Recursions for Efficient Multimodal Large Language Models]]（Zheng et al. (2026)）；[[Papers/2610.22075|Retrofitting Recurrent Vision-Language Models from Pretrained Backbones]]（Iyengar et al. (2026)）。
+
+### 监督、信用分配与优化
+
+- [[Papers/1803.06396|Reviving and Improving Recurrent Back-Propagation]]（Liao et al. (2018)）；[[Papers/2103.12803|JFB: Jacobian-Free Backpropagation for Implicit Networks]]（Fung et al. (2021)）；[[Papers/2106.14342|Stabilizing Equilibrium Models by Jacobian Regularization]]（Bai et al. (2021)）；[[Papers/2207.00787|Object Representations as Fixed Points: Training Iterative Refinement Algorithms with Implicit Differentiation]]（Chang et al. (2022)）。
+- [[Papers/2402.04029|Positive concave deep equilibrium models]]（Gabor et al. (2024)）；[[Papers/2510.10089|What Makes Looped Transformers Perform Better Than Non-Recursive Ones]]（Gong et al. (2025)）；[[Papers/2607.20594|When Does Recurrence Become an Algorithm? Convergence Selection in Weight-Tied Looped Transformers]]（Zhang et al. (2026)）；[[Papers/2609.01449|Diffusion as a Training Curriculum for Timestep-Free Iterative Reasoning]]（Drozdova et al. (2026)）。
+- [[Papers/2609.05988|DART: Distributional Adversarial Recurrent Training for Algorithm Learning]]（Bao et al. (2026)）；[[Papers/2609.16485|Certified Inference and Training for Deep Equilibrium Networks: A Continuation Framework with Polynomial Complexity Guarantees]]（Borisevich (2026)）；[[Papers/2609.39967|What Limits Recursive Reasoning Models: Optimization, Architecture and Test-Time Scaling]]（Shakhvalieva et al. (2026)）；[[Papers/2610.00673|Closing the Loop: Practical Training Recipes for Looped Language Models]]（Marchenko et al. (2026)）。
+- [[Papers/2610.18649|Tiny Recursive Message Passing]]（Salvatori et al. (2026)）。
+
+### 失败模式与负结果
+
+- [[Papers/2508.16745|Beyond Memorization: Extending Reasoning Depth with Recurrence, Memory and Test-Time Compute Scaling]]（Rodkin et al. (2026)）；[[Papers/2606.24898|Dense Supervision Is Not Enough: The Readout Blind Spot in Looped Language Models]]（Sharma et al. (2026)）；[[Papers/2609.04963|Fractal basins trap latent reasoning]]（Lai et al. (2026)）；[[Papers/2609.16665|Right Direction, Wrong Step: Geometric Analysis of Finite-Step Failure in Looped Transformers]]（Guo et al. (2026)）。
+- [[Papers/2610.14982|Fitting Every Hint Is Not Enough: Premature Floods in Recurrent Algorithmic Reasoners]]（Najafgholizadeh et al. (2026)）。
+
+### 机制解释
+
+- [[Papers/2601.10679|Are Your Reasoning Models Reasoning or Guessing? A Mechanistic Analysis of Hierarchical Reasoning Models]]（Ren et al. (2026)）；[[Papers/2609.01924|Looped Transformers under the Jacobian Lens: Does the Global Workspace Survive Recurrence?]]（Wang et al. (2026)）；[[Papers/2609.15498|Same path, different: a mechanistic comparison of looped and stacked transformer encoders on 12-lead ECG]]（Olszowiec et al. (2026)）；[[Papers/2609.19934|Beyond Depth Truncation: Controlled Evaluation of Depth Utilization in Recursive Language Models]]（Dau et al. (2026)）。
+- [[Papers/2609.21383|Prediction Dynamics in Depth-Recurrent Language Models]]（Luo et al. (2026)）；[[Papers/2609.21870|Neural Cellular Automata Learn General Features in their Hidden Channels]]（Guichard et al. (2026)）；[[Papers/2609.22197|Dissecting Hierarchical Reasoning Models: A Mechanistic Study]]（Rodrigues et al. (2026)）；[[Papers/2609.26487|When Recursive Models Finish Computing]]（Krishna et al. (2026)）。
+- [[Papers/2609.28809|Stream Recursion Model (SRM)]]（Sorensen et al. (2026)）；[[Papers/2609.33144|Beyond the Training Horizon: Mechanisms and Limits of Length Generalization in Looped Transformers]]（Liang et al. (2026)）；[[Papers/2609.39892|Shared Weights, Selected Computations: How Looped Transformers Route What Each Loop Does]]（Wu et al. (2026)）；[[Papers/2610.18127|Monitoring latent reasoning in looped language models]]（Olszowiec et al. (2026)）。
+
+### 循环为何有效
+
+- [[Papers/2610.19220|Riding the Fixed-Point Curve: Image Classification in the Continuous Thought Machine]]（Hannagan (2026)）。
+
+<!-- LLMWIKI:CORPUS-COVERAGE:END -->

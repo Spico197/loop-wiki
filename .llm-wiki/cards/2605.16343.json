@@ -1,0 +1,246 @@
+{
+  "institutions": [
+    "National Taiwan University",
+    "MediaTek"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Rui Fang",
+      "institutions": [
+        "National Taiwan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hsi-Wen Chen",
+      "institutions": [
+        "National Taiwan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chia-Ming Cheng",
+      "institutions": [
+        "MediaTek"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ming-Syan Chen",
+      "institutions": [
+        "National Taiwan University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopQ 是一种面向循环语言模型（LoopLM）的循环感知训练后量化框架，在保持共享量化主干的同时，通过循环相关激活缩放、选择性变换、跨循环状态适配与轨迹感知校准，显著缓解 W4A4 下的精度退化。",
+  "research_problem": {
+    "text": "循环语言模型通过重复使用共享 Transformer 块增加有效计算深度而不增加参数量，但现有 PTQ 方法主要面向常规 LLM，在递归块复用下是否有效尚不清楚；本文系统研究 LoopLM 的 PTQ 退化来源并给出解决方案。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "Whether these methods remain effective under recursive block reuse is unclear."
+    }
+  },
+  "related_work": [
+    {
+      "work": "SmoothQuant / QuaRot / SpinQuant / FlatQuant / MixQuant 等静态 PTQ",
+      "approach": "通过通道缩放、旋转或更灵活的变换重塑激活分布，以降低低比特量化误差。",
+      "limitation": "这些方法为常规 LLM 设计，在 LoopLM 中所有循环共享同一量化配置，无法适应循环间激活分布变化与状态复用带来的误差累积。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "Yet LoopLMs have largely been evaluated in full precision, while existing PTQ methods were developed primarily for conventional LLMs (Xiao et al., 2023a; Ashkboos et al., 2024; Lin et al., 2024; Kim et al., 2026; Hu et al., 2025; Sun et al., 2025; Sanjeet et al., 2026)."
+      }
+    },
+    {
+      "work": "Universal Transformer / ALBERT 等循环或共享参数架构",
+      "approach": "通过循环 Transformer 计算或跨层参数共享提升参数效率与计算深度。",
+      "limitation": "这些研究主要关注架构、参数效率与全精度行为，递归隐藏状态轨迹的低比特量化仍较少探索。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 9,
+        "section": "6 RELATED WORK",
+        "quote": "These studies primarily address architecture, parameter efficiency, and full-precision behavior; low-bit quantization of recurrent hidden-state trajectories remains less explored."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "循环感知激活缩放（LAS）：将共享激活量化步长替换为按物理循环与特征组索引的循环相关步长，离线校准并在推理时按循环选取。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 LOOP-AWARE ACTIVATION SCALING",
+        "quote": "LoopQ alleviates this trade-off by replacing the shared scale cℓwith loop-dependent scales ct,ℓ, yielding Qa(x; ct,ℓ)."
+      }
+    },
+    {
+      "point": "选择性循环感知变换（SLT）：基于共享敏感度分数（由预测 KL 的块对角 GGN 近似估计）选择最受益于循环特定变换的变换组，其余组保持共享以限制存储。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 SELECTIVE LOOP-AWARE TRANSFORMATION",
+        "quote": "SLT ranks candidate transformation groups using a sharing-sensitivity score based on the recurrent calibration loss L (Sec."
+      }
+    },
+    {
+      "point": "跨循环过渡适配器（CTA）：在循环边界用轻量低秩适配器修正量化隐藏状态，包含输入相关门控与去除沿更新方向分量的投影校正。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 CROSS-LOOP TRANSITION ADAPTER",
+        "quote": "LoopQ therefore introduces a lightweight Cross-loop Transition Adapter (CTA) to adjust the state at each loop boundary without modifying the shared quantized backbone."
+      }
+    },
+    {
+      "point": "轨迹感知校准（TAC）：以全精度模型为教师，沿完整递归轨迹联合优化 LAS、SLT 与 CTA，损失由终端预测 KL 与自适应加权的边界状态匹配项组成。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4 TRAJECTORY-AWARE CALIBRATION",
+        "quote": "Trajectory-Aware Calibration (TAC) therefore optimizes these components jointly through the full recurrent computation, using the full-precision model as a teacher (Hinton et al., 2015)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 W4A4 下相对最强静态 PTQ 基线，四个骨干的五任务平均准确率平均相对提升 67.8%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "Under W4A4 quantization, LoopQ achieves a 67.8% average relative improvement in five-task mean accuracy across four backbones and a conserva- tive estimate of 75.2% for the average relative perplexity reduction across eight backbone–dataset pairs, compared with the strongest static PTQ baseline for each comparison."
+      }
+    },
+    {
+      "point": "在八个骨干–数据集对上，相对困惑度降低的保守估计平均为 75.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "Under W4A4 quantization, LoopQ achieves a 67.8% average relative improvement in five-task mean accuracy across four backbones and a conservative estimate of 75.2% for the average relative perplexity reduction across eight backbone–dataset pairs, compared with the strongest static PTQ baseline for each comparison."
+      }
+    },
+    {
+      "point": "保持共享量化主干，仅增加少量循环相关元数据（0.60%–1.14% 总参数值），部署内存较 BF16 降低 36.01%–57.68%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 21,
+        "section": "C.4 MEMORY FOOTPRINT AND INFERENCE THROUGHPUT",
+        "quote": "Across the three backbones, loop-dependent metadata accounts for 0.60%–1.14% of total values, and LoopQ reduces theoretical deployment memory by 36.01%–57.68% relative to BF16."
+      }
+    },
+    {
+      "point": "在长提示下实现最高 2.13× BF16 解码吞吐。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 DEPLOYMENT EFFICIENCY",
+        "quote": "LoopQ achieves 1.24× BF16 decode throughput at 512 prompt tokens and 2.13× at 8,192, where both runtimes slow down but the relative advantage grows."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "四个骨干（Ouro 1.4B、Ouro 2.6B、LoopFormer 3×8、Parcae 370M），五个任务（HellaSwag、WinoGrande、LAMBADA、ARC-Challenge、MMLU）与 WikiText-2/LAMBADA 困惑度；基线为 RTN、SmoothQuant、QuaRot、SpinQuant、FlatQuant、MixQuant；W4A4 与 W4A8 静态量化。",
+      "result": "W4A4 下 LoopQ 在 Ouro 1.4B 上五任务平均准确率比最强静态基线高 33.47 个百分点，保留 BF16 的 92.23%；Parcae 上 LAMBADA 准确率提升 16.98 点；四个骨干平均相对提升 67.8%。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 QUANTIZATION PERFORMANCE ACROSS TASKS AND BACKBONES",
+        "quote": "On Ouro 1.4B, LoopQ improves five-task mean accuracy by 33.47 percentage points over the strongest static baseline, retaining 92.23% of BF16 accuracy."
+      }
+    },
+    {
+      "setting": "Ouro 1.4B-Thinking 上的组件消融（LAS Only、w/o CTA、w/o Boundary Loss、Random SLT、Full LoopQ）。",
+      "result": "LAS 单独达到 38.54% 五任务均值；加入 SLT 与 TAC 但无 CTA 升至 57.46%；完整 LoopQ 达 58.96%；随机 SLT 选择降低 2.14 点，去掉边界损失降低 0.55 点。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 REASONING AND COMPONENT ABLATIONS",
+        "quote": "Adding CTA further improves all five task accuracies, bringing the mean to 58.96%."
+      }
+    },
+    {
+      "setting": "推理与代码生成：GSM8K、MMLU-Pro、HumanEval、HumanEval+。",
+      "result": "LoopQ 在 GSM8K 上达 87.3%，HE/HE+ 为 62.2%/59.3%，BF16 分别为 92.3% 与 78.0%/72.6%。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 REASONING AND COMPONENT ABLATIONS",
+        "quote": "LoopQ achieves 87.3% on GSM8K and 62.2%/59.3% on HE/HE+, compared with 92.3% and 78.0%/72.6% for BF16."
+      }
+    },
+    {
+      "setting": "动态量化 INT4 与 NVFP4（Ouro 1.4B-Thinking），基线含 MR-GPTQ。",
+      "result": "INT4 下 LoopQ 均值 0.5842，比 FlatQuant 高 3.81 点；NVFP4 下均值 0.6143，比 MixQuant 高 0.28 点、比 FlatQuant 高 1.38 点，WikiText-2 PPL 最低（14.8861）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 REASONING AND COMPONENT ABLATIONS",
+        "quote": "Under INT4, LoopQ exceeds FlatQuant by 3.81 percentage points in mean accuracy."
+      }
+    },
+    {
+      "setting": "W4A4KV4 量化缓存与提前退出（Ouro 1.4B-Thinking），以及 Parcae 在 10/12/16 循环的外推。",
+      "result": "W4A4KV4 下静态基线 LAMBADA 准确率至多 0.02%，LoopQ 达 56.61%；q=0.250 时平均 3.035 次迭代（减少 24.1%），准确率降 1.32 点；Parcae 外推深度上 WikiText-2 PPL 稳定在 33.57–33.82。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 DEPLOYMENT EFFICIENCY",
+        "quote": "Under W4A4KV4 on Ouro 1.4B-Thinking, static baselines achieve at most 0.02% LAMBADA accuracy, whereas LoopQ reaches 56.61% and achieves 58.96% five- task mean accuracy (Figure 3b)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "量化可能改变模型输出，包括与偏见、有害内容和隐私相关的行为；本文的准确率与效率结果不能证明这些行为被保留，部署量化检查点应单独评估这些风险。",
+      "evidence": {
+        "page": 10,
+        "section": "ETHICS STATEMENT",
+        "quote": "Our accuracy and efficiency results do not establish that such behavior is preserved."
+      }
+    },
+    {
+      "point": "Ouro 模型因在四个循环中复用完整 Transformer 栈，循环间量化层更多，W4A4 下相对 BF16 的精度差距大于 LoopFormer 与 Parcae。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 QUANTIZATION PERFORMANCE ACROSS TASKS AND BACKBONES",
+        "quote": "Under W4A4, LoopFormer and Parcae retain 97.0% and 92.8% of BF16 mean accuracy, while both Ouro models show larger gaps despite substantial gains over static baselines."
+      }
+    },
+    {
+      "point": "吞吐比较中每个运行时单独选择并发度，速度提升代表实际达到的吞吐而非匹配并发下的执行。",
+      "evidence": {
+        "page": 22,
+        "section": "C.4 MEMORY FOOTPRINT AND INFERENCE THROUGHPUT",
+        "quote": "Concurrency is selected separately for each runtime, so speedups represent achieved throughput rather than matched-concurrency execution."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖四个 LoopLM 骨干（最大 2.6B）与五个分类/困惑度任务，未验证更大规模或非 LoopLM 架构上的泛化。",
+    "Wiki 推断：SLT 的共享敏感度分数依赖 GGN 局部二次近似，原文承认其用于递归校准损失时只是局部近似，极端分布下选择可能不最优。",
+    "Wiki 推断：吞吐与内存数据基于 RTX 5090 与特定 vLLM 配置，其他硬件或推理栈下的收益可能不同。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Post-Training Quantization",
+    "W4A4",
+    "Loop-aware Activation Scaling",
+    "Cross-loop Transition Adapter",
+    "Trajectory-Aware Calibration"
+  ],
+  "research_questions": [
+    "循环语言模型在训练后量化下为何比常规 LLM 更脆弱？",
+    "如何在保持共享量化主干的同时，以轻量适配缓解循环间分布偏移与误差累积？",
+    "LoopQ 在 W4A4 等低比特设置下能否恢复接近全精度的任务准确率与困惑度？"
+  ],
+  "study_questions": [
+    "LoopQ 识别出的三个量化退化来源分别是什么？它们与共享量化配置有何关系？",
+    "LAS、SLT、CTA 与 TAC 各自解决哪一类误差，消融实验如何支持这些设计？",
+    "为什么 SLT 选择的循环相关变换组集中在共享栈末端？这与循环边界误差有何联系？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文第1页明确 Chia-Ming Cheng 属于 MediaTek，原卡片遗漏该作者，已补充并标注 explicit。",
+    "修正 method[3] 证据页码：原文中 TAC 的联合优化描述出现在第5页（4.4节），而非第6页；已改为 page 5。",
+    "删除无法由原文支持的实验细节：原 experiments[0] 中“Parcae 上 LAMBADA 准确率提升 16.98 点”在原文第6页有支持，保留；但原卡片未包含 Chia-Ming Cheng 的作者信息，已补充。",
+    "其他事实性内容均可在原文中找到对应 evidence，未做改动。"
+  ],
+  "audit_issues": []
+}

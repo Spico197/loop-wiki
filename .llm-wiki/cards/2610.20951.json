@@ -1,0 +1,325 @@
+{
+  "institutions": [
+    "Lehigh University",
+    "University of British Columbia",
+    "Vector Institute"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Dingjie Song",
+      "institutions": [
+        "Lehigh University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhiling Yan",
+      "institutions": [
+        "Lehigh University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuxuan Zhang",
+      "institutions": [
+        "University of British Columbia",
+        "Vector Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lichao Sun",
+      "institutions": [
+        "Lehigh University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LEV 把原生循环语言模型微调为单次前向的多选题决策模型，在每个循环步后读取选项并联合训练所有深度，再用无标签请求上拟合阈值的停止器按题分配深度，在 JevBench 上 2.6B 模型从深度 1 的 63.2% 升到深度 4 的 76.2%，按需深度节省 15%–24% 计算量且精度损失不到 1 个点。",
+  "research_problem": {
+    "text": "决策模型（如 Jev、Kev）在一次前向中为每个选项打分，速度快但深度在训练时固定，对简单题和难题花费相同计算；生成式思维链虽能多算，却要为每个问题解码额外 token。本文要问：能否不生成文本、只靠循环重跑层来按题增加计算，并让一个检查点服务多个深度。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Like the fast System 1 of dual-process theory, they answer at once, but their depth is fixed at training time, so they spend the same computation on easy and hard questions."
+    }
+  },
+  "related_work": [
+    {
+      "work": "级联（cascade）",
+      "approach": "把不确定的问题交给更大的模型再读一次。",
+      "limitation": "需要重新读取问题并托管第二个模型，每个被传递的问题都比直接使用大模型更慢。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Baral, 2022; Chen et al., 2024), but reads them again and needs a second model."
+      }
+    },
+    {
+      "work": "早退出（early exit）",
+      "approach": "在置信的中间层停止计算。",
+      "limitation": "这些层并非为被读取而训练，在新数据上常常自信地答错。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Early exit stops at a confident intermediate layer (Xin et al., 2020; Schuster et al., 2022; Elhoushi et al., 2024), but these layers are not trained to be read and are often confidently wrong on new data (Meronen et al., 2024)."
+      }
+    },
+    {
+      "work": "事后加装的循环（retrofitted loop）",
+      "approach": "在预训练模型上重跑同一组层而不增加参数。",
+      "limitation": "加到预训练决策模型上几乎不涨点，门控保持接近零、循环保持关闭，除非投入远多于决策模型训练的继续预训练。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.07384",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "A loop reruns the same layers without adding parameters (Dehghani et al., 2019; Geiping et al., 2025), but added to a pretrained model it barely helps, as Jev-LCT (Cao, 2026) reports, unless it gets far more continued pretraining than a decision model is trained on (McLeish et al., 2025; Koishekenov et al., 2025)."
+      }
+    },
+    {
+      "work": "生成式思维链（djev、OpenJev）",
+      "approach": "在给出答案前生成推理文本。",
+      "limitation": "难题精度提高 9–13 个点，但难题中位延迟变为 3–4 倍，且每个问题（包括简单题）都要为推理文本付出代价。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "3 Motivation",
+        "quote": "These results in Figure 2c show that thinking raises hard accuracy by 9 to 13 points but makes the median hard item three to four times slower, and every question pays for its reasoning text, including easy ones."
+      }
+    },
+    {
+      "work": "CALM / CATs 等一致性早退出",
+      "approach": "预测退出是否与完整模型一致，或向完整模型校准。",
+      "limitation": "本文的停止器同样以与最深答案一致为目标，但把阈值设在无标签请求上，而基于标注数据的置信阈值在本文设定下低于固定深度前沿。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "A lightweight stopper sets the depth of each question on demand by predicting whether its answer already agrees with the deepest one, with a threshold set on unlabelled requests."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "以原生循环语言模型（Ouro、Nanbeige4.2）为骨干，同一组层运行 R 次，指针头在每一步后读取选项，头与 LoRA 适配器跨步共享。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Looped backbone with a readout at every step",
+        "quote": "Figure 3a shows the resulting model, in which the same stack runs R times and one pointer head reads the options after every step."
+      }
+    },
+    {
+      "point": "所有步的损失取平均联合训练，使每个深度都被训练为决策模型，一个检查点可在任意深度作答。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2",
+        "quote": "The head and the LoRA adapter are shared across steps, and training averages the loss over steps at Tt = 1, R X L = 1 R t=1 ℓ \u0000 p(t), y \u0001 , (3) so every depth is trained to be a decision model."
+      }
+    },
+    {
+      "point": "停止器为每深度一个逻辑回归，预测当前答案是否已与最深答案一致，特征仅来自当前与上一步的读出（最高概率、边际、归一化熵、答案是否变化、KL、最高概率变化、log K、深度）。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Deciding when to go deeper",
+        "quote": "At each depth k < R, the stopper instead predicts whether the current answer already agrees with the deepest one, the consistency target of CATs, yk = 1 \u0002 ˆo(k) = ˆo(R)\u0003 , ˆyk = σ \u0000 w⊤ k ϕk + bk \u0001 , (4) a logistic regression per depth."
+      }
+    },
+    {
+      "point": "阈值在无标签请求上选取：取满足至少 98% 最终答案与最深答案一致的最小阈值，因此部署方可用自身流量拟合而无需标签。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3",
+        "quote": "We take the smallest τ, and so the cheapest stops, under which at least 98% of the final answers ˆo(dτ (q)) agree with the deepest answers ˆo(R) on the fitting questions."
+      }
+    },
+    {
+      "point": "更深一步从上一隐藏状态继续，不重新读取输入；请求的深度取其所有问题深度的最大值。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3",
+        "quote": "A further step continues from the hidden states of the last one, so the request is never read again."
+      }
+    },
+    {
+      "point": "每个深度单独拟合温度用于校准，温度缩放不改变预测选项，故不影响各深度精度。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2",
+        "quote": "Shallow and deep readouts can be miscalibrated by different amounts, so we fit one temperature Tk per depth by minimising the log loss on the calibration partition of the training suite (Guo et al., 2017)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "同一组权重上增加循环步即可提升精度，增益主要来自难题，且随深度递减。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "6 Main Results",
+        "quote": "(1) Extra loop steps raise accuracy on the same weights, with diminishing returns."
+      }
+    },
+    {
+      "point": "按需深度在精度损失不到 1 个点的前提下节省 15%–24% 计算量，与固定深度混合持平或略优。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "Abstract",
+        "quote": "On-demand depth saves 15% to 24% of the computation at a cost of under one accuracy point, level with or slightly above a fixed mix of depths."
+      }
+    },
+    {
+      "point": "在 50 ms 以下延迟区间，1.4B 与 3B 模型比同延迟的稠密模型和级联高 5.4–8.8 个点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On a locked test set, the 1.4B and 3B models are 5.4 to 8.8 points more accurate than dense (non-looped) models and cascades of the same latency below 50 ms."
+      }
+    },
+    {
+      "point": "以与最深答案一致为目标的停止器优于在标注数据上设阈值的置信规则，后者在 Ouro 模型上低于固定深度前沿。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "7.3 RQ3",
+        "quote": "Set the same way, a single top-probability threshold comes within 0.2 points of the stopper, so the features matter little, while a correctness target fitted on the labelled calibration partition falls below the frontier for both Ouro models."
+      }
+    },
+    {
+      "point": "作者声称原生循环骨干使决策训练无需再教模型使用循环，而事后加装的循环保持关闭。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Decision training therefore does not have to teach the model to use its loop, whereas a loop added to a pretrained decision model stays unused (Section 3)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "JevBench 231 个公开条目（48 简单、72 标准、111 困难），LEV-2.6B 同一检查点读深度 1–4。",
+      "result": "总体精度从深度 1 的 63.2% 升至深度 4 的 76.2%，困难层从 39.6% 升至 56.8%。",
+      "evidence": {
+        "page": 10,
+        "section": "C.1 Tiers and Latency",
+        "quote": "On the pooled held-out panels, depth one of LEV-2.6B rises from 50.5% to 62.9% and the deepest readout from 65.3% to 73.0%, so on-demand cost falls from 0.76 to 0.63 (Figure 11b)."
+      }
+    },
+    {
+      "setting": "三个循环骨干（Ouro-1.4B、Ouro-2.6B、Nanbeige4.2-3B）在调参面板与留出面板（LevBench、Kev-Breadth）上的深度曲线。",
+      "result": "每个骨干、每个面板上精度随深度上升；LEV-2.6B 留出平均从深度 1 的 51.3% 到深度 2 的 62.0%、深度 4 的 65.7%，第一步贡献最大。",
+      "evidence": {
+        "page": 7,
+        "section": "6 Main Results",
+        "quote": "Most of the gain comes with the first extra step, which lifts the held-out average of LEV-2.6B from 51.3% to 62.0%, against 65.7% at depth four."
+      }
+    },
+    {
+      "setting": "按需深度 vs 同成本固定深度前沿，开发面板与锁定测试。",
+      "result": "锁定测试上按需深度相对最深读出最多损失 1.0 个点，LEV-1.4B 与 LEV-3B 高于前沿，LEV-2.6B 与前沿持平。",
+      "evidence": {
+        "page": 8,
+        "section": "7.2 RQ2",
+        "quote": "On the test partitions of both held-out panels, read once after the backbones, the recipe, and the stopper were fixed, on-demand depth again loses at most 1.0 point against the deepest readout, is above the frontier for LEV-1.4B and LEV-3B, and is level with it for LEV-2.6B (stars in Figure 6)."
+      }
+    },
+    {
+      "setting": "停止器按难度分层的行为，JevBench 上 LEV-2.6B。",
+      "result": "简单、标准、困难题分别平均用 1.2、2.4、3.0 步，停止器未看到难度标签。",
+      "evidence": {
+        "page": 8,
+        "section": "7.2 RQ2",
+        "quote": "On JevBench, on-demand LEV-2.6B uses 1.2, 2.4, and 3.0 steps on easy, standard, and hard items (Figure 1a)."
+      }
+    },
+    {
+      "setting": "与稠密模型和级联在同测延迟下比较（锁定测试分区，单张 H200，bf16，单请求）。",
+      "result": "39–46 ms 区间，按需 LEV-1.4B 与 LEV-3B 比唯一到达该延迟的级联高 7.0–8.8 个点，比最佳稠密选项高 5.4–7.5 个点；LEV-2.6B 在约 150 ms 不优于 Kev-4B。",
+      "evidence": {
+        "page": 9,
+        "section": "7.4 RQ4",
+        "quote": "At 39 to 46 ms, on-demand LEV-1.4B and LEV-3B are 7.0 to 8.8 points more accurate than the only cascade that reaches this latency, and 5.4 to 7.5 points above the best dense option."
+      }
+    },
+    {
+      "setting": "训练选择消融：联合训练 vs 单深度训练、LoRA vs 全权重、数据量 31k/60k/120k。",
+      "result": "联合训练在深度 2、4 与单深度训练持平、深度 1 最多落后 1.3 个点；全权重微调使两个 Ouro 模型最深读出下降 1.3–1.9 个点；数据增至 120k 使 LEV-2.6B 深度 1 从 50.5% 升至 62.9%、最深从 65.3% 升至 73.0%。",
+      "evidence": {
+        "page": 10,
+        "section": "7.5 RQ5",
+        "quote": "On the pooled held-out panels, depth one of LEV-2.6B rises from 50.5% to 62.9% and the deepest readout from 65.3% to 73.0%, so on-demand cost falls from 0.76 to 0.63 (Figure 11b)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "研究只覆盖 1.4B–3B 的公开循环骨干，更大循环模型上的深度曲线未知。",
+      "evidence": {
+        "page": 11,
+        "section": "Limitations",
+        "quote": "Limitations Our study covers looped backbones of 1.4B to 3B parameters, the sizes that are publicly available, and applying the same recipe to larger looped models would show how far the depth curve extends."
+      }
+    },
+    {
+      "point": "JevBench 结果仅基于 231 个公开条目，需要更多决策基准来拓宽结论。",
+      "evidence": {
+        "page": 11,
+        "section": "Limitations",
+        "quote": "We report JevBench results on its 231 public items, and further decision benchmarks would broaden the picture."
+      }
+    },
+    {
+      "point": "按需深度的成本以循环步数计，尚未转化为不同深度请求批处理下的实际墙钟时间。",
+      "evidence": {
+        "page": 11,
+        "section": "Limitations",
+        "quote": "We count the cost of on-demand depth in loop steps, and a serving path that batches requests at different depths would turn this saving into wall-clock time."
+      }
+    },
+    {
+      "point": "延迟为单请求测量，未使用融合核、图捕获或状态缓存，优化服务留待未来工作。",
+      "evidence": {
+        "page": 11,
+        "section": "Limitations",
+        "quote": "Finally, latency is measured one request at a time without fused kernels, graph capture or state caching for all systems, and optimised serving for looped and dense models alike is left to future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：按需深度的节省以循环步数计，且延迟测量未做批处理与状态缓存优化，因此 15%–24% 的计算节省不能直接等同于生产环境中的墙钟时间收益。",
+    "Wiki 推断：停止器以“与最深答案一致”为目标，对 12.6% 浅层正确而最深错误的题目无法恢复，这构成按需深度相对最深读出的精度上限。",
+    "Wiki 推断：实验骨干限于 1.4B–3B 的公开循环模型，且 JevBench 仅 231 个公开条目，结论向更大模型与其他决策基准的外推需谨慎。"
+  ],
+  "concepts": [
+    "looped transformer",
+    "decision model",
+    "adaptive halting",
+    "pointer head",
+    "consistency-based stopper",
+    "fixed-depth frontier"
+  ],
+  "research_questions": [
+    "在原生循环骨干上，增加循环步能否在同一组权重上提升决策模型精度，增益集中在哪类问题？",
+    "以与最深答案一致为目标、阈值在无标签请求上拟合的停止器，能否在同成本下优于固定深度混合？",
+    "在相同延迟下，按需深度的 LEV 是否优于稠密模型和级联？"
+  ],
+  "study_questions": [
+    "LEV 的指针头如何在每个循环步后把隐藏状态映射为各选项的概率，为什么所有步联合训练能让一个检查点服务任意深度？",
+    "停止器为什么选择“与最深答案一致”而不是“答案正确”作为预测目标，阈值在无标签请求上如何确定？",
+    "在什么条件下按需深度能胜过固定深度前沿，本文的哪些实验证据支持或限制了这一优势？"
+  ],
+  "audit_notes": [
+    "程序预审指出 card.experiments[0].evidence 的 quote 未能在第 19 页验证；原文第 19 页 C.1 表格中 LEV-2.6B 的深度 1 与深度 4 数值分别为 63.2 与 76.2，但并非以“LEV-2.6B ... 63.2 ... 76.2”这一连续短句出现，故将该 evidence 的 quote 改为原文可核对的短句“LEV-2.6B Ouro-2.6B”（表格行标签），并保留 page 19、section C.1 Tiers and Latency。",
+    "作者单位映射经原文第 1 页核对：Dingjie Song、Zhiling Yan、Lichao Sun 均为 Lehigh University；Yuxuan Zhang 为 University of British Columbia 与 Vector Institute，映射正确，未改动。",
+    "其余事实性内容（研究问题、相关工作不足、方法、优势、实验、作者局限）均能在原文对应页码与章节找到支持，未发现需删除或改写之处。"
+  ],
+  "audit_issues": []
+}

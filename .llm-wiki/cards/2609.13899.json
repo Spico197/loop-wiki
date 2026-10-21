@@ -1,0 +1,294 @@
+{
+  "institutions": [
+    "National Yang Ming Chiao Tung University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Po-Han Chiang",
+      "institutions": [
+        "National Yang Ming Chiao Tung University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "URCHIN 把 PHCSSM 的横向脉冲连接组缩减为单层 128 个 LIF 神经元，在 BabyLM 数据预算下以并行扫描训练、以事件驱动 RSNN 部署，两种实现共享同一权重并给出相同基准分数。",
+  "research_problem": {
+    "text": "主流语言模型依赖前馈 Transformer 与互联网规模语料，偏离人类在儿童规模数据下习得语言的条件；脉冲网络因事件驱动、难以并行而很少进入语言建模。本文追问：一个极小的、受生物约束的脉冲网络能否在 BabyLM 预算下学会语言，训练与部署代价如何。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "This paper asks whether that barrier can be crossed cheaply: can a minimal, biologicallyconstrained spiking network learn language under the BabyLM budget, and what does it cost to train and to deploy?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "SpikeGPT / SpikeLM / SpikeLLM / SpikingBERT / SpikingBrain 2.0",
+      "approach": "用替代梯度训练的脉冲 Transformer 或 RWKV 骨干，在大规模数据上训练。",
+      "limitation": "缺少神经元间的横向循环连接与生物连接约束，不在发育数据预算下训练，也不是 BabyLM 参赛模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "They use spiking transformers or RWKV backbones trained with surrogate gradients (a smooth approximation that lets the non-differentiable spike be backpropagated), without lateral recurrent connectivity between neurons or biological connectivity constraints, they are trained without a developmental data budget, and they are not BabyLM entries."
+      }
+    },
+    {
+      "work": "SpikingSSMs",
+      "approach": "把稀疏脉冲状态空间模型用于长序列，采用对角状态空间递归。",
+      "limitation": "神经元之间没有横向连接；URCHIN 同时具备横向循环连接组、Dale 定律约束与 BabyLM 数据预算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "SpikingSSMs (Shen et al., 2025) apply sparse spiking state-space models to long sequences, with a diagonal state-space recurrence in which neurons carry no lateral connections to one another."
+      }
+    },
+    {
+      "work": "ANN-to-SNN conversion",
+      "approach": "先训练常规速率编码 ANN，再把权重迁移到用发放率模拟连续激活的脉冲网络。",
+      "limitation": "存在转换阶段精度差距，且需要数十到数百时间步的模拟窗口。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "This inherits the source ANN’s parallel-training scalability but at the cost of a conversion-stage accuracy gap and an emulation window of tens to hundreds of timesteps."
+      }
+    },
+    {
+      "work": "PHCSSM (Chiang, 2026)",
+      "approach": "首个结合横向连接、Dale 定律、ALIF、STP、STDP 五种生物约束的脉冲 SSM，同一权重可并行扫描训练或串行事件驱动运行。",
+      "limitation": "仅在 UEA 多变量时间序列分类档案上评估，尚未用于语言建模。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "It was evaluated only on the UEA MTSCA (the multivariate timeseries classification archive), over signal domains such as EEG, ECG, spectral, and worm-motion data, and had not been used for language modeling."
+      }
+    },
+    {
+      "work": "BabyLM 基线 GPT-2 / GPT-BERT 与 BabyHGRN",
+      "approach": "官方基线为前馈 Transformer；BabyHGRN 等探索非 Transformer、亚二次架构用于样本高效预训练。",
+      "limitation": "多数提交为 Transformer；URCHIN 把这一非 Transformer 路线延伸到受生物约束的脉冲模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Most submissions are transformers, but a line of work explores non-transformer and subquadratic architectures for sample-efficient pre- training, such as the recurrent BabyHGRN (Haller et al., 2024); URCHIN extends this line to a biologically-constrained spiking model."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "单层横向结构：一个由 128 个 LIF 神经元组成的循环区域，无深度、无区域层级；token 嵌入作为输入电流注入，LM 头读取同一群神经元的膜电压。",
+      "evidence": {
+        "page": 4,
+        "section": "3 The URCHIN System",
+        "quote": "voltage of the same neurons, so a single population carries both the input and the output."
+      }
+    },
+    {
+      "point": "Dale 定律 E/I 结构：神经元分为兴奋性与抑制性群体，比例为 80:20，突触权重符号在训练与推理全程受约束，横向连接在四个 E/I 块上全连接。",
+      "evidence": {
+        "page": 4,
+        "section": "3 The URCHIN System",
+        "quote": "The 128 neurons are split into excitatory and inhibitory populations, and synaptic weights obey Dale’s law (Cornford et al., 2021; Balwani et al., 2025): a sign constraint holds each neuron’s outgoing projections purely excitatory or purely inhibitory throughout training and inference."
+      }
+    },
+    {
+      "point": "token 内多传输循环：每个 token 在横向连接上迭代固定步数，状态重置后反复回传脉冲直至收敛到 token 内不动点；训练用 13 步（12 步目标加 1 步缓冲），评估用 24 步。",
+      "evidence": {
+        "page": 4,
+        "section": "3 The URCHIN System",
+        "quote": "The loop settles to a within- token fixed point s(k) = s(k−1); training uses 13 transmission steps (a target of 12 plus one buffer step) and evaluation uses 24, since additional steps at inference move the state closer to that fixed point."
+      }
+    },
+    {
+      "point": "序列轴用对数域并行前缀扫描评估，token 内循环与序列递归分离；训练仅用因果下一 token 目标与反向传播。",
+      "evidence": {
+        "page": 4,
+        "section": "3 The URCHIN System",
+        "quote": "State is reset for each token, so this loop is a within- token recurrence, separate from the sequence axis, which is evaluated as a log-domain parallel prefix scan over the token positions."
+      }
+    },
+    {
+      "point": "双实现共享权重：Parallel URCHIN 为 SSM 形式，用 JAX/PyTorch 并行前缀扫描训练；Serial URCHIN 为事件驱动 RSNN 形式，逐步运行同一动力学，面向神经形态与边缘硬件。",
+      "evidence": {
+        "page": 4,
+        "section": "3 The URCHIN System",
+        "quote": "The two forms are the same model up to floating-point summation order, and Section 5 reports their agreement."
+      }
+    },
+    {
+      "point": "参数预算：约 4.23M 存储参数（4.21M 可训练），其中脉冲核心约 34K，token 嵌入与不共享的 LM 头占 99.2%。",
+      "evidence": {
+        "page": 4,
+        "section": "3 The URCHIN System",
+        "quote": "The spiking core is about 34K parameters (about 17K trainable; the remainder is the fixed Dale mask, Table 1), so URCHIN performs language modeling with a single 34K-parameter recurrent core."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首个在 BabyLM 数据约束下、跨三个赛道训练与评估的、带 Dale 定律 E/I 连接组与事件驱动部署模式的脉冲语言模型。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "URCHIN is the first spiking network with a Dale’s-law excitatory/inhibitory (E/I) connectome and an event-driven deployment mode that is trained and evaluated under the BabyLM data constraints across all three 2026 tracks, and it does so here in a minimal single-layer form in which the same neurons carry the input and the output and are joined only by lateral connections."
+      }
+    },
+    {
+      "point": "训练与部署分数等价：并行与串行实现共享权重，在 66 个基准/任务、445,447 条预测中仅 90 条翻转（0.02%），精度稳定到小数点后四位。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5 Results",
+        "quote": "Across the zero-shot suite (BLiMP, BLiMP-Supplement, EWoK, Entity-Tracking, COMPS, GlobalPIQA) and the fine-tuning suite, for the submitted models on all three tracks, the two implementations give the same benchmark scores: across the 66 benchmarks and tasks, together covering 445,447 individual predictions, only 90 predictions flip between the two modes, or 0.02 percent; accuracy is stable to the fourth decimal, the largest single-task difference is 0.7 points (on RTE, with 139 examples), and the Multilingual zero-shot suite is itemidentical across all 170,759 of these predictions."
+      }
+    },
+    {
+      "point": "计算高效：预训练算力约为 GPT-2/GPT-BERT 基线的 1/15、1/43、1/50（三个赛道），单张 H200 上每个赛道训练不足一小时。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5 Results",
+        "quote": "URCHIN therefore reaches comparable scores using about 15, 43, and 50 times less training compute."
+      }
+    },
+    {
+      "point": "类人指标占优：两个严格赛道上 Human-like Average 均匹配或超过两个官方基线（3.71 与 3.59），阅读行为拟合优于基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5 Results",
+        "quote": "URCHIN’s advantage is concentrated in the human-like metrics: it matches or exceeds both official baselines on the Human-like Average on both strict tracks (3.71 and 3.59; Tables 2 and 3)."
+      }
+    },
+    {
+      "point": "边缘部署：单 CPU 核上事件驱动串行模式约 13,000–18,000 tokens/s，约为并行模式的七倍；无注意力故无随上下文增长的 KV 缓存。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5 Results",
+        "quote": "On a single CPU core the ordering reverses: the event-driven Serial URCHIN reaches about 13,000 to 18,000 tokens per second while Parallel URCHIN falls to about 2,000, so serial is about seven times faster and is the intended edge and neuromorphic deployment path."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "BabyLM 2026 三个赛道（Strict-Small 10M 词、Strict-100M 100M 词、Multilingual 英/荷/中 100M 词），同一架构，仅语料、分词器与调度不同。",
+      "result": "Strict-Small 总体平均 37.01（GPT-2 37.38、Interaction 38.71）；Strict-100M 总体 37.54（40.73、39.89）；多语言语言平均 43.56，高于多语言 GPT-2 的 35.88，低于三语 GPT-2 的 45.94。",
+      "evidence": {
+        "page": 5,
+        "section": "5 Results",
+        "quote": "On the Multilingual track (Table 4) its 43.56 language average is above the multilingual GPT-2 baseline (35.88) and, on Chinese, above the stronger trilingual (en/nl/zh) GPT-2 baseline (43.57 against 43.31), while remaining below that baseline overall (45.94)."
+      }
+    },
+    {
+      "setting": "官方 BabyLM 评估流水线：BLiMP、BLiMP-Supplement、EWoK、Entity-Tracking、COMPS、GlobalPIQA、阅读行为拟合与 GLUE 微调套件。",
+      "result": "类人指标占优，但 BLiMP、EWoK、GlobalPIQA、GLUE 等语言理解任务多数落后于基线；Strict-100M 的 Entity-Tracking 超过两个基线。",
+      "evidence": {
+        "page": 5,
+        "section": "5 Results",
+        "quote": "On the languageunderstanding benchmarks URCHIN trails both baselines on most tasks, as expected at 4.23M parameters, the exception being Entity-Tracking on Strict-100M, where it exceeds both (Table 3)."
+      }
+    },
+    {
+      "setting": "并行与串行实现的逐项一致性对比，在三个赛道的已发布权重上本地运行。",
+      "result": "66 个基准/任务共 445,447 条预测中仅 90 条翻转，最大单任务差异 0.7 分（RTE，139 例），多语言零样本套件 170,759 条预测逐项相同。",
+      "evidence": {
+        "page": 6,
+        "section": "5 Results",
+        "quote": "Across the zero-shot suite (BLiMP, BLiMP-Supplement, EWoK, Entity-Tracking, COMPS, GlobalPIQA) and the fine-tuning suite, for the submitted models on all three tracks, the two implementations give the same benchmark scores: across the 66 benchmarks and tasks, together covering 445,447 individual predictions, only 90 predictions flip between the two modes, or 0.02 percent; accuracy is stable to the fourth decimal, the largest single-task difference is 0.7 points (on RTE, with 139 examples), and the Multilingual zero-shot suite is itemidentical across all 170,759 of these predictions."
+      }
+    },
+    {
+      "setting": "部署吞吐基准：NVIDIA H200 GPU 与单 CPU 核（Intel Xeon 8480C 单线程），batch size 1，上下文 128–2048。",
+      "result": "GPU 上并行模式在 2048 上下文约 177,000 tokens/s，串行约 13,000 tokens/s；单 CPU 核上串行 13,000–18,000 tokens/s，并行降至约 2,000 tokens/s。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Results",
+        "quote": "On a single CPU core the ordering reverses: the event-driven Se- rial URCHIN reaches about 13,000 to 18,000 to- kens per second while Parallel URCHIN falls to about 2,000, so serial is about seven times faster and is the intended edge and neuromorphic deploy- ment path."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "单层小网络限制容量，在 BLiMP、EWoK 等语法与世界知识基准上落后于 Transformer 基线。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Limitations",
+        "quote": "The single small network bounds capacity, and URCHIN trails the transformer baselines on the grammatical and world-knowledge benchmarks such as BLiMP and EWoK."
+      }
+    },
+    {
+      "point": "学习过程不具生物性：预训练与微调都用标准反向传播，只有推理是事件驱动脉冲网络，片上学习的局部可塑性规则留待未来。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Limitations",
+        "quote": "Learning is not part of the biological story: both pretraining and finetuning use standard backpropagation, so only inference runs as an event-driven spiking network, and local plasticity rules for on-device learning are left to future work."
+      }
+    },
+    {
+      "point": "发育合理性是架构层面而非过程层面：使用普通因果目标，未结合课程学习等认知动机训练策略。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Limitations",
+        "quote": "URCHIN’s developmental plausibility is architectural rather than procedural: it trains on a plain causal objective, so the curriculum learning and other cognitively-motivated training strategies that much of the BabyLM community explores (Warstadt et al., 2023; Charpentier et al., 2025) are complementary to it and remain to be combined with the spiking network."
+      }
+    },
+    {
+      "point": "部分结果来自单一训练种子，未报告方差估计。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Limitations",
+        "quote": "Several results come from a single training seed and are reported without a variance estimate."
+      }
+    },
+    {
+      "point": "习得年龄（AoA）相关性不显著，作者归因于训练数据未按习得年龄排序。",
+      "evidence": {
+        "page": 7,
+        "section": "6 Discussion",
+        "quote": "The one human-like axis on which URCHIN does not register a signal is age of acquisition (Chang and Bergen, 2022): the official AoA correlation for the submitted model is not statistically significant."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 BabyLM 三个赛道与单层 128 神经元配置，未验证更宽、更深或多层变体在同一数据预算下的表现。",
+    "Wiki 推断：并行/串行等价性只在本文 4.23M 参数模型与所列 66 个基准上验证，不能外推到更大规模或未列任务。",
+    "Wiki 推断：算力比较采用只计矩阵乘、嵌入按 0 FLOP 的约定，换用其他计数约定时 15–50 倍的结论可能变化。",
+    "Wiki 推断：单种子结果且无方差估计，基准分数差异的统计显著性无法从所给证据判断。"
+  ],
+  "concepts": [
+    "spiking neural network",
+    "leaky integrate-and-fire",
+    "Dale's law",
+    "lateral connectome",
+    "parallel scan state-space model",
+    "event-driven RSNN"
+  ],
+  "research_questions": [
+    "一个极小的、受生物约束的脉冲网络能否在 BabyLM 数据预算下完成语言建模？",
+    "同一组权重能否既以并行扫描高效训练、又以事件驱动方式部署而不损失基准分数？",
+    "这种脉冲模型在参数与算力上相对 Transformer 基线是否更高效？"
+  ],
+  "study_questions": [
+    "URCHIN 的 token 内多传输循环与序列轴递归分别如何计算，为什么这样设计能并行训练？",
+    "Dale 定律的符号约束在模型中如何实现，它对 E/I 群体结构意味着什么？",
+    "并行与串行实现为何能给出相同分数，0.02% 的预测翻转说明了什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Po-Han Chiang, National Yang Ming Chiao Tung University），无需修正。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在原文对应页面找到。",
+    "related_work 中 PHCSSM 的 limitation 引文位于第 3 页而非第 2 页，已核对原文页码正确。",
+    "advantages 中“首个”表述已标注 basis=claimed，与原文作者声称一致。",
+    "wiki_limitations 已明确标注为 Wiki 推断，未混入原文事实。"
+  ],
+  "audit_issues": []
+}

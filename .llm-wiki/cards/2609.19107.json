@@ -1,0 +1,333 @@
+{
+  "institutions": [
+    "New York University",
+    "Q Labs"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zixi Chen",
+      "institutions": [
+        "New York University",
+        "Q Labs"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Akshay Vegesna",
+      "institutions": [
+        "Q Labs"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Samip Dahal",
+      "institutions": [
+        "Q Labs"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Andrew Gordon Wilson",
+      "institutions": [
+        "New York University",
+        "Q Labs"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在 prelude–core–coda 循环 Transformer 中，训练中增长模型深度（尤其无权重共享的增长）与边界算子都能改变预训练的缩放指数，使计算效率优势随规模扩大；在数据受限多轮训练中，增加循环数则起到正则化作用并随计算量增大而更优。",
+  "research_problem": {
+    "text": "缩放定律通常被认为只受架构改变的常数项影响，指数由数据与规模决定；本文追问架构干预能否改变预训练缩放指数，并以循环深度（looped transformer）作为模型增长机制来检验。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "We show, contrary to conventional wisdom, that architectural interventions can modify scaling exponents in pre-training, leading to power-law improvements in performance as computation increases."
+    }
+  },
+  "related_work": [
+    {
+      "work": "常规缩放定律与架构只改常数项的观点",
+      "approach": "将损失写成参数与数据的幂律加不可约项，并认为架构变化主要平移损失曲线。",
+      "limitation": "作者认为该常规看法忽略了架构干预可能改变指数，且早期增长/循环研究未做架构特定超参的 compute-optimal 缩放。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "It is the conventional wisdom that changes to the architecture generally only affect the scaling constants (Bansal et al., 2022; Hestness et al., 2017; Chen et al., 2026)."
+      }
+    },
+    {
+      "work": "Du et al. (2024) 的模型增长/堆叠",
+      "approach": "复用较小模型权重初始化更大模型，比较不同参数扩张方式，发现堆叠 Transformer 块最有效。",
+      "limitation": "只在少数目标规模报告收益，未显示 compute-optimal 缩放律的改变；且 Liew & Kato (2025) 指出基座预训练越久收益越小。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "2 BACKGROUND",
+        "quote": "Related growth work, from staged training with function-preserving operators (Shen et al., 2022) to recy- cling converged mixture-of-experts checkpoints (Wang et al., 2026b), reports gains at one or a few target sizes rather than a change in the compute-optimal scaling law."
+      }
+    },
+    {
+      "work": "Looped Transformers / Universal Transformer 系列",
+      "approach": "同一核心块在一次前向中重复多次，用于迭代计算归纳偏置、测试时计算扩展或参数效率。",
+      "limitation": "通常循环数固定或随机，不提供训练中的模型增长；且多数工作未在联合优化模型规模与数据时确立对稠密 Transformer 的优势。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "Typically the number of loops is fixed or random, and thus does not provide model growth."
+      }
+    },
+    {
+      "work": "Prairie et al. (2026) 与 Schwethelm et al. (2026) 的循环缩放研究",
+      "approach": "在匹配参数/数据或匹配计算深度下研究循环与数据的最优分配。",
+      "limitation": "前者未在模型规模与数据联合 compute-optimal 时确立优势；后者报告匹配计算深度下更多循环严格更差。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 5,
+        "section": "2 BACKGROUND",
+        "quote": "They do not, however, establish an advantage over dense transformers when model size and training data are jointly optimized for compute."
+      }
+    },
+    {
+      "work": "深度诅咒与有效深度研究",
+      "approach": "指出 pre-norm 残差流随深度增长使深层块贡献变小，并用 logit lens 度量有效深度；已有归一化残差流或注入早期表示等缓解手段。",
+      "limitation": "这些深度相关干预改善固定规模下的损失，但没有被证明能改善缩放指数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "2 BACKGROUND",
+        "quote": "These depth-related interven- tions improve loss at a fixed model size, but none has been shown to improve the scaling exponent, leaving open whether mitigating the curse of depth can change the scaling law."
+      }
+    },
+    {
+      "work": "数据受限多轮训练与权重衰减",
+      "approach": "重复数据价值低于新数据，需按规模重新调权重衰减以抑制过拟合。",
+      "limitation": "权重衰减需在每个规模重调，且过拟合惩罚随模型规模按幂律增长；缺少不增加参数而增加容量的替代手段。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "2 BACKGROUND",
+        "quote": "(2026) show that larger models need more of it, so it must be retuned at every scale, and Lovelace et al."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "统一用 prelude–core–coda 三阶段网络描述所有变体：prelude 嵌入输入，core 重复 K 次，coda 输出，边界算子 φ、ρ 在每次 core 前和 coda 前混合状态与 prelude 输出。",
+      "evidence": {
+        "page": 6,
+        "section": "3 ARCHITECTURES",
+        "quote": "(2025): a prelude of transformer blocks embeds the input, a core of blocks is applied K times, and a coda of blocks produces the output (Equation 2)."
+      }
+    },
+    {
+      "point": "边界算子定义为 Norm(h)+αe，既归一化残差流使每遍全权重写入，又注入 prelude 输出保持输入条件；本文在 coda 前也施加同一算子。",
+      "evidence": {
+        "page": 6,
+        "section": "3 ARCHITECTURES",
+        "quote": "Between core passes and before the coda, we instead apply BO(h, e) = Norm(h) + α e, (3) 6"
+      }
+    },
+    {
+      "point": "模型增长：训练中途把 core 遍数从 2 提到 4；tied 情形复用同一 core，untied 情形复制已训练 core 并分别训练，即 Du et al. 的深度堆叠。",
+      "evidence": {
+        "page": 7,
+        "section": "3 ARCHITECTURES",
+        "quote": "Using model growth, we start training at a small loop count K and raise it partway through."
+      }
+    },
+    {
+      "point": "为每个架构独立拟合完整 compute-optimal 配方：d8 基座超参、每存储参数 token 数、增长时机、学习率缩放规则四阶段，避免调参差异伪装成指数差异。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 COMPUTE-OPTIMAL RECIPE",
+        "quote": "We therefore fit a complete computeoptimal recipe for every architecture, in the same four stages."
+      }
+    },
+    {
+      "point": "用计算乘数 π(ℓ)=Ĉ_A(ℓ)/Ĉ_B(ℓ) 比较架构：达到相同损失所需计算量之比，指数改善表现为乘数随规模增长。",
+      "evidence": {
+        "page": 4,
+        "section": "2 BACKGROUND",
+        "quote": "The compute multiplier of architecture B over A at loss ℓis then π(ℓ) = ˆCA(ℓ)/ ˆCB(ℓ)."
+      }
+    },
+    {
+      "point": "用 KL 有效深度（logit lens 解码每块残差流，找 KL 峰值后首次落入最终输出阈值内的块）作为计算深度的代理指标。",
+      "evidence": {
+        "page": 13,
+        "section": "6 COMPUTATIONAL DEPTH",
+        "quote": "To measure how much depth a model uses, we compute its KL effective depth (Nostalgebrais; Csord´as et al., 2026): we decode the residual stream after each block with the logit lens and record the first block after the KL peak at which the decoded predic- tion is within a KL threshold of the model’s final output."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "模型增长（untied）改善缩放指数：相对标准 Transformer 的乘数从 10^18 FLOPs 的 1.30 扩大到 10^20 的 1.55，而固定 Untied-2 仅从 1.19 到 1.34。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 IMPROVING THE EXPONENT OF THE SCALING LAWS",
+        "quote": "Its multiplier over Vanilla widens from 1.30× at 1018 FLOPs to 1.55× at 1020, whereas Untied-2’s widens from 1.19× to 1.34× over the same range."
+      }
+    },
+    {
+      "point": "仅加边界算子即可改善指数，乘数从 10^18 的 1.12 增至 10^20 的 1.25，且运行时开销极小。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 IMPROVING THE EXPONENT OF THE SCALING LAWS",
+        "quote": "Operator-1 matches Vanilla in parameters and FLOPs and differs only by the boundary operator, and its multiplier over Vanilla increases with scale, from 1.12× at 1018 FLOPs to 1.25× at 1020 FLOPs."
+      }
+    },
+    {
+      "point": "tied 循环增长以与 vanilla 相同的参数量保留增长的指数改善，仅以常数因子落后于 untied 增长（10^20 时 1.36 乘数）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "Growing the number of loops with tied weights obtains the exponent improvement from growth with the same number of parameters as a vanilla transformer, and trails untied growth by only a small constant factor, for a 1.36 compute multiplier over a standard transformer at $1 0 ^ { 2 \\mathbf { \\bar { 0 } } }$ FLOPs."
+      }
+    },
+    {
+      "point": "外推验证：7.4B Untied-Grow 在 8 倍最大拟合计算上落在预测曲线上，CORE 0.3865 与 GPT-3 13B 的 0.3852 相当，计算量约少 20 倍（作者注明为指示性比较）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 EXTRAPOLATION OF COMPUTE-OPTIMAL SCALING LAW",
+        "quote": "The 7.4B Untied-Grow model reaches 0.3865 CORE, on par with the GPT-3 13B reference of 0.3852 (Karpathy, a), at 1.23 × 1021 FLOPs against 2.31 × 1022 for GPT-3 13B (Brown et al., 2020)."
+      }
+    },
+    {
+      "point": "数据受限十轮训练中，固定模型规模扩循环数比扩模型规模更省算力，匹配最优权重衰减调参的模型规模缩放损失只需 2.2 倍更少计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "5 LOOPED TRANSFORMERS IN THE DATA-CONSTRAINED REGIME",
+        "quote": "Retuning weight decay at every model size mitigates overfitting, but scaling the loop count at fixed model size and fixed weight decay matches the best tuned model-size-scaling loss with 2.2 less compute."
+      }
+    },
+    {
+      "point": "作者声称计算深度视角可解释上述指数变化：边界算子缩小执行深度与计算深度差距，增长避免过早为不需要的深度付费。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 13,
+        "section": "6 COMPUTATIONAL DEPTH",
+        "quote": "Each of our interventions plausibly removes one of these wastes, which would explain why both change the exponent in Section 4.2: the boundary operator keeps every executed block contributing to the prediction, and model growth keeps the model shallow until the added depth is needed."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "单轮 FineWeb 预训练，GPT-2 tokenizer，各架构独立拟合 compute-optimal 配方，阶梯约到 10^20 FLOPs，比较 Vanilla、Operator-1、Loop-2、Untied-2、Loop-Grow、Untied-Grow 及无算子对照。",
+      "result": "边界算子与模型增长均改善指数；untied 相对 tied 只带来约 1.06–1.16 的常数因子优势；更深形状只改善常数。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 IMPROVING THE EXPONENT OF THE SCALING LAWS",
+        "quote": "Untied-2 is 1.08× above Loop-2 at 1018 FLOPs and 1.06× at 1020, and Untied-Grow is 1.16× and 1.14× above Loop-Grow at the same budgets."
+      }
+    },
+    {
+      "setting": "外推实验：Untied-Grow d26（7.4B，起始 5B）在 8 倍最大拟合计算上训练，并在 FineWeb-Edu 上复跑阶梯，用下游缩放律预测 CORE 与 answer NLL。",
+      "result": "运行点落在或略低于外推曲线，下游指标也落在预测曲线上；相对 Vanilla 的乘数预测为 10^20 时 1.6、1.23×10^21 时 1.8、10^25 时 2.7。",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 EXTRAPOLATION OF COMPUTE-OPTIMAL SCALING LAW",
+        "quote": "the multiplier is 1.6 at 10^20 FLOPs ... and 2.7 at 10^25 FLOPs"
+      }
+    },
+    {
+      "setting": "数据受限：固定 100M 唯一 FineWeb token 训练 10 轮（共 1B token），Operator-1 到 Loop-12、120M–1.4B 参数网格，并扫权重衰减。",
+      "result": "最优循环数随计算从约 1 升到约 7，与 Operator-1 的损失差从 0.00 增至 0.11；循环数缩放优于模型规模缩放；untied 循环不优于 Operator-1。",
+      "evidence": {
+        "page": 12,
+        "section": "5 LOOPED TRANSFORMERS IN THE DATA-CONSTRAINED REGIME",
+        "quote": "At matched compute, the optimal loop count therefore rises from about one at the smallest budget to about seven at the largest, and the loss gap to Operator-1 grows from 0.00 to 0.11."
+      }
+    },
+    {
+      "setting": "消融：边界算子各组成部分、块分配、仅宽度缩放、常数配方 vs 缩放配方、架构特定调参、优化器选择、运行时对比。",
+      "result": "完整边界算子收益最大（约 1.34），仅归一化或仅注入降到约 1.17–1.19；固定 prelude/coda 只扩 core 的乘数在大预算跌破 1；仅宽度缩放把指数改善变为常数改善；沿用 Vanilla 配方会抹掉 Operator-1 的指数改善。",
+      "evidence": {
+        "page": 32,
+        "section": "B.1 ARCHITECTURE CHOICES AND RUNTIME EFFICIENCY",
+        "quote": "Thus, extra executed depth alone does not recover the full gain, and each of these operator choices contributes over the measured range."
+      }
+    },
+    {
+      "setting": "有效深度测量：在 10^20 FLOPs 比较 Untied-2 与 Deep Vanilla、Untied-Grow 与 Untied-2，以及数据受限下扩循环 vs 扩深度。",
+      "result": "Untied-2 的 KL 有效深度 24 对 Deep Vanilla 20；Untied-Grow 36 对 Untied-2 24；扩循环达到 18 层对扩深度 14 层。",
+      "evidence": {
+        "page": 13,
+        "section": "6 COMPUTATIONAL DEPTH",
+        "quote": "Finally, Untied-Grow reaches a KL effective depth of 36 against 24 for Untied-2 at 1020 FLOPs (Figure 6, left), so growth appears to raise computational depth."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "7.4B 与 GPT-3 13B 的比较使用不同数据，GPT-3 参考值来自另一评估流程的估计，约 20 倍差距只是指示性的而非受控比较。",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 EXTRAPOLATION OF COMPUTE-OPTIMAL SCALING LAW",
+        "quote": "The two models were trained on different data, and the GPT-3 reference is an estimate from a separate evaluation pipeline, so the roughly 20 gap is indicative rather than a controlled comparison."
+      }
+    },
+    {
+      "point": "KL 有效深度只是计算深度的代理：落入阈值不代表后续块不再改变预测，网络中间未使用的块也无法被检测。",
+      "evidence": {
+        "page": 13,
+        "section": "6 COMPUTATIONAL DEPTH",
+        "quote": "KL effective depth is only a proxy for computational depth, since falling within this threshold does not mean later blocks stop changing the prediction, and unused blocks in the middle of the network go undetected."
+      }
+    },
+    {
+      "point": "计算深度视角下的解释（两种浪费随规模增长、各干预消除其一）是假设，而非被直接证明的机制。",
+      "evidence": {
+        "page": 13,
+        "section": "6 COMPUTATIONAL DEPTH",
+        "quote": "We hypothesize that both wastes take up a larger fraction of depth at larger depths, and the compute- optimal depth rises with budget, so both should grow with scale."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验阶梯主要覆盖约 10^18–10^20 FLOPs，指数结论在更大规模上依赖外推与单个 7.4B 运行点，尚未有多点大规模验证。",
+    "Wiki 推断：数据受限结论基于 100M 唯一 token、十轮重复的单一语料设置，其他重复程度与数据分布下的最优循环数规律未在正文给出。",
+    "Wiki 推断：增长时机与 token 分配在作者自己的敏感性测试中收益很小，说明配方对超参细节的鲁棒性结论仅限其测试范围。",
+    "Wiki 推断：与 GPT-3 13B 的对比非受控，不能据此推断同等数据与训练流程下的精确效率倍数。"
+  ],
+  "concepts": [
+    "compute-optimal scaling law",
+    "scaling exponent",
+    "looped transformer",
+    "prelude-core-coda",
+    "boundary operator",
+    "model growth",
+    "computational depth",
+    "data-constrained multi-epoch training"
+  ],
+  "research_questions": [
+    "架构干预（模型增长、循环、边界算子）能否改变预训练的缩放指数，而不仅是常数项？",
+    "在数据受限的多轮训练中，增加循环数与增加模型规模哪个更 compute-optimal？",
+    "这些指数变化能否用“计算深度”即有效影响预测的块数来解释？"
+  ],
+  "study_questions": [
+    "论文如何用计算乘数区分“常数改善”和“指数改善”？两者随规模的行为有何不同？",
+    "边界算子的两个组成部分（归一化与注入 prelude 输出）各自解决什么问题，消融结果如何支持这一点？",
+    "为什么在单轮新数据上 tied 循环只落后常数因子，而在多轮重复数据上 tied 循环反而成为更优的扩容方式？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Zixi Chen 与 Andrew Gordon Wilson 标注 1,2；Akshay Vegesna 与 Samip Dahal 标注 2），未作改动。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在原文对应页找到。",
+    "related_paper_id 字段（如 1807.03819、2604.12946）在原文中未以该形式出现，但属于目录元数据，未删除；如需严格审计可标记为待核。",
+    "wiki_limitations 均为 Wiki 推断，已保留其推断标签，未混入作者声称。"
+  ],
+  "audit_issues": []
+}

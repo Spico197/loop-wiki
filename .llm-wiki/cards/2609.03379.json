@@ -1,0 +1,360 @@
+{
+  "institutions": [
+    "The Chinese University of Hong Kong, Shenzhen",
+    "Shenzhen Loop Area Institute",
+    "Amphion Technology Co., Ltd.",
+    "The Chinese University of Hong Kong",
+    "Tianjin University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yuxiang Wang",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kunyu Feng",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yingda Shen",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haoning Xu",
+      "institutions": [
+        "The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Junyu Wang",
+      "institutions": [
+        "Tianjin University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhizheng Wu",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen",
+        "Shenzhen Loop Area Institute",
+        "Amphion Technology Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RecurTrace 在冻结的 Qwen3 中段权重绑定循环块上加入沿循环时间轴的 Loop Memory Attention 与由损失改进 oracle 蒸馏的序列级停机头，在匹配计算下以约 2 次循环超过最佳固定深度并随模型规模扩大增益。",
+  "research_problem": {
+    "text": "潜空间循环复用中间层可在不增参数、不生成额外 token 的情况下提升有效推理深度，但现有循环模型每次迭代只看到上一轮输出、无法直接访问更早的计算，且对整个数据集使用固定循环次数，导致简单输入浪费深度、困难输入计算不足。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Each iteration sees only the previous output and cannot directly access earlier computations. Moreover, a fixed loop count wastes depth on easy inputs while leaving hard ones with too little computation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Plain looping / Encode-Think-Decode (Koishekenov, Lipani, and Cancedda 2026)",
+      "approach": "重复预训练中间块，迭代之间只传递上一轮隐藏状态。",
+      "limitation": "只传递上一轮输出，不保留可寻址的中间状态记录，额外循环容易造成表示漂移。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Plain-looping approaches pass only the previous output between iterations and keep no addressable record of intermediate states."
+      }
+    },
+    {
+      "work": "External memory stores: gated KV banks (Frey et al. 2026) 与 MeSH (Yu et al. 2025)",
+      "approach": "在循环外挂接门控键值记忆库或多槽缓冲与读写路由。",
+      "limitation": "需要额外参数和学到的读写机制，记忆位于循环之外。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2603.08391",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "2025), each adding extra parameters and a learned read-write mechanism."
+      }
+    },
+    {
+      "work": "ACT (Graves 2016) 与 PonderNet (Banino, Balaguer, and Blundell 2021)",
+      "approach": "以计算惩罚或几何先验累积停机概率来决定计算步数。",
+      "limitation": "在冻结骨干上事后附加惩罚式停机时，惩罚压力压过 oracle 质量信号，二者都塌缩到一次循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Learned Halting on MathQA",
+        "quote": "ACT and PonderNet collapse to one loop and, even with the same floor, never deepen beyond it, so they do not exceed fixed T=2."
+      }
+    },
+    {
+      "work": "CALM (Schuster et al. 2022)",
+      "approach": "中间状态足够自信时提前退出。",
+      "limitation": "置信阈值使其停得太晚，花费 5.6 次循环仅得 54.1%。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Learned Halting on MathQA",
+        "quote": "CALM spends 5.6 loops but reaches only 54.1%."
+      }
+    },
+    {
+      "work": "LoopUS-Conf (Park et al. 2026)",
+      "approach": "用单调性目标训练专用置信头，将预训练模型改造为 encode-think-decode 块。",
+      "limitation": "不保留可寻址历史，且无 oracle 时仍过度花费循环（3.2 次）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.11011",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "2026) likewise recasts a pretrained model into encode-think-decode blocks with a selective gate, keeps no addressable history, and exits on a confidence rule we find overspends the loop budget."
+      }
+    },
+    {
+      "work": "Think-at-Hard / TaH-Mismatch (Fu et al. 2026b)",
+      "approach": "只对一次前向后预测错误的 token 继续迭代，并以 token 不匹配 oracle 蒸馏停机。",
+      "limitation": "不匹配信号无法区分“更多深度可帮助”的样本与“本身很难”的样本，精度低 1.2 点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.08577",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Halting Behavior",
+        "quote": "2026b) distills a token-mismatch oracle that marks whether the current depth mispredicts the answer, reaching 55.7% at 2.1 loops, closer to RecurTrace in compute but 1.2 points lower because the mismatch signal does not distinguish items that more depth can help from items that are simply hard."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions (Bae et al. 2025)",
+      "approach": "为每个 token 分配递归深度，但路由器从头训练。",
+      "limitation": "路由器需从零训练，而非在预训练模型上直接获得自适应深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "2022) exit once an in- termediate state looks certain, and Mixture-of-Recursions gives each token its own recursion depth but trains its routers from scratch (Bae et al."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将预训练 Qwen3 的连续三层中段（0.6B/1.7B 为 12–14 层，4B/8B 为 15–17 层）设为权重绑定循环块，块前为编码器、块后为解码器，基础权重全部冻结。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Method",
+        "quote": "This yields layers 12–14 for the 28- layer 0.6B and 1.7B Qwen3 bases and layers 15–17 for the 36-layer 4B and 8B ones."
+      }
+    },
+    {
+      "point": "每次循环先以 ReZero 风格重新注入块输入（α 初始化为 0），再在每层前加入 Loop Memory Attention 项，然后运行未改动的原层。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Method",
+        "quote": "with a scalar α initialized to zero in the ReZero style (Bachlechner et al. 2021), so injection starts as a no-op."
+      }
+    },
+    {
+      "point": "Loop Memory Attention 沿循环时间轴做注意力：每个 token 只关注自己在过去 W 次循环中同一位置的同层状态，使用 QK-normalization、可学习有符号的相对循环距离偏置（初始化为 ALiBi 斜率）以及标量门与 token 级门。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Method",
+        "quote": "The attention runs along loop time only and never mixes token positions, so it adds no path for future tokens to leak into the present."
+      }
+    },
+    {
+      "point": "训练时从截断对数正态泊松分布采样循环次数 T（均值约 3.9，上限 8），使单一模型可服务任意测试时深度并外推到训练范围之外。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Method",
+        "quote": "The realized distribution has a mean depth near 3.9, and about a fifth of passes run six or more loops (Appendix D)."
+      }
+    },
+    {
+      "point": "停机头对提示位置池化后的循环状态输出继续概率，由 oracle 标签监督：仅当更深循环使逐样本损失下降超过 margin δ 时标记为继续。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Method",
+        "quote": "The oracle marks “continue” only when a deeper loop helps, yt = ⊮ \u0014 min t′>t Lt′ < Lt −δ \u0015 , (6) checkpoint, freeze the base weights, and train only the loop, memory, injection, and halting parameters."
+      }
+    },
+    {
+      "point": "推理时循环直到停机头判定停止或达到 T_max=16，并设 T_min=2 的下限防止塌缩；阈值 τ 在留出数据上选择，从未在测试集上调。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Method",
+        "quote": "At inference (Algorithm 1) the model loops until the head says stop or a budget Tmax is reached, with a floor of Tmin loops."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 MathQA 1.7B 受控比较中，以平均 2.04 次循环达到 56.9% 准确率，在匹配计算下超过最佳固定深度（T=2，54.7%）2.2 点，且每个训练种子 McNemar 检验 p<0.001。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Learned Halting on MathQA",
+        "quote": "It reaches 56.9% accuracy (std 0.41 pp) at a mean of 2.04 loops, outperforming the best fixed depth (T=2) by 2.2 points at matched compute."
+      }
+    },
+    {
+      "point": "Loop Memory Attention 是使额外深度有用的关键机制：无记忆的普通循环在 1.7B/4B/8B 上反而使 NLL 上升 0.07/0.05/0.06 nats，加入记忆后转为下降 0.03/0.03/0.02 nats。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 What Drives the Gain",
+        "quote": "Memory reverses every one of these regressions and lowers NLL by 0.03, 0.03, and 0.02 nats."
+      }
+    },
+    {
+      "point": "在 0.6B 到 8B 四个规模上，固定两循环的 RecurTrace 相对同预算微调基线在 22 个任务上准确率提升 0.6/1.2/2.2/3.4 点，且四个规模的 teacher-forced NLL 均下降。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Scaling and Breadth",
+        "quote": "Generation accuracy over the combined train-covered and classic suites (22 tasks) improves at all four scales, by 0.6, 1.2, 2.2, and 3.4 points from 0.6B to 8B, and teacher- forced NLL falls at all four, by 0.15, 0.08, 0.02, and 0.01 nats."
+      }
+    },
+    {
+      "point": "自适应停机在五个任务上匹配或超过各任务最佳固定深度，平均仅用 1.1–2.8 次循环，相对固定 8 循环在 ARC-Challenge 上提升 5.9 点、GSM8K 上提升 4.9 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Learned Halting on MathQA",
+        "quote": "The stronger Best column selects each task’s best fixed depth from {1, 2, 4, 6, 8}, and adaptive halting matches or exceeds it on every task using only 1.1 to 2.8 loops on average."
+      }
+    },
+    {
+      "point": "作者声称方法易于采用：基础权重冻结、新增模块至多约 2.2% 参数、初始近乎不激活，因此单次循环精确复现预训练模型。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "All base weights stay frozen, the added modules hold at most about 2.2% of the parameters, and they start out nearly inactive, so a single loop reproduces the pretrained model exactly, a safe floor that more loops build on."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "MathQA 1.7B 受控停机比较：8 个不重叠的 300 题评估种子（共 2400 题），对比固定深度 T=1/2/8/16、ACT、PonderNet、CALM（top-prob 与 margin）、LoopUS-Conf、TaH-Mismatch。",
+      "result": "RecurTrace 56.92%（1366 正确）平均 2.04 循环；最佳固定深度 T=2 为 54.71%；ACT/PonderNet 塌缩到 1 循环；CALM margin 54.12% 用 5.63 循环；LoopUS-Conf 55.25% 用 3.21 循环；TaH-Mismatch 55.67% 用 2.12 循环；正确性 oracle 上限 61.0%。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Learned Halting on MathQA",
+        "quote": "LoopUS-Conf, a learned confidence head with monotonicity training, reaches 55.3% at 3.2 loops, while TaH-Mismatch, which distills an oracle based on token mismatch, reaches 55.7% at 2.1 loops."
+      }
+    },
+    {
+      "setting": "1.7B 上五个任务的停机迁移实验（GSM8K、MATH、AQUA-RAT、ARC-Challenge、HotpotQA），每个基准使用自己的停机头与留出阈值，对比固定 8 循环与各任务最佳固定深度。",
+      "result": "自适应停机在所有任务上匹配或超过最佳固定深度，平均循环 1.06–2.76；相对固定 8 循环在 ARC-Challenge 提升 5.9 点、GSM8K 提升 4.9 点。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Learned Halting on MathQA",
+        "quote": "The Fixed baseline always runs eight loops, which wastes compute because these tasks rarely require that depth; against it, adaptive halting gains up to +5.9 points on ARC-Challenge and +4.9 on GSM8K while using far fewer loops."
+      }
+    },
+    {
+      "setting": "四个 Qwen3 规模（0.6B/1.7B/4B/8B）固定两循环、无自适应停机的同预算比较，22 个任务（14 个训练覆盖任务 + 8 个经典基准），三个训练种子。",
+      "result": "准确率提升 0.6/1.2/2.2/3.4 点，NLL 下降 0.15/0.08/0.02/0.01 nats；8B 上训练覆盖任务 +4.6 点、经典任务 +1.4 点，BoolQ 与 WinoGrande 出现种子噪声内的小幅负变化。",
+      "evidence": {
+        "page": 18,
+        "section": "Appendix A Per-Scale Summary",
+        "quote": "Accuracy gains grow with scale, from +0.6 to +3.4 points, while the teacher-forced NLL reduction shrinks over the same range, from 0.15 to 0.01 nats."
+      }
+    },
+    {
+      "setting": "消融：普通循环 vs 加记忆（四个规模）；1.7B 上逐组件消融（去 QK-normalization、冻结循环距离偏置、门初始打开、窗口 W=1/2/5）；参数匹配的非循环低秩适配器对照；8B 同起点继续训练对照。",
+      "result": "去 QK-normalization 退化最大；W=3 最佳；参数匹配适配器只取得 RecurTrace 约一半准确率增益（45.4% vs 44.8% 基线，RecurTrace 46.0%），NLL 仅降 0.01 而 RecurTrace 降 0.08；8B 同起点加记忆使 NLL 再降 0.03–0.04 nats。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 What Drives the Gain",
+        "quote": "The adapter raises generation accuracy from 44.8% to 45.4%, half of RecurTrace’s 1.2- point gain, and lowers overall 22-task teacher-forced NLL by only 0.01 nats compared with RecurTrace’s 0.08."
+      }
+    },
+    {
+      "setting": "合成外推任务（指针追踪、符号状态跟踪、算术），测试步数 k∈{10,12,14,16} 超出 8 循环训练上限，测试符号来自留出池。",
+      "result": "普通循环在指针追踪上领先 4.7 点，而记忆在符号状态跟踪上领先 17.7 点、算术上领先 16.7 点。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 What Drives the Gain",
+        "quote": "Memory instead leads by 17.7 points on symbolic state tracking and 16.7 points on arithmetic, where state must be preserved."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "停机是序列级的，对整个样本分配一个深度而非逐 token 分配。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Limitations",
+        "quote": "First, halting is sequence-level and assigns one depth to an entire example rather than to individual tokens."
+      }
+    },
+    {
+      "point": "Loop Memory Attention 只读取固定三循环窗口内同位置的状态，排除了更早状态与跨位置记忆。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Limitations",
+        "quote": "Second, Loop Memory Attention reads only same-position states from a fixed three-loop window, which keeps the cost bounded but excludes older states and cross-position memory."
+      }
+    },
+    {
+      "point": "实验仅使用冻结的 Qwen3 解码器模型与直接答案目标，其他架构与长文本生成未测试。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Limitations",
+        "quote": "Third, our experiments use frozen Qwen3 decoder-only models and direct-answer targets, leaving other architectures and longform generation untested."
+      }
+    },
+    {
+      "point": "潜空间循环与思维链使用不同形式的计算，是互补而非直接替代，结合二者留待未来工作。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Limitations",
+        "quote": "Finally, latent looping and chainof-thought use diferent forms of compute and are complementary rather than direct substitutes, so combining them is a natural direction for future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：受控自适应停机比较只在 1.7B 的 MathQA 上进行，4B 与 8B 的扩展结果均为固定两循环、未调用停机头，因此大规模下的自适应停机收益未被验证。",
+    "Wiki 推断：训练数据以短答案直接回答为主，未覆盖长文本生成与思维链解码，结论不能外推到开放式生成场景。",
+    "Wiki 推断：停机头依赖离线预计算的深度 1–16 oracle 损失，需要额外的深度展开前向成本（Stage 2 增加不到 20% FLOPs），在更大深度预算下该成本会增长。",
+    "Wiki 推断：记忆窗口固定为 3，且只读取同层同位置状态，对需要跨层或跨位置长程记忆的任务可能不足。",
+    "Wiki 推断：增益在经典常识基准上较混合（BoolQ −0.4、WinoGrande −0.6），说明方法主要作用于需要潜在推理深度的任务而非通用能力。",
+    "Wiki 推断：所有实验基于 Qwen3 系列与冻结骨干的两阶段训练，迁移到其他预训练模型或端到端训练设置的效果未知。"
+  ],
+  "concepts": [
+    "Loop Memory Attention",
+    "oracle-distilled halting",
+    "weight-tied recurrent block",
+    "variable-depth training",
+    "latent reasoning",
+    "adaptive computation"
+  ],
+  "research_questions": [
+    "如何在权重绑定的循环 Transformer 中让每次迭代访问更早的循环状态，而不是只依赖上一轮输出？",
+    "如何为每个输入自适应选择循环深度，使其在匹配计算下超过最佳固定深度而不塌缩或过度花费？",
+    "循环记忆与自适应停机的收益能否随模型规模（0.6B–8B）和任务广度稳定扩展？"
+  ],
+  "study_questions": [
+    "Loop Memory Attention 为什么只沿循环时间轴做注意力就不会泄漏未来 token？它与普通自注意力在信息混合范围上有何区别？",
+    "oracle 停机标签 y_t 的定义中 margin δ 与“更深循环降低损失”这一判据分别起什么作用？为什么作者认为它优于置信度或 token 不匹配信号？",
+    "从表 5 的消融看，普通循环在 1.7B/4B/8B 上反而使 NLL 上升，而加入记忆后转为下降，这说明了循环深度与循环记忆之间怎样的依赖关系？"
+  ],
+  "audit_notes": [
+    "修正 related_work[5]（Think-at-Hard / TaH-Mismatch）的 evidence：原引文在 page 5 未验证，改为 page 7 section 5.2 的原文短句。",
+    "修正 method[2]（Loop Memory Attention）的 evidence：原引文在 page 3 未验证，改为 page 4 section 3 的原文短句。",
+    "作者单位映射经核对与原文首页一致，未发现需修正的映射错误。"
+  ],
+  "audit_issues": []
+}

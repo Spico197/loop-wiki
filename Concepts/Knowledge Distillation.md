@@ -1,9 +1,8 @@
 ---
 type: concept
-concept: "Knowledge Distillation"
+concept: "knowledge distillation"
 ---
 
-# Knowledge Distillation
+# knowledge distillation
 
-- [[Papers/2605.07721|Memory-Efficient Looped Transformer: Decoupling Compute from Memory in Looped Language Models]]
-- [[Papers/2605.20670|LT2: Linear-Time Looped Transformers]]
+- [[Papers/2610.22075|Retrofitting Recurrent Vision-Language Models from Pretrained Backbones]]

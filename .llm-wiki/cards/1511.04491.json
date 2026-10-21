@@ -1,0 +1,271 @@
+{
+  "institutions": [
+    "Department of ECE, ASRI, Seoul National University, Korea"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jiwon Kim",
+      "institutions": [
+        "Department of ECE, ASRI, Seoul National University, Korea"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jung Kwon Lee",
+      "institutions": [
+        "Department of ECE, ASRI, Seoul National University, Korea"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kyoung Mu Lee",
+      "institutions": [
+        "Department of ECE, ASRI, Seoul National University, Korea"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "DRCN 用同一个卷积层递归最多 16 次，并借助递归监督与跳连缓解训练困难，在不随递归增加卷积参数的前提下取得领先的超分辨率性能。",
+  "research_problem": {
+    "text": "单图像超分辨率是病态逆问题，扩大感受野可引入更多上下文线索；但加深普通卷积网络会增加参数、易过拟合且模型过大，而池化又会丢失像素细节。作者因此希望用递归共享权重的方式加深网络，同时解决深层递归难以训练的问题。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "To resolve these issues, we use a deeply-recursive convolutional network (DRCN)."
+    }
+  },
+  "related_work": [
+    {
+      "work": "SRCNN",
+      "approach": "用端到端卷积神经网络学习低分辨率到高分辨率的映射。",
+      "limitation": "简单堆叠更多权重层会显著增加参数，并需要更多数据防止过拟合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Single-Image Super-Resolution",
+        "quote": "One possibility to improve SRCNN is to simply stack more weight layers as many times as possible. However, this significantly increases the number of parameters and requires more data to prevent overfitting."
+      }
+    },
+    {
+      "work": "Liang and Hu 的 recurrent CNN",
+      "approach": "使用循环层并把前馈输入送入所有展开层，用于物体识别。",
+      "limitation": "性能最多在三次卷积后提升，递归深度有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Recursive Neural Network in Computer Vision",
+        "quote": "They show that performance increases up to three convolutions."
+      }
+    },
+    {
+      "work": "Eigen et al. 的递归卷积网络",
+      "approach": "递归层保持相同输入输出维度。",
+      "limitation": "由于过拟合，递归卷积的性能反而差于单次卷积。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Recursive Neural Network in Computer Vision",
+        "quote": "[6], recursive layers have the same input and output dimension, but recursive convolutions resulted in worse performances than a single convolution due to overfitting."
+      }
+    },
+    {
+      "work": "Lee et al. 的 deeply-supervised nets",
+      "approach": "对卷积网络的中间隐藏层进行监督。",
+      "limitation": "为每个隐藏层引入独立分类器与新参数，且测试时丢弃所有中间分类器；这与递归网络避免新增参数的目标冲突，也无法利用中间预测集成。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Advanced Model",
+        "quote": "They associate a unique classifier for each hidden layer. For each additional layer, a new classifier has to be introduced, as well as new parameters."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "网络由嵌入网、推理网和重建网三个子网组成；只有推理网是递归的，每个递归执行同一个 3×3 卷积加 ReLU。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Basic Model",
+        "quote": "Only the layer for the inference net is recursive."
+      }
+    },
+    {
+      "point": "推理网把同一组权重 W、b 递归应用 D 次，形成 g 的 D 次复合，因此增加递归深度不增加卷积参数。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Basic Model",
+        "quote": "Here, we use the same weight and bias matrices W and b for all operations."
+      }
+    },
+    {
+      "point": "递归监督：每次递归后的特征图都经同一个重建网产生高分辨率预测，所有 D 个中间预测与最终集成输出同时被监督。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Advanced Model",
+        "quote": "Our reconstruction net now outputs D predictions and all predictions are simultaneously supervised during training (Figure 3 (a))."
+      }
+    },
+    {
+      "point": "跳连：把输入图像直接送入重建网，重建形式取 x + f3(Hd)，以保留输入信号并降低递归层记忆负担。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Advanced Model",
+        "quote": "As the input is an interpolated input image (roughly speaking, ˆy ≈x), we ﬁnd f3(x, Hd) = x + f3(Hd) is enough for our purpose."
+      }
+    },
+    {
+      "point": "最终输出是所有中间预测的加权平均，权重 wd 在训练中学习。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Advanced Model",
+        "quote": "Now, the ﬁnal output is the weighted average of all inter-"
+      }
+    },
+    {
+      "point": "损失由中间输出损失、最终输出损失和权重衰减组成，系数 α 随训练衰减以先稳定早期递归、再提升最终输出。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Training",
+        "quote": "As training progresses, α decays to boost the performance of the final output."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "递归共享权重使感受野扩大到 41×41，而参数不随递归次数增加。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "The number of parameters do not increase while more recursions are performed."
+      }
+    },
+    {
+      "point": "递归监督让梯度可从各预测损失直接回传到早期递归，缓解梯度消失/爆炸，并降低选择最优递归次数的难度。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Advanced Model",
+        "quote": "Summing all gradients backpropagated from different prediction losses gives a smoothing effect."
+      }
+    },
+    {
+      "point": "在 Set5、Set14、B100、Urban100 的 ×2/×3/×4 全部设置上，PSNR 与 SSIM 均优于所比较方法。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.4. Comparisons with State-of-the-Art Methods",
+        "quote": "Our method outperforms all existing methods in all datasets and scale factors (both PSNR and SSIM)."
+      }
+    },
+    {
+      "point": "递归深度从 1 增至 16 时 PSNR 持续提升，且集成所有中间预测显著优于单个预测。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Study of Deep Recursions",
+        "quote": "34 33.8 33.6 33.4 8, it is shown that as more recursions are performed, PSNR measures increase."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "训练集为 Yang et al. 的 91 张图像；测试集为 Set5、Set14、B100、Urban100；放大倍数 ×2、×3、×4；基线为 Bicubic、A+、SRCNN、RFL、SelfEx。",
+      "result": "DRCN 在所有数据集与放大倍数上均取得最高 PSNR/SSIM，例如 Set5 ×4 为 31.53/0.8854，Urban100 ×4 为 25.14/0.7510。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4. Comparisons with State-of-the-Art Methods",
+        "quote": "Our method outperforms all existing methods in all datasets and scale factors (both PSNR and SSIM)."
+      }
+    },
+    {
+      "setting": "默认 16 次递归，展开后最长链经过 20 个卷积层；256 个 3×3 滤波器；动量 0.9、权重衰减 0.0001；单块 Titan X 训练约 6 天。",
+      "result": "给出完整训练配置与计算开销。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2. Training Setup",
+        "quote": "Training roughly takes 6 days on a machine using one Titan X GPU."
+      }
+    },
+    {
+      "setting": "比较 1、6、11、16 次递归的四个模型，除集成权重外参数量相同。",
+      "result": "递归越深 PSNR 越高；集成输出显著改善单个中间预测的性能。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Study of Deep Recursions",
+        "quote": "The ensemble output significantly improves performances of individual predictions."
+      }
+    },
+    {
+      "setting": "推理速度测试：288×288 图像在 Titan X GPU 上处理。",
+      "result": "约需一秒。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4. Comparisons with State-of-the-Art Methods",
+        "quote": "Our method takes a second to process a 288 × 288 image on a GPU Titan X."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "基础递归模型用标准梯度下降难以收敛，作者未能成功训练深层递归网络，必须依赖递归监督与跳连。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Basic Model",
+        "quote": "These issues are also observed when we train our basic recursive model and we did not succeed in training a deeply-recursive network."
+      }
+    },
+    {
+      "point": "重建网合并跳连输入的函数形式较简单，更复杂的合并函数留待未来探索。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Advanced Model",
+        "quote": "More sophisticated functions for merging two inputs to f3 will be explored in the future."
+      }
+    },
+    {
+      "point": "未来可尝试更多递归以利用图像级上下文，并推广到去噪、压缩伪影去除等其他图像复原问题；这些尚未在本文验证。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Conclusion",
+        "quote": "In the future, one can try more recursions in order to use image-level context."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖单图像超分辨率的亮度分量与四个基准数据集，未验证彩色通道、其他复原任务或更大规模数据上的表现。",
+    "Wiki 推断：训练需约 6 天单 GPU，且递归深度上限为 16，作者未报告更深递归的可行性或收益。",
+    "Wiki 推断：与基线的比较依赖公开代码和统一评测框架，原文指出 PSNR 可能与各原论文略有差异。"
+  ],
+  "concepts": [
+    "DRCN",
+    "deeply-recursive convolutional network",
+    "recursive-supervision",
+    "skip-connection",
+    "image super-resolution",
+    "weight sharing"
+  ],
+  "research_questions": [
+    "能否用单个递归卷积层反复应用来扩大感受野而不增加参数？",
+    "如何训练深层递归卷积网络以克服梯度消失/爆炸？",
+    "递归监督与跳连能否让递归深度带来的性能增益真正实现？"
+  ],
+  "study_questions": [
+    "DRCN 的三个子网各自承担什么角色，为什么只有推理网需要递归？",
+    "递归监督与 deep-supervision 的关键区别是什么，为什么前者不引入新参数？",
+    "在什么条件下增加递归深度会带来收益，作者用什么实验支持这一结论？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（三位作者同属 Department of ECE, ASRI, Seoul National University, Korea），无需修正。",
+    "one_sentence 中“不随深度增加参数”改为“不随递归增加卷积参数”，与原文“The number of parameters do not increase while more recursions are performed”一致，避免暗示所有参数均不增加。",
+    "advantages 第一条“感受野扩大到 41×41”保留，但 evidence 仅支持参数不随递归增加；41×41 感受野由 4.2 节“receptive field of 41 by 41”支持，卡片未附该 evidence，属可接受但建议补充。",
+    "experiments 第一条中 Set5 ×4 与 Urban100 ×4 数值经表格核对一致（31.53/0.8854、25.14/0.7510）。",
+    "wiki_limitations 三条均为 Wiki 推断，原文未直接陈述；保留但标注为推断，未作为事实性内容。",
+    "未发现无法由原文支持的事实性内容；未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

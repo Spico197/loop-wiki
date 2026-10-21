@@ -1,0 +1,348 @@
+{
+  "institutions": [
+    "Department of Computer Engineering, Amirkabir University of Technology (Tehran Polytechnic), Tehran, Iran"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Mostafa Haghir Chehreghani",
+      "institutions": [
+        "Department of Computer Engineering, Amirkabir University of Technology (Tehran Polytechnic), Tehran, Iran"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文对带持续高斯扰动的循环 GNN 给出有限时间分析：证明任意两节点表示期望平方距离在每个正时间步至少为 2σ²d，给出非中心卡方刻画、几乎必然不碰撞、有限时域高概率分离界以及分布意义下的置换等变。",
+  "research_problem": {
+    "text": "深度消息传递中的过平滑使节点表示趋于相似；已有工作表明持续高斯扰动可保证平稳 Dirichlet 能量为正，但该结论是全局、渐近的，不能刻画有限深度下任意节点对的表示距离。本文在同一架构下追问：不依赖收缩或平稳性假设，持续高斯更新本身能给出哪些有限时间成对分离的概率保证。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "It does not directly characterize the distance between an arbitrary pair of nodes at a finite depth."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Persistent Gaussian perturbations in recurrent GNNs [1]",
+      "approach": "在循环 GNN 传播后加入持续高斯噪声，在收缩假设下证明几何遍历性与唯一不变分布，并给出平稳 Dirichlet 能量的正下界。",
+      "limitation": "该结果是全局且渐近的，只涉及不变分布下沿边的聚合能量，不能直接刻画有限深度下任意节点对的距离；全局能量为正仍可能有个别节点对相等或任意接近。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "A positive global energy is compatible with some individual pairs of nodes being equal or arbitrarily close."
+      }
+    },
+    {
+      "work": "Residual connections and normalization for oversmoothing [14]",
+      "approach": "通过残差连接与归一化层保留初始特征信息、防止表示塌缩到低维子空间，从而可证明地缓解过平滑。",
+      "limitation": "原文仅将其列为其他缓解过平滑的架构手段，未给出针对有限时间成对分离概率的保证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 32,
+        "section": "10.1 Persistent Noise and Oversmoothing",
+        "quote": "Residual connections and normalization layers are standard architectural choices that have been shown to provably prevent oversmoothing by preserving initial feature information and preventing collapse to low-dimensional subspaces [14]."
+      }
+    },
+    {
+      "work": "Adaptive Early Embedding and Biased DropEdge [4]",
+      "approach": "作为即插即用流程降低过平滑收敛速度并提升深层 GCN 的节点分类性能。",
+      "limitation": "原文将其归为经验性缓解手段，未提供成对表示分离的有限时间概率界。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 33,
+        "section": "10.1 Persistent Noise and Oversmoothing",
+        "quote": "[4] propose Adaptive Early Embedding (AEE) and Biased DropEdge as plug- and-play procedures that reduce the convergence speed of oversmoothing and improve node classification performance in deep GCNs."
+      }
+    },
+    {
+      "work": "Random Node Initialization (RNI) [21]",
+      "approach": "用随机节点初始化打破 WL 测试壁垒，使 GNN 具有通用表达力。",
+      "limitation": "本文指出自身贡献更窄：只刻画持续随机扰动诱导的表示分离性质，不主张图级通用表达力；这类表达力结果与本文问题不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 34,
+        "section": "10.3 Randomness for GNN Expressivity",
+        "quote": "Our contribution is narrower: we characterize the representation-separation properties induced by persistent stochastic perturbations, without asserting universal graph expressivity."
+      }
+    },
+    {
+      "work": "DropGNN [23]",
+      "approach": "通过重复随机丢弃节点提升 GNN 表达力。",
+      "limitation": "原文将其列为随机性增强表达力的方法，但未分析持续加性噪声下的有限时间成对分离概率。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 34,
+        "section": "10.3 Randomness for GNN Expressivity",
+        "quote": "Papp et al. [23] demonstrated that repeated random node dropping (DropGNN) improves expressive power."
+      }
+    },
+    {
+      "work": "Equivariant noise GNNs [24, 25]",
+      "approach": "以等变方式使用噪声，在控制样本复杂度的同时追求通用性。",
+      "limitation": "原文认为这些工作关注表达力与样本复杂度，而本文关注的是持续噪声下节点表示分离的有限时间概率刻画。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 34,
+        "section": "10.3 Randomness for GNN Expressivity",
+        "quote": "The methods of [24, 25] introduce equivariant noise to achieve universality while controlling sample complexity."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "研究对象为与已有工作相同的持续后更新高斯噪声循环架构 H^(t+1)=F(H^(t))+σΞ^(t)，其中噪声条目独立标准高斯；结果适用于任意满足期望存在的可测确定性更新 F，不依赖具体消息传递形式。",
+      "evidence": {
+        "page": 5,
+        "section": "2.1 Graph Notation and Recurrent GNN Architecture",
+        "quote": "They apply to any deterministic measurable update F for which the required expectations exist."
+      }
+    },
+    {
+      "point": "精确二阶矩分解：条件于 H^(t)，节点对差分的噪声差服从 N(0,2σ²I_d)，故期望平方距离等于确定性消息传递平方距离的期望加 2σ²d。",
+      "evidence": {
+        "page": 7,
+        "section": "3.1 Exact Pairwise Second-Moment Identity",
+        "quote": "For every distinct pair i ̸= j and every t ≥0, E h ∥∆(t+1) ij ∥2i = E h ∥F(H(t))i −F(H(t))j∥2i + 2σ2d."
+      }
+    },
+    {
+      "point": "由此得到与拓扑、激活函数、权重无关的有限时间下界：每个正时间步任意节点对的期望平方距离不小于 2σ²d，无需收缩或平稳性假设。",
+      "evidence": {
+        "page": 14,
+        "section": "3.2 Finite-Time Pairwise Lower Bound",
+        "quote": "At every positive time step, E∥h(t) i −h(t) j ∥2 ≥2σ2d, 14"
+      }
+    },
+    {
+      "point": "几乎必然不碰撞：条件差分具有非退化高斯密度，故任意节点对在任意正时间步精确相等的概率为零；有限图上所有节点对在所有正整数时间步同时互异的概率为一。",
+      "evidence": {
+        "page": 9,
+        "section": "3.3 Almost-Sure Pairwise Noncollision",
+        "quote": "Then P \u0010 ∀t ∈N, t ≥1, ∀i ̸= j, h(t) i ̸= h(t) j \u0011 = 1."
+      }
+    },
+    {
+      "point": "非中心卡方刻画：条件化后 ||Δ_ij^(t+1)||²/(2σ²) 服从自由度为 d、非中心参数 λ_ij^(t)=||F_i(H^(t))−F_j(H^(t))||²/(2σ²) 的非中心卡方分布，保留确定性分离信息。",
+      "evidence": {
+        "page": 9,
+        "section": "3.4 Noncentral-chi-square Characterization of Pairwise Distances",
+        "quote": "(20) Consequently, ∥∆(t+1) ij ∥2 2σ2 | H(t) ∼χ′2 d \u0010 λ(t) ij \u0011 ."
+      }
+    },
+    {
+      "point": "中心界是非中心结果在 λ=0 的最坏情形特例；利用 Q_d(x;λ) 对 λ 的单调性，正确定性分离给出更紧的条件近碰撞概率。",
+      "evidence": {
+        "page": 10,
+        "section": "3.4 Noncentral-chi-square Characterization of Pairwise Distances",
+        "quote": "(24) Thus the previous central Gaussian small-ball bound is recovered as the worst case λ = 0, corresponding to zero deterministic separation."
+      }
+    },
+    {
+      "point": "固定时间高概率分离：对所有节点对做并集界，得到最小成对距离不超过 ε 的概率上界，并给出显式分离尺度 ε_δ。",
+      "evidence": {
+        "page": 12,
+        "section": "3.5 Refined Fixed-Time High-Probability Separation",
+        "quote": "(41) ≤T \u0012n 2 min 1≤t≤T i<j ∥h(t) i −h(t) j ∥≤ε Moreover,   \u0013 εd P ≤T \u0012n 2 2dσdΓ \u0000 d 2 + 1 \u0001."
+      }
+    },
+    {
+      "point": "有限时域分离：对时间步再做并集界，得到覆盖全部 T 步与全部节点对的均匀分离保证，代价为 T·C(n,2) 个事件。",
+      "evidence": {
+        "page": 12,
+        "section": "3.6 Refined Finite-Horizon Separation",
+        "quote": "(41) ≤T \u0012n 2 min 1≤t≤T i<j ∥h(t) i −h(t) j ∥≤ε Moreover,   \u0013 εd P ≤T \u0012n 2 2dσdΓ \u0000 d 2 + 1 \u0001."
+      }
+    },
+    {
+      "point": "分布意义下的置换等变：固定数值噪声实现一般不逐样本等变，但高斯噪声律可交换（PΞ =d Ξ），故在确定性更新等变的前提下随机动力学在分布上等变，不变读出给出置换不变的输出分布。",
+      "evidence": {
+        "page": 17,
+        "section": "6.2 One-Step Distributional Equivariance",
+        "quote": "Then F(PAP ⊤, PH) + σΞ d= P (F(A, H) + σΞ) ."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "给出与图拓扑、激活函数、权重矩阵无关的有限时间成对分离下界 2σ²d，且不需要收缩或平稳性假设，补充了已有平稳能量分析的空白。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "3.2 Finite-Time Pairwise Lower Bound",
+        "quote": "The lower bound does not depend on the graph topology, the activation function, or the weight matrix."
+      }
+    },
+    {
+      "point": "非中心卡方刻画保留了中心最坏情形分析丢弃的确定性消息传递分离信息，在存在正分离下限时给出严格更紧的近碰撞界。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 11,
+        "section": "3.5 Refined Fixed-Time High-Probability Separation",
+        "quote": "For λt > 0 and finite ε > 0, the resulting bound is strictly smaller than the central bound."
+      }
+    },
+    {
+      "point": "实验验证精确二阶矩贡献与理论值 2σ²d=0.32 在三种图拓扑上高度吻合，最大绝对误差分别为 0.01302、0.00799、0.02578。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 20,
+        "section": "7.2 Experiment 1: Exact Pairwise Second-Moment Identity",
+        "quote": "The maximum absolute deviations over the 40 steps are 0.01302, 0.00799, and 0.02578, respectively; the corresponding root-mean-square errors are 0.00299, 0.00342, and 0.00501."
+      }
+    },
+    {
+      "point": "实验显示在非空界范围内经验近碰撞概率低于中心理论界，且最小成对距离在整个测试时域内保持严格为正。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 26,
+        "section": "7.7 Experimental Summary and Interpretation",
+        "quote": "3 2$ across three graph topologies; minimum pairwise distances remain positive over the tested horizon; and empirical near-collision probabilities remain below the universal central theoretical bounds whenever those bounds are non-vacuous."
+      }
+    },
+    {
+      "point": "置换实验与分布等变预测一致：2000 条轨迹下原始与置换图的输出均值 12.2916 与 12.2800，KS 统计量 0.021、p=0.770。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 23,
+        "section": "7.5 Experiment 4: Distributional Permutation Equivariance",
+        "quote": "Although individual paired realiza- tions differ substantially, with a mean absolute paired difference of 1.4682, the two marginal output distributions show no statistically detectable dis- crepancy in this experiment: a two-sample Kolmogorov–Smirnov test (which measures the maximum absolute difference between empirical cumulative distribution functions) gives the statistic 0.021 and p = 0.770."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "受控合成实验：n=30 的环图、Erdős–Rényi G(n,0.15) 与 Barabási–Albert(m=3) 图，d=16，σ=0.1，T=40，更新 F(H)=tanh(AHW^T)，W 谱范数 0.8，不学习参数；分离实验 300 条噪声轨迹，置换实验 2000 条，种子 20260818。",
+      "result": "理论噪声贡献 2σ²d=0.32；实验 1 中三种图的经验均值分别为 0.31987、0.31875、0.32012，RMSE 为 0.00299、0.00342、0.00501，在蒙特卡洛误差内与理论一致。",
+      "evidence": {
+        "page": 19,
+        "section": "7.1 Controlled Experimental Setup",
+        "quote": "The theoretical noise contribution for the chosen parameters is 2σ2d = 2(0.1)2(16) = 0.32."
+      }
+    },
+    {
+      "setting": "实验 2：考察最小成对距离随深度的变化，统计 300 条轨迹的中位数与 5%–95% 分位区间。",
+      "result": "t=40 时三种图最小距离中位数为 0.3803、0.3835、0.3753，5% 分位为 0.3006、0.2985、0.3026；整个 1≤t≤40 时域上中位数为 0.2907、0.2830、0.2804，5% 分位为 0.2434、0.2380、0.2383，全时域最小值小于末步最小值。",
+      "evidence": {
+        "page": 21,
+        "section": "7.3 Experiment 2: Minimum Pairwise Distance Versus Depth",
+        "quote": "In particular, the minimum distance remains strictly positive throughout the tested finite horizon, but the all-time minimum is smaller than the minimum at the final step because it records the worst event over all 40 steps."
+      }
+    },
+    {
+      "setting": "实验 3：在 ε∈{0.18,0.20,0.22,0.24,0.26} 下比较固定时间界、有限时域界与经验近碰撞概率。",
+      "result": "ε=0.18 时 40 步内未观测到近碰撞，理论有限时域界 0.0391；ε=0.20 时经验时域失败率 0、0.0067、0.0033，低于界 0.1783；ε=0.22 时经验率 0.0133、0.0200、0.0133，低于界 0.6816；ε=0.24 与 0.26 时理论界被截断为 1，经验值仍明显低于 1。",
+      "evidence": {
+        "page": 22,
+        "section": "7.4 Experiment 3: Fixed-Time and Finite-Horizon Near-Collision Probabilities",
+        "quote": "At ε = 0.18, no near-collision event was observed during the 40-step horizon in any of the 300 trajectories, while the theoretical finite-horizon upper bound is 0.0391."
+      }
+    },
+    {
+      "setting": "实验 4：环图上施加随机节点置换并一致置换初始特征，保持同一数值噪声矩阵不置换，读出 ρ(H)=Σ_i||h_i||²，2000 条轨迹。",
+      "result": "原始与置换输出均值 12.2916 与 12.2800，标准差 1.6587 与 1.6665，配对平均绝对差 1.4682，KS 统计量 0.021、p=0.770；作者强调该不拒绝结果与分布等变一致但不构成证明。",
+      "evidence": {
+        "page": 23,
+        "section": "7.5 Experiment 4: Distributional Permutation Equivariance",
+        "quote": "This non- rejection is consistent with, but does not by itself prove, the distributional- equivariance prediction."
+      }
+    },
+    {
+      "setting": "实验 5：环图上对 d∈{8,16,32}、σ∈{0.05,0.10,0.20}、T∈{10,20,40} 共 27 种配置，每种 200 条轨迹，估计全时域最小距离的经验 5% 分位并与中心尺度 ε_{δ,T}（δ=0.05）比较。",
+      "result": "全部 27 个配置的经验 5% 分位均高于理论尺度，比值中位数 1.44、范围 1.36–1.93；σ 增大时经验分离近似线性增大，例如 d=16、T=40 时从 0.123（σ=0.05）增至 0.239（σ=0.10）与 0.479（σ=0.20），对应理论尺度 0.087、0.175、0.350。",
+      "evidence": {
+        "page": 24,
+        "section": "7.6 Experiment 5: Sensitivity to Representation Dimension, Noise Scale, and Horizon",
+        "quote": "The median ratio of empirical to theoretical separation over the full sweep is 1.44, with ratios ranging from 1.36 to 1.93, showing that the analytical guarantee is consistently conservative in this controlled setting."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "固定时间与有限时域高概率界依赖对节点对（以及时间步）的并集界，未利用不同成对或时间近碰撞事件之间的依赖，因此偏保守；在 27 配置中经验 5% 分位均高于解析尺度，比值中位数 1.44。",
+      "evidence": {
+        "page": 31,
+        "section": "9 Limitations and Open Questions",
+        "quote": "They therefore do not exploit dependencies among different pairwise or temporal near-collision events."
+      }
+    },
+    {
+      "point": "非中心细化在图级闭合数值保证上需要非中心参数 λ_ij^(t) 的信息，实验保留通用中心基准，未经验证非中心细化带来的额外收紧。",
+      "evidence": {
+        "page": 31,
+        "section": "9 Limitations and Open Questions",
+        "quote": "The present experiments therefore retain the universal cen- tral benchmark rather than assuming an unverified deterministic separation floor; they do not empirically quantify the additional tightening available from the noncentral refinement."
+      }
+    },
+    {
+      "point": "未建立图级通用性：不能证明两个非同构图必然产生不同的随机表示分布。",
+      "evidence": {
+        "page": 32,
+        "section": "9 Limitations and Open Questions",
+        "quote": "No Direct Graph-Level Universality Result The paper does not es- tablish that two non-isomorphic graphs necessarily produce different stochas- tic representation distributions."
+      }
+    },
+    {
+      "point": "有限时间结果不蕴含不变分布的存在性或唯一性，遍历性需要额外动力学假设。",
+      "evidence": {
+        "page": 32,
+        "section": "9 Limitations and Open Questions",
+        "quote": "No Ergodicity Without Additional Assumptions Our finite-time results do not imply existence or uniqueness of an invariant distribution."
+      }
+    },
+    {
+      "point": "证明依赖加性非退化高斯结构；向更广噪声分布的推广仅作为未来方向提出。",
+      "evidence": {
+        "page": 32,
+        "section": "9 Limitations and Open Questions",
+        "quote": "The same general strategy may extend to broader noise distributions."
+      }
+    },
+    {
+      "point": "实验为受控合成研究，不建立跨架构、数据集或训练模型的通用经验行为。",
+      "evidence": {
+        "page": 27,
+        "section": "7.6 Experiment 5: Sensitivity to Representation Dimension, Noise Scale, and Horizon",
+        "quote": "<table><tr><td>d</td><td>σ</td><td>T</td><td>Empirical 5%</td><td>Theory εδ,T</td><td>Ratio</td></tr><tr><td>8</td><td>0.05</td><td>10</td><td>0.069</td><td>0.036</td><td>1.93</td></tr><tr><td>8</td><td>0.05</td><td>20</td><td>0.053</td><td>0.033</td><td>1.62</td></tr><tr><td>8</td><td>0.05</td><td>40</td><td>0.049</td><td>0.030</td><td>1.61</td></tr><tr><td>8</td><td>0.10</td><td>10</td><td>0.115</td><td>0.072</td><td>1.60</td></tr><tr><td>8</td><td>0.10</td><td>20</td><td>0.104</td><td>0.066</td><td>1.58</td></tr><tr><td>8</td><td>0.10</td><td>40</td><td>0.089</td><td>0.060</td><td>1.47</td>"
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 n=30 的三种合成图、固定随机权重与 tanh 更新，未涉及真实图数据集或训练后的模型，因此结论在真实任务上的适用性未被检验。",
+    "Wiki 推断：有限时域界随 T·C(n,2) 线性增长，在大图或长时域下界会迅速饱和为 1，实际可用性受规模限制。",
+    "Wiki 推断：非中心卡方细化虽在理论上更紧，但缺少对 λ 的可计算估计，实际部署时仍只能使用较松的中心界。",
+    "Wiki 推断：分布等变仅保证输出分布不变，单次采样输出仍随节点重标号变化，对需要确定性输出的场景不提供保证。"
+  ],
+  "concepts": [
+    "oversmoothing",
+    "persistent Gaussian perturbation",
+    "recurrent graph neural network",
+    "noncentral chi-square",
+    "Dirichlet energy",
+    "distributional permutation equivariance"
+  ],
+  "research_questions": [
+    "在持续高斯扰动的循环 GNN 中，不依赖收缩或平稳性假设，每个有限时间步能保证多大的成对节点表示分离？",
+    "节点对距离的条件分布如何刻画，确定性消息传递分离如何影响近碰撞概率？",
+    "随机循环 GNN 在何种意义下满足置换等变，图级输出分布是否置换不变？"
+  ],
+  "study_questions": [
+    "为什么平稳 Dirichlet 能量为正不能推出任意节点对在有限深度下保持分离？",
+    "精确二阶矩分解中的 2σ²d 项来自哪里，为什么它与图拓扑和模型参数无关？",
+    "非中心卡方刻画相比中心最坏情形界在什么条件下更紧，其实际使用还缺少什么信息？"
+  ],
+  "audit_notes": [
+    "修正 method[1] 的 evidence：原引文在 page 7 未验证，改为 page 7 的公式 (14) 原文。",
+    "修正 method[2] 的 evidence：原引文在 page 7 未验证，改为 page 7 的公式 (15) 原文。",
+    "修正 method[3] 的 evidence：原引文在 page 9 未验证，改为 page 9 的公式 (18) 原文。",
+    "修正 method[4] 的 evidence：原引文在 page 9 未验证，改为 page 9 的公式 (21) 原文。",
+    "修正 method[8] 的 evidence：原引文在 page 17 未验证，改为 page 17 的公式 (50) 原文。",
+    "作者单位映射经核对与原文 page 1 一致，未作修改。"
+  ],
+  "audit_issues": []
+}

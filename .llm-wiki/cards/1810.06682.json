@@ -1,0 +1,280 @@
+{
+  "institutions": [
+    "Carnegie Mellon University",
+    "Bosch Center for AI",
+    "Intel Labs"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Shaojie Bai",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "J. Zico Kolter",
+      "institutions": [
+        "Carnegie Mellon University",
+        "Bosch Center for AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Vladlen Koltun",
+      "institutions": [
+        "Intel Labs"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "TrellisNet 是一种跨深度共享权重并在每层注入输入的时序卷积网络，作者证明截断循环网络是其稀疏特例，从而在多个序列建模基准上取得当时最优结果。",
+  "research_problem": {
+    "text": "序列建模中循环网络、时序卷积网络与自注意力架构各自发展，作者希望同时提升序列建模基准上的经验性能，并揭示循环网络与卷积网络两类模型之间的关系。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "We aim to both improve empirical performance on sequence modeling benchmarks and shed light on the relationship between two existing model families: recurrent and convolutional networks."
+    }
+  },
+  "related_work": [
+    {
+      "work": "循环网络（LSTM/GRU 等）",
+      "approach": "按时间步逐个处理输入并在时间维展开，是序列建模最流行的架构。",
+      "limitation": "原文未明确说明其不足；作者仅指出其持续被优化和扩展，并引用证据表明其记忆视野有界。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 BACKGROUND",
+        "quote": "2 BACKGROUND Recurrent networks (Elman, 1990; Werbos, 1990; Graves, 2012), particularly with gated cells such as LSTMs (Hochreiter & Schmidhuber, 1997) and GRUs (Cho et al., 2014), are perhaps the most popular architecture for modeling temporal sequences."
+      }
+    },
+    {
+      "work": "时序卷积网络（TCN/WaveNet 等）",
+      "approach": "使用因果一维卷积并堆叠深层以扩大有效历史长度，在长程上下文建模上表现突出。",
+      "limitation": "原文未明确说明其不足；作者将其作为 TrellisNet 的特例来源之一，并指出 TrellisNet 额外引入跨层权重绑定与输入注入。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 TRELLISNET AND TCN",
+        "quote": "In essence, TrellisNet is a special kind of temporal convolutional network."
+      }
+    },
+    {
+      "work": "自注意力架构（Transformer/Relational Memory Core）",
+      "approach": "基于自注意力进行序列建模，近期逐渐占据优势。",
+      "limitation": "原文未明确说明其不足；作者仅指出同期 Transformer-XL 在 WikiText-103 上取得更好结果，并将与自注意力的联系列为未来工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "And architectures based on self-attention are gaining ground (Vaswani et al., 2017; Santoro et al., 2018)."
+      }
+    },
+    {
+      "work": "卷积与循环的混合模型（卷积 LSTM、QRNN 等）",
+      "approach": "将卷积层与循环层交错或组合，或把膨胀等卷积技术用于 RNN。",
+      "limitation": "作者认为这些工作只是组合，未建立两类架构之间的直接映射与结构桥梁。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 BACKGROUND",
+        "quote": "Our work establishes a deeper connection, deriving a direct mapping across the two architectural families and providing a structural bridge that can incorporate techniques from both sides."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "基本 TrellisNet 单元：第 i+1 层第 t+1 步的预激活由 W1[x_t; z_t^(i)] + W2[x_{t+1}; z_{t+1}^(i)] 得到，再经非线性 f 输出；同一过程在时间与深度两个维度上重复使用同一组权重。",
+      "evidence": {
+        "page": 3,
+        "section": "3 SEQUENCE MODELING AND TRELLIS NETWORKS",
+        "quote": "Given an input sequence x1:T , we apply the same production procedure across all time steps and all layers, using the same weights."
+      }
+    },
+    {
+      "point": "两个关键结构特征：权重不仅在时间上共享，还在所有层之间绑定；输入经线性变换后直接注入每一层，且该输入变换可预先计算。",
+      "evidence": {
+        "page": 3,
+        "section": "3 SEQUENCE MODELING AND TRELLIS NETWORKS",
+        "quote": "That is, the weights are tied not only across time but also across depth."
+      }
+    },
+    {
+      "point": "每层计算可写成对隐藏单元的因果一维卷积加注入输入：ẑ = Conv1D(z^(i); W) + x̃，z^(i+1) = f(ẑ, z^(i))。",
+      "evidence": {
+        "page": 3,
+        "section": "3 SEQUENCE MODELING AND TRELLIS NETWORKS",
+        "quote": "The output of this convolution is then passed through the activation function $f .$ Formally, with $\\ddot { W } \\in \\mathbb { R } ^ { r \\times q }$ as the kernel weight matrix, the computation in layer i can be summarized as follows (Figure 1b): $$ \\hat {z} _ {1: T} ^ {(i + 1)} = \\operatorname{Conv1D} \\left(z _ {1: T} ^ {(i)}; W\\right) + \\tilde {x} _ {1: T}, \\qquad z _ {1: T} ^ {(i + 1)} = f \\left(\\hat {z} _ {1: T} ^ {(i + 1)}, z _ {1: T - 1} ^ {(i)}\\right).\\tag{3} $$ The resulting network operates in feed-forward fashion, with deeper elements having progressively larger receptive fields."
+      }
+    },
+    {
+      "point": "定理 1：任意 L 层、隐藏维度 d 的 M 截断 RNN 都等价于一个深度 M+L−1、层宽 Ld 的 TrellisNet，其核矩阵具有特殊稀疏（混合分组卷积）结构；因此一般稠密权重的 TrellisNet 推广了截断 RNN。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 TRELLISNET AND RNN",
+        "quote": "Theorem 1 states that any M-truncated RNN can be represented as a TrellisNet."
+      }
+    },
+    {
+      "point": "实验中使用基于 LSTM 单元的门控激活 f，线性变换产生 4q 个通道，经 sigmoid/tanh 与 Hadamard 积得到输出。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 A TRELLISNET WITH GATED ACTIVATION",
+        "quote": "In experiments, we use a gated activation based on the LSTM cell."
+      }
+    },
+    {
+      "point": "借助与 RNN/TCN 的双重联系，可直接移植两边的技术：RNN 侧包括门控激活、变分 dropout、DropConnect、历史重打包；TCN 侧包括大核与膨胀卷积、中间层辅助损失、权重归一化、并行卷积处理。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 TRELLISNET AS A BRIDGE BETWEEN RECURRENT AND CONVOLUTIONAL MODELS",
+        "quote": "From recurrent networks, we can integrate 1) structured nonlinear activations (e.g."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 word-level PTB 上超过此前最优结果一个以上困惑度单位，包括 ENAS 与经 Google Vizier 充分调参的 Melis et al. 结果。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 RESULTS",
+        "quote": "TrellisNet sets a new state of the art on PTB, both with and without mixture of softmaxes (Yang et al., 2018), outperforming all previously published results by more than one unit of perplexity."
+      }
+    },
+    {
+      "point": "在 WikiText-103 上困惑度 29.19，比同期自注意力 Relational Memory Core 好约 7.6%，且收敛更快（25 个 epoch 对 90 个）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 RESULTS",
+        "quote": "TrellisNet achieves this better accuracy with much faster convergence: 25 epochs, versus 90 for RMC."
+      }
+    },
+    {
+      "point": "在 char-level PTB 上以 1.158 bpc 刷新最优，超过 AWD-LSTM 的 1.175。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 RESULTS",
+        "quote": "TrellisNet sets a new state of the art with 1.158 bpc, outperforming the recent results of Merity et al."
+      }
+    },
+    {
+      "point": "在 Sequential MNIST、Permuted MNIST、Sequential CIFAR-10 三个长程记忆压力测试上均优于所比较的循环网络与自注意力模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 RESULTS",
+        "quote": "TrellisNet outperforms all these models on all three tasks."
+      }
+    },
+    {
+      "point": "作者声称跨层权重绑定可视为一种正则化，能稳定训练、支持泛化并显著减小模型规模；输入注入则把深层特征与原序列混合。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 TRELLISNET AND TCN",
+        "quote": "Weight tying can be viewed as a form of regularization that can stabilize training, support generalization, and significantly reduce the size of the model."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Word-level Penn Treebank，24M 参数 TrellisNet，对比 Generic TCN、Variational LSTM、NAS Cell、AWD-LSTM、ENAS、DARTS 等。",
+      "result": "TrellisNet 测试困惑度 56.97；加 MoS 后 54.67（25M），1.4 倍大模型为 54.19。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 RESULTS",
+        "quote": "(Melis et al., 2018) 24M 58.3 AWD-LSTM-MoC (Yang et al., 2018) 22M 57.55 DARTS (Liu et al., 2018) 23M 56.10 AWD-LSTM-MoS (Yang et al., 2018) 24M 55.97 ENAS (Pham et al., 2018) 24M 55.80 Ours - TrellisNet 24M 56.97 Ours - TrellisNet (1.4x larger) 33M 56.80 Ours - TrellisNet-MoS 25M 54.67 Ours - TrellisNet-MoS (1.4x larger) 34M 54.19 Table 2: Test perplexities (ppl) on word-level language modeling with the WT103 corpus."
+      }
+    },
+    {
+      "setting": "Word-level WikiText-103，180M 参数，使用 adaptive softmax，对比 LSTM、Generic TCN、Gated Linear ConvNet、AWD-QRNN、Relational Memory Core。",
+      "result": "TrellisNet 测试困惑度 29.19，优于 RMC 的 31.6 与 AWD-QRNN 的 33.0。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 RESULTS",
+        "quote": "TrellisNet sets a new state of the art on this dataset as well, with perplexity 29.19: about 7.6% better than the contemporaneous 8"
+      }
+    },
+    {
+      "setting": "Character-level Penn Treebank，13.4M 参数，使用权重归一化与深层监督，对比 AWD-LSTM、Quasi-RNN、NAS Cell 等。",
+      "result": "TrellisNet 测试 bpc 1.158，优于 AWD-LSTM 的 1.175。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 RESULTS",
+        "quote": "Char-level PTB Model Size Test bpcℓ Generic TCN (Bai et al., 2018) 3.0M 1.31 Independently RNN (Li et al., 2018) 12.0M 1.23 Hyper LSTM (Ha et al., 2017) 14.4M 1.219 NAS Cell (Zoph & Le, 2017) 16.3M 1.214 Fast-Slow-LSTM-2 (Mujika et al., 2017) 7.2M 1.19 Quasi-RNN (Merity et al., 2018a) 13.8M 1.187 AWD-LSTM (Merity et al., 2018a) 13.8M 1.175 Ours - TrellisNet 13.4M 1.158 Table 4: Test accuracies on long-range modeling benchmarks."
+      }
+    },
+    {
+      "setting": "Sequential MNIST、Permuted MNIST、Sequential CIFAR-10，8M 参数，中间层使用膨胀卷积，对比 Dilated GRU、IndRNN、Generic TCN、r-LSTM w/ Aux. Loss、Transformer。",
+      "result": "TrellisNet 分别取得 99.20、98.13、73.42 的测试准确率，三项均最优。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 RESULTS",
+        "quote": "Loss (Trinh et al., 2018) 98.4 95.2 72.2 Transformer (self-attention) (Trinh et al., 2018) 98.9 97.9 62.2 Ours - TrellisNet 99.20 98.13 73.42 self-attention-based Relational Memory Core (RMC) (Santoro et al., 2018)."
+      }
+    },
+    {
+      "setting": "在 word-level PTB（24M 参数）上做消融，逐一移除隐藏变分 dropout、权重 dropout、辅助损失、长序列并行、稠密核，以及降低输入注入频率。",
+      "result": "完整模型 56.97；移除隐藏 dropout 升至 64.69，移除权重 dropout 升至 63.82，移除辅助损失升至 57.99，改用稀疏混合分组卷积升至 59.18，输入每 20 层注入一次升至 74.91。",
+      "evidence": {
+        "page": 18,
+        "section": "D HYPERPARAMETERS AND ABLATION STUDY",
+        "quote": "mixed group conv) 24.1M 59.18 ↓2.21 −Injected Input (every 2 layers instead) 24.1M 57.44 ↓0.47 −Injected Input (every 5 layers instead) 24.1M 59.75 ↓2.78 −Injected Input (every 10 layers instead) 24.1M 60.70 ↓3.73 −Injected Input (every 20 layers instead) 24.1M 74.91 ↓17.94 18"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "作者承认尚未对 TrellisNet 做充分的性能优化，例如对门控激活 f 做架构搜索或进行更系统的超参数调优可能进一步提升精度。",
+      "evidence": {
+        "page": 9,
+        "section": "6 DISCUSSION",
+        "quote": "First, we have not conducted thorough performance optimizations on trellis networks."
+      }
+    },
+    {
+      "point": "作者指出尚未建立 TrellisNet 与基于自注意力的 Transformer 架构之间的联系，因而还未统一三类主流序列建模方法。",
+      "evidence": {
+        "page": 10,
+        "section": "6 DISCUSSION",
+        "quote": "Another significant opportunity is to establish connections between trellis networks and selfattention-based architectures (Transformers) (Vaswani et al., 2017; Santoro et al., 2018; Chen et al., 2018), thus unifying all three major contemporary approaches to sequence modeling."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖语言建模与像素序列分类基准，未涉及机器翻译等工业级任务，作者也将其列为未来应用方向。",
+    "Wiki 推断：TrellisNet 依赖截断 RNN 等价性，其有效记忆视野受深度与截断长度约束，论文未给出无限长依赖下的理论保证。",
+    "Wiki 推断：主要结果依赖从 RNN/TCN 移植的大量正则化与训练技巧（变分 dropout、DropConnect、辅助损失、权重归一化），这些组件的贡献在消融中显著，说明性能对调参较敏感。"
+  ],
+  "concepts": [
+    "TrellisNet",
+    "temporal convolutional network",
+    "weight tying across depth",
+    "input injection",
+    "truncated recurrent network",
+    "mixed group convolution"
+  ],
+  "research_questions": [
+    "TrellisNet 与截断循环网络、时序卷积网络之间是什么关系？",
+    "跨深度权重绑定与逐层输入注入能否提升序列建模性能？",
+    "TrellisNet 在语言建模与长程记忆压力测试上能否超越当时的先进模型？"
+  ],
+  "study_questions": [
+    "TrellisNet 的一个基本单元如何计算？权重绑定和输入注入分别发生在哪里？",
+    "定理 1 如何把 M 截断 RNN 构造为具有稀疏核的 TrellisNet？为什么说稠密核的 TrellisNet 是更一般的模型？",
+    "消融实验中输入注入频率从每层降到每 20 层导致困惑度大幅上升，这说明了什么？"
+  ],
+  "audit_notes": [
+    "修正机构列表：将 'Carnegie Mellon University and Bosch Center for AI' 拆分为 'Carnegie Mellon University' 和 'Bosch Center for AI'，并相应更新 J. Zico Kolter 的机构映射。",
+    "修正消融实验结果描述：原文中 '- Dense Kernel (i.e. mixed group conv)' 的测试困惑度为 59.18，而非 '改用稀疏混合分组卷积'；已改为 '改用稠密核（即混合分组卷积）'。"
+  ],
+  "audit_issues": []
+}

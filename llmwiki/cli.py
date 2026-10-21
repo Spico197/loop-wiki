@@ -5,6 +5,7 @@ import datetime as dt
 import json
 import os
 import re
+import subprocess
 import sys
 import traceback
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -20,7 +21,13 @@ from .cards import (
     verify_evidence,
     write_card_data,
 )
-from .catalog import PaperRecord, load_records, sync_catalog, write_catalog_manifest
+from .catalog import (
+    PaperRecord,
+    catalog_change_plan,
+    load_records,
+    sync_catalog,
+    write_catalog_manifest,
+)
 from .config import Paths, ensure_dirs, load_config, require_secret
 from .download import download_pdf
 from .index import build_index, format_query_results, query_index
@@ -314,14 +321,24 @@ def command_sync(args, paths: Paths, config: dict) -> int:
     old_records = {r.paper_id for r in load_records(paths)} if (paths.catalog / "papers").exists() else set()
     remote = sync_catalog(paths, config["source_repo"], dry_run=True)
     current = _ensure_catalog(paths, config)
+    if (paths.catalog / ".git").exists():
+        subprocess.run(["git", "fetch", "origin", "main"], cwd=paths.catalog, check=True)
+    plan = catalog_change_plan(paths, current, remote)
     if args.dry_run:
-        print(json.dumps({"current": current, "remote": remote, "changed": current != remote}, ensure_ascii=False))
+        print(json.dumps(plan, ensure_ascii=False, indent=2))
         return 0
     sync_catalog(paths, config["source_repo"], None)
     new_records = load_records(paths)
     added = sorted({r.paper_id for r in new_records} - old_records)
     write_catalog_manifest(paths, new_records, remote)
-    print(json.dumps({"updated_to": remote, "added": added}, ensure_ascii=False))
+    config_path = paths.root / "config" / "wiki.yaml"
+    config_text = re.sub(
+        r"(?m)^source_commit:\s*\S+\s*$",
+        f"source_commit: {remote}",
+        config_path.read_text(),
+    )
+    config_path.write_text(config_text)
+    print(json.dumps({"updated_to": remote, "added": added, "plan": plan}, ensure_ascii=False))
     return 0
 
 

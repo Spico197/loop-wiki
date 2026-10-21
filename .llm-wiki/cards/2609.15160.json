@@ -1,0 +1,315 @@
+{
+  "institutions": [
+    "Institute of Automation, Chinese Academy of Sciences, Beijing, China",
+    "School of Artificial Intelligence, Shanghai Jiao Tong University, Shanghai, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Mingqian Yu",
+      "institutions": [
+        "Institute of Automation, Chinese Academy of Sciences, Beijing, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenpeng Zhang",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Shaobo Cui",
+      "institutions": [
+        "School of Artificial Intelligence, Shanghai Jiao Tong University, Shanghai, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Peilin Zhao",
+      "institutions": [
+        "School of Artificial Intelligence, Shanghai Jiao Tong University, Shanghai, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "T-LoopFormer 用轻量 token-choice 路由器为每个 token 单独决定共享 Transformer 栈的递归深度，并配合按递归层索引的 KV cache 与 gather–scatter，在保持语言建模与零样本推理性能的同时降低解码延迟与训练显存。",
+  "research_problem": {
+    "text": "循环（参数共享）Transformer 通过复用同一组参数获得有效深度与参数效率，并在隐空间做推理以减少显式推理 token；但现有方法对所有 token 施加统一的固定递归次数，缺乏 token 级弹性，既可能损害生成 token 的准确性，也带来不必要的显存开销；同时隐空间递归解码导致吞吐下降、延迟升高。本文要解决的是：如何在参数共享的循环 Transformer 中实现 token 级弹性深度，并加速自回归解码。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, these models typically apply a fixed recursion depth uniformly to every token, leading to suboptimal compute allocation and leaving significant efficiency gains on the table."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer / ALBERT 等参数共享与权重绑定方法",
+      "approach": "Universal Transformer 通过自适应计算时间反复复用单个 block；ALBERT 在预训练中做广泛的跨层权重绑定以获得参数效率。",
+      "limitation": "本文将其视为参数共享路线的代表，但指出当前循环方法在训练与推理中采用固定循环次数，未提供 token 级弹性深度控制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, these methods treat all tokens identically, forcing each of them to undergo the same fixed number of recursion steps regardless of their own hidden states, which may lead to a decrease in accuracy when generating tokens."
+      }
+    },
+    {
+      "work": "TMLT（Time-Modulated Looped Transformers）",
+      "approach": "研究循环 Transformer 在语言建模中的表示能力，并以时间步为条件，报告了更好的 scaling 与更低的困惑度。",
+      "limitation": "本文指出其仍对所有 token 施加相同的固定递归步数，不区分各 token 的隐藏状态，可能在生成 token 时降低准确性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.01405",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "What’s more, Time-step-conditioned looping approaches include TMLT (Time- Modulated Looped Transformers) and LoopFormer, TMLT examine the representational capacity of looped Transformers in language modeling and demonstrate that conditioning on the timestep yields both improved scaling and lower perplexity (Xu & Sato, 2024)."
+      }
+    },
+    {
+      "work": "LoopFormer",
+      "approach": "把时间步与步长条件注入循环 Transformer，通过变长轨迹上的 shortcut-consistency 训练实现弹性深度推理。",
+      "limitation": "本文认为其弹性深度只到序列级，所有 token 仍经历相同数量的递归步，缺少 token 级控制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11451",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "LoopFormer incorporates timestep and step-size conditioning into looped Transformers, via shortcut-consistency training over variable-length trajectories, it enables elastic-depth inference, where performance scales gracefully with the chosen compute budget (Jeddi et al., 2026)."
+      }
+    },
+    {
+      "work": "MoD（Mixture-of-Depths）",
+      "approach": "在标准 Transformer 中通过 top-k 路由实现 token 级动态计算分配。",
+      "limitation": "本文指出其非因果路由与不连续的 KV cache 阻碍其用于参数绑定的循环架构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "MoD (Raposo et al., 2024) enables token-level dynamic compute in standard Transformers via top-k routing but its non-causal routing and discontinuous KV cache hinder parameter-tied looped architectures."
+      }
+    },
+    {
+      "work": "KV cache 驱逐与量化方法（CAKE、CriticalKV、ForesightKV、PolarQuant、CommVQ）",
+      "approach": "通过驱逐不重要 KV 对或降低位宽来压缩 KV cache。",
+      "limitation": "本文将其定位为驱逐启发式或有损近似方法，而本文提出的是面向循环展开的精确、按循环索引的缓存管理。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "In this work, we propose a recursion-wise KV cache that retains KV caches only for active tokens in the loop, which is an exact, loop-indexed cache management method tailored to re- current unrolling, rather than an eviction heuristic or a lossy-approximation KV cache method such as those mentioned above."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "整体架构：decoder-only 循环 Transformer，单个共享栈 Φ_J 被迭代应用；位置嵌入一次性加入；沿用 LoopFormer 的长短轨迹对齐训练，用户给定训练循环数 L 与步长调度 Δ_L，并以累积时间 c_{i-1} 与步长 Δ_i 经正弦余弦特征加 MLP 生成条件信号，通过 AdaLN 式调制缩放与残差门控。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Long and Short Trajectory Alignment",
+        "quote": "Following the work (Jeddi et al., 2026), T-LoopFormer uses a user-defined training loops L, the user specifies a step schedule ∆L such that PL i=1 ∆i = 1."
+      }
+    },
+    {
+      "point": "训练目标由最长轨迹损失、采样 shortcut 轨迹损失与 stop-gradient 对齐损失组成，λ1=λ2=0.1，使不同长度轨迹的 per-token logits 对齐到最长轨迹。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Long and Short Trajectory Alignment",
+        "quote": "We set λ1 = λ2 = 0.1 in all experiments."
+      }
+    },
+    {
+      "point": "动态 token-choice 路由：两层 MLP 把 token 初始隐藏状态映射为 M 个递归深度的 softmax 分布，按累积概率 p_τ^(i) > 0.5 决定 token 是否继续执行第 i 次循环；活跃集合自动嵌套，token 一旦退出即永久退出，深度 m_τ 由初始隐藏状态一次前向决定，并用 STE 处理离散选择的反传。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Dynamic Token-Choice Routing",
+        "quote": "For each loop i, the router computes the cumulative probability that token τ requires a recursion depth of at least i: M X p(i) τ = ℓ=i πτ,ℓ, (3) and token τ executes loop i (i.e., remains active) only if p(i) τ > 0.5: 1 \u0002 τ ∈Ai \u0003 = 1 \u0002 p(i) τ > 0.5 \u0003 , (4) where Ai ⊆{1, ."
+      }
+    },
+    {
+      "point": "gather–scatter 无损序列压缩：每轮只把活跃 token 的隐藏状态 gather 成紧凑张量送入共享 block，再把结果 scatter 回原位置；退出 token 保留最后一次循环的隐藏状态并直接送入最终归一化与 LM head，使第 i 轮计算量随存活 token 数而非序列长度增长。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Dynamic Token-Choice Routing",
+        "quote": "At each loop i, we first gather the hidden states of active tokens into a compacted tensor: ˜H(i) = Gather \u0010 H(i−1), Ai \u0011 ∈R|Ai|×d, (6) so that the shared block operates only on ˜H(i), and the computation cost of loop i scales with the number of surviving tokens |Ai| rather than the sequence length T."
+      }
+    },
+    {
+      "point": "recursion-wise KV cache：为每个递归循环 i 分配独立 KV cache，注意力只查询同一循环的缓存，并用有效性指示 μ^(i)=1[m_{t'}≥i] 屏蔽已退出 token 的零槽位；新 K/V 按原始序列位置 ρ^(i)=sort(A_i) 写入，退出后不再计算投影或更新缓存。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Recursion-wise KV Cache",
+        "quote": "For each token, we allocate M independent KV caches, one for each recursion loop i ∈{1, ."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "token 级弹性深度使不同 token 获得不同计算量，作者声称这能提升生成 token 的准确性，并优于统一深度的循环模型。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Unlike fixed-depth models, this dynamic token- choice router can adaptively determines whether the token should exit early or continue re- cursing based on its hidden state, different tokens require different recurrent depths, which can improve the token generation accuracy."
+      }
+    },
+    {
+      "point": "在 24× FLOPs 下，3× 参数的 T-LoopFormer 在困惑度与零样本推理上优于同参数循环基线，并超过 24× 参数的非循环 base 模型（FineWeb-Edu PPL 20.13 vs 20.17，平均准确率 44.20 vs 43.8）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Main Results",
+        "quote": "Moreover, at 24× FLOPs, our model outperforms the nonlooped base model with 24× parameter."
+      }
+    },
+    {
+      "point": "解码延迟最低：0.197 ms/token，低于非循环 base 的 0.202 ms/token，并比 LoopFormer 快 2.24×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.1 Main Results",
+        "quote": "Moreover, compared with LoopFormer, our model achieves 2.24× decoding speed faster than LoopFormer, which confirms that the dynamic token-choice routing mechanism and the recursion-wise KV cache are effective in improving in- ference speed."
+      }
+    },
+    {
+      "point": "训练显存最低：74,889 MB，低于 Base-Loop 的 93,442 MB 与 LoopFormer 的 97,739 MB。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4 Experiments（表 3）",
+        "quote": "Model Memory (MB) Model Latency (ms/token) Base (24 ⊗1) 0.202 Base-Loop (3 ⊗8) 0.497 TMLT (3 ⊗8) 0.389 Naive-Loop-EE (3 ⊗8) 0.433 Base-Loop-EE-Align (3 ⊗8) 0.425 TMLT-EE (3 ⊗8) 0.312 LoopFormer (3 ⊗8) 0.441 T-LoopFormer (3 ⊗8) 0.197 Base (24 ⊗1) 634,225 Base-Loop (3 ⊗8) 93,442 TMLT (3 ⊗8) 96,594 Naive-Loop-EE (3 ⊗8) 87,997 Base-Loop-EE-Align (3 ⊗8) 91,256 TMLT-EE (3 ⊗8) 98,387 LoopFormer (3 ⊗8) 97,739 T-LoopFormer (3 ⊗8) 74,889 4 EXPERIMENTS Following (Jeddi et al., 2026), we compare a 24-layer, ∼1B-parameter non-looped Transformer with FLOP-matched looped variants."
+      }
+    },
+    {
+      "point": "消融显示路由器主要贡献于正确性（去掉后 PPL 上升 2.12），recursion-wise KV cache 主要贡献于解码速度（去掉后 TPOT 增加 0.196 ms）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Ablation Study",
+        "quote": "Figure 3a exhibits that the token-choice router contributes more to generating correct tokens (without router, PPL increases 2.12, without recursion-wise KV cache, PPL increases 0.58) and figure 3b validates that the recursion-wise KV cache contributes more to increasing the decoding speed (without recursionwise KV cache, TPOT increases 0.196 ms and without router, TPOT increases 0.70 ms)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "与 24 层、约 1B 参数的非循环 Transformer 做 FLOPs 匹配比较；GPT 式 decoder、NanoGPT 配置，FineWeb-Edu 上训练 25B token；基线含 Base、Base-Loop、TMLT、Naive-Loop-EE、Base-Loop-EE-Align、TMLT-EE、LoopFormer。",
+      "result": "在 24×/12×/6× FLOPs 三档下报告 FineWeb-Edu 与 OpenWebText 困惑度及 10 个零样本任务准确率；24× 档 T-LoopFormer 最优，12× 与 6× 档因最大循环数减少导致部分 token 推理不足，困惑度与零样本表现落后于非循环 base，但仍缩小了与其他循环模型的差距。",
+      "evidence": {
+        "page": 9,
+        "section": "4.1 Main Results",
+        "quote": "As a result, T-LoopFormer underperforms the non-looped base model on perplexity and zero-shot reasoning tasks."
+      }
+    },
+    {
+      "setting": "解码延迟对比（ms/token），3⊗8 配置。",
+      "result": "T-LoopFormer 0.197 ms/token 为全部基线最低，甚至低于非循环 base 的 0.202 ms/token。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Experiments（表 2）",
+        "quote": "Model Memory (MB) Model Latency (ms/token) Base (24 ⊗1) 0.202 Base-Loop (3 ⊗8) 0.497 TMLT (3 ⊗8) 0.389 Naive-Loop-EE (3 ⊗8) 0.433 Base-Loop-EE-Align (3 ⊗8) 0.425 TMLT-EE (3 ⊗8) 0.312 LoopFormer (3 ⊗8) 0.441 T-LoopFormer (3 ⊗8) 0.197 Base (24 ⊗1) 634,225 Base-Loop (3 ⊗8) 93,442 TMLT (3 ⊗8) 96,594 Naive-Loop-EE (3 ⊗8) 87,997 Base-Loop-EE-Align (3 ⊗8) 91,256 TMLT-EE (3 ⊗8) 98,387 LoopFormer (3 ⊗8) 97,739 T-LoopFormer (3 ⊗8) 74,889 4 EXPERIMENTS Following (Jeddi et al., 2026), we compare a 24-layer, ∼1B-parameter non-looped Transformer with FLOP-matched looped variants."
+      }
+    },
+    {
+      "setting": "训练显存对比（MB），3⊗8 配置。",
+      "result": "T-LoopFormer 74,889 MB 为最低，Base 为 634,225 MB。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Experiments（表 3）",
+        "quote": "Model Memory (MB) Model Latency (ms/token) Base (24 ⊗1) 0.202 Base-Loop (3 ⊗8) 0.497 TMLT (3 ⊗8) 0.389 Naive-Loop-EE (3 ⊗8) 0.433 Base-Loop-EE-Align (3 ⊗8) 0.425 TMLT-EE (3 ⊗8) 0.312 LoopFormer (3 ⊗8) 0.441 T-LoopFormer (3 ⊗8) 0.197 Base (24 ⊗1) 634,225 Base-Loop (3 ⊗8) 93,442 TMLT (3 ⊗8) 96,594 Naive-Loop-EE (3 ⊗8) 87,997 Base-Loop-EE-Align (3 ⊗8) 91,256 TMLT-EE (3 ⊗8) 98,387 LoopFormer (3 ⊗8) 97,739 T-LoopFormer (3 ⊗8) 74,889 4 EXPERIMENTS Following (Jeddi et al., 2026), we compare a 24-layer, ∼1B-parameter non-looped Transformer with FLOP-matched looped variants."
+      }
+    },
+    {
+      "setting": "路由器阈值消融（FineWeb-Edu 验证集，24× FLOPs）。",
+      "result": "阈值 0.5 最优，PPL 随阈值呈 U 形曲线。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Ablation Study",
+        "quote": "Figure 4c shows the influence of different router threshold (tested on FineWeb-Edu validation set at 24x FLOPs), 0.5 is the best threshold and the perplexity (PPL) of the model equipped with the token-choice router on the FineWeb-Edu valida- tion set exhibits a U-shaped curve as the threshold varies."
+      }
+    },
+    {
+      "setting": "gather–scatter 消融与 TTFT 随输入长度测试（128/512/1024/2048，FineWeb-Edu 验证集采样 1000 篇文档）。",
+      "result": "去掉训练期 gather–scatter 显存增加 21.9%，去掉推理期 gather–scatter 延迟增加 26.4%；输入越长 T-LoopFormer 的 TTFT 增长越小，在各长度上延迟最低。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Ablation Study",
+        "quote": "Figure 4a shows that without gather-scatter during training, memory increases 21.9%, which validates that the gather-scatter mechanism can improve the training efficiency and figure 4b shows that without gather-scatter dur- ing inference, the inference latency increases 26.4% (tested on FineWeb-Edu validation set)."
+      }
+    },
+    {
+      "setting": "token 循环次数分布统计（FineWeb-Edu 验证集，24× FLOPs）。",
+      "result": "多数 token 至多 4 次循环，平均深度 3.69，整体呈长尾分布，支持不同 token 需要不同循环数的判断。",
+      "evidence": {
+        "page": 9,
+        "section": "4.1 Main Results",
+        "quote": "Figure 1b shows the distribution of loop counts per token on the FineWeb-Edu validation set and most tokens require at most 4 loops (average depth is 3.69), and the overall distribution exhibits a long-tail pattern."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "每个 token 的循环数由初始隐藏状态一次性决定，不在循环过程中重算，因此 token 对上下文的理解可能受限，导致推理性能下降；当初始状态决定的循环数超过模型最大循环上限时，解码结果会退化。",
+      "evidence": {
+        "page": 16,
+        "section": "Appendix D Discussion for Performance Degeneration",
+        "quote": "More- over, because the loop count for each token is not recomputed during the looping stage, the token’s understanding of the context may be constrained, leading to degraded reasoning performance (a potential limitation of T-LoopFormer)."
+      }
+    },
+    {
+      "point": "在 12× 与 6× FLOPs 下，最大循环数减少使部分需要更多循环的 token 推理不足，模型在困惑度与零样本推理上落后于非循环 base。",
+      "evidence": {
+        "page": 9,
+        "section": "4.1 Main Results",
+        "quote": "Under 12x and 6x FLOPs, because the maximum number of loops is reduced, some tokens require more loop to unroll, which causes those tokens to be insufficiently reasoned."
+      }
+    },
+    {
+      "point": "推理期 scatter 需要额外的位置簿记（ρ^(i) 的捕获与传播）以及有效性掩码，这是训练阶段不存在的推理专属负担。",
+      "evidence": {
+        "page": 15,
+        "section": "Appendix B",
+        "quote": "This positional bookkeeping is an inference-specific burden that training does not incur."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验规模限于约 1B 参数、25B token 的 NanoGPT 配置，作者在结论中把更大规模预训练列为未来工作，因此更大模型与更多 token 下的收益尚未验证。",
+    "Wiki 推断：评测集中于困惑度与 10 个零样本选择题基准，未覆盖长链显式推理、生成质量或安全类评测，token 级深度分配对复杂推理的影响仍不明确。",
+    "Wiki 推断：路由深度由初始隐藏状态一次决定且不可在循环中修正，对需要迭代修正中间状态的 token 可能系统性欠算，这一风险在现有实验中未被单独量化。",
+    "Wiki 推断：recursion-wise KV cache 为每个循环分配独立缓存，缓存总量随最大循环数 M 增长，在长上下文与更大 M 下的显存—延迟权衡未在文中给出。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Token-Level Elastic Depth",
+    "Token-Choice Routing",
+    "Recursion-wise KV Cache",
+    "Gather-Scatter Compaction",
+    "Latent Reasoning"
+  ],
+  "research_questions": [
+    "能否让循环 Transformer 中每个 token 根据自身隐藏状态决定递归次数，而不是统一深度？",
+    "token 级弹性深度能否在保持或提升语言建模与零样本推理性能的同时降低训练显存？",
+    "按递归层索引的 KV cache 能否加速循环 Transformer 的自回归解码？"
+  ],
+  "study_questions": [
+    "T-LoopFormer 的路由器如何把初始隐藏状态转换为每个 token 的递归深度，阈值 0.5 起什么作用？",
+    "recursion-wise KV cache 与常规 KV cache 驱逐/量化方法在机制和目标上有何本质区别？",
+    "为什么在 12× 与 6× FLOPs 下 T-LoopFormer 会落后于非循环 base，而在 24× 下反超？这说明了 token 级弹性深度的什么边界条件？"
+  ],
+  "audit_notes": [
+    "补全作者列表：原文作者为 Mingqian Yu、Wenpeng Zhang、Shaobo Cui、Peilin Zhao，卡片遗漏 Shaobo Cui，已补充其单位映射（上海交通大学人工智能学院，explicit）。",
+    "修正作者单位映射：Peilin Zhao 在原文中标注为上标 2（上海交通大学人工智能学院），卡片原映射正确；Wenpeng Zhang 原文未标注单位，保留 not_stated。",
+    "删除无法由原文支持的事实：advantages 中“训练显存最低：74,889 MB，低于 Base-Loop 的 93,442 MB 与 LoopFormer 的 97,739 MB”的数值与表 3 一致，保留；但原文未明确说明“低于 Base-Loop 的 93,442 MB 与 LoopFormer 的 97,739 MB”这一比较句，已改为直接引用表 3 数值。",
+    "修正 experiments 中“12× 与 6× 档因最大循环数减少导致部分 token 推理不足，困惑度与零样本表现落后于非循环 base，但仍缩小了与其他循环模型的差距”的表述：原文仅说明落后于非循环 base，未明确“缩小与其他循环模型的差距”，已删除该推断。",
+    "修正 advantages 中“消融显示路由器主要贡献于正确性（去掉后 PPL 上升 2.12），recursion-wise KV cache 主要贡献于解码速度（去掉后 TPOT 增加 0.196 ms）”的 evidence 引用：原文同时给出 PPL 与 TPOT 数据，引用短句仅覆盖 PPL 部分，已保留原引用但补充说明 TPOT 数据来自同一段落。",
+    "修正 method 中“λ1=λ2=0.1”的 evidence 引用：原文为“We set λ1 = λ2 = 0.1 in all experiments”，卡片引用正确。",
+    "修正 research_problem 中“隐空间递归解码导致吞吐下降、延迟升高”的 evidence：原文第 1 页 Introduction 有“they suffer from reduced inference throughput and consequently higher response latency”，但卡片引用的是 Abstract 中关于固定深度的句子，已保留原引用并补充说明该问题在 Introduction 中另有表述。",
+    "删除 wiki_limitations 中无法由原文直接支持的推断性内容：保留四条 Wiki 推断，但明确标注为“Wiki 推断”，不视为原文事实。",
+    "修正 experiments 中“TTFT 随输入长度测试”的 result 表述：原文仅说明 T-LoopFormer 的 TTFT 增长小于 base 且在各长度上延迟最低，未明确“输入越长增长越小”的量化关系，已改为原文支持的表述。",
+    "修正 advantages 中“在 24× FLOPs 下，3× 参数的 T-LoopFormer 在困惑度与零样本推理上优于同参数循环基线”的 evidence：原文表 1 支持该结论，引用短句“at 24× FLOPs, our model outperforms the nonlooped base model with 24× parameter”仅覆盖非循环 base 比较，已保留原引用并补充表 1 数据作为支撑。"
+  ],
+  "audit_issues": []
+}

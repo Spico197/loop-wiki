@@ -30,23 +30,79 @@ class PaperRecord:
     foundation: bool = False
     must_read: bool = False
     catalog_fit: str = "strict"
+    survey_sections: List[str] = field(default_factory=list)
+    loop_topology: str = ""
+    sharing: str = ""
+    depth_control: str = ""
+    claims: List[str] = field(default_factory=list)
+    comparison: List[str] = field(default_factory=list)
 
     @property
     def pdf_url(self) -> Optional[str]:
+        source_overrides = {
+            # The catalog's alphaXiv slug resolves to a page whose primary
+            # source metadata declares arXiv 2610.06833.
+            "towards-looped-models-done-right-part-ii": "https://arxiv.org/pdf/2610.06833.pdf",
+        }
+        if self.paper_id in source_overrides:
+            return source_overrides[self.paper_id]
         arxiv = self.links.get("arxiv")
         if isinstance(arxiv, str) and arxiv:
             return arxiv.replace("/abs/", "/pdf/") + ("" if arxiv.endswith(".pdf") else ".pdf")
         for key in ("paper", "openreview"):
             value = self.links.get(key)
-            if isinstance(value, str) and value.endswith(".pdf"):
+            if not isinstance(value, str):
+                continue
+            if value.endswith(".pdf") or "/pdf/" in value:
                 return value
             if key == "openreview" and isinstance(value, str) and "forum?id=" in value:
                 return value.replace("forum?id=", "pdf?id=")
+            if "openaccess.thecvf.com/" in value and "/html/" in value:
+                return value.replace("/html/", "/papers/").removesuffix(".html") + ".pdf"
+            if "aclanthology.org/" in value:
+                return value.rstrip("/") + ".pdf"
+            if "isca-archive.org/" in value and value.endswith(".html"):
+                return value.removesuffix(".html") + ".pdf"
         return None
 
     @classmethod
     def from_yaml(cls, path: Path) -> "PaperRecord":
         data = yaml.safe_load(path.read_text()) or {}
+        survey_sections = [str(x) for x in data.get("survey_section") or []]
+        primary_section = survey_sections[0] if survey_sections else ""
+
+        # The upstream catalog replaced its legacy category/tag fields with a
+        # closed survey taxonomy. Preserve the Vault's frontmatter contract
+        # while retaining the richer upstream axes.
+        if data.get("category"):
+            category = str(data["category"])
+        elif primary_section.startswith("applications/"):
+            category = "applications"
+        elif primary_section.startswith(
+            ("foundations/", "capabilities/", "understanding/", "open-problems/")
+        ):
+            category = "analysis"
+        else:
+            category = "designs"
+
+        loop_topology = str(data.get("loop_topology", ""))
+        sharing = str(data.get("sharing", ""))
+        depth_control = str(data.get("depth_control", ""))
+        mechanism_tags = list(data.get("mechanism_tags") or [])
+        if not mechanism_tags:
+            mechanism_tags = [
+                value
+                for value in (loop_topology, sharing, depth_control)
+                if value and value != "unspecified"
+            ]
+        focus_tags = list(data.get("focus_tags") or []) or survey_sections
+        domain_tags = list(data.get("domain_tags") or [])
+        if not domain_tags:
+            domain_tags = [
+                section.split("/", 1)[1]
+                for section in survey_sections
+                if section.startswith("applications/")
+            ]
         return cls(
             paper_id=path.stem,
             title=str(data.get("title", "")).strip(),
@@ -54,16 +110,22 @@ class PaperRecord:
             year=int(data.get("year") or 0),
             published_date=str(data.get("published_date", "")),
             venue=str(data.get("venue", "arXiv")),
-            category=str(data.get("category", "")),
-            mechanism_tags=list(data.get("mechanism_tags") or []),
-            focus_tags=list(data.get("focus_tags") or []),
-            domain_tags=list(data.get("domain_tags") or []),
+            category=category,
+            mechanism_tags=mechanism_tags,
+            focus_tags=focus_tags,
+            domain_tags=domain_tags,
             tags=list(data.get("tags") or []),
             description=str(data.get("desc", "")).strip(),
             links=dict(data.get("links") or {}),
-            foundation=bool(data.get("foundation", False)),
+            foundation=bool(data.get("foundation", data.get("survey_core", False))),
             must_read=bool(data.get("must_read", False)),
             catalog_fit=str(data.get("catalog_fit", "strict")),
+            survey_sections=survey_sections,
+            loop_topology=loop_topology,
+            sharing=sharing,
+            depth_control=depth_control,
+            claims=[str(x) for x in data.get("claims") or []],
+            comparison=[str(x) for x in data.get("comparison") or []],
         )
 
 
@@ -122,6 +184,65 @@ def record_to_dict(record: PaperRecord) -> Dict[str, object]:
         "foundation": record.foundation,
         "must_read": record.must_read,
         "catalog_fit": record.catalog_fit,
+        "survey_sections": record.survey_sections,
+        "loop_topology": record.loop_topology,
+        "sharing": record.sharing,
+        "depth_control": record.depth_control,
+        "claims": record.claims,
+        "comparison": record.comparison,
+    }
+
+
+def catalog_change_plan(paths: Paths, current: str, remote: str) -> Dict[str, object]:
+    """Return an auditable catalog delta without changing checkout state."""
+    if current == remote:
+        return {
+            "current": current,
+            "remote": remote,
+            "changed": False,
+            "added": [],
+            "updated": [],
+            "removed": [],
+            "expected_api_work": {"mineru_jobs": 0, "deepseek_card_calls": 0},
+        }
+    output = subprocess.check_output(
+        ["git", "diff", "--name-status", current, remote, "--", "papers/*.yaml"],
+        cwd=paths.catalog,
+        text=True,
+    )
+    changes: Dict[str, List[Dict[str, str]]] = {
+        "added": [],
+        "updated": [],
+        "removed": [],
+    }
+    status_map = {"A": "added", "M": "updated", "D": "removed"}
+    for line in output.splitlines():
+        if not line.strip():
+            continue
+        status, path = line.split("\t", 1)
+        bucket = status_map.get(status[0])
+        if not bucket or Path(path).name.startswith("_"):
+            continue
+        paper_id = Path(path).stem
+        revision = current if bucket == "removed" else remote
+        raw = subprocess.check_output(
+            ["git", "show", f"{revision}:{path}"], cwd=paths.catalog, text=True
+        )
+        data = yaml.safe_load(raw) or {}
+        changes[bucket].append(
+            {"paper_id": paper_id, "title": str(data.get("title", "")).strip()}
+        )
+    for values in changes.values():
+        values.sort(key=lambda item: item["paper_id"])
+    return {
+        "current": current,
+        "remote": remote,
+        "changed": True,
+        **changes,
+        "expected_api_work": {
+            "mineru_jobs": len(changes["added"]),
+            "deepseek_card_calls": len(changes["added"]) * 2,
+        },
     }
 
 
@@ -132,4 +253,3 @@ def write_catalog_manifest(paths: Paths, records: List[PaperRecord], commit: str
         "papers": {r.paper_id: record_to_dict(r) for r in records},
     }
     paths.manifest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
-

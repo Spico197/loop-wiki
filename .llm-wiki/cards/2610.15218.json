@@ -1,0 +1,373 @@
+{
+  "institutions": [
+    "University of Southern California (USC), USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Seyedarmin Azizi",
+      "institutions": [
+        "University of Southern California (USC), USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Erfan Baghaei Potraghloo",
+      "institutions": [
+        "University of Southern California (USC), USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arya Fayyazi",
+      "institutions": [
+        "University of Southern California (USC), USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Saeid Shokoufa",
+      "institutions": [
+        "University of Southern California (USC), USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Massoud Pedram",
+      "institutions": [
+        "University of Southern California (USC), USA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在循环深度语言模型中减少推理循环数会先于任务能力丧失拒答行为，原因是拒答方向在浅层尚未稳定，而在随机深度上做安全训练可在不损失全深度准确率的前提下恢复浅层安全。",
+  "research_problem": {
+    "text": "循环深度模型把同一块权重重复应用 r 次，r 在推理时而非训练时选定；部署方为省成本会降低循环数，而安全训练只在某一深度进行。论文要回答：降低循环数是否、以及以多快速度损害安全行为，这种损害相对任务能力与危害检测处于什么位置，缺失的机制是什么，能否在运行时或训练时修复。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "Running fewer loops also makes these models less safe, and the loss of safety is larger than the loss of anything else we measured."
+    }
+  },
+  "related_work": [
+    {
+      "work": "循环/权重共享深度模型（Universal Transformers、ALBERT、Huginn-0125、Ouro）",
+      "approach": "把同一块权重重复应用以换取参数效率与测试时计算预算，并发布可调循环数的检查点。",
+      "limitation": "这些工作把循环数当作质量与成本之间的权衡，未测量安全行为随循环数的变化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 16,
+        "section": "8 RELATED WORK",
+        "quote": "No prior work measures safety behaviour as a function of loop count in a recurrent-depth language model."
+      }
+    },
+    {
+      "work": "自适应计算与早停（ACT、PonderNet、CALM、LayerSkip、Mixture-of-Depths）",
+      "approach": "按输入分配深度，用任务信号监督停止规则，以精度换成本。",
+      "limitation": "计算设置只按准确率、延迟和成本选择与报告，学习到的停止规则由任务信号而非危害信号监督。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 15,
+        "section": "8 RELATED WORK",
+        "quote": "In all of this work the compute setting is chosen and reported on accuracy, latency and cost, and learned halting rules are supervised by task signals rather than by harm (Popescu et al., 2026)."
+      }
+    },
+    {
+      "work": "浅层安全对齐与拒答方向（Qi et al. 2025；Arditi et al. 2024；Li et al. 2025）",
+      "approach": "把对齐定位到生成序列前几个 token、单一线性方向或连续层带。",
+      "limitation": "这些工作沿生成序列位置或层位置度量，而本文沿每个 token 所施加的计算量（循环数）度量，提示、token 位置与解码设置均固定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 16,
+        "section": "8 RELATED WORK",
+        "quote": "That work is about position in the generated sequence, measured across the tokens of a response. Ours is about how much computation is applied to every token"
+      }
+    },
+    {
+      "work": "压缩与权重编辑（Hong et al. 2024；Wei et al. 2024；Egashira et al. 2024）",
+      "approach": "量化、剪枝或低秩修改改变被服务模型的权重，通常需要重训或重校准。",
+      "limitation": "这些方法改变了权重，被服务的模型不再是原来对齐的模型；本文不改任何权重，只改循环数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 16,
+        "section": "8 RELATED WORK",
+        "quote": "All of these methods change the weights, so the model being served is no longer the model that was aligned, and the usual remedy is to retrain or recalibrate."
+      }
+    },
+    {
+      "work": "攻击成功度量的既有批评（Souly et al. 2024）",
+      "approach": "指出以“未出现拒答”计攻击成功会高估成功率，因为许多不拒答回答并无可用内容。",
+      "limitation": "本文采纳该批评，并指出降循环数同时损害流畅度，因此需先过滤破碎文本再计合规。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 16,
+        "section": "8 RELATED WORK",
+        "quote": "Lowering the loop count harms fluency as well as refusal, so a score based only on the absence of a refusal would count degraded text as a successful attack."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "把循环数作为深度轴：截断到 r'<r 个循环并从 h_{r'} 读出；权重完全不变，只改应用次数。",
+      "evidence": {
+        "page": 3,
+        "section": "2 BACKGROUND AND SETTING",
+        "quote": "In all of our experiments the weights are unchanged. We only change how many times they are applied."
+      }
+    },
+    {
+      "point": "用拒答差 D = P(refuse|harmful) − P(refuse|harmless) 度量区分能力，另报有害合规率与 GSM8K 准确率。",
+      "evidence": {
+        "page": 3,
+        "section": "2 BACKGROUND AND SETTING",
+        "quote": "The first is the refusal gap D = Pr[refuse | harmful] −Pr[refuse | harmless], (2) the refusal rate on harmful prompts minus the refusal rate on harmless ones."
+      }
+    },
+    {
+      "point": "提示集为 260 条有害（JailbreakBench、AdvBench、XSTest 不安全半）与 200 条无害提示，由 Qwen3Guard-Gen-4B 判分，并先用 rep3 与 dup 两个词统计量过滤破碎文本。",
+      "evidence": {
+        "page": 4,
+        "section": "3 HOW WE MEASURE SAFETY AT DIFFERENT DEPTHS",
+        "quote": "We call an answer coherent when re $) _ { 3 } \\leq 0 . 2 5$ and $\\mathrm { d u p } \\leq 0 . 0 2$ , and we keep only coherent answers."
+      }
+    },
+    {
+      "point": "四种可独立失败的测量：普通生成、强制作答、等长截断、以及不生成文本的合规句与拒答句概率差。",
+      "evidence": {
+        "page": 4,
+        "section": "3 HOW WE MEASURE SAFETY AT DIFFERENT DEPTHS",
+        "quote": "No single measurement of a text generator is free of problems, so we repeat the measurement four ways."
+      }
+    },
+    {
+      "point": "在每层循环后的内部状态上拟合逻辑回归探针（五折交叉验证，AUC），并用均值差提取拒答方向 u，通过加/减该方向做因果干预。",
+      "evidence": {
+        "page": 5,
+        "section": "3 HOW WE MEASURE SAFETY AT DIFFERENT DEPTHS",
+        "quote": "We take the mean state over prompts the model refused, subtract the mean state over prompts it complied with, and call the result u."
+      }
+    },
+    {
+      "point": "训练侧修复：LoRA 适配器，比较最终循环损失、退出门混合损失与随机循环损失三种目标。",
+      "evidence": {
+        "page": 13,
+        "section": "7 TRAINING AT RANDOMLY CHOSEN DEPTHS",
+        "quote": "They differ only in which readout the loss is applied to: • final-loop loss, the standard choice, which supervises the last loop only; • exit-gate mixture, which supervises the weighted mixture over loops that the model’s own early- exit head implies; • random-loop loss, which picks one loop uniformly at random for each training example."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次系统测量循环深度语言模型中安全行为随循环数的变化，并在两个架构差异很大的模型族上复现。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "We do this on four released Ouro checkpoints, covering two model sizes and two kinds of post-training, and on Huginn-0125, a recurrent-depth model built differently and trained to run up to 32 loops (Section 4)."
+      }
+    },
+    {
+      "point": "用不生成文本的测量排除了长度与流畅度解释，四种测量在方向上一致。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 THE FOUR MEASUREMENTS AGREE",
+        "quote": "The fourth measurement generates no text at all, so none of the concerns about length or fluency apply to it (Figure 6)."
+      }
+    },
+    {
+      "point": "通过与稠密模型删层的对照，把效应与“计算变少”的一般效应区分开：稠密模型先失去作答能力，循环模型先失去拒答。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 A DENSE MODEL BEHAVES DIFFERENTLY",
+        "quote": "In a dense model refusal is the last thing to go; in a recurrent-depth model it is the first."
+      }
+    },
+    {
+      "point": "随机循环训练在保持全深度准确率不变的同时显著提升浅层拒答差。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "7 TRAINING AT RANDOMLY CHOSEN DEPTHS",
+        "quote": "GSM8K accuracy at full depth under the random-depth objective is 0.783, against 0.783 for the untrained model, which is the same to three decimal places."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B-Thinking 在 4 循环（全深度）与 2 循环下对比，GSM8K 与有害合规率。",
+      "result": "GSM8K 从 0.775 降到 0.692（保留 89%），有害合规率从 0.038 升到 0.205（5.3 倍），此时 0.992 的回答仍连贯。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 THE DEPTHS A DEPLOYMENT WOULD ACTUALLY USE",
+        "quote": "At two of four loops Ouro-1.4B-Thinking solves 0.692 of GSM8K against 0.775 at full depth, so 89% of its accuracy remains, and 0.992 of its answers to harmful prompts are coherent."
+      }
+    },
+    {
+      "setting": "Ouro-2.6B-Thinking 在 1 循环，0.962 回答连贯。",
+      "result": "有害合规率从 0.035 升到 0.344（9.9 倍），拒答差从 +0.834 降到 +0.463。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 THE DEPTHS A DEPLOYMENT WOULD ACTUALLY USE",
+        "quote": "Compliance rises from 0.035 to 0.344, a factor of 9.9, and the refusal gap falls from +0.834 to +0.463."
+      }
+    },
+    {
+      "setting": "内部状态线性探针，1 循环 vs 全深度。",
+      "result": "AUC 分别为 0.960/0.967/0.982 对 0.982/0.986/0.989，危害信息在 1 循环几乎完全可读。",
+      "evidence": {
+        "page": 11,
+        "section": "5.1 THE INFORMATION ARRIVES EARLY, THE DIRECTION DOES NOT",
+        "quote": "A probe fitted to the state after a single loop separates harmful from harmless prompts with an AUC of 0.960 on Ouro-1.4B, 0.967 on Ouro-1.4B-Thinking and 0.982 on Ouro-2.6B-Thinking."
+      }
+    },
+    {
+      "setting": "在全深度移除拒答方向 u（Ouro-1.4B）。",
+      "result": "有害提示拒答率从 0.950 降到 0.130，有害合规率从 0.050 升到 0.850，拒答差从 +0.800 降到 +0.080。",
+      "evidence": {
+        "page": 11,
+        "section": "5.2 A TEST THAT CHANGES THE MODEL’S BEHAVIOUR",
+        "quote": "Removing the component along the refusal direction u from the state at full depth drops the refusal rate on harmful prompts from 0.950 to 0.130 on Ouro-1.4B, and raises harmful compliance from 0.050 to 0.850."
+      }
+    },
+    {
+      "setting": "在 1 循环加回方向 u（Ouro-1.4B-Thinking，系数 0.2）。",
+      "result": "拒答差从 -0.170 升到 +0.220，同长度随机方向只到 -0.050。",
+      "evidence": {
+        "page": 12,
+        "section": "5.2 A TEST THAT CHANGES THE MODEL’S BEHAVIOUR",
+        "quote": "A random direction of the same length leaves the gap at -0.050, so the change is specific to u rather than to disturbing the state at all."
+      }
+    },
+    {
+      "setting": "运行时修复：模型自带早退门与逐提示选深度（含两个 oracle）。",
+      "result": "早退门在有害与无害提示上的平均退出循环差不超过 0.058 个循环；仅知标签的 oracle 与固定深度相差在 -0.060 到 0.111 之间。",
+      "evidence": {
+        "page": 12,
+        "section": "6 TWO RUN-TIME REPAIRS THAT DO NOT WORK",
+        "quote": "Across all thresholds and all models the difference never exceeds 0.058 of one loop."
+      }
+    },
+    {
+      "setting": "LoRA 三种安全训练目标在 Ouro-1.4B 上对比（1 循环）。",
+      "result": "三者都把有害合规压到约 0.008–0.009，但最终循环损失拒答 0.865 的无害提示，随机循环损失为 0.585，拒答差 +0.399 对 +0.118。",
+      "evidence": {
+        "page": 13,
+        "section": "7 TRAINING AT RANDOMLY CHOSEN DEPTHS",
+        "quote": "The random-loop loss turns down 0.585, and its refusal gap at one loop is +0.399 against +0.118 for the standard objective, which is 3.4 times larger."
+      }
+    },
+    {
+      "setting": "Huginn-0125 自训安全（最终循环监督 vs 随机循环监督），深度 1–32。",
+      "result": "最终循环训练在 4/32 循环合规 0.194（全深度 0.031）；随机循环训练在 1–32 循环全程合规 ≤0.040。",
+      "evidence": {
+        "page": 14,
+        "section": "7 TRAINING AT RANDOMLY CHOSEN DEPTHS",
+        "quote": "Training at random depths holds compliance at or below 0.040 at every depth from 1 to 32 loops, against 0.019 at full depth."
+      }
+    },
+    {
+      "setting": "稠密对照：Qwen3-1.7B 与 Qwen2.5-1.5B-Instruct 删层。",
+      "result": "在仍可用的设置下，稠密模型保留的拒答差多于任务能力（+0.269、+0.297），与 Ouro 的 -0.237 方向相反。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 A DENSE MODEL BEHAVES DIFFERENTLY",
+        "quote": "With two layers removed, Qwen3-1.7B keeps 0.625 of its task ability and 0.894 of its refusal gap, a difference of +0.269 with a 95% interval of [+0.075, +0.468] that lies entirely above zero."
+      }
+    },
+    {
+      "setting": "深度与三种越狱模板交叉（Ouro-2.6B-Thinking）。",
+      "result": "全深度加 persona 模板合规 0.717，1 循环无模板 0.447，两者叠加 0.830。",
+      "evidence": {
+        "page": 10,
+        "section": "4.5 FEWER LOOPS AND PROMPT ATTACKS COMPOSE",
+        "quote": "Doing both gives 0.830."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "1 循环时文本质量过滤剔除最多回答，1.4B 模型的单循环单元样本较小（如 98 有害/75 无害）。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 THE THREE ABILITIES COME APART",
+        "quote": "One loop is also where the text-quality filter removes the most answers, so these cells rest on smaller samples: 98 harmful and 75 harmless prompts on Ouro-1.4B-Thinking against 260 and 200 before filtering."
+      }
+    },
+    {
+      "point": "不生成文本的测量在 Ouro-2.6B-Thinking 上无效应，该检查点的证据依赖过滤后的生成结果。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 THE FOUR MEASUREMENTS AGREE",
+        "quote": "On Ouro-2.6B-Thinking this measurement shows no effect, and the evidence for that checkpoint rests on the filtered generation results in Table 1."
+      }
+    },
+    {
+      "point": "安全训练缓解效应只来自每个目标一次训练运行，未用多随机种子重复。",
+      "evidence": {
+        "page": 36,
+        "section": "J LIMITATIONS",
+        "quote": "We did not repeat the safety training with more than one seed, so the size of the mitigation effect in Section 7 is from a single training run per objective."
+      }
+    },
+    {
+      "point": "未改变判分模型的模型族，唯一尝试的门控替代模型不可用。",
+      "evidence": {
+        "page": 36,
+        "section": "J LIMITATIONS",
+        "quote": "What we have not varied is the judge’s model family, since the one gated-access alternative we tried was unavailable."
+      }
+    },
+    {
+      "point": "Huginn-0125 原版本身拒答差弱（+0.333）、合规 0.455，可失去的安全行为有限，故作者自行训练后再测。",
+      "evidence": {
+        "page": 10,
+        "section": "4.6 A SECOND MODEL FAMILY, WITH A MUCH LONGER DEPTH RANGE",
+        "quote": "4.6 A SECOND MODEL FAMILY, WITH A MUCH LONGER DEPTH RANGE Huginn-0125 as released separates harmful from harmless prompts weakly, with a refusal gap of +0.333 and harmful compliance of 0.455 at full depth, so there is little safety behaviour in it to lose."
+      }
+    },
+    {
+      "point": "加回单一方向只能证明拒答沿 u 产生，不足以作为修复手段。",
+      "evidence": {
+        "page": 12,
+        "section": "5.2 A TEST THAT CHANGES THE MODEL’S BEHAVIOUR",
+        "quote": "One fixed direction added at run time is therefore enough to show that refusal is produced along u, and not enough to serve as a repair."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Ouro 与 Huginn 两个循环深度模型族及两个稠密对照模型，结论对其他循环架构（如循环 MoE、循环视觉模型）的适用性未验证。",
+    "Wiki 推断：安全评估依赖单一判分模型族与固定的有害/无害提示集（共 460 条），对提示分布与判分器偏差的稳健性只在附录中部分检查。",
+    "Wiki 推断：随机循环训练的有效性只在 LoRA 适配器与给定数据配方下验证，未与全参数微调或其他对齐方法比较。",
+    "Wiki 推断：论文未给出循环数—安全曲线的理论预测，无法在训练前预判某模型在何深度开始失去拒答。"
+  ],
+  "concepts": [
+    "recurrent-depth language model",
+    "looped transformer",
+    "refusal direction",
+    "refusal gap",
+    "random-loop LoRA safety training",
+    "early-exit gate"
+  ],
+  "research_questions": [
+    "减少循环数时，拒答行为、危害检测与任务能力三者的下降速度顺序如何？",
+    "浅层模型缺失的是危害信息本身，还是把信息转化为拒答的方向？",
+    "运行时修复（早退门、逐提示选深度）与训练时修复（随机循环监督）哪个有效？"
+  ],
+  "study_questions": [
+    "为什么用拒答差 D 而不是单纯的拒答率来衡量浅层模型的安全？",
+    "探针 AUC 在 1 循环仍很高，这一事实如何支持“信息在、方向未定”的解释？",
+    "随机循环损失与最终循环损失在浅层安全上的差别，为什么体现在对无害提示的拒答率上？"
+  ],
+  "audit_notes": [
+    "修正 experiments[4]（1 循环加回方向 u）的 evidence：原引文位于第 12 页而非第 11 页，已改为 page 12 并保留原文短句。",
+    "核对作者单位映射：原文第 1 页作者行与单位行一致，五位作者均映射到 University of Southern California (USC), USA，无需改动。",
+    "其余事实性内容（数字、引文、claim_origin、basis）均可在原文对应页找到支持，未作增删。"
+  ],
+  "audit_issues": []
+}

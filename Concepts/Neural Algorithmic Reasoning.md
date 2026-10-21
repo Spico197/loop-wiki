@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Neural Algorithmic Reasoning"
+concept: "neural algorithmic reasoning"
 ---
 
-# Neural Algorithmic Reasoning
+# neural algorithmic reasoning
 
-- [[Papers/2209.11142|A Generalist Neural Algorithmic Learner]]
+- [[Papers/2610.14982|Fitting Every Hint Is Not Enough: Premature Floods in Recurrent Algorithmic Reasoners]]

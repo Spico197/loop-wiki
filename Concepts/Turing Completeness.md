@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Turing Completeness"
+concept: "Turing completeness"
 ---
 
-# Turing Completeness
+# Turing completeness
 
-- [[Papers/1807.03819|Universal Transformers]]
+- [[Papers/2402.01107|Simulation of Graph Algorithms with Looped Transformers]]

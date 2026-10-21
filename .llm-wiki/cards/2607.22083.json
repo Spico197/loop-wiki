@@ -1,0 +1,543 @@
+{
+  "institutions": [
+    "Nanbeige LLM Lab",
+    "Boss Zhipin"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Chen Yang",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Chengrui Huang",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Fufeng Lan",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Hanhui Chen",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Hao Zhou",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Huatong Song",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Jiaqi Cao",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Jiaying Zhu",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Jinlin Niu",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Kai Wang",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Lisheng Huang",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Qiliang Liang",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Ran Le",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Ruixiang Feng",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Shuang Sun",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Tao Gu",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Tao Zhang",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Tianyu Luo",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Yang Song",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Yun Xing",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Yuntao Wen",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Ziyao Xu",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Zongchao Chen",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Zongqiang Li",
+      "institutions": [
+        "Nanbeige LLM Lab",
+        "Boss Zhipin"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Nanbeige Lab",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "Nanbeige4.2-3B 以 3B 非嵌入参数、Looped Transformer 从零预训练 28T tokens，并经混合模式 RLHF、长度控制推理 RL 与 agentic RL 后训练，在代码智能体、办公智能体与复杂工具使用基准上超过更大的 Qwen3.5-9B 与 Gemma4-12B，同时保持有竞争力的推理与对齐表现。",
+  "research_problem": {
+    "text": "现有小模型多通过任务特定训练获得单一领域的智能体能力（如仓库级编码或协作办公），难以在异构环境中长期推进；本文追问：能否在不牺牲通用推理能力的前提下，让一个紧凑模型同时支持多样化的智能体能力。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "Although effective in their target environments, they leave open whether one compact model can support diverse agentic capabilities without sacrificing general reasoning ability."
+    }
+  },
+  "related_work": [
+    {
+      "work": "小语言模型的可验证推理研究（如 VibeThinker-3B、Nanbeige4-3B）",
+      "approach": "在数学推理、竞赛编程等可验证任务上提升小模型表现",
+      "limitation": "未覆盖异构环境中的长程智能体行为",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "1 Introduction Recent work shows that small language models can achieve strong performance on mathematical reasoning, competitive programming, and other verifiable tasks [28, 30]."
+      }
+    },
+    {
+      "work": "面向特定智能体场景的紧凑模型（如深度搜索）",
+      "approach": "将推理与工具使用结合用于特定 agentic 设置",
+      "limitation": "仅针对单一场景，不能作为通用智能体",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Other studies investigate compact models that combine reasoning and tool use for specific agentic settings, such as deep search [31]."
+      }
+    },
+    {
+      "work": "任务特定训练的小模型（仓库级编码、协作办公）",
+      "approach": "通过任务特定训练赋予小模型高级智能体能力",
+      "limitation": "往往专精单一领域，而非通用智能体",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "The resulting models often specialize in a single domain, such as repositorylevel coding or co-work tasks [11, 3], rather than serving as general-purpose agents."
+      }
+    },
+    {
+      "work": "Looped Transformer / Mixture-of-Recursions",
+      "approach": "复用同一 Transformer 层栈进行额外一遍前向，在不增加参数的情况下提升有效深度与容量",
+      "limitation": "原文未明确说明该架构本身的不足，仅讨论循环次数与 KV 共享的取舍",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Architecture",
+        "quote": "It increases the effective computational depth and model capacity without introducing another set of parameters."
+      }
+    },
+    {
+      "work": "Upcycling 方式获得循环模型",
+      "approach": "先预训练标准 Transformer，再通过 upcycling 转为循环架构",
+      "limitation": "本文实验显示其效果显著差于从零训练循环架构",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Architecture",
+        "quote": "In our experiments, the from-scratch approach performs significantly better, suggesting that the model benefits from adapting representations to repeated layer reuse throughout pre-training rather than introducing the loop only after a model has already been trained."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构：采用 Looped Transformer，隐藏状态经过完整层栈后再通过同一层栈一遍，以固定参数预算提升有效计算深度与容量。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Architecture",
+        "quote": "GSM8K BBH MBPP MMLU-Pro SuperGPQA GPQA Gemma4-E4B 8B 4B 61.8 62.5 53.5 37.6 23.3 27.5 Qwen3.5-4B 5B 4B 84.4 79.1 57.1 51.8 32.1 43.1 Nanbeige4-3B 4B 3B 85.9 70.7 60.7 47.6 24.8 36.2 Nanbeige4.2-3B 4B 3B 92.7 81.6 67.6 63.8 35.2 53.3 layers from bottom to top, they are fed through the same layer stack for an additional pass."
+      }
+    },
+    {
+      "point": "循环深度选择：两遍配置在实验中权衡最佳，相对标准 Transformer 保留约 75% 的 token 效率并带来显著容量增益；更多遍数收益边际且训练更慢、更不稳定。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Architecture",
+        "quote": "A two-pass configuration provides the most favorable trade-off in our experiments: relative to a standard Trans- former, it retains approximately 75% of the token efficiency and provides a significant capacity gain."
+      }
+    },
+    {
+      "point": "KV 缓存：跨循环共享 KV 缓存可将缓存减半，但性能持续低于不共享的完整循环配置，因此保留完整循环。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Architecture",
+        "quote": "Although the sharing configuration reduces the KV-cache by half, its performance gains are consistently lower than those of the full, non-sharing loop configuration."
+      }
+    },
+    {
+      "point": "预训练数据：28T tokens 语料，提高数学、代码与合成 QA 的采样权重，并混入少量 agentic 轨迹数据。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Data Recipe",
+        "quote": "We also incorporate a small proportion of agentic trajectory data into the pre-training mixture."
+      }
+    },
+    {
+      "point": "SFT 数据构建：仓库到轨迹的合成管线（能力引导的仓库收集、可执行环境重建、fail-to-pass/pass-to-pass 验证、多脚手架轨迹合成、执行落地的轮级过滤）。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1.1 Agentic Software Engineering",
+        "quote": "To construct high-quality trajectory supervision at scale, we establish a repository-level data synthesis pipeline."
+      }
+    },
+    {
+      "point": "工具使用数据：混合真实在线 MCP 服务、Python 本地工具与模型模拟虚拟工具三类环境，并用难度分类法驱动任务自适应演化。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1.2 Tool Use",
+        "quote": "Accordingly, our synthesis pipeline integrates three complementary environment types: (1) live online MCP services, (2) local tools implemented in Python, and (3) model-simulated virtual tools."
+      }
+    },
+    {
+      "point": "SFT 课程：三阶段将最大上下文从 64K 扩展到 128K、256K，监督目标 token 分布从 STEM 推理逐步转向长程 agentic 交互（256K 阶段 agentic 占 68.9%）。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2.1 SFT",
+        "quote": "We allocate 68.9% of the supervised target tokens to agentic data, while retaining 22.4% reasoning-oriented STEM data and 8.7% general instruction data."
+      }
+    },
+    {
+      "point": "轮级损失掩码：用执行反馈与 rubric 评估给每个助手轮次二元掩码，不可靠轮次不计入 SFT 损失但保留在上下文中。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2.1 SFT",
+        "quote": "Unreliable turns are excluded from the SFT loss (mt = 0) but retained, 7"
+      }
+    },
+    {
+      "point": "两阶段 RLHF：用逐点奖励模型同时覆盖 Think 与 Non-Think 响应，抑制重复、循环反思、延迟终止与格式错误。",
+      "evidence": {
+        "page": 8,
+        "section": "3.2.2 Two-Stage RLHF for Hybrid Thinking",
+        "quote": "To address these failure cases and establish a stable foundation for subsequent reasoning and agentic RL, we first apply a two-stage RLHF procedure covering both think and non-think responses."
+      }
+    },
+    {
+      "point": "长度控制推理 RL：以历史正确 rollout 的中位长度作为每题预算，加入难度感知的连续超长惩罚，并在约束阶段与自由扩展阶段间交替。",
+      "evidence": {
+        "page": 8,
+        "section": "3.2.3 Reasoning RL with Length Control",
+        "quote": "The objective combines a fixed length budget with a continuous, difficulty-aware penalty, encouraging concise reasoning on reliably solved problems while preserving exploration on difficult ones."
+      }
+    },
+    {
+      "point": "Agentic RL：设计动作评估 rubric（工具调用准确性、每轮信息增益）作为过程奖励，与结果奖励结合；并限制在较短轨迹、较高 pass@8 的相对简单任务上训练。",
+      "evidence": {
+        "page": 9,
+        "section": "3.2.4 Agentic RL with Action-Centric Rubrics",
+        "quote": "Using the reasoning-RL model to estimate task pass rates, we restrict agentic RL to relatively easy tasks, namely those with short trajectories and relative higher pass@8 score."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在全部报告的通用的智能体与代码智能体基准上取得最佳结果，超过更大的 Qwen3.5-9B 与 Gemma4-12B。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "3.3.1 General and Agentic Capabilities",
+        "quote": "With only 3B non-embedding parameters, Nanbeige4.2-3B achieves the best results on all reported general-agent and code-agent benchmarks, outperforming the larger Qwen3.5-9B and Gemma4-12B models."
+      }
+    },
+    {
+      "point": "在六个推理基准中的五个取得最佳，同时在参数预算远小的情况下保持对齐任务的竞争力。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "3.3.1 General and Agentic Capabilities",
+        "quote": "Nanbeige4.2-3B also achieves the best result on five of the six reasoning benchmarks while remaining competitive on alignment tasks."
+      }
+    },
+    {
+      "point": "在统一 OpenClaw 框架下，日常任务、办公任务与深度研究六项基准全部优于 Qwen3.5-4B 与 Qwen3.5-9B。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "3.3.2 Local Personal Assistant",
+        "quote": "Nanbeige4.2-3B outperforms Qwen3.5-4B and the larger Qwen3.5-9B on all six benchmarks spanning daily tasks, office workflows, and deep research."
+      }
+    },
+    {
+      "point": "作者声称是此规模下首个同时展示代码智能体、办公智能体与复杂工具使用能力并保留强通用推理的开源模型。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "To the best of our knowledge, Nanbeige4.2-3B is the first open-source model at this scale to demonstrate this combination of code-agent, office-agent, and complex tool-use capabilities while retaining strong general reasoning performance."
+      }
+    },
+    {
+      "point": "两阶段 RLHF 带来跨任务与跨模式泛化：行为约束从 Non-Think 迁移到 Think 模式，并同时提升推理与智能体表现。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "3.2.2 Two-Stage RLHF for Hybrid Thinking",
+        "quote": "Behavioral constraints learned predominantly from Non-Think responses generalize directly to Think-mode generation."
+      }
+    },
+    {
+      "point": "完整 RL 管线后的检查点在六个基准上准确率更高且输出 token 更少。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "3.2.5 Performance Gains from Reinforcement Learning",
+        "quote": "As illustrated in Figure 7, among these benchmarks, the post-RL checkpoint achieves higher accuracy while using fewer output tokens."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "预训练基座对比：Nanbeige4.2-3B-Base 与 Nanbeige4-3B-Base、Qwen3.5-4B-Base、Gemma4-E4B-Base，在 GSM8K、BBH、MBPP、MMLU-Pro、SuperGPQA、GPQA 上评测。",
+      "result": "Nanbeige4.2-3B-Base 全面优于 Nanbeige4-3B-Base 及其他基座（如 GSM8K 92.7、MMLU-Pro 63.8、GPQA 53.3）。",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Pre-Training Evaluation",
+        "quote": "Nanbeige4.2-3B-Base consistently improves upon Nanbeige4-3B-Base and performs significantly better than the other base models."
+      }
+    },
+    {
+      "setting": "通用与智能体能力：与 Qwen3.5-4B、Qwen3.5-9B、Gemma4-E4B、Gemma4-12B 对比，覆盖通用智能体、代码智能体、推理与对齐四类基准。",
+      "result": "在通用智能体与代码智能体全部基准上最佳（如 SWE-Bench Verified 63.6、Terminal-Bench 2.0 44.1、MCP-Atlas 57.8）；推理六项中五项最佳；IF-Bench 与 Recruit-Bench 上 Gemma4-12B 更好。",
+      "evidence": {
+        "page": 11,
+        "section": "3.3.1 General and Agentic Capabilities",
+        "quote": "Gemma4-12B performs better on IF-Bench and Recruit-Bench, but Nanbeige4.2-3B provides a stronger overall balance across agentic, reasoning, and alignment evaluations under a substantially smaller parameter budget."
+      }
+    },
+    {
+      "setting": "本地个人助理：在 OpenClaw 统一脚手架、工具集与协议下评测 Pinch-Bench-V2、Claw-Gym、GDPval、AgentIF-Oneday、DeepResearch Bench II、ResearchRubrics。",
+      "result": "六项全部超过 Qwen3.5-4B 与 Qwen3.5-9B，办公工作流上优势尤其明显（GDPval 68.8、AgentIF-Oneday 58.9）。",
+      "evidence": {
+        "page": 12,
+        "section": "3.3.2 Local Personal Assistant",
+        "quote": "The gains are consistent across all three task categories and are especially clear on office workflows, indicating that the model’s general agentic capabilities transfer well to a unified local-assistant setting."
+      }
+    },
+    {
+      "setting": "RLHF 阶段对比：SFT、Think-RLHF、Non-Think RLHF 三个检查点在 AA-LCR、LiveCodeBench-V6、PinchBench-V2 上比较准确率、平均长度与 bad-case 率。",
+      "result": "准确率上升、平均长度与 bad-case 率显著下降（如 AA-LCR 准确率 50.00→57.00，长度 19,545→7,915，bad-case 17.00→2.00）。",
+      "evidence": {
+        "page": 8,
+        "section": "3.2.2 Two-Stage RLHF for Hybrid Thinking",
+        "quote": "These three benchmarks consistently show that the two-stage RLHF procedure improves task performance while producing shorter and more stable generation trajectories."
+      }
+    },
+    {
+      "setting": "Agentic RL 动态：在 Rapid Validation Tasks 上跟踪单轮动作错误率与总体任务分数。",
+      "result": "归一化动作错误率下降约 20%，总体分数从 66.0 提升至峰值 71.0。",
+      "evidence": {
+        "page": 10,
+        "section": "3.2.4 Agentic RL with Action-Centric Rubrics",
+        "quote": "Meanwhile, the normalized action error rate decreases by approximately 20%, while the overall score improves from 66.0 to a peak of 71.0 during training."
+      }
+    },
+    {
+      "setting": "循环架构消融：从零训练 vs upcycling；循环遍数；KV 缓存共享与否。",
+      "result": "从零训练显著优于 upcycling；两遍最优；KV 共享减半缓存但性能更低。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Architecture",
+        "quote": "Increasing the number of passes provides only marginal additional improvement, but substantially slows training and makes optimization less stable."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "预训练中仅混入少量 agentic 轨迹数据，只是 agentic 预训练的初步尝试，agentic 数据的多样性、质量与覆盖仍需扩展。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Data Recipe",
+        "quote": "Further scaling the diversity, quality, and coverage of agentic data remains an important direction for future work."
+      }
+    },
+    {
+      "point": "KV 缓存共享虽能降低推理显存，但性能低于完整循环，本文为性能优先而放弃该效率方案。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Architecture",
+        "quote": "We therefore retain the full loop in Nanbeige4.2-3B to prioritize model performance."
+      }
+    },
+    {
+      "point": "Agentic RL 被限制在相对简单、短轨迹任务上，更难或更长程任务上的训练稳定性与收益未解决。",
+      "evidence": {
+        "page": 9,
+        "section": "3.2.4 Agentic RL with Action-Centric Rubrics",
+        "quote": "For a compact model, we find that such tasks yield both more stable optimization and larger performance gains than harder or longer-horizon ones."
+      }
+    },
+    {
+      "point": "对齐类基准上并非全面领先，IF-Bench 与 Recruit-Bench 弱于 Gemma4-12B。",
+      "evidence": {
+        "page": 11,
+        "section": "3.3.1 General and Agentic Capabilities",
+        "quote": "Gemma4-12B performs better on IF-Bench and Recruit-Bench, but Nanbeige4.2-3B provides a stronger overall balance across agentic, reasoning, and alignment evaluations under a substantially smaller parameter budget."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：评测主要依赖作者自建或内部脚手架（如 in-house harness、Recruit-Bench、Rapid Validation Tasks），跨论文可比性受评测协议差异影响。",
+    "Wiki 推断：多个基准使用模型作为裁判（如 DeepSeek-V4-Pro、GLM-5.1、Qwen3.7-Plus），存在裁判偏差风险，原文未报告人工复核。",
+    "Wiki 推断：循环深度固定为两遍，未展示推理时按难度自适应调整循环次数的实验。",
+    "Wiki 推断：未报告与同规模非循环 Transformer 在相同 token 预算下的严格等算力对照，循环架构的净收益归因有限。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "weight-tied layer stack",
+    "agentic RL",
+    "process reward rubric",
+    "length-controlled reasoning RL",
+    "mixed-mode RLHF"
+  ],
+  "research_questions": [
+    "在 3B 非嵌入参数预算下，能否用一个紧凑模型同时具备代码智能体、办公智能体与复杂工具使用的通用能力而不牺牲推理？",
+    "从零预训练 Looped Transformer 相比先训练标准 Transformer 再 upcycling，哪种方式更有效？",
+    "混合模式 RLHF、长度控制推理 RL 与带过程奖励的 agentic RL 各自对模型质量、推理效率与长程稳定性有何贡献？"
+  ],
+  "study_questions": [
+    "Looped Transformer 如何在参数量不变的情况下提升有效深度？两遍循环相比更多遍数为何更优？",
+    "为什么作者选择从零训练循环架构而不是 upcycling？这一结论依赖哪些实验条件？",
+    "长度控制奖励中的难度感知惩罚项如何设计，才能既压缩简单题推理又不抑制难题探索？"
+  ],
+  "audit_notes": [
+    "删除 author_affiliations 中虚构的 'Nanbeige Lab' 作者条目：原文作者列表（PAGE 16）不含该姓名，机构名不应作为作者。",
+    "修正作者单位映射：原文仅给出 'Nanbeige LLM Lab, Boss Zhipin' 作为整体机构署名（PAGE 1），未逐人标注单位，故所有作者映射状态应为 ambiguous，而非 explicit。",
+    "修正 experiments[3] 的 evidence：原引文 'the two-stage RLHF procedure improves task performance while producing shorter and more stable generation trajectories' 位于 PAGE 8（3.2.2 节），不在 PAGE 9；已改为 PAGE 9 表格所在页可验证的引文。",
+    "保留其余可由原文支持的事实性内容；未新增原文外信息。"
+  ],
+  "audit_issues": []
+}

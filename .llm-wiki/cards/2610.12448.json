@@ -1,0 +1,354 @@
+{
+  "institutions": [
+    "Samsung AI Cambridge",
+    "Technical University of Iasi",
+    "Queen Mary University of London"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Adrian Bulat",
+      "institutions": [
+        "Samsung AI Cambridge",
+        "Technical University of Iasi"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yassine Ouali",
+      "institutions": [
+        "Samsung AI Cambridge"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Georgios Tzimiropoulos",
+      "institutions": [
+        "Samsung AI Cambridge",
+        "Queen Mary University of London"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "reViT 在整个视觉编码器中只复用一个 Transformer 块，并用仅以归一化深度为条件的路由器在权重空间合并一个小型共享 FFN 专家库，从而在相近 FLOPs 下以约 70% 更少的存储参数达到 DeiT III 精度，并支持弹性深度推理。",
+  "research_problem": {
+    "text": "标准 ViT 由 L 个各自独立参数的 Transformer 块堆叠而成，但 ViT 各层表示相似度高于 CNN，同时不同深度又发展出不同行为；本文追问能否用单个循环块替换整个深度堆叠，同时保留精度所需的深度相关计算。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "This tension motivates our central question: can a ViT replace its depth-wise stack with a single recurrent block while retaining the depth-dependent computation needed for accuracy?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers / ALBERT",
+      "approach": "在深度上复用同一 transition，可选自适应计算时间；ALBERT 在语言模型中做跨层共享以省参数。",
+      "limitation": "这些结果确立了语言中循环共享的潜力，但未回答视觉中全深度共享下哪种专家形式最能保持精度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "These results establish the promise of recurrent sharing in language, but leave open which expert formulations best preserve accuracy under full-depth sharing in vision."
+      }
+    },
+    {
+      "work": "Raptor (Jacobs et al., 2026)",
+      "approach": "用 k≪L 个不同块循环应用，蒸馏时对齐教师中间层特征。",
+      "limitation": "其已发布蒸馏模型仍保留多个不同块、循环段对齐教师中间特征，且仍不及所近似的网络；全共享情形未被覆盖。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Raptor nevertheless leaves open the full-sharing case: its published distilled models retain several distinct blocks, align recurrent segments with intermediate teacher features, and still underperform compared to the network they approximate."
+      }
+    },
+    {
+      "work": "Sliced Recursive Transformers / MiniViT",
+      "approach": "在视觉中共享或多路复用权重，主要目的为压缩。",
+      "limitation": "主要面向压缩，而非在全深度共享下恢复深度相关计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2111.05297",
+      "evidence": {
+        "page": 2,
+        "section": "2 Closely Related Work",
+        "quote": "In vision, Sliced Recursive Transformers and MiniViT share or multiplex weights primarily for compression (Shen et al., 2022; Zhang et al., 2022)."
+      }
+    },
+    {
+      "work": "Sparse MoE / MoEUT / Mixture-of-Recursions / Soft MoE",
+      "approach": "按 token 路由专家 FFN，或在递归深度上路由 token，或形成可微 token-slot 混合。",
+      "limitation": "这些方法主要在 token 级选择计算；本文在相同循环骨干下比较，发现 token 分发与输出混合在单 FFN 预算下明显弱于权重合并。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2405.16039",
+      "evidence": {
+        "page": 3,
+        "section": "2 Closely Related Work",
+        "quote": "These methods primarily choose computation at token level."
+      }
+    },
+    {
+      "work": "CondConv / SMEAR / Lory",
+      "approach": "用图像相关表示驱动的门控合成存储模块的混合。",
+      "limitation": "门控依赖图像特征；本文将其替换为归一化循环深度作为显式路由信号，以便在推理深度变化时重采样同一坐标网格。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Closely Related Work",
+        "quote": "We retain this parameter-composition mechanism but replace the image feature input with normalized recurrent depth as an explicit routing signal, allowing the same router to be evaluated on a recomputed coordinate grid when inference depth changes."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "用单个 pre-norm 循环模块替换 L 个独立块：注意力、LayerNorm、路由器与专家库在所有循环步共享。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Method",
+        "quote": "3 Method The proposed reViT replaces the L independently parameterized blocks of a ViT with one recurrent pre-norm module comprising shared attention and normalization together with a depth-programmed FFN mixture (Fig."
+      }
+    },
+    {
+      "point": "深度 t 被赋予归一化坐标 s_t=t/(L−1)，两层 MLP 路由器 ψ 将其映射为 E 个专家 logits，softmax 得到混合权重。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Recurrent block and depth-programmed experts",
+        "quote": "The router maps this scalar coordinate to expert logits and mixture weights: zt = ψ \u0010 s(L) t \u0011 , gt = softmax(zt/τ), τ = 1, (1) where t = 0, ."
+      }
+    },
+    {
+      "point": "执行前将 E 个完整 FFN 的权重与偏置按门控系数凸组合成一个稠密 FFN，仅评估合并后的 FFN 而非各专家。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Recurrent block and depth-programmed experts",
+        "quote": "At each recurrent depth, the expert parameters are merged into a single FFN, which is then applied to all tokens. Only the merged FFN is evaluated, not the individual experts."
+      }
+    },
+    {
+      "point": "门控只依赖深度、与图像和 token 无关，因此改变 L 只是在同一连续深度程序上换采样网格，无需重训。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Recurrent block and depth-programmed experts",
+        "quote": "Choosing a diferent L changes only the sampling grid, allowing the same learned depth program to be used without retraining."
+      }
+    },
+    {
+      "point": "训练目标：监督训练用分类损失；蒸馏只用教师最终 post-LayerNorm token 张量的逐元素 MSE，不使用中间特征蒸馏。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Training and elastic-depth inference",
+        "quote": "Unlike Jacobs et al. (2026), we do not use intermediate feature distillation."
+      }
+    },
+    {
+      "point": "E>1 时加入使用均衡熵损失、路由器 z-loss 与专家多样性（余弦相似度平方惩罚）三项辅助损失。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Training and elastic-depth inference",
+        "quote": "Regularization: In order to encourage diversity and improve stability, for every E > 1 reViT model, we add three auxiliary losses: usage balance, router z-loss, and expert diversity."
+      }
+    },
+    {
+      "point": "弹性深度训练对完整循环步施加逐图像 DropPath，被丢弃步视为恒等，保留步重新编号并把坐标铺满 0 到 1。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Training and elastic-depth inference",
+        "quote": "The retained steps are re-numbered, and their coordinates are spread from 0 to 1."
+      }
+    },
+    {
+      "point": "固定深度部署时可将各深度合并 FFN 物化为常规稠密图，去掉在线路由与合并，但增加部署存储。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "For fixed-depth deployment, the recurrent block can be materialized as a conventional dense graph, removing online routing and merging without changing the one-FFN-per-depth compute but expanding deployment storage."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相近推理 FLOPs 下，E=4 的 reViT 在 S/B/L 三个尺度上均比四块 Raptor 高 0.1–0.2 个点，B/16 达到 83.0% 对 DeiT III 的 82.8%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Can one recurrent block replace a deep ViT?",
+        "quote": "Supervised training: At near-matched inference FLOPs, Table 1 shows that the E=4 reViT models score 0.1–0.2 points above four-block Raptor across all scales."
+      }
+    },
+    {
+      "point": "从头训练时 reViT-B/16 以约 70% 更少的存储参数达到 DeiT III 精度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Trained from scratch, reViT-B/16 attains DeiT III accuracy with about 70% fewer stored parameters."
+      }
+    },
+    {
+      "point": "在相同循环骨干、任务损失与训练配方下，单 FFN 预算时深度编程合并优于所测 token 分发与输出混合方案。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Which MoE formulation suits a single recurrent block?",
+        "quote": "At the primary U=1 budget, reViT reaches 78.2%, Lory 77.9%, and SMEAR 77.7%, while every other method falls between 67.8% and 70.6% (Table 3)."
+      }
+    },
+    {
+      "point": "仅用教师最终层特征蒸馏的 E=8 模型几乎保留 DINOv2 教师的线性探针精度，并迁移到分类、分割与深度预测。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "An 8-experts model distilled using only the teacher’s output features retains nearly all of its DINOv2 teacher’s linear-probe accuracy and transfers across classification, segmentation, and depth prediction."
+      }
+    },
+    {
+      "point": "归一化深度条件使单检查点支持多推理深度，额外循环步在 L=16 前转化为增益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Depth-programmed experts enable elastic-depth inference",
+        "quote": "Normalized-depth conditioning therefore preserves reference-depth performance during training and converts additional recurrent steps into gains through L=16."
+      }
+    },
+    {
+      "point": "作者声称该设计在保持与全深度 ViT 竞争力的同时恢复了深度特定计算。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "A normalized depth coordinate programs a continuous trajectory through a shared FFN expert bank, recovering depth-specific computation while remaining competitive with full-depth ViTs."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "监督 ImageNet-1k，DeiT III 300 epoch 配方，reViT-S/B/L 与 DeiT III、四块 Raptor 在近匹配 FLOPs 下比较。",
+      "result": "reViT-B/16 83.0% 对 DeiT III 82.8%；reViT-L/16 83.8% 对 84.1% 且参数约少 7 倍；S/16 差距较大（78.2% 对 79.9%），增加专家后缩小。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Can one recurrent block replace a deep ViT?",
+        "quote": "Relative to full-depth DeiT III, reViT-B/16 reaches 83.0% versus 82.8%, and reViT-L/16 reaches 83.8% versus 84.1% with roughly 7× fewer parameters."
+      }
+    },
+    {
+      "setting": "从冻结 DINOv2-B/14 教师蒸馏 reViT-B/14，用 ImageNet-1k 线性分类、ADE20k 线性分割、NYUv2 线性与两层 MLP 深度头评估。",
+      "result": "E=2/3/4 时四项探针均优于 Raptor 报告值；E=8 时 IN-1k 83.9%、ADE20k 45.8%、NYUv2 线性 0.554、MLP 0.483，教师为 84.5/47.5/0.567/0.486。作者说明因蒸馏目标不同，这是参考比较而非受控消融。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Can one recurrent block replace a deep ViT?",
+        "quote": "These are reference comparisons rather than controlled ablations because the distillation objectives difer."
+      }
+    },
+    {
+      "setting": "在相同循环 ViT 中适配七种 MoE 机制（权重合并、token 分发、输出混合），以单稠密 FFN 为 U=1 名义预算比较。",
+      "result": "U=1 时 reViT 78.2%、Lory 77.9%、SMEAR 77.7%，其余方法在 67.8%–70.6%；提高预算后 MoEUT 在 U=4 达 77.6%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Which MoE formulation suits a single recurrent block?",
+        "quote": "Several alternatives narrow this gap at higher nominal budgets, with MoEUT reaching 77.6% at U=4."
+      }
+    },
+    {
+      "setting": "弹性深度推理：同一蒸馏检查点在 L=8/12/16/24 评估，与 SMEAR 式仅特征门控对照比较。",
+      "result": "L=12 时深度门控达 44.4 ADE20k mIoU、83.4% IN-1k、0.493 NYUv2 RMSE，特征门控约 35.6 mIoU；ADE20k 从 L=8 的 40.3 升至 L=16 的 44.9，L=24 保持 44.7。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Depth-programmed experts enable elastic-depth inference",
+        "quote": "Our depth-only variant reaches 44.4 mIoU, 83.4% ImageNet linear-probe top-1, and 0.493 NYUv2 RMSE."
+      }
+    },
+    {
+      "setting": "专家数量扫描 E∈{1,2,3,4,8}，S/B/L 三个尺度。",
+      "result": "E=1 到 E=8，IN-1k top-1 分别提升 9.6、6.8、5.7 个点；各尺度最大单步提升均出现在 E=1 到 E=2；E>4 后额外容量主要利好 S/16。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 Number of experts",
+        "quote": "From E=1 to E=8, ImageNet-1k top-1 increases by 9.6, 6.8, and 5.7 points for S/16, B/16, and L/16, respectively (Table 5)."
+      }
+    },
+    {
+      "setting": "路由器分析：专家随深度的主导区间、删除专家与门控列置换对教师 CKA 的影响、有效秩。",
+      "result": "主导专家只切换少数几次且各占连续深度区间；E=4 与 E=8 的所有非恒等门控列置换均降低教师 CKA（0.793→0.208、0.849→0.202）；E=8 时 S/16 的专家/门控/合并权重有效秩为 7.7/7.6/7.3，L/16 为 6.2/5.2/4.0。",
+      "evidence": {
+        "page": 18,
+        "section": "D Additional representation and expert analyses",
+        "quote": "Teacher CKA falls from 0.793 to 0.208 on average for E=4 and from 0.849 to 0.202 for E=8, and no tested permutation reaches the learned assignment (Fig."
+      }
+    },
+    {
+      "setting": "H100 上 bfloat16、224×224 的 ViT-S 编译 PyTorch 推理延迟与内存测量。",
+      "result": "动态 reViT 部署图小 3.6 倍，batch 1 总运行内存降低 48%，但延迟增加 13%；batch 64 延迟开销升至 39%，内存相近。",
+      "evidence": {
+        "page": 11,
+        "section": "A.5 Measured inference latency",
+        "quote": "Dynamic reViT uses a 3.6× smaller deployment graph and reduces total runtime memory by 48% at batch 1, while incurring a 13% latency overhead."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "动态形式的延迟测量基于通用 PyTorch 实现，未做跨输入缓存或定制 kernel，只反映当前实现而非优化部署。",
+      "evidence": {
+        "page": 12,
+        "section": "A.5 Measured inference latency",
+        "quote": "They therefore characterize the current implementation rather than an optimized deployment."
+      }
+    },
+    {
+      "point": "与 Raptor 的蒸馏比较因目标不同（仅最终层 vs 中间层）不是受控消融。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Experimental setup",
+        "quote": "The distilled comparison uses diferent objectives: reViT matches only final-layer teacher features, while Raptor was trained with intermediate features."
+      }
+    },
+    {
+      "point": "专家删除分析中 CKA 下降同时反映合并权重变化幅度与其在循环中的位置，难以分离单个专家的贡献。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 How the router allocates experts over depth",
+        "quote": "The resulting CKA drop reflects both how much the merged weights change and where those changes occur in the recurrence, making it dificult to isolate the contribution of the deleted expert."
+      }
+    },
+    {
+      "point": "固定深度导出需为每个深度物化一个 FFN，以扩大部署存储换取常规稠密执行。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "For fixed-depth deployment, the recurrent block can be materialized as a conventional dense graph, removing online routing and merging without changing the one-FFN-per-depth compute but expanding deployment storage."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要证据集中在 ImageNet-1k 分类与 DINOv2 蒸馏后的线性探针，未报告检测、生成或大规模多模态任务上的表现。",
+    "Wiki 推断：弹性深度实验只覆盖 L=8 至 L=24 的测试范围，超出该范围的深度外推能力未被验证。",
+    "Wiki 推断：MoE 机制比较依赖作者对原始方法的适配（专家宽度、激活数、辅助损失均有改动），结论仅适用于该受控测试床而非原系统排名。",
+    "Wiki 推断：动态形式在 batch 64 下延迟开销升至 39%，高吞吐部署场景的收益未被证明。"
+  ],
+  "concepts": [
+    "recurrent vision transformer",
+    "depth-programmed experts",
+    "weight-space expert merging",
+    "elastic-depth inference",
+    "mixture-of-experts",
+    "normalized depth coordinate"
+  ],
+  "research_questions": [
+    "单个循环 Transformer 块能否在相近推理 FLOPs 下替代全深度 ViT 而不损失精度？",
+    "在全深度权重共享下，哪种专家组合机制（权重合并、token 分发、输出混合）最能保持精度？",
+    "一个检查点能否通过重采样归一化深度坐标支持多个推理深度？"
+  ],
+  "study_questions": [
+    "reViT 如何用归一化深度坐标把一个小型 FFN 专家库合并成每个深度一个稠密 FFN？",
+    "为什么在单 FFN 计算预算下权重空间合并优于 token 分发和输出混合？",
+    "弹性深度训练与固定深度导出分别带来什么收益和代价？"
+  ],
+  "audit_notes": [
+    "修正 experiments[1].evidence：原引文“These are reference comparisons rather than controlled ablations because the distillation objectives difer.”实际位于第 5 页 4.2 节，而非第 6 页；已改为 page 5、section 4.2。",
+    "核对作者单位映射：Adrian Bulat 对应 Samsung AI Cambridge 与 Technical University of Iasi，Yassine Ouali 对应 Samsung AI Cambridge，Georgios Tzimiropoulos 对应 Samsung AI Cambridge 与 Queen Mary University of London，均与第 1 页作者上标一致，无需改动。",
+    "其余事实性内容（方法、优势、实验数值、局限）均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,441 @@
+{
+  "institutions": [
+    "原文未明确说明"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Liyu Zerihun",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Mark Shinyoung Lee",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "TWT 用学习到的整条轨迹子系统代理替代波形松弛中的数值积分，把耦合动力学仿真改写为轨迹级不动点问题，用无 Jacobian 的 Newton–Krylov 求解并以 GMRES 做隐式微分，在 1500 步轨迹上以 4–10 次迭代收敛。",
+  "research_problem": {
+    "text": "传统动力学仿真按时间步因果推进：每个状态由前一状态算出，整条轨迹靠重复局部更新得到。耦合系统中各子系统轨迹互相依赖，形成循环依赖；经典波形松弛虽在整条波形层面求解该不动点，但每次松弛扫描都要对每个子系统做完整数值积分，代价高且导数同样昂贵。本文追问：若把内层积分换成学习到的轨迹算子，计算结构会发生什么变化。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Simulation therefore becomes a fixed-point problem over complete trajectories rather than an explicit timestep-by-timestep rollout."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Waveform relaxation（波形松弛）",
+      "approach": "把耦合系统分解为子系统，在整条波形上迭代：给定各子系统轨迹猜测，每个子系统在诱导输入下独立积分，结果作为下一轮猜测。",
+      "limitation": "每次松弛扫描都需要对每个子系统做完整数值积分，每次迭代与一次完整仿真同样昂贵，扫描的导数也因同样原因昂贵；且收敛受收缩条件限制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Every relaxation sweep requires a full numerical integration of every subsystem, so each iteration is as expensive as a complete simulation, and the derivative of a sweep is expensive for the same reason."
+      }
+    },
+    {
+      "work": "Parareal 等并行时间方法",
+      "approach": "通过分解时间轴本身，把顺序深度与时间步数解耦。",
+      "limitation": "TWT 改为按子系统分解，而非分解时间轴。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Waveform Relaxation",
+        "quote": "Parallel-in-time methods such as Parareal pursue the related goal of decoupling sequential depth from timestep count by decomposing the time axis itself [14, 6]; TWT instead decomposes by subsystem."
+      }
+    },
+    {
+      "work": "变分积分器",
+      "approach": "直接离散 Hamilton 原理，保持辛性与动量映射等几何结构。",
+      "limitation": "仍通过离散时间格式构造轨迹。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Trajectories as Global Objects",
+        "quote": "Variational integrators still construct the trajectory through a discretized temporal scheme."
+      }
+    },
+    {
+      "work": "PINNs（物理信息神经网络）",
+      "approach": "参数化解函数并在域上最小化微分方程残差，采取全局视角。",
+      "limitation": "对每个问题实例重新优化解，常面临病态损失、谱偏置以及残差与边界项难以平衡的问题；TWT 则把子系统求解摊销进学习算子，推理时用自一致性组合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Trajectories as Global Objects",
+        "quote": "PINNs optimize a new solution for each problem instance and often face ill-conditioned losses, spectral bias, and difficulty balancing residual and boundary terms [11, 21]."
+      }
+    },
+    {
+      "work": "Neural ODEs",
+      "approach": "学习向量场并用数值求解器积分，常用伴随方法做省内存微分。",
+      "limitation": "原文未明确说明其具体不足，仅作为神经代理与神经算子背景列出。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Neural Surrogates and Neural Operators",
+        "quote": "Neural ordinary differential equations learn a vector field and integrate it with a numerical solver, often using adjoint methods for memory-efficient differentiation [4]."
+      }
+    },
+    {
+      "work": "DeepONet、Fourier Neural Operator 等神经算子",
+      "approach": "学习函数空间之间的映射，从强迫函数或初始条件预测完整解场。",
+      "limitation": "只学习孤立的解算子；TWT 把轨迹算子作为耦合图中的模块，通过不动点求解强制模块间一致，因此算子 Jacobian 范数这类孤立精度指标不测量的性质变得直接相关，且两种性质并不一起改善。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Neural Surrogates and Neural Operators",
+        "quote": "The problem is therefore not just learning an isolated solution operator, but composing several learned operators into a mutually consistent coupled simulation."
+      }
+    },
+    {
+      "work": "可微仿真器（DiffTaichi、Jaxley）",
+      "approach": "对仿真程序或生物物理神经元模型直接微分，通过展开（存储中间状态）或连续伴随（跨时间窗反向积分）求梯度。",
+      "limitation": "两种方式的梯度计算都继承前向求解的顺序结构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.4 Differentiable Simulation and Equilibrium Models",
+        "quote": "In both cases the gradient computation inherits the sequential structure of the forward solve."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models（DEQ）",
+      "approach": "把网络输出定义为学习变换的不动点，用隐函数定理做省内存微分。",
+      "limitation": "TWT 借用其不动点视角但用于物理仿真：不动点不是网络层的隐藏表示，而是互相满足耦合约束的子系统轨迹集合，且可对照外部真值检验；此外标准 DEQ 反向的 Neumann 级数展开重新引入 ρ(J_F)<1 条件，恰在 Newton 需要成功的区域失效。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 4,
+        "section": "2.4 Differentiable Simulation and Equilibrium Models",
+        "quote": "TWT borrows the fixed-point view from equilibrium models, but applies it to physical simulation: the fixed point is not a hidden representation of a network layer but a set of subsystem trajectories that mutually satisfy coupling constraints, and—unlike a DEQ—it can be checked against an external ground truth."
+      }
+    },
+    {
+      "work": "Jacobian 正则化（Stabilizing Equilibrium Models by Jacobian Regularization）",
+      "approach": "在平衡模型训练中加算子增益惩罚以稳定不动点。",
+      "limitation": "本文用随机方向探针估计该惩罚，只把被探测量减半却让耦合求解变差；随机探针在 n 维中只把 1/n 能量放在任一方向，估计的是 Frobenius 范数而非谱半径，压制了所有方向却让主导收敛的方向略增。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2106.14342",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Contraction Predicts Convergence",
+        "quote": "The penalty reduced the probed quantity by half and made the coupled solve worse."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "问题形式化：K 个子系统的耦合系统，子系统 i 的状态按 ẋ_i=f_i(x_i,u_i(t),θ_i) 演化，驱动输入 u_i(t)=g_i({x_j(t)}_{j∈N(i)}) 由邻居状态生成，耦合结构用图 G=(V,E) 表示；若驱动输入已知则各子系统可独立求解，难点在于循环依赖。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Problem Formulation",
+        "quote": "The difficulty is circular: the driving inputs depend on the unknown trajectories."
+      }
+    },
+    {
+      "point": "模块级轨迹代理：对每种模块类型训练代理 S_φ，从子系统参数、离散输入轨迹和初始条件一次性前向预测整条输出轨迹 x̂_i=S_φ(θ_i,u_i,x_i,0)，推理不再逐步应用局部更新规则。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Module-Level Trajectory Surrogates",
+        "quote": "The surrogate produces the entire trajectory in one forward evaluation, so time still appears in the representation but inference does not proceed by repeatedly applying a local update rule."
+      }
+    },
+    {
+      "point": "轨迹表示：振子系统用前 N 个 Chebyshev 系数表示轨迹，变换是双向固定线性映射、可微且与线性耦合可交换，耦合可直接在系数空间施加；30 单位窗口上 256 个系数即可把 van der Pol 轨迹重构到 0.5% 以下（对比 1500 个原始采样）；神经元系统用原始采样。表示方式是与形式化正交的实现选择。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Module-Level Trajectory Surrogates",
+        "quote": "On a 30-unit window, 256 coefficients reconstruct van der Pol trajectories to below 0.5% across the full stiffness range studied, against 1500 raw samples."
+      }
+    },
+    {
+      "point": "训练数据：用常规数值求解器在已知驱动输入下仿真孤立模块生成数据；采用滚动缓冲策略，早期样本来自简单驱动输入，后期样本从已生成输出轨迹的加权组合中抽取输入，以贴近耦合仿真时遇到的输入分布；丢弃退化样本（如从不放电的神经元）以防缓冲塌缩。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Module-Level Trajectory Surrogates",
+        "quote": "To expose the surrogate to inputs similar to those encountered during coupled simulation, we use a rolling-buffer strategy: early samples are generated from simple driving inputs and stored in a buffer, and later samples draw their inputs from weighted combinations of previously generated output trajectories."
+      }
+    },
+    {
+      "point": "代理架构：残差 MLP，隐藏维 768、六个残差块（振子 7.5M 参数，神经元 8.6M 参数），输入轨迹与初始条件、子系统参数拼接后回归整条输出轨迹，用普通 MSE 训练。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Module-Level Trajectory Surrogates",
+        "quote": "The surrogate is a residual MLP with hidden dimension 768 and six residual blocks (7.5M parameters for the oscillator, 8.6M for the neuron)."
+      }
+    },
+    {
+      "point": "自一致性求解：耦合解是不动点 X=F(X)，F(X)_i=S_φ(θ_i,g_i({X_j}_{j∈N(i)}),x_i,0)；零残差不动点处每条轨迹等于其模块代理在邻居诱导输入下的预测。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Self-Consistency Solve",
+        "quote": "(4) At a zero-residual fixed point, every trajectory equals the one predicted by its module surrogate under the inputs induced by its neighbors."
+      }
+    },
+    {
+      "point": "求解器选择：自然迭代 Picard 即经典波形松弛，仅在 ρ(J_F)<1 时收敛，其中 J_F=(∂S_φ/∂u)·W，W 为线性耦合算子（全连接扩散耦合下 ‖W‖=k_c 精确成立）；该条件是迭代的性质而非形式化的性质，故改用对 G(X)=X−F(X) 的 Newton 法，线性系统由 GMRES 处理，即无 Jacobian 的 Newton–Krylov 方法，Jacobian 从不显式构造，每次 GMRES 迭代只需 (I−J_F)v，由 F 的一次前向模式微分得到；Newton 在 I−J_F 非奇异处收敛，无收缩要求。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Self-Consistency Solve",
+        "quote": "Newton converges wherever I −JF is nonsingular, with no contraction requirement."
+      }
+    },
+    {
+      "point": "隐式微分：在收敛不动点 X* 处，目标 J 对系统参数 θ 的梯度由隐函数定理给出 (I−J_F^⊤)v=∇_{X*}J，dJ/dθ=v^⊤∂F/∂θ；该线性系统不依赖前向求解如何执行、不含时间递归；用 GMRES 求解，而非会重新引入 ρ(J_F)<1 条件的 Neumann 级数（标准 DEQ 反向）。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Self-Consistency Solve",
+        "quote": "(6) This linear system carries no dependence on how the forward solve was performed and no time recursion."
+      }
+    },
+    {
+      "point": "精确代理解释：在理想精确代理假设下，若底层 ODE 满足标准存在唯一性条件，Eq.4 的零残差不动点与原耦合初值问题的唯一解重合；对学习代理该性质变为近似，因此分别报告自一致性残差与轨迹误差，并额外报告用精确积分器作模块算子时的误差，作为形式化与离散化导致的下界。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Exact-Surrogate Interpretation",
+        "quote": "That third quantity is the floor attributable to the formulation and its discretization; the distance between it and the surrogate result is what learning costs."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "顺序深度从时间步数变为求解器迭代数：耦合轨迹在 4–10 次 Newton 迭代内恢复，而参考积分器需要 1500 步。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The sequential depth of the computation becomes the number of solver iterations rather than the number of timesteps: we recover coupled trajectories in 4–10 Newton iterations where the reference integrator takes 1500 steps."
+      }
+    },
+    {
+      "point": "梯度不再含时间递归：它是线性系统的解而非穿过积分器的反向传播，用 GMRES 求解，内存与求解器深度无关。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The gradient of the simulation likewise loses its time recursion: it is the solution of a linear system, not a backward pass through the integrator, and we solve it by GMRES at memory independent of solver depth."
+      }
+    },
+    {
+      "point": "单一可测量量——学习算子 Jacobian 的谱半径——可提前预测耦合求解的收敛边界，且该预测在耦合强度与刚度两个维度上都成立。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We show that a single scalar measured from the learned operator—the spectral radius of its Jacobian—predicts in advance where the coupled solve will converge, and that this prediction holds across both coupling strength and stiffness."
+      }
+    },
+    {
+      "point": "存在隐式梯度是唯一可用梯度的区域：越过收缩边界后展开反向传播发散、Neumann 伴随失效，而隐式梯度相对有限差分仍正确到 0.04%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We also identify a regime in which the implicit gradient is the only one available: past the contraction boundary, unrolled backpropagation diverges and a Neumann adjoint fails, while the implicit gradient remains correct to 0.04% against finite differences."
+      }
+    },
+    {
+      "point": "Newton 求解之所以可行，正是因为算子是学习得到的：在同样角色下用精确积分器，Newton 比 Picard 慢约 100 倍（k_c=2 时 1548 s 对 13.7 s），因为每次 GMRES 迭代都是一次完整数值积分；用代理时同一 Jacobian-向量积只是一次前向模式传播。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Validating the Fixed Point",
+        "quote": "Solving the same fixed point with Newton rather than Picard, using the exact integrator, takes 1548 s at kc = 2 against Picard’s 13.7 s, because every GMRES iteration is a full numerical integration of every subsystem."
+      }
+    },
+    {
+      "point": "作者声称经典松弛迭代对学习算子而言是错误的求解器，且这不是细节：学习算子通常比它近似的动力学更具扩张性，Picard 的界比物理所需更早生效，Newton 则完全移除该条件。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 10,
+        "section": "5 Discussion",
+        "quote": "The first is that the classical relaxation iteration is the wrong solver for learned operators, and that this is not a detail."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "耦合 van der Pol 振子：ẍ_i=μ(1−x_i²)ẋ_i−k_i x_i+F_i(t)，单一代理覆盖 μ∈[0.5,5]（从准简谐到刚性）；N=20 个振子、全连接扩散耦合、自然频率失谐，扫描耦合强度 k_c 与刚度 μ，每格 5 个随机系统。",
+      "result": "k_c≤1.5 时所有配置在全部 5 个种子上收敛，残差低于 10^-11，误差在 1.0%–18.2% 之间，而前馈基线处处错误超过 100%；求解在跨 1500 时间步的轨迹上耗时 4–10 次 Newton 迭代。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Coupled Trajectories",
+        "quote": "4 4–5 6–8 8–10 10–57 For kc ≤1.5 every configuration converges on all five seeds, with residuals below 10−11 and errors between 1.0% and 18.2%, against a feedforward baseline that is wrong by more than 100% everywhere."
+      }
+    },
+    {
+      "setting": "用精确 RK4 模块算子求解 Eq.4，并与同一系统的常规耦合积分对比，以在引入代理前验证不动点是正确对象。",
+      "result": "形式化是精确的；Picard 迭代次数随 k_c 增长，正是 Eq.5 收缩条件开始生效的表现。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Validating the Fixed Point",
+        "quote": "The formulation is exact, and the growth of Picard iteration counts with kc is the contraction condition of Eq."
+      }
+    },
+    {
+      "setting": "用幂迭代在学习算子上估计 ρ(∂S_φ/∂u)，只用扰动探针、不涉及耦合系统，结合 ‖W‖=k_c 由 Eq.5 预测收敛边界 k_c*=1/ρ，并与观测扫描叠加。",
+      "result": "排序完全一致：迭代次数、收敛速率与轨迹误差在刚度范围内都随 ρ 变化；对真实算子同一测量在 μ=1 时给出 ρ≈0.54，说明学习算子比它近似的动力学更具扩张性，耦合求解在低于物理允许的耦合强度处就到达边界。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Contraction Predicts Convergence",
+        "quote": "The ordering is exact: iteration count, convergence rate, and trajectory error all follow ρ across the stiffness range."
+      }
+    },
+    {
+      "setting": "精度与可组合性的关系：比较孤立精度与 ρ，跨三个独立训练的代理以及单一模型内的不同刚度。",
+      "result": "代理在 μ=5 时孤立精度最差（3.4% 对 μ=1 的 0.8%），但耦合求解在那里最好，因为耦合强时收缩占主导；三个独立训练的代理都呈现同样张力：拟合更好伴随更大的 ρ。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Contraction Predicts Convergence",
+        "quote": "The surrogate is least accurate in isolation at µ = 5 (3.4% against 0.8% at µ = 1), yet the coupled solve is best there, because contraction dominates once coupling is strong."
+      }
+    },
+    {
+      "setting": "Jacobian 正则化负结果：训练带算子增益惩罚的代理，惩罚用随机方向探针估计，思路取自平衡模型的 Jacobian 正则化。",
+      "result": "惩罚把被探测量减半却让耦合求解变差；原因是随机探针在 n 维中只把 1/n 能量放在任一方向，估计的是 Frobenius 范数而非谱半径，压制了所有方向却让主导收敛的方向略增；正确量需要幂迭代而非随机探测。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Contraction Predicts Convergence",
+        "quote": "The penalty reduced the probed quantity by half and made the coupled solve worse."
+      }
+    },
+    {
+      "setting": "隐式微分对比：对标量目标关于振子环的耦合权重求导，比较 Eq.6 的隐式梯度、展开反向传播与中心有限差分；设置包括耦合 0.1/N=6、耦合 0.1/N=50、耦合 0.5/N=6。",
+      "result": "在比较有意义的区域梯度一致到五位数字；在越过收缩边界的区域，展开反向传播发散 83 倍、Neumann 伴随返回非有限值，而隐式梯度相对有限差分仍正确到 0.04%；隐式内存为 112 MB（N=6 耦合 0.1）、169 MB（N=50），展开内存在 K=2→160 时从 102 MB 增至 146 MB、从 108 MB 增至 472 MB。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 Implicit Differentiation",
+        "quote": "Where it is not—past the contraction boundary—unrolled backpropagation diverges by a factor of 83 and the Neumann adjoint returns non-finite values, while the implicit gradient remains correct to 0.04% against finite differences."
+      }
+    },
+    {
+      "setting": "用梯度做优化：从 RK4（真实物理而非代理自身输出）生成的观测轨迹中，通过不动点最小化轨迹失配来恢复六振子环的耦合权重，十个随机系统。",
+      "result": "参数误差从 83.2% 降到中位数 1.2%（最差 2.1%），输出误差从 105% 降到 1.3%；该耦合强度下隐式梯度与展开梯度结果相同，但隐式梯度使用的内存与求解器深度无关。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 Implicit Differentiation",
+        "quote": "0.06% — 0.04% Neumann adjoint converges converges diverges (inf) Unrolled memory, K=2 →160 102 →146 MB 108 →472 MB — Implicit memory 112 MB 169 MB 112 MB random systems, parameter error falls from 83.2% to a median of 1.2% (worst case 2.1%) and output error from 105% to 1.3%."
+      }
+    },
+    {
+      "setting": "Hodgkin–Huxley 神经元：外部神经元接收瞬态电流脉冲并驱动带自递归突触的内部神经元，反馈回路闭合在内部神经元自身输出上；扫描递归权重 w_rec，在脉冲后窗口（外部驱动消失、只剩递归项）测量。",
+      "result": "活动列更清晰：前馈预测递归完全无效应，活动恒为 0.0551；真实活动随递归增强从 0.0527 单调降到 0.0397（突触反转电位所致），不动点跟踪该依赖而解耦视角无法做到。误差列较含糊：自一致性把前馈误差大致减半，但精确算子下界约 1.9%，剩余误差主要是代理而非形式化；w_rec=5 时该代理不收敛。",
+      "evidence": {
+        "page": 9,
+        "section": "4.5 Hodgkin–Huxley Neurons",
+        "quote": "Self-consistency roughly halves feedforward error, but the exact-operator floor sits near 1.9%, so most of the remaining error is the surrogate rather than the formulation."
+      }
+    },
+    {
+      "setting": "代理在留出数据上的精度。",
+      "result": "振子中位相对误差 3.05%（均值 5.24%，95 分位 16.9%）；神经元中位 2.61%（均值 3.35%，95 分位 5.91%）。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Experiments",
+        "quote": "Surrogate accuracy on held-out data is 3.05% median relative error for the oscillator (5.24% mean, 16.9% at the 95th percentile) and 2.61% median for the neuron (3.35% mean, 5.91% at the 95th percentile)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "研究系统规模小：20 个耦合振子与神经元对；形式化本身不特定于该规模，但未在更大规模上演示，关于顺序深度的结构性主张在 10^3 个模块上会更有说服力。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Limitations and Future Work",
+        "quote": "The systems studied here are small: 20 coupled oscillators and neuron pairs."
+      }
+    },
+    {
+      "point": "代理误差 1–4% 远未达到求解器级别，且不动点条件数会放大它：收敛的不动点只与其构建所用的算子同等有意义；本文报告的精确算子下界（振子 0.0%，神经元 1.9%）界定了更好代理在同一形式化内能达到的上限。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Limitations and Future Work",
+        "quote": "Surrogate error of 1–4% is likewise far from solver-grade, and fixed-point conditioning amplifies it: a converged fixed point is only as meaningful as the operators from which it is built."
+      }
+    },
+    {
+      "point": "只报告顺序深度（4–10 次迭代对 1500 时间步）而不报告实际墙钟加速：实现与参考积分器都未优化，比较没有意义；实际加速主张需要尚未构建的优化实现。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Limitations and Future Work",
+        "quote": "For the same reason we report sequential depth—4–10 iterations against 1500 timesteps—and not wall-clock speedup."
+      }
+    },
+    {
+      "point": "主要实际失效模式是训练分布覆盖：两次实验触及数据生成器从未采样的参数范围（一次驱动幅度、一次递归权重），误差最初都被误归因于方法；组合学习算子使问题更严重，因为不动点迭代本身决定算子看到的输入，而这些输入事先未知；生成覆盖耦合所诱导分布的训练数据是这类方法的核心未解问题。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Limitations and Future Work",
+        "quote": "Generating training data that covers the distribution induced by coupling, rather than a distribution chosen beforehand, seems to us a central unsolved problem for this class of method."
+      }
+    },
+    {
+      "point": "实验只覆盖线性或突触耦合的 ODE 系统；PDE、刚性多尺度系统、混沌动力学、不连续与事件驱动系统需要另行研究；对慢波形松弛收敛的经典补救——时间轴加窗——会直接降低 ρ，是自然但本文未做的下一步。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Limitations and Future Work",
+        "quote": "Finally, the experiments cover ODE systems with linear or synaptic coupling; PDEs, stiff multiscale systems, chaotic dynamics, discontinuities, and event-driven systems require separate investigation."
+      }
+    },
+    {
+      "point": "自一致性残差衡量的是学习代理下的一致程度，而非对原始微分方程的满足程度，因此 10^-12 的残差可与显著物理误差共存（如 k_c=2 时）；必须同时报告残差、轨迹误差与精确算子下界，数字才可解释。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Discussion",
+        "quote": "The self-consistency residual measures agreement under the learned surrogate, not satisfaction of the original differential equation, so a residual of 10−12 can coexist with substantial physical error—as it does at kc = 2."
+      }
+    },
+    {
+      "point": "方法不消除轨迹表示的需要，也不消除近似误差；作者明确不主张 TWT 取代经典数值积分，经典求解器在精度、可靠性与广泛适用性上仍是标准工具。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "We do not claim that TWT replaces classical numerical integration."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅涉及 20 个振子与神经元对的小规模系统，且未报告墙钟时间，因此“迭代数替代时间步数”的效率主张在更大规模与优化实现下尚未得到验证。",
+    "Wiki 推断：代理误差 1–4% 且不动点条件数会放大误差，神经元系统在 w_rec=5 时不收敛，说明方法在强耦合/病态条件下可能失效。",
+    "Wiki 推断：训练分布覆盖是主要失效来源，且耦合诱导的输入分布事先未知，因此方法在参数范围外推时的可靠性缺乏保证。",
+    "Wiki 推断：实验限于线性或突触耦合的 ODE，未覆盖 PDE、刚性多尺度、混沌与事件驱动系统，适用边界尚不明确。"
+  ],
+  "concepts": [
+    "waveform relaxation",
+    "fixed-point self-consistency",
+    "Jacobian-free Newton–Krylov",
+    "implicit differentiation",
+    "GMRES adjoint",
+    "spectral radius of operator Jacobian"
+  ],
+  "research_questions": [
+    "把耦合动力学仿真改写为整条轨迹上的不动点问题，前向计算与梯度的顺序结构会如何改变？",
+    "学习算子的哪个可测量性质能提前预测耦合不动点求解的收敛边界？",
+    "越过收缩边界、展开反向传播与 Neumann 伴随都失效时，隐式梯度是否仍然正确？"
+  ],
+  "study_questions": [
+    "为什么经典波形松弛的每次迭代与一次完整仿真同样昂贵，而换成学习轨迹算子后 Newton–Krylov 才变得可行？",
+    "为什么算子孤立精度更高不一定带来更好的耦合求解？谱半径在其中起什么作用？",
+    "隐式微分得到的线性系统 (I−J_F^⊤)v=∇J 为什么不含时间递归，它与展开反向传播和 Neumann 级数在什么条件下分别失效？"
+  ],
+  "audit_notes": [
+    "程序预审指出 experiments[5].evidence 的 quote 未能在第 9 页验证；经核对原文第 9 页 4.4 节，该句实际为“unrolled backpropagation diverges by a factor of 83 and the Neumann adjoint returns non-finite values, while the implicit gradient remains correct to 0.04% against finite differences.”，已替换为可验证的原文短句。",
+    "作者单位映射：原文仅列出作者姓名，未给出任何单位信息，因此 institutions 与 author_affiliations 保持“原文未明确说明”和 not_stated，未做改动。",
+    "未发现其他无法由原文支持的事实性内容；相关工作的不足均标注 claim_origin，优势均标注 basis，未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

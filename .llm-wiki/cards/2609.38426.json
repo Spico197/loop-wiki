@@ -1,0 +1,506 @@
+{
+  "institutions": [
+    "Gaoling School of Artificial Intelligence, Renmin University of China",
+    "Baidu",
+    "Shanghai Jiao Tong University",
+    "Monash University",
+    "ELLIS Institute Tübingen",
+    "Max Planck Institute for Intelligent Systems",
+    "TierFlow Team",
+    "Tsinghua University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhe Qian",
+      "institutions": [
+        "Gaoling School of Artificial Intelligence, Renmin University of China",
+        "Baidu"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziyang Gong",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhongxing Xu",
+      "institutions": [
+        "Monash University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hehan Li",
+      "institutions": [
+        "Baidu"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhonghua Wang",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Hanmeng Liu",
+      "institutions": [
+        "Baidu"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Liwei Qian",
+      "institutions": [
+        "Baidu"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xin Pei",
+      "institutions": [
+        "Baidu"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Peizhi Xu",
+      "institutions": [
+        "Baidu"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fei Luo",
+      "institutions": [
+        "TierFlow Team"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mingxuan Wang",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Xue Yang",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shiwei Liu",
+      "institutions": [
+        "ELLIS Institute Tübingen",
+        "Max Planck Institute for Intelligent Systems"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yanbiao Ma",
+      "institutions": [
+        "Gaoling School of Artificial Intelligence, Renmin University of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Junchi Yan",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jungong Han",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shiwei liu",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "LoopVL 把共享参数的 L/H 双层堆叠以 Module-Loop 与 Model-Loop 嵌套方式反复执行（32 个唯一层展开为 128 次层调用），在语言预训练、多模态训练与后训练后，于多模态理解与视觉推理基准上超过同规模乃至更大的非循环 VLM，并观察到跨循环的视觉注意力重分配（Visual Aha Moment）。",
+  "research_problem": {
+    "text": "循环 Transformer 此前主要被用于语言模型，而扩展到视觉-语言模型会带来新问题：图像提供带显式空间结构的候选证据，指令决定哪些区域相关；一轮视觉-语言交互后，视觉 token 的表示与相对重要性都可能改变，后续循环可能继续关注同一区域，也可能把注意力重新分配到此前被忽略的区域。因此核心问题是：Loop Transformer 能否被有效扩展到视觉-语言模型，且循环计算必须作用于持续演化的视觉-语言状态。",
+    "evidence": {
+      "page": 3,
+      "section": "1 Introduction",
+      "quote": "This leads to our central question: Can Loop Transformers be efectively extended to vision–language models?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer 及后续循环深度语言模型（Huginn、Ouro、Loopie 等）",
+      "approach": "以共享模块反复应用来增加有效计算深度，而非堆叠独立参数层；后续工作把循环深度作为显式设计变量，并研究层级组织与测试时额外计算。",
+      "limitation": "既有研究大多集中在语言模型上，尚未系统检验循环计算在视觉-语言模型上的可行性；且复用粒度（模块级 vs 层局部）未被区分清楚。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "However, existing studies have largely focused on language models, while extending recurrent computation to vision–language models introduces a new challenge."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models",
+      "approach": "把重复计算视为求解不动点，用隐式微分训练。",
+      "limitation": "求解平衡态与执行预设的有限 H/L 调度并不相同，不能直接等同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 19,
+        "section": "6.1 Looped Transformers",
+        "quote": "Deep equilibrium models provide a related fixed-point perspective, although solving for an equilibrium differs from executing a prescribed finite H/L schedule."
+      }
+    },
+    {
+      "work": "MoEUT、Relaxed Recursive Transformers、RingFormer",
+      "approach": "分别以深度共享+稀疏专家、重复唯一层块+深度特定低秩适配器、单层重复+层级信号实现共享深度。",
+      "limitation": "这些设计给出不同粒度的共享计算示例，但未针对视觉-语言状态区分 Module-Loop 与 Model-Loop 的执行顺序效应。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2405.16039",
+      "evidence": {
+        "page": 19,
+        "section": "6.1 Looped Transformers",
+        "quote": "These designs provide concrete examples of shared computation at diferent granularities."
+      }
+    },
+    {
+      "work": "ALBERT、Recurrent Memory Transformer、Block-Recurrent Transformer",
+      "approach": "跨深度绑定参数、在处理步骤间携带状态、跨输入片段保留信息。",
+      "limitation": "这些概念常被混为一谈；LoopVL 的两循环视觉分析只涉及循环骨干内部复用，不证明长期记忆或跨独立图文回合的持续性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.11942",
+      "evidence": {
+        "page": 19,
+        "section": "6.1 Looped Transformers",
+        "quote": "It does not demonstrate a long-term memory mechanism or persistence across independent image–question episodes."
+      }
+    },
+    {
+      "work": "Flamingo、BLIP-2 等生成式视觉-语言模型接口",
+      "approach": "Flamingo 在 Perceiver 重采样视觉流上插入门控交叉注意力；BLIP-2 在冻结图像模型与语言模型之间使用轻量 Querying Transformer。",
+      "limitation": "LoopVL 改为把保留的 patch 特征映射进语言空间，使图像对应位置直接参与循环状态更新。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 21,
+        "section": "6.3 Visual-Language Interfaces and Spatial Structure",
+        "quote": "LoopVL instead maps retained patch features into language space so that image-corresponding positions can participate directly in recurrent state updates."
+      }
+    },
+    {
+      "work": "Honeybee、FastV 等投影器/视觉 token 压缩研究",
+      "approach": "Honeybee 指出通用视觉抽象器在减少 token 时会削弱局部细节并提出局部增强投影器；FastV 用早期层注意力估计重要性后删除视觉 token。",
+      "limitation": "这类方法引入 token 合并或剪枝模块；LoopVL 为每个保留 patch 保留一个投影特征，以维持稳定图像网格用于空间诊断。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 21,
+        "section": "6.3 Visual-Language Interfaces and Spatial Structure",
+        "quote": "LoopVL preserves one projected feature per retained patch rather than adding a token-merging or pruning module, leaving a stable image grid for its spatial diagnostics."
+      }
+    },
+    {
+      "work": "LoopViT",
+      "approach": "在视觉 ARC 任务上研究循环视觉推理。",
+      "limitation": "与使用预训练语言骨干的生成式视觉-语言模型在输入、输出与循环接口上不可互换，不能作为同一类基线。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.02156",
+      "evidence": {
+        "page": 21,
+        "section": "6.3 Visual-Language Interfaces and Spatial Structure",
+        "quote": "Such work is relevant context, but it is not interchangeable with a generative vision–language model using a pretrained language backbone."
+      }
+    },
+    {
+      "work": "注意力可解释性研究（Jain & Wallace；Wiegrefe & Pinter；Abnar & Zuidema；Brunner 等）",
+      "approach": "用注意力图解释模型行为，或以反事实实验检验注意力分布与预测的关系。",
+      "limitation": "注意力图只能显示查询对某些位置的权重分配，若无额外证据不能确立信息传递或对最终回答的必要性；跨层混合与残差路径使单层权重归因复杂化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 21,
+        "section": "6.4 Interpreting Recurrent Computation",
+        "quote": "A map can show that a query allocates more weight to certain sequence positions. It does not, without additional evidence, establish the complete information transmitted through those positions"
+      }
+    },
+    {
+      "work": "循环模型的计算/数据核算研究（Kaplan 等；Hofmann 等；Sardana 等；Muennighoff 等；Loopie）",
+      "approach": "区分模型规模、数据与训练算力，研究推理需求下的最优分配与数据受限缩放。",
+      "limitation": "参数存储相等不等于训练 FLOPs 或实际耗时相等；LoopVL 不继承 Loopie 的吞吐、内存或算力匹配结论，需独立核算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.16051",
+      "evidence": {
+        "page": 22,
+        "section": "6.5 Training Regimes and Compute Accounting",
+        "quote": "LoopVL does not inherit that study’s throughput values, memory results, or compute-matched conclusions."
+      }
+    },
+    {
+      "work": "循环推理与泛化研究（Schwarzschild 等；Bansal 等；Fan 等；Saunshi 等；HRM 及后续分析）",
+      "approach": "在前缀和、迷宫、国际象棋等任务上表明在推理时执行更多循环可解更难实例，并研究过度思考与稳定化方法。",
+      "limitation": "这些结果只把可复用计算作为架构先验，并不意味某个视觉注意力头在执行梯度下降，也不意味每个循环隐状态轨迹对应显式推理算法；LoopVL 的推理扫描不构成长度外推、自适应停止或无限测试时扩展的证据。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2106.04537",
+      "evidence": {
+        "page": 23,
+        "section": "6.6 Iterative Reasoning and Generalization",
+        "quote": "(Wang et al., 2025; Jolicoeur-Martineau, 2025; Ge et al., 2025; Roye-Azar et al., 2025) Our inference sweep likewise does not establish length extrapolation, an adaptive stopping rule, or unlimited test-time scaling."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构：冻结的 Penguin Vision Encoder 为每个保留 patch 输出 1024 维特征，两层 GELU 投影器经 1536 维隐层映射到 1536 维，替换序列中预留的视觉槽位；语言骨干基于 HRM-Text 开源框架，含互不共享参数的 L 与 H 两个 16 层 Transformer 堆栈。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1 Architecture",
+        "quote": "(Wang et al., 2026) The language backbone contains separate L and H parameter stacks, each consisting of 16 Transformer layers."
+      }
+    },
+    {
+      "point": "嵌套循环调度：默认 H2L3 的执行顺序为 L→L→L→H→L→L→L→H，L/H 符号表示完整模块调用而非单层；骨干只存两个 16 层堆栈，但一次完整前向执行 128 次 Transformer 层调用。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1 Architecture",
+        "quote": "Consequently, although the backbone stores only two 16-layer Transformer stacks, a complete forward execution performs 128 Transformer-layer calls."
+      }
+    },
+    {
+      "point": "状态耦合：H 状态由缩放后的输入嵌入初始化，L 状态初始化为零并在模型循环间保留；每个循环内 L 在当前高层条件下反复更新，随后 H 更新并吸收精炼后的 L 状态，最终 H 状态送入语言建模头。",
+      "evidence": {
+        "page": 5,
+        "section": "2.1 Architecture",
+        "quote": "The H state is initialized from the scaled input embeddings, whereas the L state is initialized to zero and retained across model cycles."
+      }
+    },
+    {
+      "point": "视觉锚与门控：每个模型循环开始时，把初始投影视觉嵌入的固定锚重新注入 H 状态的视觉位置，由查询条件化的 token 级视觉门与可学习的循环特定尺度控制注入强度。",
+      "evidence": {
+        "page": 5,
+        "section": "2.1 Architecture",
+        "quote": "At the start of each model cycle, LoopVL re-injects a fixed anchor from the initial projected visual embeddings into the visual positions of the H state."
+      }
+    },
+    {
+      "point": "选择性反向传播：H2L3 下反向图在预热中从最后两次调用（L6、H2）逐步扩展到最后五次（L4、L5、L6、H1、H2），较早的 L1–L3 不参与梯度计算，但前向仍全部执行。",
+      "evidence": {
+        "page": 5,
+        "section": "2.1 Architecture",
+        "quote": "The earlier L calls (L1, L2, and L3) remain excluded from gradien computation. All recurrent invocations are still executed in the forward pass."
+      }
+    },
+    {
+      "point": "位置编码与掩码：视觉 token 使用二维空间 RoPE（行列坐标），文本 token 的两个坐标沿序列同步推进以等价于一维 RoPE；注意力内使用 PrefixLM 掩码，图像与指令构成双向前缀，回答位置只能看到前缀与之前的回答。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1 Architecture",
+        "quote": "Visual tokens use two-dimensional spatial RoPE, with their row and column coordinates on the image grid encoding spatial position."
+      }
+    },
+    {
+      "point": "训练流程：先以 HRM-Text 数据配方加自建数据做 75B token 语言预训练（60B 基础 + 15B 自建）；Stage 1 冻结骨干与编码器只训视觉接口（LLaVA-559K，0.33B token）；Stage 2 联合训练语言骨干与接口（OneVision-1.5 Mid-Training-85M，49B token）；再做 16.81B token 监督微调与 0.006B token 的 GRPO 视觉强化学习。",
+      "evidence": {
+        "page": 7,
+        "section": "3 Pre-Training",
+        "quote": "The text pretraining stage uses a total of 75B tokens, including 60B from the HRM-Text base data recipe and an additional 15B from the curated data shown in the figure."
+      }
+    },
+    {
+      "point": "视觉接口数值处理：对视觉特征先做无参数 RMS 归一化，再校准到语言嵌入向量的 RMS 中位数，随后走标准骨干路径；Penguin 与语言骨干用 BF16，投影器参数保持 FP32。",
+      "evidence": {
+        "page": 8,
+        "section": "3.1 Initialization",
+        "quote": "At the visual interface, we first apply parameter-free RMS normalization to the visual features, followed by calibration to the median RMS of our language embedding vectors."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同 0.14T token 训练预算、相同唯一层数（32 层）与相同隐维下，LoopVL 在所有评测基准上优于 Transformer-VL 1B，说明循环复用把执行深度从 32 提升到 128 带来实质收益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "2.3 Why Need Loop?",
+        "quote": "This comparison directly demonstrates the effect of recurrent computation: LoopVL and Transformer-VL 1B contain the same number of unique Transformer layers, but LoopVL increases the executed depth from 32 to 128 layer calls by repeatedly reusing shared modules."
+      }
+    },
+    {
+      "point": "约 1B 规模语言骨干的 LoopVL 在多个多模态任务上超过更大的稠密 Transformer 基线，且估计训练 FLOPs 更低（2.47×10^21 对 2.89/2.99×10^21）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "2.3 Why Need Loop?",
+        "quote": "Despite maintaining an approximately 1B-scale language backbone, LoopVL outperforms larger Transformer baselines while remaining competitive across a broad range of multimodal tasks."
+      }
+    },
+    {
+      "point": "在 16 个基准族上与多个同规模视觉-语言模型相比，LoopVL-1B 在视觉推理与通用视觉理解上表现强，在幻觉、图表理解与科学推理上保持竞争力。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "5.1 Results",
+        "quote": "Table 2 compares LoopVL-1B with vision–language models of broadly comparable parameter scale, showing strong performance on visual reasoning and general visual understanding while remaining competitive on hallucination, chart understanding, and scientific reasoning."
+      }
+    },
+    {
+      "point": "消融显示循环组织方式本身重要：H1L3 与 H2L1 都执行 64 次层调用，但 H2L1 在五个基准上全部更好，说明同等展开深度下 L/H 更新顺序影响性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "5.2 Ablations",
+        "quote": "Notably, H1L3 and H2L1 both execute 64 Transformer-layer calls, yet H2L1 performs better on all five tasks."
+      }
+    },
+    {
+      "point": "作者声称视觉模态提供了观察循环计算的自然窗口：视觉 token 与图像 patch 保持空间对应，可把循环状态转移映射回输入图像的具体区域。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "This makes it possible to map recurrent state transitions back to concrete regions in the input image."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "与三个非循环 Transformer-VL 基线在相同 0.14T token 预算下对比：Transformer-VL 1B（32 层、隐维 1536）、4B (Deep)（78 层、隐维 1792）、4B (Wide)（32 层、隐维 2816）。",
+      "result": "LoopVL 在 MMStar、RealWorldQA、VMCBench、AI2D、ChartQA、MathVision、VisuLogic、MMK12 上均高于 Transformer-VL 1B（如 MMStar 55.33→63.47，RealWorldQA 55.29→70.98，ChartQA 51.12→74.52），并接近或超过更大的 4B 基线。",
+      "evidence": {
+        "page": 6,
+        "section": "2.3 Why Need Loop?",
+        "quote": "For example, LoopVL improves MMStar from 55.33 to 63.47, RealWorldQA from 55.29 to 70.98, and ChartQA from 51.12 to 74.52."
+      }
+    },
+    {
+      "setting": "16 个基准族（通用理解、幻觉、数学、科学）上与 Qwen3.5-2B、LFM2-VL-3B、gemma-4-E2B/E4B-it、InternVL3.5-2B/4B、LFM2.5-VL-1.6B、PLaMo2.12B-VL、MiniCPM-V-4.6、Ministral3-3B-Instruct、jina-vlm 等对比；贪心解码，多数任务 32 token 生成预算。",
+      "result": "LoopVL-1B 在 LogicVista（45.19）、MMMU-Pro（38.67）、MMStar（63.47）、RealWorldQA（70.98）、VisuLogic（27.00）、MMK12-Math（61.60）、MathVision（38.49）、MMK12 各科等上表现突出，但在 VMCBench（70.90）、ChartQA（74.52）、AI2D（75.49）、HallusionBench（44.71）、MMEval-Pro（24.62）等上低于部分对比模型。",
+      "evidence": {
+        "page": 11,
+        "section": "5.1 Results",
+        "quote": "Table 2 compares LoopVL-1B with vision–language models of broadly comparable parameter scale, showing strong performance on visual reasoning and general visual understanding while remaining competitive on hallucination, chart understanding, and scientific reasoning."
+      }
+    },
+    {
+      "setting": "从初始化独立训练 H1L1、H1L3、H2L1、H2L3 四种循环配置，并在五个基准上评测。",
+      "result": "H2L3 在全部五个基准上最高（MMStar 63.47、RealWorldQA 70.98、VMCBench 70.90、AI2D 75.49、ChartQA 74.52）；H1L1 最低（55.33/55.29/55.10/60.01/51.12）。",
+      "evidence": {
+        "page": 12,
+        "section": "5.2 Ablations",
+        "quote": "H2L3 achieves the highest score on all five benchmarks."
+      }
+    },
+    {
+      "setting": "固定 H2L3 训练好的检查点，仅在推理时改变 H/L 调度（H 取 1–4、L 取 1–3，共 12 种配置）。",
+      "result": "训练匹配的 H2L3 在五个基准上最高；H1L1–H1L3 读出基本不可解析、分数接近零；固定两个模型循环时 L 从 1 增到 3 持续提升（MMStar 29.40→51.33→63.47）；H3L3、H4L3 分别执行 192、256 次层调用但 MMStar 降至 58.20、24.00；同为 128 层的 H4L1 仅 24.67。",
+      "evidence": {
+        "page": 12,
+        "section": "5.3 Loop Depth",
+        "quote": "Increasing the number of model cycles beyond the training configuration does not produce a corresponding gain."
+      }
+    },
+    {
+      "setting": "Visual Aha Moment 分析：在 32 个样例（四类 VQA 任务各 8 例）上按参考回答查询计算归一化空间熵与 Gini 集中度，并做反向传播路径与视觉锚-门控的鲁棒性对照。",
+      "result": "模型循环边界处视觉注意力集中度显著变化；用全循环反向传播从头预训练的模型复现该跨循环偏移，移除视觉锚与查询条件化视觉门的模型也保留该模式。",
+      "evidence": {
+        "page": 14,
+        "section": "5.4 Visual Aha Moment",
+        "quote": "This model reproduces the cross-cycle attention shift and boundary concentration patterns observed in Figures 6 and 7, indicating that the phenomenon does not depend on the default selective backpropagation route.We further pretrain another model from scratch with the visual anchor and query-conditioned visual gate removed."
+      }
+    },
+    {
+      "setting": "视觉状态更新干预：在 LogicVista、RealWorldQA、VMCBench-DEV、MMStar 上比较正常训练/推理、两种仅推理控制（丢弃第一循环 L 模块视觉更新、第二循环固定视觉状态）与仅第一循环允许视觉更新的重训变体。",
+      "result": "Normal 在四项评测上准确率最高，重训的只读变体仍低于 Normal。",
+      "evidence": {
+        "page": 6,
+        "section": "2.4 Why Loop Visual Tokens?",
+        "quote": "Normal achieves the highest accuracy on all four evaluations; the retrained read-only variant remains below it."
+      }
+    },
+    {
+      "setting": "状态与输出探针：16 个 VMCBench 与 16 个 AI2D 样例，测量每次模块调用前后视觉 token 的 L2 更新幅度、端点余弦相似度、初始视觉特征的线性可恢复性，以及各中间读出与最终输出分布的 KL 散度。",
+      "result": "第二循环仍有可观的状态更新；初始视觉特征在循环端点的可恢复性低于投影器之后；KL 散度在最后 H 调用内显著下降，表明最终预测分布在该后期阶段快速形成。",
+      "evidence": {
+        "page": 18,
+        "section": "5.7 State Refinement and Prediction Formation",
+        "quote": "Divergence remains relatively high during earlier stages, followed by a pronounced decrease within the final H invocation, indicating that the final prediction distribution is formed rapidly during the later stage of recurrent computation."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "推理导向的后训练实验主要聚焦数学推理；在当前有限数据设置下，延长推理偶尔出现重复 token 或重复推理片段，可能中断推理过程、无法完成有效解答。",
+      "evidence": {
+        "page": 23,
+        "section": "7 Future Work",
+        "quote": "Under the current limited-data setting, extended reasoning can occasionally sufer from repetitive tokens or repeated reasoning segments, which may interrupt the reasoning process and prevent the model from completing a valid solution."
+      }
+    },
+    {
+      "point": "受算力限制，未训练一个更通用 Model-Loop 架构的匹配视觉-语言模型作为对照，因此不能完全确定 Visual Aha Moment 是 Model-Loop 计算内在关联还是依赖 LoopVL 特定架构/训练选择。",
+      "evidence": {
+        "page": 23,
+        "section": "7 Future Work",
+        "quote": "Although our current experiments show that the observed cross-cycle attention shift persists under different backpropagation routes and after removing the visual anchor–gate mechanism, they do not fully establish whether Visual Aha Moments are intrinsically associated with Model-Loop computation or instead depend on other architectural or training choices specific to LoopVL."
+      }
+    },
+    {
+      "point": "采用基于 HRM-Text 的层级循环语言架构，结果只刻画一种特定层级框架下的循环视觉计算，未穷尽更广的循环架构设计空间。",
+      "evidence": {
+        "page": 24,
+        "section": "7 Future Work",
+        "quote": "Our current results therefore characterize recurrent visual computation under one particular hierarchical framework rather than exhaustively exploring the broader design space of recurrent architectures."
+      }
+    },
+    {
+      "point": "当前研究主要考虑使用冻结视觉编码器的图像视觉-语言任务，未探索原生多图理解、视频以及交互/智能体环境，也未联合适配视觉编码器与循环骨干。",
+      "evidence": {
+        "page": 24,
+        "section": "7 Future Work",
+        "quote": "Finally, our current study primarily considers image-based vision–language tasks with a frozen visual encoder."
+      }
+    },
+    {
+      "point": "注意力图只作为分配诊断而非独立因果解释；空间重分配本身不应直接等同于准确率提升，所选案例也不估计该现象的普遍频率。",
+      "evidence": {
+        "page": 15,
+        "section": "5.5 Cross-Loop Token Relevance",
+        "quote": "Therefore, spatial attention reallocation itself should not be equated directly with improved accuracy."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：评测以图像单图任务为主且视觉编码器冻结，结论不能外推到视频、多图或端到端视觉编码器联合训练场景。",
+    "Wiki 推断：推理时改变循环调度会显著掉点（H1L1–H1L3 接近零分、H4L3 大幅下降），说明该检查点对训练匹配调度高度敏感，部署时缺乏灵活的计算预算调节能力。",
+    "Wiki 推断：与同规模模型的对比中，LoopVL 在 VMCBench、ChartQA、AI2D、HallusionBench、MMEval-Pro 等基准上并非全面领先，优势主要集中在视觉推理与部分数学/科学子项。",
+    "Wiki 推断：Visual Aha Moment 的证据来自 32 个样例的注意力统计与少量定性案例，未给出该现象在全体样本上的普遍性或与正确率的因果关联。"
+  ],
+  "concepts": [
+    "Loop Transformer",
+    "Module-Loop and Model-Loop",
+    "Hierarchical Recurrent Model (HRM-Text)",
+    "Visual Aha Moment",
+    "Spatial RoPE",
+    "Selective Backpropagation"
+  ],
+  "research_questions": [
+    "Loop Transformer 能否被有效扩展到视觉-语言模型？",
+    "在共享参数下，视觉 token 在反复循环中如何演化、注意力如何重新分配？",
+    "循环的组织方式（H/L 调度与执行深度）如何影响多模态性能？"
+  ],
+  "study_questions": [
+    "LoopVL 中 Module-Loop 与 Model-Loop 分别指什么？为什么 32 个唯一层能产生 128 次层调用？",
+    "为什么在相同展开层数下（如 H1L3 与 H2L1 都是 64 层），不同的 L/H 更新顺序会导致不同性能？",
+    "Visual Aha Moment 用什么指标度量？这些证据为什么不足以证明注意力重分配导致了准确率提升？"
+  ],
+  "audit_notes": [],
+  "audit_issues": []
+}

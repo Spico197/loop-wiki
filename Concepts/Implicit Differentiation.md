@@ -1,12 +1,12 @@
 ---
 type: concept
-concept: "Implicit Differentiation"
+concept: "implicit differentiation"
 ---
 
-# Implicit Differentiation
+# implicit differentiation
 
-- [[Papers/1909.01377|Deep Equilibrium Models]]
-- [[Papers/2111.05177|On Training Implicit Models]]
-- [[Papers/2604.11279|A Deep Equilibrium Network for Hyperspectral Unmixing]]
-- [[Papers/2605.12466|Solve the Loop: Attractor Models for Language and Reasoning]]
-- [[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
+- [[Papers/2009.06211|Implicit Graph Neural Networks]]
+- [[Papers/2207.00787|Object Representations as Fixed Points: Training Iterative Refinement Algorithms with Implicit Differentiation]]
+- [[Papers/2402.04029|Positive concave deep equilibrium models]]
+- [[Papers/2609.03358|Time Without Timesteps: Simulating Coupled Dynamical Systems via Self-Consistency]]
+- [[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]

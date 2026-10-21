@@ -1,8 +1,9 @@
 ---
 type: concept
-concept: "Fixed Point"
+concept: "fixed point"
 ---
 
-# Fixed Point
+# fixed point
 
-- [[Papers/2604.11791|A Mechanistic Analysis of Looped Reasoning Language Models]]
+- [[Papers/2006.08591|Monotone operator equilibrium networks]]
+- [[Papers/2610.10996|Invariant-Measure Reasoners: Stable Representations for Latent Reasoning]]

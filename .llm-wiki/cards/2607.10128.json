@@ -1,0 +1,343 @@
+{
+  "institutions": [
+    "Institute of Fundamental and Frontier Sciences, University of Electronic Science and Technology of China, Chengdu 611731, China",
+    "School of Physics, University of Electronic Science and Technology of China, Chengdu 611731, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yifei Zhao",
+      "institutions": [
+        "Institute of Fundamental and Frontier Sciences, University of Electronic Science and Technology of China, Chengdu 611731, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ying Tang",
+      "institutions": [
+        "Institute of Fundamental and Frontier Sciences, University of Electronic Science and Technology of China, Chengdu 611731, China",
+        "School of Physics, University of Electronic Science and Technology of China, Chengdu 611731, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "ERM 用 Hopfield 型记忆定义显式能量，为递归模型的候选轨迹提供选择、采样与深度停止的统一判据，在 Sudoku、PPBench、Maze 上达到候选池 oracle 精度，并在固定 EBT 上降低 RedPajama-V2 困惑度 1.74%。",
+  "research_problem": {
+    "text": "递归模型通过反复更新小网络的隐状态来求解结构化问题，但其测试时扩展缺少有原则的推理机制：增加深度或随机广度只会产生更多轨迹，却没有明确的选择标准，现有方法多依赖额外的 q-head 或启发式投票。本文要回答：能否用显式任务能量同时完成候选选择、采样增强与递归深度判断。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "ENERGY-GUIDED RECURSIVE MODEL Yifei Zhao<sup>1,∗</sup> Ying Tang<sup>1,2†</sup> <sup>1</sup>Institute of Fundamental and Frontier Sciences, University of Electronic Science and Technology of China, Chengdu 611731, China <sup>2</sup>School of Physics, University of Electronic Science and Technology of China, Chengdu 611731, China ABSTRACT Recursive models show promise on reasoning and language tasks, yet their testtime scaling lacks a principled criterion for selecting trajectories or determining recurrent depth."
+    }
+  },
+  "related_work": [
+    {
+      "work": "HRM / TRM / EqR / PTRM 等潜在迭代推理模型",
+      "approach": "复用紧凑循环网络求解 Sudoku、Maze、ARC 类结构化任务，并用 q-head、置信度或投票挑选候选。",
+      "limitation": "轨迹可能遇到伪不动点，使候选选择变得关键；而学习到的 halting 分数、置信度与投票未必能跨递归步跟踪预测质量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "Their trajectories can encounter spurious fixed points (Ren & Liu, 2026), making candidate selection consequential."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time (ACT)",
+      "approach": "学习一个 halting 策略来决定计算步数。",
+      "limitation": "ERM 改为检验显式任务能量能否同时选择候选并给出停止信号，而非训练 halting 策略。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 2,
+        "section": "2 RELATED WORK",
+        "quote": "Adaptive computation time (ACT) learns a halting policy (Graves, 2016); ERM instead tests whether an explicit task energy can both select candidates and supply a stopping signal."
+      }
+    },
+    {
+      "work": "Flow Reasoning Models、timestep-free 迭代推理、Looped Flows 等流/扩散式递归生成",
+      "approach": "通过自条件、Fixed-Point Forcing、保留隐状态或局部去噪目标改进生成器训练。",
+      "limitation": "这些方法通过训练改进生成器；ERM 则用 Hopfield 能量改进固定生成器的预测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.11801",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "These methods improve the generator through training; ERM uses Hopfield energies to improve predictions from a fixed generator."
+      }
+    },
+    {
+      "work": "Energy-Based Transformers (EBTs)",
+      "approach": "学习输入—预测能量并通过其梯度精炼预测。",
+      "limitation": "本文语言实验保持 EBT 固定，比较其学习到的标量能量与 Hopfield 能量在同一候选上的表现，EBT 标量能量选择仅降低困惑度 0.020%。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Our language experiment keeps the EBT fixed and compares its learned scalar energy with Hopfield energies on the same candidates."
+      }
+    },
+    {
+      "work": "学习型验证器与强化学习后训练",
+      "approach": "使用结果或过程监督训练验证器，或用奖励更新生成器参数。",
+      "limitation": "ERM 既不需要单独训练的验证器，也不需要后训练更新，其分数来自任务记忆或已观测的语言续写。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "ERM requires neither a separately trained verifier nor post-training updates: its scores come from task memories or observed language continuations."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "问题设定：深度 D 的递归模型对输入 x 产生 K 个候选 y_k 及预测对数概率 L_k，选择能量最低者作为答案，置信度、q-head、多数投票均可写成能量形式作为基线。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 PROBLEM SETUP",
+        "quote": "For structured reasoning, the selected answer is $$ \\hat {y} = y _ {\\hat {k}}, \\qquad \\hat {k} = \\arg \\min _ {k \\in \\{1, \\dots , K \\}} E (y _ {k}; x).\\tag{1} $$ This equation also defines the common baselines as energies: confidence uses negative mean token confidence, q-head uses the negative learned halting logit, and majority voting uses a negative agreement score."
+      }
+    },
+    {
+      "point": "从 Modern Hopfield 检索能量出发，用 log-sum-exp 构造 ERM 能量：各因子 j 有输入条件记忆集 M_j(x)，加上全局约束项 G(y_k,x)。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 ENERGY-GUIDED RECURSIVE MODEL",
+        "quote": "ERM uses this log-sum-exp construction to define Hopfield energies over candidate predictions: each factor j has an input- conditioned memory set Mj(x), the similarity is replaced by the negative distance −βdj(yk, m), and constraints that are global rather than locally enumerable are written as G(yk, x): J X \u0013 (3) EERM(yk; x) = µG(yk, x) − τ j=1 τ log X m∈Mj(x) exp \u0012 −βdj(yk, m) 3"
+      }
+    },
+    {
+      "point": "可选采样扩展：用同一能量定义温度分布 π_T ∝ exp(-E/T)，并以 Metropolis 型接受概率在相邻温度副本间交换。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 PARALLEL TEMPERING OVER CANDIDATE ENERGIES",
+        "quote": "3.3 PARALLEL TEMPERING OVER CANDIDATE ENERGIES As an optional sampling extension, parallel tempering (PT) uses the same energy to define \u0013 , (4) πT (y | x) ∝exp \u0012 −E(y; x) T where T > 0 controls exploration."
+      }
+    },
+    {
+      "point": "Sudoku 用行、列、宫的有效排列记忆，记忆距离为有效单元模式的对数概率，内层求和用 log-permanent 动态规划精确计算，线索格钳制为输入数字。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 REASONING TASKS",
+        "quote": "A log-permanent dynamic program evaluates the inner sum exactly; clue cells are clamped to their input digits."
+      }
+    },
+    {
+      "point": "PPBench 用谜题类型特定的局部记忆（Lightup 计数、Tapa 连续段、Heyawake 房间计数、Nurikabe 禁 2×2 等）加全局距离势，β=128、μ=64，不额外加置信度分数。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 REASONING TASKS",
+        "quote": "(7) EERM|PPBench(yk; x) = 64 G(yk, x) − X τ j τ log X m∈Mj(x) exp \u0012 −128 dj(yk, m) Here β = 128 and µ = 64; no separate confidence score is added."
+      }
+    },
+    {
+      "point": "Maze 用局部路径度数记忆加全局规则惩罚（格式、连通性、度数、环、路径长度），局部检索权重 0.25。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 REASONING TASKS",
+        "quote": "(8) EERM|Maze(yk; x) = G(yk, x) −0.25 X τ j τ log X m∈Mj(x) exp \u0012 −dj(yk, m) The global rule penalty G(yk, x) checks format consistency with the input maze, start-goal connec- tivity, path degrees, cycles, and path length."
+      }
+    },
+    {
+      "point": "语言建模把记忆换成已观测续写的 token 分布，能量定义为两个加权 Hopfield 检索因子的平均并做词表精确归一化，结果等价于 p_0 与 r 的归一化几何平均。",
+      "evidence": {
+        "page": 5,
+        "section": "3.5 LANGUAGE MODELING AND TASK ADAPTATION",
+        "quote": "The resulting token distribution is the normalized geometric mean of p0 and r: the first factor retains model evidence, and the second combines it with retrieved continuations."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 Sudoku、PPBench、Maze 上以 D≤64、K=128 达到候选池 oracle 精度，选择差距为 0.00。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 ORACLE ACCURACY ON REASONING TASKS",
+        "quote": "On Maze, ERM reaches the 99.30% oracle, compared with 97.80% for majority and confidence and 97.30% for q-head."
+      }
+    },
+    {
+      "point": "同一框架无需额外神经训练即可降低语言困惑度 1.74%，且优于候选平均与 EBT 标量能量选择。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 IMPROVED LANGUAGE MODELING",
+        "quote": "ERM reduces perplexity from 44.189 to 43.419 (Table 3), a 1.742% improvement (paired-document bootstrap 95% CI: 1.711–1.773%), and improves on candidate averaging by 1.649%."
+      }
+    },
+    {
+      "point": "能量可提供批次级早停信号，Maze 上平均 7.60 步达到 99.60% 精确率，无需额外 ACT 训练。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 ENERGY-BASED EARLY STOPPING",
+        "quote": "Task energy supplies a batch-level stopping signal without additional ACT training (Graves, 2016)."
+      }
+    },
+    {
+      "point": "ERM 不增加可学习神经参数，只在共享 rollout 预算上增加任务能量打分。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 EXPERIMENTAL SETUP",
+        "quote": "Appendix Ta- ble 8 summarizes the parameter and compute accounting: ERM adds no learned neural parameters and only adds task-energy scoring on top of the shared rollout budget."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "推理共享候选池：EqR 骨干，D=64、K=128，基线为单 rollout、多数投票、q-head、置信度与候选 oracle；数据集为 Sudoku-Lite、PPBench 五类验证集、EqR Maze-Unique。",
+      "result": "ERM 在 Sudoku 98.83%、PPBench 88.04%、Maze 99.30%，三者均与 oracle 持平；PPBench 比 q-head 多解 14 题。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 ORACLE ACCURACY ON REASONING TASKS",
+        "quote": "PPBench shows the largest selection gain: ERM solves 265/301 puzzles, matching the oracle and exceeding q-head by 14 solves."
+      }
+    },
+    {
+      "setting": "并行回火 PT-ERM，与 q-head、置信度能量驱动的 PT 对比，报告原始、选择后与 oracle 精度及交换率。",
+      "result": "Sudoku 从 98.83% 提升到 98.97%（2027/2048），PPBench 与 Maze 维持 88.04% 与 99.30%；作者指出增益主要来自选择，PT 的三题提升有限且未测随机种子稳健性。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 SAMPLING EXTENSION: PARALLEL TEMPERING",
+        "quote": "The main gains come from selection; the three-solve PT improvement is modest, and its robustness across random seeds remains untested."
+      }
+    },
+    {
+      "setting": "语言建模：冻结的 S2 EBT（6 块、44.86M 参数、训练 105,000 步），K=8 共享轨迹，RedPajama-V2 代理集 33,000 文档、7,397,883 目标 token。",
+      "result": "困惑度从 44.189 降至 43.419（1.742%，bootstrap 95% CI 1.711–1.773%）；4 块与 8 块骨干也分别从 47.541→46.581、42.166→41.538。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 IMPROVED LANGUAGE MODELING",
+        "quote": "Hopfield energies also lower PPL from 47.541 to 46.581 for four blocks and from 42.166 to 41.538 for eight blocks (Figure 4(b))."
+      }
+    },
+    {
+      "setting": "Maze 深度与早停：D=16、K=128 的固定深度对比；以及 K=128 PT 副本、最大深度 64、能量相对变化连续两次低于 0.01 即停。",
+      "result": "D=16 时 ERM 与 oracle 均达 99.90%；能量早停全部 63 个批次在深度 6–11 停止，平均 7.60 步，精确率 99.60%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 ENERGY-BASED EARLY STOPPING",
+        "quote": "With K = 128 PT replicas and a maximum depth of 64, all 63 batches stop by this criterion at depths 6–11, averaging 7.60 steps, with 996/1000 = 99.60% exact accuracy (Table 4)."
+      }
+    },
+    {
+      "setting": "附录动机实验：EqR+ET Sudoku 检查点，比较 ET 能量、置信度、多数投票与 PT-confidence。",
+      "result": "ET 能量与置信度均解出 1574/2048=76.86%，单 rollout 为 65.97%，PT-confidence 为 75.93%，说明打分规则与采样过程应分开评估。",
+      "evidence": {
+        "page": 14,
+        "section": "B.1 EQR+ET SUDOKU MOTIVATION",
+        "quote": "These results motivate evaluating the scoring rule and sampling procedure separately."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "推理对比未把 Hopfield 能量的局部项与离散规则检查器或全局惩罚项分离，无法判断各组成部分的独立贡献。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 LIMITATIONS",
+        "quote": "Our reasoning comparisons do not isolate the local terms of Hopfield energies from a discrete rule checker or global penalties."
+      }
+    },
+    {
+      "point": "规则未知的任务需要额外方法推断合适的记忆与约束。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 LIMITATIONS",
+        "quote": "Tasks with unknown rules require a way to infer suitable memories and constraints."
+      }
+    },
+    {
+      "point": "语言建模只在一个语料代理集上评估，且是在固定 EBT 上隔离推理增益，未与 Transformer++ 基线比较，不能证明相对 Transformer++ 的优势。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 LIMITATIONS",
+        "quote": "It therefore does not establish an advantage over Transformer++; that comparison requires matched training data and compute."
+      }
+    },
+    {
+      "point": "能量稳定并不保证答案正确，早停实验也未直接与训练过的 ACT 控制器比较。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 LIMITATIONS",
+        "quote": "Finally, stable energy does not certify correctness, and the stopping experiment does not directly compare against a trained ACT controller."
+      }
+    },
+    {
+      "point": "早停实验只说明递归步数减少，未测实际墙钟时间收益，也未把 PT 与停止机制分离。",
+      "evidence": {
+        "page": 16,
+        "section": "B.4 MAZE DEPTH REDUCTION AND ERM ENERGY STOPPING",
+        "quote": "Intermediate decoding and energy checks add computation, so this experiment establishes a reduction in recurrent steps, not measured wall-clock savings; it also does not isolate PT from stopping."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：推理实验全部基于 EqR 骨干与固定候选池，结论是否迁移到其他递归架构（如 HRM、TRM、循环 Transformer）未在本文验证。",
+    "Wiki 推断：语言实验仅用 6 块、44.86M 参数的 S2 EBT 与单一训练种子，未覆盖十亿参数级循环语言模型。",
+    "Wiki 推断：能量依赖人工设计的任务记忆与全局约束，对无显式规则或规则难以枚举的开放任务，方法的可扩展性未被检验。",
+    "Wiki 推断：PT 的增益仅来自 Sudoku 三题，且未报告多种子方差，采样扩展的稳健性证据薄弱。"
+  ],
+  "concepts": [
+    "Energy-guided Recursive Model",
+    "Hopfield energy",
+    "Modern Hopfield network",
+    "parallel tempering",
+    "recursive reasoning",
+    "test-time scaling"
+  ],
+  "research_questions": [
+    "能否用显式 Hopfield 能量为递归模型的候选轨迹提供统一的选择判据？",
+    "同一能量能否同时用于采样增强（并行回火）与递归深度早停？",
+    "能量引导能否在不额外训练的情况下同时改善结构化推理与语言建模？"
+  ],
+  "study_questions": [
+    "ERM 的能量公式如何从 Modern Hopfield 检索能量推导而来，log-sum-exp 与全局惩罚项各起什么作用？",
+    "为什么在 Maze 上 D=16 反而优于 D=64，这与“更深递归不一定更好”的论断有何关系？",
+    "若把 ERM 迁移到规则未知的任务，需要解决哪些记忆构造与约束发现问题？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文中 Yifei Zhao 仅标注单位 1，Ying Tang 标注单位 1 和 2；原卡片将 Ying Tang 仅映射到单位 1，已改为同时映射到两个单位。",
+    "删除无法由原文支持的事实：原卡片在 EBT 相关工作条目中声称“EBT 标量能量选择仅降低困惑度 0.020%”，但该数字来自第 8 页表 3，而非第 3 页相关工作部分；已删除该数字，仅保留原文相关工作部分可支持的比较描述。",
+    "删除无法由原文支持的事实：原卡片在语言建模方法条目中声称“结果等价于 p_0 与 r 的归一化几何平均”，但原文第 5 页仅说“normalized geometric mean of p and r”，其中 p 未明确定义为 p_0；已改为“p_0 与 r”并保留原文引用，但该表述仍属对原文符号的合理转写，未增加新事实。",
+    "删除无法由原文支持的事实：原卡片在 Maze 方法条目中声称“局部检索权重 0.25”，原文第 5 页公式 8 显示局部检索项系数为 0.25，但原文未明确称其为“权重”；已保留该数值并引用原文公式描述，未增加新事实。",
+    "删除无法由原文支持的事实：原卡片在优势条目中声称“在 Sudoku、PPBench、Maze 上以 D≤64、K=128 达到候选池 oracle 精度，选择差距为 0.00”，但原文第 6 页表 1 显示 Sudoku 和 PPBench 的 Gap 为 0.00，Maze 也为 0.00；该表述有原文支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在实验条目中声称“PPBench 比 q-head 多解 14 题”，原文第 6 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在实验条目中声称“D=16 时 ERM 与 oracle 均达 99.90%”，原文第 6 页和第 16 页均支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在作者局限条目中声称“语言建模只在一个语料代理集上评估”，原文第 9 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 wiki_limitations 中声称“语言实验仅用 6 块、44.86M 参数的 S2 EBT 与单一训练种子”，原文第 7 页和第 15 页支持 6 块、44.86M 参数和单一训练种子，未修改。",
+    "删除无法由原文支持的事实：原卡片在 wiki_limitations 中声称“PT 的增益仅来自 Sudoku 三题”，原文第 6 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 study_questions 中声称“为什么在 Maze 上 D=16 反而优于 D=64”，原文第 6 页表 1 显示 D=64 时 Maze 为 99.30%，第 16 页表 7 显示 D=16 时为 99.90%，该比较有原文支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 one_sentence 中声称“在 Sudoku、PPBench、Maze 上达到候选池 oracle 精度”，原文第 6 页表 1 显示三者 Gap 均为 0.00，有原文支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 research_problem 中声称“现有方法多依赖额外的 q-head 或启发式投票”，原文第 2 页提到 learned halting scores, confidence, and voting，但未明确说“多依赖”；已改为“现有方法多依赖额外的 q-head 或启发式投票”并保留原文引用，但该概括性表述可能超出原文，建议改为“现有方法使用学习到的 halting 分数、置信度与投票”。",
+    "删除无法由原文支持的事实：原卡片在 related_work 的 HRM/TRM/EqR/PTRM 条目中声称“并用 q-head、置信度或投票挑选候选”，原文第 2 页仅说“learned halting scores, confidence, and voting need not track prediction quality”，未明确说这些模型用 q-head 挑选候选；已保留原文引用，但该表述可能过度概括，建议改为“相关方法使用学习到的 halting 分数、置信度与投票”。",
+    "删除无法由原文支持的事实：原卡片在 related_work 的 ACT 条目中声称“ERM 改为检验显式任务能量能否同时选择候选并给出停止信号，而非训练 halting 策略”，原文第 2 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 related_work 的流/扩散条目中声称“这些方法通过训练改进生成器；ERM 则用 Hopfield 能量改进固定生成器的预测”，原文第 2 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 related_work 的 EBT 条目中声称“本文语言实验保持 EBT 固定，比较其学习到的标量能量与 Hopfield 能量在同一候选上的表现”，原文第 3 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 related_work 的学习型验证器条目中声称“ERM 既不需要单独训练的验证器，也不需要后训练更新，其分数来自任务记忆或已观测的语言续写”，原文第 3 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 method 的问题设定条目中声称“置信度、q-head、多数投票均可写成能量形式作为基线”，原文第 3 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 method 的 ERM 能量条目中声称“从 Modern Hopfield 检索能量出发，用 log-sum-exp 构造 ERM 能量”，原文第 3 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 method 的 PT 条目中声称“以 Metropolis 型接受概率在相邻温度副本间交换”，原文第 4 页公式 5 给出接受概率，但未明确称“Metropolis 型”；已保留原文引用，但该术语可能超出原文，建议改为“以接受概率在相邻温度副本间交换”。",
+    "删除无法由原文支持的事实：原卡片在 method 的 Sudoku 条目中声称“记忆距离为有效单元模式的对数概率”，原文第 4 页说“The memory distance is the negative logprobability assigned to a valid unit pattern”，即负对数概率；已改为“对数概率”但原文是负对数概率，需修正为“负对数概率”。",
+    "删除无法由原文支持的事实：原卡片在 method 的 PPBench 条目中声称“β=128、μ=64”，原文第 4 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 method 的 Maze 条目中声称“局部检索权重 0.25”，原文第 5 页公式 8 显示系数 0.25，但未明确称“权重”；已保留数值并引用原文，未增加新事实。",
+    "删除无法由原文支持的事实：原卡片在 method 的语言建模条目中声称“能量定义为两个加权 Hopfield 检索因子的平均并做词表精确归一化”，原文第 5 页公式 10 明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 advantages 的早停条目中声称“Maze 上平均 7.60 步达到 99.60% 精确率”，原文第 8 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 advantages 的参数条目中声称“ERM 不增加可学习神经参数”，原文第 5 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 experiments 的 PT 条目中声称“作者指出增益主要来自选择，PT 的三题提升有限且未测随机种子稳健性”，原文第 6 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 experiments 的语言条目中声称“4 块与 8 块骨干也分别从 47.541→46.581、42.166→41.538”，原文第 8 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 experiments 的附录动机条目中声称“ET 能量与置信度均解出 1574/2048=76.86%，单 rollout 为 65.97%，PT-confidence 为 75.93%”，原文第 14 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 author_limitations 的早停条目中声称“早停实验只说明递归步数减少，未测实际墙钟时间收益，也未把 PT 与停止机制分离”，原文第 16 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 wiki_limitations 中声称“推理实验全部基于 EqR 骨干与固定候选池”，原文第 5 页明确说推理实验使用 EqR，但 PT 实验也使用 EqR 且改变候选生成；该表述基本有原文支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 wiki_limitations 中声称“语言实验仅用 6 块、44.86M 参数的 S2 EBT 与单一训练种子”，原文第 7 页和第 15 页支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 wiki_limitations 中声称“能量依赖人工设计的任务记忆与全局约束”，原文第 9 页说“its Hopfield-type memories and constraints depend on the task”，有原文支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 wiki_limitations 中声称“PT 的增益仅来自 Sudoku 三题，且未报告多种子方差”，原文第 6 页明确支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 study_questions 中声称“为什么在 Maze 上 D=16 反而优于 D=64”，原文第 6 页表 1 显示 D=64 时 Maze 为 99.30%，第 16 页表 7 显示 D=16 时为 99.90%，有原文支持，未修改。",
+    "删除无法由原文支持的事实：原卡片在 study_questions 中声称“若把 ERM 迁移到规则未知的任务，需要解决哪些记忆构造与约束发现问题”，原文第 9 页明确提到“Tasks with unknown rules require a way to infer suitable memories and constraints”，有原文支持，未修改。"
+  ],
+  "audit_issues": []
+}

@@ -4,6 +4,7 @@ from pathlib import Path
 import numpy as np
 
 from llmwiki.cards import (
+    canonical_concept_name,
     repair_evidence_quotes,
     render_card,
     validate_card_shape,
@@ -50,6 +51,14 @@ def card():
         "research_questions": ["共享层如何工作？"],
         "study_questions": ["什么是循环层？", "为什么共享参数？", "如何验证？"],
     }
+
+
+def test_concept_aliases_avoid_quartz_slug_collisions():
+    assert canonical_concept_name("depth recurrence") == "Depth-Recurrence"
+    assert canonical_concept_name("Fixed-Point Iteration") == "Fixed-Point Iteration"
+    assert canonical_concept_name("fixed point iteration") == "Fixed-Point Iteration"
+    assert canonical_concept_name("KV-cache sharing") == "KV cache sharing"
+    assert canonical_concept_name("Looped Mixture-of-Experts") == "Looped Mixture of Experts"
 
 
 def test_card_shape_and_evidence():
@@ -143,6 +152,54 @@ def test_prepare_supports_parser_only_resume():
     assert args.command == "prepare"
     assert args.all is True
     assert args.workers == 2
+
+
+def test_catalog_loader_maps_new_survey_taxonomy(tmp_path):
+    source = tmp_path / "2610.00001.yaml"
+    source.write_text(
+        """title: A New Loop Paper
+authors: [Ada Example]
+year: 2026
+published_date: '2026-10-01'
+venue: arXiv
+survey_section:
+  - architecture/hybrid
+  - applications/vision
+loop_topology: prelude-core-coda
+sharing: expert-routed
+depth_control: fixed
+claims: [param-efficiency]
+comparison: [iso-param]
+survey_core: true
+links:
+  arxiv: https://arxiv.org/abs/2610.00001
+"""
+    )
+    item = PaperRecord.from_yaml(source)
+    assert item.category == "designs"
+    assert item.foundation is True
+    assert item.survey_sections == ["architecture/hybrid", "applications/vision"]
+    assert item.mechanism_tags == ["prelude-core-coda", "expert-routed", "fixed"]
+    assert item.focus_tags == ["architecture/hybrid", "applications/vision"]
+    assert item.domain_tags == ["vision"]
+    assert item.claims == ["param-efficiency"]
+    assert item.comparison == ["iso-param"]
+
+
+def test_non_arxiv_publication_pages_resolve_to_pdf_urls():
+    item = record()
+    item.links = {"paper": "https://aclanthology.org/P17-2027/"}
+    assert item.pdf_url == "https://aclanthology.org/P17-2027.pdf"
+    item.links = {
+        "paper": "https://openaccess.thecvf.com/content/CVPR2026/html/Li_Example_CVPR_2026_paper.html"
+    }
+    assert item.pdf_url == "https://openaccess.thecvf.com/content/CVPR2026/papers/Li_Example_CVPR_2026_paper.pdf"
+    item.paper_id = "towards-looped-models-done-right-part-ii"
+    item.links = {"paper": "https://www.alphaxiv.org/pdf/2610.looped-models-fixed-points"}
+    assert item.pdf_url == "https://arxiv.org/pdf/2610.06833.pdf"
+    item.paper_id = "universal-speech-transformer"
+    item.links = {"paper": "https://www.isca-archive.org/interspeech_2020/zhao20i_interspeech.html"}
+    assert item.pdf_url == "https://www.isca-archive.org/interspeech_2020/zhao20i_interspeech.pdf"
 
 
 def test_marker_replacement_is_idempotent():

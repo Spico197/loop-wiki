@@ -1,9 +1,10 @@
 ---
 type: concept
-concept: "Input Injection"
+concept: "input injection"
 ---
 
-# Input Injection
+# input injection
 
-- [[Papers/2311.12424|Looped Transformers are Better at Learning Learning Algorithms]]
-- [[Papers/2604.11791|A Mechanistic Analysis of Looped Reasoning Language Models]]
+- [[Papers/1810.06682|Trellis Networks for Sequence Modeling]]
+- [[Papers/2211.09961|Path Independent Equilibrium Models Can Better Exploit Test-Time Computation]]
+- [[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]

@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Path Independence"
+concept: "path independence"
 ---
 
-# Path Independence
+# path independence
 
-- [[Papers/2502.05171|Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach]]
+- [[Papers/2211.09961|Path Independent Equilibrium Models Can Better Exploit Test-Time Computation]]

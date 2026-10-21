@@ -1,0 +1,392 @@
+{
+  "institutions": [
+    "原文未明确说明"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ruotong Yang",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Hongdong Zhu",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Qi Gao",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Yin Ma",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Hai Wei",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Kai Wen",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "Q-DEQ 将 DEQ 前向求解中的方向系数搜索改写为局部 QUBO 离散优化，并在定点求解后施加 W8A8 伪量化，在五个多变量时间序列数据集上以接近显式多层基线的 MSE 换取 1.80×–3.82× 参数压缩与 4.3×–12.8× 权重存储压缩。",
+  "research_problem": {
+    "text": "边缘部署要求预测模型参数存储紧凑且可用低位表示；DEQ 通过重复应用共享层获得隐式深度、降低显式堆叠的参数成本，但其常用的 Anderson 求解器在连续实数域搜索更新系数。本文追问：方向系数能否用离散变量表示并通过组合优化选择，从而把局部更新决策纳入低位/离散计算范式。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Their usual Anderson solver, however, searches for update coeficients in the continuous real domain. We propose Q-DEQ, which formulates local updates in DEQ forward solving as discrete optimization problems."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Deep Equilibrium Models (Bai et al., 2019)",
+      "approach": "用共享函数替代显式层堆叠，通过定点求解获得隐表示并用隐式微分计算梯度。",
+      "limitation": "本文未否定其建模方式，而是指出其常用 Anderson 求解器在连续实数域搜索系数，未涉及离散/低位更新决策。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Bai et al. [1] introduced DEQs, replacing explicit layer stacking with a shared function, obtaining hidden representations through fixed-point solving and computing gradients by implicit diferentiation."
+      }
+    },
+    {
+      "work": "Multiscale DEQ (Bai et al., 2020)",
+      "approach": "将 DEQ 结构扩展到图像分类与语义分割。",
+      "limitation": "原文仅作为共享计算模块可跨架构/任务迁移的证据引用，未指出具体不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2006.08656",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Multiscale DEQ [2] subsequently extended the structure to image classification and semantic segmentation."
+      }
+    },
+    {
+      "work": "DEQ 光流估计 (Bai et al., 2022)",
+      "approach": "用定点求解替代多步循环细化。",
+      "limitation": "原文仅作为共享计算模块跨任务有效的证据引用，未指出具体不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2204.08442",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Bai et al. [15] used fixed-point solving in optical flow estimation to replace multi-step recurrent refinement."
+      }
+    },
+    {
+      "work": "递归推理低位量化 (Ingolfsson et al., 2026)",
+      "approach": "研究递归推理中的低位量化与块级缩放。",
+      "limitation": "主要处理共享模块的权重/激活及量化误差在重复计算中的行为，未涉及求解器方向系数搜索的离散建模。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.16237",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Ingolfsson et al. [10] study low-bit quantization and block-level scaling in recursive reasoning"
+      }
+    },
+    {
+      "work": "LoopQ (Fang et al., 2026)",
+      "approach": "面向循环复用 Transformer 的轨迹感知量化。",
+      "limitation": "聚焦共享模块权重/激活的量化，未把求解器系数选择表述为离散组合优化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.16343",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Fang et al. [11] propose trajectory-aware quantization for recurrently reused Transformers"
+      }
+    },
+    {
+      "work": "边缘递归推理压缩比较 (Jim et al., 2026)",
+      "approach": "比较递归推理与边缘部署的低位方案。",
+      "limitation": "同样主要处理共享模块的权重/激活与量化误差传播，与本文的离散求解器阶段不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.26488",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Jim et al. [12] compare low-bit schemes for recursive reasoning and edge deployment."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "DEQ 定点建模：共享函数 F_θ 为单个 iTransformer Encoder-Layer，输入 x 在迭代中固定，并通过 LayerNorm(z+x) 重新注入以保持状态更新条件于原始输入；迭代在相对残差低于容差或达到最大迭代数时停止。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 DEQ: Fixed-Point Modeling",
+        "quote": "For time series forecasting, the shared function $F _ { \\theta }$ is a single iTransformer Encoder-Layer. The encoded input x is fixed across iterations."
+      }
+    },
+    {
+      "point": "Anderson 加速作为连续求解基线：每步保留最近 m 组状态与残差信息，在系数和为 1 的约束下最小化历史残差组合的 L2 范数。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 DEQ: Fixed-Point Modeling",
+        "quote": "This paper uses Anderson acceleration as the continuous solving baseline, maintaining at every step the most recent m sets of state and residual information: $$ \\min _ {\\alpha \\in \\mathbb {R} ^ {m}} \\left\\| \\sum_ {j} \\alpha_ {j} r ^ {(j)} \\right\\| _ {2} ^ {2} \\quad \\mathrm{s.t.} \\sum_ {j} \\alpha_ {j} = 1\\tag{2} $$ Anderson uses the mixing coeficients α to update the state through a combination of historical function values."
+      }
+    },
+    {
+      "point": "候选方向构造：由当前残差、历史残差、状态差与残差差构造 m 个候选方向 V；历史不足时用 Rademacher 随机方向填充。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 An Anderson-Inspired Local QUBO Solver",
+        "quote": "At step k, the current residual $r ^ { ( k ) } = F _ { \\theta } ( z ^ { ( k ) } , x ) - z ^ { ( k ) }$ , together with historical residu als, state diferences and residual diferences, is used to construct m candidate directions $V = [ v _ { 1 } , \\ldots , v _ { m } ]$ ."
+      }
+    },
+    {
+      "point": "局部二次残差模型：用有限差分近似各方向的方向导数 p_i，将更新后残差近似为 r^(k)+Σ a_i p_i，其平方范数给出关于系数 a 的二次目标 E(a)=½aᵀGa+hᵀa+const，其中 G 为 Gram 矩阵、h_i=⟨p_i,r^(k)⟩；每个 p_i 需额外一次 F_θ 前向。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 An Anderson-Inspired Local QUBO Solver",
+        "quote": "Estimating each $p _ { i }$ requires one additional evaluation of $F _ { \\theta }$ , adding m network forward computations per iteration."
+      }
+    },
+    {
+      "point": "二值编码与 QUBO/Ising 转化：每个连续系数用 8 位有界二进制码 a_i=offset_i+B_i·x_i 表示，主实验取 m=8、每系数 8 位，共 n=64 个二值变量；代入后得到 E(x)=xᵀQx+qᵀx+const，并利用 x_i²=x_i 合并对角项，再映射为 Ising 形式 H(s)=sᵀJs+bᵀs+const′。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 An Anderson-Inspired Local QUBO Solver",
+        "quote": "The main experiments take $m = 8$ and an 8-bit code per coeficient, which yields $n = 6 4$ binary variables in total."
+      }
+    },
+    {
+      "point": "离散后端求解：系数选择交给离散优化后端（主训练实验用 Kaiwu SA，CIM 单独评估），返回的二值配置解码为局部系数 a，用于组合候选方向更新 z，再在新状态上构造下一个局部问题。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 An Anderson-Inspired Local QUBO Solver",
+        "quote": "This formulation delegates coeficient selection to a discrete optimization backend. The returned binary configuration is decoded into local coeficients a"
+      }
+    },
+    {
+      "point": "W8A8 量化感知重前向：定点求解阶段保持连续精度以避免量化误差跨迭代累积；在近似定点处启用 W8A8 伪量化重前向，权重按通道对称量化、激活按张量对称量化，训练时使用直通估计器（裁剪范围内梯度视为恒等，范围外置零）。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 W8A8 Quantization-Aware Re-Forward Pass",
+        "quote": "We apply these operations at diferent stages: fixedpoint solving retains continuous precision to avoid accumulating quantization error across iterations, and W8A8 fake quantization is enabled for a re-forward pass at the approximate fixed point."
+      }
+    },
+    {
+      "point": "训练流程：每次迭代先由局部 QUBO 求解器在不记录梯度的情况下获得近似定点，再启用 W8A8 在该状态重算共享函数产生任务输出，最后通过 DEQ 隐式微分求解局部梯度方程（而非展开迭代历史）计算梯度。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 Training Procedure",
+        "quote": "Gradients are computed through the DEQ implicit diferentiation formulation, by solving the local gradient equation rather than unrolling the solver’s iteration history."
+      }
+    },
+    {
+      "point": "工程实现：提供一个与架构无关的可复用 PyTorch 插件，实现定点求解与量化编排流水线，前向/反向求解器可互换，可挂接到 iTransformer 之外的其它权重共享模型。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "A reusable, architecture-agnostic PyTorch plugin implementing this fixed-point solving and quantization-orchestration pipeline independently of the underlying network, with interchangeable forward and backward solvers, so the same discretesolving design can be attached to other weight-tied models beyond iTransformer."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "离散求解器不带来一致的精度损失：在 FP32 下用 Q-DEQ 替换 Anderson，Weather、ETTh2、ECL、Traffic 的 MSE 分别降低约 2.09%、0.13%、1.33%、0.40%，仅 ETTh1 上升 0.96%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 Ablation Study: Solver and Quantization",
+        "quote": "<table><tr><td>Dataset</td><td>Baseline</td><td>Anderson</td><td>Q-DEQ-FP32</td><td>Q-DEQ-INT8 (ours)</td><td>Gap between ours and baseline (MSE)</td></tr><tr><td>Weather</td><td> $0.1754 \\pm 0.0005/0.2157 \\pm 0.0005$ </td><td> $0.1773 \\pm 0.0022/0.2165 \\pm 0.0020$ </td><td> $0.1736 \\pm 0.0011/0.2135 \\pm 0.0004$ </td><td> $0.1753 \\pm 0.0004/0.2155 \\pm 0.0004$ </td><td> $-0.06\\%$ </td></tr><tr><td>ETTh1</td><td> $0.3866 \\pm 0.0009/0.4047 \\pm 0.0003$ </td><td> $0.3940 \\pm 0.0043/0.4084 \\pm 0.0029$ </td><td> $0.3978 \\pm 0.0034/0.4104 \\pm 0.0021$ </td><td> $0.3978 \\pm 0.0035/0.4105 \\pm 0.0022$ </t"
+      }
+    },
+    {
+      "point": "Q-DEQ-INT8 相对显式多层基线的 MSE 相对差在 −1.16% 到 +2.90% 之间，五个数据集上保持接近的预测精度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 Forecasting Accuracy",
+        "quote": "5 Experimental Results 5.1 Forecasting Accuracy (mean ± standard deviation over 3 seeds, forecasting horizon 96) <table><tr><td>Dataset</td><td>Baseline (MSE↓/MAE↓)</td><td>Q-DEQ-INT8 (ours)</td><td>Gap between ours and Baseline (MSE)</td></tr><tr><td>Weather</td><td>0.1754±0.0005 / 0.2157±0.0005</td><td>0.1753±0.0004 / 0.2155±0.0004</td><td>-0.06%</td></tr><tr><td>ETTh1</td><td>0.3866±0.0009 / 0.4047±0.0003</td><td>0.3978±0.0035 / 0.4105±0.0022</td><td>+2.90%</td></tr><tr><td>ETTh2</td><td>0.3013±0.0004 / 0.3508±0.0009</td><td>0.2978±0.0001 / 0.3499±0.0000</td><td>-1.16%</td></tr><tr><td>ECL<"
+      }
+    },
+    {
+      "point": "参数共享使参数量相对显式基线降低 1.80×–3.82×，且更换求解器不改变参数量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.3 Parameter Count and Storage Compression",
+        "quote": "Replacing explicit layers with a single shared layer reduces parameter counts by factors of 1.80×–3.82×."
+      }
+    },
+    {
+      "point": "W8A8 在 DEQ-Anderson 基础上进一步带来约 2.4×–3.4× 的静态存储压缩，两步合计相对显式基线压缩 4.30×–12.80×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.3 Parameter Count and Storage Compression",
+        "quote": "W8A8 then reduces the storage width of the quantized weights, providing a further static storage reduction of approximately 2.4×–3.4× relative to DEQ-Anderson."
+      }
+    },
+    {
+      "point": "同一 QUBO 问题可由 CPU SA 与 Kaiwu CIM 物理后端执行，下游预测高度一致，说明离散表示可跨组合优化后端迁移。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "5.4 Validation on the CIM Physical Solver Backend",
+        "quote": "The Kaiwu CIM backend handles the 64-variable QUBO instances used in this experiment and returns solutions that can be decoded for subsequent state updates."
+      }
+    },
+    {
+      "point": "局部离散求解器可迁移到不同权重共享 Transformer 架构：在 Willow ObjectClass 图匹配任务上，四种配置平均匹配精度在 0.974–0.980 之间。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "Appendix: Solver Validation on a Graph Matching Task",
+        "quote": "In this run from a shared initialization checkpoint, mean matching accuracy ranges from 0.974 to 0.980 across the four configurations: 0.9796 for Baseline, 0.9780 for DEQ- Anderson, 0.9743 for Q-DEQ-FP32 and 0.9781 for Q-DEQ-INT8."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "五个多变量长序列预测基准 Weather、ETTh1、ETTh2、ECL、Traffic，输入长度 96、预测长度 96，iTransformer 骨干，3 个随机种子；对比显式多层基线、Anderson DEQ、Q-DEQ-FP32、Q-DEQ-INT8 四组配置。",
+      "result": "Q-DEQ-INT8 相对基线 MSE 差为 Weather −0.06%、ETTh1 +2.90%、ETTh2 −1.16%、ECL +0.68%、Traffic +1.42%；最大增幅出现在 ETTh1。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1 Forecasting Accuracy",
+        "quote": "MSE increases by 0.68%, 1.42% and 2.90% on ECL, Trafic and ETTh1, respectively."
+      }
+    },
+    {
+      "setting": "求解器与量化消融：在 FP32 下比较 Anderson 与 Q-DEQ，再比较 Q-DEQ-FP32 与 Q-DEQ-INT8。",
+      "result": "Q-DEQ-FP32 在四个数据集上 MSE 低于 Anderson、ETTh1 略高；加入 W8A8 后 Weather MSE 上升约 0.98%、ECL 约 0.07%、Traffic 约 0.20%，ETTh1/ETTh2 在报告精度下不变。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 Ablation Study: Solver and Quantization",
+        "quote": "Adding W8A8 increases MSE relative to Q-DEQ-FP32 by approximately 0.98% on Weather, 0.07% on ECL and 0.20% on Trafic. ETTh1 and ETTh2 remain unchanged at the reported precision."
+      }
+    },
+    {
+      "setting": "参数量与静态权重存储测量：显式基线 vs 共享单层 DEQ vs Q-DEQ-INT8。",
+      "result": "参数量压缩 1.80×（ETTh2）至 3.82×（Traffic）；权重存储压缩 4.30×（ETTh2）至 12.80×（Traffic）。",
+      "evidence": {
+        "page": 10,
+        "section": "5.3 Parameter Count and Storage Compression",
+        "quote": "Together, these two steps reduce weight storage by factors of 4.30×–12.80× relative to the explicit baseline."
+      }
+    },
+    {
+      "setting": "CIM 物理后端验证：固定训练检查点，对同一 QUBO 问题分别用 CPU SA 与 Kaiwu CIM 云物理求解器做局部优化，每个后端一次运行。",
+      "result": "ETTh1、ECL、Traffic 的 MSE/MAE 在报告精度下完全一致；Weather MSE 相同、MAE 差 0.0001；ETTh2 MSE 相对差 0.11%、MAE 相对差 0.24%。",
+      "evidence": {
+        "page": 11,
+        "section": "5.4 Validation on the CIM Physical Solver Backend",
+        "quote": "Weather has the same MSE and an MAE diference of 0.0001, while ETTh2 has relative diferences of 0.11% in MSE and 0.24% in MAE."
+      }
+    },
+    {
+      "setting": "多预测长度：在 96 之外增加 192 与 336，每个长度一次运行，观察 Q-DEQ-INT8 与显式基线的 MSE 差距。",
+      "result": "96→192 时五数据集平均相对 MSE 差距约 0.5%；到 336 时 Q-DEQ-INT8 在全部五个数据集上 MSE 均高于基线，平均差距约 2.1%。",
+      "evidence": {
+        "page": 11,
+        "section": "5.5 Multiple Forecasting Horizons",
+        "quote": "At 336, Q-DEQ-INT8 has higher MSE than the baseline on all five datasets, and the average gap grows to approximately 2.1%."
+      }
+    },
+    {
+      "setting": "附录图匹配验证：NMT 风格权重共享 Transformer 解码器（自注意力、交叉注意力、MLP），Willow ObjectClass 五类关键点匹配，四种配置均从同一显式多层基线检查点出发，单次训练与评估。",
+      "result": "平均匹配精度 Baseline 0.9796、DEQ-Anderson 0.9780、Q-DEQ-FP32 0.9743、Q-DEQ-INT8 0.9781；Duck 类别精度在 0.9148–0.9388 之间。",
+      "evidence": {
+        "page": 13,
+        "section": "Appendix: Solver Validation on a Graph Matching Task",
+        "quote": "In this run from a shared initialization checkpoint, mean matching accuracy ranges from 0.974 to 0.980 across the four configurations: 0.9796 for Baseline, 0.9780 for DEQ-Anderson, 0.9743 for Q-DEQ-FP32 and 0.9781 for Q-DEQ-INT8."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "当前定点迭代、候选方向构造与局部导数估计仍使用连续精度，QUBO 耦合系数与偏置也以浮点提交给优化后端；在 MCU/FPGA/边缘 SoC 上部署需把这些计算与离散求解整合为一个系统。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Future Work",
+        "quote": "The current fixed-point iteration, candidate direction construction and local derivative estimation use continuous precision; QUBO coupling coeficients and biases are also submitted to the optimization backend in floating point."
+      }
+    },
+    {
+      "point": "尚未测量延迟、功耗与运行时内存，无法说明 QUBO 构造、后端求解、数据传输与整体推理各阶段对部署成本的贡献。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Future Work",
+        "quote": "Measuring latency, power consumption and runtime memory for QUBO construction, backend solving, data transfer and overall inference would show how each stage contributes to deployment cost."
+      }
+    },
+    {
+      "point": "评估停留在任务级预测误差，缺少收敛率、最终相对残差与平均迭代次数等求解器级指标，因而无法解释数据集间差异（包括预测长度 336 时更大的精度差距）。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Future Work",
+        "quote": "Forecasting error measures task performance, while convergence rate, final relative residual and average iteration count can help explain the solving process."
+      }
+    },
+    {
+      "point": "CIM 实验每个后端仅一次运行，未做固定检查点与输入下的重复实验，也未比较目标值、解一致性与求解延迟。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Future Work",
+        "quote": "Repeated CIM experiments with a fixed checkpoint and inputs, together with comparisons of objective values, solution agreement and solving latency, would further characterize the behavior of the two backends."
+      }
+    },
+    {
+      "point": "精度差距随预测长度增大而扩大，作者明确表示其来源需要进一步考察求解器行为。",
+      "evidence": {
+        "page": 11,
+        "section": "5.5 Multiple Forecasting Horizons",
+        "quote": "The accuracy gap thus widens for the longest window in this experiment; understanding its source requires further examination of solver behavior."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主实验仅覆盖五个多变量预测数据集与 iTransformer 骨干，图匹配附录也仅单次运行，跨架构与跨任务的泛化证据有限。",
+    "Wiki 推断：CIM 验证只涉及 64 变量规模的 QUBO 实例，更大规模问题在物理后端上的可扩展性未被检验。",
+    "Wiki 推断：存储压缩数字为静态权重存储口径，未包含激活、优化器状态或运行时内存，不能直接等同于端到端部署占用。",
+    "Wiki 推断：多预测长度实验每个长度仅一次运行，336 长度下精度差距扩大的结论缺少方差信息。"
+  ],
+  "concepts": [
+    "Deep Equilibrium Models",
+    "QUBO",
+    "Simulated Annealing",
+    "Coherent Ising Machine",
+    "W8A8 Quantization",
+    "iTransformer"
+  ],
+  "research_questions": [
+    "DEQ 前向求解中的方向系数搜索能否用离散二值变量表示并转化为 QUBO 求解？",
+    "用局部 QUBO 求解器替换 Anderson 加速后，时间序列预测精度与参数/存储效率如何权衡？",
+    "同一离散局部问题能否在 CPU SA 与 CIM 物理后端上得到一致的下游预测？"
+  ],
+  "study_questions": [
+    "Q-DEQ 如何从当前残差与历史信息构造候选方向，并把系数选择写成 QUBO？",
+    "为什么 W8A8 量化被放在定点求解之后的重前向阶段，而不是在迭代过程中逐步量化？",
+    "在什么条件下 Q-DEQ 相对显式基线的精度差距会扩大，现有实验能支持多强的结论？"
+  ],
+  "audit_notes": [
+    "作者单位：原文仅列出六位作者姓名，未给出任何单位信息，卡片中 institutions 与各 author_affiliations 均保持“原文未明确说明”/not_stated，未做映射修正。",
+    "未发现无法由原文支持的事实性内容：one_sentence、research_problem、method、advantages、experiments、author_limitations 的 evidence 均可在原文对应页码与章节找到。",
+    "related_work 中 limitation 的 claim_origin 均为 paper_authors，但原文对 Multiscale DEQ、DEQ 光流、Ingolfsson、LoopQ、Jim 等仅作引用性描述，未明确评价其不足；卡片已用“原文仅作为……引用，未指出具体不足”表述，未将不足归为作者评价，保持可审计。",
+    "wiki_limitations 四条均标注“Wiki 推断”，属于基于所给证据的跨论文/跨实验比较，未混入原文事实。",
+    "未增加原文外信息，未修改任何 evidence 的页码、章节与引文。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,367 @@
+{
+  "institutions": [
+    "Meta"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Nux Li",
+      "institutions": [
+        "Meta"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "该论文诊断出循环 Transformer 训练后量化的两种失效模式——非残差循环入口层的反馈暴露与仅用 step-0 激活构建 GPTQ Hessian 造成的校准盲区，并提出沿循环轨迹累积 Hessian 的轨迹校准，在七个循环架构的九个检查点上同时优于一步 GPTQ 与 RTN。",
+  "research_problem": {
+    "text": "循环 Transformer 在多个循环步复用同一权重，使低比特量化极具吸引力；但作者发现标准训练后量化在循环模型上会出现单次前向模型没有的失效：per-channel INT4 在 Huginn-3.5B 上把 GSM8K 精确匹配从 bf16 的 34% 降到 0%，而分组 INT4 下一步 GPTQ 在九个检查点中的五个上还不如 round-to-nearest。论文要回答两个问题：量化误差从循环的哪个位置进入，以及校准看到了哪些状态。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We identify two distinct failure modes of standard post-training quantization."
+    }
+  },
+  "related_work": [
+    {
+      "work": "GPTQ 等单次前向 PTQ 方法",
+      "approach": "用一次前向的校准激活构建逐层 Hessian 代理 H=X^T X，逐列舍入以最小化 Hessian 加权重构误差。",
+      "limitation": "在循环模型中 step-0 Hessian 会漏掉后续循环步才激活的方向，导致一步 GPTQ 在五个检查点上不如 RTN。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background",
+        "quote": "GPTQ (Frantar et al., 2022) rounds weights column by column to minimize ∥XW ⊤−X ˆW ⊤∥2 F , where each row of X is a calibration activation and H = X⊤X is the per-layer Hessian proxy."
+      }
+    },
+    {
+      "work": "AWQ",
+      "approach": "按激活幅度重缩放通道，不使用 Hessian 代理。",
+      "limitation": "对校准步不敏感，但 step-0 AWQ 相对 RTN 仅提升 0.06 PPL，与标准 LLM 上的增益相当，无法利用 Hessian 求解器所利用的协方差子空间。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "Method dependence",
+        "quote": "0.29 for GPTQ), but step-0 AWQ improves by only 0.06 PPL over RTN with the same asymmetric quantizer, comparable to AWQ’s 0.01–0.18 PPL gains on standard LLMs at the same precision (Lin et al., 2024) (Appendix Table 13)."
+      }
+    },
+    {
+      "work": "QuIP# / SpinQuant / SmoothQuant",
+      "approach": "用正交变换或通道缩放处理离群值，通常采用单次前向校准。",
+      "limitation": "QuIP# 的 Hadamard 旋转是正交且保秩的，不能恢复 H 中缺失的方向；这些方法一般使用单次前向而非循环条件化校准。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "7 Related Work",
+        "quote": "QuIP#’s Hadamard rotation is orthogonal and rank-preserving, so it does not restore missing directions in H (Appendix Table 12)."
+      }
+    },
+    {
+      "work": "Q-Diffusion / AdaTSQ",
+      "approach": "在去噪时间步上采样校准数据，或使用时间步相关的激活策略与时间加权校准。",
+      "limitation": "针对递归生成去噪轨迹上的激活漂移；循环 Transformer 由同一算子生成并处理后续状态，step-0 Hessian 仍可能漏掉部署时使用的方向。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background",
+        "quote": "Both address activation shifts along recursively generated denoising trajectories."
+      }
+    },
+    {
+      "work": "Quamba",
+      "approach": "为选择性状态空间模型给出量化误差界，假设转移矩阵 A 未被扰动。",
+      "limitation": "本文的 IIR 与 Mamba 控制实验直接扰动转移本身，说明该假设不覆盖反馈暴露的情形。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "7 Related Work",
+        "quote": "Quamba’s contractive-LTI bound assumes an unperturbed A (Chiang et al., 2025)."
+      }
+    },
+    {
+      "work": "Hyperloop Transformers",
+      "approach": "在一次 weight-only INT4 实验中跨循环累积 GPTQ Hessian。",
+      "limitation": "没有 step-0 对比，也没有子空间分析。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21254",
+      "evidence": {
+        "page": 9,
+        "section": "7 Related Work",
+        "quote": "In one weight-only INT4 experiment, it accumulates GPTQ Hessians across loops without a step-0 comparison or subspace analysis (Zeitoun et al., 2026)."
+      }
+    },
+    {
+      "work": "LoopQ",
+      "approach": "把失效归因于循环相关分布、状态复用与递归误差，学习循环相关尺度与变换、转移适配器，并在 W4A4/W4A8 下做 logit/隐状态蒸馏。",
+      "limitation": "本文用秩与子空间测量以及受控干预把机制分开，指出其未做这种因果分离。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.16343",
+      "evidence": {
+        "page": 9,
+        "section": "7 Related Work",
+        "quote": "Our causal analysis separates the mechanisms."
+      }
+    },
+    {
+      "work": "ResNet 路径集成分析（Veit et al., 2016）",
+      "approach": "用路径计数论证残差网络对测试时删除层的容忍性。",
+      "limitation": "该论证是前馈的，每个残差块在任一路径上至多出现一次；循环模型中同一权重扰动在每一步都作用于循环状态，路径计数无法描述其效应如何跨循环演化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background",
+        "quote": "In a looped model, the same weight perturbation acts on the recurrent state at every step, so this path-counting argumen does not describe how its efect evolves across recurrence."
+      }
+    },
+    {
+      "work": "单调 DEQ 量化理论（Li et al., 2026）",
+      "approach": "在认证的单调性裕度下界定算子扰动后的收敛性。",
+      "limitation": "本文研究的检查点不附带此类证书。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background",
+        "quote": "The checkpoints studied here come with no such certificate."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "反馈暴露：把循环步写成 s_{t+1}=R_θ(s_t,e,c_t)，Huginn 与 R-Llama 的循环经过一个非残差适配器，量化误差没有恒等路径绕行，会在后续步被反复反馈；核心块因含 (I+∂F_i/∂x) 的加性恒等路径而受保护。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Feedback Exposure and the Identity Path",
+        "quote": "We call a perturbation feedback-exposed when it acts on the recurrent state without an identity path around it."
+      }
+    },
+    {
+      "point": "受控注入：分别量化适配器与核心，并用 λ 控制前一步状态误差进入适配器的比例（λ=0 去除先前误差，λ=1 为普通量化 rollout）。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Controlled Injection",
+        "quote": "Removing prior error raises final-step agreement from 10.4% to 69.2%."
+      }
+    },
+    {
+      "point": "恒等旁路控制：固定状态与适配器权重，在适配器周围加入 s 的恒等通道，比较 bf16 与 INT4 单步变化的差异。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Feedback Exposure and the Identity Path",
+        "quote": "The bypass reduces the RMS diference between the bf16 and INT4 one-step changes by 37.4% (41.7% after normalizing each diference by its bf16 response magnitude; Appendix K)."
+      }
+    },
+    {
+      "point": "校准盲区：一步 GPTQ 用 step-0 激活构建 H_0，对 10,560 维适配器输入只有 43 维超过 10^-3 λ_max 阈值，后续循环步激活的方向几乎未被加权。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Calibration Blindness from Step-0 Hessians",
+        "quote": "Layer Dimension 1-step rank 1-step % 32-step rank Gain Adapter 10,560 43 0.41% 335 7.8× Core Wqkv (avg) 5,280 ∼1,050 20% ∼1,450 1.3× mlp.proj (block 3) 17,920 65 0.36% 89 1.4× Of 10,560 adapter input dimensions, only 43 exceed the 10−3λmax threshold in H0."
+      }
+    },
+    {
+      "point": "轨迹校准：把部署期重构代理写成 Σ_t tr(ΔW H_t ΔW^T)=tr(ΔW H_deploy ΔW^T)，沿完整 rollout 累积 Hessian 后再做 GPTQ 列补偿。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Trajectory Calibration",
+        "quote": "5 Trajectory Calibration Instead of calibrating at step 0 alone, we accumulate the Hessian across the full rollout."
+      }
+    },
+    {
+      "point": "用每步 Jacobian 的局部谱半径 ρ 作为一阶稳定性诊断，并用 IIR 滤波器与 Mamba 状态空间模型作为 Transformer 之外的对照。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background",
+        "quote": "We use the local spectral radius ρ of the per-step Jacobian ∂st+1/∂st as a first-order stability diagnostic; ρ > 1 indicates linearized amplification in some direction."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在全部九个检查点上，轨迹校准同时优于一步 GPTQ 与 RTN，并在 Huginn 上恢复到 bf16 级精度（35.0% vs bf16 34.9%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "6.1 Performance Recovery",
+        "quote": "Trajectory calibration improves every row: Huginn returns to bf16-level accuracy, and the others close 17–96% of the 7"
+      }
+    },
+    {
+      "point": "把循环 PTQ 的失效拆成两个可独立检验的机制：反馈暴露回答误差从哪进入循环，校准盲区回答校准看到哪些状态。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "These mechanisms are independent."
+      }
+    },
+    {
+      "point": "反馈暴露不限于 Transformer：IIR 滤波器中量化 A 在 10 比特及以下使至少一个极点移出单位圆，而量化 B、C、D 在所有测试精度下极点不变。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Feedback Exposure and the Identity Path",
+        "quote": "Quantizing A moves at least one pole outside the unit circle in all 4 tested Butterworth, Chebyshev, and elliptic filters at 10 bits or below; quantizing B, C, D leaves every pole unchanged across all 6 tested precisions (Appendix M)."
+      }
+    },
+    {
+      "point": "轨迹校准不改变推理图，可用 Marlin W4A16 内核部署，在 A100 上取得 1.21× 中位延迟加速与 3.80× 权重体积缩减。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "6.2 Real-Kernel Evaluation",
+        "quote": "On a single NVIDIA A100 at batch size 1, median eager latency for a 32-step Huginn forward on a 7-token prompt is 303.9 ms in bf16 and 250.9 ms with the Marlin W4A16 kernel (g=128), a 1.21× speedup (paired-bootstrap 95% CI, 1.20–1.23×)."
+      }
+    },
+    {
+      "point": "标准敏感性指标（随机输入扰动、Hessian 迹）无法解释适配器/核心的不对称，本文的消融敏感性排序能定位最危险的投影。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Controlled Injection",
+        "quote": "In Huginn’s grouped-INT4 single-projection ablation, the adapter causes the most damage, although small random input perturbations rank it last and Hessian trace ranks it third (Appendix Table 16)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "九个检查点、七个循环架构（Huginn-3.5B、R-Llama-1.4B、Ouro-1.4B/2.6B、LoopFormer-278M、Parcae-140M/1.3B、PonderPythia-2.8B、Nanbeige4.2-3B-Base），模拟分组 INT4（g=128），基线为 RTN 与一步 GPTQ。",
+      "result": "一步 GPTQ 在五个检查点上不如 RTN（LoopFormer 差 10.81 PPL）；轨迹校准改善每一行，闭合 RTN 到基线的 17%–102% 差距。",
+      "evidence": {
+        "page": 7,
+        "section": "6.1 Performance Recovery",
+        "quote": "One-step GPTQ underperforms RTN on five checkpoints; on LoopFormer, the deficit is 10.81 PPL."
+      }
+    },
+    {
+      "setting": "Huginn-3.5B 受控注入，50 个 GSM8K 提示，per-channel INT4。",
+      "result": "仅量化适配器时最终步 top-1 一致率 10.5%，仅量化 16 个核心投影为 87.9%，两者都量化为 10.6%；λ=0 去除先前状态误差后一致率升至 69.2%。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Controlled Injection",
+        "quote": "Adapter-only INT4 drops final-step agreement with bf16 to 10.5%, whereas quantizing all 16 core projections leaves 87.9% (Figure 1a)."
+      }
+    },
+    {
+      "setting": "Huginn 全量 GSM8K 测试集（n=1,319，8-shot 贪心），分组 INT3 压力测试。",
+      "result": "精确匹配从一步 GPTQ 的 5.84% 升到全轨迹校准的 20.70%，RTN 为 8.11%，等行数轨迹校准为 17.44%。",
+      "evidence": {
+        "page": 9,
+        "section": "Additional bit widths",
+        "quote": "On the full GSM8K test set at grouped INT3, exact match rises from 5.84% with one-step GPTQ to 20.70% with full-trajectory calibration."
+      }
+    },
+    {
+      "setting": "Huginn 校准视野扫描（100 例 GSM8K），N_cal ∈ {1,8,32}。",
+      "result": "精确匹配在 N_cal=1 与 8 时为 25%，N_cal=32 时为 30%，RTN 为 28%，bf16 为 32%。",
+      "evidence": {
+        "page": 7,
+        "section": "Calibration horizon",
+        "quote": "Exact-match accuracy is 25% at Ncal=1 and 8, then 30% at Ncal=32, compared with 28% for RTN and 32% for bf16 (Figure 3)."
+      }
+    },
+    {
+      "setting": "Mamba-2.8B 与 Mamba-130M 的 SSM 分量扰动（INT4 FakeQuant 与范数匹配高斯噪声）。",
+      "result": "量化 A_log 时中位 d_32/d_8 比值在 2.8B 上为 1.30–1.71；out_proj 因位于扫描之后，SSM 状态散度为零。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Feedback Exposure and the Identity Path",
+        "quote": "Under symmetric INT4 round-to-nearest on A_log, the ratio of median d32 to median d8 ranges from 1.30 to 1.71 across 5 perturbed layers and 10 prompts."
+      }
+    },
+    {
+      "setting": "四种 IIR 滤波器（Butterworth、Chebyshev I 4/6 阶、Elliptic），六种比特宽度。",
+      "result": "量化 A 在 10 比特及以下使至少一个极点移出单位圆；量化 B、C、D 在所有精度下极点不变。",
+      "evidence": {
+        "page": 22,
+        "section": "M IIR Filter Experimental Details",
+        "quote": "|z|max is the largest pole magnitude; rows with A-quant stable?"
+      }
+    },
+    {
+      "setting": "单张 A100、batch size 1、7 token 提示的 32 步 Huginn 前向，Marlin W4A16 内核（g=128）。",
+      "result": "bf16 中位延迟 303.9 ms，Marlin 250.9 ms，1.21× 加速（95% CI 1.20–1.23×）；权重从 3.27 GB 降到 0.86 GB。",
+      "evidence": {
+        "page": 9,
+        "section": "6.2 Real-Kernel Evaluation",
+        "quote": "On a single NVIDIA A100 at batch size 1, median eager latency for a 32-step Huginn forward on a 7-token prompt is 303.9 ms in bf16 and 250.9 ms with the Marlin W4A16 kernel (g=128), a 1.21× speedup (paired-bootstrap 95% CI, 1.20–1.23×)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "评估只覆盖最多 4.17B 参数的九个检查点。",
+      "evidence": {
+        "page": 10,
+        "section": "8 Conclusion",
+        "quote": "Our evaluation covers nine checkpoints up to 4.17B parameters."
+      }
+    },
+    {
+      "point": "轨迹校准并不总能恢复全精度性能。",
+      "evidence": {
+        "page": 10,
+        "section": "8 Conclusion",
+        "quote": "Trajectory calibration does not always recover full-precision performance, and rank gain alone does not predict recovery magnitude."
+      }
+    },
+    {
+      "point": "秩增益本身不能预测恢复幅度。",
+      "evidence": {
+        "page": 10,
+        "section": "8 Conclusion",
+        "quote": "Trajectory calibration does not always recover full-precision performance, and rank gain alone does not predict recovery magnitude."
+      }
+    },
+    {
+      "point": "逐层代理与 GPTQ 都独立处理各层，冻结轨迹代理丢弃了跨步耦合项，因此小的代理增益不一定转化为更低的模型级困惑度。",
+      "evidence": {
+        "page": 26,
+        "section": "P Step-Window Ablation",
+        "quote": "The per-layer sum ignores this coupling, so small proxy gains need not translate into lower model-level perplexity."
+      }
+    },
+    {
+      "point": "恒等旁路实验改变了 bf16 rollout（最终步 token 一致率 10.82%），因此只支持局部结构性结论。",
+      "evidence": {
+        "page": 21,
+        "section": "K Jacobian Measurement Details",
+        "quote": "Because the untrained bypass changes the bf16 rollout (10.82% final-step token agreement), this experiment supports only the local structural claim."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主表恢复实验使用模拟的分组 INT4 FakeQuant，真实内核只在一个检查点（Huginn）与一种内核（Marlin W4A16）上验证，其他架构的部署收益未被直接测量。",
+    "Wiki 推断：反馈暴露的因果证据主要来自 Huginn 与 R-Llama 的适配器结构，Ouro、LoopFormer 等无适配器架构只通过轨迹校准间接评估，未做同等强度的受控注入。",
+    "Wiki 推断：Mamba 实验只测分量散度而非 step-0 Hessian 秩扫描，因此校准盲区结论未在 SSM 上验证。",
+    "Wiki 推断：skip-0 消融显示排除 step 0 的效果依赖架构（Ouro-2.6B 与 Parcae-1.3B 改善，LoopFormer 与 Ouro-1.4B 变差），说明全累积并非对所有架构都是最优校准窗口。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Post-Training Quantization",
+    "GPTQ",
+    "Feedback Exposure",
+    "Calibration Blindness",
+    "Trajectory Calibration"
+  ],
+  "research_questions": [
+    "循环 Transformer 上标准训练后量化的失效来自哪里？",
+    "为什么一步 GPTQ 在循环模型上会不如 round-to-nearest？",
+    "沿循环轨迹累积 Hessian 能否恢复量化损失？"
+  ],
+  "study_questions": [
+    "什么是反馈暴露？为什么非残差适配器上的量化误差比残差核心更危险？",
+    "step-0 Hessian 的秩缺陷如何导致 GPTQ 把舍入误差推向部署时才使用的方向？",
+    "轨迹校准的代理目标与一步 GPTQ 的目标有何区别，其收益在哪些架构上更明显、哪些上不明显？"
+  ],
+  "audit_notes": [
+    "修正 experiments[0].evidence：原引文 'One-step GPTQ underperforms RTN on five checkpoints' 未在 page 8 验证；改为 page 7 的完整原文 'One-step GPTQ underperforms RTN on five checkpoints; on LoopFormer, the deficit is 10.81 PPL.'",
+    "作者单位映射核对：原文 page 1 明确 Nux Li 属 Meta，映射正确，未改动。",
+    "其余事实性内容（数字、引文、claim_origin、basis）均可在原文对应页找到支持，未做增删。"
+  ],
+  "audit_issues": []
+}

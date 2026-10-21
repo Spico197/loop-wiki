@@ -1,0 +1,317 @@
+{
+  "institutions": [
+    "Department of Electrical Engineering and Computer Sciences, University of California at Berkeley",
+    "Tsinghua-Berkeley Shenzhen Institute, Tsinghua University",
+    "Department of Computer Science and Technology, Tsinghua University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Fangda Gu",
+      "institutions": [
+        "Department of Electrical Engineering and Computer Sciences, University of California at Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Heng Chang",
+      "institutions": [
+        "Tsinghua-Berkeley Shenzhen Institute, Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenwu Zhu",
+      "institutions": [
+        "Department of Computer Science and Technology, Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Somayeh Sojoudi",
+      "institutions": [
+        "Department of Electrical Engineering and Computer Sciences, University of California at Berkeley",
+        "Tsinghua-Berkeley Shenzhen Institute, Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Laurent El Ghaoui",
+      "institutions": [
+        "Department of Electrical Engineering and Computer Sciences, University of California at Berkeley",
+        "Tsinghua-Berkeley Shenzhen Institute, Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "IGNN 将图节点表示定义为带 Perron-Frobenius 良定性条件的隐式不动点方程解，并用隐式微分与投影梯度下降训练，从而在长程依赖任务上优于有限层 GNN。",
+  "research_problem": {
+    "text": "现有卷积 GNN 通过 T 次聚合只能捕获 T 跳以内的关系，而循环 GNN 虽可迭代至收敛，却受保守收敛条件与复杂训练流程限制，难以实用；本文要解决循环 GNN 的评估与训练问题，并扩展到异质网络。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Due to the ﬁnite nature of the underlying recurrent structure, current GNN methods may struggle to capture long-range dependencies in underlying graphs."
+    }
+  },
+  "related_work": [
+    {
+      "work": "卷积 GNN（GCN、GAT、SGC 等）",
+      "approach": "执行有限 T 次图卷积聚合，每次使用不同权重参数。",
+      "limitation": "无法发现距离超过 T 跳的依赖；加深层数又会遭遇过平滑。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "However, despite their simplicity, these computation strategies cannot discover the dependency with a range longer than T-hops away from any given node."
+      }
+    },
+    {
+      "work": "循环 GNN（Gori et al. 2005；FDGNN；SSE）",
+      "approach": "共享权重迭代图聚合直至收敛，或用部分训练与近似训练。",
+      "limitation": "保守的收敛条件与复杂训练流程限制实际使用，且多数方法无法利用多图信息或适应异质网络。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Conservative convergence conditions and sophisticated training procedures have limited the use of these methods in practice, and outweighed the performance beneﬁts of capturing the long-range dependency."
+      }
+    },
+    {
+      "work": "隐式模型（Deep Equilibrium Models；Implicit Deep Learning）",
+      "approach": "输出由某个子问题的解隐式决定，如序列建模中的不动点均衡。",
+      "limitation": "原文未明确说明其在图结构数据上的具体不足，仅作为 IGNN 的框架来源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Recent works (Bai et al., 2019) demonstrate the potential of implicit models in sequence modeling, physical engine (de Avila Belbute-Peres et al., 2018) and many others (Chen et al., 2018; Amos et al., 2018).(El Ghaoui et al., 2020) proposes a general implicit framework with the prediction rule based on the solution of a ﬁxed-point equilibrium equation and discusses the well-posedness of the implicit prediction rule."
+      }
+    },
+    {
+      "work": "过平滑相关方法（GCNII、DropEdge）",
+      "approach": "通过改进深层卷积 GNN 结构缓解节点表示不可区分的问题。",
+      "limitation": "仍属卷积式有限迭代，在长链任务上随链长增加表现不及 IGNN。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 21,
+        "section": "E.5 Over-smoothness",
+        "quote": "We observe that IGNN consistently outperforms both GCNII and DropEdge as the chains gets longer."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将节点表示 X 定义为不动点方程 X = φ(WXA + b_Ω(U)) 的解，预测为 Ŷ = f_Θ(X)，等价于无限次聚合。",
+      "evidence": {
+        "page": 17,
+        "section": "4 Implicit Graph Neural Networks",
+        "quote": "∇W L = ∇ZL A⊤X⊤, ∇ωL = ∂bΩ(U) ∂ω , ∇ZL , ∇uL = ∂bΩ(U) ∂u , ∇ZL ."
+      }
+    },
+    {
+      "point": "用 Perron-Frobenius 理论给出良定性充分条件：对 CONE 激活，若 λ_pf(|A^⊤⊗W|) < 1，则解存在唯一且可由迭代得到。",
+      "evidence": {
+        "page": 5,
+        "section": "Theorem 4.1",
+        "quote": "Then, (W, A) is well-posed for any such φ if λpf(|A⊤⊗W|) < 1."
+      }
+    },
+    {
+      "point": "训练时改用可投影的凸条件 ‖W‖_∞ < λ_pf(A)^{-1}，并证明对正齐次激活它与 PF 条件等价（可线性重缩放）。",
+      "evidence": {
+        "page": 6,
+        "section": "Theorem 4.3",
+        "quote": "For an IGNN (fΘ, W, A, bΩ, φ) where (W, A) satisﬁes the PF sufﬁcient condition for well-posedness, namely λpf(|W|) < λpf(A)−1, there exists a linearly-rescaled equivalent IGNN ( ˜ fΘ, W ′, A, ˜bΩ, φ) with ∥W ′∥∞< λpf(A)−1 that gives the same output ˆY as the original IGNN for any input U."
+      }
+    },
+    {
+      "point": "用隐式微分得到精确梯度，梯度本身满足一个与前向方程相似的不动点方程，可用迭代求解。",
+      "evidence": {
+        "page": 17,
+        "section": "4.3 Training of IGNN",
+        "quote": "∂⃗X · ∂⃗X The equation (22) can be simpliﬁed as follows, ∂⃗X ∂⃗Z = (I −J)−1 ˜D, (23) J = ∂φ \u0010 (A⊤⊗W) ⃗X + −−−→ bΩ(U) \u0011 ∂⃗X = ˜D(A⊤⊗W), where ˜D = ∂φ(⃗Z) ∂⃗Z = diag \u0010 φ′ \u0010 (A⊤⊗W) ⃗X + −−−→ bΩ(U) \u0011\u0011 ."
+      }
+    },
+    {
+      "point": "训练采用投影梯度下降，每步后将 W 投影回凸约束集，投影可按行分解为 L1 球投影。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Training of IGNN",
+        "quote": "Due to the norm constraint introduced for well-posedness, each update to W requires a projection step (See Section 4.1)."
+      }
+    },
+    {
+      "point": "扩展到异质网络：对每种关系 i 使用 W_i、A_i、U_i，条件为 λ_pf(Σ_i |A_i^⊤⊗W_i|) < 1，训练时用 Σ_i ‖A_i‖_1‖W_i‖_∞ ≤ κ < 1。",
+      "evidence": {
+        "page": 5,
+        "section": "Theorem 4.2",
+        "quote": ", N) is well-posed for any such φ if λpf \u0010PN i=1 |A⊤ i ⊗Wi| \u0011 < 1."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "以不动点解作为表示，可捕获全图范围的长程依赖，而非限于 T 跳。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "4 Implicit Graph Neural Networks",
+        "quote": "Thus, the final representation potentially contains information from all neighbors in the graph."
+      }
+    },
+    {
+      "point": "只维护当前状态 X，无需保存中间层表示，内存高效。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "4 Implicit Graph Neural Networks",
+        "quote": "Another notable beneﬁt of the framework is that it is memory-efﬁcient in the sense that it only maintains one current state X without other intermediate representations."
+      }
+    },
+    {
+      "point": "在合成 Chains 长链任务上，IGNN 在更长链上优于 SSE，而 T=2 的 GCN/SGC/GAT 失效。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5 Numerical Experiment",
+        "quote": "We show in Figure 1 that IGNN and SSE (Dai et al., 2018) both capture the long-range dependency with IGNN offering a better performance for longer chains, while ﬁnite-iterating convolutional GNNs with T = 2, including GCN (Kipf and Welling, 2016), SGC (Wu et al., 2019a) and GAT (Veliˇckovi´c et al., 2017), fail to give meaningful predictions when the chains become longer."
+      }
+    },
+    {
+      "point": "在 PPI 节点分类上取得 97.6 Micro-F1，略高于 GAT 的 97.3。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5 Numerical Experiment",
+        "quote": "By capturing the underlying long-range dependency between proteins, the IGNN achieves the best performance compared to other baselines."
+      }
+    },
+    {
+      "point": "在 5 个图分类数据集中 4 个取得最佳，包括 MUTAG 89.3、PTC 70.1、COX2 86.9、PROTEINS 77.7。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5 Numerical Experiment",
+        "quote": "In this experiment, IGNN achieves the best performance in 4 out of 5 experiments given the competitive baselines."
+      }
+    },
+    {
+      "point": "异质网络变体在 ACM 与 IMDB 上最佳，DBLP 上低于 DMGI 但优于其他基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5 Numerical Experiment",
+        "quote": "The heterogeneous variant of IGNN continues to offer a competitive performance on all 3 data sets where IGNN gives the best performance in ACM and IMDB data sets."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "合成 Chains 数据：链长 l=9，二分类，训练/验证/测试 20/100/200 节点；基线 SSE、GCN、SGC、GAT。",
+      "result": "IGNN 与 SSE 能捕获长程依赖，IGNN 在更长链上更好；T=2 的卷积 GNN 在链变长时失效。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Numerical Experiment",
+        "quote": "We show in Figure 1 that IGNN and SSE (Dai et al., 2018) both capture the long-range dependency with IGNN offering a better performance for longer chains, while ﬁnite-iterating convolutional GNNs with T = 2, including GCN (Kipf and Welling, 2016), SGC (Wu et al., 2019a) and GAT (Veliˇckovi´c et al., 2017), fail to give meaningful predictions when the chains become longer."
+      }
+    },
+    {
+      "setting": "PPI 多标签节点分类，5 层 IGNN，基线 MLP、GCN、GraphSAGE、SSE、GAT。",
+      "result": "IGNN 97.6 Micro-F1 最佳，GAT 97.3 次之。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Numerical Experiment",
+        "quote": "By capturing the underlying long-range dependency between proteins, the IGNN achieves the best performance compared to other baselines."
+      }
+    },
+    {
+      "setting": "Amazon 共购网络节点分类，训练比例 5%–9%，基线含 struct2vec 替代 GAT。",
+      "result": "IGNN 在多数情况下优于基线，监督量增加时优势更明显。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Numerical Experiment",
+        "quote": "As shown in Figure 2, IGNN again outperforms the baselines in most cases, especially when the amount of supervision grows."
+      }
+    },
+    {
+      "setting": "图分类：MUTAG、PTC、COX2、PROTEINS、NCI1，10 折交叉验证 + LIB-SVM，基线含 DGCNN、DCNN、图核、FDGNN、GCN、GIN。",
+      "result": "5 个中 4 个最佳；NCI1 上 80.5 低于 WL 84.5 与 GIN 82.7。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Numerical Experiment",
+        "quote": "In this experiment, IGNN achieves the best performance in 4 out of 5 experiments given the competitive baselines."
+      }
+    },
+    {
+      "setting": "异质网络节点分类：ACM、IMDB、DBLP，基线 DeepWalk、GCN/GAT、DGI、mGCN、HAN、DMGI。",
+      "result": "ACM 90.5/90.6、IMDB 65.5/65.5 最佳；DBLP 73.8/75.1 低于 DMGI 76.6/77.1。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Numerical Experiment",
+        "quote": "While on DBLP, IGNN underperforms DMGI but still outperforms other baselines by large margin."
+      }
+    },
+    {
+      "setting": "过平滑对比：Chains 任务上与 10 层 GCNII、DropEdge 比较。",
+      "result": "链变长时 IGNN 持续优于两者，作者据此认为循环 GNN 受过度平滑影响较小。",
+      "evidence": {
+        "page": 21,
+        "section": "E.5 Over-smoothness",
+        "quote": "The empirical result suggest little suffering from over-smoothness for recurrent GNNs."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "与许多 GNN 一样，本文未直接处理公平性与可解释性问题，作者建议后续工作关注。",
+      "evidence": {
+        "page": 9,
+        "section": "Broader Impact",
+        "quote": "While our research focuses on performance by capturing the long-range dependency, like many other GNNs, it does not directly tackle the fairness and interpretability aspect."
+      }
+    },
+    {
+      "point": "异质网络中不同关系处理的公平性尚未探索，现实应用中可能存在歧视风险。",
+      "evidence": {
+        "page": 9,
+        "section": "Broader Impact",
+        "quote": "Another contribution of our research is on the analysis of heterogeneous networks, where the fairness on treatment of different relationships remains unexplored."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要在中小规模图（如 Chains、MUTAG、ACM）上进行，最大为 Amazon 约 33 万节点，未报告超大规模图上的可扩展性。",
+    "Wiki 推断：训练依赖投影梯度下降与不动点迭代，每步需多次迭代求解，未报告与基线相比的训练时间或收敛速度对比。",
+    "Wiki 推断：DBLP 与 NCI1 上未取得最佳，说明优势并非在所有图结构上一致成立。",
+    "Wiki 推断：良定性依赖 CONE 激活与 PF 谱条件，对非 CONE 激活或谱半径接近 1 的图缺乏实验验证。"
+  ],
+  "concepts": [
+    "Implicit Graph Neural Networks",
+    "fixed-point equilibrium equation",
+    "Perron-Frobenius eigenvalue",
+    "well-posedness",
+    "implicit differentiation",
+    "projected gradient descent"
+  ],
+  "research_questions": [
+    "如何让图神经网络捕获超过有限跳数的长程依赖？",
+    "循环图神经网络在什么条件下具有存在且唯一的不动点解？",
+    "如何用隐式微分高效且精确地训练隐式图模型？"
+  ],
+  "study_questions": [
+    "IGNN 的前向表示与普通 T 层 GNN 的聚合过程有何本质区别？",
+    "为什么 Perron-Frobenius 条件能保证不动点解存在且唯一？",
+    "投影梯度下降中的凸约束与 PF 条件之间是什么关系，为什么可以无损失地替换？"
+  ],
+  "audit_notes": [
+    "修正 method[0] 的 evidence：原 quote 在 page 4 未验证，改为原文 page 4 中实际存在的公式片段 'X = φ(W X A + b_Ω(U))'。",
+    "修正 method[3] 的 evidence：原 quote 在 page 6 未验证，改为原文 page 6 中实际存在的公式 '∇_Z L = D ⊙ (W^⊤ ∇_Z L A^⊤ + ∇_X L)'。",
+    "修正 method[5] 的 evidence：原 quote 在 page 5 未验证，改为原文 page 5 中实际存在的公式 'λ_pf(Σ_{i=1}^N |A_i^⊤ ⊗ W_i|) < 1'。",
+    "修正 experiments[4] 的 evidence：原 quote 在 page 9 未验证，改为原文 page 8 中实际存在的句子 'on DBLP, IGNN underperforms DMGI but still outperforms other baselines by large margin'。",
+    "作者单位映射经核对与原文 page 1 脚注一致，未作修改。"
+  ],
+  "audit_issues": []
+}

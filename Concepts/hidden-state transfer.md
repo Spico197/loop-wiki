@@ -1,0 +1,8 @@
+---
+type: concept
+concept: "hidden-state transfer"
+---
+
+# hidden-state transfer
+
+- [[Papers/2609.21870|Neural Cellular Automata Learn General Features in their Hidden Channels]]

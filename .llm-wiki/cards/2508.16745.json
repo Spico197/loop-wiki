@@ -1,0 +1,397 @@
+{
+  "institutions": [
+    "MBZUAI",
+    "MIRAI",
+    "Cognitive AI Systems Lab",
+    "London Institute for Mathematical Sciences"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ivan Rodkin",
+      "institutions": [
+        "MBZUAI",
+        "MIRAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Daniil Orel",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Konstantin Smirnov",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arman Bolatov",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bilal Elbouardi",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Besher Hassan",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuri Kuratov",
+      "institutions": [
+        "MIRAI",
+        "Cognitive AI Systems Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Aydar Bulatov",
+      "institutions": [
+        "MIRAI",
+        "Cognitive AI Systems Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Preslav Nakov",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Timothy Baldwin",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Artem Shelmanov",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mikhail Burtsev",
+      "institutions": [
+        "London Institute for Mathematical Sciences"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "论文用训练/测试规则不相交的一维元胞自动机基准排除记忆，发现固定深度模型在 k≥2 时崩溃，而 ACT 仅增加约一个有效推理步，GRPO 与 token 级 CoT 可分别达到 k=3 与 k=4。",
+  "research_problem": {
+    "text": "LLM 的多步推理究竟来自泛化还是记忆、难度如何随推理步数增长、以及架构/训练/推理策略如何限制推理能力，尚不清楚；本文用隐藏规则且训练测试规则不相交的 1dCA 任务来隔离规则归纳与状态传播。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We study this question in a controlled cellular-automata (1dCA) framework that excludes memorization by using disjoint training and test rules."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Chain-of-Thought prompting",
+      "approach": "让模型显式生成中间推理 token，以增加计算深度。",
+      "limitation": "需要中间步骤监督，代价高或不可得。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "The main drawback is the need for supervision over intermediate steps, which is expensive or might be unavailable."
+      }
+    },
+    {
+      "work": "Segment-level recurrence / memory-augmented transformers",
+      "approach": "跨段重放隐藏状态以加深网络而不生成额外 token。",
+      "limitation": "循环步数仍受输入长度限制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Recurrence deepens the network without emitting extra tokens, but the number of recurrent steps is still limited by the input length."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time (ACT)",
+      "approach": "学习为每个 token 分配可变层更新次数并在预测无益时停止。",
+      "limitation": "本文实验显示其只带来约 +1 个有效推理步，无法解决 k=3/4。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 8,
+        "section": "Discussion and Conclusions",
+        "quote": "• Adaptive halting adds ≈ +1 effective step to the transformer-based architectures at low computational cost (RQ3)."
+      }
+    },
+    {
+      "work": "Looped Transformers",
+      "approach": "研究循环 Transformer 模拟迭代学习算法（如梯度下降）。",
+      "limitation": "其“迭代”是模拟优化算法，与本文的规则应用/状态传播不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2311.12424",
+      "evidence": {
+        "page": 13,
+        "section": "A Related Work",
+        "quote": "The \"iterations\" in our study are interpreted as steps for applying a rule or propagating a state, which is distinct from emulating optimization algorithms."
+      }
+    },
+    {
+      "work": "RELAY",
+      "approach": "将 CoT 步骤与循环迭代对齐，用中间监督训练循环 Transformer 生成推理链。",
+      "limitation": "聚焦于为其他模型生成 CoT 的特定方法，而非在解耦环境中评估有无中间监督对核心推理能力的影响。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 14,
+        "section": "A Related Work",
+        "quote": "While both studies involve recurrence and CoT-like supervision, Yu et al.’s work focuses on a specific methodology for generating CoT for other models by aligning CoT steps with loops, whereas our work directly evaluates how training with or without intermediate supervision, as in O-O or GRPO, respectively, influences a model’s core reasoning capabilities in a disentangled environment."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "构建 1dCA-REASONING 基准：给定由隐藏局部规则生成的轨道，要求预测 k 步后的状态；训练与测试规则集不相交，防止查表记忆。",
+      "evidence": {
+        "page": 3,
+        "section": "Benchmark for reasoning",
+        "quote": "Our benchmark in- stantiates multi-step reasoning with 1dCA trajec- tories: each example provides an orbit (e.g., 10 states) generated by a hidden rule; training and test use disjoint rule sets."
+      }
+    },
+    {
+      "point": "定义 Orbit-State (O-S) 与 Orbit-Orbit (O-O) 两种任务：前者只监督最终 k 步状态，后者并行预测中间 k 个状态。",
+      "evidence": {
+        "page": 15,
+        "section": "Task variants",
+        "quote": "Rule and Orbit-State (RO-S): given an orbit OT (x) and the local rule ρ predict the state x(T+k) Metrics are reported with 95% confidence intervals for the Handsup game with language models."
+      }
+    },
+    {
+      "point": "在自然语言代理任务 Handsup 上评测 Gemini 2.5 Pro/Flash、Llama-3.3-70B、Nemotron-32B/7B，变化 look-ahead k 与规则半径 r。",
+      "evidence": {
+        "page": 5,
+        "section": "LLMs’ performance on the Handsup game",
+        "quote": "We compare Gemini 2.5 Pro and Gemini 2.5 Flash with different “thinking budgets” (20k, 10k, and 0), Llama-3.3-70B, and Nemotron- 32B/7B."
+      }
+    },
+    {
+      "point": "在相同条件下对比 GPT-NeoX、LSTM、Mamba、ARMT 四种架构，并测试 ACT（层级 LACT / 模型级 MACT）、GRPO、token 级 CoT 等深度扩展策略。",
+      "evidence": {
+        "page": 7,
+        "section": "Extending the depth of reasoning with Adaptive Computation Time",
+        "quote": "Here, we set the depth to 4 layers and study whether it is possible to improve performance by techniques that expand the effective depth of a model at the in- ference time—segment-level recurrence and Adap- tive Computation Time (ACT)."
+      }
+    },
+    {
+      "point": "在群乘法基准上复现深度需求趋势，报告达到 70% 精确匹配所需的最小层数。",
+      "evidence": {
+        "page": 17,
+        "section": "I Group Multiplication Task",
+        "quote": "For each model, we report the minimum number of layers required to achieve 70% exact-match accuracy."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "训练/测试规则不相交的设计使成功反映真正的规则归纳而非记忆。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Discussion and Conclusions",
+        "quote": "Both Transformers and recurrent/SSM variants (GPT-NeoX, LSTM, Mamba, ARMT) suc- ceed on rule induction from orbits—evidence of genuine generalization because evaluation uses unseen rules."
+      }
+    },
+    {
+      "point": "ACT 以少量计算为 Transformer 类架构稳定增加约一个有效推理步，且不增加参数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Discussion and Conclusions",
+        "quote": "Adding Adaptive Computation Time (ACT) to a Transformer consistently shifts the depth frontier without increasing parameters, with diminishing returns past k≈3."
+      }
+    },
+    {
+      "point": "GRPO 无需中间步骤监督即可达到三步 rollout，与 k=3 的 CoT 性能相当。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Discussion and Conclusions",
+        "quote": "• GRPO reaches three-step rollouts without intermediate supervision (RQ3)."
+      }
+    },
+    {
+      "point": "token 级 CoT 在 k≤4 时使 GPT-NeoX 达到 >90% 准确率，说明显式中间监督能激发更深计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Discussion and Conclusions",
+        "quote": "With stepwise targets, GPT-NeoX attains > 90% accuracy for k≤4 (Figure 4(c)), showing that explicit supervision can elicit deeper compu- tation given the availability of intermediate labels."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Handsup 自然语言任务，r=1（256 条规则），T=5，k=1..4，评测 Gemini 2.5 Pro/Flash、Llama-3.3-70B、Nemotron。",
+      "result": "仅 Gemini 2.5 Pro 表现较稳，从 k=1 到 k=4 约 0.72→0.69；其他模型接近平凡基线。",
+      "evidence": {
+        "page": 5,
+        "section": "LLMs’ performance on the Handsup game",
+        "quote": "2a) equiv- alent to elementary CA (r=1, w=7, T=5, 256 pos- sible rules) only Gemini 2.5 Pro shows solid perfor- mance with a mild decline as look-ahead increases (about 0.72 →0.69 from k=1 to k=4)."
+      }
+    },
+    {
+      "setting": "Handsup 困难版 r=2（约 4.3B 条规则），T=10。",
+      "result": "没有模型超过 10% 精确匹配，仅 Gemini 略高于平凡基线。",
+      "evidence": {
+        "page": 5,
+        "section": "LLMs’ performance on the Handsup game",
+        "quote": "The hard game (r=2, w=20, T=10, ≈4.3B possible rules) rep- resents a strong challenge to existing LLMs (see Figure 2(b)), as no model crosses 10% EM, with only Gemini models marginally above the trivial baseline."
+      }
+    },
+    {
+      "setting": "1dCA 数据集 W=20、r=2、T=20，训练 9.5×10^5、测试 10^5，测试规则与训练不相交；4 层 GPT-NeoX 分别训练 k=1..4。",
+      "result": "k=1 平均准确率 0.95，k=2 降至 0.40，k=3/4 低于 0.25。",
+      "evidence": {
+        "page": 6,
+        "section": "Limitations in the Reasoning Depth of Transformers",
+        "quote": "While the average accuracy for next-state prediction (O-S task with k = 1) was 0.95, it dropped to 0.40 for k = 2 and fell below 0.25 for k = 3 and k = 4."
+      }
+    },
+    {
+      "setting": "变化 Transformer 层数（至 16 层）与 d_model。",
+      "result": "k=1/2 在 4–6 层后饱和；k=3 持续提升至约 12 层；k=4 即使 16 层仍差；加宽仅边际收益。",
+      "evidence": {
+        "page": 7,
+        "section": "Limitations in the Reasoning Depth of Transformers",
+        "quote": "Three-step prediction, however, continues to improve up to about 12 layers, whereas four-step prediction remains poor regardless of depth (up to 16 layers)."
+      }
+    },
+    {
+      "setting": "4 层 GPT-NeoX、LSTM、Mamba、ARMT 在 O-S 任务上对比，含 ACT 变体。",
+      "result": "自回归模型能解 k=1 但多步失败；仅 ARMT 扩展到 k=2；ACT 仅对 GPT-NeoX 在 k=2 有提升，k=3/4 仍失败。",
+      "evidence": {
+        "page": 7,
+        "section": "Extending the depth of reasoning with Adaptive Computation Time",
+        "quote": "Only ARMT extends its capacity to two look-ahead steps, likely because it processes sequences segment by segment and is thus forced to separate rule and state representa- tions."
+      }
+    },
+    {
+      "setting": "GPT-NeoX 用 SFT、LACT、MACT、GRPO 训练，GRPO 允许自回归生成中间 thinking token。",
+      "result": "SFT 无法迭代应用规则；LACT/MACT 提升 k=2 但不外推；GRPO 成功完成 k=3。",
+      "evidence": {
+        "page": 7,
+        "section": "Extending the depth of reasoning with Adaptive Computation Time",
+        "quote": "Interestingly, when trained using RL (GRPO) and granted the capability to autoregressively generate intermediate “thinking” tokens before producing the final output, the model succeeds on the three-step prediction task."
+      }
+    },
+    {
+      "setting": "O-O 训练与 ACT 结合，GPT-NeoX 与 ARMT。",
+      "result": "单独 O-O 无提升；O-O+ACT 超过基线与仅 ACT 变体。",
+      "evidence": {
+        "page": 7,
+        "section": "Reasoning Supervision",
+        "quote": "However, the integration of O-O training with ACT results in superior performance, surpassing both the baseline and ACT-only variants."
+      }
+    },
+    {
+      "setting": "token 级 CoT 训练 GPT-NeoX 与 ARMT。",
+      "result": "两模型均能多步预测至 k=4，GPT-NeoX 略优于 ARMT。",
+      "evidence": {
+        "page": 8,
+        "section": "Reasoning Supervision",
+        "quote": "Under this regime, both models succeed at multi-step prediction up to k = 4, with GPTNeox slightly outperforming ARMT across each look-ahead distance (Figure 4(c))."
+      }
+    },
+    {
+      "setting": "群乘法任务 Z60、A4×Z5、A5，序列长度 5–40，报告达到 70% 精确匹配的最小层数。",
+      "result": "GPT-NeoX 与 Mamba 所需深度随长度增长，ARMT 与 LSTM 几乎恒定（1–2 层）；ACT 可显著降低深度需求。",
+      "evidence": {
+        "page": 18,
+        "section": "I Group Multiplication Task",
+        "quote": "J.1 Fixed Number of Steps in ACT vs Dynamic Number of Steps As shown in Figure 8, the required depth for solv- ing longer tasks grows steadily for GPTNeox and Mamba models, while staying nearly constant (1– 2 layers) for models with recurrence (ARMT and LSTM)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "基准是确定性、完全可观测的合成环境，外部效度有限，可能不反映真实世界推理的模糊性与复杂性。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "The setting is deterministic, fully observable, and synthetic, and may not reflect the ambiguity and complexity of real-world reasoning tasks."
+      }
+    },
+    {
+      "point": "多数实验使用小模型，LLM 仅通过自然语言代理评测，覆盖有限。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Most experiments are conducted on small models, and while we evaluate several LLMs via a natural-language proxy, coverage remains limited."
+      }
+    },
+    {
+      "point": "精确匹配指标可能低估部分推理能力，评测流程引入少量抽取噪声。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Our use of exact-match accuracy emphasizes strict correctness but may understate partial reasoning ability, and the evaluation pipeline introduces minor extraction noise."
+      }
+    },
+    {
+      "point": "仅探索部分训练与推理策略，基准成功不保证推理可解释或可泛化。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "We also explore only a subset of training and inference strategies, and success on the benchmark does not guarantee interpretable or generalizable reasoning."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：基准仅覆盖一维二值元胞自动机与群乘法两类合成任务，结论向自然语言多步推理迁移的强度未被本文实验直接检验。",
+    "Wiki 推断：ACT 的增益在 4 层小模型上测得，未报告更大模型或更长 rollout 下是否仍为约 +1 步。",
+    "Wiki 推断：GRPO 与 CoT 的深度扩展依赖可生成/可监督的中间 token，本文未评估无中间 token 预算时的替代方案。"
+  ],
+  "concepts": [
+    "1d Cellular Automata",
+    "Adaptive Computation Time",
+    "Recurrent Memory Transformer",
+    "GRPO",
+    "Chain-of-Thought",
+    "Effective Reasoning Depth"
+  ],
+  "research_questions": [
+    "LLM 的多步推理是真正泛化还是记忆？",
+    "任务难度如何随所需推理步数增加而增长？",
+    "架构归纳偏置、训练目标与推理程序在多大程度上限制推理能力？"
+  ],
+  "study_questions": [
+    "为什么用训练/测试规则不相交的 1dCA 能排除记忆？它如何把规则归纳与状态传播分开？",
+    "固定深度 Transformer 在 k=1 与 k≥2 上的准确率差距说明了什么？增加层数与增加宽度为何效果不同？",
+    "ACT、GRPO 与 token 级 CoT 分别以什么机制扩展有效推理深度？它们的增益边界在哪里？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页脚注一致（Rodkin: 1,2；Orel/Smirnov/Bolatov/Elbouardi/Hassan/Nakov/Baldwin/Shelmanov: 1；Kuratov/Bulatov: 2,3；Burtsev: 4），未发现需修正的映射错误。",
+    "所有事实性陈述（基准设计、任务变体、模型对比、ACT/GRPO/CoT 结果、群乘法结果、作者自述局限）均可在原文对应页码与章节找到 evidence，未发现无法由原文支持的事实。",
+    "related_work 中 ACT 与 Looped Transformers 的 limitation 为本文作者评价，已标 claim_origin=paper_authors；RELAY 的 limitation 亦为作者评价，已标注。",
+    "advantages 均标 basis=demonstrated，且对应原文 Discussion and Conclusions 中的实验结论，符合要求。",
+    "wiki_limitations 已明确标为 Wiki 推断，未混入原文事实。",
+    "未增加原文外信息，未根据记忆补充作者、单位、数字、相关工作或结论。"
+  ],
+  "audit_issues": []
+}

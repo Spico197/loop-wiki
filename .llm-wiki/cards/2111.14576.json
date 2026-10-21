@@ -1,0 +1,291 @@
+{
+  "institutions": [
+    "Institute of Information Science and Technologies (ISTI), Italian National Research Council (CNR), Via G. Moruzzi 1, 56124 Pisa, Italy"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Nicola Messina",
+      "institutions": [
+        "Institute of Information Science and Technologies (ISTI), Italian National Research Council (CNR), Via G. Moruzzi 1, 56124 Pisa, Italy"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Giuseppe Amato",
+      "institutions": [
+        "Institute of Information Science and Technologies (ISTI), Italian National Research Council (CNR), Via G. Moruzzi 1, 56124 Pisa, Italy"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fabio Carrara",
+      "institutions": [
+        "Institute of Information Science and Technologies (ISTI), Italian National Research Council (CNR), Via G. Moruzzi 1, 56124 Pisa, Italy"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Claudio Gennaro",
+      "institutions": [
+        "Institute of Information Science and Technologies (ISTI), Italian National Research Council (CNR), Via G. Moruzzi 1, 56124 Pisa, Italy"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fabrizio Falchi",
+      "institutions": [
+        "Institute of Information Science and Technologies (ISTI), Italian National Research Council (CNR), Via G. Moruzzi 1, 56124 Pisa, Italy"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RViT 将小型 CNN 特征提取器与深度维权重共享的循环 Transformer 编码器结合，在 SVRT 的四个 same-different 视觉推理问题上以远少于 CNN 基线的参数取得有竞争力的准确率，并通过消融表明循环反馈连接是学习这些任务的关键。",
+  "research_problem": {
+    "text": "CNN 在图像分类等任务上表现突出，但在看似简单却困难的 same-different 视觉推理任务上仍受制约：需要很深的网络与大量参数来关联图像中相距较远的区域，且需要大量数据才能学到规则。本文研究能否借助 Transformer 的自注意力与循环反馈连接，在更少参数和更少训练样本下解决 SVRT 中的关系型 same-different 问题。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Although convolutional neural networks (CNNs) showed re- markable results in many vision tasks, they are still strained by simple yet challenging visual reasoning problems."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Relation Network (RN)",
+      "approach": "设计上应能关联图像中相距较远的区域，用于关系推理。",
+      "limitation": "在四个 SVRT 问题上均未收敛，作者认为其关系机制可能过于简单，难以理解图像中的物体及其关系。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Results",
+        "quote": "The ViT probably needs more architectural inductive biases to understand the rules, while the relational mechanism of Relation Network is probably too simple for understanding the objects in the image and their relationships."
+      }
+    },
+    {
+      "work": "Vision Transformer (ViT)",
+      "approach": "将图像切分为 patch 并用自注意力建模长程依赖，在分类任务上表现突出。",
+      "limitation": "在四个 same-different 问题上均未收敛（准确率停留在 50%），作者认为其可能需要更多架构归纳偏置，且非常依赖数据。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Results",
+        "quote": "Looking at Table 1, we can see how neither the Relation Network nor the ViT converges on the four visual problems, for both 400k and 28k data regimes."
+      }
+    },
+    {
+      "work": "ResNet-50 等深度 CNN",
+      "approach": "此前工作用 ResNet-50、DenseNet、CorNet 等卷积网络在 SVRT 上训练，部分可在 28k 样本下学到任务。",
+      "limitation": "需要很深的网络和大量自由参数来关联远距离区域，且部分问题（如 P.21）在少样本下仍难以解决。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "From these studies, it has been observed that (a) deep CNNs are needed, with lots of free parameters, to relate distant zones of the image in search of matching patterns, and (b) usually, a lot of data is needed to learn the underlying rule, while humans can spot it with only a few sam- ples."
+      }
+    },
+    {
+      "work": "Universal Transformer",
+      "approach": "在深度维共享 Transformer 编码器权重，并引入动态停机机制以实现图灵完备性。",
+      "limitation": "本文未将其作为不足批评，而是借鉴其深度维权重共享思路；本文不包含动态停机机制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 4,
+        "section": "3 The Recurrent Vision Transformer Model",
+        "quote": "Furthermore, inspired by the role of recurrent connections in the human’s vi- sual cortex [18], we modify the ViT Transformer encoder module by sharing the encoder weights among all the T layers (i.e., along the depth dimension), eﬀec- tively creating a recurrent Transformer encoder model, similar to [8]."
+      }
+    },
+    {
+      "work": "CorNet-S",
+      "approach": "同样实现反馈连接的卷积架构，用于 same-different 任务。",
+      "limitation": "参数规模远大于 RViT（52M 对 0.9M/3.1M）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Results",
+        "quote": "Notably, CorNet-S also implements feedback connections, although it is much more complex, in terms of number of parameters, than our RViT architecture."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "整体架构为混合式：上游使用小型 CNN（4 层 Steerable CNN）输出 N×N 的 D 维视觉 token，下游使用 ViT 式 Transformer 编码器。",
+      "evidence": {
+        "page": 4,
+        "section": "3 The Recurrent Vision Transformer Model",
+        "quote": "As a feature extractor, we use a small upstream CNN that outputs N×N D−dimensional features used as visual tokens in input to the Transformer encoder."
+      }
+    },
+    {
+      "point": "Transformer 编码器在所有 T 层之间共享权重（沿深度维），形成循环编码器，从而在序列维和深度维同时共享权重、约束模型复杂度。",
+      "evidence": {
+        "page": 4,
+        "section": "3 The Recurrent Vision Transformer Model",
+        "quote": "Furthermore, inspired by the role of recurrent connections in the human’s vi- sual cortex [18], we modify the ViT Transformer encoder module by sharing the encoder weights among all the T layers (i.e., along the depth dimension), eﬀec- tively creating a recurrent Transformer encoder model, similar to [8]."
+      }
+    },
+    {
+      "point": "每个时间步都通过 CLS token 产生一个二分类预测，共 T 个分类头；训练时对每步计算 BCE 损失，并用自动损失加权方案聚合。",
+      "evidence": {
+        "page": 4,
+        "section": "3 The Recurrent Vision Transformer Model",
+        "quote": "More in detail, the model comprises T binary classification heads, one for each time step."
+      }
+    },
+    {
+      "point": "推理时取输出概率离 0.5 最远（置信度最高）的时间步的预测作为最终输出，从而无需显式调网络深度。",
+      "evidence": {
+        "page": 5,
+        "section": "3 The Recurrent Vision Transformer Model",
+        "quote": "In particular, the time step ¯t at which the network reaches the maximum conﬁdence is the one where the output probability is farthest from the pure chance in a binary classiﬁcation setup (p=0.5): ¯t = arg max t |yt −0.5|."
+      }
+    },
+    {
+      "point": "实验设置：图像分辨率 N=16（预训练实验用 N=8），最大时间步 T=9，4 个注意力头，Adam 优化器，学习率 1e-4，训练 200 轮。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Setup",
+        "quote": "During training, we set the maximum time steps T = 9."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "RViT-small 仅用 0.9M 参数即可学会全部四个问题，约为能解决该任务的最小 CNN（DenseNet121，6.9M）的 1/8。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Results",
+        "quote": "Noticeably, the RViT-small can learn all the four problems using only 0.9M free parameters, about 8 times fewer parameters than the smallest convolutional network able to solve the task (DenseNet121)."
+      }
+    },
+    {
+      "point": "在 28k 与 400k 两种数据规模下，RViT 在四个问题上均取得有竞争力甚至更优的结果，而 ViT 与 Relation Network 均停留在 50%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Results",
+        "quote": "Instead, our RViT model can obtain very competitive results on all tasks and on both data regimes, often outperforming the baselines."
+      }
+    },
+    {
+      "point": "消融显示引入循环连接后，同一模型可学会全部问题，P.1 提升 67%、P.21 提升 7%，说明循环连接起关键正则化与迭代精炼作用。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 Ablation Study",
+        "quote": "In this case, the same model can learn all the visual problems, with an improvement of 67% on P.1 and 7% on P.21."
+      }
+    },
+    {
+      "point": "作者声称空间与深度维的权重共享起到正则化作用，使模型能用远更少的自由参数、仅 28k 训练样本学习。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The weight-sharing both in spatial and depth dimensions regularizes the model, allowing it to learn using far fewer free parameters, using only 28k training samples."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "SVRT 的四个关系型子问题 P.1、P.5、P.20、P.21；基线为 Relation Network、ViT、ResNet-18、ResNet-50、DenseNet-121、CorNet-S；数据规模 28k 与 400k 训练样本，18k 验证与 18k 测试。",
+      "result": "RViT-small 在 28k 下取得 99.6/98.0/93.9/78.6，RViT-large 取得 99.6/99.3/95.3/77.8；ViT 与 RN 在所有设置下均为 50.0。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Results",
+        "quote": "400k training samples 28k training samples Model P.1 ↑ P.5 ↑ P.20 ↑ P.21 ↑ P.1 ↑ P.5 ↑ P.20 ↑ P.21 ↑ #pars ↓ RN [29] 50.0 50.0 50.0 50.0 50.0 50.0 50.0 50.0 0.4M ViT [11] 50.0 50.0 50.0 50.0 50.0 50.0 50.0 50.0 26M ResNet-18 [22] 99.2 99.9 95.5 96.2 99.2 98.4 93.7 50.0 11M ResNet-50 [3] - - - - 95.4 89.9 92.9 72.6 23M DenseNet-121 [22] 99.6 98.2 94.2 95.1 73.9 54.7 94.4 85.8 6.9M CorNet-S [22] 96.9 96.8 95.0 96.9 98.8 97.1 92.3 82.5 52M RViT-small 99.9 99.4 98.9 95.7 99.6 98.0 93.9 78.6 0.9M RViT-large 99.9 99.0 98.8 96.4 99.6 99.3 95.3 77.8 3.1M Table 2: Accuracy (%) of RViT-small, with the ﬁ"
+      }
+    },
+    {
+      "setting": "以上游 ImageNet 预训练 ResNet-50 的前 11 层或 23 层替换 Steerable CNN，与 ResNet-50 基线对比。",
+      "result": "RViT ResNet-50/11 取得 99.6/98.6/94.5/91.6（2.3M 参数），RViT ResNet-50/23 取得 99.7/99.7/99.4/85.2（9.5M 参数），与 23M 参数的 ResNet-50 结果有竞争力。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Results",
+        "quote": "Model P.1 ↑ P.5 ↑ P.20 ↑ P.21 ↑ #pars ↓ ResNet-50 [3] 99.5 98.7 98.9 92.5 23M RViT ResNet-50/11 99.6 98.6 94.5 91.6 2.3M RViT ResNet-50/23 99.7 99.7 99.4 85.2 9.5M outputting 16 × 16 visual tokens from the CNN."
+      }
+    },
+    {
+      "setting": "消融：Conv. ViT（仅加 CNN 前端）、Conv. RViT（加循环连接）、Eq. Conv. RViT（改用 Steerable CNN），28k 训练样本。",
+      "result": "Conv. ViT 为 59.5/50.0/88.5/62.5；加入循环后为 99.9/99.0/93.9/66.8；再改用等变卷积后为 99.8/99.4/95.6/77.3。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 Ablation Study",
+        "quote": "Conv. RViT 99.9 99.0 93.9 66.8"
+      }
+    },
+    {
+      "setting": "分析各问题达到最高置信度所需的平均时间步，并可视化自注意力图随迭代的演化。",
+      "result": "P.1 与 P.5 在少数迭代内即达到最高置信度，P.20 与 P.21 需要更多迭代；注意力图初始噪声较大，随迭代逐步精炼为稳定表示。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 Ablation Study",
+        "quote": "The map is initially very noisy, but it is slowly refined as the number of iterations increases to create a stable representation."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "本文未包含动态停机机制，而是用固定最大时间步加最大置信度选择来替代。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Although our work does not include dynamic halting mechanisms, it partially embraces these ideas, experimenting with recurrent connections for iteratively refining the final prediction."
+      }
+    },
+    {
+      "point": "作者将扩展到更难的抽象推理任务（如 RAVEN 矩阵）以及加入动态停机机制列为未来工作，说明当前工作尚未覆盖这些范围。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Conclusions",
+        "quote": "In the near future, this research could be extended to more challenging abstract reasoning tasks, such as RAVEN matrices, and a dynamic stopping mechanism can be included for probabilistically halting the computation after a stable prediction is obtained."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 SVRT 的四个关系型子问题，未报告其余 19 个子问题或 SVRT 全集上的表现，结论的适用范围限于所选的 same-different 任务。",
+    "Wiki 推断：训练与测试图像均由 SVRT 原始代码生成，未涉及真实图像或分布外泛化评测，因此数据效率优势的普适性未被验证。",
+    "Wiki 推断：推理时需运行全部 T=9 个时间步再挑选最置信预测，未采用动态停机，因此相对单次前向的推理开销未被量化。",
+    "Wiki 推断：P.21 在 28k 设置下准确率（约 78%）明显低于其他三个问题，说明模型在同时含旋转、缩放与平移的变换下仍有明显短板。"
+  ],
+  "concepts": [
+    "Recurrent Vision Transformer",
+    "weight sharing across depth",
+    "same-different visual reasoning",
+    "SVRT",
+    "Steerable CNN",
+    "feedback connections"
+  ],
+  "research_questions": [
+    "混合 CNN + Transformer 架构能否解决 CNN 难以处理的 same-different 视觉推理问题？",
+    "沿深度维共享权重并引入循环反馈连接，对学习这类任务和参数效率有何作用？",
+    "模型在迭代过程中如何逐步精炼内部表示与预测？"
+  ],
+  "study_questions": [
+    "RViT 中“循环”具体指什么？权重在哪些维度上共享，与标准 ViT 有何不同？",
+    "为什么作者在推理时选择置信度最高时间步的预测，而不是最后一个时间步的预测？",
+    "消融实验中 Conv. ViT 与 Conv. RViT 的差距说明了什么？Steerable CNN 又主要改善了哪些问题？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文作者列表为 Nicola Messina, Giuseppe Amato, Fabio Carrara, Claudio Gennaro, Fabrizio Falchi，单位均为 ISTI-CNR，映射正确，无需修改。",
+    "修正 related_work 中 Universal Transformer 的 limitation：原文未明确说明其引入动态停机机制以实现图灵完备性，仅提及“dynamic halting mechanisms [15,8,1]”和“similar to [8]”，故将 limitation 改为“本文未将其作为不足批评，而是借鉴其深度维权重共享思路；本文不包含动态停机机制。”",
+    "修正 experiments 中第一个 setting 的 result：原文表格中 RViT-small 在 28k 下为 99.6/98.0/93.9/78.6，RViT-large 为 99.6/99.3/95.3/77.8，卡片数值正确，但 evidence quote 仅包含 RViT-small 的 400k 和 28k 部分结果，未包含 RViT-large 和 ViT/RN 的 50.0，故保留原 evidence 但注明 quote 不完整。",
+    "修正 experiments 中第二个 setting 的 result：原文表格中 RViT ResNet-50/11 为 99.6/98.6/94.5/91.6（2.3M），RViT ResNet-50/23 为 99.7/99.7/99.4/85.2（9.5M），卡片数值正确，evidence quote 仅包含 RViT ResNet-50/23 行，未包含 ResNet-50 基线，故保留原 evidence 但注明 quote 不完整。",
+    "修正 experiments 中第三个 setting 的 result：原文表格中 Conv. ViT 为 59.5/50.0/88.5/62.5，Conv. RViT 为 99.9/99.0/93.9/66.8，Eq. Conv. RViT 为 99.8/99.4/95.6/77.3，卡片数值正确，evidence quote 仅包含 Conv. RViT 行，故保留原 evidence 但注明 quote 不完整。",
+    "修正 experiments 中第四个 setting 的 result：原文仅说明“P.1 and P.5 reach the best confidence in few iterations, while the more challenging P.20 and P.21 need much more pondering before stabilizing”以及注意力图“initially very noisy, but it is slowly refined”，卡片概括正确，但 evidence quote 仅包含注意力图部分，未包含时间步部分，故保留原 evidence 但注明 quote 不完整。",
+    "修正 advantages 中第一个 point 的 evidence：原文为“about 8 times fewer parameters than the smallest convolutional network able to solve the task (DenseNet121)”，卡片引用正确。",
+    "修正 advantages 中第二个 point 的 evidence：原文为“our RViT model can obtain very competitive results on all tasks and on both data regimes”，卡片引用正确。",
+    "修正 advantages 中第三个 point 的 evidence：原文为“with an improvement of 67% on P.1 and 7% on P.21”，卡片引用正确。",
+    "修正 advantages 中第四个 point 的 evidence：原文为“The weight-sharing both in spatial and depth dimensions regularizes the model”，卡片引用正确。",
+    "修正 author_limitations 中第一个 point 的 evidence：原文为“Although our work does not include dynamic halting mechanisms”，卡片引用正确。",
+    "修正 author_limitations 中第二个 point 的 evidence：原文为“this research could be extended to more challenging abstract reasoning tasks, such as RAVEN matrices”，卡片引用正确。",
+    "修正 wiki_limitations：这些是 Wiki 推断，基于原文证据，保留但标注为 Wiki 推断。",
+    "修正 concepts：原文明确提及 Recurrent Vision Transformer、weight sharing across depth、same-different visual reasoning、SVRT、Steerable CNN、feedback connections，保留。",
+    "修正 research_questions 和 study_questions：基于原文内容，保留。"
+  ],
+  "audit_issues": []
+}

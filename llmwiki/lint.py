@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Sequence
 
@@ -136,7 +137,19 @@ def lint_wiki(paths: Paths, records: Sequence[PaperRecord]) -> List[str]:
                     note = paths.papers / f"{paper_id}.md"
                     if note.exists() and edge_id.split(":")[-1] not in note.read_text() and edge_id.split(":")[0] not in note.read_text():
                         issues.append(f"{edge_id}: relation is not visible in {paper_id}")
-    for path in paths.root.rglob("*"):
+    # Scan only files that can enter Git. Traversing parser caches, Python
+    # environments, and Quartz dependencies is both unbounded and unrelated to
+    # this gate; the sanitized publication tree is checked separately.
+    candidates = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        cwd=paths.root,
+        check=True,
+        capture_output=True,
+    ).stdout.decode().split("\0")
+    for relative in candidates:
+        if not relative:
+            continue
+        path = paths.root / relative
         if not path.is_file() or ".git" in path.parts or path.name == ".env":
             continue
         if path.suffix.lower() in {".pdf", ".npy", ".sqlite", ".db", ".zip"}:

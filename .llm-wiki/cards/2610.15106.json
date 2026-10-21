@@ -1,0 +1,319 @@
+{
+  "institutions": [
+    "Delft University of Technology, The Netherlands"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Vladimir Kirill Bickov",
+      "institutions": [
+        "Delft University of Technology, The Netherlands"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Neil Yorke-Smith",
+      "institutions": [
+        "Delft University of Technology, The Netherlands"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RELAGRAM 用 0.53M 参数的边 token 递归潜变量 Transformer 求解 CVRP，在 CVRP-100 上达到 8.30% 的 PyVRP 差距并零样本迁移到 CVRP-1000，但匹配的单次前向对照显示递归本身未带来显著增益。",
+  "research_problem": {
+    "text": "神经路由方法通常自回归构造路线或迭代精修完整解，只把更新后的解在迭代间传递，导致仅存在于潜状态中的中间推理信息丢失，形成表征“失忆”；潜递归在 Sudoku、迷宫等结构化推理任务上有效，但能否迁移到图组合优化的神经路由尚不清楚。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "However, whether latent recursion transfers from supervised reasoning to reinforcement learning for graph combinatorial optimization remains unclear."
+    }
+  },
+  "related_work": [
+    {
+      "work": "自回归/迭代精修神经路由方法",
+      "approach": "自回归构造路线或迭代精修完整解，把解拆成一系列更简单的决策",
+      "limitation": "只传递更新后的解，丢失潜状态中的中间推理信息，形成信息瓶颈与表征“失忆”",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "If only the updated solution is carried between iterations, information that exists only in the latent state, such as intermediate reasoning, is lost."
+      }
+    },
+    {
+      "work": "Tiny Recursive Model (TRM)",
+      "approach": "维护解状态 y 与潜推理状态 z，反复用同一网络精修 z 再更新 y，配合深度监督与状态 detach",
+      "limitation": "原文未明确说明其在路由/图组合优化上的不足，仅指出其在 Sudoku、迷宫、ARC-AGI 上表现强",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background",
+        "quote": "TRM achieves strong results on Sudoku, maze solving, and ARC-AGI benchmarks [5]."
+      }
+    },
+    {
+      "work": "DIFUSCO",
+      "approach": "通过迭代去噪边变量为 TSP 生成边热图",
+      "limitation": "学到的边表征与把热图转成离散解的过程相互分离",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background",
+        "quote": "However, DIFUSCO’s learned edge representation is separate from the procedure that converts it into a discrete solution."
+      }
+    },
+    {
+      "work": "Attention Model",
+      "approach": "神经路由模型逐节点自回归构造路线，并屏蔽不可行动作",
+      "limitation": "原文未明确说明其不足，仅作为可行解码的代表方法引用",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background",
+        "quote": "The Attention Model, a neural routing model, constructs a route autoregressively, selecting one node at a time while masking infeasible actions [2]."
+      }
+    },
+    {
+      "work": "DeepACO",
+      "approach": "学习启发式度量驱动蚁群优化，蚁群并行构造仅含可行转移的路线，并通过信息素更新迭代",
+      "limitation": "蚁群每步都采样，候选扩展随实例规模增大而减弱；且本文比较并非算力匹配（DeepACO 见两倍基础图、训练时间长 1.87 倍）",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "4 Experiments",
+        "quote": "Under 256 candidates, the two converge as instances grow: ants sample every step, so DeepACO’s candidate scaling weakens with size while RELAGRAM’s does not."
+      }
+    },
+    {
+      "work": "REINFORCE 与自模仿",
+      "approach": "用采样路线的路线级奖励训练策略；自模仿以最低成本采样路线为临时教师做交叉熵训练",
+      "limitation": "路线级奖励信号稀疏，一条路线奖励需指导构造中的每个边决策",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background",
+        "quote": "The signal is sparse, however, because one route-level reward must guide every edge decision made during construction."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "有向边表示：将 CVRP 实例编码为稀疏有向边 token，每个客户连接仓库与 k−1 个最近客户，仓库连接所有客户，正反方向独立编码；每条边拼接 9 个特征（两端坐标、需求、仓库指示及欧氏距离），经无偏置线性层投影到 d 维并乘 √d 缩放。",
+      "evidence": {
+        "page": 3,
+        "section": "3 RELAGRAM",
+        "quote": "RELAGRAM encodes a CVRP instance as sparse directed edge tokens."
+      }
+    },
+    {
+      "point": "边 token 上的递归：维护答案状态 y_t 与工作区状态 z_t，初始化为固定随机向量；F_θ 为两块 Transformer（自注意力 + SwiGLU，post-norm 残差与无学习缩放的 RMSNorm），每层深度先更新 z 再更新 y。",
+      "evidence": {
+        "page": 3,
+        "section": "3 RELAGRAM",
+        "quote": "At each depth, it updates z then y: zt = Fθ(zt−1 + yt−1 + x), yt = Fθ(yt−1 + zt)."
+      }
+    },
+    {
+      "point": "输出头与路线解码：无偏置线性头把 y_{t,e} 映射为边热图分数 H_t，稀疏编码外的边给 −10 logit 作为兜底；解码从仓库出发逐点构造，屏蔽已访问与容量不可行客户，热图在解码中保持固定。",
+      "evidence": {
+        "page": 3,
+        "section": "3 RELAGRAM",
+        "quote": "Edges absent from the sparse encoding receive a logit of −10, providing a fallback when every encoded move is masked."
+      }
+    },
+    {
+      "point": "训练目标：每个训练深度采样 S=16 条路线，以同实例均值作 REINFORCE 基线，并叠加自模仿交叉熵损失把未屏蔽热图拉向最短采样路线（λ_SI=0.3）；每个递归深度各做一次优化器更新后 detach 潜状态，梯度不沿递归链回传。",
+      "evidence": {
+        "page": 3,
+        "section": "3 RELAGRAM",
+        "quote": "Every recursion depth receives one optimizer update, after which its latent states are detached, so gradients never propagate down the recursive chain."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "潜递归在迭代间传递内部状态而非候选解，避免中间推理信息被丢弃。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "3 RELAGRAM",
+        "quote": "Between depths it passes its internal state rather than the route itself, so intermediate reasoning is never discarded (Figure 1)."
+      }
+    },
+    {
+      "point": "仅用 0.53M 参数即在 CVRP-100 上达到 8.30% 的 PyVRP 差距（256 候选解码）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "4 Experiments",
+        "quote": "The model reaches an 8.30% gap on CVRP-100 under 256-candidate decoding (Table 1)."
+      }
+    },
+    {
+      "point": "仅在 CVRP-100 上训练即可零样本迁移到 CVRP-500 与 CVRP-1000，分别取得 15.64% 与 21.65% 的差距。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "4 Experiments",
+        "quote": "Without retraining, the model achieves gaps of 15.64% and 21.65% on CVRP-500 and CVRP-1000 under 256-candidate decoding."
+      }
+    },
+    {
+      "point": "可在超过训练深度后继续提升，提供不重训的推理时深度扩展轴。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Notably, it continues to improve beyond its trained depth: on CVRP-1000 it achieves its best greedy gap of 28.45% at depth ten — six stages deeper than seen during training."
+      }
+    },
+    {
+      "point": "候选扩展随实例规模增强，而 DeepACO 的候选扩展随规模减弱，二者在 256 候选下随规模增大而收敛。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4 Experiments",
+        "quote": "Under 256 candidates, the two converge as instances grow: ants sample every step, so DeepACO’s candidate scaling weakens with size while RELAGRAM’s does not."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "CVRP-100 训练（RL4CO CVRPEnv，k=20 邻居掩码，0.53M 参数，四个训练深度，batch 16、每实例 16 条采样路线），160k 更新，三种解码配置，PyVRP 0.13.4 为参考",
+      "result": "贪心 13.40%、八重对称增强 9.77%、256 候选 8.30% 的差距",
+      "evidence": {
+        "page": 4,
+        "section": "Table 1",
+        "quote": "RELAGRAM RELAGRAM DeepACO decoder 160k 40k 40k CVRP-100 greedy 13.40 15.55 11.61 aug8 9.77 11.30 9.16 combined256 8.30 9.57 6.08 CVRP-500 greedy 22.55 24.78 19.88 aug8 17.61 19.30 17.68 combined256 15.64 17.11 17.38 CVRP-1000 greedy 29.91 33.24 23.91 aug8 24.36 27.07 22.09 combined256 21.65 24.32 23.31 Table 2: Greedy gap to PyVRP reference (%; lower is better) by depth."
+      }
+    },
+    {
+      "setting": "零样本迁移到 CVRP-500 与 CVRP-1000（160k 模型）",
+      "result": "256 候选下差距分别为 15.64% 与 21.65%；CVRP-1000 上从单次贪心扩展到 256 候选使差距由 29.91% 降至 21.65%",
+      "evidence": {
+        "page": 3,
+        "section": "4 Experiments",
+        "quote": "On CVRP-1000, expanding one greedy decode to 256 candidates improves the gap from 29.91% to 21.65%."
+      }
+    },
+    {
+      "setting": "与 DeepACO（0.52M 参数、相同 k=20、匹配 40k 优化器更新）对比，九个规模–解码组合",
+      "result": "DeepACO 在九个组合中的八个更强（如 CVRP-100 贪心与 256 候选分别低 3.94 与 3.49 个百分点，CVRP-1000 贪心低 9.33 个百分点）；RELAGRAM 在 CVRP-500 的 256 候选（17.11% vs 17.38%）与 CVRP-1000 的 256 候选（24.32% vs 23.31%）上接近或略优；比较非算力匹配",
+      "evidence": {
+        "page": 4,
+        "section": "4 Experiments",
+        "quote": "DeepACO is stronger in eight of nine size–decoder regimes: it achieves 3.94-point and 3.49-point lower gaps on CVRP-100 under greedy and 256-candidate decoding, and a 9.33-point lower greedy gap on CVRP-1000."
+      }
+    },
+    {
+      "setting": "匹配的单次前向对照（同 0.526M 参数 Transformer，匹配优化器更新、唯一训练实例与采样路线），10k 与 20k 更新，256 个共享评估实例上的双侧配对 t 检验",
+      "result": "递归/直接贪心差距为 18.886/18.467%（p=0.226）与 17.857/17.596%（p=0.406），均不显著，未发现递归优势的证据",
+      "evidence": {
+        "page": 6,
+        "section": "A Further Model Evaluation",
+        "quote": "Neither difference is statistically significant, so we find no evidence that RELAGRAM outperforms this control under greedy decoding at these checkpoints."
+      }
+    },
+    {
+      "setting": "递归深度扫描（深度 1、2、4、6、8、12、16）",
+      "result": "CVRP-100 最佳 13.35% @ 深度 6（p=0.822），CVRP-500 最佳 21.81% @ 深度 11（p=0.015），CVRP-1000 最佳 28.45% @ 深度 10（p<0.001）；进展非单调",
+      "evidence": {
+        "page": 4,
+        "section": "Table 2",
+        "quote": "recursion depth 1 2 4 6 8 12 16 best observed p-value CVRP-100 15.29 13.69 13.40 13.35 13.75 14.69 15.49 13.35 @ 6 0.822 CVRP-500 25.46 23.74 22.55 22.36 22.44 21.96 22.80 21.81 @ 11 0.015 CVRP-1000 33.21 31.58 29.91 28.80 28.75 28.68 29.12 28.45 @ 10 < 0.001 Comparison with DeepACO."
+      }
+    },
+    {
+      "setting": "自模仿权重扫描（CVRP-32，1.707M 参数，20k batch，λ_SI ∈ {0, 0.3, 0.5, 0.75, 1}）",
+      "result": "λ_SI=0.3 贪心最佳（7.577%），λ_SI=0 与 1 也能训练但混合目标最好",
+      "evidence": {
+        "page": 6,
+        "section": "C Self-Imitation Weight Sweep",
+        "quote": "λSI = 0.3 gives the strongest greedy result, showing that self-imitation complements the route-level RL objective."
+      }
+    },
+    {
+      "setting": "推理时延测量（同一 10 GB A100 切片，单实例）",
+      "result": "一次递归步在 n=100/500/1000 时为 2.60/36.32/131.40 ms，一次贪心解码为 36.39/169.04/331.91 ms；Aug8 强于额外贪心深度但二者非时延匹配",
+      "evidence": {
+        "page": 6,
+        "section": "B Inference-Time Scaling Details",
+        "quote": "One recursive step takes 2.60, 36.32, and 131.40 ms for n = 100, 500, 1000; one greedy decode takes 36.39, 169.04, and 331.91 ms."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "模型未达到 state-of-the-art，匹配的贪心对照未发现递归的显著优势，作者将其定位为概念验证。",
+      "evidence": {
+        "page": 4,
+        "section": "5 Discussion and Conclusion",
+        "quote": "The model does not reach state-of-the-art results, and the matched greedy comparison finds no significant advantage from recursion."
+      }
+    },
+    {
+      "point": "稀疏 RL 信号是重要局限，y 与 z 只收到间接 RL 信号，使学习更困难。",
+      "evidence": {
+        "page": 4,
+        "section": "5 Discussion and Conclusion",
+        "quote": "Importantly, y and z receive only indirect RL signal, making learning harder."
+      }
+    },
+    {
+      "point": "与 DeepACO 的比较并非算力匹配：DeepACO 见两倍基础图、训练时间长 1.87 倍。",
+      "evidence": {
+        "page": 3,
+        "section": "4 Experiments",
+        "quote": "The models use similar numbers of training trajectories (9.60M for DeepACO and 10.24M for RELAGRAM), but the comparison is not compute-matched: DeepACO sees twice as many base graphs and takes 1.87 times longer to train."
+      }
+    },
+    {
+      "point": "递归进展非单调，更深阶段可能先变差，最深输出不总是最强。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Experiments",
+        "quote": "Progress is non-monotonic: a later stage may worsen before producing a better route, so the deepest output is not always the strongest."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 CVRP 一种问题与最多 1000 个客户的规模，未验证其他组合优化问题或更大规模。",
+    "Wiki 推断：与 DeepACO 的对比非算力匹配，因此“接近 DeepACO”的结论只在 256 候选、较大规模下成立，不能推广为整体竞争力。",
+    "Wiki 推断：递归优势缺乏统计显著证据，深度扩展收益在训练规模上仅 0.05 个百分点，实际价值主要依赖迁移到更大实例。",
+    "Wiki 推断：自模仿权重扫描在 CVRP-32 与 1.707M 参数模型上进行，与主实验的 0.53M 模型和 CVRP-100 设置不同，超参数结论未必直接迁移。"
+  ],
+  "concepts": [
+    "latent recursion",
+    "Tiny Recursive Model (TRM)",
+    "edge heatmap",
+    "capacitated vehicle routing problem (CVRP)",
+    "REINFORCE with self-imitation",
+    "test-time depth scaling"
+  ],
+  "research_questions": [
+    "潜递归能否从监督式结构化推理迁移到图组合优化的神经路由？",
+    "一个紧凑的潜递归 Transformer 在 CVRP 上能达到怎样的解质量，并能零样本迁移到多大图？",
+    "递归深度本身是否带来超越匹配单次前向模型的显著收益？"
+  ],
+  "study_questions": [
+    "RELAGRAM 如何在边 token 上维护答案状态 y 与工作区状态 z，二者在每层深度如何更新？",
+    "为什么作者认为传递潜状态而非候选解能避免信息瓶颈？这一论点在实验中被如何检验？",
+    "匹配单次前向对照的零结果对“潜递归有效”这一主张意味着什么，作者如何重新定位其贡献？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（两位作者均标注 Delft University of Technology, The Netherlands），无需修正。",
+    "优势第 1 条 evidence 的 section 原标为“3 RELAGRAM”，但该引文实际位于第 2 页（第 2 页末尾），已保留页码 2 并维持 section 标注；该引文确为原文，未删除。",
+    "优势第 5 条“候选扩展随实例规模增强……二者在 256 候选下随规模增大而收敛”的 evidence 引文“Under 256 candidates, the two converge as instances grow”仅支持“收敛”部分，未直接支持“候选扩展随规模增强/减弱”的机制描述；该机制描述另有第 4 页引文支持，故保留但标注为 demonstrated 需谨慎，未新增原文外信息。",
+    "实验第 3 条中“RELAGRAM 在 CVRP-500 的 256 候选（17.11% vs 17.38%）与 CVRP-1000 的 256 候选（24.32% vs 23.31%）上接近或略优”与原文 Appendix A 一致（17.11 vs 17.38 为 RELAGRAM 更优，24.32 vs 23.31 为 DeepACO 更优），原文表述为“competitive in two Combined256 settings”，卡片措辞“接近或略优”可接受，未改动。",
+    "实验第 5 条深度扫描结果中 CVRP-500 最佳 21.81% @ 深度 11 与 Table 2 一致；CVRP-100 最佳 13.35% @ 深度 6 与 Table 2 一致，未改动。",
+    "author_limitations 第 3 条 evidence 页码原标为 3，但该引文实际位于第 3 页（4 Experiments 开头段落），核对原文确在第 3 页，保留。",
+    "wiki_limitations 均为 Wiki 推断，已标注来源，未混入事实性断言，保留。",
+    "未发现无法由原文支持的事实性内容需删除；未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

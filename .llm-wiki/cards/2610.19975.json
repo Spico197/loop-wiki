@@ -1,0 +1,315 @@
+{
+  "institutions": [
+    "SJTU",
+    "Shanghai AI Lab",
+    "USTC",
+    "CUHK",
+    "NTU"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zefeng He",
+      "institutions": [
+        "SJTU",
+        "Shanghai AI Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yunkai Chai",
+      "institutions": [
+        "SJTU",
+        "Shanghai AI Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiaoyang Chen",
+      "institutions": [
+        "Shanghai AI Lab",
+        "USTC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tong Zhu",
+      "institutions": [
+        "Shanghai AI Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zongliang Wu",
+      "institutions": [
+        "Shanghai AI Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yun Luo",
+      "institutions": [
+        "Shanghai AI Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yafu Li",
+      "institutions": [
+        "Shanghai AI Lab",
+        "CUHK"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu Cheng",
+      "institutions": [
+        "NTU"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LatentLoop 通过让循环 MoE 的第一次访问在压缩序列上计算、第二次访问保持全分辨率，并把节省的算力转投模型宽度，在 15 个匹配预算配置上取得更低验证 NLL。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复使用共享层增加有效深度，但每次访问仍需计算，固定参数下的收益不等于等资源预算下的优势；本文在 SMELT 的循环 MoE 与预算匹配框架下，研究如何在匹配参数、KV 缓存、每步 FLOPs 与总训练 FLOPs 的前提下进一步改进循环 MoE。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "We study how to further improve looped MoE performance while matching parameter count, KV cache, FLOPs per step, and total training FLOPs within 1%."
+    }
+  },
+  "related_work": [
+    {
+      "work": "SMELT (Wang et al., 2026b)",
+      "approach": "匹配每 token FLOPs、存储骨干参数与 KV 缓存，将中间一半层循环两次，并发现循环提升验证损失与下游表现。",
+      "limitation": "本文以其为起点，但未指出其方法本身缺陷，而是研究两次访问内部如何重新分配算力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.01343",
+      "evidence": {
+        "page": 12,
+        "section": "5. Related Work",
+        "quote": "Building on SMELT’s budget matching setting, we study how to improve the allocation within a two-visit loop."
+      }
+    },
+    {
+      "work": "SpiralFormer (Yu et al., 2026)",
+      "approach": "在循环 Transformer 中应用序列压缩，主要关注通过多分辨率调度学习层级依赖。",
+      "limitation": "本文指出其重点不在 MoE 架构与匹配预算下的公平比较；本文用压缩做跨访问的非对称算力分配并把节省算力转投宽度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11698",
+      "evidence": {
+        "page": 12,
+        "section": "5. Related Work",
+        "quote": "Its main focus is learning hierarchical dependencies through a schedule of multiple sequence resolutions. In contrast, our work builds on the MoE architecture and focuses on fair comparisons under matched budgets."
+      }
+    },
+    {
+      "work": "对称残差缩放 (Wang et al., 2026a)",
+      "approach": "提出在 N 次访问上使用 1/N 的对称残差缩放。",
+      "limitation": "本文实验显示两次访问下非对称设置 (0.25, 1) 在两个模型规模上都比对应的 (0.5, 0.5) 取得更低验证 NLL。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.18524",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Asymmetry in Loop Updates",
+        "quote": "In our two-visit experiments, the asymmetric setting (0.25, 1) achieves lower validation NLL than their corresponding (0.5, 0.5) setting at both model sizes (Figure 2(b))."
+      }
+    },
+    {
+      "work": "MoRE (Qiu et al., 2026)",
+      "approach": "让两个相邻层从更大的共享专家池中取专家，同时保留独立注意力与路由器。",
+      "limitation": "本文指出 LatentLoop 与 MoRE 不同：LatentLoop 重访有序的中间层栈，每次访问遍历同一专家池序列，共享路由器与专家但注意力块独立。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "5. Related Work",
+        "quote": "Unlike MoRE, LatentLoop revisits an ordered stack of middle layers: each visit traverses the same sequence of expert pools, with shared routers and experts but independent attention blocks."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在 SMELT 循环架构上为两次访问各引入可学习残差系数 α1、α2，与模型权重联合优化，发现第一次访问学到的系数显著小于第二次。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Asymmetry in Loop Updates",
+        "quote": "The final checkpoint coeficients are approximately (0.27, 0.87) for 1.3B and (0.36, 1.09) for 3B."
+      }
+    },
+    {
+      "point": "固定系数实验表明降低第一次访问的残差尺度不损害甚至改善性能，而同样降低第二次访问会变差，其中 (0.25, 1) 在两个规模上 NLL 最低。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Asymmetry in Loop Updates",
+        "quote": "Among the tested settings, (0.25, 1) gives the lowest NLL at both sizes, improving over (1, 1) by about 0.008 and 0.003 for 1.3B and 3B, respectively."
+      }
+    },
+    {
+      "point": "比较四种降低第一次访问计算的方式（残差宽度、专家中间宽度、激活专家数、序列压缩），序列压缩取得最低验证 NLL，因此被选为最终方案。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Asymmetric Compute Allocation",
+        "quote": "We find that sequence compression gives the lowest validation NLL among the four initial strategies and select it for further refinement."
+      }
+    },
+    {
+      "point": "LatentLoop 的第一次访问在长度为 T/k 的潜在序列上运行，第二次访问在全分辨率序列上运行，节省的算力在预算匹配下转投模型宽度。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Asymmetric Compute Allocation",
+        "quote": "The first visit operates in a latent sequence space with fewer positions, while the second operates at the original sequence resolution."
+      }
+    },
+    {
+      "point": "采用 k=2 的均值编码器与带因果对齐的直接写回，并引入按通道与接收位置共享的可学习写回系数（scaled decoder），仅增加 2d 参数。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3. Calibrated Writeback",
+        "quote": "With 𝑘= 2, our scaled decoder (SD) uses two vectors 𝑤0, 𝑤1 ∈ℝ𝑑and adds only 2𝑑parameters."
+      }
+    },
+    {
+      "point": "选择性参数共享：两次访问共享 MoE 路由器与专家权重，但使用独立注意力块；在 3B 配置中每层存储专家数从 76 减到 75 以抵消新增注意力参数。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4. Selective Parameter Sharing",
+        "quote": "In our matched 3B configuration, reducing the number of stored experts by just one per MoE layer, from 76 to 75, is suficient to accommodate the additional attention block parameters within the parameter budget."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 1.3B–7B 的 15 个匹配预算配置上，LatentLoop 的验证 NLL 均低于 MoE Base 与 MoE Loop。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "LatentLoop consistently achieves lower validation NLL than both MoE Base and MoE Loop at all 15 configurations."
+      }
+    },
+    {
+      "point": "拟合前沿显示在 NLL 1.988 处，相对 MoE Base 节省 19.0% 计算、相对 MoE Loop 节省 7.9% 计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2. Scaling Analysis",
+        "quote": "8 5 \\times 1 0 ^ { 2 0 }$ FLOPs, saving 19.0% of computation relative to MoE Base and 7.9% relative to MoE Loop at the same loss."
+      }
+    },
+    {
+      "point": "在三个规模、0-shot 与 5-shot 共六种设置下，九个下游基准的平均分均为最高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3. Downstream Evaluation",
+        "quote": "LatentLoop achieves the highest average score in all six size and shot settings."
+      }
+    },
+    {
+      "point": "在匹配理论 FLOPs 下，LatentLoop 在 3B 与 7B 上分别比 MoE Loop 少用约 9% 与 13% GPU 时间。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 21,
+        "section": "Training time",
+        "quote": "Despite matched theoretical FLOPs, LatentLoop uses approximately 9% and 13% less GPU time than MoE Loop at 3B and 7B, respectively, with similar GPU time at 1.3B (Figure 7)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "15 个匹配预算配置，覆盖 1.3B、3B、7B 三个规模，最大训练预算超过 10^21 FLOPs；基线为 MoE Base 与 MoE Loop。",
+      "result": "LatentLoop 在全部 15 个配置上验证 NLL 最低，例如 3B/40B 下为 2.0199，对比 MoE Base 2.0426 与 MoE Loop 2.0293。",
+      "evidence": {
+        "page": 24,
+        "section": "E. Full Scaling Results",
+        "quote": "LatentLoop achieves the lowest NLL at all 15 matched budgets."
+      }
+    },
+    {
+      "setting": "九个下游基准（LAMBADA OpenAI/Standard、HellaSwag、PIQA、WinoGrande、ARC-Easy、ARC-Challenge、SciQ、MMLU continuation），0-shot 与 5-shot，各规模最大 token 预算。",
+      "result": "相对 MoE Loop，5-shot 平均提升 0.73–1.18 个百分点，0-shot 提升 0.17–0.67 个百分点。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3. Downstream Evaluation",
+        "quote": "Relative to MoE Loop, the average gains range from 0.73 to 1.18 percentage points in 5-shot and from 0.17 to 0.67 in 0-shot."
+      }
+    },
+    {
+      "setting": "3B/40B 参考设置下的消融：四种降低第一次访问计算的策略对比。",
+      "result": "序列长度压缩 NLL 2.0303 为四种初始策略中最低，最终设计进一步降至 2.0199。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4. Ablation Studies",
+        "quote": "Sequence aggregation with direct writeback gives the lowest NLL among these strategies."
+      }
+    },
+    {
+      "setting": "编码器与解码器消融：均值/卷积编码器、直接写回/缩放解码器及写回尺度控制。",
+      "result": "均值编码器加缩放解码器 NLL 2.0199 最低；仅学习单一标量增益为 2.0210，系数归一化为 2.0228。",
+      "evidence": {
+        "page": 10,
+        "section": "4.4. Ablation Studies",
+        "quote": "A single scalar therefore recovers most of the observed improvement, while channel and position adjustments provide a smaller additional reduction."
+      }
+    },
+    {
+      "setting": "参数共享消融：注意力共享/独立 × MoE 共享/解绑，并调整专家数以匹配参数预算。",
+      "result": "独立注意力加共享 MoE 的 LatentLoop 取得最低 NLL 2.0199；解绑 MoE 在注意力共享与独立下分别为 2.0348 与 2.0340。",
+      "evidence": {
+        "page": 22,
+        "section": "C. Additional Ablations",
+        "quote": "Untying MoE gives higher NLL whether attention is shared (2.0348) or independent (2.0340)."
+      }
+    },
+    {
+      "setting": "压缩位置与压缩因子消融：仅压缩第一次访问、仅压缩第二次、两次都压缩；k=2/3/4 及延迟写回。",
+      "result": "仅压缩第一次访问 NLL 2.0199 最低；压缩第二次为 2.0386，两次都压缩为 2.0467；k=3 与 k=4 分别为 2.0257 与 2.0297。",
+      "evidence": {
+        "page": 22,
+        "section": "C. Additional Ablations",
+        "quote": "Compressing only the first visit gives the lowest NLL, at 2.0199."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "驱动非对称算力分配的残差系数不对称机制尚未被完全理解，尤其是三次与四次访问下观察到的系数模式，作者留待未来工作。",
+      "evidence": {
+        "page": 13,
+        "section": "Limitations",
+        "quote": "However, the mechanisms underlying this learned asymmetry remain incompletely understood, particularly the residual coeficient patterns observed with three and four loop visits in Section 4.5."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 1.3B–7B 参数与最多 140B 参考 token 预算，更大规模与更长训练下的收益是否保持未被验证。",
+    "Wiki 推断：与 SpiralFormer-L 的对比使用不同训练数据、tokenizer 与训练预算，且引用其原文报告分数，不能视为严格受控比较。",
+    "Wiki 推断：压缩因子仅测试 k=2/3/4，且 k=2 最优，更大压缩比或自适应压缩策略未探索。",
+    "Wiki 推断：下游评估仅九个基准、单一随机种子与一次评测，未报告方差或显著性检验。"
+  ],
+  "concepts": [
+    "Looped Mixture-of-Experts",
+    "Asymmetric Compute Allocation",
+    "Sequence Compression",
+    "Calibrated Writeback",
+    "Selective Parameter Sharing",
+    "Budget Matching"
+  ],
+  "research_questions": [
+    "循环 MoE 中两次访问对表示的贡献是否对称？",
+    "在匹配参数、KV 缓存与 FLOPs 的预算下，如何跨访问非对称分配算力以提升循环 MoE？",
+    "压缩第一次访问并把节省算力转投宽度，能否在等预算下降低验证损失并迁移到下游任务？"
+  ],
+  "study_questions": [
+    "论文用什么实验证据说明两次循环访问的残差更新尺度不对称？",
+    "LatentLoop 的均值编码器与缩放解码器分别如何实现，写回系数学到了什么模式？",
+    "为什么作者选择共享 MoE 而解绑注意力，而不是反过来解绑 MoE？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页脚注一致（Zefeng He/Yunkai Chai: SJTU+Shanghai AI Lab；Xiaoyang Chen: Shanghai AI Lab+USTC；Tong Zhu/Zongliang Wu/Yun Luo: Shanghai AI Lab；Yafu Li: Shanghai AI Lab+CUHK；Yu Cheng: NTU），无需修正。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在原文对应页面找到。",
+    "related_work 中 MoRE 的 related_paper_id 为空，原文未给出该编号，保持为空而非猜测。",
+    "wiki_limitations 均标注为 Wiki 推断，未混入原文事实。"
+  ],
+  "audit_issues": []
+}

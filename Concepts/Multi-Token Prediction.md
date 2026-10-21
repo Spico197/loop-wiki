@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Multi-Token Prediction"
+concept: "multi-token prediction"
 ---
 
-# Multi-Token Prediction
+# multi-token prediction
 
-- [[Papers/2608.03624|LoopMTP: A looped transformer guided by latent multi-token prediction]]
+- [[Papers/2609.03181|Jina-OCR-v1: Efficient Document Parsing with Speculative Decoding and Dense Verifiable Rewards]]

@@ -1,0 +1,322 @@
+{
+  "institutions": [
+    "Microsoft",
+    "Cornell University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "John Langford",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Nathan Godey",
+      "institutions": [
+        "Cornell University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Giovanni Monea",
+      "institutions": [
+        "Cornell University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yoav Artzi",
+      "institutions": [
+        "Cornell University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Harry Dong",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ying Fan",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Gustavo de Rosa",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zheng Zhan",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 free pause token：在共享全部 Transformer 权重的并行预测流中不写入任何 key/value，从而以几乎为零的推理开销获得 1B 模型上 2–3 centinats 的下一词损失改进，并把训练开销从约 1.9 倍 FLOPs 压到 1.33 倍墙钟时间。",
+  "research_problem": {
+    "text": "标准解码器 Transformer 的单一隐藏状态同时承担“总结上下文”和“预测下一词”两项相互拉扯的任务；状态–预测分离（SPS）通过拆分状态流与预测流缓解该张力，但预测流是对整个骨干的第二遍前向，预训练 FLOPs 约为 1.9 倍，使用灵活注意力掩码时墙钟开销更高。本文要问：能否把这种分离做到几乎免费，即不增加推理上下文长度、KV 缓存、解码步数与延迟，同时把训练开销压到可接受范围。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "The separation works, but it is expensive: the prediction stream is a second pass over the whole backbone, costing ∼1.9× the pretraining FLOPs, and even more in terms of wall-clock time when using a flexible attention mask."
+    }
+  },
+  "related_work": [
+    {
+      "work": "State–prediction separation (SPS)",
+      "approach": "把前向拆成状态流与预测流，使总结与预测不必共享同一表示；其预测流仍写入 key/value，并在 w 个 token 的滑动窗口内保留。",
+      "limitation": "预测流是覆盖全部层的第二遍前向，预训练 FLOPs 约为 1.9 倍；且能表达 SPS 解的灵活掩码在现代 GPU 上效率不高，墙钟开销更大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "This has a substantial training time cost though—a prediction stream is a second pass over every layer, so SPS asks for roughly 1.9× the pretraining FLOPs of the model it improves."
+      }
+    },
+    {
+      "work": "Pause / thinking tokens",
+      "approach": "在序列中插入学习到的、非词表位置，让模型在给出预测前多跑若干次前向以“思考”。",
+      "limitation": "pause token 占据自己的位置，因而扩大上下文、KV 缓存与解码步数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "3 Related work",
+        "quote": "The free pause supplies the same extra per-position computation, but on a parallel stream rather than a new position: a pause token occupies its own position and so enlarges the context, the KV cache, and the number of decode steps, whereas the free pause leaves all three unchanged."
+      }
+    },
+    {
+      "work": "Speculative and parallel decoding",
+      "approach": "在单个解码步内推进多个 token 查询，由验证器接受或拒绝推测的未来续写。",
+      "limitation": "其额外查询用于加速生成而非提升预测质量；free pause 的第二个查询是当前位置的预测且总被保留。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "3 Related work",
+        "quote": "second query is instead a prediction at the current position that is always kept, and it improves prediction quality rather than speeding up generation."
+      }
+    },
+    {
+      "work": "Decode-Branch Transformers",
+      "approach": "将主 prefill 路径与额外解码计算解耦，目标与本文相近。",
+      "limitation": "原文仅称细节不同，并定性提及本文的 phasing 优化与 MoE 的更广泛研究，未给出具体不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "3 Related work",
+        "quote": "There are of course diferences in the details, and qualitatively in the phasing optimization here and with the broader study of Mixture of Experts models there."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "两条权重共享的流：状态流 a 嵌入输入 token 并做因果（可选滑窗）自注意力，产出逐层持久 key/value；预测流 p 不带 token 嵌入，在每个位置由同一个学习向量 predict_embedding 初始化，仅在每层对 a 的 key/value 形成 query 并送入 LM head，损失只落在 p 上。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Method",
+        "quote": "The prediction stream p carries no token embedding: at every position it is initialized from one shared learned vector, predict_embedding, forms only a query over a’s keys and values at each layer, and feeds the LM head."
+      }
+    },
+    {
+      "point": "free pause 取 w=0 的严格极限：预测流完全不写 key/value，因此不增加序列位置、KV 缓存与解码步；相对标准 Transformer 只多一个张量，标准检查点本身即为合法骨干。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Method",
+        "quote": "Because every backbone parameter is shared, the model difers from a standard Transformer by exactly one tensor, so a standard checkpoint is already a valid backbone—the property phasing exploits below."
+      }
+    },
+    {
+      "point": "FlashAttention 友好的两遍拆分：训练时先跑状态流产出缓存 key/value，再把预测流作为普通交叉注意力跑在其上；两种形状都能被 FlashAttention 核直接表达，实测 73k tokens/s/GPU 对 16k tokens/s，约 4 倍提升。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Method",
+        "quote": "We measure 73k tokens/s per GPU instead of 16k tokens/s with a single pass flexible attention mask, about a 4× improvement."
+      }
+    },
+    {
+      "point": "共享门控 FFN：用逐 token 标量门池化两流的 post-norm 残差，只做一次 FFN，再用两个标量门把输出路由回各流；三个门为单输出线性层、零初始化使门初值为 0.5，骨干参数不变。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Method",
+        "quote": "One FFN evaluation per position thus replaces two."
+      }
+    },
+    {
+      "point": "Phasing：先按标准下一词预测训练整个 schedule 的 f 比例，再在剩余部分开启分离，只在 1−f 的 token 比例上支付第二遍；切换时保留步数、schedule、骨干优化器与 dataloader，仅 predict_embedding 重新初始化。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Method",
+        "quote": "The free pause training phase starts from standard training with all training state intact (step, schedule, backbone optimizer, and dataloader all continue; only predict_embedding initializes fresh)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "推理免费：不增加上下文长度、KV 缓存与解码步，融合后的 free-pause 解码步在 B200 微基准上落在标准解码的约 1% 以内。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "A Engineering",
+        "quote": "Sharing the KV read across the two queries—folding them into a single paged flash_attn_with_kvcache call (archive-only write, both attend the shared KV)—puts the fused free-pause decode step within ∼1% of a standard decode in a decode-step microbench on B200."
+      }
+    },
+    {
+      "point": "等 token、等参数、等算力下优于标准下一词训练：100B token 时交叉熵 2.8673 对对照 2.8957，即 −0.0284 nats。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "6 Results",
+        "quote": "6 Results With a strong baseline (global batch 524k), the free pause reaches 2.8673 versus the control’s 2.8957—a −0.0284 nats iso-token gain."
+      }
+    },
+    {
+      "point": "训练开销从约 1.9 倍预训练 FLOPs 降到 1.33 倍墙钟且基本保留全部增益，若愿意折损质量可低至 1.09 倍。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Together these bring the overhead versus an optimized pretraining pipeline to 1.33× wall-clock while recovering ∼94% of the gain compared to SPS, and to as low as 1.09× along a graceful quality/compute tradeoff."
+      }
+    },
+    {
+      "point": "增益不只是损失假象：等 token 下 DCLM CORE 从 0.327 升到 0.347，climbmix BPB 降 0.008；等算力下 100B 的 pause 与 150B 对照在两项指标上均在测量误差内持平。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "6.5 Downstream evaluation",
+        "quote": "Iso-token (both 100B), the full pause raises DCLM CORE from 0.327 to 0.347 and lowers climbmix [9] BPB by 0.008, providing modest benefit consistent with the −0.028 nats CE gain."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "1B 解码器 Transformer（24 层、隐藏 1536、GQA 16 query/8 KV 头、窗口 2048 滑窗且每 6 层一个全注意力层、序列长 8192），Phi-4 衍生数据预训练，全局 batch 524,288 token，8×B200，对照在优化器、数据顺序、schedule 与全局 batch 上严格匹配。",
+      "result": "100B token 时 free pause（w=0）CE 2.8673，对照 2.8957；w=64 为 2.8626，说明 w=0 仅损失约 0.0047。",
+      "evidence": {
+        "page": 13,
+        "section": "B Cross-entropy summary",
+        "quote": "B Cross-entropy summary role CE control 100B (baseline) 2.8957 control 150B (extended) 2.8742 pause w=0 100B 2.8673 pause w=64 100B 2.8626 phased 42.5% 2.8691 phased 75% 2.8756 13"
+      }
+    },
+    {
+      "setting": "逐项消融四个降本机制：FlashAttention 友好拆分、w=0、共享门控 FFN、phasing。",
+      "result": "交错掩码约 4 倍开销降到 1.57 倍基线；w=0 避免窗口的 1.22 倍额外 pass，质量代价 ≤0.009；共享 FFN 把 1.57 倍降到 1.35 倍，代价约 0.005–0.010 nats；42.5% phasing 把 1.57 倍降到 1.33 倍且几乎收回全部增益（2.8691 对 2.8673）。",
+      "evidence": {
+        "page": 6,
+        "section": "6.1 Cutting the second pass",
+        "quote": "Switching to the pause at 42.5% recovers essentially all the gain (2.8691, within noise of full pause’s 2.8673) at 1.33× instead of 1.57× (Table 2)."
+      }
+    },
+    {
+      "setting": "共享门控 FFN 的内存与吞吐测量，序列长 8192。",
+      "result": "去掉第二遍存储的 FFN 激活，峰值内存约降 14 GB/GPU（91 对 105 GB，micro-batch 4），可容纳更大 micro-batch；共享 FFN 的 pause 达对照 0.74 倍 tokens/s/GPU（约 95k 对 128k），两遍形式为 0.64 倍；75% phasing 时开销 1.09 倍。",
+      "evidence": {
+        "page": 7,
+        "section": "6.2 The shared gated FFN in practice",
+        "quote": "At sequence length 8192 the shared form removes the second pass’s stored FFN activations—about 14 GB/GPU less peak memory (91 vs 105 GB at micro-batch 4), enough that it fits a larger, faster micro-batch on which the two-pass form OOMs."
+      }
+    },
+    {
+      "setting": "等 FLOPs 分析：把节省的 node-hours 给对照多训 token，比较同算力下的 CE。",
+      "result": "full pause 对 157B 对照为 −0.005；42.5% phasing 对 133B 对照为 −0.012；75% phasing 对 114B 对照为 −0.013。",
+      "evidence": {
+        "page": 8,
+        "section": "6.3 Iso-FLOP analysis",
+        "quote": "variant CE (100B) compute baseline @ iso-compute ∆ full pause (w = 0) 2.8673 1.57× ctrl @ 157B = 2.872 −0.005 42.5% std →pause 2.8691 1.33× ctrl @ 133B = 2.881 −0.012 75% std →pause 2.8756 1.14× ctrl @ 114B = 2.889 −0.013 Table 4: Iso-compute (node-hours) comparison against the strong baseline, from the control’s measured 100B and 150B cooled endpoints (slope ∼0.037 nats/doubling): 114–133B interpolated, 157B a short extrapolation."
+      }
+    },
+    {
+      "setting": "下游评测：DCLM CORE（21 项多选题的中心均值）与 climbmix 留出 bits-per-byte。",
+      "result": "等 token 下 full pause 的 CORE 0.347、BPB 0.769，对照 0.327/0.777；等算力下 100B pause 与 150B 对照（0.348/0.770）在测量误差内持平，phasing 在 1.14–1.33 倍算力达到同一水平。",
+      "evidence": {
+        "page": 9,
+        "section": "6.5 Downstream evaluation",
+        "quote": "Iso-compute, the pause at 100B matches the control given 50% more tokens (150B) to within measurement error on both metrics, and phasing reaches the same level at 1.14–1.33× compute."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验仅限单一规模（1B）与单一主种子；作者称预训练过程足够稳健使结果超出噪声，但范围仍限于此。",
+      "evidence": {
+        "page": 10,
+        "section": "7 Conclusion",
+        "quote": "7 Conclusion Our experiments here are limited to a single scale (1B) with a single primary seed."
+      }
+    },
+    {
+      "point": "共享门控 FFN 并非完全函数保持：初始化时该子层向两流各加 1/2 FFN(1/2 ā + 1/2 p̄)，而非分别加 FFN(ā) 与 FFN(p̄)，切换后需要一定训练才能稳定。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Method",
+        "quote": "The switch is not fully function-preserving, however: at initialization the sub-layer adds 1 2FFN(1 2¯a + 1 2 ¯p) to both streams, rather than FFN(¯a) to the state and FFN(¯p) to the prediction, so unlike the two-pass form it requires some training to settle after the switch."
+      }
+    },
+    {
+      "point": "共享 FFN 相对两遍形式有真实质量代价，约 0.005–0.010 nats/token。",
+      "evidence": {
+        "page": 7,
+        "section": "6.2 The shared gated FFN in practice",
+        "quote": "It gives up some of the two-pass form’s advantage (∼0.005–0.010 nats/token), so there is a real cost associated with the shared FFN."
+      }
+    },
+    {
+      "point": "在真实等 FLOPs（约 1.9 倍）下对照拥有更多 token，full pause 的边际略转负、phased 增量约减半，尽管排序不变。",
+      "evidence": {
+        "page": 5,
+        "section": "5 Measurement",
+        "quote": "At true iso-FLOP (∼1.9×) the control has more tokens and the margins tighten—the full pause turns slightly negative and the phased deltas roughly halve, though the ordering is unchanged."
+      }
+    },
+    {
+      "point": "与多 token 预测、推测解码的结合留待后续工作。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Related work",
+        "quote": "We leave investigating the combination of both technique here to later work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：全部证据来自 1B 规模、100B–150B token 的预训练与单一主种子，无法据此判断更大模型或更长训练下 2–3 centinats 的增益是否保持。",
+    "Wiki 推断：下游结论主要依赖 DCLM CORE 与 BPB 两项聚合指标，原文称单项 lm-eval 任务分数落在 95% 置信区间内，因此逐任务能力变化未被分辨。",
+    "Wiki 推断：推理“免费”的结论来自 B200 上的解码步微基准与 vLLM 双流实现，未覆盖其他硬件、其他服务框架或大 batch 场景。",
+    "Wiki 推断：等算力比较以 node-hours 计并依赖第二遍约 20% 的更高利用率，换硬件或换实现时该折算可能改变。"
+  ],
+  "concepts": [
+    "state-prediction separation",
+    "free pause token",
+    "weight-shared parallel stream",
+    "shared gated FFN",
+    "phasing",
+    "FlashAttention-friendly two-pass split"
+  ],
+  "research_questions": [
+    "能否在不增加推理上下文、KV 缓存与解码步的前提下，为下一词预测提供独立于状态流的额外计算？",
+    "状态–预测分离的训练开销能否从约 1.9 倍预训练 FLOPs 降到接近标准训练？",
+    "下一词交叉熵的改进能否转化为下游聚合能力的提升？"
+  ],
+  "study_questions": [
+    "free pause 的预测流为什么“不占位置”？它只写 query、不写 key/value 这一设计分别对推理和训练带来什么后果？",
+    "四个降本机制（两遍拆分、w=0、共享门控 FFN、phasing）各自削减了哪一部分开销，又各自付出多少质量代价？",
+    "为什么作者强调等 node-hours 而非等 FLOPs 的比较？在真实等 FLOPs 下结论会怎样变化？"
+  ],
+  "audit_notes": [
+    "作者单位映射已按原文修正：John Langford、Harry Dong、Ying Fan、Gustavo de Rosa、Zheng Zhan 为 Microsoft；Nathan Godey、Giovanni Monea、Yoav Artzi 为 Cornell University。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 均可在原文对应页码与章节中找到。",
+    "原文未明确说明 Decode-Branch Transformers 的具体不足，卡片已保留“原文仅称细节不同”的表述，未补充原文外信息。"
+  ],
+  "audit_issues": []
+}

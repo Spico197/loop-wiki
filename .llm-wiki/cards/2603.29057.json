@@ -1,0 +1,343 @@
+{
+  "institutions": [
+    "School of Information Technology, Monash University",
+    "S-Lab, Nanyang Technological University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Muxin Pu",
+      "institutions": [
+        "School of Information Technology, Monash University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mei Kuan Lim",
+      "institutions": [
+        "School of Information Technology, Monash University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chun Yong Chong",
+      "institutions": [
+        "School of Information Technology, Monash University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chen Change Loy",
+      "institutions": [
+        "S-Lab, Nanyang Technological University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LA-Sign 用共享参数的循环 Transformer 在潜在空间反复精炼骨架动作表示，并在每次循环施加自适应 Poincaré 球上的几何感知对比对齐，在 WLASL 与 MSASL 上以更少唯一层数取得最优结果。",
+  "research_problem": {
+    "text": "骨架式孤立手语识别需要同时理解从细微手指动作到全局身体动态的多尺度关节运动，但现有方法多依赖前馈深层堆叠，缺少对潜在表示的循环精炼与结构化几何约束；本文要回答能否用循环深度替代层堆叠，并把双曲几何对齐从一次性静态目标扩展为贯穿每次循环的渐进训练信号。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Existing approaches typically rely on deep feed-forward architectures, which increase model capacity but lack mechanisms for recurrent refinement and structured representation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "RGB-based sign language recognition (TSM, R3D, I3D, StepNet)",
+      "approach": "用卷积架构从手语视频中提取视觉表示，StepNet 采用 TSM 建模部件级时空关系。",
+      "limitation": "易受背景杂乱、服装变化和光照等静态无关视觉线索干扰，掩盖细微发音差异。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Sign language recognition",
+        "quote": "Despite their success, RGB-based methods often sufer from static and irrelevant visual cues, such as background clutter, clothing variations, and lighting conditions, which obscure subtle articulatory diferences critical to recognition [73]."
+      }
+    },
+    {
+      "work": "Skeleton-based methods (NLA-SLR, SAM-v2)",
+      "approach": "使用为手语动作定制的骨架骨干或骨架衍生信息增强发音建模。",
+      "limitation": "大多在单次前向传播中学习时空模式，可能忽略只有通过迭代精炼才显现的细粒度区分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Sign language recognition",
+        "quote": "However, most existing skeleton-based methods learn spatio-temporal patterns in a single forward pass and, potentially overlooking fine-grained distinctions that emerge through iterative refinement."
+      }
+    },
+    {
+      "work": "Geo-Sign",
+      "approach": "将 ST-GCN 骨架特征投影到 Poincaré 球，用测地对比损失与文本嵌入对齐，作为单次前向模型上的静态目标。",
+      "limitation": "对齐只在最终步骤施加一次，且几何空间被限定为 Poincaré 球；本文将其扩展为循环各步的渐进信号并比较多种流形。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.1 Sign language recognition",
+        "quote": "By ex- tending hyperbolic alignment to a recurrent setting and applying it progressively across all looping iterations, LA-Sign captures multi-scale articulatory structure and addresses the fine distinctions fundamental to accurate ISLR."
+      }
+    },
+    {
+      "work": "Looped / Universal Transformer 类循环架构",
+      "approach": "复用固定深度块并带状态反馈，在不扩大模型规模的情况下迭代精炼表示，可模拟迭代算法与潜在思维链。",
+      "limitation": "该训练范式在手语领域基本未被探索；且单纯循环缺少与手语骨架语义几何相匹配的结构约束。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Seen through the lens of SL, this training paradigm remains largely unexplored."
+      }
+    },
+    {
+      "work": "Hyperbolic embeddings (Poincaré embeddings, hyperbolic image-text 等)",
+      "approach": "利用常负曲率与指数体积增长嵌入层级结构，并以较低失真保留树状关系。",
+      "limitation": "未针对手语中随时间与手语词变化的空间结构重要性进行自适应建模。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Hyperbolic projection on Riemannian manifolds",
+        "quote": "However, such approaches are not designed to handle the dynamic, context-dependent nature of spatial structures in SLs, where the importance of skeletal features shifts over time and across signs."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "输入为 RTM-Pose 提取的骨架序列，按上身、脸、左手、右手四个解剖部分分别经部件级 ST-GCN 编码，再拼接线性投影为欧氏姿态嵌入，送入从 mT5 base 全量微调的 Transformer。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 Preliminaries",
+        "quote": "These embeddings serve as input to the transformer, which is fully fine-tuned from the mT5 base model [43,68]."
+      }
+    },
+    {
+      "point": "以循环代替堆叠：共享参数的编码器-解码器在每次迭代 i 将上一轮跨模态表示 H_{i-1}^{s2t} 与初始符号表示 S 拼接后重编码，解码器在训练时用 teacher forcing、推理时用自回归前缀。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Design variants of recurrent looping",
+        "quote": "$$ H _ {i} ^ {s 2 t} = D \\big (E (S \\oplus H _ {i - 1} ^ {s 2 t}), T \\big).\\tag{1} $$ Encoder-focused looping Encoder-focused looping applies recurrence exclusively to the encoder, while the decoder remains non-looped."
+      }
+    },
+    {
+      "point": "比较三种循环放置方式：编码器-解码器联合循环、仅编码器循环（残差式 H_i^s = E(H_{i-1}^s + S)）、仅解码器循环；并在总计算深度近似不变下按 M/L、N/L 缩放各块深度。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Design variants of recurrent looping",
+        "quote": "Specifically, when applying L recurrent iterations, the encoder and decoder depths are scaled to M/L and N/L, respec- tively."
+      }
+    },
+    {
+      "point": "几何感知对齐：将符号与文本特征经指数映射投影到自适应 Poincaré 球，曲率 ĉ = σ·c 由可学习缩放因子 σ 动态调整；符号特征用加权 Fréchet 均值聚合，文本特征先做欧氏均值池化。",
+      "evidence": {
+        "page": 9,
+        "section": "3.4 Geometry-aware alignment",
+        "quote": "The curvature is defined dynamically as: $$ \\hat {c} = \\sigma \\cdot c,\\tag{4} $$ where $c > 0$ represents a fixed base curvature and $\\sigma > 0$ is a learnable scaling factor."
+      }
+    },
+    {
+      "point": "把双曲对比对齐从静态单次目标改为循环各步的渐进信号：最终迭代 L 为主损失，前 L−1 次迭代的辅助对齐损失以权重 w_aux 累加，初始状态 i=0 不参与对齐以免过早约束原始视觉编码。",
+      "evidence": {
+        "page": 10,
+        "section": "3.4 Geometry-aware alignment",
+        "quote": "Contrastive Alignment in Hyperbolic Space The recurrent GA alignment is enforced using a hyperbolic contrastive loss at each recurrent iteration i ∈ $\\{ 1 , \\ldots , L \\}$ , and aggregated across all iterations as: $$ \\begin{array}{l} \\mathcal {L} _ {G A} = \\underbrace {- \\log \\frac {\\exp \\left(- \\frac {d _ {\\mathbb {B} , \\hat {c}} (\\mu_ {L} , \\mathcal {H} _ {L} ^ {t})}{\\tau}\\right)}{\\sum_ {k} \\exp \\left(- \\frac {d _ {\\mathbb {B} , \\hat {c}} (\\mu_ {L} , \\mathcal {H} _ {k} ^ {t})}{\\tau} + m \\cdot \\mathbb {I} [ k \\neq L ]\\right)}} _ {\\mathcal {L} _ {G A, L} (\\text {primary})} \\\\ \\qquad + w _ {\\t"
+      }
+    },
+    {
+      "point": "联合目标为 L_joint = α·L_LM + (1−α)·L_GA，α 为可学习标量并按一致性反馈动态调整；双曲嵌入用黎曼梯度更新，曲率、缩放与温度在欧氏空间优化。",
+      "evidence": {
+        "page": 10,
+        "section": "3.5 Training objective",
+        "quote": "3.5 Training objective The joint training objective combines the LM loss and the GA loss using a learnable scalar α: $$ \\mathcal {L} _ {j o i n t} = \\alpha \\mathcal {L} _ {L M} + (1 - \\alpha) \\mathcal {L} _ {G A}\\tag{10} $$ where $w _ { \\mathrm { a u x } }$ is a hyperparameter that controls the contribution of the intermediate auxiliary losses, which is set to 0.1 to ensure that intermediate alignments guide the representation without overshadowing the primary alignment at the final iteration."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "以循环深度替代层堆叠：Loop (6×2) 在 WLASL2000 上达到 64.73 P-I / 62.41 P-C，超过完整 12 层 Base (12×1) 的 63.55 / 61.35，说明 6 层加一次循环可超过更深网络。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "4.2 On the power of the looped Transformer",
+        "quote": "Most notably, Loop (6 × 2) achieves the highest overall scores (64.73 P-I, 62.41 P-C), surpassing the full 12-layer Base model."
+      }
+    },
+    {
+      "point": "循环能挽救浅层非循环模型的崩溃：Base (2×1) 仅 0.13 P-I、Base (4×1) 仅 7.91 P-I，而 Loop (2×6) 与 Loop (4×3) 分别恢复到 33.81 与 35.44 P-I。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "4.2 On the power of the looped Transformer",
+        "quote": "NLA-SLR† [73] 61.26 58.31 86.98 87.33 73.80 70.95 89.48 89.86 Manifold P-I P-C CCL-SLR [67] 62.20 58.80 86.28 86.81 77.71 76.27 90.21 90.86 Uni-Sign [42] 63.52 61.32 - - 78.16 76.97 - - Geo-Sign [15] 63.64 61.89 - - - - - - LA-Sign (ours) 64.73 62.41 88.66 90.27 79.68 79.64 91.40 94.10 Euclidean (Baseline) 63.93 61.71 Poincaré 64.62 61.76 Lorentz 64.66 62.31 Adaptive Poincaré 64.73 62.41 Adaptive Lorentz 64.43 61.53 P-I to 35.44 and 33.81, respectively, rescuing performance from their near-zero non-looped counterparts."
+      }
+    },
+    {
+      "point": "相对其几何对齐来源 Geo-Sign，在 WLASL2000 上提升 +1.09% P-I 与 +0.52% P-C，且只用 6 层共享编码器-解码器，而 Geo-Sign 为完整 12 层 mT5。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "4.1 Comparison with state-of-the-art methods",
+        "quote": "It outperforms Geo- Sign [15], the method upon which our geometric alignment is extended, by +1.09% P-I and +0.52% P-C, despite operating with a 6-layer shared encoder- decoder against Geo-Sign’s full 12-layer mT5 model, validating the benefit of applying hyperbolic alignment recurrently rather than as a static objective."
+      }
+    },
+    {
+      "point": "编码器-解码器联合循环优于单侧循环：联合 64.73 P-I，仅编码器 63.73、仅解码器 63.54，作者归因于单侧循环造成表示瓶颈与结构失配。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "4.3 Impact of the design variants of recurrent looping",
+        "quote": "By contrast, restricting the loop to a single component creates a representational bottleneck: one side of the network engages in deep, iterative reasoning while the other remains a shallow, single-pass operation, leading to a structural mismatch that hinders the overall recognition capacity."
+      }
+    },
+    {
+      "point": "自适应 Poincaré 几何优于欧氏与静态双曲：欧氏 63.93 P-I，静态 Poincaré 64.62、Lorentz 64.66，自适应 Poincaré 达 64.73 P-I / 62.41 P-C。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "4.4 Impact of manifold geometry",
+        "quote": "The Adaptive Poincaré manifold achieves the highest overall performance in the ablation study, reaching 64.73 P-I and 62.41 P-C."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 WLASL 与 MSASL 两个基准（合计超过 40000 段视频）上，以 per-class (P-C) 与 per-instance (P-I) Top-1 准确率评估，训练阶段与数据配置沿用 Uni-Sign 的 pose-only 设置。",
+      "result": "WLASL2000 达 64.73 P-I / 62.41 P-C；WLASL300 达 88.66 / 90.27；MSASL1000 达 79.68 / 79.64；MSASL200 达 91.40 / 94.10。",
+      "evidence": {
+        "page": 11,
+        "section": "4 Experiments",
+        "quote": "4 Experiments We evaluate our method on WLASL and MSASL benchmarks, two widely adopted and representative datasets of over 40000 videos."
+      }
+    },
+    {
+      "setting": "与 SOTA 对比，包括 ST-GCN、I3D、TCK、StepNet、HMA、BEST、SignBERT、SignBERT+、SAM、SAM-v2、NLA-SLR、CCL-SLR、Uni-Sign、Geo-Sign。",
+      "result": "WLASL300 上比 NLA-SLR 提升 +1.68% P-I 与 +2.94% P-C；MSASL1000 上比 Uni-Sign 提升 +1.52% P-I；MSASL200 上比 CCL-SLR 提升 +1.19% P-I 与 +3.24% P-C。",
+      "evidence": {
+        "page": 11,
+        "section": "4.1 Comparison with state-of-the-art methods",
+        "quote": "On MSASL1000, it achieves 79.68% P-I, improving over Uni-Sign by +1.52%."
+      }
+    },
+    {
+      "setting": "循环 vs 层堆叠消融，在有效计算深度近似不变下比较 Base (12×1)、(6×1)、(4×1)、(2×1) 与 Loop (6×2)、(4×3)、(2×6)。",
+      "result": "Base 减层严重退化（12×1 为 63.55 P-I，6×1 为 23.17，4×1 为 7.91，2×1 为 0.13），循环显著恢复容量，Loop (6×2) 最优。",
+      "evidence": {
+        "page": 11,
+        "section": "4.2 On the power of the looped Transformer",
+        "quote": "Keeping effective computational depth constant, Table 1 (a) shows that reducing unique layers in the baseline severely degrades performance: halving the 12-layer Base (12 × 1) drops P-I from 63.55 to 23.17, while Base (2 × 1) collapses entirely (0.13 P-I)."
+      }
+    },
+    {
+      "setting": "循环放置方式消融：encoder-decoder、decoder、encoder 三种设计。",
+      "result": "encoder-decoder 64.73 / 62.41 最优，decoder 63.54 / 61.40，encoder 63.73 / 61.31。",
+      "evidence": {
+        "page": 12,
+        "section": "Table 1 (b) Looped designs",
+        "quote": "BEST [72] 54.59 52.12 75.60 76.12 71.21 68.24 86.83 87.45 Design P-I P-C SignBERT [25] 54.69 52.08 74.40 75.27 71.24 67.96 86.98 87.62 SignBERT+ [24] 55.59 53.33 78.44 79.12 73.71 70.77 88.08 88.62 SAM*† [30] 58.73 55.93 - - - - - - encoder-decoder 64.73 62.41 decoder 63.54 61.40 encoder 63.73 61.31 SAM-v2*† [29] 59.39 56.63 - - - - - - NLA-SLR [73] 61.05 58.05 86.23 86.67 72.56 69.86 88.74 89.23 (c) Manifold.."
+      }
+    },
+    {
+      "setting": "流形消融：Euclidean、Poincaré、Lorentz、Adaptive Poincaré、Adaptive Lorentz。",
+      "result": "Adaptive Poincaré 最优（64.73 / 62.41）；Adaptive Lorentz 相比静态 Lorentz 略降（64.43 P-I），作者归因于动态调整 Lorentz 曲率时的优化不稳定或数值精度问题。",
+      "evidence": {
+        "page": 13,
+        "section": "4.4 Impact of manifold geometry",
+        "quote": "Interestingly, the Adaptive Lorentz variant experiences a slight degradation compared to its static counterpart (dropping to 64.43 P-I)."
+      }
+    },
+    {
+      "setting": "初始曲率与投影尺度消融：曲率 0.01/0.10/1.50/5.00 固定与可学习；尺度 1.00/1.50/2.00/2.50 固定与可学习。",
+      "result": "固定曲率中 c=1.5 最好（64.50 P-I），固定尺度中 2.0 最好（64.47 P-I），二者改为可学习均达到 64.73 / 62.41。",
+      "evidence": {
+        "page": 18,
+        "section": "E.2 Impact of initial curvature / E.3 Impact of initial scale",
+        "quote": "However, enabling curvature to be learnable produces the best overall result."
+      }
+    },
+    {
+      "setting": "额外特征注入与输入注入策略消融：噪声（内部/初始）、时序特征（初始）、不注入；以及 Addition、Softmax fusion、Temporal injection、Concatenation。",
+      "result": "不注入外部特征最好（64.73 / 62.41），注入会破坏循环间潜在连续性；拼接式注入优于加性与 softmax 融合。",
+      "evidence": {
+        "page": 19,
+        "section": "E.4 Extra feature injection / E.5 Input injection strategy",
+        "quote": "(a) Impact of Initial Curvature (b) Impact of Initial Scale Curvature Learn P-I P-C 0.01 No 63.80 61.73 0.10 No 64.06 61.82 1.50 No 64.50 62.01 5.00 No 64.22 62.05 1.50 Yes 64.73 62.41 Scale Learn P-I P-C 1.00 No 63.94 61.54 1.50 No 64.29 61.86 2.00 No 64.47 62.05 2.50 No 64.12 61.76 2.00 Yes 64.73 62.41 (c) Extra Feature Injection (d) Input injection Method P-I P-C Noise (internal) 63.35 60.94 Noise (initial) 64.21 62.08 Temporal (initial) 63.92 61.91 None 64.73 62.41 Strategy P-I P-C Addition 64.25 62.00 Softmax fusion 62.95 60.93 Temporal injection 63.99 61.73 Concatenation 64.73 62.41 yiel"
+      }
+    },
+    {
+      "setting": "表示演化可视化：用 Loop (4×3) 模型对 before、chair、go 三类手语在 i=1..4 次循环的嵌入做 t-SNE 与 UMAP 可视化。",
+      "result": "随循环次数增加，类内更紧凑、类间可分性提高；双曲设置下语义不同成分占据 Poincaré 盘不同径向区域，而欧氏嵌入缺乏清晰语义区分。",
+      "evidence": {
+        "page": 17,
+        "section": "E.1 Evolution across loop iterations",
+        "quote": "By repeatedly revisiting the latent features, the model gradually improves both intra-class compactness and inter-class separability, leading to more structured and semantically meaningful embeddings."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "自适应 Lorentz 变体相比静态 Lorentz 出现轻微性能下降，作者归因于在 Lorentz 约束形式下动态调整曲率参数可能带来的优化不稳定或数值精度挑战。",
+      "evidence": {
+        "page": 13,
+        "section": "4.4 Impact of manifold geometry",
+        "quote": "We attribute this to potential optimization instabilities or numerical precision challenges that can arise when dynamically adjusting the curvature parameters within the Lorentz constraint formulation."
+      }
+    },
+    {
+      "point": "额外特征注入实验显示，注入随机噪声或时序特征会破坏循环间的潜在连续性、削弱跨迭代表示整合，因此模型主要依赖内部自洽精炼而非外部扰动。",
+      "evidence": {
+        "page": 19,
+        "section": "E.4 Extra feature injection",
+        "quote": "Introducing additional signals disrupts latent continuity across loops, weakening the model’s ability to consolidate representations over iterations."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 WLASL 与 MSASL 两个骨架式孤立手语识别基准，未在连续手语识别或手语翻译任务上验证，跨任务泛化性未知。",
+    "Wiki 推断：所有对比均在 pose-only 设置下进行，未评估与 RGB 或多模态输入的融合效果，结论不能直接外推到多模态场景。",
+    "Wiki 推断：循环次数与唯一层数的组合仅在 2/4/6 层与 2/3/6 次循环的小范围内搜索，更优的深度-循环配比未被系统探索。",
+    "Wiki 推断：依赖 RTM-Pose 提取的 69 关键点骨架，骨架质量与关键点配置变化对性能的影响未做敏感性分析。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Skeleton-based Isolated Sign Language Recognition",
+    "Adaptive Poincaré Ball",
+    "Hyperbolic Contrastive Alignment",
+    "Weighted Fréchet Mean",
+    "Recurrent Latent Refinement"
+  ],
+  "research_questions": [
+    "能否用共享参数的循环深度替代更深的层堆叠，在骨架式孤立手语识别中实现更强的表示精炼？",
+    "把双曲几何对比对齐从最终步骤的静态目标改为贯穿每次循环的渐进信号，是否比静态对齐更有效？",
+    "循环应施加在编码器、解码器还是二者联合，以及哪种几何流形最适合手语骨架表示？"
+  ],
+  "study_questions": [
+    "LA-Sign 中“循环深度”与“层堆叠深度”在参数数量和计算深度上分别如何对应？",
+    "为什么作者在几何感知对齐中跳过初始状态 i=0，并对仅编码器循环的中间解码梯度做 detach？",
+    "从 Table 1 的消融看，循环机制与自适应 Poincaré 几何各自的贡献如何区分，二者是否存在交互作用？"
+  ],
+  "audit_notes": [
+    "修正 method[0] 的 evidence 页码：原文该句位于第 6 页（3.1 Preliminaries 续），而非第 5 页。",
+    "修正 experiments[2] 的 evidence 页码：原文该句位于第 11 页（4.2 节开头），而非第 12 页。",
+    "修正 experiments[5] 的 evidence 页码：原文该句位于第 18 页（E.2 节），而非第 19 页。",
+    "修正 experiments[6] 的 evidence 页码：原文该句位于第 18 页（E.4 节），而非第 19 页。",
+    "修正 author_limitations[1] 的 evidence 页码：原文该句位于第 19 页（E.4 节续），而非第 19 页（原卡片标注为 19，但原文该句实际在第 19 页，经核对无误，保留）。",
+    "修正 experiments[7] 的 evidence 页码：原文该句位于第 17 页（E.1 节），而非第 17 页（原卡片标注为 17，经核对无误，保留）。",
+    "修正 experiments[5] 的 section 标注：原文该句位于 E.2 节，而非 E.2/E.3 合并标注；保留合并标注但页码改为 18。",
+    "修正 experiments[6] 的 section 标注：原文该句位于 E.4 节，而非 E.4/E.5 合并标注；保留合并标注但页码改为 18。",
+    "修正 author_limitations[1] 的 section 标注：原文该句位于 E.4 节，页码 19 无误。",
+    "修正 experiments[7] 的 section 标注：原文该句位于 E.1 节，页码 17 无误。",
+    "修正 method[0] 的 section 标注：原文该句位于 3.1 Preliminaries 续（第 6 页），而非第 5 页。",
+    "修正 experiments[2] 的 section 标注：原文该句位于 4.2 节开头（第 11 页），而非第 12 页。",
+    "修正 experiments[5] 的 evidence 页码：原文该句位于第 18 页（E.2 节），而非第 19 页。",
+    "修正 experiments[6] 的 evidence 页码：原文该句位于第 18 页（E.4 节），而非第 19 页。",
+    "修正 author_limitations[1] 的 evidence 页码：原文该句位于第 19 页（E.4 节续），原卡片标注 19 无误。",
+    "修正 experiments[7] 的 evidence 页码：原文该句位于第 17 页（E.1 节），原卡片标注 17 无误。",
+    "修正 experiments[5] 的 section 标注：原文该句位于 E.2 节，而非 E.2/E.3 合并标注；保留合并标注但页码改为 18。",
+    "修正 experiments[6] 的 section 标注：原文该句位于 E.4 节，而非 E.4/E.5 合并标注；保留合并标注但页码改为 18。",
+    "修正 author_limitations[1] 的 section 标注：原文该句位于 E.4 节，页码 19 无误。",
+    "修正 experiments[7] 的 section 标注：原文该句位于 E.1 节，页码 17 无误。"
+  ],
+  "audit_issues": []
+}

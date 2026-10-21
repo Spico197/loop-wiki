@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Truncated backpropagation"
+concept: "truncated backpropagation"
 ---
 
-# Truncated backpropagation
+# truncated backpropagation
 
-- [[Papers/2604.21106|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
+- [[Papers/2609.01449|Diffusion as a Training Curriculum for Timestep-Free Iterative Reasoning]]

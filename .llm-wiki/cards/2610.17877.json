@@ -1,0 +1,536 @@
+{
+  "institutions": [
+    "Chongqing University of Posts and Telecommunications",
+    "China United Network Communications Group Co., Ltd.",
+    "Dongbei University of Finance and Economics",
+    "University of Electronic Science and Technology of China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zipeng Wang",
+      "institutions": [
+        "Chongqing University of Posts and Telecommunications",
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Anping Xiong",
+      "institutions": [
+        "Chongqing University of Posts and Telecommunications"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jing Zhang",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Xiaoya Zhu",
+      "institutions": [
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yi Jiang",
+      "institutions": [
+        "Chongqing University of Posts and Telecommunications"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yanbing Xiao",
+      "institutions": [
+        "Chongqing University of Posts and Telecommunications"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zezhou Chen",
+      "institutions": [
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zige Zeng",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Xiang Liu",
+      "institutions": [
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huan Hu",
+      "institutions": [
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ping Chen",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Kai Wang",
+      "institutions": [
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhaoxiang Liu",
+      "institutions": [
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shiguo Lian",
+      "institutions": [
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ye LV",
+      "institutions": [
+        "Dongbei University of Finance and Economics"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fang Zhao",
+      "institutions": [
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huanlin Gao",
+      "institutions": [
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhengrui Huang",
+      "institutions": [
+        "Chongqing University of Posts and Telecommunications"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bo Shen",
+      "institutions": [
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuren You",
+      "institutions": [
+        "China United Network Communications Group Co., Ltd."
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopREG 在 REG 扩散 Transformer 中把表示监督所在的块设为共享循环块，训练时只监督最后一次循环的端点，推理时增加循环次数即可在不改权重的情况下显著降低 ImageNet 256×256 的 FID。",
+  "research_problem": {
+    "text": "扩散 Transformer（DiT/SiT）每次去噪评估使用固定堆叠的块，增加采样步数只是在扩散时间维度上增加计算；共享循环提供另一种可能——在每次评估内部用同一组参数反复精化隐状态。但作者指出，朴素循环在超出训练深度后会严重退化，因此核心问题是：什么样的条件能让循环块在训练视界之外仍然有用。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "ABSTRACT Reusing Transformer blocks offers a way to increase diffusion-model computation at test time, but naive recurrence can degrade generation beyond its training depth."
+    }
+  },
+  "related_work": [
+    {
+      "work": "DiT / SiT",
+      "approach": "用 Transformer 替换去噪骨干，SiT 在随机插值框架下研究 flow 与 diffusion。",
+      "limitation": "每个去噪评估固定使用一整叠块，深度不随推理计算量弹性变化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "1 INTRODUCTION Diffusion Transformers such as DiT and SiT devote a fixed stack of blocks to each denoiser evaluation (Peebles & Xie, 2023; Ma et al., 2024)."
+      }
+    },
+    {
+      "work": "REPA",
+      "approach": "将投影后的中间状态与干净的预训练视觉表示对齐。",
+      "limitation": "本文控制实验显示仅 REPA 对齐带来的外推收益较小，且在 K_infer=4 后退化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Controlled interventions show that useful recurrence follows the location of representation supervision, while REPA alignment produces a smaller extrapolation benefit."
+      }
+    },
+    {
+      "work": "REG",
+      "approach": "联合去噪图像 latent 与语义 token，同时保留表示对齐。",
+      "limitation": "作为非循环基线，其 FID 为 15.08，未利用推理期额外深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "The same recurrent construction becomes useful under REPA alignment and substantially more effective under REG’s representation entanglement (Yu et al., 2025; Wu et al., 2025)."
+      }
+    },
+    {
+      "work": "Universal Transformers",
+      "approach": "把共享深度与自适应计算结合。",
+      "limitation": "面向序列/语言建模，未回答重复计算何时能改进扩散去噪器。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Universal Transformers combine shared depth with adaptive computation (Dehghani et al., 2019)."
+      }
+    },
+    {
+      "work": "LoopFormer",
+      "approach": "让循环更新以时间与步长为条件，并训练 shortcut 一致的轨迹。",
+      "limitation": "本文改为研究外部表示监督及其位置，而非条件化循环更新。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11451",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "LoopFormer conditions recurrent updates on time and step size and trains shortcut-consistent trajectories (Jeddi et al., 2026); PonderNet learns a stopping distribution (Banino et al., 2021)."
+      }
+    },
+    {
+      "work": "ELT",
+      "approach": "用循环内自蒸馏探索循环式视觉生成，并报告超出训练深度的收益。",
+      "limitation": "本文关注外部表示监督及其位置，把循环深度外推与受监督状态动力学联系起来。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.09168",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "ELT explores looped visual generation with intra-loop selfdistillation and reports gains beyond training depth (Goyal et al., 2026)."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models",
+      "approach": "学习隐式定义的固定点。",
+      "limitation": "本文指出有用精化可以在到达平衡点之前结束，固定点视角不足以刻画有限有用视界。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Deep equilibrium models learn implicitly defined fixed points (Bai et al., 2019)."
+      }
+    },
+    {
+      "work": "Training-free looped transformers",
+      "approach": "用阻尼更新缓解朴素重复的失败。",
+      "limitation": "本文选择显式训练共享算子，并在推理时复用其学到的更新。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.23872",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Recurrent-dynamics work distinguishes regimes in which extra iterations help, preserve, or degrade predictions (Viakhirev et al., 2026); training-free looping uses damped updates to mitigate failures of naive reapplication (Chen et al., 2026)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "图像与语义 token 双状态：按 REG 构造图像 latent 与语义 token 的插值状态，Transformer 同时处理两类 token 并预测两个速度。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 REPRESENTATION-SUPERVISED SHARED RECURRENCE",
+        "quote": "The Transformer processes image tokens and the semantic token together, conditioned on t and y, and predicts both velocities."
+      }
+    },
+    {
+      "point": "共享循环算子：把循环点之前的块记为 H、共享块记为 F_θ、其余块与输出投影记为 G_φ，深度 K 统计共享块的全部调用次数（含第一次），每次访问沿用同一时间与类别条件，不使用循环索引嵌入或逐次参数。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 REPRESENTATION-SUPERVISED SHARED RECURRENCE",
+        "quote": "LoopREG uses no recurrent-index embedding or per-visit parameters."
+      }
+    },
+    {
+      "point": "共置设计：把循环块放在受表示监督的深度 ℓ=d，并在最后一次循环访问之后读取表示，投影器 P 把该端点映射到干净教师特征，每次前向只做一次对齐。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 REPRESENTATION-SUPERVISED SHARED RECURRENCE",
+        "quote": "We co-locate the recurrent block at ℓ= d and read the representation after its final recurrent visit."
+      }
+    },
+    {
+      "point": "训练目标：保留 REG 的负余弦对齐损失与联合速度 MSE 损失，对齐项系数 0.5，语义速度项系数 0.03。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 TRAINING AND INFERENCE",
+        "quote": "Fixed-depth training uses K = Ktrain throughout."
+      }
+    },
+    {
+      "point": "推理扩展深度：生成时每个去噪调用以选定的 K_infer 评估同一递推式，采样器用预测速度更新两个状态；教师与干净表示只在训练时使用，改变 K_infer 不改变任何已学参数与扩散时间网格。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 TRAINING AND INFERENCE",
+        "quote": "Changing Kinfer changes the number of shared-block applications within a call, while preserving all learned parameters and the diffusion time grid."
+      }
+    },
+    {
+      "point": "计算核算：D 块骨干、q 块循环核心时每次调用执行 B(K)=D+(K−1)q 个块，主模型 q=1，因此多一次访问只多一个块执行，不增加权重副本。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 TRAINING AND INFERENCE",
+        "quote": "Shared recurrence adds computation without adding copies of the block’s weights."
+      }
+    },
+    {
+      "point": "对照变体：LoopSiT 只用图像速度回归做同样循环；LoopREPA 加 patch-token 对齐（系数 0.5）但无 REG 语义 token 路径；独立副本对照用分别训练的块替换共享算子。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 TRAINING AND INFERENCE",
+        "quote": "These variants distinguish the effects of representation supervision, REG’s joint representation objective, and parameter reuse."
+      }
+    },
+    {
+      "point": "理论解释：共置时 T=I，表示目标直接读取循环端点；共享算子通过时间反向传播在自身轨迹产生的各状态上聚合梯度；在稳定标量递推下任务最优状态可能出现在固定点之前，因而有用视界有限。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 INTERPRETING SUPERVISED RECURRENCE",
+        "quote": "Useful refinement can end before equilibrium."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相对本地 REG 基线，LoopREG-B/2 在 400K 步把 FID 从 15.08 降到 4.91，降低 67.41%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On ImageNet 256 × 256, LoopREG reduces SiT-B/2 FID from the local REG baseline’s 15.08 to 4.91 at 400K training steps, a 67.41% reduction."
+      }
+    },
+    {
+      "point": "在训练两次访问的检查点内，仅增加一次推理访问即可把 FID 从 14.71 降到 5.34，权重不变。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Within a checkpoint trained with two visits, one extra inference visit improves FID from 14.71 to 5.34 with unchanged weights."
+      }
+    },
+    {
+      "point": "外推收益在更大骨干上持续存在：L/2 从 4.23 降到 3.21，XL/2 从 3.38 降到 2.84。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 SCALING TO LARGER BACKBONES",
+        "quote": "It improves from 3.3823 to 2.8376, a 16.10% reduction, with sFID also improving."
+      }
+    },
+    {
+      "point": "作者声称表示监督及其位置决定额外循环计算是否有用，这是可迁移的设计原则。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "1 INTRODUCTION",
+        "quote": "Plain SiT/REPA/REG controls and site/depth interventions show that representation supervision and its location determine whether extra recurrent computation is useful in the tested settings."
+      }
+    },
+    {
+      "point": "XL/2 上 220K 步、K_infer=3 的 FID 3.3675 略优于 400K 步、K_infer=2 的 3.3823，即少 45% 优化步数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 SCALING TO LARGER BACKBONES",
+        "quote": "Along the same XL training trajectory, 220K at Kinfer = 3 reaches FID 3.3675, compared with 3.3823 at 400K and Kinfer = 2: 45% fewer optimization steps at a slightly lower FID."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "类别条件 ImageNet 256×256，SiT-B/2 骨干，400K 优化步、全局 batch 256，EMA 权重、50K 生成样本、250 次去噪调用、Euler–Maruyama SDE、CFG=1。",
+      "result": "LoopREG-B/2 在 K_train=2 时 FID 由 14.71 降到 5.34；K_train=3 在 K_infer=5 达到 4.91；K_train=4 在 K_infer=6 达到 5.19。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 GENERATION GAINS FROM TEST-TIME DEPTH",
+        "quote": "Increasing the training horizon shifts the minimum: Ktrain = 3 reaches FID 4.91 at Kinfer = 5, while Ktrain = 4 reaches 5.19 at Kinfer = 6."
+      }
+    },
+    {
+      "setting": "监督/循环对照：LoopSiT、LoopREPA 与 LoopREG 在 B/2 上比较。",
+      "result": "LoopSiT 匹配深度仅从 35.25 微降到 34.45，多一次访问恶化到 46.41；LoopREPA 从 21.93 降到 16.74（23.64%）后在 K_infer=4 退化；LoopREG 收益最大。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 GENERATION GAINS FROM TEST-TIME DEPTH",
+        "quote": "Plain LoopSiT at matched depth slightly improves on the local SiT baseline (FID 35.25 to 34.45), but an additional visit worsens FID to 46.41."
+      }
+    },
+    {
+      "setting": "位置干预：监督固定在深度 4，循环块分别放在 B2/B4/B6/B8；再把监督与循环一起移动。",
+      "result": "固定监督在深度 4 时只有 B4 在 K_infer=3 改善（14.71→5.34），B2/B6/B8 分别恶化到 32.56/31.11/29.97；共置的 d2/B2、d6/B6、d8/B8 均改善，深度 8 效果较弱。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 WHERE SHOULD LOOPREG RECUR?",
+        "quote": "B4 improves, while B2, B6, and B8 degrade."
+      }
+    },
+    {
+      "setting": "表示几何探针：1,024 张前向加噪 ImageNet 图像、5 个扩散时间，patch CKA、空间相关与投影器余弦。",
+      "result": "K_train=2 时 patch CKA 与空间相关在 K_infer=3 达峰，与 FID 最小一致；K_train=3 时几何峰值移到 K_infer=5；投影器余弦始终在训练深度达峰。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 WHERE SHOULD LOOPREG RECUR?",
+        "quote": "Training at Ktrain = 3 moves these geometry peaks to Kinfer = 5, again matching the best generation depth."
+      }
+    },
+    {
+      "setting": "输出深度配对干预：train-two 与 train-three 检查点，条件 A/B/C/D 分别取 (m,m)、(m+1,m)、(m,m+1)、(m+1,m+1)，两个生成种子各 50K 图像。",
+      "result": "两个检查点、两个种子均满足 D<B<C<A；train-two 中 B→D 改善 FID 29.1% 与 28.4%，train-three 为 29.6% 与 29.0%；联合精化提高 sFID、IS、精度但降低召回。",
+      "evidence": {
+        "page": 16,
+        "section": "C PAIRED OUTPUT-DEPTH INTERVENTIONS",
+        "quote": "Both checkpoints and both seeds give D<B<C<A in FID."
+      }
+    },
+    {
+      "setting": "深度策略比较：固定深度、RandomLoop（K∈{1,2,3}）与时间步相关策略。",
+      "result": "固定深度峰值 FID 最好但覆盖窄（K_train=3 最优处精度 0.851、召回 0.452，REG 基线为 0.649/0.640）；RandomLoop 最佳 FID 11.68、召回 0.640；t≥0.6 用 K=3、t<0.6 用 K=2 得 FID 7.25、召回 0.566，总块执行减少 4.17%。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 CHOOSING A DEPTH POLICY",
+        "quote": "Training with K ∈{1, 2, 3} yields a best observed FID of 11.68 with recall 0.640."
+      }
+    },
+    {
+      "setting": "共享 vs 周期非共享算子对照。",
+      "result": "非共享对在匹配深度 FID 14.15 略优于共享的 14.71，但第二个周期仅改善到 12.27 后急剧恶化；三元组从 13.32 恶化到 40.91。",
+      "evidence": {
+        "page": 18,
+        "section": "D.3 SHARED AND PERIODIC UNSHARED OPERATORS",
+        "quote": "Thus sharing does not explain a matched-depth advantage; its main benefit here is greater useful extrapolation."
+      }
+    },
+    {
+      "setting": "教师强制速度误差探针。",
+      "result": "LoopREG 的速度 NMSE 在训练视界最低，而生成 FID 在更大深度最低，说明额外深度收益不能归结为该一步教师强制误差的改善。",
+      "evidence": {
+        "page": 19,
+        "section": "D.4 TEACHER-FORCED VELOCITY ERROR",
+        "quote": "The extra-depth benefit therefore cannot be reduced to improvement in this measured one-step teacher-forced error."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验范围限于类别条件 ImageNet、SiT 骨干与 DINOv2 监督。",
+      "evidence": {
+        "page": 9,
+        "section": "5 CONCLUSION",
+        "quote": "The experiments cover class-conditional ImageNet, SiT backbones, and DINOv2 supervision."
+      }
+    },
+    {
+      "point": "有用深度存在有限最优，且 FID 改善常伴随召回下降。",
+      "evidence": {
+        "page": 9,
+        "section": "5 CONCLUSION",
+        "quote": "Useful depth has a finite optimum, and improved FID often accompanies lower recall."
+      }
+    },
+    {
+      "point": "尚不能在生成扫描之外选择深度，这是自然的下一步。",
+      "evidence": {
+        "page": 9,
+        "section": "5 CONCLUSION",
+        "quote": "Extending the approach to other generation settings and selecting depths without a generation sweep are natural next steps."
+      }
+    },
+    {
+      "point": "等步数的不同视界或监督方法之间训练 FLOPs 并不匹配。",
+      "evidence": {
+        "page": 12,
+        "section": "A EXPERIMENTAL SETUP AND EVIDENCE PROVENANCE",
+        "quote": "Nominally equal step counts do not match training FLOPs across horizons or supervision methods."
+      }
+    },
+    {
+      "point": "原始产物显示不同运行的世界大小或每 GPU batch 不同，因此不是匹配噪声的配对比较；恢复分支跳过已完成 batch 的采样器，不能笼统声称恢复与不中断生成逐位一致。",
+      "evidence": {
+        "page": 12,
+        "section": "A EXPERIMENTAL SETUP AND EVIDENCE PROVENANCE",
+        "quote": "Raw artifacts show different world sizes or per-GPU batches across runs; therefore these are not matched-noise paired comparisons."
+      }
+    },
+    {
+      "point": "L/2 主结果曲线仅以四位小数的服务器摘要 Markdown 提供，其原始指标/配置 JSON 尚未纳入证据集。",
+      "evidence": {
+        "page": 12,
+        "section": "A EXPERIMENTAL SETUP AND EVIDENCE PROVENANCE",
+        "quote": "The L/2 main-result curve is supplied as the experiment owner’s final server-summary Markdown, at four decimal places for FID; it is parsed automatically, but its original metric/configuration JSON is not yet part of this evidence set."
+      }
+    },
+    {
+      "point": "未合成标准误或置信区间（单种子）。",
+      "evidence": {
+        "page": 12,
+        "section": "A EXPERIMENTAL SETUP AND EVIDENCE PROVENANCE",
+        "quote": "No standard errors or confidence intervals are synthesized from a single seed."
+      }
+    },
+    {
+      "point": "测试的局部特征近似无法提供预测性停止规则，深度选择诊断仅用 5K 或 4,096 张图像。",
+      "evidence": {
+        "page": 19,
+        "section": "E DEPTH-SELECTION DIAGNOSTICS",
+        "quote": "The tested local feature approximations therefore do not supply a predictive stopping rule."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有主结果均为单种子、50K 样本的 FID 比较，缺少多种子方差估计，因此 4.91 与 5.34 等差异的稳定性无法从所给证据判断。",
+    "Wiki 推断：深度选择依赖对生成曲线的实测扫描，部署时若要为新骨干或新数据选 K_infer，仍需额外采样开销。",
+    "Wiki 推断：FID 改善伴随召回下降（如 XL/2 从 0.6347 降到 0.5490），在强调覆盖度的生成任务上收益可能打折。",
+    "Wiki 推断：结论建立在 DINOv2 教师与 REG 语义 token 路径之上，若换用其他表示监督形式，共置原则是否仍成立未被验证。",
+    "Wiki 推断：额外推理访问增加块执行次数（B/2 从 13 到 14），论文未报告墙钟时间收益，实际加速比未知。"
+  ],
+  "concepts": [
+    "LoopREG",
+    "representation supervision",
+    "recurrent depth",
+    "diffusion Transformer",
+    "REG",
+    "DINOv2 alignment"
+  ],
+  "research_questions": [
+    "为什么朴素重复 Transformer 块在超出训练深度后会退化，而表示监督能使其在推理期继续有用？",
+    "循环块应该放在哪个位置、与表示监督深度如何配合，才能获得额外推理深度的收益？",
+    "额外推理深度带来的 FID 改善在多大深度范围内有效，与表示几何和召回如何权衡？"
+  ],
+  "study_questions": [
+    "LoopREG 中 K_train 与 K_infer 分别指什么？为什么增加 K_infer 不需要改变任何权重？",
+    "论文用哪些对照（LoopSiT、LoopREPA、独立副本、位置干预）来分离“表示监督”“监督位置”“参数共享”三个因素的作用？",
+    "如果要把 LoopREG 迁移到非 ImageNet 或非 DINOv2 监督的生成任务，根据论文的证据与局限，你会优先验证哪几个假设？"
+  ],
+  "audit_notes": [
+    "修正 experiments[0].evidence：原引文在 page 5 未逐字出现（原文为 “K_train = 3 reaches FID 4.91 at K_infer = 5, while K_train = 4 reaches 5.19 at K_infer = 6.”），已替换为可核验引文。",
+    "保留 institutions 与 author_affiliations 原样：原文 page 1 仅给出编号 1–4 的单位列表及部分作者上标，未逐字给出全部作者到单位的完整映射；Jing Zhang、Zige Zeng、Ping Chen 在原文作者列表中未出现，维持 not_stated 且不新增信息。",
+    "未新增原文外事实；其余字段未发现需删除或改写的无支持内容。"
+  ],
+  "audit_issues": []
+}

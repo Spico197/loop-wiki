@@ -1,0 +1,301 @@
+{
+  "institutions": [
+    "School of Electrical Engineering and Computer Science, and Digital Futures KTH Royal Institute of Technology, Stockholm, Sweden"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Rémi Bourgerie",
+      "institutions": [
+        "School of Electrical Engineering and Computer Science, and Digital Futures KTH Royal Institute of Technology, Stockholm, Sweden"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Šarūnas Girdzijauskas",
+      "institutions": [
+        "School of Electrical Engineering and Computer Science, and Digital Futures KTH Royal Institute of Technology, Stockholm, Sweden"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Viktoria Fodor",
+      "institutions": [
+        "School of Electrical Engineering and Computer Science, and Digital Futures KTH Royal Institute of Technology, Stockholm, Sweden"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "SheafDEQ 用尺度不变的神经层（sheaf）限制映射把自适应、矩阵值边变换嵌入正次齐次深度均衡更新，在温和正则条件下证明唯一全局吸引均衡，并在长程聚合与异质社区检测任务上优于固定传播的隐式基线。",
+  "research_problem": {
+    "text": "隐式图神经网络把节点表示定义为图算子的不动点，可获得无限深度传播与迭代无关的参数化；但这些好处依赖均衡唯一且能被不动点迭代到达。已有构造多通过范数/谱半径约束、单调算子或强凸能量来保证，从而限制了可学习的循环动力学；SubDEQ 虽把收缩性移到非线性上，却仍使用固定的归一化邻接传播。因此核心问题是：能否在保留收敛性保证的同时，让隐式 GNN 学习依赖当前状态的边相关变换？",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "The missing capability is therefore an implicit GNN that retains convergent test-time computation while learning edgedependent transformations from the current state."
+    }
+  },
+  "related_work": [
+    {
+      "work": "IGNN / EIGNN / Convergent Graph Solvers",
+      "approach": "通过算子范数或谱半径约束、范数有界的半正定混合、输入依赖的线性收缩映射来保证均衡良定与迭代收敛。",
+      "limitation": "这些机制在构造上收窄了可允许的可学习循环动力学类别。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2009.06211",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Existing implicit GNNs obtain the required guarantees through constrained recurrent constructions: by bounding recurrent operators in norm or spectral radius (Gu et al., 2020; Liu et al., 2021; Park et al., 2022), imposing strongly monotone or orthogonal parameterizations (Baker et al., 2023), or minimizing strongly convex learned energies (Solodova et al., 2025)."
+      }
+    },
+    {
+      "work": "MIGNN（单调算子视角）",
+      "approach": "用强单调残差算子与单调或缩放正交参数化，配合算子分裂求解。",
+      "limitation": "同样以参数化约束换取良定性，限制了可学习的循环动力学。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2006.08591",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Existing implicit GNNs obtain the required guarantees through constrained recurrent constructions: by bounding recurrent operators in norm or spectral radius (Gu et al., 2020; Liu et al., 2021; Park et al., 2022), imposing strongly monotone or orthogonal parameterizations (Baker et al., 2023), or minimizing strongly convex learned energies (Solodova et al., 2025)."
+      }
+    },
+    {
+      "work": "EnergyGNN",
+      "approach": "把表示定义为局部可计算、可异步执行的强凸能量最小化，能量由 PICNN 参数化。",
+      "limitation": "唯一性来自强凸能量，属于变分构造；SheafDEQ 改用正性、尺度不变与次齐次性而非标量能量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Background and Related Work",
+        "quote": "EnergyGNN is the closest alternative construction of a locally computable, asynchronously executable graph equilibrium, but derives uniqueness from a strongly convex PICNN-parameterized energy (Solodova et al., 2025; Amos et al., 2017); SheafDEQ uses positivity, scale invariance, and subhomogeneity rather than a scalar energy."
+      }
+    },
+    {
+      "work": "SubDEQ / APPNP-tanh",
+      "approach": "把收缩性从权重移到正次齐次非线性上，循环权重不受谱约束，但图传播使用固定的 APPNP 归一化邻接算子。",
+      "limitation": "图实现使用固定归一化邻接，缺少从当前状态学习边相关变换的能力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2402.04029",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Their graph realization, however, uses a fixed normalized adjacency operator (Sittoni and Tudisco, 2024)."
+      }
+    },
+    {
+      "work": "Neural Sheaf Diffusion / DNSD",
+      "approach": "从节点表示推断限制映射，但通过有限层序列或有限深度的归一化门控 sheaf 邻接传播来应用。",
+      "limitation": "只计算有限深度的规定复合，而非均衡；不覆盖状态依赖传播的不动点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Background and Related Work",
+        "quote": "Neural Sheaf Diffusion learns restriction maps from node representations but applies them through a finite sequence of layers (Bodnar et al., 2022)."
+      }
+    },
+    {
+      "work": "图注意力（GAT / GATv2）",
+      "approach": "从当前节点表示推断归一化非负标量边权重。",
+      "limitation": "邻居消息仍通过标量凸平均组合，反复应用可能把表示推向均匀化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Graph attention is the canonical adaptive alternative to fixed propagation: it infers normalized nonnegative scalar edge weights from the current node representations (Veliˇckovi´c et al., 2018; Brody et al., 2022), but neighbouring messages are still combined through scalar convex averaging, which can drive representations toward uniformity under repeated application (Wu et al., 2023)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "均衡更新：T_Θ(H;X,G)=σ_β(P_Θ(H;G))+B_θ(X)，其中 σ_β(t)=tanh(t)+β、β>1、B_θ(X) 逐元素非负，因此完整更新严格为正，即使 sheaf 卷积带符号且为矩阵值。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Adaptive sheaf equilibrium",
+        "quote": "Since −1 < tanh(t) < 1, the complete update is strictly positive even though the adaptive sheaf convolution may be signed and matrix-valued."
+      }
+    },
+    {
+      "point": "尺度不变的限制映射推断：先对状态按 stalk 坐标行做 p-范数归一化，再用共享 MLP 从有序端点表示（及可选边特征）生成 d×d 限制映射并做 Frobenius 归一化；归一化状态只用于推断几何，卷积作用于原始状态。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Adaptive sheaf equilibrium",
+        "quote": "Crucially, the normalized state H is used only to infer the restriction-map geometry; the convolution itself acts on the original state H."
+      }
+    },
+    {
+      "point": "正齐次性：预限制归一化使 F_ψ(sH;G)=F_ψ(H;G)，从而 P_Θ(sH;G)=sP_Θ(H;G)，把状态依赖的 sheaf 传播纳入 SubDEQ 的次齐次收缩框架。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Adaptive sheaf equilibrium",
+        "quote": "This positive homogeneity is the key property used in the wellposedness analysis below."
+      }
+    },
+    {
+      "point": "良定性与同步收敛（定理 3.2）：在传播算子 Lipschitz、输入注入非负、β≥1.2 下，存在唯一不动点 H⋆∈K_X，且从任意逐元素正初值出发 Picard 迭代全局线性收敛。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Well-posedness",
+        "quote": "Then TΘ(·; X, G) admits a unique fixed point H⋆∈KX."
+      }
+    },
+    {
+      "point": "有界陈旧性下的异步收敛（推论 3.3）：在部分异步模型中，每节点每 s_upd 槽至少更新一次、邻居信息最多滞后 τ_max 槽，迭代仍收敛到同一唯一均衡。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Robustness to bounded staleness",
+        "quote": "Under the assumptions of Theorem 3.2, the partially asynchronous iterates defined above converge from every entrywise-positive initial state to the unique equilibrium H⋆."
+      }
+    },
+    {
+      "point": "表达能力（命题 3.1）：在固定 sheaf、单通道、无输入注入的简化设定下，存在单位 Frobenius 可逆限制映射，使正均衡按类别符号向量分离，线性读出可恢复任意标签（C≤binom(d,⌊d/2⌋)）。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Expressivity at nonlinear equilibrium",
+        "quote": "In this simple setting, Proposition 3.1 shows that sheaf propagation can achieve class separation at a nonlinear equilibrium despite the positive shift, nonlinearity, and equilibrium feedback."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在保留唯一均衡与全局线性收敛保证的同时，循环权重与限制映射不受谱半径或逐元素符号约束，传播可对齐、混合、缩放或反转邻居表示。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Under bounded update and communication delays, asynchronous iterations also converge to this equilibrium, without spectral-radius or entrywise sign constraints on the learned restriction maps."
+      }
+    },
+    {
+      "point": "在 Sums、MNIST Terrain、Coordinates 三个分布式任务上优于隐式基线（IGNN、EnergyGNN 等），在社区检测随异质性增强时优于注意力消融。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "SheafDEQ improves over implicit baselines on Sums, MNIST Terrain, and Coordinates, and on community detection as connectivity becomes increasingly heterophilic."
+      }
+    },
+    {
+      "point": "继续迭代诊断显示残差下降且 100 次迭代内测试精度保持，而有限时域对照在超出训练 20 轮后精度下降。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Empirical test-time recurrence diagnostics",
+        "quote": "Panel (b) shows that both retain their test accuracy through 100 iterations, while the finite-horizon control eventually loses accuracy beyond its trained 20-loop horizon."
+      }
+    },
+    {
+      "point": "延迟更新实验中对有界通信陈旧性不敏感：在 (s_upd,τ_max)=(5,2) 下相对同步预测的 d_out 约 7.08×10⁻⁴，远小于无归一化消融的 4.12×10⁻² 与 Loop Transformer 的 7.09×10⁻²。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Sensitivity to bounded communication staleness",
+        "quote": "SheafDEQ remains close to its synchronous prediction, whereas its equilibrium-guarantee ablation shows larger discrepancies and greater variation across schedules."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "社区检测合成基准：1500 节点、3 个均衡社区、二维重叠高斯观测，重连水平 L_hetero∈{1,3,5,7,9,10}；基线含 MLP、APPNP、IGNN、DNSD、Loop Transformer、GraphAttnDEQ。",
+      "result": "SheafDEQ 在中等重连（如 L=7 达 99.0）时相对注意力消融优势最明显；低重连时 DNSD 更好，完全重连时有限时域对照也很强。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Predictive performance",
+        "quote": "SheafDEQ’s advantage over the attention ablation is clearest when within- and cross-community edges coexist."
+      }
+    },
+    {
+      "setting": "四个分布式推理任务：Counting、Sums、MNIST Terrain、Coordinates；基线含 MLP、APPNP、IGNN、EnergyGNN、Loop Transformer、GraphAttnDEQ。",
+      "result": "SheafDEQ 在 Sums（-0.127）、MNIST Terrain（89.9）、Coordinates（-0.009）上优于隐式基线；Counting 与注意力消融相近；Loop Transformer 在 MNIST Terrain 与 Coordinates 上更好。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Predictive performance",
+        "quote": "SheafDEQ and the attention ablation perform similarly on Counting, Sums, and MNIST Terrain, whereas SheafDEQ performs better on Coordinates."
+      }
+    },
+    {
+      "setting": "测试时循环诊断：6 种正初值条件，比较相对一步更新残差与 100 次迭代内的测试精度。",
+      "result": "SheafDEQ 残差下降，符合定理 3.2；其消融残差更大但精度相近；有限时域对照超出训练轮数后精度下降。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Empirical test-time recurrence diagnostics",
+        "quote": "panel (a), SheafDEQ shows decreasing residuals, consistent with the convergence predicted by Theorem 3.2, whereas its ablation retains larger residuals."
+      }
+    },
+    {
+      "setting": "有界陈旧性实验：固定 L_hetero=7 社区图，采样 20 个部分异步调度，(s_upd,τ_max)∈{(1,0),(2,1),(5,2),(8,4)}。",
+      "result": "SheafDEQ 的 d_out 约 7.08×10⁻⁴ 且跨调度几乎不变；无归一化消融约 4×10⁻² 且波动更大；Loop Transformer 约 7.09×10⁻²（仅描述性）。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Sensitivity to bounded communication staleness",
+        "quote": "This separation persists across all tested delay settings (Appendix E.11, Table 13, Figure 4)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "参数初始化种子间的变异是主要训练局限，可能使 SheafDEQ 无法稳定实现自适应 sheaf 传播的表达潜力。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Conclusion",
+        "quote": "Variation across parameter-initialization seeds remains the main training limitation (Agarwala and Schoenholz, 2022) and may prevent SheafDEQ from consistently realizing the expressive potential of adaptive sheaf propagation."
+      }
+    },
+    {
+      "point": "在训练迭代预算下，实验未显示均衡保证机制带来一致的预测优势。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Predictive performance",
+        "quote": "While these experiments show no consistent predictive advantage from the equilibrium-guarantee mechanism at the trained iteration budget, we next examine its role when computation continues beyond that budget or uses delayed neighbour information."
+      }
+    },
+    {
+      "point": "命题 3.1 的构造依赖标签，只说明模型可表示什么，而非训练会学到什么。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Expressivity at nonlinear equilibrium",
+        "quote": "Since the construction depends on the labels, this establishes what the model can represent, not what training will learn."
+      }
+    },
+    {
+      "point": "未来工作需改进训练可靠性并评估向归纳式真实图数据集的迁移。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Conclusion",
+        "quote": "Future work should improve training reliability and evaluate transfer to inductive, real-world graph datasets."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验全部基于合成基准（链图、MNIST 派生地形图、随机坐标图、合成社区图），未在真实世界图数据集上验证。",
+    "Wiki 推断：EIGNN 仅在 Counting 上报告，Sums 与 MNIST Terrain 因节点数超过安全上限未运行，Coordinates 无有效结果，因此跨任务比较并不完整。",
+    "Wiki 推断：有界陈旧性实验只使用单个训练检查点与固定 L_hetero=7 图，结论的统计稳健性有限。",
+    "Wiki 推断：Loop Transformer 的陈旧性结果被作者称为描述性而非匹配的均衡比较，不能作为严格基线。"
+  ],
+  "concepts": [
+    "Implicit Graph Neural Networks",
+    "Deep Equilibrium Models",
+    "Subhomogeneous DEQ",
+    "Neural Sheaf Diffusion",
+    "Cellular Sheaves",
+    "Thompson Metric Contraction"
+  ],
+  "research_questions": [
+    "能否在保留唯一均衡与不动点迭代收敛保证的同时，让隐式 GNN 学习状态依赖的边相关（sheaf）变换？",
+    "尺度不变的限制映射推断能否使状态依赖的 sheaf 传播保持正齐次性，从而套用 SubDEQ 的收缩理论？",
+    "这种均衡模型在长程聚合、异质社区检测与有界通信陈旧性下是否优于固定传播的隐式基线？"
+  ],
+  "study_questions": [
+    "为什么仅写出不动点方程不足以保证 Picard 迭代收敛？已有隐式 GNN 用什么机制补上这一保证，代价是什么？",
+    "预限制归一化如何使限制映射对状态尺度不变，并由此推出传播算子的正齐次性？",
+    "定理 3.2 的收缩性如何延伸到部分异步与有界通信延迟（推论 3.3），实验中又如何用 d_out 检验这一点？"
+  ],
+  "audit_notes": [
+    "method[0].evidence 的 quote 在原文第 5 页无法逐字验证（原文为“Since −1 < tanh(t) < 1, the complete update is strictly positive even though the adaptive sheaf convolution may be signed and matrix-valued.”），已替换为可验证原文短句。",
+    "作者单位映射经核对与原文第 1 页一致（三位作者同属 KTH 单位），未作改动。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限）均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据事实。"
+  ],
+  "audit_issues": []
+}

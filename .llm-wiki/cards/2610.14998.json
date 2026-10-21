@@ -1,0 +1,317 @@
+{
+  "institutions": [
+    "Mila – Quebec AI Institute",
+    "Nolano AI",
+    "Unified Sciences"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Tejas Vaidhya",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Nolano AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Gaurav Sahu",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Unified Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Irina Rish",
+      "institutions": [
+        "Mila – Quebec AI Institute",
+        "Nolano AI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Tab-Loop 将 TabICLv2 的 12 个非共享 ICL 块替换为 4 个共享块循环 k 次，在训练与推理计算量匹配时以少 62% 参数达到与非共享基线相当的性能，并让推理深度成为可调旋钮。",
+  "research_problem": {
+    "text": "表格基础模型通过上下文学习（ICL）适配新数据集，但沿袭标准 Transformer 的设计，将计算深度与独立参数化的层数绑定。本文追问：表格基础模型的 ICL 阶段是否真的需要每层一套独立参数，还是只需要深度？回答该问题需要控制变量比较，使循环模型与非共享模型除 ICL 阶段外共享一切，并在训练和推理上匹配计算量。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We ask whether the ICL stage of such a model needs a distinct set of parameters for every layer, or only depth."
+    }
+  },
+  "related_work": [
+    {
+      "work": "TabICLv2 / TabPFN 系列表格基础模型",
+      "approach": "预训练于合成或真实表格，在单次前向中依据带标签行做上下文学习预测，层与层之间参数不共享。",
+      "limitation": "这些模型使用非共享层，深度与参数量被绑定为同一资源；且因推理时适配，模型规模增长的成本在每次预测时都要支付。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "6 RELATED WORK",
+        "quote": "These models use untied layers. We change only that choice and hold the rest of TabICLv2 fixed."
+      }
+    },
+    {
+      "work": "Universal Transformers / ALBERT",
+      "approach": "跨层共享参数以减少参数量。",
+      "limitation": "原文未明确说明其不足；本文仅将其作为跨深度权重共享的先例引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 8,
+        "section": "6 RELATED WORK",
+        "quote": "Universal Transformers (Dehghani et al., 2019) and ALBERT (Lan et al., 2020) share parameters across layers."
+      }
+    },
+    {
+      "work": "Looped Transformers are Better at Learning Learning Algorithms (Yang et al., 2024)",
+      "approach": "循环 Transformer 以更少参数在上下文学习任务上匹配标准 Transformer，输入注入是关键组件。",
+      "limitation": "原文未明确说明其不足；本文将其作为循环深度可行性的支持证据，并指出循环存在状态漂移、输入信息被冲淡等失效模式需专门处理。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2311.12424",
+      "evidence": {
+        "page": 8,
+        "section": "6 RELATED WORK",
+        "quote": "Looped transformers can emulate programs and iterative learning algorithms (Giannou et al., 2023), and they match standard transformers on in-context learn- ing tasks with fewer parameters, with input injection as a key component (Yang et al., 2024)."
+      }
+    },
+    {
+      "work": "Is One Layer Enough? Understanding Inference Dynamics in Tabular Foundation Models (Balef et al., 2026)",
+      "approach": "表明表格基础模型的层在很大程度上是冗余的，并给出层复用的一个小规模概念验证。",
+      "limitation": "仅去掉层会同时减少参数与深度，因此冗余本身无法说明模型需要的是二者中的哪一个；且其复用仅为小规模概念验证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.06510",
+      "evidence": {
+        "page": 3,
+        "section": "2 WHY RECURRENT DEPTH FOR TABULAR IN-CONTEXT LEARNING?",
+        "quote": "However, removing layers reduces parameters and depth together, so redundancy alone cannot say which of the two the model needs."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time / PonderNet / Mixture-of-Recursions",
+      "approach": "学习何时停止计算，或为每个 token 学习递归深度。",
+      "limitation": "本文未将其列为不足，而是指出为每张表自适应选择深度留作未来工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 9,
+        "section": "6 RELATED WORK",
+        "quote": "Tab-Loop makes depth a choice at inference; selecting it adaptively for each table is left to future work."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "仅改动 ICL 阶段：用 4 个共享 Transformer 块按固定顺序循环 k 次，替代 TabICLv2 的 12 个独立参数块；列编码器、行编码器、标签嵌入、解码器、合成先验与训练配方均保持不变。",
+      "evidence": {
+        "page": 4,
+        "section": "3 TAB-LOOP",
+        "quote": "3 TAB-LOOP Tab-Loop is TabICLv2 (Qu et al., 2026) with one change: the ICL stage reuses 4 blocks k times instead of applying 12 distinct blocks once."
+      }
+    },
+    {
+      "point": "无参数输入再注入：除第一次外，每次块应用前都把缓存的编码输入 X0 加回当前状态，使编码特征与上下文标签在每次更新中可用。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 LOOPED ARCHITECTURE",
+        "quote": "Re-adding X0 before every application after the first, including within a loop, keeps the encoded features and context labels available to every update. The injection adds no parameters."
+      }
+    },
+    {
+      "point": "同一解码器服务所有循环深度，因此可在任意深度读取预测，无需深度专属参数。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 LOOPED ARCHITECTURE",
+        "quote": "(3) The same decoder serves every k, so predictions can be read at any depth without depth-specific parameters."
+      }
+    },
+    {
+      "point": "阶段 1 每个 micro-batch 采样 k ~ U{2,3,4} 并对所有循环反传，期望块应用数为 12，与基线每步成本相同；k=1 在训练中从未出现。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 TRAINING AND INFERENCE",
+        "quote": "For each micro-batch we sample k ∼U{2, 3, 4} and backpropagate through all loops, with supervision only at the final depth."
+      }
+    },
+    {
+      "point": "阶段 2 采样 k = min{2 + Poisson(10), 32}，并增加潜一致性损失（权重 λ=1），反传截断到最后 min{8, k+1} 个循环。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 TRAINING AND INFERENCE",
+        "quote": "To train deeper loops, we sample k = min{2 + z, 32} with z ∼Poisson(10) for each micro-batch and run one extra loop for a latent-consistency term."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在匹配训练计算（18.2 EFLOP）与匹配推理计算（12 次块应用）下，Tab-Loop 以 62% 更少参数（10.4M vs 27.6M）匹配非共享基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Tab-Loop matches the baseline with 62% fewer parameters (10.4M vs. 27.6M)"
+      }
+    },
+    {
+      "point": "同等计算下，把计算花在重复应用共享权重上优于花在更多训练数据上：参数匹配的 4 块非共享对照多训练 32% 表格仍全面落后。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 AT EQUAL COMPUTE, TIED DEPTH MATCHES UNTIED DEPTH",
+        "quote": "At this scale, compute spent re-applying shared weights is worth more than compute spent on more data."
+      }
+    },
+    {
+      "point": "权重共享使深度成为推理时的选择：无需重训即可在训练范围内调节循环次数，性能随深度上升并在训练范围外保持不崩。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 DEPTH IS A DIAL WITHIN THE TRAINED RANGE",
+        "quote": "Extra loops thus help up to about one loop beyond training and are neutral after that, without collapsing."
+      }
+    },
+    {
+      "point": "作者声称循环深度将内存与计算解耦：共享块只存一份，深度增加时只有计算成本增长。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2 WHY RECURRENT DEPTH FOR TABULAR IN-CONTEXT LEARNING?",
+        "quote": "Tying alone does not reduce computation, since a shared block costs as much as an untied one, but it makes computation the only cost that grows with depth."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "留出先验：1,024 张合成表，种子与训练不相交，缓存一次供所有检查点复用；比较查询 log loss。",
+      "result": "k=3 时 Tab-Loop 在最后 100K 步中 94 个检查点损失更低，最终 0.4583 vs 基线 0.4588。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 AT EQUAL COMPUTE, TIED DEPTH MATCHES UNTIED DEPTH",
+        "quote": "Over the final 100K steps it has the lower loss at 94 of 100 checkpoints, and it ends at 0.4583 against 0.4588."
+      }
+    },
+    {
+      "setting": "TALENT 200 个分类数据集，官方划分，报告平均测试准确率；基线为 12 块非共享模型与 4 块非共享对照。",
+      "result": "Tab-Loop 84.10%，基线 83.92%，对照 83.46%；Tab-Loop 在 200 个数据集中 130 个优于对照。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 AT EQUAL COMPUTE, TIED DEPTH MATCHES UNTIED DEPTH",
+        "quote": "On TALENT its accuracy is 83.46%, against 84.10% for Tab-Loop (better on 130 of 200 datasets) and 83.92% for the baseline."
+      }
+    },
+    {
+      "setting": "TabArena 38 个分类数据集、全部 594 个划分，对公开排行榜计算 Elo 与 95% bootstrap 区间。",
+      "result": "Tab-Loop Elo 1409，基线 1396，对照 1343，区间重叠；作者将其读作等价而非更优。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 AT EQUAL COMPUTE, TIED DEPTH MATCHES UNTIED DEPTH",
+        "quote": "The equivalence carries to real data (Figure 1): mean TALENT accuracy is 84.10% against 83.92%, and full TabArena Elo is 1409 against 1396, with overlapping 95% intervals."
+      }
+    },
+    {
+      "setting": "阶段 1 最终检查点在推理时改变循环次数 k（1–6），评估 TabArena 与 TALENT。",
+      "result": "Elo 从 k=1 的 1288 升至 k=4 的 1424、k=5 的 1427；TALENT 在 k=4 达 84.18%（唯一显著优于基线的深度），k=5、6 保持 84.15%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 DEPTH IS A DIAL WITHIN THE TRAINED RANGE",
+        "quote": "Four loops, at a third more inference compute than the baseline, give the best results in the trained range (Elo 1424; 84.18%); this is the only depth whose TALENT gain over the baseline is significant."
+      }
+    },
+    {
+      "setting": "阶段 2 用更深循环继续训练（k 均值约 12），在 TabArena-Lite 与 TALENT 上评估。",
+      "result": "TabArena-Lite Elo 从 k=3 的 1298 升至 k=12 的 1512（阶段 2 基线 1509），k=24–32 平台约 1548（阶段 3 基线 1539）；TALENT 在 k=16 达 84.42%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 TRAINING WITH DEEPER LOOPS EXTENDS THE DIAL",
+        "quote": "On TabArena-Lite, Tab-Loop rises from Elo 1298 at k = 3 to 1512 at k = 12, against 1509 for the stage-2 baseline, and plateaus near 1548 for k between 24 and 32, 7"
+      }
+    },
+    {
+      "setting": "输入注入消融：无注入 vs 学习式线性 carry vs 无参数加法注入。",
+      "result": "无注入在 2 循环和 12 循环分别差 0.0011 和 0.0059 nats；学习式 carry 在训练深度略差，且无约束时状态块最大奇异值增至 2.2，k=32 时损失发散到 1.14 nats，而加法注入约 0.40。",
+      "evidence": {
+        "page": 13,
+        "section": "A.3 INPUT INJECTION",
+        "quote": "Its loss diverges beyond the trained range, reaching 1.14 nats at k = 32, against about 0.40 with additive injection."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "仅一个随机种子，作者将结果读作等价而非更优。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 AT EQUAL COMPUTE, TIED DEPTH MATCHES UNTIED DEPTH",
+        "quote": "With one seed, we read this as equivalence, not superiority."
+      }
+    },
+    {
+      "point": "阶段 2 的深度扩展是测试时计算扩展，而非等成本下的参数效率：k=12 是 48 次块应用，为基线的 4 倍；k=16 约 5.3 倍。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 TRAINING WITH DEEPER LOOPS EXTENDS THE DIAL",
+        "quote": "First, it is test-time compute scaling, not parameter efficiency at equal cost: k = 12 is 48 block applications, 4× the baseline, and k = 16 is 64, about 5.3×."
+      }
+    },
+    {
+      "point": "深循环训练移动而非拓宽工作点：k=3 时阶段 2 模型在两个基准上都弱于自己的阶段 1 检查点。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 TRAINING WITH DEEPER LOOPS EXTENDS THE DIAL",
+        "quote": "Second, training deep moves the operating point rather than widening it: at k = 3, the stage-2 model is weaker than its own stage-1 checkpoint on both suites."
+      }
+    },
+    {
+      "point": "阶段 2 训练计算未匹配，且 Tab-Loop 未训练到阶段 3，因此该结果只作为“旋钮范围可学习”的证据，而非等计算比较。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 TRAINING WITH DEEPER LOOPS EXTENDS THE DIAL",
+        "quote": "We therefore read this result as evidence that the dial’s range is learnable, not as a compute-matched comparison."
+      }
+    },
+    {
+      "point": "为每张表自适应选择推理深度留作未来工作；受约束的 carry 也留作未来工作。",
+      "evidence": {
+        "page": 9,
+        "section": "6 RELATED WORK",
+        "quote": "Tab-Loop makes depth a choice at inference; selecting it adaptively for each table is left to future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖分类任务与合成先验预训练，未涉及回归、时间序列或其他表格任务，结论向这些场景的外推未被检验。",
+    "Wiki 推断：主要等计算比较基于单一随机种子与 10.4M 参数规模，更大模型或更多种子下“共享深度匹配非共享深度”的结论是否稳定，原文未提供证据。",
+    "Wiki 推断：Tab-Loop 只训练到阶段 2 而基线完成阶段 3，长上下文（最多 60,000 行）场景下的对比不完整。",
+    "Wiki 推断：推理深度需全局设定，未实现按表自适应，因此“计算随数据难度分配”的潜在收益在本文中未被实测。"
+  ],
+  "concepts": [
+    "Tab-Loop",
+    "TabICLv2",
+    "in-context learning",
+    "looped transformer",
+    "weight tying",
+    "input re-injection"
+  ],
+  "research_questions": [
+    "表格基础模型的 ICL 阶段是否需要每层独立参数，还是只需要深度？",
+    "在训练与推理计算匹配时，共享权重的循环 ICL 阶段能否匹配非共享基线？",
+    "推理时的循环次数能否在不重训的情况下调节性能，训练更深循环能否扩展有效范围？"
+  ],
+  "study_questions": [
+    "Tab-Loop 与 TabICLv2 基线、4 块非共享对照三者在参数量、块应用次数和训练计算上分别如何对应？",
+    "为什么作者要设置“参数匹配但多 32% 训练数据”的对照？它排除了什么替代解释？",
+    "在 k=1 时 Tab-Loop 弱于 4 块非共享对照，这一现象说明了循环计算在模型中是如何分布的？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致：Tejas Vaidhya 为 1,2（Mila、Nolano AI），Gaurav Sahu 为 1,3（Mila、Unified Sciences），Irina Rish 为 1,2（Mila、Nolano AI），无需修正。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在对应页面找到。",
+    "related_work 中 Universal Transformers / ALBERT 的 related_paper_id 为 1807.03819，原文仅给出会议与作者信息，未给出该 arXiv 编号；该字段属于元数据而非事实性陈述，保留但提示不可由原文核验。",
+    "related_work 中 Adaptive Computation Time / PonderNet / Mixture-of-Recursions 的 related_paper_id 为 1603.08983，原文仅对 ACT 给出该 arXiv 编号（Graves, 2016），PonderNet 与 Mixture-of-Recursions 的编号未在原文出现；保留但提示该编号仅对应 ACT。",
+    "advantages 第一条引文为摘要原句，但摘要原句未包含“18.2 EFLOP 与 12 次块应用”的匹配条件表述；该条件在摘要同段及第 6 页表 2 中有支持，卡片 point 的表述可由原文支持，引文本身仅覆盖参数与性能部分。",
+    "experiments 第三条 setting 称“对公开排行榜计算 Elo 与 95% bootstrap 区间”，原文第 6 页确有该表述；result 中“区间重叠；作者将其读作等价而非更优”由第 6 页“with overlapping 95% intervals”与“we read this as equivalence, not superiority”支持，但所附引文只覆盖前者，属引文覆盖不全而非事实错误。",
+    "wiki_limitations 均为 Wiki 推断，已标注；其中“长上下文（最多 60,000 行）场景下的对比不完整”可由原文第 5 页“the untied baseline completes all three stages, while Tab-Loop completes stages 1 and 2”与第 15 页阶段 3 行数 400–60,000 支持，属合理推断。",
+    "one_sentence 中“在训练与推理计算量匹配时”与摘要一致；未发现需删除或改写的事实性内容。"
+  ],
+  "audit_issues": []
+}

@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Fixed-Point Solving"
+concept: "fixed-point solving"
 ---
 
-# Fixed-Point Solving
+# fixed-point solving
 
-- [[Papers/2605.12466|Solve the Loop: Attractor Models for Language and Reasoning]]
+- [[Papers/2410.15059|Deep Equilibrium Algorithmic Reasoning]]

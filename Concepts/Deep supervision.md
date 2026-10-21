@@ -1,9 +1,12 @@
 ---
 type: concept
-concept: "Deep supervision"
+concept: "deep supervision"
 ---
 
-# Deep supervision
+# deep supervision
 
-- [[Papers/2506.21734|Hierarchical Reasoning Model]]
-- [[Papers/2607.12945|RecRec: Latent Interests Recursive Reasoning for Sequential Recommendation]]
+- [[Papers/2601.10679|Are Your Reasoning Models Reasoning or Guessing? A Mechanistic Analysis of Hierarchical Reasoning Models]]
+- [[Papers/2610.00541|Random Recursive Models]]
+- [[Papers/2610.10996|Invariant-Measure Reasoners: Stable Representations for Latent Reasoning]]
+- [[Papers/2610.18649|Tiny Recursive Message Passing]]
+- [[Papers/2610.23353|RTSM: Adapting Recursive Models to Multivariate Time-Series Classification]]

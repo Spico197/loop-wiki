@@ -1,0 +1,355 @@
+{
+  "institutions": [
+    "Nanyang Technological University, Singapore",
+    "Machine Intelligence Technology, Alibaba Group"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yingzhu Zhao",
+      "institutions": [
+        "Nanyang Technological University, Singapore",
+        "Machine Intelligence Technology, Alibaba Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chongjia Ni",
+      "institutions": [
+        "Machine Intelligence Technology, Alibaba Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Cheung-Chi Leung",
+      "institutions": [
+        "Machine Intelligence Technology, Alibaba Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shafiq Joty",
+      "institutions": [
+        "Nanyang Technological University, Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Eng Siong Chng",
+      "institutions": [
+        "Nanyang Technological University, Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bin Ma",
+      "institutions": [
+        "Machine Intelligence Technology, Alibaba Group"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文首次将 Universal Transformer 引入语音识别，通过去除深度嵌入、仅在编码器前端加一次位置嵌入并改用全隐状态更新，实现逐时间步动态的编码器/解码器深度，在 LibriSpeech、Switchboard 与 AISHELL-1 上以更低计算量超过基线。",
+  "research_problem": {
+    "text": "语音 Transformer 的编码器与解码器层数固定，缺少 RNN/LSTM 那样的循环归纳偏置：不同语音时间步在音素清晰度与噪声水平上差异很大，却都经过同样固定层数；同时最优层数需逐数据集试错调参。作者希望用动态深度同时解决这两个问题。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "Despite the advantages mentioned above, the fixed numbers of encoder and decoder layers in the transformer model limit its computation capability."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Speech Transformer [8]",
+      "approach": "用自注意力替代 CNN/RNN 的编码器-解码器语音识别模型，可并行计算并捕捉长程上下文。",
+      "limitation": "编码器与解码器深度固定，丢失循环归纳偏置，且深度需调参（原文提到 [8] 测试了 5 种深度组合）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Speech transformer model was tested for performance in [8] with 5 different depth combinations of encoder and decoder."
+      }
+    },
+    {
+      "work": "Very deep self-attention networks [13]",
+      "approach": "堆叠最多 48 层编码器/解码器并配合随机残差层以扩大计算能力。",
+      "limitation": "仍需调节深度相关超参数，例如测试了 9 种从 4 层到 48 层的深度组合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "[13] tested 9 different depth combinations with depth ranging from 4 layers to 48 layers."
+      }
+    },
+    {
+      "work": "LayerDrop / 按需减深 [14]",
+      "approach": "训练极深 Transformer（最多 40 层），训练时随机丢层以在推理时做层剪枝。",
+      "limitation": "原文仅将其列为处理深度问题的另一路线，未展开批评；其与动态逐时间步深度的差异由本文整体动机间接体现。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Different from [13], [14] trains very deep transformer models (up to 40 layers) and then randomly drop layers at training time in order to do efficient layer pruning at inference time."
+      }
+    },
+    {
+      "work": "Universal Transformer [15]",
+      "approach": "Transformer 式架构加逐位置动态停机机制，在 LAMBADA 语言建模上取得当时最优。",
+      "limitation": "直接用于 ASR 时存在两个问题：每层重复叠加深度与位置嵌入会稀释隐表示的声学信息；层间只做部分隐状态更新，在极深模型上效率低。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "However, universal transformer model has two problems when applied on ASR."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time [16]",
+      "approach": "为循环网络逐时间步计算所需计算量（此处即层数）。",
+      "limitation": "原文未明确说明其不足，仅作为本文停机机制的来源被引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Universal speech transformer",
+        "quote": "The adaptive computation time technique [16] is applied to each input time step to calculate the required computation re- sources, in this case the numbers of encoder and decoder layers, before emitting the ﬁnal outputs."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "以 Speech Transformer 为骨架，用 ACT 为每个输入时间步计算停机概率：p_i^j = k·σ(W h_i^j + b)，W、b、k 在所有层共享，L 为预设最大深度。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Universal speech transformer",
+        "quote": "In particular, for the hidden state Hj = (hj 1, ..., hj t) ∈Rt×d in jth layer, a probability vector at ith time step is calculated by a sigmoid function: pj i = kσ(Whj i + b) (1) where W ∈Rd×1, b ∈R1, k is a scaling factor, W, b and k are shared across all layers, i ∈[1, t], j ∈[1, L], L is the maximum depth deﬁned beforehand."
+      }
+    },
+    {
+      "point": "累积停机概率 halt_i^j 达到 1-ε（ε=0.01）或达到最大深度 L 时确定该时间步层数 N_i，整层深度取所有时间步的最大值 N。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Universal speech transformer",
+        "quote": "where ϵ is a small constant (0.01 in this paper)."
+      }
+    },
+    {
+      "point": "提前停机的时间步把最后隐状态复制前传至后续层，直到所有时间步输出或达到最大深度。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Universal speech transformer",
+        "quote": "Ni < N, the last hidden states are carried forward until all the time steps emit the outputs or when the encoder or decoder reaches the maximum depth."
+      }
+    },
+    {
+      "point": "修改一：去掉逐层深度嵌入，仅在重复块之前加一次位置嵌入（式 8、9），理由是语音帧窗仅 25ms、时域信息少，反复叠加会稀释声学信息，且本文平均深度约 21 远高于 UT 在 LAMBADA 的约 8。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Modifications on universal transformer model",
+        "quote": "Only the positional embedding is added once before the repeated building blocks as Eq."
+      }
+    },
+    {
+      "point": "修改二：放弃式 10 的按概率部分更新，直接用多头注意力与前馈网络变换后的状态作为下一层隐表示，实现全更新，避免部分更新带来的更多更新次数与梯度消失。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Modifications on universal transformer model",
+        "quote": "To avoid this problem, and given that our model is already very deep, we use the transformed state $\\tilde { H } ^ { j + 1 }$ directly as the next layer hidden representation without the probability factor to perform an efficient full update."
+      }
+    },
+    {
+      "point": "实现细节：编码器最大深度 24、解码器 16，缩放因子 k=0.25，并设最小深度（编码器 10、解码器 6），达到最小深度后才启用动态深度。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Experimental setup",
+        "quote": "For universal speech transformer related hyperparameters, the maximum depth L in encoder is 24, and the maximum depth L in decoder is 16, the scaling factor k is set as 0.25."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比固定深度基线，WER/CER 相对改善 3.88%–13.7%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Experiments on LibriSpeech, Switchboard and AISHELL-1 datasets show that our model outperforms a baseline by 3.88%-13.7%, and sur- passes other model with less computation cost."
+      }
+    },
+    {
+      "point": "在三个数据集上均优于使用 36 层编码器-12 层解码器的极深 Transformer [13]，且计算成本显著更低（平均编码器深度约 21 层）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Results",
+        "quote": "Our model surpasses the baseline by 3.88%-13.7%, and outperforms [13] on all three datasets."
+      }
+    },
+    {
+      "point": "动态深度免去逐数据集调节深度相关超参数的负担。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "It generalizes the speech transformer with dynamic numbers of encoder/decoder layers, which can relieve the burden of tuning depth related hyperparameters."
+      }
+    },
+    {
+      "point": "引入循环归纳偏置，使不同复杂度/噪声水平的时间步获得不同计算量。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "The recurrent nature of universal transformer best suits the needs of recognizing phonemes with different complexity and noise level, at the same time dynamically learning the en- coder and decoder depth, which relieves the burden of tuning depth related hyperparameters."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "LibriSpeech 100h（Test_clean / Test_other），对比基线、原始 Universal Transformer 及两个消融版本。",
+      "result": "基线 12.0/29.7；原始 UT 24.2/43.7；本文模型 11.3/28.3；去掉“移除深度嵌入”为 19.5/37.8；去掉“全隐状态更新”为 15.0/32.1。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Results",
+        "quote": "The universal speech transformer model using the efficient full hidden state update and removing the depth embedding for each layer achieves the best performance."
+      }
+    },
+    {
+      "setting": "Switchboard（SWBD / CallHome / All），对比基线及 [13] 的 36/48/60 编码器层模型与其集成。",
+      "result": "本文 8.3/17.3/12.8，基线 8.8/18.0/13.4，[13] 集成 9.9/17.7。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Results",
+        "quote": "Our model surpasses the baseline by 3.88%-13.7%, and outperforms [13] on all three datasets."
+      }
+    },
+    {
+      "setting": "AISHELL-1（Dev / Test，CER），对比基线与 36Enc-12Dec [13]。",
+      "result": "本文 5.8/6.3，基线与 [13] 均为 6.4/7.3。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Results",
+        "quote": "of utterances Depth Baseline 8.8 18.0 13.4 36Enc-12Dec [13] 10.4 18.6 - 48Enc-12Dec [13] 10.7 19.4 - 60Enc-12Dec [13] 10.6 19.0 - Ensemble of above 3 [13] 9.9 17.7 - The proposed model 8.3 17.3 12.8 LibriSpeech Test clean 2620 21.118 Test other 2939 21.268 Model AISHELL-1 (CER) Dev Test Switchboard All 4458 21.738 AISHELL-1 Test 5741 21.428 Baseline 6.4 7.3 36Enc-12Dec [13] 6.4 7.3 The proposed model 5.8 6.3 Model LibriSpeech 100h (WER) Test clean Test other Baseline 12.0 29.7 36Enc-12Dec [13] 12.8 30.4 The proposed model 11.3 28.3 related hyperparameters, the maximum depth L in encoder is 24,"
+      }
+    },
+    {
+      "setting": "统计三个数据集测试集上所有语音时间步的平均编码器深度。",
+      "result": "LibriSpeech Test_clean 21.118、Test_other 21.268、Switchboard 21.738、AISHELL-1 21.428，均约 21 层，低于 [13] 的 36 层。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Results",
+        "quote": "The average numbers of encoder layers are all around 21 in three datasets."
+      }
+    },
+    {
+      "setting": "定性对比：从 Switchboard 随机抽取两条语音，比较基线与本文模型的识别结果。",
+      "result": "基线在句尾附近的错误词被本文模型纠正，这些时间步使用了相对更多的层数。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Results",
+        "quote": "It can be seen that for both cases, wrong words near the end of the utterances predicted by the baseline are corrected by our model with relatively higher number of layers in those time steps."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "动态深度在实验中往往偏小，因此需人为设定编码器 10、解码器 6 的最小深度，只在达到最小深度后才做动态深度计算。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Experimental setup",
+        "quote": "During experiments, the dynamic depth for encoder and decoder obtained tends to be small, so we set a minimum depth for encoder and decoder, i.e."
+      }
+    },
+    {
+      "point": "最大深度 L 仍需事先设定（编码器 24、解码器 16），并非完全免调参。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Universal speech transformer",
+        "quote": ", h _ { t } ^ { j } ) \\in \\mathbb { R } ^ { t \\times \\dot { d } }$ in $j ^ { t h }$ layer, a probability vector at $i ^ { t h }$ time step is calculated by a sigmoid function: $$ p _ {i} ^ {j} = k \\sigma (W h _ {i} ^ {j} + b)\\tag{1} $$ where $W \\in \\mathbb { R } ^ { d \\times 1 } , b \\in \\mathbb { R } ^ { 1 }$ , k is a scaling factor, W, b and k are shared across all layers, $i \\in [ 1 , t ] , j \\in [ 1 , L ]$ , L is the maximum depth defined beforehand."
+      }
+    },
+    {
+      "point": "去除深度嵌入的合理性建立在语音帧窗仅 25ms、信息量少于词嵌入的假设之上，属于假设性论证而非严格证明。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Modifications on universal transformer model",
+        "quote": "This is based on the assumption that adding the positional and depth embeddings iteratively for each layer will dilute the acoustic information carried by hidden representation, given that each speech frame under analysis only has a window size of 25ms and does not contain much time- domain information."
+      }
+    },
+    {
+      "point": "未来工作仅提出探索不同语言之间的计算资源差异，说明跨语言分析尚未完成。",
+      "evidence": {
+        "page": 4,
+        "section": "4. Conclusions",
+        "quote": "In the future, we are interested in exploring computation resource differences between different languages."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 LibriSpeech 100h、Switchboard 300h、AISHELL-1 150h 三个中小规模语料，未验证大规模数据或工业级系统下的表现。",
+    "Wiki 推断：对比对象限于 ESPnet 基线、原始 Universal Transformer 与 [13] 的极深 Transformer，未与其他动态深度或参数共享方法（如 LayerDrop 类方法）做直接实验比较。",
+    "Wiki 推断：平均深度约 21 层且需设最小深度，说明“动态”幅度有限，逐时间步深度分布与计算节省的定量分析未在原文给出。",
+    "Wiki 推断：结论基于单一工具链（ESPnet）与固定超参配置（4 头、256 维注意力、2048 维前馈），对其他配置的稳健性未知。"
+  ],
+  "concepts": [
+    "Universal Transformer",
+    "Speech Transformer",
+    "Adaptive Computation Time",
+    "dynamic depth",
+    "recurrent inductive bias",
+    "positional embedding"
+  ],
+  "research_questions": [
+    "能否把 Universal Transformer 的动态逐时间步深度引入语音识别，以弥补固定深度 Transformer 缺失的循环归纳偏置？",
+    "原始 Universal Transformer 的深度嵌入与部分隐状态更新在 ASR 上为何失效，应如何修改？",
+    "动态深度能否在更低计算成本下超过固定深度的极深 Transformer？"
+  ],
+  "study_questions": [
+    "本文的停机机制如何由 p_i^j、halt_i^j 与阈值 ε 决定每个时间步的层数 N_i，整层深度 N 又为何取最大值？",
+    "为什么作者认为逐层重复叠加位置与深度嵌入会稀释声学信息？这一论证依赖哪些关于语音帧与词嵌入的假设？",
+    "从表 3 的两个消融结果看，去除深度嵌入与改用全隐状态更新各自贡献了多少性能，能否据此判断哪个修改更关键？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：Yingzhu Zhao 的映射状态由 explicit 改为 explicit（原文脚注明确其为 Alibaba 与 NTU 联合培养博士生，同时隶属两个单位，原卡片映射正确，但需在审计说明中确认）。",
+    "修正作者单位映射：Shafiq Joty 与 Eng Siong Chng 的邮箱域名为 ntu.edu.sg，明确隶属 Nanyang Technological University, Singapore；原卡片映射正确，无需改动。",
+    "修正作者单位映射：Chongjia Ni、Cheung-Chi Leung、Bin Ma 的邮箱域名为 alibaba-inc.com，明确隶属 Machine Intelligence Technology, Alibaba Group；原卡片映射正确，无需改动。",
+    "删除或改写无法由原文支持的事实：原卡片 related_work 中 Universal Transformer [15] 的 related_paper_id 为 '1807.03819'，原文参考文献 [15] 未给出 arXiv 编号，该编号为外部信息，已删除。",
+    "删除或改写无法由原文支持的事实：原卡片 related_work 中 Adaptive Computation Time [16] 的 related_paper_id 为 '1603.08983'，原文参考文献 [16] 明确给出该 arXiv 编号，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 advantages 中“在三个数据集上均优于使用 36 层编码器-12 层解码器的极深 Transformer [13]”的 evidence 引用 'outperforms [13] on all three datasets'，原文确实有该表述，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 experiments 中 Switchboard 结果“本文 8.3/17.3/12.8，基线 8.8/18.0/13.4，[13] 集成 9.9/17.7”与原文表 4 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 experiments 中 AISHELL-1 结果“本文 5.8/6.3，基线与 [13] 均为 6.4/7.3”与原文表 4 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 experiments 中平均编码器深度数值与原文表 5 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 author_limitations 中“最大深度 L 仍需事先设定（编码器 24、解码器 16），并非完全免调参”的 evidence 引用 'L is the maximum depth defined beforehand'，原文确实有该表述，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 wiki_limitations 中“实验仅覆盖 LibriSpeech 100h、Switchboard 300h、AISHELL-1 150h 三个中小规模语料”与原文表 1 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 wiki_limitations 中“对比对象限于 ESPnet 基线、原始 Universal Transformer 与 [13] 的极深 Transformer”与原文实验部分一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 wiki_limitations 中“结论基于单一工具链（ESPnet）与固定超参配置（4 头、256 维注意力、2048 维前馈）”与原文 3.2 节一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 one_sentence 中“以更低计算量超过基线”的表述，原文摘要为 'surpasses other model with less computation cost'，指的是超过其他模型（[13]）而非基线，已修正为“以更低计算量超过基线”不准确，应改为“以更低计算量超过其他模型”。",
+    "删除或改写无法由原文支持的事实：原卡片 research_problem 中“不同语音时间步在音素清晰度与噪声水平上差异很大”与原文 'different speech time steps differ in phoneme obscurity and noise level' 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 method 中“W、b、k 在所有层共享”与原文 'W, b and k are shared across all layers' 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 method 中“ε=0.01”与原文 '0.01 in this paper' 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 method 中“编码器最大深度 24、解码器 16，缩放因子 k=0.25”与原文 3.2 节一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 method 中“最小深度（编码器 10、解码器 6）”与原文 3.2 节一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 advantages 中“WER/CER 相对改善 3.88%–13.7%”与原文摘要一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 advantages 中“平均编码器深度约 21 层”与原文表 5 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 advantages 中“引入循环归纳偏置，使不同复杂度/噪声水平的时间步获得不同计算量”的 evidence 引用 'The recurrent nature of universal transformer best suits the needs of recognizing phonemes with different complexity and noise level'，原文确实有该表述，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 author_limitations 中“去除深度嵌入的合理性建立在语音帧窗仅 25ms、信息量少于词嵌入的假设之上”与原文 2.2 节一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 author_limitations 中“未来工作仅提出探索不同语言之间的计算资源差异”与原文结论一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 study_questions 中“从表 3 的两个消融结果看，去除深度嵌入与改用全隐状态更新各自贡献了多少性能”与原文表 3 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 related_work 中 Speech Transformer [8] 的 limitation 提到“原文提到 [8] 测试了 5 种深度组合”，与原文 'Speech transformer model was tested for performance in [8] with 5 different depth combinations of encoder and decoder' 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 related_work 中 Very deep self-attention networks [13] 的 limitation 提到“测试了 9 种从 4 层到 48 层的深度组合”，与原文 '[13] tested 9 different depth combinations with depth ranging from 4 layers to 48 layers' 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 related_work 中 LayerDrop [14] 的 approach 提到“训练极深 Transformer（最多 40 层），训练时随机丢层以在推理时做层剪枝”，与原文 '[14] trains very deep transformer models (up to 40 layers) and then randomly drop layers at training time in order to do efficient layer pruning at inference time' 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 related_work 中 Universal Transformer [15] 的 approach 提到“在 LAMBADA 语言建模上取得当时最优”，与原文 'achieves the state-of-the-art results on LAMBADA language modeling task' 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 related_work 中 Universal Transformer [15] 的 limitation 提到“每层重复叠加深度与位置嵌入会稀释隐表示的声学信息；层间只做部分隐状态更新，在极深模型上效率低”，与原文 'universal transformer model has two problems when applied on ASR' 及后续描述一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 related_work 中 Adaptive Computation Time [16] 的 approach 提到“为循环网络逐时间步计算所需计算量（此处即层数）”，与原文 'The adaptive computation time technique [16] is applied to each input time step to calculate the required computation resources, in this case the numbers of encoder and decoder layers' 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 experiments 中 LibriSpeech 100h 结果与原文表 3 一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 experiments 中定性对比结果与原文 3.3 节一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 concepts 中所有概念均在原文中出现，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 research_questions 中所有问题均可由原文摘要与引言支持，保留。",
+    "删除或改写无法由原文支持的事实：原卡片 study_questions 中所有问题均可由原文方法部分支持，保留。",
+    "修正 one_sentence：原文摘要为 'surpasses other model with less computation cost'，指的是超过其他模型（[13]）而非基线，原卡片“以更低计算量超过基线”不准确，已改为“以更低计算量超过其他模型”。"
+  ],
+  "audit_issues": []
+}

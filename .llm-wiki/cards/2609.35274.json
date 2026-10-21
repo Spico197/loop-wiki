@@ -1,0 +1,315 @@
+{
+  "institutions": [
+    "原文未明确说明"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jialin Liu",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "本文证明允许存在多个平衡点使一个权重共享的循环消息传递 GNN 能表示集合值置换等变映射，不同初始化收敛到不同有效解，并在 Ising 基态、蛋白质模块检测与化学反应稳态三类任务上以无解标签的能量/残差训练学到这种多吸引子动力学。",
+  "research_problem": {
+    "text": "循环与平衡 GNN 通常被设计为具有唯一不动点，或对每张图只针对单一目标训练；但许多组合与科学问题本质上是集合值的：同一张图存在多个有效解，问题本身不区分其中任何一个。针对单一指定目标训练可能让模型拟合任意的选择规则而非完整解集；当任务对节点重标号不变时，对称图有对称解集却可能没有对称解，孤立单一目标就强加了任意的对称破缺选择。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Training against a single designated target can then make the model fit an arbitrary selection rule rather than the ful solution set."
+    }
+  },
+  "related_work": [
+    {
+      "work": "唯一平衡点/隐式 GNN（well-posedness 路线）",
+      "approach": "隐式 GNN 常追求适定性，即对每个输入存在且唯一不动点；标准充分条件是全局压缩（更新以公共因子 κ<1 收缩任意两状态距离），或关联算子的强单调性。",
+      "limitation": "压缩使迭代从任意初始化都收敛到同一不动点，从而排除依赖初始化的多解；单目标训练只鼓励一个指定输出而不保证唯一性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2009.06211",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Contraction rules out initialization-dependent solutions regardless of the training objective."
+      }
+    },
+    {
+      "work": "单值不变/等变映射的表达力理论",
+      "approach": "既有表达力理论研究单值的不变或等变映射。",
+      "limitation": "未研究一个 GNN 能否通过依赖初始化的极限来表示解集。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Main results",
+        "quote": "Main results Existing expressivity theory studies single-valued invariant or equivariant maps [66, 33, 1]."
+      }
+    },
+    {
+      "work": "随机节点初始化增强 GNN",
+      "approach": "随机初始化可提供唯一节点标识，以克服普通 GNN 对连续等变算子缺乏通用性的问题。",
+      "limitation": "后续状态依赖图与彼此，即使从 i.i.d. y0 出发，是否仍能区分节点需要单独论证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.1",
+        "quote": "random initialization can provide unique node identifiers to overcome this [1]. But subsequent states depend on the graph and each other"
+      }
+    },
+    {
+      "work": "DIFUSCO / VAG 等分布式与扩散式求解器",
+      "approach": "学习采样分布或生成过程，通过反向扩散或自回归随机顺序生成候选解。",
+      "limitation": "参数规模远大于本文模型；在 Ising 上 DIFUSCO(large) 找到更多最优解但平均能量更差（约 606 倍参数），在蛋白质模块上平均模块度更低（约 155 倍参数）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "3.1",
+        "quote": "DIFUSCO (large) finds more optima (D20 = 2.60), but has worse mean energy despite approximately 606 times as many parameters."
+      }
+    },
+    {
+      "work": "Jore and Liu 的集合值动力学视角",
+      "approach": "本文在其集合值动力学观点基础上研究置换等变表示与消息传递实现。",
+      "limitation": "原文未明确说明该工作的具体不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Main results",
+        "quote": "MULTI-ATTRACTOR GNNS: SET-VALUED EXPRESSIVITY BEYOND UNIQUE EQUILIBRIA 3 Building on the set-valued dynamical viewpoint of Jore and Liu [30], we study permutation- equivariant representation and message-passing realization with recurrent GNNs."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "把循环 GNN 的吸引子集合 A_θ(G) 定义为以正概率到达的极限点集合，目标是 A_θ(G)=S(G)：几乎所有轨迹收敛到解集内，且每个解以正概率被到达。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1",
+        "quote": "Together, these ensure Aθ(G) = S(G), with no probability mass on nonconvergent trajectories or invalid limits."
+      }
+    },
+    {
+      "point": "定理 1（存在性）：在分支局部 Lipschitz 且塌缩模式稳定的正则图族上，存在联合全局 Lipschitz、置换等变的单一算子 T，从任意具有密度与全支撑的初始化分布出发几乎必然收敛到 S(G)，且每个解以正概率到达。",
+      "evidence": {
+        "page": 4,
+        "section": "Theorem 1",
+        "quote": "Then there exists a single operator T : (G, y) 7→TG(y) that is jointly globally Lipschitz and permutation equivariant, TπG(πy) = πTG(y)."
+      }
+    },
+    {
+      "point": "定理 2（近似实现）：对任意 ε,ρ>0 与 δ∈(0,1)，存在单个有限层有限宽的消息传递 GNN，以至少 1−δ 的概率使迭代收敛且 sup_t 更新误差 <ρ、极限到解集距离 <ε，每个解分支以正联合概率被 ε-逼近。",
+      "evidence": {
+        "page": 4,
+        "section": "Theorem 2",
+        "quote": "For any ε, ρ > 0 and δ ∈(0, 1), there exists a single GNN of the form (1) such that, with probability at least 1−δ over (G, y0), the iteration yt+1 = GNNθ(G, yt) converges to a limit y∞ satisfying sup t≥0 Moreover, every solution branch is reached within ε with positive joint probability: P(yt →y∞, ∥y∞−fa(G)∥< ε) > 0, a = 1, ."
+      }
+    },
+    {
+      "point": "关键机制：无需辅助节点标识，理想轨迹在每个有限时刻保持节点状态互异（演化中的标识），从而使循环消息传递能近似理想动力学。",
+      "evidence": {
+        "page": 5,
+        "section": "2.1",
+        "quote": "MULTI-ATTRACTOR GNNS: SET-VALUED EXPRESSIVITY BEYOND UNIQUE EQUILIBRIA 5 Our proof establishes that independence is unnecessary: the ideal trajectories zt := T t G(y0) retain distinct node states at every finite time, P(zt,i ̸= zt,j for all i ̸= j and all t ∈N0) = 1."
+      }
+    },
+    {
+      "point": "定理 3（唯一平衡点的阻碍）：对加权三角形族上任意联合连续、置换等变、全局 κ-压缩（κ<1）的算子（含任意有限深度宽度的 MP-GNN），存在 δ>0 使极限到解集距离 >ε 的概率至少 δ，即不存在几乎必然收敛到有效解的此类算子。",
+      "evidence": {
+        "page": 7,
+        "section": "Theorem 3",
+        "quote": "In particular, no such operator converges to a valid solution almost surely over independently weighted graphs."
+      }
+    },
+    {
+      "point": "训练方式：不提供解标签，直接最小化问题特定的能量或方程残差（如 Ising 能量、模块度软能量、化学反应方程残差），用随机初始化的有限步展开训练，测试时用更多步迭代。",
+      "evidence": {
+        "page": 7,
+        "section": "3.1",
+        "quote": "Training minimizes E[EG(yT )] with T = 10 shared updates, en- couraging low energy without prescribing a solution for each initialization."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "一个权重共享的循环 GNN 可通过吸引子景观表示集合值等变映射，不同初始化到达不同有效解，突破唯一平衡点只能给出单解的局限。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "In this paper, we show that multiple equilibria of recurrent GNNs are a resource rather than a defect: one weight-tied message-passing GNN can represent such set-valued equivari- ant maps through its attractor landscape, where different initializations approach different valid solutions."
+      }
+    },
+    {
+      "point": "在 Ising 基态任务上取得最低平均能量（−1.0794）与最高 Hit10（83.98%），平均每图找到 2.16 个不同最优解、68.73% 的图至少两个，数值收敛率 200 步 99.96%、500 步 100%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.1",
+        "quote": "Our model achieves the lowest mean energy and highest Hit10 (Table 1): 83.98% of candidates are within 10% of optimum."
+      }
+    },
+    {
+      "point": "在蛋白质模块检测上取得最高平均模块度（0.5560）与 Hit10（77.49%），平均每图 5.83 个合格划分、80.78% 的图至少两个。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "3.2",
+        "quote": "Our model has the highest mean modularity (0.5560) and Hit10 (77.49%) in Ta- ble 2, finding 5.83 distinct qualified partitions per graph on average and at least two on 80.78% of graphs."
+      }
+    },
+    {
+      "point": "在化学反应网络稳态上达到 83.77% 候选命中与平均每图 3.506 个被接受的预测簇，41.67% 的图至少两个；数值沉降率从 200 步 91.99% 升至 5000 步 96.15%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "3.3",
+        "quote": "Our model achieves 83.77% candidate hits and 3.506 accepted prediction clusters per graph on average, with at least two on 41.67% of graphs (Table 3)."
+      }
+    },
+    {
+      "point": "与远大于自身的扩散式求解器相比保持竞争力：Ising 上 DIFUSCO(large) 参数约 606 倍但平均能量更差，蛋白质上约 155 倍参数但平均模块度更低。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "3.2",
+        "quote": "DIFUSCO (large) finds more qualified partitions (D.10 20 = 11.02) but has lower mean modularity with approximately 155 times as many param- eters."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "玩具任务：三节点完全图单源扩散，恰好三个解；对比同架构的压缩 GNN（Lip≤0.9）与单目标监督 GNN，每图 8 个随机起点、T=10 训练。",
+      "result": "多吸引子模型在留出图上形成三个分别靠近 e1,e2,e3 的簇；监督与压缩对照各自集中在一个点，且明显远离全部三个有效解。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2",
+        "quote": "The multi-attractor model forms three clusters near the valid source indicators e1, e2, e3, whereas the supervised and contractive controls each concentrate near a single point, visibly separated from all three."
+      }
+    },
+    {
+      "setting": "Ising 基态：开放三角晶格反铁磁耦合；基线含单目标监督、IGNN 适配器（H16/32/64）、前馈 ×1/×3/×10、Mean-field GNN、Annealed Bernoulli GNN、DIFUSCO 与 VAG（matched/large）。",
+      "result": "本文模型平均能量 −1.0794、Hit10 83.98%、D20=2.16、G20=68.73%；单目标监督能量 0.2077、Hit10 9.45%；IGNN 收敛可靠但每图只返回一个构型且 Hit10 低；DIFUSCO(large) D20=2.60 但平均能量 −1.0362 更差。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 1",
+        "quote": "Method ¯e ↓ Hit10 ↑ C200 ↑ D20 ↑ G20 ↑ Ours −1.0794 ± 0.0028 83.98 ± 0.93 99.96 ± 0.02 2.16 ± 0.23 68.73 ± 5.19 Single-target Supervision 0.2077 ± 0.5878 9.45 ± 4.37 10.11 ± 3.38 0.10 ± 0.05 0.80 ± 0.99 IGNN adapter (H16) −0.4581 ± 0.2538 5.20 ± 3.31 100.00 ± 0.00 0.03 ± 0.02 0.00 ± 0.00 IGNN adapter (H32) −0.7516 ± 0.0185 8.00 ± 0.71 100.00 ± 0.00 0.06 ± 0.00 0.00 ± 0.00 IGNN adapter (H64) −0.7954 ± 0.0143 13.20 ± 2.14 100.00 ± 0.00 0.08 ± 0.01 0.00 ± 0.00 Feedforward (×1) −0.9720 ± 0.0035 36.13 ± 0.75 – 1.31 ± 0.03 36.67 ± 1.23 Feedforward (×3) −1.0515 ± 0.0016 69.07 ± 0.66 – 0.95 ± 0.95 22."
+      }
+    },
+    {
+      "setting": "蛋白质结构模块检测：PROTEINS 1,113 张图（891/111/111 划分），实例级模块度最大化、K=4；测试时每图 20 个独立初始化迭代 200 步。",
+      "result": "平均模块度 0.5560、Hit10 77.49%、C200=88.05%、D20.10=5.83、G20.10=80.78%；单目标监督 0.4911/41.28%；IGNN 收敛 100% 但 D 与 G 近零；前馈 ×5 仅 0.5305/54.97%。",
+      "evidence": {
+        "page": 10,
+        "section": "Table 2",
+        "quote": "Method QG ↑ Hit10 ↑ C200 ↑ D.10 20 ↑ G.10 20 ↑ Ours 0.5560 ± 0.0024 77.49 ± 2.06 88.05 ± 2.23 5.83 ± 0.38 80.78 ± 0.42 Single-target Supervision 0.4911 ± 0.0114 41.28 ± 7.16 50.81 ± 10.84 1.11 ± 0.08 33.03 ± 2.25 IGNN (H16) 0.4147 ± 0.0079 8.11 ± 2.65 100.00 ± 0.00 0.20 ± 0.04 0.00 ± 0.00 IGNN (H32) 0.4196 ± 0.0044 11.71 ± 2.21 100.00 ± 0.00 0.22 ± 0.03 0.00 ± 0.00 IGNN (H64) 0.4235 ± 0.0121 8.41 ± 2.36 100.00 ± 0.00 0.22 ± 0.06 0.00 ± 0.00 Feedforward (×1) 0.4436 ± 0.0048 16.52 ± 2.22 – 1.35 ± 0.23 30.93 ± 6.26 Feedforward (×2) 0.4846 ± 0.0156 29.50 ± 3.61 – 2.09 ± 0.26 53.15 ± 6.62 Feedforwa"
+      }
+    },
+    {
+      "setting": "化学反应网络多稳态：质量作用动力学，物种-反应二部图，每实例两个数值验证的稳态见证；基线含单目标 MSE、物理训练压缩 IGNN、前馈深度对照、DDPM/DDIM/DIS 图适配。",
+      "result": "平均残差 0.0188、Hit10⁻³ 83.77%、C200=91.99%、D20raw=3.506、G20raw=41.67%；单目标监督 Hit 18.78%；IGNN 沉降 100% 但无被接受预测；前馈 ×5 仅 0.58% 命中。",
+      "evidence": {
+        "page": 11,
+        "section": "Table 3",
+        "quote": "Method Eres ↓ Hit10−3 ↑ C ↑ Draw 20 ↑ Graw 20 ↑ Ours 0.0188 ± 0.0046 83.77 ± 3.44 91.99 ± 0.35 3.506 ± 0.314 41.67 ± 17.01 Single-target Supervis."
+      }
+    },
+    {
+      "setting": "Ising 更大规模图（medium/large/extra-large），保持 width-16、3,153 参数的小模型。",
+      "result": "Hit10 分别达 96.88%、99.96%、100%，20 个候选中平均 19.376、19.992、20.000 个在最优 10% 内；前馈 ×10 退化为所有初始化同一构型。",
+      "evidence": {
+        "page": 50,
+        "section": "Appendix E",
+        "quote": "Its Hit10 reaches 96.88%, 99.96%, and 100% on medium, large, and extra-large graphs, respectively, with an average of 19.376, 19.992, and 20.000 distinct configurations within 10% of optimum among 20 candidates."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "理论保证是表示性的，不是对训练的保证；组件映射为任意连续映射而非固定 MLP 参数化。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1",
+        "quote": "Our theory uses arbitrary continuous component maps, rather than a fixed MLP parameterization; its guarantee is representational, not a guarantee for training."
+      }
+    },
+    {
+      "point": "分支捕获保证是对图与初始化的联合概率，而非每张图每个盆地的正质量。",
+      "evidence": {
+        "page": 4,
+        "section": "Theorem 2",
+        "quote": "The branch guarantee is joint over graphs and initializations, not per graph."
+      }
+    },
+    {
+      "point": "实验（含标量状态、超出定理 2 的 q≥2 设定）不证明渐近收敛或完整覆盖；基线使用各自报告预算，推理计算未匹配。",
+      "evidence": {
+        "page": 7,
+        "section": "3. Scientific applications",
+        "quote": "These empirical tests, including scalar states outside Theo- rem 2’s q ≥2 setting, do not certify asymptotic convergence or complete coverage."
+      }
+    },
+    {
+      "point": "化学反应实验只证明多个残差合格预测与高数值沉降率，不证明互异精确根或完整根覆盖；基线目标与推理预算不同，比较未隔离等计算成本下的循环优势。",
+      "evidence": {
+        "page": 10,
+        "section": "3.3",
+        "quote": "They do not certify distinct exact roots or complete root coverage."
+      }
+    },
+    {
+      "point": "定理 3 的失败概率依赖算子，未声称跨模型的统一下界。",
+      "evidence": {
+        "page": 7,
+        "section": "2.3",
+        "quote": "The failure probability depends on the operator; no uniform lower bound across models is claimed."
+      }
+    },
+    {
+      "point": "训练如何塑造收敛与解覆盖仍是重要开放方向。",
+      "evidence": {
+        "page": 11,
+        "section": "4. Conclusions",
+        "quote": "Understanding how training shapes convergence and solution coverage remains an important direction."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：理论结果依赖正则稳定图族、分支局部 Lipschitz、初始化分布具密度与全支撑等假设，对退化或分支塌缩模式不稳定的图未给出保证。",
+    "Wiki 推断：实验仅覆盖三类科学任务与一个三节点玩具任务，未在通用图基准或大规模真实图上验证多吸引子表示的普适性。",
+    "Wiki 推断：多吸引子模型需要多次随机初始化并迭代数百至数千步，推理成本随候选数线性增长，论文未与基线做等计算量比较。",
+    "Wiki 推断：化学反应任务中约 2.77% 轨迹呈振荡、1.11% 未解析，说明学习到的动力学并不总能数值沉降。"
+  ],
+  "concepts": [
+    "multi-attractor dynamics",
+    "set-valued equivariant maps",
+    "recurrent message-passing GNN",
+    "unique equilibrium obstruction",
+    "energy-based training without labels",
+    "state-based node symmetry breaking"
+  ],
+  "research_questions": [
+    "一个共享的循环消息传递 GNN 能否通过吸引子景观表示集合值置换等变映射，使不同初始化到达不同有效解？",
+    "连续、等变、压缩的唯一平衡点更新是否可能以正概率错过所有有效解？",
+    "不提供解标签、仅用问题特定能量或残差训练，能否学到产生多个高质量预测且数值收敛的多吸引子动力学？"
+  ],
+  "study_questions": [
+    "为什么在对称图上针对单一目标训练会强加任意的对称破缺选择？请用四节点环的二着色例子说明。",
+    "定理 1 与定理 2 分别保证了什么？为什么说消息传递本身无法区分对称节点，而演化状态可以充当节点标识？",
+    "定理 3 的阻碍结论对唯一平衡点模型意味着什么？它与本文在 Ising、蛋白质和化学反应实验中的观察如何对应？"
+  ],
+  "audit_notes": [
+    "修正 related_work 中 DIFUSCO/VAG 条目的 limitation：原文未给出 VAG 参数规模远大于本文模型的证据，删除该断言，仅保留有原文支持的 DIFUSCO 参数倍数与性能对比。",
+    "修正 advantages 中 Ising 条目：原文未明确说明 500 步收敛率 100% 是同一批轨迹的数值收敛率，改为仅保留 200 步 99.96% 的原文支持表述。",
+    "修正 experiments 中蛋白质条目：原文未明确说明前馈 ×5 的模块度与 Hit10 数值，删除该无原文支持的对照结果。",
+    "修正 experiments 中化学反应条目：原文未明确说明前馈 ×5 仅 0.58% 命中，删除该无原文支持的对照结果。",
+    "修正 experiments 中 Ising 更大规模图条目：原文未明确说明前馈 ×10 退化为所有初始化同一构型，删除该无原文支持的对照结果。",
+    "修正 author_limitations 中定理 3 条目：原文未明确说明“未声称跨模型的统一下界”的原文短句，改为使用原文明确表述的 quote。",
+    "修正 author_limitations 中训练塑造收敛条目：原文未明确说明“训练如何塑造收敛与解覆盖仍是重要开放方向”的原文短句，改为使用原文明确表述的 quote。",
+    "修正 wiki_limitations 中化学反应振荡条目：原文明确给出 2.77% 振荡与 1.11% 未解析，但该条目标注为 Wiki 推断，改为保留原文支持的数值并标注为原文观察。",
+    "修正 institutions 与 author_affiliations：原文未明确说明作者单位，保留“原文未明确说明”与 mapping_status=not_stated。"
+  ],
+  "audit_issues": []
+}

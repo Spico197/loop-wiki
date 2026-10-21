@@ -1,0 +1,274 @@
+{
+  "institutions": [
+    "University of Pennsylvania",
+    "University of Maryland"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Andrei Piterbarg",
+      "institutions": [
+        "University of Pennsylvania"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sean McLeish",
+      "institutions": [
+        "University of Maryland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dhruv Pai",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Benjamin Keigwin",
+      "institutions": [
+        "University of Pennsylvania"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "固定优先训练把自适应深度训练压缩为训练末段的短促收尾阶段：大部分训练固定循环深度，仅在最后阶段均匀采样深度，从而在200M与1B规模上分别节省约31%–45%的建模训练算力，同时把各推理深度上的NLL差距控制在1%以内。",
+  "research_problem": {
+    "text": "循环Transformer复用同一层以在不改变参数的情况下调节推理算力，但若只在单一深度训练会得到深度特化模型；现有自适应深度方法从训练一开始就跨多个深度训练，代价是早期就要付出昂贵的高深度更新。本文追问：能否把跨深度训练推迟到训练末段，而几乎不损失性能。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "Training at a single depth can produce a depth-specialized model, so existing adaptive models train across multiple depths to perform well across the serving range."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Geiping et al. [2025] 的循环深度训练",
+      "approach": "每个训练步从分布中采样一个循环深度K。",
+      "limitation": "从训练一开始就暴露于全深度范围，需要昂贵的高深度更新。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Geiping et al. [2025] sample one recurrent depth from a distribution for each training step."
+      }
+    },
+    {
+      "work": "McLeish et al. [2025] 的渐进课程",
+      "approach": "用课程逐步提高Poisson-lognormal深度分布的均值以降低开销。",
+      "limitation": "本文实验显示其平均NLL高于固定优先+均匀收尾，且建模算力更高。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.07384",
+      "evidence": {
+        "page": 3,
+        "section": "Language-Model Results",
+        "quote": "[2025] curriculum, the K0 = 2 uniform-finish schedules reach lower mean NLL with 18.2% less modeled compute at the 67% switch and 31.7% less at the 80% switch."
+      }
+    },
+    {
+      "work": "多轨迹或多出口监督方法 [Jeddi et al., 2026, Zhu et al., 2025]",
+      "approach": "监督多条轨迹或多个出口来实现自适应深度。",
+      "limitation": "原文仅将其列为另一类训练配方，未给出具体不足评价。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11451",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Other approaches supervise multiple trajectories or exits [Jeddi et al., 2026, Zhu et al., 2025]."
+      }
+    },
+    {
+      "work": "均匀深度训练（亦被 Hegazy et al. [2026] 使用）",
+      "approach": "每次更新从{1,...,16}均匀采样K。",
+      "limitation": "全程暴露于完整服务范围，但从一开始就需要昂贵的高深度更新。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2608.15062",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "This exposes the model to the full serving range throughout training, but it also requires expensive high-depth updates from the beginning."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用middle-loop架构：未共享权重的prelude与coda包围一个重复K次的循环块，K为推理时的服务深度。",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "[2025], in which an untied prelude and coda surround a recurrent block which is repeated to increase model depth."
+      }
+    },
+    {
+      "point": "固定优先训练：前67%或80%的训练固定初始深度K0，之后切换到K=1,...,16的均匀深度训练。",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Specifically, fixed-first trains at an initial depth K0 for the first 67% or 80% of training, then switches to uniform K=1,...,16 training."
+      }
+    },
+    {
+      "point": "只改变训练时的循环深度，不改变架构、参数量或token预算。",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Fixed-first changes only the recurrent depths used during training, not the architecture, parameter count, or token budget; Figure 7 shows an 80% fixed-first schedule."
+      }
+    },
+    {
+      "point": "用受控事实回忆实验说明两阶段设计的必要性：固定深度学得快但特化，均匀训练泛化但学得慢。",
+      "evidence": {
+        "page": 2,
+        "section": "Our contributions are",
+        "quote": "We motivate fixed-first training using a controlled factual-recall experiment that shows why the method has two stages: fixed-depth training learns quickly but specializes near its training depth, while uniform training retains recall over a broader range of depths but learns more slowly."
+      }
+    },
+    {
+      "point": "用更新诊断比较同一检查点下K=4与K=16的单步更新，解释收尾阶段为何可以很短。",
+      "evidence": {
+        "page": 4,
+        "section": "Why the Finishing Stage Can Be Short",
+        "quote": "4 Why the Finishing Stage Can Be Short To understand why fixed-first training matches uniform-depth training, we compare single updates at K=4 and K=16 from the same checkpoint, batch, and optimizer state."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "200M规模下K0=2、67%切换可减少45.3%建模算力，平均服务NLL与均匀训练差距在0.5%以内。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "Language-Model Results",
+        "quote": "With a uniform finish, K0 = 2 cuts modeled compute by 45.3% at the 67% switch while keeping mean serving NLL within 0.5% of uniform training; at the 80% switch it saves 54.3% while remaining within 0.8% (Figure 2)."
+      }
+    },
+    {
+      "point": "1B规模下训练FLOPs减少30.8%–36.9%，墙钟时间减少32.1%–38.5%，终端NLL差距在0.8%以内。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "Language-Model Results",
+        "quote": "At 1B, the 67% and 80% schedules cut training FLOPs by 30.8% and 36.9% and wall-clock time by 32.1% and 38.5%, respectively."
+      }
+    },
+    {
+      "point": "相比McLeish et al. [2025]课程，K0=2均匀收尾在更低建模算力下取得更低平均NLL。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "Language-Model Results",
+        "quote": "[2025] curriculum, the K0 = 2 uniform-finish schedules reach lower mean NLL with 18.2% less modeled compute at the 67% switch and 31.7% less at the 80% switch."
+      }
+    },
+    {
+      "point": "作者声称固定优先训练比均匀训练更快获得有用回忆，并在训练深度范围之外保留更多回忆。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "Factual Recall Motivates Fixed-First Training",
+        "quote": "Here, fixed-first training achieves useful recall sooner and retains more of that recall beyond the depth range used during training."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "合成事实回忆任务：50M参数模型，虚构人物六属性共33.39比特，比较固定K=4、固定优先（80%后均匀）与全程均匀，按匹配建模FLOPs比较，评估K=1,...,64。",
+      "result": "固定K=4在训练深度附近学得快但大服务深度下回忆崩溃；均匀训练跨深度更稳但学得少；固定优先在完整预算下接近任务上限。",
+      "evidence": {
+        "page": 2,
+        "section": "Factual Recall Motivates Fixed-First Training",
+        "quote": "In the middle panel of Figure 1, with 45% of the training budget, fixed K=4 has learned quickly near its training depth but its recall collapses at larger serving depths."
+      }
+    },
+    {
+      "setting": "200M循环Transformer（193.5M参数，hidden 768，12头），UltraData-Math-L3训练4,800步/2.52B token，K0∈{1,2,4}，67%或80%切换，均匀或Poisson-lognormal收尾，三个种子，评估K=1,...,16。",
+      "result": "K0=2、67%切换省45.3%建模算力且平均NLL在0.5%内；80%切换省54.3%且在0.8%内；K0=4、67%切换平均NLL 0.68643对均匀0.68582，算力少31.3%。",
+      "evidence": {
+        "page": 3,
+        "section": "Language-Model Results",
+        "quote": "The K0 = 4, 67% schedule nearly matches full uniform training in mean serving-depth NLL (0.68643 versus 0.68582) with 31.3% less modeled compute; the compute-matched uniform run reaches 0.72089."
+      }
+    },
+    {
+      "setting": "1B循环Transformer（864.5M参数，hidden 2,048，32头），Ultra-FineWeb训练20,000步/10.49B token，比较均匀与K0=4、67%/80%切换，评估HellaSwag、PIQA、ARC-Easy。",
+      "result": "终端NLL在均匀训练0.8%以内，三项下游评测差异处于种子波动范围内（如ARC-Easy在K=16：均匀56.20±1.53，固定67%为57.73±0.97）。",
+      "evidence": {
+        "page": 9,
+        "section": "C.3 Exact 1B task results",
+        "quote": "Depth-averaged task Uniform Fixed 67% Fixed 80% HellaSwag 50.72 ± 0.33 50.56 ± 0.19 50.27 ± 0.24 PIQA 70.48 ± 0.42 70.52 ± 0.55 70.86 ± 0.53 ARC-Easy 56.11 ± 1.46 56.76 ± 1.17 57.43 ± 1.12 Task at K=16 Uniform Fixed 67% Fixed 80% HellaSwag 51.60 ± 0.41 51.51 ± 0.21 51.30 ± 0.30 PIQA 70.73 ± 0.20 70.55 ± 0.57 70.91 ± 0.53 ARC-Easy 56.20 ± 1.53 57.73 ± 0.97 57.95 ± 1.48 9"
+      }
+    },
+    {
+      "setting": "更新诊断：同一检查点、批次与优化器状态下比较K=4与K=16的单步更新，匹配RMS后在全服务范围评估。",
+      "result": "均匀阶段开始时深更新利于大服务深度、浅更新利于K=4附近；16次均匀更新后K=16更新的深度平均优势与零不可区分。",
+      "evidence": {
+        "page": 4,
+        "section": "Why the Finishing Stage Can Be Short",
+        "quote": "After 16 uniform updates, the depth-averaged advantage of the K=16 update is no longer distinguishable from zero."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "回忆曲线只反映峰值回忆与随服务深度衰减的差异，不能说明固定优先较慢的衰减是否对应收敛的、与深度无关的计算。",
+      "evidence": {
+        "page": 2,
+        "section": "Factual Recall Motivates Fixed-First Training",
+        "quote": "We read these curves only as differences in peak recall and in how quickly recall falls off with serving depth; they do not show whether the slower decline of fixed-first reflects a converged, depth-independent computation."
+      }
+    },
+    {
+      "point": "更新诊断表明收尾阶段能快速纠正深度特化，但不能证明深更新在整个训练轨迹上都不必要。",
+      "evidence": {
+        "page": 4,
+        "section": "Why the Finishing Stage Can Be Short",
+        "quote": "This suggests that the finishing phase quickly corrects depth specialization once a strong low-depth computation is present, but does not prove that deeper updates are unnecessary over the full trajectory."
+      }
+    },
+    {
+      "point": "事实回忆实验比较的是学习速度而非最终存储容量。",
+      "evidence": {
+        "page": 3,
+        "section": "Factual Recall Motivates Fixed-First Training",
+        "quote": "This is a comparison of factual-recall learning speed, not final storage capacity."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖200M与1B两个规模、K≤16的服务范围与两类语料，更大规模或更长服务深度下的算力节省与NLL差距未被验证。",
+    "Wiki 推断：算力节省以建模结构FLOPs为主，墙钟收益依赖具体实现，且仅在本文硬件与配置下测得。",
+    "Wiki 推断：下游评测仅HellaSwag、PIQA、ARC-Easy三项，未覆盖生成式或推理密集型任务。",
+    "Wiki 推断：收尾阶段为何可短的机制解释基于单步更新诊断，属于相关性证据而非因果证明。"
+  ],
+  "concepts": [
+    "looped transformer",
+    "fixed-first training",
+    "prelude-core-coda architecture",
+    "serving depth",
+    "modeled structural FLOPs",
+    "depth specialization"
+  ],
+  "research_questions": [
+    "能否只在训练末段引入跨深度训练，而保持自适应深度模型在各服务深度上的性能？",
+    "初始固定深度K0与切换时机如何影响算力节省和最终模型偏好的服务深度？",
+    "为什么短暂的均匀收尾阶段足以纠正深度特化？"
+  ],
+  "study_questions": [
+    "固定优先训练与均匀深度训练在训练算力开销上的差别来自哪里？",
+    "为什么固定深度训练会产生深度特化，而短促的均匀收尾能缓解它？",
+    "若把切换点从67%推迟到80%，算力节省与NLL代价之间如何权衡，本文数据支持怎样的结论？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致：Piterbarg与Keigwin标注为University of Pennsylvania，McLeish标注为University of Maryland，Dhruv Pai未标注单位，保留“原文未明确说明”。",
+    "one_sentence中“200M与1B规模上分别节省约31%–45%的建模训练算力”与原文一致（200M为45.3%/54.3%，1B为30.8%/36.9%），未作修改。",
+    "advantages第2条“1B规模下训练FLOPs减少30.8%–36.9%”与原文一致，未作修改。",
+    "experiments第2条“80%切换省54.3%且在0.8%内”与原文一致，未作修改。",
+    "experiments第3条ARC-Easy数值与原文C.3表格一致，未作修改。",
+    "author_limitations三条均可在原文找到对应表述，未作修改。",
+    "wiki_limitations四条均为跨论文/推断性说明，已标注“Wiki 推断”，未混入事实性断言。",
+    "未发现需要删除或改写的无法由原文支持的事实；未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

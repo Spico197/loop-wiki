@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Latent Overthinking"
+concept: "latent overthinking"
 ---
 
-# Latent Overthinking
+# latent overthinking
 
-- [[Papers/2511.08577|Think-at-Hard: Selective Latent Iterations to Improve Reasoning Language Models]]
+- [[Papers/2610.11570|Scaling to Tens of Thousands of Test-Time Iterations with Loop-Native Attention Residuals]]

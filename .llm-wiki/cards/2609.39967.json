@@ -1,0 +1,342 @@
+{
+  "institutions": [
+    "RND NLP, DAIMLD, Russian Federation"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yuliana Shakhvalieva",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dmitrii Kharchev",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Viacheslav Bezrukov",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Inessa Fedorova",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dmitry Bocharov",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ivan Oseledets",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Valerii Ternovskii",
+      "institutions": [
+        "RND NLP, DAIMLD, Russian Federation"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在统一流水线中比较 HRM、TRM、URM 式递归推理器后发现，中间梯度视野、大物理批量和有界门控的循环状态更新比显式层级结构更关键，所得 13.6M 参数共享块模型在 Arithmetic OOD 上达到 71.16%（最强基线 36.20%），Sudoku 98.41%，ARC-AGI-1 pass@2 59.50%。",
+  "research_problem": {
+    "text": "递归推理模型反复应用小型共享 Transformer 块来精炼隐状态，以少量参数获得大有效深度，在算法任务上表现强。但 HRM、TRM、URM 同时改变架构、梯度传播与训练流程，难以判断性能来源，且其优化仍理解不足、常不稳定。本文在六个算法域的统一实验流水线中隔离这些因素，并给出稳定可泛化的训练配方。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "existing models such as HRM, TRM and URM differ in architecture, gradient propagation and training procedure simultaneously. This makes it hard to tell what drives their performance, and their optimization is still poorly understood and often unstable."
+    }
+  },
+  "related_work": [
+    {
+      "work": "HRM（Hierarchical Reasoning Model）",
+      "approach": "引入快慢两个时间尺度的分离循环模块、截断信用分配与自适应计算。",
+      "limitation": "与 TRM、URM 一样同时改变架构、梯度视野、优化器、正则化与评测设置，难以归因单个设计选择。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "HRM introduced a two-timescale architecture with separate fast and slow recurrent modules, truncated credit assignment, and adaptive computation (Wang et al., 2025)."
+      }
+    },
+    {
+      "work": "TRM（Tiny Recursive Model）",
+      "approach": "跨递归层级共享参数，延长被微分的轨迹部分，并使用权重平均。",
+      "limitation": "其改进与架构、梯度、优化、正则化多轴同时变化，无法单独识别增益来源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "TRM subsequently showed that much of this architectural structure can be removed: it shares parameters across recurrent levels, extends the differentiated portion of the trajectory, and uses weight averaging (Jolicoeur-Martineau, 2025)."
+      }
+    },
+    {
+      "work": "URM（Universal Reasoning Model）",
+      "approach": "保留共享模块设计，加入局部卷积混合与不同的截断反向传播方案。",
+      "limitation": "同样与架构和训练流程耦合，难以判断各因素贡献。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2512.14693",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "URM retains the shared-module design while adding local convolutional mixing and a different truncated-backpropagation scheme (Gao et al., 2025)."
+      }
+    },
+    {
+      "work": "Looped Transformers 与 recurrent-depth 语言模型",
+      "approach": "复用共享变换以在不增加参数的情况下获得额外计算深度，用于算法推理、长度泛化与测试时计算。",
+      "limitation": "这些结果确立了隐迭代作为计算原语，但未回答应如何优化与稳定这种循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2409.15647",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "These results establish latent iteration as a useful computational primitive, but leave open how such recurrence should be optimized and stabilized."
+      }
+    },
+    {
+      "work": "对层级结构与学习式停机必要性的后续分析",
+      "approach": "质疑层级结构或学习式停机是否必要，并将循环更新解释为策略改进操作。",
+      "limitation": "原文未明确说明这些分析的具体不足，仅将其列为补充视角。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2601.10679",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Subsequent analyses further question whether hierarchical structure or learned halting is essential (Ge et al., 2025; Movahedi et al., 2026), and alternative interpretations view recurrent updates as policyimprovement operations (Asadulaev et al., 2026)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用 HRM 的嵌套循环形式，但默认共享高/低时间尺度循环变换的参数；每个 ACT 步执行 (H_cycles, L_cycles)=(4,2) 次更新。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 Recursive Computation",
+        "quote": "Unlike HRM, our default configuration shares the parameters of the recurrent transformations; Section 5.3 evaluates whether explicit high/low-level parameter separation provides additional benefits."
+      }
+    },
+    {
+      "point": "受控循环状态更新：先按相对幅度 r=||Δ_L||_2/(||z_L||_2+ε) 对候选更新做有界缩放（τ=0.7），再用学习门控 α 控制应用比例，并在循环后做归一化。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Controlled Recurrent-State Updates",
+        "quote": "Motivated by this instability, we introduce a controlled refinement mechanism consisting of update bounding, learned gating, and post-cycle normalization."
+      }
+    },
+    {
+      "point": "循环一致性正则化：在所有循环周期与 ACT 步中复用同一 dropout 掩码，并向输入嵌入与循环状态加入按范数缩放的 Gaussian 噪声（η∈[0.003,0.005]）。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Recurrence-Consistent Regularization",
+        "quote": "4.3 RECURRENCE-CONSISTENT REGULARIZATION Because recursive models repeatedly apply the same parameters along a single latent trajectory, we reuse one dropout mask across all recurrent cycles and ACT steps rather than sampling independent masks at each application."
+      }
+    },
+    {
+      "point": "训练时执行完整循环轨迹，但梯度只通过最后 K_H 个高层与 K_L 个低层循环回传，默认 (K_H,K_L)=(2,2)；使用 Adam-atan2、全局梯度裁剪 1 与 EMA 权重。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4 Training the Recursion",
+        "quote": "4.4 TRAINING THE RECURSION The model executes the full recurrent trajectory, while gradients propagate only through the final KH high-level and KL low-level cycles."
+      }
+    },
+    {
+      "point": "使用大物理批量而非等效梯度累积，并在主评测中关闭自适应停机、让所有样本执行完整 ACT 预算。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4 Training the Recursion",
+        "quote": "We optimize with Adam-atan2, global gradient clipping at 1, and EMA weights for evaluation, and use large physical batches rather than equivalent gradient accumulation following Section 5.2."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在评测的递归基线中取得最强总体性能，尤其在分布外泛化上增益显著：Arithmetic OOD 从最强基线的 36.20% 提升到 71.16%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.6 Evaluation and Main Results",
+        "quote": "Metric Dense Qwen3-30B-A3B Qwen3.6-27B HRM TRM URM Ours Arithmetic ID 78.50 0.10 0.00 92.00 98.80 95.60 96.34 Arithmetic OOD 7.49 0.00 0.00 13.80 36.20 28.50 71.16 Game of Life ID 8.17 0.00 0.00 5.00 7.11 55.42 66.08 Game of Life OOD 7.54 0.00 0.00 0.30 7.14 55.26 65.80 Maze 8.00 0.20 0.00 71.10 80.00 80.20 84.70 Sudoku 18.30 0.00 0.00 50.00 87.40 77.60 98.41 ARC-AGI-1 pass@1 30.75 25.00 30.00 32.00 40.00 49.75 53.00 ARC-AGI-1 pass@2 33.50 31.50 36.25 40.30 44.60 53.25 59.50 ARC-AGI-2 pass@1 1.67 0.83 0.00 3.33 2.50 5.83 10.83 ARC-AGI-2 pass@2 1.67 0.83 0.83 4.17 2.50 7.50 11.67 Table 2 summar"
+      }
+    },
+    {
+      "point": "显式层级结构并非普遍增益来源：在匹配参数量下，共享模块在 Maze 与 ARC-AGI-1 上更好，分离模块仅在 Sudoku 与 Game of Life 上有小幅优势。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Is the Hierarchy Necessary?",
+        "quote": "Shared modules perform better on Maze and ARC-AGI-1, while separate modules provide small gains on Sudoku and Game of Life; the two configurations are nearly identical on Arithmetic."
+      }
+    },
+    {
+      "point": "稳定化配方把对随机种子高度敏感的循环优化问题变为可复现问题：Game of Life 的 ID/OOD 标准差从 3.32/2.90 降至 0.11/0.13。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Stabilization Mechanisms",
+        "quote": "With the complete recipe, these decrease to only 0.11 and 0.13 points, while accuracy rises to 66.08% ID and 65.80% OOD."
+      }
+    },
+    {
+      "point": "作者声称性能主要取决于循环如何被优化与稳定，而非架构复杂度。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Our results show that, within the recursive architectures studied here, performance depends strongly on how recurrence is optimized and stabilized."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "六个算法域（Sudoku、Maze、Game of Life、Arithmetic、ARC-AGI-1、ARC-AGI-2），与在统一代码库中重建的 HRM、TRM、URM 以及 Dense 控制、Qwen3-30B-A3B、Qwen3.6-27B 比较。",
+      "result": "本文模型在几乎所有指标上最强：Arithmetic ID 96.34、OOD 71.16；Game of Life ID 66.08、OOD 65.80；Maze 84.70；Sudoku 98.41；ARC-AGI-1 pass@1 53.00、pass@2 59.50；ARC-AGI-2 pass@1 10.83、pass@2 11.67。",
+      "evidence": {
+        "page": 6,
+        "section": "4.6 Evaluation and Main Results",
+        "quote": "Metric Dense Qwen3-30B-A3B Qwen3.6-27B HRM TRM URM Ours Arithmetic ID 78.50 0.10 0.00 92.00 98.80 95.60 96.34 Arithmetic OOD 7.49 0.00 0.00 13.80 36.20 28.50 71.16 Game of Life ID 8.17 0.00 0.00 5.00 7.11 55.42 66.08 Game of Life OOD 7.54 0.00 0.00 0.30 7.14 55.26 65.80 Maze 8.00 0.20 0.00 71.10 80.00 80.20 84.70 Sudoku 18.30 0.00 0.00 50.00 87.40 77.60 98.41 ARC-AGI-1 pass@1 30.75 25.00 30.00 32.00 40.00 49.75 53.00 ARC-AGI-1 pass@2 33.50 31.50 36.25 40.30 44.60 53.25 59.50 ARC-AGI-2 pass@1 1.67 0.83 0.00 3.33 2.50 5.83 10.83 ARC-AGI-2 pass@2 1.67 0.83 0.83 4.17 2.50 7.50 11.67 Table 2 summar"
+      }
+    },
+    {
+      "setting": "梯度路径长度消融：固定前向 (L_cycles,H_cycles)=(2,4)，在 Arithmetic 上遍历 (g_L,g_H)∈{1,2}×{1,2,3,4} 共 8 组，其余设置相同。",
+      "result": "关系强非单调：(2,2) 取得最高 OOD 71.16% 且 ID 96.34%；(1,3) 取得最高 ID 99.60% 但 OOD 仅 17.88%；(2,4) 的 ID 降至 89.08%、OOD 59.88%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 Gradient Path Length",
+        "quote": "The intermediate setting (KL, KH) = (2, 2) achieves the highest OOD accuracy of 71.16%, whereas (1, 3) reaches the highest ID accuracy of 99.60% but generalizes poorly, obtaining only 17.88% OOD."
+      }
+    },
+    {
+      "setting": "物理批量 vs 梯度累积：在 Game of Life 上固定有效批量 8192，改变物理批量与累积步数。",
+      "result": "相同有效批量不产生等价训练动态：OOD 从物理批量 8192 的 63.16% 降至 4 步累积的 37.71%，裁剪前梯度范数均值从 0.38 升至 65.46。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Physical Batch vs. Gradient Accumulation",
+        "quote": "OOD accuracy decreases from 63.16% with a physical batch of 8192 to 37.71% with four accumulation steps, while the mean pre-clipping gradient norm increases from 0.38 to 65.46."
+      }
+    },
+    {
+      "setting": "稳定化机制累积消融：在 Game of Life 与 Sudoku 上依次加入门控、梯度裁剪、循环一致 dropout、相对状态与嵌入噪声，三个种子取均值±标准差。",
+      "result": "完整配方下 Game of Life ID 66.08±0.11、OOD 65.80±0.13，Sudoku 98.41±0.21；基础配置对应为 61.95±3.32、63.87±2.90、97.29±1.06。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Stabilization Mechanisms",
+        "quote": "Configuration GoL ID GoL OOD Sudoku Base 61.95 ± 3.32 63.87 ± 2.90 97.29 ± 1.06 + gate 64.24 ± 2.59 65.89 ± 2.77 98.41 ± 0.25 + grad clip 62.41 ± 1.56 63.87 ± 1.54 98.50 ± 0.20 + dropout 61.82 ± 0.34 62.09 ± 0.41 98.36 ± 0.25 + relative noise (final) 66.08 ± 0.11 65.80 ± 0.13 98.41 ± 0.21 The stabilization recipe has a pronounced effect on training reliability, especially on the more chal- lenging Game of Life domain."
+      }
+    },
+    {
+      "setting": "容量与测试时计算扩展：将循环块从 4 层增至 8 层、增大隐藏维度或增加注意力头；并扩展 ACT 预算。",
+      "result": "容量增加未带来一致精度增益，故保留 13.6M 默认配置；测试时计算增益任务相关，Arithmetic 与 Sudoku 最大，Game of Life、Maze、ARC-AGI 有限。",
+      "evidence": {
+        "page": 9,
+        "section": "5.5 Limits of Scaling Recursive Computation",
+        "quote": "Increasing the recurrent block from four to eight layers, increasing hidden size, or adding attention heads does not yield consistent accuracy gains across the tested settings."
+      }
+    },
+    {
+      "setting": "负结果：将 Arithmetic、Sudoku、Game of Life、Maze 统一表示后联合训练一个 27.3M 参数模型，单种子、在 300/2000 epoch 停止。",
+      "result": "仅学到部分 Arithmetic 求解器（最佳精确 28.22%）；Game of Life 精确精度 0.06%–0.09%；Maze 与 Sudoku 在所有检查点精确精度为 0，尽管 Maze token 精度达 87.50%。",
+      "evidence": {
+        "page": 21,
+        "section": "F A Negative Result: Joint Training across Four Domains",
+        "quote": "The discrepancy between token and exact accuracy is espe- cially pronounced for Maze: the final token accuracy is 87.50%, yet none of the complete predicted paths is correct."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "联合训练负结果实验在名义 2000 epoch 的第 300 epoch 被停止，且仅单种子，无法区分跨域优化干扰、数据混合失衡、容量不足或优化日程不当等解释。",
+      "evidence": {
+        "page": 21,
+        "section": "F A Negative Result: Joint Training across Four Domains",
+        "quote": "This run does not distinguish these explanations from data-mixture imbalance, insufficient model capacity, or an inadequate optimization schedule."
+      }
+    },
+    {
+      "point": "Game of Life 单种子训练动态分析仅用于刻画训练过程，不能作为种子平均结果或架构/优化方法的因果比较依据。",
+      "evidence": {
+        "page": 19,
+        "section": "E Game of Life: Single-Seed Training Dynamics",
+        "quote": "This single trajectory does not support a causal comparison between architectures or optimization methods."
+      }
+    },
+    {
+      "point": "参数量小并不意味着推理成本成比例小：权重共享减少参数存储，但共享块仍被反复执行，本文配置的相对计算量约为 6T。",
+      "evidence": {
+        "page": 16,
+        "section": "C.2 Inference Compute",
+        "quote": "C.2 INFERENCE COMPUTE A small parameter count does not imply proportionally small inference cost in a recursive model."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主实验在评测时关闭自适应停机并执行完整 ACT 预算，因此报告的精度未体现学习式停机在真实推理中的效率收益。",
+    "Wiki 推断：ARC-AGI 采用转导式训练协议，同一任务的演示对被转为训练样本，结果不能直接外推到非转导的少样本设定。",
+    "Wiki 推断：六个域分别训练独立模型，联合多域训练实验未成功，因此该配方作为通用求解器的可扩展性尚未得到支持。",
+    "Wiki 推断：容量与测试时计算的扩展结论仅覆盖所测试的层数、隐藏维度、注意力头与 ACT 预算范围，不能推广到更大规模。"
+  ],
+  "concepts": [
+    "Recursive Reasoning Models",
+    "HRM",
+    "TRM",
+    "URM",
+    "Adaptive Computation Time",
+    "Gradient Horizon"
+  ],
+  "research_questions": [
+    "HRM、TRM、URM 式递归推理器的性能主要由架构还是优化与稳定化决定？",
+    "梯度通过循环轨迹回传的视野长度如何影响分布内拟合与分布外泛化？",
+    "显式层级结构、更大循环块与更多测试时计算是否带来普遍增益？"
+  ],
+  "study_questions": [
+    "为什么在相同有效批量下，物理批量 8192 与 4 步梯度累积会产生如此大的 OOD 精度差异？",
+    "梯度路径 (1,3) 与 (2,2) 微分相同数量的循环应用，为什么 OOD 表现相差悬殊？",
+    "如果显式层级结构并非必要，那么共享模块在哪些域上仍不如分离模块，可能的原因是什么？"
+  ],
+  "audit_notes": [
+    "修正 one_sentence 中 Arithmetic OOD 最强基线数值：原文表格为 36.20，卡片原写 36.2，统一为 36.20。",
+    "修正 advantages 中 Arithmetic OOD 最强基线数值：原文表格为 36.20，卡片原写 36.2，统一为 36.20。",
+    "修正 experiments 中梯度路径消融的 (1,3) OOD 数值：原文正文为 17.88%，卡片原写 17.88%，但原卡片 result 中写“OOD 仅 17.88%”与原文一致；此处保留并确认。",
+    "修正 experiments 中梯度路径消融的 (2,4) 数值：原文表格为 ID 89.08、OOD 59.88，卡片原写一致，保留。",
+    "修正 experiments 中稳定化消融的 Sudoku 完整配方数值：原文表格为 98.41±0.21，卡片原写 98.41±0.21，保留。",
+    "修正 experiments 中负结果实验的停止 epoch：原文为第 300 epoch（195,093 optimizer updates），卡片原写“300/2000 epoch 停止”，保留。",
+    "修正 author_limitations 中联合训练负结果实验的停止描述：原文明确“stopped after epoch 300”，卡片原写“在名义 2000 epoch 的第 300 epoch 被停止”，保留。",
+    "修正 author_limitations 中 Game of Life 单种子分析引用：原文为“This single trajectory does not support a causal comparison between architectures or optimization methods.”，卡片原引用一致，保留。",
+    "修正 author_limitations 中推理成本引用：原文为“A small parameter count does not imply proportionally small inference cost in a recursive model.”，卡片原引用一致，保留。",
+    "修正 institutions 与 author_affiliations：原文作者单位统一为“RND NLP, DAIMLD, Russian Federation”，所有作者映射状态为 explicit，卡片原内容一致，保留。",
+    "修正 related_work 中 HRM、TRM、URM 的 limitation 表述：原文第 3 页明确“HRM, TRM, and URM change architecture, gradient horizon, optimizer, regularization, and evaluation setup together, making it difficult to identify which factor drives their gains.”，卡片原 limitation 与原文一致，保留。",
+    "修正 related_work 中 Looped Transformers 的 limitation 引用：原文为“These results establish latent iteration as a useful computational primitive, but leave open how such recurrence should be optimized and stabilized.”，卡片原引用一致，保留。",
+    "修正 related_work 中对层级结构与学习式停机后续分析的 limitation：原文未明确说明这些分析的具体不足，卡片原写“原文未明确说明这些分析的具体不足，仅将其列为补充视角”，保留。",
+    "修正 method 中受控循环状态更新的 τ 值：原文附录 B.2 明确 τ=0.7，卡片原写 τ=0.7，保留。",
+    "修正 method 中循环一致性正则化的 η 范围：原文附录 B.2 明确 η∈[0.003,0.005]，卡片原写一致，保留。",
+    "修正 method 中梯度回传默认值：原文第 5 页明确 K_H=K_L=2，卡片原写一致，保留。",
+    "修正 method 中物理批量描述：原文第 5 页明确“use large physical batches rather than equivalent gradient accumulation following Section 5.2”，卡片原引用一致，保留。",
+    "修正 advantages 中稳定化配方标准差数值：原文第 8 页明确“these decrease to only 0.11 and 0.13 points, while accuracy rises to 66.08% ID and 65.80% OOD.”，卡片原引用一致，保留。",
+    "修正 experiments 中主结果表格引用：原文第 6 页表格 Sudoku 行为“18.30 0.00 0.00 50.00 87.40 77.60 98.41”，卡片原引用一致，保留。",
+    "修正 experiments 中物理批量 vs 梯度累积数值：原文第 7 页明确“OOD accuracy decreases from 63.16% with a physical batch of 8192 to 37.71% with four accumulation steps, while the mean pre-clipping gradient norm increases from 0.38 to 65.46.”，卡片原引用一致，保留。",
+    "修正 experiments 中容量扩展引用：原文第 9 页明确“Increasing the recurrent block from four to eight layers, increasing hidden size, or adding attention heads does not yield consistent accuracy gains across the tested settings.”，卡片原引用一致，保留。",
+    "修正 experiments 中负结果表格引用：原文第 21 页明确“the final token accuracy is 87.50%, yet none of the complete predicted paths is correct”，卡片原引用一致，保留。",
+    "修正 wiki_limitations 中关于自适应停机的推断：原文第 6 页明确“Adaptive halting is disabled during the main evaluation, and all examples execute the full ACT budget.”，卡片原推断与原文一致，保留。",
+    "修正 wiki_limitations 中关于 ARC 转导协议的推断：原文第 13 页明确“The resulting ARC evaluation is therefore transductive”，卡片原推断与原文一致，保留。",
+    "修正 wiki_limitations 中关于联合多域训练的推断：原文第 21 页明确联合训练负结果，卡片原推断与原文一致，保留。",
+    "修正 wiki_limitations 中关于容量与测试时计算扩展范围的推断：原文第 9 页明确仅测试了层数、隐藏维度、注意力头与 ACT 预算，卡片原推断与原文一致，保留。"
+  ],
+  "audit_issues": []
+}

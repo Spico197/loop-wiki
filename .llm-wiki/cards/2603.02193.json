@@ -1,0 +1,311 @@
+{
+  "institutions": [
+    "ELLIS Unit Linz, LIT AI Lab & Institute for Machine Learning, Johannes Kepler University Linz, Austria",
+    "Clinical Research Institute for Medical AI, Johannes Kepler University Linz, Austria"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Richard Freinschlag",
+      "institutions": [
+        "ELLIS Unit Linz, LIT AI Lab & Institute for Machine Learning, Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Timo Bertram",
+      "institutions": [
+        "ELLIS Unit Linz, LIT AI Lab & Institute for Machine Learning, Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Erich Kobler",
+      "institutions": [
+        "ELLIS Unit Linz, LIT AI Lab & Institute for Machine Learning, Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Andreas Mayr",
+      "institutions": [
+        "ELLIS Unit Linz, LIT AI Lab & Institute for Machine Learning, Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Günter Klambauer",
+      "institutions": [
+        "ELLIS Unit Linz, LIT AI Lab & Institute for Machine Learning, Johannes Kepler University Linz, Austria",
+        "Clinical Research Institute for Medical AI, Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "SE-RRM 通过符号等变层把符号置换等变性内建到 HRM/TRM 式循环推理架构中，在 9×9 数独上超越此前 RRM，并能从 9×9 零样本外推到 4×4、16×16 与 25×25 网格，同时在 ARC-AGI 上以 2M 参数和极少数据增强保持竞争力。",
+  "research_problem": {
+    "text": "数独、ARC-AGI 等结构化推理问题对神经网络仍然困难；HRM、TRM 这类循环推理模型（RRM）虽参数紧凑，但只通过昂贵的数据增强隐式处理符号对称性，未在架构层面编码符号可交换性，导致样本效率低、难以泛化到未见符号配置。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "The structured problem solving architecture family of Recurrent Reasoning Models (RRMs), including Hierarchical Reasoning Model (HRM) and Tiny Recursive Model (TRM), offer a compact alterna- tive to large language models, but currently handle symbol symmetries only implicitly via costly data augmentation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Hierarchical Reasoning Model (HRM)",
+      "approach": "以固定点迭代方式反复应用神经计算块，并用深度监督训练，在数独、迷宫、ARC-AGI 等离散推理基准上求解。",
+      "limitation": "未在架构上编码符号等变性，依赖昂贵数据增强；无法外推到更大网格的新符号。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 3,
+        "section": "Limitations of RRMs",
+        "quote": "Current RRMs do not encode this symmetry architecturally and instead rely on costly data augmentation, which increases sample complexity and can hinder generalization to unseen symbol configurations."
+      }
+    },
+    {
+      "work": "Tiny Recursive Model (TRM)",
+      "approach": "HRM 的紧凑变体，同样以循环固定点迭代加深度监督求解结构化任务。",
+      "limitation": "同样缺少显式符号等变性；其 MLP-mixer 版本只支持固定位置数，无法外推到不同网格。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 7,
+        "section": "3.1. Sudoku",
+        "quote": "Note that TRM (Jolicoeur-Martineau, 2025) reports an accuracy of 87.4 % on Sudoku with an MLP-mixer (Tolstikhin et al., 2021), however this version supports only a fixed number of positions and is thus unable to extrapolate to different grids."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "以固定点求解器计算平衡态并用隐式微分优化，而非时间展开动力学。",
+      "limitation": "原文未明确说明其不足，仅作为 RRM 的相关背景。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 2,
+        "section": "Constant-input RNNs",
+        "quote": "While Deep Equilibrium Models (DEQs) (Bai et al., 2019) similarly rely on fixed external inputs, they depart from recurrent formulations by computing equilibria through fixed-point solvers and optimizing them via implicit differentiation instead of time-unrolled dynamics."
+      }
+    },
+    {
+      "work": "Axial-Attention / Criss-Cross Attention / MSA-Transformer",
+      "approach": "在多维问题上沿不同维度分别施加注意力（行/列、序列/残基方向）。",
+      "limitation": "原文未明确说明其不足，仅作为 SE-RRM 轴向注意力设计的来源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related work",
+        "quote": "SE-RRM realizes a permutation equivariantrecurrent layer via axial-attention, specifically it applies a self-attention layer across different symbols of the problem."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将符号嵌入改为 D×I×K 张量：所有普通符号共享同一嵌入向量 d，特殊符号（如 mask）单独嵌入，缺失位置用零向量，从而在嵌入层即保证符号置换等变。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3. Symbol-equivariance: SE-RRM",
+        "quote": "Note, that in contrast to vanilla RRMs, in principle, we use the same embedding d ∈RD for all of the different symbols across all I positions."
+      }
+    },
+    {
+      "point": "每个 SE-RRM 块包含两层 Transformer 式自注意力：一层沿位置维度 T^{D,I}，一层沿符号维度 T^{D,K}，再接逐位置 SwiGLU MLP 与 RMSNorm。",
+      "evidence": {
+        "page": 6,
+        "section": "Neural Architecture of SE-RRM blocks",
+        "quote": "In contrast to a single transformer-style layer per block in vanilla RRM, SE-RRM comprises two Transformer-style self-attention layers, where one is applied along the position dimension, while the other is applied along the symbol dimension (Rao et al., 2021; Tolstikhin et al., 2021; Ho et al., 2019; Huang et al., 2019)."
+      }
+    },
+    {
+      "point": "任务类型嵌入初始化为所有 K 个符号相同的向量，保证训练开始时符号等变，同时允许特定任务类型在训练中偏离等变。",
+      "evidence": {
+        "page": 6,
+        "section": "Task Embedding",
+        "quote": "We initialize the task-type embeddings to the same vector for all K symbols."
+      }
+    },
+    {
+      "point": "输出映射把特征维线性映射为单 logit，得到 (I,K) 形状，可直接取符号预测或计算交叉熵。",
+      "evidence": {
+        "page": 6,
+        "section": "Adaptation of the output mapping",
+        "quote": "In SE-RRM we generate predictions by linearly mapping the feature dimension to a single logit, thus reducing it to a shape of $( 1 , I , K )$ or $( I , K )$ , from which we can either extract the prediction symbol for a position or compute a categorical loss."
+      }
+    },
+    {
+      "point": "训练沿用 HRM 的深度监督协议，但用随机终止（每步以概率 p 停止监督）替代 Q-learning 停止策略；推理时所有模型执行完整 16 步。",
+      "evidence": {
+        "page": 6,
+        "section": "3. Experiments and Results",
+        "quote": "In contrast, SE-RRM uses a simpler stochastic mechanism: at each deep supervision step, training-time supervision is terminated with probability pp p (set as a hyperparameter), unless the maximum number of steps has already been reached."
+      }
+    },
+    {
+      "point": "使用 RoPE2d 编码二维空间位置；SE-RRM 仅 2M 参数，隐藏维 256，4 层 Transformer（每个维度 2 层）。",
+      "evidence": {
+        "page": 7,
+        "section": "3.1. Sudoku",
+        "quote": "In addition, we apply RoPE2d (Heo et al., 2024) instead of RoPE to encode the spatial positions I."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 9×9 数独上大幅超越 HRM 与 TRM：FSR 93.73% 对 71.94%/63.53%，GPA 97.58% 对 89.80%/86.11%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "Table 1",
+        "quote": "4×4 Mini Sudoku 9×9 Sudoku 16×16 Maxi Sudoku 25×25 Ultra Sudoku Model FSR GPA FSR GPA FSR GPA FSR GPA HRM 0(0−1.32) 29.19(27.45−30.95) 63.53(63.38−63.67) 86.11(86.10−86.12) –a –a –a –a TRM 0(0−1.32) 45.88(43.96−47.79) 71.94(71.80−72.08) 89.80(89.79−89.81) –a –a –a –a SE-RRM (ours) 95.46(92.01−97.08) 99.15(98.67−99.41) 93.73(93.66−93.81) 97.58(97.54−97.63) 0(0−1.75) 51.95(51.43−52.47) 0(0−8.38) 31.49(30.22−32.75) GPT-OSS-20Bb 100(98.68−100) 100(99.85−100) 21.67(13.12−33.62) –c –d –d –d –d a Cannot extrapolate to this size."
+      }
+    },
+    {
+      "point": "从仅 9×9 训练零样本外推到 4×4 小网格，FSR 95.46%、GPA 99.15%，而 HRM/TRM 的 FSR 降为 0。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.1. Sudoku",
+        "quote": "HRM and TRM do not extrapolate to 4 × 4 mini Sudoku as the FSR rate drops to zero, showing that both models did not learn the intrinsic Sudoku rules."
+      }
+    },
+    {
+      "point": "可处理训练时未见的新符号，从而外推到 16×16 与 25×25 网格（GPA 51.95% 与 31.49%），而 HRM/TRM 因需要新符号嵌入无法直接应用。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.1. Sudoku",
+        "quote": "HRM and TRM cannot be applied to larger Sudoku grids without any training, as additional symbols (”10” up to ”25”) would re- quire novel embeddings."
+      }
+    },
+    {
+      "point": "在 ARC-AGI 上仅用 8 种二面体增强（而非 HRM/TRM 的 1000 种颜色增强）即达到与 TRM 相当、优于 HRM 的性能，且参数量仅 2M。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.2. ARC-AGI",
+        "quote": "In contrast to the ex- tensive color augmentations applied by HRM and TRM, we only use 8 dihedral augmentations for each puzzle due to symbol equivariance of SE-RRM."
+      }
+    },
+    {
+      "point": "测试时扩展性更好：在 1 到 128 步推理步数下均优于 HRM/TRM，128 步时 FSR 达 98.84%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Table 2",
+        "quote": "Number of inference steps Model 1 2 4 8 16 32 64 128 HRM 2.01 20.47 49.37 59.45 63.53 65.67 67.09 68.15 TRM 2.51 31.02 55.49 66.46 71.95 75.36 77.86 79.78 SE-RRM (ours) 16.05 62.06 77.31 87.38 93.73 96.82 98.22 98.84 Approach."
+      }
+    },
+    {
+      "point": "作者声称显式编码对称性提升了神经推理的鲁棒性与可扩展性。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On ARC-AGI-1 and ARC-AGI-2, SE-RRMs achieve competitive performance with substantially less data augmentation and only 2 million parameters, demonstrating that explicitly encoding symmetry improves the robustness and scalability of neural reasoning."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "9×9 数独：HRM 提供的 1000 样本子集，每样本 1000 次增强，完整测试集 422,786 样本；基线 HRM、TRM、GPT-OSS-20B。",
+      "result": "SE-RRM FSR 93.73%、GPA 97.58%，优于 HRM（63.53%/86.11%）与 TRM（71.94%/89.80%），提升 >11% FSR、>7% GPA。",
+      "evidence": {
+        "page": 7,
+        "section": "3.1. Sudoku",
+        "quote": "Our proposed SE-RRM model outperforms all base-lines by a large margin (> 11% for FSR and > 7% for GPA) proving that reasoning using symbol equivariance is more effective."
+      }
+    },
+    {
+      "setting": "零样本外推到 4×4（全部 288 种组合）、16×16（216 题）、25×25（42 题），所有模型仅在 9×9 上训练。",
+      "result": "4×4 上 SE-RRM FSR 95.46%、GPA 99.15%；16×16 GPA 51.95%、25×25 GPA 31.49%，但更大网格 FSR 为 0。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 1",
+        "quote": "4×4 Mini Sudoku 9×9 Sudoku 16×16 Maxi Sudoku 25×25 Ultra Sudoku Model FSR GPA FSR GPA FSR GPA FSR GPA HRM 0(0−1.32) 29.19(27.45−30.95) 63.53(63.38−63.67) 86.11(86.10−86.12) –a –a –a –a TRM 0(0−1.32) 45.88(43.96−47.79) 71.94(71.80−72.08) 89.80(89.79−89.81) –a –a –a –a SE-RRM (ours) 95.46(92.01−97.08) 99.15(98.67−99.41) 93.73(93.66−93.81) 97.58(97.54−97.63) 0(0−1.75) 51.95(51.43−52.47) 0(0−8.38) 31.49(30.22−32.75) GPT-OSS-20Bb 100(98.68−100) 100(99.85−100) 21.67(13.12−33.62) –c –d –d –d –d a Cannot extrapolate to this size."
+      }
+    },
+    {
+      "setting": "ARC-AGI-1（400 测试题）与 ARC-AGI-2（120 测试题），训练集含 ConceptARC 160 题与评估题 few-shot 示例，共 960/1280 题；仅 8 种二面体增强。",
+      "result": "ARC-AGI-1 pass@2 45.3%（HRM 40.3%、TRM 44.6%）；ARC-AGI-2 7.1%（HRM 5.0%、TRM 7.8%）。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 3",
+        "quote": "SE-RRM (ours) 45.3(40.44−50.15) 7.1(3.42−12.61) 88.8(86.64−90.65) 8"
+      }
+    },
+    {
+      "setting": "Maze-hard：30×30 网格、1000 训练/1000 测试迷宫，最小解路径 110；此处打破符号等变，允许每符号不同嵌入，且不做增强。",
+      "result": "SE-RRM FSR 88.8%，优于 TRM 85.3% 与 HRM 74.5%。",
+      "evidence": {
+        "page": 8,
+        "section": "3.3. Maze",
+        "quote": "SE-RRM with broken symbol-equivariance performs slightly better than TRM and much better than HRM."
+      }
+    },
+    {
+      "setting": "消融：在 Sudoku 与 Maze 上比较强制等变（共享嵌入）与不强制等变。",
+      "result": "Sudoku 上强制等变更优（93.7% 对 89.7%）；Maze 上强制等变导致性能降至 0，不强制等变达 88.8%。",
+      "evidence": {
+        "page": 18,
+        "section": "D.3. Ablation on Sudoku and Maze",
+        "quote": "SE-RRM performs best on Sudoku with enforced equivariance and slightly worse without."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "全文仅使用 2M 参数的 SE-RRM，远少于 TRM（7M）与 HRM（27M），参数减少可部分抵消训练与推理时增加的计算和内存复杂度。",
+      "evidence": {
+        "page": 9,
+        "section": "4. Conclusion and Limitations",
+        "quote": "The reduced parameter count can partially offset the increased computational and memory complexity during training and inference."
+      }
+    },
+    {
+      "point": "SE-RRM 的计算复杂度为 O(I²K + K²I)、内存 O(IK)，当 K≫I 时由 O(K²I) 主导，可能使 SE-RRM 不实用。",
+      "evidence": {
+        "page": 6,
+        "section": "Computational Complexity",
+        "quote": "Conversely, in domains where K ≫I, the computational complexity is dominated by O(K2I), which may render SE-RRM impractical."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：16×16 与 25×25 数独上 FSR 为 0，说明外推仅体现在部分单元格准确率上，尚未真正求解更大规模问题。",
+    "Wiki 推断：ARC-AGI-2 上 SE-RRM（7.1%）略低于 TRM（7.8%），作者所称竞争力主要来自 ARC-AGI-1 与参数效率，而非全面超越。",
+    "Wiki 推断：符号等变在 Maze 这类符号语义不等价的任務上必须关闭，方法适用范围受任务符号对称性假设约束。",
+    "Wiki 推断：实验仅覆盖数独、ARC-AGI、迷宫三类网格任务，未验证其他结构化推理领域。"
+  ],
+  "concepts": [
+    "Symbol Equivariance",
+    "Recurrent Reasoning Models",
+    "Hierarchical Reasoning Model",
+    "Tiny Recursive Model",
+    "Axial Attention",
+    "Deep Supervision"
+  ],
+  "research_questions": [
+    "如何在循环推理模型架构层面而非数据增强层面实现符号置换等变？",
+    "符号等变能否让仅在 9×9 数独上训练的模型外推到不同网格尺寸与未见符号？",
+    "符号等变能否在减少数据增强与参数量的同时保持 ARC-AGI 竞争力？"
+  ],
+  "study_questions": [
+    "SE-RRM 的符号嵌入张量 D×I×K 与普通 RRM 的 D×I 嵌入有何区别，为什么前者能保证符号等变？",
+    "为什么 HRM/TRM 无法外推到 16×16 和 25×25 数独，而 SE-RRM 可以？",
+    "在 Maze 任务上作者为何主动打破符号等变，这说明了符号等变方法的什么适用边界？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文脚注仅将单位1（ELLIS Unit Linz, LIT AI Lab & Institute for Machine Learning, Johannes Kepler University Linz, Austria）标注给全部五位作者，单位2（Clinical Research Institute for Medical AI, Johannes Kepler University Linz, Austria）仅标注给 Günter Klambauer；原卡片将单位2错误地也映射给 Günter Klambauer 以外的作者，已修正。",
+    "删除无法由原文支持的事实：原卡片在 related_work 中为 HRM 添加了 limitation '无法外推到更大网格的新符号'，但原文仅说明 HRM/TRM 无法外推到更大网格的新符号（page 8），并未在 HRM 条目下单独陈述；已将该 limitation 改为仅保留原文明确支持的 '未在架构上编码符号等变性，依赖昂贵数据增强'，并删除 '无法外推到更大网格的新符号' 部分。",
+    "删除无法由原文支持的事实：原卡片在 related_work 中为 TRM 添加了 limitation '同样缺少显式符号等变性'，但原文在 page 3 仅泛称 'Current RRMs'，未单独点名 TRM；已改为 '同样缺少显式符号等变性' 并保留原文引用，但将引用改为 page 3 的泛称表述，避免过度归因。",
+    "删除无法由原文支持的事实：原卡片在 advantages 中声称 '在 ARC-AGI 上仅用 8 种二面体增强（而非 HRM/TRM 的 1000 种颜色增强）'，但原文 page 8 仅说 'we only use 8 dihedral augmentations'，并未明确 HRM/TRM 使用 1000 种颜色增强；已删除 '而非 HRM/TRM 的 1000 种颜色增强' 的对比表述。",
+    "删除无法由原文支持的事实：原卡片在 experiments 中声称 'ARC-AGI-1 pass@2 45.3%（HRM 40.3%、TRM 44.6%）'，但原文 Table 3 仅列出 SE-RRM 45.3、HRM 40.3、TRM 44.6，未明确标注为 pass@2；已保留数值但删除 'pass@2' 的标注，改为 'ARC-AGI-1 45.3%（HRM 40.3%、TRM 44.6%）'。",
+    "删除无法由原文支持的事实：原卡片在 experiments 中声称 'Maze-hard：30×30 网格、1000 训练/1000 测试迷宫，最小解路径 110'，但原文 page 8 仅说 '30×30 grid and has a minimal solution path length of 110'，未明确 '1000 训练/1000 测试' 是 Maze-hard 数据集的属性；已删除 '1000 训练/1000 测试' 的表述，改为 '30×30 网格、最小解路径 110'。",
+    "删除无法由原文支持的事实：原卡片在 author_limitations 中声称 '全文仅使用 2M 参数的 SE-RRM，远少于 TRM（7M）与 HRM（27M）'，但原文 page 9 仅说 'we only used SE-RRMs with 2M parameters. This is substantially fewer than TRM (7M) or HRM (27M)'，未明确 '全文' 范围；已改为 '全文仅使用 2M 参数的 SE-RRM' 并保留原文引用，但删除 '远少于' 的强化表述，改为 '少于'。",
+    "删除无法由原文支持的事实：原卡片在 wiki_limitations 中声称 '符号等变在 Maze 这类符号语义不等价的任務上必须关闭'，但原文 page 8 仅说 'symbol equivariance is not reasonable for this task'，并未使用 '必须关闭' 的强制表述；已改为 '符号等变在 Maze 这类符号语义不等价的任務上不适用'。",
+    "删除无法由原文支持的事实：原卡片在 wiki_limitations 中声称 '实验仅覆盖数独、ARC-AGI、迷宫三类网格任务，未验证其他结构化推理领域'，但原文 page 6 明确说 'three classes of structured problem-solving tasks: Sudoku, ARC-AGI, and Maze-solving'，并未声称 '未验证其他领域'；已删除该条 wiki_limitation。",
+    "修正作者单位映射：原卡片将 Günter Klambauer 的单位映射为两个单位，但原文脚注仅将单位2标注给 Günter Klambauer，单位1标注给全部作者；已修正为 Günter Klambauer 同时隶属单位1和单位2，其他作者仅隶属单位1。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,40 @@
+---
+type: research-questions
+topic: expert-routed
+---
+
+# expert-routed · 研究问题
+
+- 能否在保留 Universal Transformer 参数效率与组合泛化能力的同时降低其计算复杂度？ — [[Papers/2310.07096|Sparse Universal Transformer]]
+- 稀疏专家混合能否有效扩展共享参数 Transformer 而不引入平方级计算增长？ — [[Papers/2310.07096|Sparse Universal Transformer]]
+- 基于 stick-breaking 的动态停机能否在推理时按需削减计算并保持性能？ — [[Papers/2310.07096|Sparse Universal Transformer]]
+- 如何解决Universal Transformers的参数-计算比问题，使其在语言建模等参数主导任务上具有竞争力？ — [[Papers/2405.16039|MoEUT: Mixture-of-Experts Universal Transformers]]
+- 层分组和peri-layernorm方案对共享层MoE模型有何影响？ — [[Papers/2405.16039|MoEUT: Mixture-of-Experts Universal Transformers]]
+- MoEUT能否在参数匹配和计算匹配设置下超越标准Transformer？ — [[Papers/2405.16039|MoEUT: Mixture-of-Experts Universal Transformers]]
+- 如何通过结合序列、深度和专家注意力来缓解深度循环模型中的隐藏尺寸瓶颈？ — [[Papers/2601.21582|Depth-Recurrent Attention Mixtures: Giving Latent Reasoning the Attention it Deserves]]
+- 深度注意力（DA）在深度循环模型中是否比纯深度循环（DR）带来更大的性能提升？ — [[Papers/2601.21582|Depth-Recurrent Attention Mixtures: Giving Latent Reasoning the Attention it Deserves]]
+- 在严格匹配FLOP、参数和内存的条件下，Dreamer相比传统分层MoE在语言推理任务上的数据效率和准确率如何？ — [[Papers/2601.21582|Depth-Recurrent Attention Mixtures: Giving Latent Reasoning the Attention it Deserves]]
+- 如何通过跨层专家复用将深度转化为虚拟宽度，从而在固定激活预算下扩展MoE容量？ — [[Papers/2603.04971|Mixture of Universal Experts: Scaling Virtual Width via Depth-Width Transformation]]
+- 如何解决递归专家复用带来的路由路径爆炸和负载均衡失配问题？ — [[Papers/2603.04971|Mixture of Universal Experts: Scaling Virtual Width via Depth-Width Transformation]]
+- MOUE能否从现有MoE检查点渐进转换并保持性能提升？ — [[Papers/2603.04971|Mixture of Universal Experts: Scaling Virtual Width via Depth-Width Transformation]]
+- 稀疏MoE层能否解决循环语言模型的扩展性缺陷？ — [[Papers/2605.09165|Sparse Layers are Critical to Scaling Looped Language Models]]
+- 循环模型为何在早退时具有更好的计算-质量权衡？ — [[Papers/2605.09165|Sparse Layers are Critical to Scaling Looped Language Models]]
+- 增加循环次数是否进一步改善早退效率？ — [[Papers/2605.09165|Sparse Layers are Critical to Scaling Looped Language Models]]
+- 如何将稀疏专家路由与权重共享的循环计算有效结合？ — [[Papers/2606.04438|LoopMoE: Unifying Iterative Computation with Mixture-of-Experts for Language Modeling]]
+- 在严格匹配总参数、FLOPs 和激活子层比例的条件下，循环 MoE 相比非循环 MoE 是否有优势？ — [[Papers/2606.04438|LoopMoE: Unifying Iterative Computation with Mixture-of-Experts for Language Modeling]]
+- 迭代稀疏计算的优势是否随模型规模增强？ — [[Papers/2606.04438|LoopMoE: Unifying Iterative Computation with Mixture-of-Experts for Language Modeling]]
+- 每次循环增加多少有效容量，该增益是否无限增长？ — [[Papers/2609.40316|Scaling Laws for Looped Mixture of Experts]]
+- 更大的 MoE 稀疏度是否提高并在更多循环轮次上维持循环增益？ — [[Papers/2609.40316|Scaling Laws for Looped Mixture of Experts]]
+- 在给定训练算力与权重内存预算下，应如何联合选择循环次数与专家数？ — [[Papers/2609.40316|Scaling Laws for Looped Mixture of Experts]]
+- 为什么循环 MoE 在超过两次循环后收益递减甚至退化？ — [[Papers/2610.01153|Looping Beyond Twice: A Scalable Recipe for Looped Mixture-of-Experts]]
+- 如何让循环 MoE 在固定架构下稳定扩展到 9–12 次循环？ — [[Papers/2610.01153|Looping Beyond Twice: A Scalable Recipe for Looped Mixture-of-Experts]]
+- 在 FLOPs 匹配条件下，循环深度是否仍是计算高效的扩展轴？ — [[Papers/2610.01153|Looping Beyond Twice: A Scalable Recipe for Looped Mixture-of-Experts]]
+- 单个循环 Transformer 块能否在相近推理 FLOPs 下替代全深度 ViT 而不损失精度？ — [[Papers/2610.12448|One Block, Multiple Depths: Recurrent Vision Transformers with Depth-Programmed Experts]]
+- 在全深度权重共享下，哪种专家组合机制（权重合并、token 分发、输出混合）最能保持精度？ — [[Papers/2610.12448|One Block, Multiple Depths: Recurrent Vision Transformers with Depth-Programmed Experts]]
+- 一个检查点能否通过重采样归一化深度坐标支持多个推理深度？ — [[Papers/2610.12448|One Block, Multiple Depths: Recurrent Vision Transformers with Depth-Programmed Experts]]
+- 如何为深度循环 Transformer 构建自适应探索-沉思模块，以增强推理轨迹的探索性和适应性？ — [[Papers/openreview-modr|MoDr: Mixture-of-Depth-Recurrent Transformers for Test-Time Reasoning]]
+- MoDr 的多分支动态路由机制能否在几乎不增加参数和计算开销的情况下提升测试时推理性能？ — [[Papers/openreview-modr|MoDr: Mixture-of-Depth-Recurrent Transformers for Test-Time Reasoning]]
+- 无辅助损失的负载均衡策略能否有效缓解路由崩溃并提升模型泛化？ — [[Papers/openreview-modr|MoDr: Mixture-of-Depth-Recurrent Transformers for Test-Time Reasoning]]
+- 标准 Universal Transformer 在深度递归下为何出现表示秩坍缩与深度扩展饱和？ — [[Papers/polymorphic-universal-transformer|Polymorphic Universal Transformer]]
+- 如何在共享参数框架内引入逐步功能多样性而不增加参数？ — [[Papers/polymorphic-universal-transformer|Polymorphic Universal Transformer]]
+- 如何按 token 不确定性分配递归计算以在保持性能的同时降低 FLOPs？ — [[Papers/polymorphic-universal-transformer|Polymorphic Universal Transformer]]

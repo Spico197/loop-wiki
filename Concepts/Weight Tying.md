@@ -1,9 +1,9 @@
 ---
 type: concept
-concept: "Weight Tying"
+concept: "weight tying"
 ---
 
-# Weight Tying
+# weight tying
 
-- [[Papers/2606.18524|On the Residual Scaling of Looped Transformers: Stability and Transferability]]
-- [[Papers/2608.11233|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]
+- [[Papers/2609.01924|Looped Transformers under the Jacobian Lens: Does the Global Workspace Survive Recurrence?]]
+- [[Papers/2610.14998|Recurrent In-Context Learning for Tabular Foundation Models]]

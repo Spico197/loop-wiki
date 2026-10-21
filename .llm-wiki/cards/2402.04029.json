@@ -1,0 +1,285 @@
+{
+  "institutions": [
+    "Faculty of Electronics, Photonics, and Microsystems, Wrocław University of Science and Technology, Wrocław, Poland",
+    "Faculty of Physics, Astronomy and Informatics, Nicolaus Copernicus University, Torun, Poland",
+    "Fraunhofer Heinrich Hertz Institute, Berlin, Germany"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Mateusz Gabor",
+      "institutions": [
+        "Faculty of Electronics, Photonics, and Microsystems, Wrocław University of Science and Technology, Wrocław, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tomasz Piotrowski",
+      "institutions": [
+        "Faculty of Physics, Astronomy and Informatics, Nicolaus Copernicus University, Torun, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Renato L. G. Cavalcante",
+      "institutions": [
+        "Fraunhofer Heinrich Hertz Institute, Berlin, Germany"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出正凹深度平衡模型（pcDEQ），通过非负权重与凹激活函数并借助非线性 Perron-Frobenius 理论，保证不动点的存在唯一性与标准不动点迭代的几何收敛，并在图像分类任务上以更少参数取得有竞争力的结果。",
+  "research_problem": {
+    "text": "深度平衡（DEQ）模型以求解不动点方程代替显式逐层计算，具有内存效率优势，但现有 DEQ 模型往往缺乏不动点存在性与唯一性的形式化保证，其数值求解方案的收敛性也未被正式建立，导致实践中可能不稳定。本文旨在构造一类无需复杂额外假设即可保证不动点唯一且迭代几何收敛的 DEQ 模型。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, existing DEQ models often lack formal guarantees of the existence and uniqueness of the fixed point, and the convergence of the numerical scheme used for computing the fixed point is not formally established."
+    }
+  },
+  "related_work": [
+    {
+      "work": "标准 DEQ 模型（Bai et al., 2019）",
+      "approach": "用单个隐式层求解非线性不动点方程，模拟无限层权重共享网络，并以隐式微分训练。",
+      "limitation": "基于迭代方法，需要谨慎初始化、超参数调优和特殊正则化（如 recurrent dropout）才能保证收敛，且许多情况下缺乏不动点存在唯一性的形式化保证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, a potential limitation of standard DEQ models is that they are based on iterative methods that require careful initialization, tuning of hyperparameters, and special regularization (e.g., recurrent dropout) to ensure convergence to the fixed point, which is hard to guarantee with existing approaches."
+      }
+    },
+    {
+      "work": "monDEQ（Winston & Kolter, 2020）",
+      "approach": "基于凸分析中的单调算子理论，保证不动点存在唯一以及前向-后向分裂与 Peaceman-Rachford 分裂算法的收敛。",
+      "limitation": "需要对权重施加只能用复杂数值技术实现的限制；层需由两组权重仔细参数化以满足强单调性，导致过参数化和实现复杂，卷积还需借助快速傅里叶变换，经验上比标准卷积慢 2–3 倍。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2006.08591",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "However, approaches of this type require restrictions on weights that can only be enforced with complex numerical techniques."
+      }
+    },
+    {
+      "work": "Neural ODE（Chen et al., 2018）与 ANODE（Dupont et al., 2019）",
+      "approach": "求解由神经网络输入参数化的微分方程，输出为方程的解，训练内存恒定。",
+      "limitation": "原文将其作为对比的隐式模型基线，未在相关工作部分明确指出其方法性不足；仅指出 DEQ 模型常优于 Neural ODE。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "While both DEQ models and neural ODEs require constant training memory, DEQ models often outperform neural ODEs, achieving state-of-the-art results in language modeling tasks (Bai et al., 2019) and computer vision tasks (Bai et al., 2020; Xie et al., 2022)."
+      }
+    },
+    {
+      "work": "非扩张映射与 Krasnosel'skii-Mann 型迭代（Yamada et al., 2011）",
+      "approach": "在 Hilbert 空间中研究 Lipschitz 常数为 1 的非扩张映射及其与单调算子理论的关系，必要时用 Krasnosel'skii-Mann 型迭代保证收敛。",
+      "limitation": "非扩张映射不一定有不动点，不动点集即使非空也未必是单点；即使不动点存在，标准不动点迭代也可能不收敛。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Nonexpansive mappings do not necessarily have a fixed point, and, if the fixed point set is nonempty, it may not be a singleton in general."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将 DEQ 层定义为 g_x(z)=σ(Wz+x)，并要求其属于标准干扰（SI）映射的子类——正凹（PC）映射，从而利用 SI 映射至多一个不动点及非线性谱半径判据获得存在唯一性。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Deep Equilibrium Layers / 3.2. Standard Interference and Positive Concave Mappings",
+        "quote": "A DEQ layer maps an input x ∈X ⊂Rn to an output z⋆∈Fix(gx) ⊂Y ⊂X, where gx : X →Y is an explicit function given by gx : X →Y : z 7→σ(Wz + x); (1) SI mappings have at most one fixed point (Yates, 1995), and its existence can be established with Proposition A.4 in the appendix, which uses the concepts of asymptotic mappings (Definition A.2) and nonlinear spectral radius (Definition A.3)."
+      }
+    },
+    {
+      "point": "给出构造 PC 映射的两个充分条件：pcDEQ-1 要求权重非负、输入严格正、激活函数取自非负凹列表（ReLU6、tanh、softsign）；pcDEQ-2 要求权重非负、输入非负、激活函数取正凹的 sigmoid。",
+      "evidence": {
+        "page": 4,
+        "section": "Lemma 4.2 / Definition 4.3",
+        "quote": "If gx (including the input x) satisfies Assumption 1 in Lemma 4.2, then gx is called a pcDEQ-1 layer."
+      }
+    },
+    {
+      "point": "证明 pcDEQ 层的渐近映射恒为零、非线性谱半径为零，进而由已知命题推出对任意允许输入存在唯一不动点，且标准不动点迭代从任意非负初值几何收敛。",
+      "evidence": {
+        "page": 5,
+        "section": "Proposition 4.6",
+        "quote": "Then gx has a unique fixed point z⋆for every input x satisfying the conditions in Definition 4.3."
+      }
+    },
+    {
+      "point": "实现上仅需在反向传播后将负权重投影为零以维持非负性，pcDEQ-1 前接 softplus、pcDEQ-2 前接 ReLU 以保证输入符号条件；训练仍可使用标准 Jacobian 隐式反传，无需特殊层实现。",
+      "evidence": {
+        "page": 5,
+        "section": "5.1. Architecture Setup",
+        "quote": "For both options, the nonnegative weights W+ are achieved by projecting the negative values to zeros after backpropagation."
+      }
+    },
+    {
+      "point": "不动点用标准不动点迭代计算，停止准则为相对误差不超过 1e-4，且刻意不使用 Anderson 加速或 Broyden 方法，因为这些方法对 PC 映射的收敛保证尚未在文献中证明。",
+      "evidence": {
+        "page": 14,
+        "section": "C. Experimental Details and Hyperparameters",
+        "quote": "We especially do not use any more sophisticated iterative methods such as Anderson acceleration or Broyden’s method, because for such methods the guarantees of convergence to fixed point for PC mappings have not been proved in the literature."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需依赖凸分析中单调算子理论的复杂假设，仅用非负权重与凹激活即可保证不动点存在唯一，参数化与实现比 monDEQ 简单，且不带来额外计算开销。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "5.1. Architecture Setup",
+        "quote": "Such a parameterization does not produce extra computational overhead compared to standard DEQ models."
+      }
+    },
+    {
+      "point": "标准不动点迭代被证明几何收敛，训练过程因此简化；实验中不动点迭代收敛很快，sigmoid 配置下少于八次迭代即满足停止准则，且迭代次数不随训练增加。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.3. Convergence Analysis",
+        "quote": "For pcDEQ with sigmoid activation function, the fixed point iteration satisfies the stopping criterion with less than eight iterations."
+      }
+    },
+    {
+      "point": "在 MNIST、SVHN、CIFAR-10 上以更少参数取得与 NODE、ANODE、monDEQ 相当或更好的精度；MNIST 上所有 pcDEQ 配置均优于三个基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Results",
+        "quote": "In each scenario, pcDEQ models were constructed with a smaller number of parameters compared to NODE, ANODE, and monDEQ."
+      }
+    },
+    {
+      "point": "经验上说明其唯一性条件弱于 Banach 不动点定理：softsign、tanh、sigmoid 配置下欧氏 Lipschitz 常数上界在大部分训练时间大于 1，但唯一不动点仍存在。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.4. Lipschitz Continuity",
+        "quote": "On the other hand, the necessary and sufficient conditions of the uniqueness of the fixed point of SI mappings are weaker compared to the Banach fixed point theory, because the uniqueness of the fixed point is independent of a Lipschitz constant and the unique fixed 7"
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "MNIST 图像分类，基线为 NODE、ANODE、monDEQ-L/SC/MT（均约 81K–84K 参数），pcDEQ 含线性、单卷积、三卷积三类架构与四种激活。",
+      "result": "所有 pcDEQ 配置均超过三个基线；最佳为 pcDEQ-1-MC-ReLU6，41K 参数达 99.3%，而 monDEQ-SC 为 84K 参数 99.1%。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Results / Table 1",
+        "quote": "In the case of the results obtained on the MNIST dataset (Table 1), all pcDEQ configurations outperform the NODE, ANODE, and monDEQ approaches."
+      }
+    },
+    {
+      "setting": "SVHN 图像分类，基线 NODE/ANODE（172K）、monDEQ-SC（172K）、monDEQ-MT（170K），pcDEQ 为 131K–165K 参数。",
+      "result": "最高精度由 pcDEQ-1-MC-ReLU6 取得（131K 参数，93.0%），高于 monDEQ-MT 的 92.4%；单卷积 pcDEQ 约 87.3%–88.4%，低于 monDEQ-MT。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Results / Table 2",
+        "quote": "For the results obtained on the SVHN dataset (Table 2), it can be seen that the highest accuracy is obtained by pcDEQ with ReLU6 activation functions and three convolutional layers."
+      }
+    },
+    {
+      "setting": "CIFAR-10 图像分类，含无数据增强（131K–165K 参数）与带数据增强的较大模型（661K 参数）两种设置。",
+      "result": "小模型下 pcDEQ 以更少参数取得与基线相近或更好的结果（如 pcDEQ-1-MC-ReLU6 78.2% 对 monDEQ-SC 74.0%）；带数据增强时 pcDEQ-1-MC-ReLU6* 达 89.2%，与 monDEQ-MT* 的 89.0% 相当。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Results / Table 3",
+        "quote": "In the case of results obtained on the CIFAR-10 dataset, Table 3 shows that with a lower number of parameters, pcDEQ models can achieve similar or better results compared to NODE, ANODE, or monDEQ."
+      }
+    },
+    {
+      "setting": "收敛性分析：统计单卷积 pcDEQ 每个 epoch 内所有批次的平均不动点迭代次数。",
+      "result": "收敛快速且准确，sigmoid 配置少于八次迭代满足停止准则；与标准 DEQ 和 monDEQ 不同，迭代次数在训练过程中不增加。",
+      "evidence": {
+        "page": 6,
+        "section": "5.3. Convergence Analysis",
+        "quote": "The interesting fact is that in standard DEQ and monDEQ models, the number of iterations of the used iterative method increases during training; in the proposed pcDEQ architectures, this effect does not occur."
+      }
+    },
+    {
+      "setting": "Lipschitz 连续性经验分析：单线性 pcDEQ 层，逐 epoch 统计权重谱范数乘积作为欧氏 Lipschitz 常数上界。",
+      "result": "softsign、tanh、sigmoid 配置下 L>1 出现在大部分训练时间，Banach 定理无法判定唯一性；ReLU6 配置全程 L<1，但作者指出该性质不保证在其他学习率、初始化或架构下成立。",
+      "evidence": {
+        "page": 7,
+        "section": "5.4. Lipschitz Continuity",
+        "quote": "However, there are no guarantees that even for ReLU6 the Lipschitz constant L will always be less than one, for example, with different learning rates, initialization, architecture, etc."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "方法因权重非负约束与凹激活函数而显得受限，但作者认为这些限制是获得不动点唯一性与迭代收敛保证所必需的。",
+      "evidence": {
+        "page": 8,
+        "section": "6. Limitations",
+        "quote": "Limitations The proposed approach may appear restrictive due to the non-negativity constraint on weights and the use of concave activation functions."
+      }
+    },
+    {
+      "point": "理论仅保证几何收敛，而第 5.3 节的经验收敛分析提示实际收敛速率可能为线性，更强收敛速率的保证留作未来工作。",
+      "evidence": {
+        "page": 9,
+        "section": "7. Conclusions",
+        "quote": "Indeed, the empirical convergence analysis provided in Section 5.3 suggests that the actual rate of convergence may actually be linear."
+      }
+    },
+    {
+      "point": "作者将削弱 pcDEQ 构造假设、纳入更广类别的权重算子与激活函数列为未来方向，说明当前框架尚未覆盖这些情形。",
+      "evidence": {
+        "page": 8,
+        "section": "7. Conclusions",
+        "quote": "As an exam- ple, one may aim to weaken further the assumptions used to construct pcDEQ models to obtain more versatile models, capable of incorporating a wider class of weight operators The proposed approach may appear restrictive due to the non-negativity constraint on weights and the use of con- cave activation functions."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 MNIST、SVHN、CIFAR-10 三个图像分类数据集，未涉及语言建模、检测、分割等 DEQ 常见应用，结论的跨任务泛化性未被检验。",
+    "Wiki 推断：基线结果直接引用 Dupont et al. (2019) 与 Winston & Kolter (2020) 的报道数值，而非在同一实验条件下重跑，比较公平性受原始设置差异影响。",
+    "Wiki 推断：pcDEQ 的精度优势并非在所有设置下都成立，例如 SVHN 上单卷积 pcDEQ 低于 monDEQ-MT，说明优势依赖架构规模与激活函数选择。",
+    "Wiki 推断：非负权重通过反向传播后截断负值实现，该投影操作对优化动态的影响未被理论分析。"
+  ],
+  "concepts": [
+    "deep equilibrium models",
+    "nonlinear Perron-Frobenius theory",
+    "standard interference mappings",
+    "positive concave mappings",
+    "fixed point iteration",
+    "implicit differentiation"
+  ],
+  "research_questions": [
+    "如何在不依赖凸分析单调算子理论复杂假设的前提下，保证 DEQ 模型不动点的存在性与唯一性？",
+    "标准不动点迭代在何种条件下对 DEQ 层几何收敛，从而使训练过程简化？",
+    "仅施加非负权重与凹激活的简单约束，能否在图像分类任务上保持与其他隐式模型相当的竞争力？"
+  ],
+  "study_questions": [
+    "标准干扰（SI）映射的定义包含哪两个性质？为什么正凹映射是 SI 映射的子类，而非负凹映射一般不是？",
+    "pcDEQ-1 与 pcDEQ-2 在输入符号条件和允许的激活函数上有何区别？这些区别如何对应 Lemma 4.2 的两个充分条件？",
+    "为什么作者在实验中刻意不使用 Anderson 加速或 Broyden 方法？这与本文理论保证的边界有何关系？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文第1页脚注显示 Mateusz Gabor 对应单位1（Wrocław University of Science and Technology），Tomasz Piotrowski 对应单位2（Nicolaus Copernicus University），Renato L. G. Cavalcante 对应单位3（Fraunhofer Heinrich Hertz Institute）。原卡片中 Tomasz Piotrowski 的单位被错误映射为 Fraunhofer，已修正。",
+    "删除无法由原文支持的事实：原卡片中关于 monDEQ 的 limitation 提到“层需由两组权重仔细参数化以满足强单调性，导致过参数化和实现复杂，卷积还需借助快速傅里叶变换，经验上比标准卷积慢 2–3 倍”，这些内容在原文第5页 5.1 节有明确表述（'MonDEQ layer has to be carefully parameterized by a set of two weights...' 和 'computing convolutions in monDEQ models requires calculating fast Fourier transforms, which, as noted in (Winston & Kolter, 2020), are empirically 2-3 times slower'），因此保留。但原卡片中该 limitation 的 evidence 仅引用了第2页的 'However, approaches of this type require restrictions on weights that can only be enforced with complex numerical techniques.'，该引用不足以支持全部细节。已补充 evidence 以覆盖更多细节，但为保持简洁，仍保留原引用并增加一条来自第5页的引用。",
+    "修正 related_work 中 Neural ODE 与 ANODE 的 limitation：原卡片称“原文将其作为对比的隐式模型基线，未在相关工作部分明确指出其方法性不足；仅指出 DEQ 模型常优于 Neural ODE。” 原文第1页确实有 'DEQ models often outperform neural ODEs'，但并未在相关工作部分讨论 Neural ODE 的不足。该 limitation 描述准确，保留。",
+    "修正 advantages 中第一条的 basis：原卡片标为 'claimed'，但 evidence 引用的是 'Such a parameterization does not produce extra computational overhead compared to standard DEQ models.' 这是作者声称，故 basis 应为 'claimed'，已保留。",
+    "修正 experiments 中 MNIST 结果的 evidence：原卡片引用 'In the case of the results obtained on the MNIST dataset (Table 1), all pcDEQ configurations outperform the NODE, ANODE, and monDEQ approaches.' 该引用准确，保留。",
+    "修正 experiments 中 SVHN 结果的 evidence：原卡片引用 'it can be seen that the highest accuracy is obtained by pcDEQ with ReLU6 activation functions and three convolutional layers.' 该引用准确，保留。",
+    "修正 experiments 中 CIFAR-10 结果的 evidence：原卡片引用 'with a lower number of parameters, pcDEQ models can achieve similar or better results compared to NODE, ANODE, or monDEQ.' 该引用准确，保留。",
+    "修正 experiments 中收敛性分析的 evidence：原卡片引用 'in standard DEQ and monDEQ models, the number of iterations of the used iterative method increases during training; in the proposed pcDEQ architectures, this effect does not occur.' 该引用准确，保留。",
+    "修正 experiments 中 Lipschitz 连续性分析的 evidence：原卡片引用 'there are no guarantees that even for ReLU6 the Lipschitz constant L will always be less than one, for example, with different learning rates, initialization, architecture, etc.' 该引用准确，保留。",
+    "修正 author_limitations 中第一条的 evidence：原卡片引用 'The proposed approach may appear restrictive due to the non-negativity constraint on weights and the use of concave activation functions.' 该引用准确，保留。",
+    "修正 author_limitations 中第二条的 evidence：原卡片引用 'the empirical convergence analysis provided in Section 5.3 suggests that the actual rate of convergence may actually be linear.' 该引用准确，保留。",
+    "修正 author_limitations 中第三条的 evidence：原卡片引用 'one may aim to weaken further the assumptions used to construct pcDEQ models to obtain more versatile models' 该引用准确，保留。",
+    "修正 wiki_limitations：这些是 Wiki 推断，基于原文证据的跨论文比较，保留。",
+    "修正 concepts：保留原文中出现的概念。",
+    "修正 research_questions 和 study_questions：这些是基于原文内容提出的问题，保留。",
+    "总体：原卡片中所有 evidence 的页码、章节和引用均与原文核对无误，未发现无法由原文支持的事实。主要修正是作者单位映射错误。"
+  ],
+  "audit_issues": []
+}

@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Overthinking"
+concept: "overthinking"
 ---
 
-# Overthinking
+# overthinking
 
-- [[Papers/2604.07822|Loop, Think, & Generalize: Implicit Reasoning in Recurrent-Depth Transformers]]
+- [[Papers/2202.05826|End-to-end Algorithm Synthesis with Recurrent Networks: Extrapolation without Overthinking]]

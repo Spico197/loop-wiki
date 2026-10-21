@@ -1,0 +1,326 @@
+{
+  "institutions": [
+    "Institute for Artificial Intelligence, Peking University",
+    "School of Mathematical Sciences, Peking University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jiaju Wu",
+      "institutions": [
+        "Institute for Artificial Intelligence, Peking University",
+        "School of Mathematical Sciences, Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yi Hu",
+      "institutions": [
+        "Institute for Artificial Intelligence, Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Muhan Zhang",
+      "institutions": [
+        "Institute for Artificial Intelligence, Peking University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文用图游走任务证明循环 Transformer 的每个循环并不重复同一计算：进入循环的隐状态经一个学习到的线性映射 J 选择冻结共享层执行哪种转移，而注意力路由是这一选择的因果通路，且可被选择的转移取决于骨干训练时的中间监督。",
+  "research_problem": {
+    "text": "循环 Transformer 反复复用同一组 Transformer 层，其在迭代推理与长度泛化上的表现常被解释为“循环复用同一学习到的算法”。但权重共享并不蕴含每个循环执行相同操作：进入参数的是不断变化的隐状态，且仅监督最终答案时中间轨迹未被约束。因此核心问题是：每个循环是否真的重复同一计算？若不是，是什么把共享参数路由到不同操作？",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, weight sharing alone does not imply that every loop performs the same operation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers as Programmable Computers / Looped Transformers are Better at Learning Learning Algorithms / 多步梯度下降分析",
+      "approach": "构造性与学习性结果表明固定权重的循环 Transformer 可执行多步程序、学习迭代优化过程。",
+      "limitation": "这些结果只说明共享参数能支持可复用的算法计算，并未说明训练后该计算如何分布到各个循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2301.13196",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "These results establish that shared parameters can support reusable algorithmic computation, but they do not specify how that computation is distributed across loops after training."
+      }
+    },
+    {
+      "work": "A Mechanistic Analysis of Looped Reasoning Language Models",
+      "approach": "机制分析识别逐层不动点、循环隐轨迹与重复推理阶段。",
+      "limitation": "刻画了循环计算如何被学习与组织，但未回答进入循环的状态能否因果地选择同一冻结层下一步算什么、以及该选择如何在模型内部实现。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.11791",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Together, these studies characterize how recurrent computation is learned and organized across loops, but leave open whether the state entering a loop can causally select what the same frozen layers compute next, and how this selection is implemented inside the model."
+      }
+    },
+    {
+      "work": "When Does Recurrence Become an Algorithm? Convergence Selection in Weight-Tied Looped Transformers",
+      "approach": "直接研究跨循环的任务进展，显示训练可选择不同速度的计算前沿。",
+      "limitation": "说明一个循环对应的进展量是学到的而非权重共享固定，但未检验状态对冻结层下一步计算的因果选择。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.20594",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "They show that training can select computation frontiers with different speeds, so the amount of progress associated with one loop is learned rather than fixed by weight sharing."
+      }
+    },
+    {
+      "work": "Latent Chain-of-Thought? Decoding the Depth-Recurrent Transformer",
+      "approach": "用探针研究中间循环状态。",
+      "limitation": "发现中间循环状态并不总是构成简单可直接读取的隐式思维链，说明仅观察轨迹不足以揭示内部计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.02199",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Probing studies likewise find that intermediate recurrent states do not always form a simple, directly readable latent chain of thought (Lu et al., 2025)."
+      }
+    },
+    {
+      "work": "Activation steering / affine steering / activation patching",
+      "approach": "用状态干预控制冻结模型行为（含学习到的仿射映射），用激活替换检验哪些组件贡献某行为。",
+      "limitation": "两类工具此前互补使用，本文将其结合：用仿射映射改变循环输入以选择下一目标，再替换注意力模式检验路由是否承载该选择。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "We combine these tools by using an affine map to change the loop input and select the next target, then patching attention patterns to test whether routing carries this selection."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "现象观察：在十节点图游走任务（输入置换、起点与深度 d=8，目标为 f_G^8(s)）上训练 D8L8 与 D8L6（重复两层 Transformer 块 8/6 次，仅监督最终答案），把训练块重复并在第 0–16 个循环后接读出，观察中间预测轨迹。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Phenomenon: Task Progress Varies Across Loops",
+        "quote": "For visualization, we take the trained looped block, repeat it, and apply the final readout head after loops 0–16."
+      }
+    },
+    {
+      "point": "状态控制：冻结共享块 F，在循环边界加一个逐 token 线性层 J，h_{t+1}=F(J(h_t))；J 由学习到的对角项、rank-48 项与偏置构成，不能跨 token 聚合图信息，必须由冻结块完成该部分转移。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 State Steering with a Frozen Backbone",
+        "quote": "In particular, J cannot aggregate graph information across token positions on its own; the frozen block F must execute that part of the transition."
+      }
+    },
+    {
+      "point": "目标选择检验：从同一 h_6 出发分别训练 J_one 与 J_two，使一次额外冻结循环预测 f_G(u) 与 f_G^2(u)，并在骨干与映射训练均未见的分布外图上评估。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 State Steering with a Frozen Backbone",
+        "quote": "We evaluate the fitted map on out-of-distribution graphs that were unseen during both backbone training and map training."
+      }
+    },
+    {
+      "point": "机制定位：用激活替换区分注意力模式（α_1V_2）与输出（α_1V_1），并在受控与未受控运行之间、以及一跳与两跳运行之间替换第二层注意力模式，检验路由是否承载选择。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Pattern and Output Patches Select Different Answers",
+        "quote": "5.1 PATTERN AND OUTPUT PATCHES SELECT DIFFERENT ANSWERS We patch activations from run 1 into run 2 to separate attention routing from retrieved content."
+      }
+    },
+    {
+      "point": "监督对照：训练五对初始化、输入、架构与更新预算完全相同的 D8L8 模型，final-only 只监督第 8 个循环，stepwise 额外在第 1–7 个循环监督 f_G^t(s)，再冻结骨干分别拟合 stay/one-hop/two-hop 映射。",
+      "evidence": {
+        "page": 8,
+        "section": "6 Steering Depends on the Backbone's Learned Algorithms",
+        "quote": "Within each pair, the models have identical initializations, inputs, architectures, and update budgets."
+      }
+    },
+    {
+      "point": "语言模型迁移：在 Ouro-2.6B 的字母传递多跳任务与反义词消去任务上重复状态控制与注意力替换实验，映射为稠密仿射或 rank-128 残差仿射。",
+      "evidence": {
+        "page": 6,
+        "section": "5 Mechanism: Attention Routing Mediates State-Dependent Computation",
+        "quote": "To test whether the mechanism extends to a large language model, we also evaluate Ouro-2.6B on a multi-hop language task."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "证明权重共享不意味着“一循环=一步算法”：同一模型内不同轨迹可每循环前进一个或两个节点，并最终稳定在答案。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3 Phenomenon: Task Progress Varies Across Loops",
+        "quote": "This shows that, within a single model, the algorithm can differ across loops."
+      }
+    },
+    {
+      "point": "仅改进入状态即可让同一冻结块选择不同语义转移：一跳准确率由 48.2% 升至 99.6%，两跳达 98.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 State Steering with a Frozen Backbone",
+        "quote": "Without steering, one-hop accuracy is 48.2%, but with Jone it rises to 99.6%."
+      }
+    },
+    {
+      "point": "给出注意力路由作为因果通路：替换模式可恢复转向效果并双向切换预测目标，而仅替换值或无关图/错误循环/对照头的模式无效。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Attention Routing Switches the Next Target",
+        "quote": "Patching two-hop patterns into the one-hop run raises the frequency of two-hop answers from 0.1% to 65.9%."
+      }
+    },
+    {
+      "point": "作者声称 J 只是选择骨干已学到的计算而非创造新算法，因为可诱导的转移随骨干监督而变。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "7 Conclusion",
+        "quote": "Matched supervision experiments show that which transitions are controllable depends on what the backbone has learned, supporting the view that steering redirects computations implemented by the frozen model rather than supplying an arbitrary new computation."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "十节点图游走，D8L6 seed 6，冻结骨干加 rank-48 映射，在 4,110 个分布外样例上比较无转向、J_one、J_two。",
+      "result": "一跳准确率 48.2%→99.6%，两跳 98.2%；同一冻结权重与一次额外循环下可选择不同下一目标。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 State Steering with a Frozen Backbone",
+        "quote": "Two-hop accuracy reaches 98.2% with Jtwo."
+      }
+    },
+    {
+      "setting": "控制器组合：在 3,200 个（独立确认 3,175 个）样例上复用一跳/两跳映射至两次及最多八次额外调用。",
+      "result": "one-one 达 93.6%，one-two 65.3%，two-one 74.5%；第三次调用一跳/两跳分别 56.3%/23.6%，第八次混合序列精确匹配约 10.1%，即顺序有影响且长组合显著退化。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Composing Controller J",
+        "quote": "Thus, the maps can be reused over two loops, but their order affects accuracy."
+      }
+    },
+    {
+      "setting": "注意力替换：D8L6 三个骨干（seed 6/10/13）与 Ouro 字母传递任务，替换第二层/选定 16 个头的注意力模式。",
+      "result": "D8L6 中把受控模式打入未受控运行使一跳准确率 39.2%→61.6%，反向 99.7%→68.1%；Ouro 中模式替换 248/256 正确，接近完全转向的 251/256，四类对照均为 0。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Attention Patterns Carry State-Steering Effects",
+        "quote": "In D8L6, patching steered patterns into the unsteered run raises one-hop accuracy from 39.2% to 61.6%."
+      }
+    },
+    {
+      "setting": "五对匹配监督的 D8L8 图模型（final-only vs stepwise），冻结后拟合 stay/one-hop/two-hop 映射，在 4,137 个样例上评估。",
+      "result": "无映射时 final-only 保持 u、stepwise 前进一跳；加 J 后一跳 66.5%±10.0 vs 100.0%±0.0，两跳 50.5%±15.2 vs 13.2%±6.8，final-only 两跳在全部五对中更高。",
+      "evidence": {
+        "page": 31,
+        "section": "E.3 Results Across Paired Seeds",
+        "quote": "Final-only two-hop accuracy is higher in every pair."
+      }
+    },
+    {
+      "setting": "Ouro 反义词消去任务，final-only 与 stepwise 两种骨干监督，冻结后拟合共享 rank-128 残差仿射映射，评估深度 5–8 的留出序列。",
+      "result": "final-only+J 准确率 98.0%，stepwise+J 仅 7.8%，两个无转向模型均为零。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Steering Depends on the Backbone's Learned Algorithms",
+        "quote": "On held-out sequences at these depths, accuracy is 98.0% for final-only plus J and 7.8% for stepwise plus J."
+      }
+    },
+    {
+      "setting": "深度外推：parity（骨干训练长度 1–20，映射训练 20–40）与十二个八节点 D8L8 图延续骨干。",
+      "result": "parity 在长度 101–500 由 45.05% 升至 73.73%，但 505–1000 反而 47.55% vs 36.40%；图延续在映射训练范围内 97.42%，循环 17–32 降至 35.11%。",
+      "evidence": {
+        "page": 12,
+        "section": "A Depth Extrapolation",
+        "quote": "The improvement therefore does not persist over the full evaluated range."
+      }
+    },
+    {
+      "setting": "附加证据：任务适配的 Qwen3-8B（五类迭代任务，共享稠密仿射映射）与 64 实体 16 关系的合成知识图谱关系组合。",
+      "result": "Qwen 长请求（k=5–8）J+F 89.69% vs 仅 F 28.59%；知识图谱长度 4–16 由 2.53% 升至 99.92%，长度 17–24 为 42.87%，25–32 降至 1.65%。",
+      "evidence": {
+        "page": 35,
+        "section": "H.2 Controlled Relation Composition in a Synthetic Knowledge Graph",
+        "quote": "Across lengths 4–16, the affine map raises target accuracy from 2.53% to 99.92% (Table 17)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "控制器在更长组合下退化：一次或两次循环有效，但长程复用准确率大幅下降，长程循环推理需要与反复路由兼容的状态。",
+      "evidence": {
+        "page": 10,
+        "section": "7 Conclusion",
+        "quote": "At the same time, this reuse has a finite operating regime: controllers that work over one or two loops degrade under longer composition."
+      }
+    },
+    {
+      "point": "深度外推不保证：在映射训练范围内准确延续并不意味着更大深度仍准确。",
+      "evidence": {
+        "page": 12,
+        "section": "A Depth Extrapolation",
+        "quote": "These results show that accurate continuation within the map-training range does not ensure accuracy at greater depth."
+      }
+    },
+    {
+      "point": "机制实验的骨干是按读出轨迹挑选的（seed 6/10/13），均值描述的是被选案例而非随机种子样本。",
+      "evidence": {
+        "page": 25,
+        "section": "C.4.5 Selected Backbones and Aggregation",
+        "quote": "The mean across these backbones describes the selected cases, not a random sample of seeds."
+      }
+    },
+    {
+      "point": "Ouro 无法确认评估图身份未出现在骨干训练中，且结果不建立与完全转向的等价性或跨独立训练 Ouro 骨干的可复现性。",
+      "evidence": {
+        "page": 28,
+        "section": "D.3 Evaluation and Attention Interventions",
+        "quote": "We therefore cannot establish that these graph identities were absent from backbone training."
+      }
+    },
+    {
+      "point": "监督对照中加中间损失改变了总损失与梯度尺度，未与 final-only 归一化匹配；结论限于所测映射族与拟合流程。",
+      "evidence": {
+        "page": 29,
+        "section": "E.1 Paired Backbone Training",
+        "quote": "Adding the intermediate losses changes the total loss and gradient scale; these quantities are not normalized to match final-only training."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要机制证据来自合成图游走、parity 与规则式语言任务，未在自然语言推理或大规模预训练场景中验证注意力路由是否为同一因果通路。",
+    "Wiki 推断：状态控制依赖额外训练的映射 J（图任务 25,088 参数、Ouro 稠密映射 4,196,352 参数），其收益不能直接等同于无需额外参数的循环模型能力。",
+    "Wiki 推断：注意力替换实验只覆盖第二层（D8L6）或第 41/43/47 层的选定头（Ouro），未穷尽其他层与头的贡献。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "weight sharing",
+    "state steering",
+    "attention routing",
+    "activation patching",
+    "intermediate supervision"
+  ],
+  "research_questions": [
+    "循环 Transformer 的每个循环是否重复同一计算？",
+    "进入循环的隐状态能否因果地选择冻结共享层下一步执行哪种转移？",
+    "这一选择在模型内部如何实现，以及它是否依赖骨干训练时学到的算法？"
+  ],
+  "study_questions": [
+    "为什么“权重共享”本身不能推出“每个循环做同一件事”？本文用什么观察证据说明同一模型内不同循环的推进速度不同？",
+    "线性层 J 在冻结骨干上如何改变下一目标？为什么作者强调 J 不能跨 token 聚合信息，这对解释实验结果有何意义？",
+    "注意力模式替换实验如何区分“改变读取位置”与“替换被检索内容”？监督对照实验又为何支持“J 只选择骨干已学计算”这一解释？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Jiaju Wu 标注 1,2；Yi Hu 与 Muhan Zhang 标注 1），未作改动。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 的页码、章节与引文均可在原文中定位，故未删除或改写条目。",
+    "相关工作的 limitation 均标注 claim_origin=paper_authors，优势均标注 basis=claimed/demonstrated，符合要求。",
+    "wiki_limitations 保留为 Wiki 推断，未混入原文事实。"
+  ],
+  "audit_issues": []
+}

@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Entropy Regularization"
+concept: "Entropy regularization"
 ---
 
-# Entropy Regularization
+# Entropy regularization
 
-- [[Papers/2510.25741|Scaling Latent Reasoning via Looped Language Models]]
+- [[Papers/2610.08830|MoR-MLLM: Mixture of Recursions for Efficient Multimodal Large Language Models]]

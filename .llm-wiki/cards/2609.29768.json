@@ -1,0 +1,371 @@
+{
+  "institutions": [
+    "Shenzhen Loop Area Institute, Shenzhen, China",
+    "The Chinese University of Hong Kong, Shenzhen"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jiabao Ai",
+      "institutions": [
+        "Shenzhen Loop Area Institute, Shenzhen, China",
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Peng Han",
+      "institutions": [
+        "Shenzhen Loop Area Institute, Shenzhen, China",
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuchen Song",
+      "institutions": [
+        "Shenzhen Loop Area Institute, Shenzhen, China",
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhengjun Yue",
+      "institutions": [
+        "Shenzhen Loop Area Institute, Shenzhen, China",
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在流匹配 TTS 中固定每次网络评估执行 18 次块调用，比较七种权重复用布局，发现九块各用两次（SEQUENCE）以少 47.1% 参数保持有竞争力的可懂度与说话人相似度，且复用顺序与共享位置对质量的影响随采样步数预算而变。",
+  "research_problem": {
+    "text": "流匹配 TTS 的速度网络在数值积分中被反复评估，计算因此有网络深度与采样步数两个维度；本文要回答的是：当速度网络本身在采样中被反复评估时，跨层权重复用（循环）应如何组织——复用多少、以什么顺序、放在什么位置。",
+    "evidence": {
+      "page": 1,
+      "section": "1. INTRODUCTION",
+      "quote": "How should this recurrence be organized when the velocity network is itself repeatedly evaluated during sampling?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers / ALBERT",
+      "approach": "跨层权重共享（cross-layer sharing）的早期代表工作。",
+      "limitation": "原文未明确说明其在流匹配 TTS 采样预算下的不足，仅作为共享原则的来源被引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1. INTRODUCTION",
+        "quote": "Cross-layer sharing is established in Universal Transformers [5] and ALBERT [6]; Subformer keeps the first and last layers unshared [7]."
+      }
+    },
+    {
+      "work": "Subformer",
+      "approach": "保留首尾层不共享，中间层共享权重。",
+      "limitation": "原文未明确说明其不足，仅作为“部分共享”先例引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2101.00234",
+      "evidence": {
+        "page": 1,
+        "section": "1. INTRODUCTION",
+        "quote": "Cross-layer sharing is established in Universal Transform- ers [5] and ALBERT [6]; Subformer keeps the first and last layers unshared [7]."
+      }
+    },
+    {
+      "work": "Lessons on Parameter Sharing across Layers in Transformers",
+      "approach": "在翻译任务上研究层间参数共享。",
+      "limitation": "原文指出复用顺序在翻译与语言模型预训练中重要，但未涉及流匹配 TTS 的采样预算与语音质量维度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2104.06022",
+      "evidence": {
+        "page": 1,
+        "section": "1. INTRODUCTION",
+        "quote": "Reuse order matters in translation [8] and language-model pre-training [9], while recent looped language models study recurrent computation for efficiency and latent rea- soning [10, 11, 12, 13]."
+      }
+    },
+    {
+      "work": "Looped language models（如 Scaling up Test-Time Compute with Latent Reasoning）",
+      "approach": "用循环计算提升效率与潜在推理。",
+      "limitation": "原文未明确说明其不足，仅指出这些工作面向语言模型而非流匹配 TTS。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 1,
+        "section": "1. INTRODUCTION",
+        "quote": "Reuse order matters in translation [8] and language-model pre-training [9], while recent looped language models study recurrent computation for efficiency and latent reasoning [10, 11, 12, 13]."
+      }
+    },
+    {
+      "work": "ELT: Elastic Looped Transformers for Visual Generation",
+      "approach": "在视觉生成中加入循环内自蒸馏。",
+      "limitation": "原文未明确说明其不足，仅作为视觉生成中的循环工作引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.09168",
+      "evidence": {
+        "page": 1,
+        "section": "1. INTRODUCTION",
+        "quote": "In visual generation, ELT adds intra-loop self-distillation [14], and Fixed Point Diffusion Models combine im- plicit recurrence with unshared boundary layers [15]."
+      }
+    },
+    {
+      "work": "Fixed Point Diffusion Models",
+      "approach": "将隐式循环与不共享的边界层结合。",
+      "limitation": "原文未明确说明其不足，仅作为循环与边界层结合的先前做法引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1. INTRODUCTION",
+        "quote": "In visual generation, ELT adds intra-loop self-distillation [14], and Fixed Point Diffusion Models combine implicit recurrence with unshared boundary layers [15]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "统一设定：七种布局在每次网络评估中均执行 18 次块调用（D=18），共享同一目标函数、采样器、宽度与训练流程，从而只改变复用的量、顺序与位置。",
+      "evidence": {
+        "page": 1,
+        "section": "1. INTRODUCTION",
+        "quote": "We compare seven layouts with 18 block calls per network evaluation under a common objective, sampler, width and training procedure (Fig."
+      }
+    },
+    {
+      "point": "循环形式化：共享的 m 块段 F_θ 在第 k 次访问时更新隐状态 h^(k+1)=F_θ(h^(k);t,c)，权重、流时间与条件在多次访问间保持不变，隐状态不重置，且不使用访问序号嵌入或辅助监督。",
+      "evidence": {
+        "page": 1,
+        "section": "2. RECURRENT DEPTH FOR FLOW-MATCHING TTS",
+        "quote": "INTRODUCTION arXiv:2609.29768v1 [eess.AS] 24 Sep 2026 Weights, flow time t, and conditioning remain fixed across visits; the hidden state is not reset."
+      }
+    },
+    {
+      "point": "全复用布局：Baseline 为 18 个不共享块（158.0M 参数）；CYCLE 9×2 按 1…9,1…9 重访整栈，SEQUENCE 9×2 按 1,1,2,2,…,9,9 相邻重复，二者均为 9 个唯一块、83.6M 参数；CYCLE 6×3 循环六块三次，58.8M 参数。",
+      "evidence": {
+        "page": 1,
+        "section": "2. RECURRENT DEPTH FOR FLOW-MATCHING TTS",
+        "quote": "SEQUENCE 9 × 2 executes 1, 1, 2, 2, . . . , 9, 9, immediately reapplying each block."
+      }
+    },
+    {
+      "point": "部分复用布局：p 个不共享块 + 循环 K 次的 m 块段 + q 个不共享块，D=p+mK+q；Prefix、Middle、Suffix 分别取 (0,6,2,6)、(3,6,2,3)、(6,6,2,0)，均为 12 个唯一块、108.4M 参数、D=18，仅共享段位置不同。",
+      "evidence": {
+        "page": 1,
+        "section": "2. RECURRENT DEPTH FOR FLOW-MATCHING TTS",
+        "quote": "Each has 12 unique blocks, 108.4M parameters, and D = 18; only the shared segment’s position changes."
+      }
+    },
+    {
+      "point": "采样预算核算：块调用预算 B=2ND，其中 D 为执行深度、N 为采样步数、系数 2 对应两条无分类器引导分支，条件与无条件分支分别计数。",
+      "evidence": {
+        "page": 1,
+        "section": "2. RECURRENT DEPTH FOR FLOW-MATCHING TTS",
+        "quote": "With executed depth D, N sampling steps, and two classifier-free-guidance (CFG) branches [16], the block-call budget is B = 2ND."
+      }
+    },
+    {
+      "point": "诊断协议：测量目标帧上相对更新 ‖Δh‖/‖h‖ 与同一共享块两次访问更新的余弦相似度；并用“调用移除”（把某次调用输出置为其输入）检验各调用的敏感性。",
+      "evidence": {
+        "page": 3,
+        "section": "3.4. Diagnostic protocol",
+        "quote": "Diagnostic protocol For each call of the 500k EMA models, we measure the relative update $\\| \\Delta h \\| / \\| h \\|$ on target frames [25], and the cosine between two visits’ updates to a shared block."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "SEQUENCE 9×2 在相同 18 次块调用下参数从 158.0M 降至 83.6M（减少 47.1%），32 步 WER 为 2.03/2.26%，基线为 2.23/2.29%，SIM-o 与 UTMOS 均值在两个数据集上均更高且配对区间在零以上。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "4.1. Parameter efficiency at matched executed depth",
+        "quote": "SEQUENCE uses 83.6M parameters versus Baseline’s 158.0M, a 47.1% reduction, with the same 18 block calls."
+      }
+    },
+    {
+      "point": "全复用布局将峰值分配显存从 877 MB 降至 574 MB（34.5%），而七种布局的采样实时率仅在 0.1426–0.1440 之间，即参数存储与显存下降而观测采样时间相当。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "4.1. Parameter efficiency at matched executed depth",
+        "quote": "CYCLE 9 × 2 and SEQUENCE 9 × 2 reduce peak allocated memory from 877 to 574 MB (34.5%); CYCLE 6 × 3 and the par- tial loops use 474 and 675 MB."
+      }
+    },
+    {
+      "point": "在参数与执行深度匹配时，复用顺序改变质量权衡：SEQUENCE 相对 CYCLE 把 32 步 Seed-TTS WER 从 2.60 降到 2.03（配对变化 −0.57 pp），但 UTMOS 从 3.90 降到 3.75。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "4.2. Reuse order changes the quality trade-off",
+        "quote": "At matched size and depth, SEQUENCE lowers 32-step Seed-TTS WER from CYCLE’s 2.60 to 2.03, a paired change of −0.57 pp [−0.80, −0.35], but lowers UTMOS from 3.90 to 3.75."
+      }
+    },
+    {
+      "point": "Middle 是唯一在 32 步与 4 步、两个数据集共四种条件下平均 WER 均排名第一或第二的布局，且四种条件下 WER 均低于 Baseline。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.3. Placement interacts with the sampling budget",
+        "quote": "Across all seven layouts, only Middle ranks first or second in mean WER at both budgets on both datasets."
+      }
+    },
+    {
+      "point": "作者声称这些结果说明循环计算的组织方式会影响合成质量，布局应按采样预算与关注的质量维度共同选择。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "These results show that the organization of recurrent computation affects synthesis quality, and that reuse layouts should be selected for both the sampling budget and the quality dimensions of interest."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "训练：基于修改版 F5-TTS Small（宽度 768），在 LibriTTS train-clean-100/360 与 train-other-500 上从零训练；AdamW、峰值学习率 7.5e-5、20k 预热、588,931 次更新线性衰减至零、梯度裁剪 1.0、bf16、每更新最多 307,200 mel 帧（8 卡、累积 2）、名义种子 666；每种布局仅一次训练，比较使用 500k 更新的 EMA 权重。",
+      "result": "七种布局共享同一训练配置，因此差异可归因于复用布局；但每种布局只有一次训练运行。",
+      "evidence": {
+        "page": 2,
+        "section": "3.1. Training and controls",
+        "quote": "Each layout has one training run; comparisons use its 500k-update exponential moving average (EMA) weights."
+      }
+    },
+    {
+      "setting": "评估：Seed-TTS test-en（1,088 条）与 LibriSpeech-PC 的 F5-TTS 子集（39 位说话人、1,127 条）；Euler 采样、CFG 2.0、sway −1、batch 1、fp32，Vocos 生成波形；比较 32 步与 4 步，并扫描中间预算。",
+      "result": "指标为 Whisper large-v3 的 WER、WavLM-Large/ECAPA-TDNN 的 SIM-o、UTMOS22 strong 预测质量（非听测分数）。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Evaluation",
+        "quote": "UTMOS22 strong [24] predicts speech quality; it is not a listening-test score."
+      }
+    },
+    {
+      "setting": "32 步主表：Baseline 与六种复用布局在参数、显存、WER、SIM-o、UTMOS 上对比。",
+      "result": "Baseline 2.23/2.29 WER；SEQUENCE 2.03/2.26；CYCLE 9×2 2.60/2.14；CYCLE 6×3 2.96/2.65；Prefix 2.36/2.24；Middle 2.04/2.07；Suffix 2.19/2.10（Seed-TTS/LibriSpeech-PC）。",
+      "evidence": {
+        "page": 2,
+        "section": "Table 1(a) 32 sampling steps",
+        "quote": "(%) WER↓ SIM-o↑ UTMOS↑ WER↓ SIM-o↑ UTMOS↑ None Baseline 158.0 100.0 2.23 0.567 3.68 2.29 0.592 3.89 CYCLE 9×2 83.6 65.5 2.60 0.562 3.90 2.14 0.600 4.06 Full SEQUENCE 9×2 83.6 65.5 2.03 0.573 3.75 2.26 0.603 3.93 CYCLE 6×3 58.8 54.0 2.96 0.557 3.86 2.65 0.593 4.06 Prefix 108.4 77.0 2.36 0.563 3.88 2.24 0.569 4.09 Partial Middle 108.4 77.0 2.04 0.566 3.84 2.07 0.583 4.04 Suffix 108.4 77.0 2.19 0.570 3.91 2.10 0.593 4.02 (b) 4 sampling steps Seed-TTS test-en LibriSpeech-PC Sharing Layout WER↓ SIM-o↑ UTMOS↑ WER↓ SIM-o↑ UTMOS↑ None Baseline 10.59 0.498 2.85 17.81 0.433 2.23 CYCLE 9×2 9.37 0.496 3.0"
+      }
+    },
+    {
+      "setting": "4 步主表：同一批布局在激进采样预算下对比。",
+      "result": "Baseline 10.59/17.81 WER；CYCLE 9×2 9.37/11.36；SEQUENCE 9×2 9.32/11.46；CYCLE 6×3 11.56/16.68；Prefix 6.87/11.20；Middle 8.23/10.83；Suffix 10.31/17.17。",
+      "evidence": {
+        "page": 2,
+        "section": "Table 1(b) 4 sampling steps",
+        "quote": "(%) WER↓ SIM-o↑ UTMOS↑ WER↓ SIM-o↑ UTMOS↑ None Baseline 158.0 100.0 2.23 0.567 3.68 2.29 0.592 3.89 CYCLE 9×2 83.6 65.5 2.60 0.562 3.90 2.14 0.600 4.06 Full SEQUENCE 9×2 83.6 65.5 2.03 0.573 3.75 2.26 0.603 3.93 CYCLE 6×3 58.8 54.0 2.96 0.557 3.86 2.65 0.593 4.06 Prefix 108.4 77.0 2.36 0.563 3.88 2.24 0.569 4.09 Partial Middle 108.4 77.0 2.04 0.566 3.84 2.07 0.583 4.04 Suffix 108.4 77.0 2.19 0.570 3.91 2.10 0.593 4.02 (b) 4 sampling steps Seed-TTS test-en LibriSpeech-PC Sharing Layout WER↓ SIM-o↑ UTMOS↑ WER↓ SIM-o↑ UTMOS↑ None Baseline 10.59 0.498 2.85 17.81 0.433 2.23 CYCLE 9×2 9.37 0.496 3.0"
+      }
+    },
+    {
+      "setting": "位置与预算交互：比较 Prefix 与 Suffix 在 32 步与 4 步的 WER 差，并扫描中间步数。",
+      "result": "32 步两者仅差 0.17/0.14 pp；4 步 Suffix 反而高出 Prefix 3.44 pp [2.77, 4.14] 与 5.97 pp [3.69, 8.70]；固定种子曲线中该差值在 4 步为 +3.52/+6.55 pp，到 8 步变为 −0.29/−0.32 pp；七布局 WER 极差从 4 步的 4.93/7.74 pp 收缩到 16 步的 1.20/0.70 pp。",
+      "evidence": {
+        "page": 4,
+        "section": "4.3. Placement interacts with the sampling budget",
+        "quote": "At four steps, Suffix instead exceeds Prefix by 3.44 pp, 95% CI [2.77, 4.14], and 5.97 pp [3.69, 8.70]."
+      }
+    },
+    {
+      "setting": "高误差输出比例：跨推理种子统计单条生成 WER 超过 25% 的比例。",
+      "result": "4 步下从 Prefix 换到 Suffix，Seed-TTS 由 7.54% 升至 12.89%，LibriSpeech-PC 由 12.51% 升至 24.82%；39 位 LibriSpeech-PC 说话人中有 36 位 4 步平均 WER 更高；32 步下对应比例为 1.40%/1.42% 与 0.59%/0.53%。",
+      "evidence": {
+        "page": 4,
+        "section": "4.3. Placement interacts with the sampling budget",
+        "quote": "Across inference seeds, moving from Prefix to Suffix raises the fraction of individual generations with WER above 25% from 7.54% to 12.89% on Seed-TTS and from 12.51% to 24.82% on LibriSpeech-PC; 36 of 39 LibriSpeech-PC speakers have higher mean four-step WER."
+      }
+    },
+    {
+      "setting": "调用移除诊断：在 Seed-TTS、推理种子 666、16 步下，将某次调用输出置为其输入，不重训练。",
+      "result": "Baseline 移除第 1、3、4、5 次调用使 WER 从 2.28% 升至 11.12–102.24%，移除第五次之后任一调用变化不超过 4.64 pp；Middle 前两次不共享调用被移除后 WER 为 28.84% 与 99.97%（未修改为 2.02%），移除共享调用 4–14 中任一个变化不超过 1.09 pp；Prefix 移除块 4 的第二次访问给出 61.27% WER。",
+      "evidence": {
+        "page": 4,
+        "section": "4.4. Update structure and call sensitivity",
+        "quote": "Removing call 1, 3, 4 or 5 raises WER from 2.28% to 11.12–102.24%; removing any call after the fifth changes it by at most 4.64 pp."
+      }
+    },
+    {
+      "setting": "访问更新余弦诊断：在 128 条 LibriSpeech-PC 语句、7 个流时间、两条 CFG 分支共 14 种设置下统计同一块两次访问更新的余弦。",
+      "result": "SEQUENCE 全部 126 个块–设置对均为正（+0.42 至 +0.94）；CYCLE 9×2 的块 1 在全部 14 种设置下为负（−0.61 至 −0.33）；跨块与设置平均余弦 SEQUENCE 0.71、CYCLE 0.35、Middle 0.62、Prefix 0.47、Suffix 0.52。",
+      "evidence": {
+        "page": 4,
+        "section": "4.4. Update structure and call sensitivity",
+        "quote": "Averaged over blocks and settings, the visit cosine is 0.71 for SEQUENCE, 0.35 for CYCLE, and highest among partial loops for Middle (0.62; Prefix 0.47, Suffix 0.52)."
+      }
+    },
+    {
+      "setting": "不确定性与资源测量：主表质量分数在 Seed-TTS/LibriSpeech-PC 上分别平均 4/3 个推理种子，按 666 个参考提示簇或 39 个说话人簇做 20,000 次配对 bootstrap；资源在 H100、fp32、batch 1、32 步 Seed-TTS 合成下测量。",
+      "result": "区间描述的是给定已训练检查点下的评估不确定性，而非训练种子方差；峰值显存含声码器，RTF 不含声码。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Uncertainty and resource measurement",
+        "quote": "The unadjusted 95% intervals describe evaluation uncertainty conditional on trained checkpoints, not training-seed variance."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "证据只覆盖单一模型规模与英语客观评估，未来工作将补充听测。",
+      "evidence": {
+        "page": 4,
+        "section": "5. CONCLUSION",
+        "quote": "The evidence covers one model scale and English objective evaluation. Future work will add listening tests."
+      }
+    },
+    {
+      "point": "SEQUENCE 的对比只支持“参数更少时质量有竞争力”，并未证明与基线等价。",
+      "evidence": {
+        "page": 3,
+        "section": "4.1. Parameter efficiency at matched executed depth",
+        "quote": "These comparisons support competitive objective quality at a smaller parameter budget; they do not establish equivalence."
+      }
+    },
+    {
+      "point": "复用顺序改变质量权衡但没有产生普遍胜者。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2. Reuse order changes the quality trade-off",
+        "quote": "Reuse order changes the quality trade-off without producing a universal winner."
+      }
+    },
+    {
+      "point": "每种布局只训练一次，统计区间不反映训练种子方差。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Uncertainty and resource measurement",
+        "quote": "The unadjusted 95% intervals describe evaluation uncer- tainty conditional on trained checkpoints, not training-seed variance."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有结论基于修改版 F5-TTS Small（宽度 768）与 LibriTTS 训练数据，未验证更大模型或更多训练数据下布局排序是否保持。",
+    "Wiki 推断：质量评估全部为客观指标（Whisper WER、SIM-o、UTMOS 预测），缺少人类听测，因此“质量有竞争力”的结论在主观听感上尚未确认。",
+    "Wiki 推断：每种布局仅一次训练运行，布局间差异可能混入训练随机性，配对 bootstrap 区间无法覆盖这一来源。",
+    "Wiki 推断：诊断实验（调用移除、访问余弦）在 Seed-TTS 16 步或 LibriSpeech-PC 子集上进行，与主表 32/4 步设置不完全一致，机制解释向主表结论的外推需谨慎。",
+    "Wiki 推断：Middle 的排名优势仅体现在 WER，作者明确指出其在 SIM-o 与 UTMOS 上并不领先，因此不能据此推荐 Middle 为全面最优布局。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Weight Sharing / Weight Reuse",
+    "Flow-Matching TTS",
+    "Recurrent Depth",
+    "Classifier-Free Guidance",
+    "Sampling Budget"
+  ],
+  "research_questions": [
+    "在流匹配 TTS 的速度网络中，权重复用的数量、顺序与位置如何影响合成质量？",
+    "在固定 18 次块调用的执行深度下，能否用更少参数保持可懂度、说话人相似度与预测质量？",
+    "复用布局的相对优劣是否随采样步数预算（32 步 vs 4 步）而改变？"
+  ],
+  "study_questions": [
+    "为什么在流匹配 TTS 中“执行深度”和“采样步数”是两个独立的计算维度？块调用预算 B=2ND 是如何得到的？",
+    "CYCLE 9×2 与 SEQUENCE 9×2 参数与执行深度完全相同，为什么二者在 WER 与 UTMOS 上呈现相反的取舍？访问更新余弦的差异说明了什么？",
+    "Prefix 与 Suffix 在 32 步几乎持平、在 4 步却相差 3.44/5.97 pp，这一现象对实际部署中选择循环布局有什么启示？还有哪些未被本文覆盖的验证需要补充？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（四位作者均标注 1,2，对应 Shenzhen Loop Area Institute 与 The Chinese University of Hong Kong, Shenzhen），未作改动。",
+    "related_work 中 Universal Transformers/ALBERT、Subformer、Lessons on Parameter Sharing、Looped language models、ELT、Fixed Point Diffusion Models 的 related_paper_id 为卡片外部标识，原文仅给出参考文献编号与题名，未提供 arXiv ID；这些 ID 无法由原文核实，但也不构成事实性断言，保留原值并在此标注。",
+    "advantages 第 2 条“参数存储与显存下降而观测采样时间相当”与原文一致（RTF 0.1426–0.1440），保留。",
+    "experiments 中 32 步主表结果与 Table 1(a) 数值逐项核对一致；4 步主表结果与 Table 1(b) 一致。",
+    "author_limitations 与 wiki_limitations 均可由原文或明确标注的 Wiki 推断支持，未删除。",
+    "未发现需要删除的原文外事实；卡片整体保留。"
+  ],
+  "audit_issues": []
+}

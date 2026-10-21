@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Recurrent Vision Transformer"
+concept: "recurrent vision transformer"
 ---
 
-# Recurrent Vision Transformer
+# recurrent vision transformer
 
-- [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
+- [[Papers/2610.12448|One Block, Multiple Depths: Recurrent Vision Transformers with Depth-Programmed Experts]]

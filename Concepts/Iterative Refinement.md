@@ -1,10 +1,9 @@
 ---
 type: concept
-concept: "Iterative Refinement"
+concept: "iterative refinement"
 ---
 
-# Iterative Refinement
+# iterative refinement
 
-- [[Papers/2604.18839|One Step Forward and K Steps Back: Better Reasoning with Denoising Recursion Models]]
-- [[Papers/2604.27981|ITS-Mina: A Harris Hawks Optimization-Based All-MLP Framework with Iterative Refinement and External Attention for Multivariate Time Series Forecasting]]
-- [[Papers/2608.11352|ODE-Based Transformer Decoders for Iterative Sign Language Translation]]
+- [[Papers/2609.22197|Dissecting Hierarchical Reasoning Models: A Mechanistic Study]]
+- [[Papers/2610.13106|Scaling RNA Foundation Models through Iterative Refinement]]

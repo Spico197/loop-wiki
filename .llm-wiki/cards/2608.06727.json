@@ -1,0 +1,317 @@
+{
+  "institutions": [
+    "Iowa State University, Iowa, USA",
+    "Stanford University, CA, USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Koushik Howlader",
+      "institutions": [
+        "Iowa State University, Iowa, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tirtho Roy",
+      "institutions": [
+        "Iowa State University, Iowa, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Md Tauhidul Islam",
+      "institutions": [
+        "Stanford University, CA, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wei Le",
+      "institutions": [
+        "Iowa State University, Iowa, USA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "bioMoR 首次把 Mixture-of-Recursions 用于基因/通路级组学学习，并在嵌入平滑、注意力偏置与路由三处注入生物知识，在八个基准上以更少参数和 FLOPs 提升宏 F1 与平衡准确率。",
+  "research_problem": {
+    "text": "高维组学 Transformer 对每个 token 施加相同深度计算，但基因组信号稀疏，表型常由少量标记基因或通路驱动；因此模型需同时决定保留哪些基因/通路 token，以及哪些 token 应获得更多递归计算。现有高效注意力与自适应计算方法是生物不可知的，而生物知识模型多用于特征工程或事后解释，未用于决定 token 的计算深度。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "However, the standard Transformers spend the same deep computation on every token, even though genomic signal is usually sparse: a cell type, tumor state, or metastatic phenotype is often driven by a small set of marker genes, regulatory programs, or pathways."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Mixture-of-Recursions (MoR)",
+      "approach": "通过 expert-choice 或 token-choice 路由，让每个 token 自适应选择递归步数，共享一个 Transformer 块。",
+      "limitation": "路由决策是生物不可知的，不知道两个基因是否共表达、共享通路或参与同一生物过程。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, these approaches are biology-agnostic, for example, they do not know whether two genes express together, share a pathway, or contribute to a same biological process."
+      }
+    },
+    {
+      "work": "高效注意力方法（Linformer、Performer、Nyströmformer）",
+      "approach": "通过低秩或核近似降低序列注意力成本。",
+      "limitation": "只降低序列成本，不依据生物语义决定哪些 token 需要更深计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Efficient attention methods such as Linformer (Wang et al. 2020), Performer (Choromanski et al. 2021), and Nyströmformer (Xiong et al. 2021) reduce sequence cost through low-rank or kernel approximations."
+      }
+    },
+    {
+      "work": "自适应计算与混合专家（ACT、MoE、Mixture-of-Depths）",
+      "approach": "动态路由 token 或学习何时停止递归状态。",
+      "limitation": "路由是通用目的且生物不可知，必须仅从任务数据推断生物关系。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 10,
+        "section": "Appendix A: Extended Related Work",
+        "quote": "These routers are general-purpose and must infer biological relationships only from task data."
+      }
+    },
+    {
+      "work": "生物知识组学模型（Pathformer、scBiGNN、P-NET、MOGONET）",
+      "approach": "利用通路或基因互作信息定义连接、聚合特征或偏置注意力。",
+      "limitation": "多数用生物知识定义连接或聚合特征，而非控制 token 是否再次被处理。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "Appendix A: Extended Related Work",
+        "quote": "Most use biology to define connectivity, aggregate features, or bias attention, rather than to control whether a token is processed again."
+      }
+    },
+    {
+      "work": "单细胞基础模型（scBERT、scGPT、Geneformer、scFoundation）",
+      "approach": "在大规模单细胞数据上预训练 Transformer 学习基因表示。",
+      "limitation": "标准骨干通常对每个保留基因施加相同的层序列，不区分计算深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "Appendix A: Extended Related Work",
+        "quote": "These models establish the value of learned gene representations, but their standard backbones normally apply the same sequence of layers to every retained gene."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "基因组 token 化：单细胞用 M 个可学习查询软选择基因形成标记基因 token，测试时每个 token 坍缩到 top-1 基因；多组学癌症数据按 Reactome 通路池化成员基因形成通路 token。",
+      "evidence": {
+        "page": 3,
+        "section": "Genomic Tokenization",
+        "quote": "At test time, query m collapses to its top gene gm = arg maxi wmi, so every token names a marker gene."
+      }
+    },
+    {
+      "point": "生物知识构建：单细胞用 Genomap 式基因共表达矩阵（偏相关），多组学用 Reactome 通路关系，统一行归一化为 A = D^{-1}B，同一知识用于三个注入点。",
+      "evidence": {
+        "page": 3,
+        "section": "bioMoR",
+        "quote": "The same biological knowledge is used for embedding smoothing (Site 1), attention bias (Site 2), and depth routing (Site 3)."
+      }
+    },
+    {
+      "point": "Site 1 嵌入平滑：递归前用 T̃ = (1−λ)T + λAT 将 token 表示向其生物邻居去噪，λ 可学习。",
+      "evidence": {
+        "page": 3,
+        "section": "Site 1: biology-guided embedding smoothing",
+        "quote": "This denoises each marker/pathway token toward its biological neighbours before the repeated recursive updates."
+      }
+    },
+    {
+      "point": "Site 2 注意力偏置：在自注意力 logits 上加入 λ_attn·1[A>0] 的二值图偏置，提高生物相关 token 交换信息的先验，但不强制注意力。",
+      "evidence": {
+        "page": 3,
+        "section": "Site 2: attention bias",
+        "quote": "Inside the recursive block, the same biological-knowledge graph A biases self-attention: $$ \\operatorname{Attn} (Q, K, V) = \\operatorname{softmax} \\left(\\frac {Q K ^ {\\top}}{\\sqrt {d}} + \\lambda_ {\\text { attn }} \\mathbf {1} [ A > 0 ]\\right) V.\\tag{7} $$ This encourages biologically related tokens to exchange information during refinement."
+      }
+    },
+    {
+      "point": "Site 3 生物感知路由：在原始 MoR 路由分数上加入基于 [AH, H−AH] 的邻域修正，φ_ψ 零初始化使训练初期退化为生物不可知 MoR，门控 σ(γ_t) 控制修正强度。",
+      "evidence": {
+        "page": 4,
+        "section": "Site 3: biology-aware routing",
+        "quote": "Because ϕψ is initialized to output zero, the correction is zero at the start of training and bioMoR initially behaves like biology-agnostic MoR."
+      }
+    },
+    {
+      "point": "训练目标为类加权交叉熵加标记充分性、多样性、压缩稀疏与路由稳定性辅助损失；用 FLOPs 公式按每步活跃 token 数核算计算成本。",
+      "evidence": {
+        "page": 4,
+        "section": "Training and efficiency",
+        "quote": "The main task loss is class-weighted cross-entropy."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在八个基准上平均宏 F1 提升 8.2 个百分点、平衡准确率提升 7.1 个百分点，优于最强生物不可知 MoR 基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "Results",
+        "quote": "<table><tr><td rowspan=\"2\">Metric</td><td rowspan=\"2\">Model</td><td rowspan=\"2\">Routing</td><td rowspan=\"2\">Param</td><td colspan=\"5\">Single-cell</td><td colspan=\"3\">Pathway-based</td><td rowspan=\"2\">Avg.</td></tr><tr><td>Segerstolpe</td><td>Lung</td><td>T-cell</td><td>Muraro</td><td>Spleen</td><td>BLCA</td><td>PAN-2M</td><td>PAN-3M</td></tr><tr><td rowspan=\"6\">Macro-F1</td><td>Vanilla</td><td>-</td><td>300K</td><td>62.5 ± 11.2</td><td>72.5 ± 2.5</td><td>52.1 ± 3.5</td><td>80.2 ± 4.3</td><td>48.3 ± 3.7</td><td>40.6 ± 5.8</td><td>75.6 ± 3.5</td><td>95.2 ± 1.5</td><td>65.9</td></tr><tr><td>Recur"
+      }
+    },
+    {
+      "point": "参数比非递归 Vanilla Transformer 少 75%，K=2 时 FLOPs 少 58%，同时保持约 69–70% 宏 F1。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "RQ3: What are the training and FLOP gains?",
+        "quote": "At K=2, bioMoR uses 58% fewer FLOPs than Vanilla."
+      }
+    },
+    {
+      "point": "三个生物知识注入点互补，全部启用时宏 F1 最高；单点中嵌入注入效果最好，其次为路由、注意力偏置。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Ablation Results",
+        "quote": "Our results indicate that integrating biological knowledge at all three sites achieves the highest macro-F1."
+      }
+    },
+    {
+      "point": "路由深度具有生物可解释性：PAN-2M 上获得最深计算的通路包括 Wnt、EMT 与 PI3K–Akt，均与癌症侵袭/转移相关。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "Biological Case Study",
+        "quote": "Pathways receiving the deepest computation include Wnt signaling, epithelial-to-mesenchymal transition (EMT), and PI3K–Akt signaling, all of which are linked to cancer inva- sion or metastasis (Nguyen et al."
+      }
+    },
+    {
+      "point": "作者声称这是首个将 MoR 应用于基因级与通路级组学学习的框架。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We propose bioMoR, which, to the best of our knowledge, is the first framework to apply MoR to gene-level and pathway-level learning."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "八个数据集：五个单细胞（Segerstolpe、Lung、T-cell、Muraro、Spleen）与三个通路多组学（BLCA、PAN-2M、PAN-3M）；内部架构阶梯 Vanilla、Recursive、MoR（expert/token）、bioMoR；统一五折分层交叉验证，K=4。",
+      "result": "bioMoR-Expert 平均宏 F1 74.6、平衡准确率 76.3，均为最高；bioMoR-Token 为 73.8/75.2；最强非 bioMoR 基线为 MoR-Token 66.4 宏 F1。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "Macro-F1 Vanilla – 300K 62.5 ± 11.2 72.5 ± 2.5 52.1 ± 3.5 80.2 ± 4.3 48.3 ± 3.7 40.6 ± 5.8 75.6 ± 3.5 95.2 ± 1.5 65.9 Recursive – 75K 61.4 ± 7.3 72.9 ± 2.9 50.5 ± 3.5 75.8 ± 4.1 49.4 ± 3.4 40.2 ± 1.1 72.3 ± 1.8 94.3 ± 1.1 64.6 MoR Expert 75K 64.3 ± 11.6 72.3 ± 2.7 50.9 ± 4.7 74.8 ± 4.7 53.2 ± 1.3 43.7 ± 2.8 75.5 ± 3.0 94.3 ± 1.3 66.1 Token 75K 60.7 ± 5.8 73.3 ± 2.4 50.4 ± 2.2 81.6 ± 2.7 51.1 ± 3.1 40.6 ± 6.9 78.0 ± 4.6 95.3 ± 1.6 66.4 bioMoR (ours) Expert 75K 72.2 ± 4.5 80.0 ± 1.2 70.0 ± 1.9 83.7 ± 4.9 59.7 ± 0.8 47.1 ± 7.1 85.8 ± 1.5 98.0 ± 0.4 74.6 Token 75K 75.8 ± 2.8 79.7 ± 0.9 69.8 ± 1.2 "
+      }
+    },
+    {
+      "setting": "消融：在八个数据集上分别只启用嵌入、注意力偏置、路由三个注入点，展示四个代表性数据集。",
+      "result": "三点全开宏 F1 最高；单点中嵌入注入最好，路由次之，注意力偏置最弱。",
+      "evidence": {
+        "page": 6,
+        "section": "Ablation Results",
+        "quote": "Among the single-site variants, embedding injection performs best, followed by router-only and attention-bias-only injection."
+      }
+    },
+    {
+      "setting": "效率：以 T-cell 为代表，比较 K=2/3/4 下归一化 FLOPs 与宏 F1。",
+      "result": "bioMoR 在各深度维持约 69–70% 宏 F1；K=2 时 FLOPs 为 Vanilla 的 0.42 倍，K=4 为 0.76 倍。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "MoR Expert 0.42/50.6±4.9 0.59/52.3±2.4 0.76/50.9±4.7 MoR Token 0.42/50.7±2.2 0.52/55.8±3.0 0.56/50.4±2.2 selected top-k tokens for next recursion selected tokens to freeze bioMoR Expert 0.42/69.2±0.7 0.59/69.6±0.6 0.76/70.0±1.9 bioMoR Token 0.42/68.6±1.7 0.52/68.6±0.9 0.56/69.8±1.2 Figure 7: Pathway-prioritization case study."
+      }
+    },
+    {
+      "setting": "外部基线：PAN-2M 与 Lung 上与 scBiGNN、TabNet 等数据集适配的 SOTA 比较。",
+      "result": "PAN-2M 上 bioMoR 宏 F1 0.86±0.01，scBiGNN 为 0.84±0.01；Lung 上 0.80±0.01，TabNet 为 0.78±0.03。",
+      "evidence": {
+        "page": 5,
+        "section": "Results",
+        "quote": "bioMoR obtains the highest mean macro-F1 in both panels: 0.86±0.01 on PAN-2M, compared with 0.84±0.01 for scBiGNN, and 0.80±0.01 on Lung, compared with 0.78±0.03 for TabNet."
+      }
+    },
+    {
+      "setting": "生存预测：四个 TCGA 队列 HNSC、UCEC、COAD、KIRP，指标为 Harrell C-index。",
+      "result": "bioMoR 变体在四个队列上与基线具有竞争力，说明方法可迁移到时间-事件终点。",
+      "evidence": {
+        "page": 5,
+        "section": "Survival prediction",
+        "quote": "The bioMoR variants are competitive across HNSC, UCEC, COAD, and KIRP, show- ing that biology-guided adaptive recursion also transfers to a time-to-event endpoint."
+      }
+    },
+    {
+      "setting": "配置研究：标记预算 M 从 128 到 2048，模型宽度 d 从 96 到 352。",
+      "result": "M 变化时平均宏 F1 在 71.8–73.5 之间；d 从 96 增至 352 时平均宏 F1 从 70.5 升至 72.7，但非单调；作者称增益主要来自生物知识而非特定配置。",
+      "evidence": {
+        "page": 7,
+        "section": "Configuration Studies",
+        "quote": "Overall, bioMoR's improvement does not depend on a specific configuration; the performance gain is primarily driven by biological knowledge."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "过强的图贡献可能模糊真正不同的 token，因此 λ 需由验证损失学习平衡而非手工固定。",
+      "evidence": {
+        "page": 12,
+        "section": "Appendix D: Extended Method",
+        "quote": "This site can improve robustness when related genes or pathways carry complemen- tary signal, but an excessively strong graph contribution can blur genuinely distinct tokens."
+      }
+    },
+    {
+      "point": "辅助损失系数增大某一项会强调其行为，但可能削弱主预测目标，系数须用验证数据选择，不能解释为独立性能增益。",
+      "evidence": {
+        "page": 13,
+        "section": "Appendix D: Extended Method",
+        "quote": "They should not be interpreted as independent performance gains."
+      }
+    },
+    {
+      "point": "更多活跃 token 或更深递归可改善细化，但会增加 FLOPs 并可能带来递减回报。",
+      "evidence": {
+        "page": 13,
+        "section": "Appendix D: Extended Method",
+        "quote": "The practical trade-off is controlled by K and the routing capacity: more active tokens or deeper recursion can improve refinement, but increases FLOPs and may provide diminishing returns."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主文仅报告八个代表性数据集，完整 14 个数据集结果放在补充材料，主文结论的外部有效性受此展示范围限制。",
+    "Wiki 推断：生物知识来源固定为 Genomap 共表达矩阵与 Reactome 通路关系，未覆盖其他组学知识源，跨知识库泛化性未被检验。",
+    "Wiki 推断：超参数按模态固定、未做逐数据集调参，虽降低过拟合风险，但也可能低估各数据集上的最优性能。",
+    "Wiki 推断：生存预测仅报告“有竞争力”，未给出具体 C-index 数值，难以量化其相对优势。"
+  ],
+  "concepts": [
+    "Mixture-of-Recursions",
+    "adaptive token-level computation",
+    "biology-guided routing",
+    "graph-based embedding smoothing",
+    "attention bias",
+    "genomic tokenization"
+  ],
+  "research_questions": [
+    "bioMoR 是否提升预测性能？",
+    "三个生物知识注入点中哪个最重要？",
+    "bioMoR 是否在更少参数与 FLOPs 下更高效？"
+  ],
+  "study_questions": [
+    "bioMoR 如何把基因共表达或通路关系转化为路由信号？",
+    "为什么 Site 3 的零初始化设计能避免噪声生物知识在训练初期干扰路由？",
+    "在什么条件下生物图注入可能反而损害性能，论文如何缓解？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Howlader/Roy/Le 为 Iowa State University，Islam 为 Stanford University），未作改动。",
+    "配置研究结果中“d 从 96 增至 352 时平均宏 F1 从 70.5 升至 72.7”与原文 Table 4 不符：原文 Table 4 的 Mean 为 73.8→75.6，正文亦未出现 70.5/72.7 这两个数值；该句无法由原文支持，已删除具体数值，仅保留原文可支持的“非单调”与“增益主要来自生物知识”表述。",
+    "其余事实性内容（8.2/7.1 个百分点、75% 参数、58% FLOPs、74.6/76.3、66.4、0.86/0.84、0.80/0.78、消融排序、案例研究通路、三个作者局限）均可在原文对应位置找到证据，予以保留。",
+    "wiki_limitations 均为标注为 Wiki 推断的跨论文/展示范围比较，未作为原文事实陈述，保留但维持其推断标签。"
+  ],
+  "audit_issues": []
+}

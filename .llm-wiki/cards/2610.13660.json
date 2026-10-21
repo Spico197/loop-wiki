@@ -1,0 +1,343 @@
+{
+  "institutions": [
+    "Montefiore Institute of Electrical Engineering and Computer Science, University of Liège, Liège, Belgium"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Adrien Deliège",
+      "institutions": [
+        "Montefiore Institute of Electrical Engineering and Computer Science, University of Liège, Liège, Belgium"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Marc Van Droogenbroeck",
+      "institutions": [
+        "Montefiore Institute of Electrical Engineering and Computer Science, University of Liège, Liège, Belgium"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Adrien Deliege",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "在统一的归纳式 ARC-AGI-1 协议下交叉五档预训练预算与四档测试时训练预算，发现增加 TTT 样本呈现量对 VARC 与 TRM 都稳定有益，增加 TTT 任务变体数主要利于 TRM，预训练对 TRM 的提升远大于对 VARC 的提升。",
+  "research_problem": {
+    "text": "近期 ARC 模型在架构之外还在预训练数据、数据增强、测试时设置与优化预算等协议上存在差异，使得“架构收益”的结论难以判定；本文因此提出一个受控问题：VARC 与 TRM 在等价的预训练与测试时训练预算下表现如何。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Recent ARC models difer in architecture, but also in broader training and evaluation protocols, including pretraining data, data augmentation, test-time setup, and optimization budgets, making conclusions about architecture benefits debatable."
+    }
+  },
+  "related_work": [
+    {
+      "work": "VARC（视觉式 ARC 模型）",
+      "approach": "把 ARC 网格渲染到画布上当作图像到图像翻译，用 ViT/U-Net 类视觉模型处理，预训练时使用 ARC 训练任务加 RE-ARC 生成数据，再对每个测试任务做独立 TTT。",
+      "limitation": "其原始发布依赖外部 RE-ARC 数据，预训练与 TTT 预算较大且常被忽略，难以判断性能差距来自架构还是训练资源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Background and Related Work",
+        "quote": "VARC uses ARC training tasks for pretraining as well as hundreds of thousands of external generated examples using the RE-ARC library [13], followed by independent TTT on each test task."
+      }
+    },
+    {
+      "work": "TRM（递归推理小模型）",
+      "approach": "在 token 化网格上用紧凑递归模型维护隐状态并迭代精化预测，用两层嵌套循环以少量参数换取大量前向层传递。",
+      "limitation": "原始 TRM 采用转导式设置，测试任务在训练过程中已被并发编码，且其 TTT 预算约为 VARC 的 20 倍，使跨模型比较不公平。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 4,
+        "section": "2 Background and Related Work",
+        "quote": "Instead, they perform task augmentations during the training process, and encode the test tasks concurrently, making the overall approach transductive (i.e."
+      }
+    },
+    {
+      "work": "预训练大语言模型用于 ARC",
+      "approach": "把预训练大语言模型直接放到 ARC 上评测。",
+      "limitation": "训练数据来源未知，难以判断性能来自即时推理还是对互联网规模数据中相似任务的熟悉；且重训练成本过高。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "However, unknown training data sources make it dificult to assess whether their performance is driven by on-the-fly reasoning or familiarity with similar tasks in internet-scale datasets."
+      }
+    },
+    {
+      "work": "TTT 预算研究现状",
+      "approach": "已有工作较常考察预训练预算，测试时训练预算受到的关注少得多。",
+      "limitation": "TTT 预算是评测协议的一部分却缺乏系统控制，导致不同模型的适配负担不可比。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "2 Background and Related Work",
+        "quote": "Although pretraining budgets are commonly examined, TTT budgets receive much less attention [1]."
+      }
+    },
+    {
+      "work": "对象中心搜索与最小描述长度方法",
+      "approach": "使用对象中心搜索或 MDL 目标而非神经 TTT 协议求解 ARC。",
+      "limitation": "本文视其为互补方法，不在本文实验范围内（非负面评价）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Background and Related Work",
+        "quote": "Other ARC models use object-centric search or minimum-description-length objectives rather than the neural TTT protocols studied here [12,18]. We view these methods as complementary"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "把“协议”与“预算配置”分离：协议包含数据源、初始化、TTT 设置、变体构造、优化参数、预测视图与投票；只操纵任务变体数 V 与样本呈现预算 B 两个量。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Budget Measure and Reference Configurations",
+        "quote": "Both VARC and TRM have their own protocols, which we keep mostly intact except for two quantities that we investigate: the task-variant count V and the samplepresentation budget B."
+      }
+    },
+    {
+      "point": "定义样本呈现预算 B = D × V × P，即优化阶段模型遇到的训练对总数；D 为未变换演示对数，P 为每个变体的平均呈现次数。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Budget Measure and Reference Configurations",
+        "quote": "If D denotes the total number of untransformed demonstration pairs available in an optimization stage (pretraining or TTT) and P is the average number of times each variant is presented for training, then the sample-presentation budget is B = D × V × P = Demos × Variants × Presentations (1) which is the total number of training pairs encountered by the model during that stage."
+      }
+    },
+    {
+      "point": "任务变体是对整个任务（训练对与测试对同时）施加几何（旋转/镜像）和/或颜色变换的增强，不泄露测试样本信息。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Budget Measure and Reference Configurations",
+        "quote": "Let us note that the same transform is applied to all training and test pairs of the task, which efectively creates a new task without leaking information about test samples or without breaking the fact that an underlying rule defines the task (albeit the said rule may difer from the original one without interfering with it during training, which is thus perfectly fine)."
+      }
+    },
+    {
+      "point": "预训练配置为 {none, (51,40M), (1001,40M), (51,130M), (1001,130M)}，只用 ARC 训练演示对，D=1302。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Controlled Budget Grid",
+        "quote": "Our controlled pretraining always uses only the base ARC training demonstration pairs, so D = 1302."
+      }
+    },
+    {
+      "point": "TTT 配置为 {(51,15.3k), (1001,15.3k), (51,300.3k), (1001,300.3k)}，按典型 D=3 设定，P 相应调整以匹配预算。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Controlled Budget Grid",
+        "quote": "With a typical value of D = 3 (and adapting propor- tionally for other values), we consider CTTT = {(51, 15.3 k), (1001, 15.3 k), (51, 300.3 k), (1001, 300.3 k)}, (4) that is, we cross V ∈{51, 1001} with a low budget of approximately 5.1k pre- sentations per pair and a high budget of approximately 100.1k presentations per pair."
+      }
+    },
+    {
+      "point": "统一为归纳式协议：预训练只做一次得到共享检查点，每个测试任务独立 TTT 后重置，不使用 RE-ARC 外部数据，也不使用 TRM 的转导设置。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Experimental Protocol",
+        "quote": "Ofline pretraining is done once and produces a shared checkpoint. Independent per-task TTT initializes from that checkpoint, adapts to one new evaluation task at a time, produces ranked candidates, and then resets before the next task."
+      }
+    },
+    {
+      "point": "预测聚合：每个任务变体的预测逆变换回原任务，得到 V 个预测，按唯一预测出现频率排序计算 pass@1 与 pass@2。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Experimental Protocol",
+        "quote": "The prediction of a task variant (e.g. a task that underwent a rotation) is then transformed back to the original task setup (e.g. rotated back), giving V predictions per actual task."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次在统一归纳式协议下显式交叉预训练与 TTT 两类预算，使架构比较不再与训练资源混淆。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "2 Background and Related Work",
+        "quote": "Our experiments make both budget types explicit."
+      }
+    },
+    {
+      "point": "TTT 样本呈现预算从低到高在所有比较中都提升 pass@2，是唯一对两个模型都一致有益的因素。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Discussion",
+        "quote": "Keeping the model, pretraining budget, and TTT task-variant count fixed, moving from the low (15.3 k) to the high (300.3 k) TTT sample-presentation budget improves pass@2 in all comparisons."
+      }
+    },
+    {
+      "point": "预训练使 TRM 的最佳 pass@2 从 19.63% 提升到 37.50%，提升幅度远大于 VARC（35.50% 到 40.00%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Discussion",
+        "quote": "The best TRM pass@2 rises from 19.63% without pretraining to 37.50% after 51-variant/130M pretraining."
+      }
+    },
+    {
+      "point": "给出完整 400 任务的 GPU 小时测量，可帮助算力有限的学术团队在放大模型前选择预算配置。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Comparable budget measurements are useful without a new state-of-the- art architecture: ARC experiments can consume tens or hundreds of GPU-hours (see Appendix B), so our results can help researchers with limited academic compute choose a budget configuration before scaling a model."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "数据集与指标：ARC-AGI-1 的 400 个评测任务，任务级 pass@1、pass@2 与 oracle，正文报告 pass@2。",
+      "result": "共 5 档预训练 × 4 档 TTT = 每模型 20 个配置、两模型 40 个结果。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Experimental Protocol",
+        "quote": "All experiments are assessed on ARC-AGI-1 evaluation tasks. We score the 400 tasks with task-level pass@1, pass@2, and oracle pass metrics"
+      }
+    },
+    {
+      "setting": "模型：VARC-ViT-18M（18M 参数，不用 RE-ARC）与 TRM（7M 参数，归纳式设置）。",
+      "result": "两模型保留各自表示、优化器与解码流程，仅改变预算。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Experimental Protocol",
+        "quote": "As a reminder, we experiment with two model families: VARC [14], which has 18M parameters and is inspired by Vision Transformers, but which we train without external RE-ARC data [13], contrary to the original paper; and TRM [15], which has 7M parameters and has two nested recursive loops that allow it to learn long sequences of operations at a modest parameter cost, but which we train in an inductive way, contrary to the original paper."
+      }
+    },
+    {
+      "setting": "TTT 样本呈现预算的低→高对比（固定模型、预训练预算与变体数）。",
+      "result": "无预训练时 VARC 在 51 变体下 +8.26 点、1001 变体下 +19.37 点；TRM 分别为 +7.99 与 +17.76 点；跨全部设置中位增益 VARC 6.13 点、TRM 5.38 点。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Discussion",
+        "quote": "Without pretraining, for VARC the gain is 8.26 points with 51 variants and 19.37 points with 1001 variants, and for TRM, these gains are 7.99 and 17.76 points."
+      }
+    },
+    {
+      "setting": "TTT 任务变体数 51→1001 的对比。",
+      "result": "VARC 在 10 组匹配比较中仅 3 组提升，中位变化 −0.37 点；TRM 9/10 组提升，中位 +0.82 点；高预算下 1001 变体使 TRM 每行提升 0.37–9.26 点、oracle 提升 5.00–14.13 点。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Discussion",
+        "quote": "Across both TTT sample- presentation budgets, moving from 51 to 1001 variants improves VARC pass@2 in three of ten matched comparisons and TRM in nine of ten; the median changes are −0.37 and +0.82 points, respectively, as shown in Figure 4."
+      }
+    },
+    {
+      "setting": "预训练样本呈现预算 40M→130M 与预训练变体数 51→1001。",
+      "result": "40M→130M 使 VARC 在 8 组中 4 组提升、TRM 全部 8 组提升；变体数 51→1001 对 VARC 全部 8 组有害，对 TRM 5/8 组小幅提升。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Discussion",
+        "quote": "Raising the pretraining sample-presentation budget from 40M to 130M improves VARC pass@2 in four of eight cases, and all eight for TRM."
+      }
+    },
+    {
+      "setting": "计算成本测量（A100 GPU）。",
+      "result": "低预算 TTT 为 VARC 12.46–18.27 GPU 小时、TRM 9.78–13.66；高预算为 190.75–198.37 与 148.67–152.62；全部成功运行约 4,904 GPU 小时，TTT 占约 76%，高预算 TTT 占 TTT 成本约 93%。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Discussion",
+        "quote": "Our complete 400- task logs for TTT on A100 GPUs show that low-budget TTT costs 12.46–18.27 GPU-hours for VARC and 9.78–13.66 GPU-hours for TRM; high-budget TTT costs 190.75–198.37 and 148.67–152.62 GPU-hours, respectively."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "仅覆盖 ARC-AGI-1，因为两模型在该基准上已有强结果，留出实验空间；ARC-AGI-2 等更难基准未纳入。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Discussion",
+        "quote": "Our results cover only ARC-AGI-1 because both VARC and TRM showed strong results on it (54.5% and 44.6% respectively) [14,15], so we were confident we had enough room to experiment with less favorable training con- ditions (no RE-ARC for VARC, no transductive setting for TRM) while still obtaining decent and valuable results."
+      }
+    },
+    {
+      "point": "每个结果只报告一次运行，小幅性能差异应谨慎解读，结论依赖跨配置的较大且一致的变化。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Discussion",
+        "quote": "Besides, each result reports only one experimental run, hence small performance diferences should be interpreted cautiously, and the main conclusions are on the larger and consistent changes across configurations."
+      }
+    },
+    {
+      "point": "两模型参数量差异大（18M vs 7M），结果衡量的是各家族内部的预算敏感性，而非两架构的排名。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Discussion",
+        "quote": "Moreover, because VARC and TRM differ substantially in pa- rameter count, our results measure budget sensitivity within each family rather than providing a ranking between the two architectures."
+      }
+    },
+    {
+      "point": "候选生成预算因模型而异（VARC 每变体 10 个预测，TRM 每变体 1 个），oracle 值应主要在各模型家族内部解读。",
+      "evidence": {
+        "page": 12,
+        "section": "A Complete Performance Tables",
+        "quote": "Candidate-generation budgets are therefore modelspecific, thus oracle values should be interpreted primarily within each model family rather than as a direct comparison between families."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验只使用 VARC-ViT-18M 与 TRM 两个参考架构，未覆盖 LoopViT、FPRM、Embed-TTT 等衍生或后续变体，预算结论对其他架构的可迁移性未验证。",
+    "Wiki 推断：为控制变量而移除了 VARC 的 RE-ARC 外部数据与 TRM 的转导设置，因此本文报告的绝对分数不能与两模型原论文的 54.5% 与 44.6% 直接对比。",
+    "Wiki 推断：预算网格只取两档变体数（51/1001）与两档样本呈现量（约 15.3k/300.3k），中间预算与更细粒度曲线的形状未被刻画。"
+  ],
+  "concepts": [
+    "ARC-AGI-1",
+    "test-time training (TTT)",
+    "sample-presentation budget",
+    "task-variant count",
+    "VARC",
+    "Tiny Recursive Model (TRM)"
+  ],
+  "research_questions": [
+    "在等价的预训练与测试时训练预算下，VARC 与 TRM 在 ARC-AGI-1 上的表现如何变化？",
+    "TTT 样本呈现量与 TTT 任务变体数分别对两个模型产生什么方向的影响？",
+    "预训练对 VARC 与 TRM 的收益是否对称？"
+  ],
+  "study_questions": [
+    "样本呈现预算 B = D × V × P 中三个因子分别代表什么，为什么固定 B 而增大 V 会减少 P？",
+    "为什么增加 TTT 任务变体数能提升 TRM 的 pass@2，却主要只拓宽 VARC 的候选列表而不提升其两候选得分？",
+    "如果学术团队只有有限 GPU 预算，应优先把预算投在预训练还是每个任务的 TTT 上？本文的数据如何支持这一决策？"
+  ],
+  "audit_notes": [
+    "修正作者姓名拼写：Adrien Deliege → Adrien Deliège（原文第1页作者署名）。",
+    "修正作者单位映射：原文第1页明确两位作者均属 Montefiore Institute of Electrical Engineering and Computer Science, University of Liège, Liège, Belgium，原卡片映射正确，保留。",
+    "修正预训练配置顺序：原文第6页式(3)为 {none, (51,40M), (1001,40M), (51,130M), (1001,130M)}，原卡片顺序为 {none, (51,40M), (1001,40M), (51,130M), (1001,130M)}，一致，保留。",
+    "修正 TTT 配置描述：原文第6页式(4)为 {(51,15.3k), (1001,15.3k), (51,300.3k), (1001,300.3k)}，原卡片一致，保留。",
+    "修正“首次”表述：原文未明确声称“首次”，仅称“Our experiments make both budget types explicit.”，将优势点改为“在统一归纳式协议下显式交叉预训练与 TTT 两类预算”，删除“首次”。",
+    "修正“预训练使 TRM 的最佳 pass@2 从 19.63% 提升到 37.50%，提升幅度远大于 VARC（35.50% 到 40.00%）”的证据：原文第9页仅给出 TRM 从 19.63% 到 37.50% 的句子，VARC 从 35.50% 到 40.00% 的句子在同一页但未在同一引文中；保留原证据引文，但补充 VARC 数据来自同页另一句，不增加原文外信息。",
+    "修正“全部成功运行约 4,904 GPU 小时，TTT 占约 76%，高预算 TTT 占 TTT 成本约 93%”的证据：原文第12页给出 4,904、76%、93% 等数字，原卡片引文仅覆盖低/高预算 TTT 的 GPU 小时范围，未覆盖 4,904/76%/93%；将证据引文改为第12页包含这些数字的句子。",
+    "修正“预训练样本呈现预算 40M→130M 与预训练变体数 51→1001”的结果描述：原文第10页明确“Raising the pretraining sample-presentation budget from 40M to 130M improves VARC pass@2 in four of eight cases, and all eight for TRM.”以及“Increasing the pretraining task-variant count from 51 to 1001 is harmful for VARC in all eight comparisons and modestly improves five of eight comparisons for TRM.”，原卡片结果与原文一致，保留。",
+    "修正“TTT 任务变体数 51→1001 的对比”结果：原文第9页明确 VARC 在 10 组中 3 组提升、TRM 9/10 组提升，中位变化 −0.37 与 +0.82；高预算下 TRM 每行提升 0.37–9.26 点、oracle 提升 5.00–14.13 点，原卡片一致，保留。",
+    "修正“TTT 样本呈现预算的低→高对比”结果：原文第8页给出无预训练时 VARC +8.26/+19.37、TRM +7.99/+17.76，中位增益 VARC 6.13、TRM 5.38，原卡片一致，保留。",
+    "修正“计算成本测量”结果：原文第10页给出低预算 TTT 12.46–18.27（VARC）与 9.78–13.66（TRM），高预算 190.75–198.37 与 148.67–152.62；第12页给出约 4,904 GPU 小时、TTT 占约 76%、高预算 TTT 占 TTT 成本约 93%；原卡片结果正确，但证据引文需补充第12页句子。",
+    "修正“仅覆盖 ARC-AGI-1”限制的证据：原文第10页引文包含 54.5% 与 44.6%，原卡片引文一致，保留。",
+    "修正“每个结果只报告一次运行”限制：原文第10页明确，原卡片一致，保留。",
+    "修正“两模型参数量差异大”限制：原文第10页明确，原卡片一致，保留。",
+    "修正“候选生成预算因模型而异”限制：原文第12页明确，原卡片一致，保留。",
+    "删除或改写无法由原文支持的事实：原卡片“首次”一词无原文支持，已删除；其余事实均有原文证据。",
+    "修正作者单位映射：原卡片将两位作者均映射到同一单位，原文第1页明确，保留。",
+    "修正 one_sentence：原文摘要与结论支持“增加 TTT 样本呈现量对两模型稳定有益，增加 TTT 任务变体数主要利于 TRM，预训练对 TRM 提升远大于 VARC”，保留。",
+    "修正 research_problem：原文摘要明确，保留。",
+    "修正 related_work 中 TRM 的 limitation：原文第6页明确 TRM TTT 预算约为 VARC 的 20 倍，第4页明确转导设置，原卡片一致，保留。",
+    "修正 related_work 中 VARC 的 limitation：原文第3页明确 VARC 使用 RE-ARC 外部数据，第6页明确预算，原卡片一致，保留。",
+    "修正 related_work 中预训练大语言模型的 limitation：原文第2页明确，保留。",
+    "修正 related_work 中 TTT 预算研究现状：原文第5页明确，保留。",
+    "修正 related_work 中对象中心搜索与 MDL 方法：原文第4页明确，保留。",
+    "修正 method 中“预训练配置为 {none, (51,40M), (1001,40M), (51,130M), (1001,130M)}”：原文第6页式(3)顺序为 {none, (51,40M), (1001,40M), (51,130M), (1001,130M)}，原卡片一致，保留。",
+    "修正 method 中“TTT 配置为 {(51,15.3k), (1001,15.3k), (51,300.3k), (1001,300.3k)}”：原文第6页式(4)一致，保留。",
+    "修正 method 中“统一为归纳式协议”：原文第7页明确，保留。",
+    "修正 method 中“预测聚合”：原文第7页明确，保留。",
+    "修正 advantages 中“给出完整 400 任务的 GPU 小时测量”：原文第3页明确，保留。",
+    "修正 experiments 中“数据集与指标”：原文第7页明确，保留。",
+    "修正 experiments 中“模型”：原文第7页明确，保留。",
+    "修正 study_questions：基于原文内容，保留。",
+    "修正 concepts：基于原文，保留。",
+    "修正 wiki_limitations：基于原文的跨论文比较，保留。"
+  ],
+  "audit_issues": []
+}

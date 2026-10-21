@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Few-Shot Learning"
+concept: "few-shot learning"
 ---
 
-# Few-Shot Learning
+# few-shot learning
 
-- [[Papers/2605.18464|PERL: Parameter Efficient Reasoning in CLIP Latent Space]]
+- [[Papers/2609.21870|Neural Cellular Automata Learn General Features in their Hidden Channels]]

@@ -1,0 +1,284 @@
+{
+  "institutions": [
+    "Jina AI by Elastic, 33 New Montgomery Street, San Francisco, CA 94105, USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Alejandro Barón García",
+      "institutions": [
+        "Jina AI by Elastic"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Feng Wang",
+      "institutions": [
+        "Jina AI by Elastic"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Emilia Garcia Casademont",
+      "institutions": [
+        "Jina AI by Elastic"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Han Xiao",
+      "institutions": [
+        "Jina AI by Elastic"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Jina-OCR-v1 在 DeepSeek-OCR 的压缩视觉编码器与 3B MoE 解码器上加入递归共享的 FastMTP 草稿块（K=3）与稠密可验证奖励的 GRPO 后训练，在低预算 GPU 上实现无损贪心验证的约 2 倍解码加速，并在 olmOCR-Bench 与 OmniDocBench v1.6 上取得有竞争力的解析质量与最高页面吞吐。",
+  "research_problem": {
+    "text": "端到端文档解析 VLM 在生产部署（尤其是低预算 GPU）中受解码成本与后训练数据覆盖限制：长输出使严格自回归解码昂贵，开放标签可能含退化循环或畸形结构，公式与表格专用奖励只对含这些元素的页面生效。本文在 DeepSeek-OCR 架构上针对剩余的自回归瓶颈与后训练监督问题展开。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Its outputs provide machine-readable representations for retrieval, grounding, and agentic workflows, but production use, especially on the low-budget GPUs common in deployment, remains constrained by decoding cost and post-training data coverage."
+    }
+  },
+  "related_work": [
+    {
+      "work": "DeepSeek-OCR",
+      "approach": "用压缩视觉编码器与紧凑 MoE 解码器降低服务成本，是本文的架构基础。",
+      "limitation": "仍保留严格自回归解码瓶颈；本文在其基础上加入投机解码头。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "We build on that architecture and target the remaining autoregressive bottleneck: the local structure of OCR output makes it possible to draft several tokens before the verifier evaluates them."
+      }
+    },
+    {
+      "work": "Medusa / Hydra / EAGLE 等投机解码与多 token 预测",
+      "approach": "Medusa 在冻结主干上加独立草稿头，Hydra 使草稿头顺序依赖，EAGLE 在特征层草稿，FastMTP 跨预测深度共享一个草稿块。",
+      "limitation": "本文选择共享块路线，理由是草稿参数量不随 K 增长；未直接指摘其他方法的具体缺陷。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "We follow the shared-block line for its constant draft parameter count and train it with feature- and distribution-alignment losses."
+      }
+    },
+    {
+      "work": "GRPO / DAPO 在文档解析 RLVR 中的应用",
+      "approach": "使用编辑距离、TEDS、CDM 等确定性信号做可验证奖励强化学习。",
+      "limitation": "二元通过/失败奖励稀疏；自然分布页面上公式与表格奖励项对多数样本为空，大量 rollout 无结构信号。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 GRPO under dense verifiable rewards",
+        "quote": "A binary pass-or-fail reward is sparse, whereas graded partial credit supplies dense supervision from the same deterministic checks [Wang et al., 2026], and every term we use is graded."
+      }
+    },
+    {
+      "work": "GLM-OCR",
+      "approach": "已将共享参数 MTP 应用于 OCR。",
+      "limitation": "本文未明确说明其不足，仅将其列为共享块路线的先行工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "GLM-OCR [Duan et al., 2026] already applies shared-parameter MTP to OCR, and HunyuanOCR-1.5 [Li et al., 2026] adopts DFlash block drafting [Chen et al., 2026]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "继承 DeepSeek-OCR 的 DeepEncoder（窗口注意力 SAM + 全局注意力 CLIP + 16× 卷积压缩器）与约 570M 激活参数的 DeepSeek-MoE 解码器，输出 Markdown。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Model Architecture",
+        "quote": "The decoder is a compact DeepSeek- MoE model [Dai et al., 2024, Liu et al., 2024a] that activates approximately 570M parameters per token and emits Markdown."
+      }
+    },
+    {
+      "point": "FastMTP 草稿头：单个草稿块 Bθ 递归应用 K=3 步，草稿参数量与 K 无关；训练在序列位置与深度的二维网格上对齐，每深度都预测同一验证器状态 b_{p+1} 与 token x_{p+2}。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Draft-head architecture",
+        "quote": "We adopt FastMTP [Cai et al., 2025]: a single draft block Bθ is applied recursively for K=3 steps, so the draft parameter count is constant in K."
+      }
+    },
+    {
+      "point": "推理采用 EAGLE 特征级草稿与贪心验证：接受最长相等前缀 m，提交草稿前缀加验证器下一 token；不匹配时用验证器贪心 token 替换首个被拒草稿，因此解码无损。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Draft-head architecture",
+        "quote": "Decoding is therefore lossless: for any acceptance pattern, the committed sequence is the greedy sequence the verifier would have produced on its own."
+      }
+    },
+    {
+      "point": "草稿头目标为 CE、KL 与 MSE 三项按深度加权（β=0.6）之和，验证器状态与分布 detach，仅训练草稿块、投影与归一化层。",
+      "evidence": {
+        "page": 9,
+        "section": "5.6 Draft-head objective",
+        "quote": "where verifier states and distributions are detached. The trainable parameters are Bθ, P, Ne, and Nh."
+      }
+    },
+    {
+      "point": "后训练四目标：对齐 SFT（解码器、投影、输出头，冻结视觉塔，含位置 ID 随机偏移的长度外推）、鲁棒性 SFT（解冻视觉塔、光度几何扰动）、GRPO（DAPO 变体、8 rollout、ReMax 基线）、FastMTP 草稿头拟合。",
+      "evidence": {
+        "page": 6,
+        "section": "5 Post-Training",
+        "quote": "Alignment SFT, robustness SFT, and GRPO are applied repeatedly across the rounds of the outer loop in Section 5.5, and FastMTP is fit once on the resulting verifier."
+      }
+    },
+    {
+      "point": "稠密可验证奖励为内容、公式、表格、结构有效性、单元测试、重复与格式项的乘积，结构/单元测试/格式项下限 0.2、表格项 0.1，重复项不设下限。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 GRPO under dense verifiable rewards",
+        "quote": "As Table 4 lists, the total reward is a product of verifiable terms: content similarity (normalized edit distance over mixed LATEX/HTML), formula and table signals selected per dataset, structural validity (brace balance, tag closure, table integrity), the fraction of olmOCR-style unit tests that pass, and anti-repetition and format terms."
+      }
+    },
+    {
+      "point": "训练数据混合公开语料与定向合成：JinaOCRSynth 每页打包可评分公式与表格结构并附 olmOCR 风格单元测试，以提高公式/表格奖励项的适用比例。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Targeted synthesis",
+        "quote": "JinaOCRSynth therefore packs each page with scorable structure: a formula suite covering accent and font confusion, matrix environments, macro conventions, and unicode glyphs, and a table suite derived from observed failures such as spanned headers, dense numeric cells, and transposed or borderless layouts."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 NVIDIA L4 上 FastMTP k=3 达到 eager 自回归基线的 1.95× 解码加速，且贪心验证保证无损。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "6.4 Speculative decoding",
+        "quote": "FastMTP at k=3 reaches 1.95× the eager autoregressive baseline."
+      }
+    },
+    {
+      "point": "在比较系统中取得最高页面吞吐 2.57 pages/s，同时输出最短（1085 tok/page）且得分高于 83。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "6.3 Serving throughput",
+        "quote": "Conciseness can therefore be optimized on its own, and Jina-OCR-v1 reaches the highest page throughput by combining competitive token throughput with the shortest outputs of any system scoring above 83."
+      }
+    },
+    {
+      "point": "相对其骨干 DeepSeek-OCR 在 olmOCR-Bench 上高 7.4 分（83.4 对 76.0），作者称这是表中唯一隔离其后训练配方的比较。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "6.2 Parsing quality",
+        "quote": "It is 7.4 points above DeepSeek-OCR (76.0), the backbone it post-trains, which is the one comparison in the table that isolates our post-training recipe."
+      }
+    },
+    {
+      "point": "共享草稿块使草稿参数量不随 K 增长。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Sharing one block across prediction depths keeps the draft parameter count constant in K."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "olmOCR-Bench 页面级解析，与通用 VLM 及专用 OCR 模型比较。",
+      "result": "Jina-OCR-v1 总体 83.4，在已发布总体的专用模型中第三，落后 chandra-ocr-2（4B，85.8）与两遍 dots.mocr（83.9），领先 LightOnOCR-2（83.2†）与 8B olmOCR-2（82.4）。",
+      "evidence": {
+        "page": 9,
+        "section": "6.2 Parsing quality",
+        "quote": "Jina-OCR-v1 reaches 83.4 overall, third among specialized models with a published overall, behind chandra-ocr-2 (4B, 85.8) and the two-pass dots.mocr (83.9), and ahead of LightOnOCR-2 (83.2†) and the 8B olmOCR-2 (82.4)."
+      }
+    },
+    {
+      "setting": "OmniDocBench v1.6 协议，总体为文本分数、公式 CDM 与表格 TEDS 的平均。",
+      "result": "总体 91.14，在已发布 v1.6 分数的专用模型中第三，落后 PaddleOCR-VL-1.6（0.9B，96.34）与 HunyuanOCR-1.5（1B，94.74），领先 DeepSeek-OCR-2（90.25）与 Qwen3-VL-235B（89.78）；公式 CDM 93.28 对 91.84。",
+      "evidence": {
+        "page": 9,
+        "section": "6.2 Parsing quality",
+        "quote": "On OmniDocBench, as Table 6 reports, Jina-OCR-v1 reaches 91.14 overall, third among specialized models with a published v1.6 score, behind PaddleOCR-VL-1.6 (0.9B, 96.34) and HunyuanOCR-1.5 (1B, 94.74), and ahead of DeepSeek-OCR-2 (90.25) and the much larger Qwen3-VL-235B (89.78)."
+      }
+    },
+    {
+      "setting": "olmOCR-Bench 服务吞吐，批量推理，与 13 个系统比较。",
+      "result": "页面吞吐 2.57 pages/s 为最高；输出 1085 tok/page、2792 tok/s；token 吞吐与页面吞吐正相关（r=+0.55），输出长度与解析质量无关（r=+0.22）。",
+      "evidence": {
+        "page": 11,
+        "section": "6.3 Serving throughput",
+        "quote": "Model Score ↑ Pages/s ↑ Output tok/page ↓ Output tok/s ↑ chandra-ocr-2 85.8 0.38 1917 730 dots.mocr 83.9 0.55 1711 934 Surya OCR 2 83.3 1.05 3568 3760 LightOnOCR-2 83.2† 1.33 1208 1606 Infinity-Parser-7B 82.5 0.64 1066 680 olmOCR-2 82.4 1.22 1128 1374 MinerU2.5-Pro-1.2B 82.2 1.28 1548 1982 DeepSeek-OCR 76.0 2.10 1366 2871 GLM-OCR 75.2 1.21 1054 1272 MinerU2.5-1.2B 75.2 1.43 1563 2231 PaddleOCR-VL-1.6 – 0.33 1048 344 HunyuanOCR-1.5 – 0.83 1058 873 DeepSeek-OCR-2 – 1.50 1389 2083 Jina-OCR-v1 83.4 2.57 1085 2792 (a) (b) (c) 3,760 1,048 2.57 Jina-OCR-v1 Surya OCR 2 PaddleOCR-VL-1.6 2,871 1,054 2.1"
+      }
+    },
+    {
+      "setting": "NVIDIA L4、vLLM 0.20.1、batch size 1，比较贪心自回归（k=0）与 FastMTP k∈{1,2,3} 在 eager 与 CUDA graph 模式下的效率。",
+      "result": "eager 下 k=3 为 1.95×；CUDA graph 将基线从 42.7 提到 158.3 tok/s（3.71×），此时最佳深度为 k=1（1.17×）。接受率与执行模式无关（k=3 时 τ 为 2.73/2.74），步成本 c 从 1.40 增至 2.51，约 9 ms/投机步的绝对开销；条件接受率从第一位 0.83 降至第三位 0.65。",
+      "evidence": {
+        "page": 11,
+        "section": "6.4 Speculative decoding",
+        "quote": "Conditional acceptance falls from 0.83 at the first draft position to 0.65 at the third, so each additional depth contributes less while adding a fixed cost; the best depth is k=3 in eager mode and k=1 under CUDA graphs."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "投机加速依赖验证器步成本：CUDA graph 下验证器步变便宜，固定约 9 ms 的投机开销使最佳深度降为 k=1，加速仅 1.17×。",
+      "evidence": {
+        "page": 11,
+        "section": "6.4 Speculative decoding",
+        "quote": "per speculative step in both modes, so the speedup scales with the cost of the verifier step it replaces."
+      }
+    },
+    {
+      "point": "条件接受率随草稿深度下降（0.83→0.65），每增加一层贡献递减而成本固定。",
+      "evidence": {
+        "page": 11,
+        "section": "6.4 Speculative decoding",
+        "quote": "Conditional acceptance falls from 0.83 at the first draft position to 0.65 at the third, so each additional depth contributes less while adding a fixed cost; the best depth is k=3 in eager mode and k=1 under CUDA graphs."
+      }
+    },
+    {
+      "point": "在 OmniDocBench v1.6 与 olmOCR-Bench 上均非专用模型第一，分别落后 PaddleOCR-VL-1.6 与 chandra-ocr-2。",
+      "evidence": {
+        "page": 9,
+        "section": "6.2 Parsing quality",
+        "quote": "On OmniDocBench, as Table 6 reports, Jina-OCR-v1 reaches 91.14 overall, third among specialized models with a published v1.6 score, behind PaddleOCR-VL-1.6 (0.9B, 96.34) and HunyuanOCR-1.5 (1B, 94.74), and ahead of DeepSeek-OCR-2 (90.25) and the much larger Qwen3-VL-235B (89.78)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：投机解码实验仅在 NVIDIA L4、vLLM 0.20.1、batch size 1 下报告，未给出其他 GPU 或更大批量下的加速结论。",
+    "Wiki 推断：解析质量比较仅覆盖 olmOCR-Bench 与 OmniDocBench v1.6 两个基准，未报告其他文档类型或语言上的泛化结果。",
+    "Wiki 推断：吞吐比较中部分系统缺少已发布总体分数（如 PaddleOCR-VL-1.6、HunyuanOCR-1.5、DeepSeek-OCR-2），质量与速度的联合排名并不完整。",
+    "Wiki 推断：GRPO 的温度、KL 系数、完成长度上限与基线策略按 run 变化，原文未给出统一的超参数选择依据。"
+  ],
+  "concepts": [
+    "speculative decoding",
+    "FastMTP",
+    "multi-token prediction",
+    "GRPO",
+    "dense verifiable rewards",
+    "document parsing VLM"
+  ],
+  "research_questions": [
+    "如何在低预算 GPU 上降低端到端文档解析 VLM 的自回归解码成本而不损失输出？",
+    "递归共享的草稿块在 OCR 输出上能提供多少投机解码加速，且加速如何随验证器执行模式变化？",
+    "稠密可验证奖励与针对性合成数据能否在公式与表格结构上提升文档解析后训练效果？"
+  ],
+  "study_questions": [
+    "FastMTP 为什么能让草稿参数量不随预测深度 K 增长？其训练时如何在序列位置与深度两个维度上对齐目标？",
+    "贪心验证下的投机解码为什么是无损的？接受前缀、拒绝替换与 bonus token 分别如何工作？",
+    "为什么在 eager 模式下最佳深度是 k=3，而在 CUDA graph 模式下变为 k=1？请用速度分解 S=τ/c 解释。"
+  ],
+  "audit_notes": [
+    "修正 advantages[1].evidence：原引文实际位于第 10 页 6.3 Serving throughput，而非第 11 页；页码已改为 10，引文与原文一致。",
+    "保留 institutions 与 author_affiliations：第 1 页作者行与单位行明确列出四位作者及 Jina AI by Elastic 地址，映射为 explicit，无需改动。",
+    "其余事实性内容（方法、实验数字、限制）均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据事实。"
+  ],
+  "audit_issues": []
+}

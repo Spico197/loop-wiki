@@ -1,0 +1,309 @@
+{
+  "institutions": [
+    "Stellantis"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Thomas Hannagan",
+      "institutions": [
+        "Stellantis"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文分析官方 ImageNet 连续思维机器（CTM）的循环 tick 映射，发现每个 tick 是吸引但强非正规的映射，其状态以一步滞后追随移动的固定点曲线，且注意力查询跨图像打乱仅损失 7% 准确率。",
+  "research_problem": {
+    "text": "CTM 是一种循环网络，通过神经元同步进行预测，并在多领域任务中表现出未解释的涌现思维过程；本文以官方 ImageNet 检查点（不再训练）为对象，追问其内部轨迹究竟是什么对象、由什么驱动。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We report a number of findings about how the CTM classifies images, focusing on ImageNet."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Continuous Thought Machine (Darlow et al., 2025)",
+      "approach": "在 ImageNet-1K 上以 50 tick 预算报告：多数图像十 tick 内过 0.8 确定性阈值、logits 校准良好、最确定 tick 读取优于当前 tick、注意力轨迹出现低频行波。",
+      "limitation": "原文未明确说明该文对内部轨迹的动力学性质（固定点、非正规性、滞后）给出解释；本文称行波等涌现行为“尚未被解释”。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "It has been applied to classification, mazes, parity, sorting and reinforcement learning, and displays emergent behaviour, including low-frequency traveling waves across its neurons, that has not been explained."
+      }
+    },
+    {
+      "work": "固定点定位与线性化（Sussillo and Barak, 2013; Golub and Sussillo, 2018; Maheswaranathan et al., 2019）",
+      "approach": "定位训练后循环网络的固定点并在该处线性化以研究动力学。",
+      "limitation": "本文指出 CTM 的不同在于映射及固定点每个 tick 都被重新定义，因此单次瞬时结构不足以组织整条轨迹。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "9. Discussion",
+        "quote": "What difers in the CTM is that the map, and with it the fixed point, is redefined at every tick."
+      }
+    },
+    {
+      "work": "平衡放大（Murphy and Miller, 2009）与非正规循环（Ganguli et al., 2008; Goldman, 2009; Hennequin et al., 2014; Kerg et al., 2019）",
+      "approach": "在神经回路与训练过的循环网络中研究非正规循环作为瞬态放大与记忆的基底。",
+      "limitation": "原文未明确说明这些工作涉及每 tick 重定义映射的移动固定点曲线；本文将其作为解释框架而非被检验的基线。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "9. Discussion",
+        "quote": "Non-normal recurrence as a substrate for transient amplification and memory has been studied in neural circuits (Ganguli et al., 2008; Murphy and Miller, 2009; Goldman, 2009; Hennequin et al., 2014; Bondanelli and Ostojic, 2020), and built into trained recurrent networks (Kerg et al., 2019); locating and linearizing around the fixed points of a trained network follows Sussillo and Barak (2013); Golub and Sussillo (2018); Maheswaranathan et al."
+      }
+    },
+    {
+      "work": "自适应计算时间循环网络（Graves, 2016）",
+      "approach": "以自适应计算时间实现循环网络的提前停止。",
+      "limitation": "本文指出 CTM 预算固定、无停止机制也无提前退出，因此该机制在 CTM 中未被采用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2. The Continuous Thought Machine",
+        "quote": "T is the thought budget: fixed in advance, identical at training and inference, with no halting mechanism and no early exit."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "冻结记忆上下文 A^t=(K,S^t,A^t)，把一次 tick 化为普通映射 z^{t+1}=f(z^t;A^t)，精确重建（单步复现误差 <10^-6）后迭代求固定点。",
+      "evidence": {
+        "page": 4,
+        "section": "3. An attracting, non-normal fixed-point curve",
+        "quote": "We reconstruct that map exactly (a single reconstructed step reproduces the model’s next state to <10−6) and iterate it: it converges at 3055 of 3072 image–tick pairs from 256 images (residual <10−6; App."
+      }
+    },
+    {
+      "point": "在固定点用自动微分幂迭代读取 Jacobian 的谱半径 ρ(J) 与最大奇异值 σ_max(J)，并以 Banach 定理在适配范数下论证局部唯一吸引。",
+      "evidence": {
+        "page": 4,
+        "section": "3. An attracting, non-normal fixed-point curve",
+        "quote": "By Banach’s theorem, applied in an adapted norm (App. A), the fixed point is locally unique and attracting"
+      }
+    },
+    {
+      "point": "用 Schur 三角化 J=UTU* 计算前馈部分占比（等于 Henrici 非正规偏离度）与反对称占比，并与 Ginibre、条目打乱、随机核心三种零模型比较。",
+      "evidence": {
+        "page": 6,
+        "section": "3. An attracting, non-normal fixed-point curve",
+        "quote": "Schur-triangularizing J = UTU∗, almost the whole operator lives in the strictly upper-triangular, feed-forward part: that fraction — which equals Henrici’s departure from normality — is 0.99, against 0.71 for a Ginibre matrix and 0.93 for the random core (equivalently, the eigenvalues carry 2.0% of ∥J∥2 F , against 14% for the random core), while the antisymmetric part sits at the random- matrix level."
+      }
+    },
+    {
+      "point": "注意力消融：冻结首 tick 查询、跨图像打乱查询、均匀化、完全去掉注意力，并检验用总体平均查询替换与一步预测下一注意力图。",
+      "evidence": {
+        "page": 6,
+        "section": "4. Attention follows a shared schedule",
+        "quote": "Ablations (Table 1): freezing the query at its first-tick value, so the model never advances its schedule, removes 34% of accuracy, and flattening attention removes most of it (−80%); handing each image another image’s query at the matching tick costs only 7% (1000 images)."
+      }
+    },
+    {
+      "point": "线性探针（标准化、128 主成分、多项逻辑回归、5 折交叉验证）在 50 类×50 图上逐 tick 解码类别，并把固定点分解为共享曲线、类偏移与图像残差。",
+      "evidence": {
+        "page": 9,
+        "section": "6. The curve carries class identity",
+        "quote": "At each tick, a linear probe (standardization, 128 principal components, multinomial logistic regression; 5-fold cross-validation) decodes class from each representation."
+      }
+    },
+    {
+      "point": "因果测试：冻结状态只让记忆累积、打乱 tick 顺序、固定 logit 范数，以分离记忆项与状态项对熵下降的贡献。",
+      "evidence": {
+        "page": 11,
+        "section": "7. What the synchronization memory does",
+        "quote": "6), three manipulations separate what the memory does from what the state does."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次把 CTM 的 tick 映射刻画为吸引但强非正规的映射，并给出移动固定点曲线加一步滞后的轨迹图像。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3. An attracting, non-normal fixed-point curve",
+        "quote": "Because the memory changes with every tick, the target moves, and the trajectory is simply the curve these fixed points trace, followed one update behind (Fig."
+      }
+    },
+    {
+      "point": "用固定点相位排序复现了 CTM 作者报告的行波，给出该涌现现象的机制解释。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5. The fixed point curve is a traveling wave",
+        "quote": "Ordering the D neurons by the phase of the fixed-point trajectory z⋆(At) or by their own phase recovers the same traveling wave (Fig."
+      }
+    },
+    {
+      "point": "表明注意力调度基本是跨图像通用的，且下一查询可由共享增量以 R^2=0.98 预测，提升可解释性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The attention schedule along the thought is largely generic: shuffling queries across images at every tick costs only 7% of classification accuracy, while image- independent increments predict the next query with R2 = 0.98 (held out)."
+      }
+    },
+    {
+      "point": "作者声称非正规循环为瞬态放大同时保持稳定动力学提供了合理机制，可在保持状态绑定移动吸引子的同时容纳任务相关变化。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 12,
+        "section": "9. Discussion",
+        "quote": "The attracting yet strongly non-normal maps we uncover provide a plausible mechanism for transient amplification while maintaining stable dynamics, which would enable task-relevant variations while keeping the state tied to a moving attractor."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "官方 ImageNet CTM（D=4096，T=50，ResNet 骨干，L=196 注意力 token），验证子样本每类 1 张共 1000 张。",
+      "result": "完整模型 top-1 0.723（95% 区间 0.695–0.750）。",
+      "evidence": {
+        "page": 19,
+        "section": "Appendix D. Headline numbers",
+        "quote": "quantity value 95% interval n top-1 at tdec (intact) 0.723 0.695–0.750 1000 images top-1, frozen / shuffled query 0.480 / 0.675 0.450–0.511 / 0.646–0.704 1000 images top-1, uniform / no attention 0.145 / 0.001 0.125–0.166 / 0.000–0.003 1000 images ρ(J) at z⋆(median) 0.147 0.139–0.155 3055 pairs (256 images) σmax(J) at z⋆(median) 3.21 3.09–3.35 3055 pairs σmax(J)/ρ(J) per fixed point (median) 23.6 23.0–24.3 3055 pairs distance to z⋆ t−1 after / before one step 3.14 / 33.8 2.82–3.44 / 33.3–34.6 1536 pairs (128 images) attention from shared query (cosine) 0.936 0.934–0.940 400 held-out images nex"
+      }
+    },
+    {
+      "setting": "注意力消融：冻结查询、跨图像打乱查询、均匀注意力、无注意力。",
+      "result": "top-1 分别降至 0.480（−34%）、0.675（−7%）、0.145（−80%）、0.001（−100%）。",
+      "evidence": {
+        "page": 7,
+        "section": "4. Attention follows a shared schedule",
+        "quote": "intact frozen (q1) shuffled (cross-image) uniform no-attention top-1 0.723 0.480 0.675 0.145 0.001 rel."
+      }
+    },
+    {
+      "setting": "256 张图像的 3072 个图像–tick 对，迭代冻结映射求固定点并读 Jacobian。",
+      "result": "3055 对收敛（残差 <10^-6），ρ(J) 中位 0.15（95% 区间 0.14–0.16，最大 0.95），σ_max(J) 中位 3.2（最大 74），比值中位约 24。",
+      "evidence": {
+        "page": 4,
+        "section": "3. An attracting, non-normal fixed-point curve",
+        "quote": "A), and at every one of these fixed points z⋆the Jacobian J, read by autograd power iteration, has spectral radius well below one (ρ(J) = 0.15 median, 95% interval 0.14–0.16, max 0.95)."
+      }
+    },
+    {
+      "setting": "3456 次从随机状态和其他图像状态重启，检验是否存在第二吸引域。",
+      "result": "全部收敛到同一固定点，未发现第二吸引域。",
+      "evidence": {
+        "page": 16,
+        "section": "Appendix A. Method and robustness",
+        "quote": "All 3456 runs converged, and all reached the fixed point obtained from zt (median relative distance 2 × 10−7)."
+      }
+    },
+    {
+      "setting": "128 张图像上比较状态到当前与前一 tick 固定点的距离。",
+      "result": "到 z*_{t−1} 的距离在 k=1 时最小，比到当前固定点小七倍（5.9 对 41.4），滞后方向与固定点自身运动余弦 0.995。",
+      "evidence": {
+        "page": 5,
+        "section": "3. An attracting, non-normal fixed-point curve",
+        "quote": "The state is not on the current fixed point but on the previous one: the mean distance ∥zt −z⋆ t−k∥is minimized at k = 1 and is then seven times smaller than the distance to the current fixed point (5.9 versus 41.4, over 128 images; Fig."
+      }
+    },
+    {
+      "setting": "400 张留出图像上，用总体平均查询替换与一步预测下一注意力图。",
+      "result": "替换后注意力图余弦 0.936；预测下一注意力图余弦 0.996，对照“注意力不变”为 0.948。",
+      "evidence": {
+        "page": 19,
+        "section": "Appendix D. Headline numbers",
+        "quote": "quantity value 95% interval n top-1 at tdec (intact) 0.723 0.695–0.750 1000 images top-1, frozen / shuffled query 0.480 / 0.675 0.450–0.511 / 0.646–0.704 1000 images top-1, uniform / no attention 0.145 / 0.001 0.125–0.166 / 0.000–0.003 1000 images ρ(J) at z⋆(median) 0.147 0.139–0.155 3055 pairs (256 images) σmax(J) at z⋆(median) 3.21 3.09–3.35 3055 pairs σmax(J)/ρ(J) per fixed point (median) 23.6 23.0–24.3 3055 pairs distance to z⋆ t−1 after / before one step 3.14 / 33.8 2.82–3.44 / 33.3–34.6 1536 pairs (128 images) attention from shared query (cosine) 0.936 0.934–0.940 400 held-out images nex"
+      }
+    },
+    {
+      "setting": "50 类×50 张验证图（2500 张），逐 tick 线性探针解码类别。",
+      "result": "固定点在 tick 1 即达 0.82±0.02（50 类，随机 0.02），高于 z^t 与 S_out^t 的 0.79；状态在 t+1 的准确率追踪固定点在 t 的准确率，体现一步滞后。",
+      "evidence": {
+        "page": 9,
+        "section": "6. The curve carries class identity",
+        "quote": "The fixed point leads: 0.82 ± 0.02 at tick 1 (50-way; chance 0.02) against 0.79 ± 0.02 for zt and 0.79 ± 0.03 for St out, and above the token-bank mean of the image features (0.75 ± 0.02)."
+      }
+    },
+    {
+      "setting": "512 张图像上的因果测试：冻结状态、打乱 tick、固定 logit 范数。",
+      "result": "冻结状态后熵继续下降但最终 top-1 从 0.73 崩至 0.28（k=4）或 0.02–0.03（k=10/20）；打乱 tick 不改变最终读出（0.72）；固定范数后熵下降消失。",
+      "evidence": {
+        "page": 11,
+        "section": "7. What the synchronization memory does",
+        "quote": "If the state is held fixed after tick k while the memory keeps accumulating it, entropy keeps falling for k=4 (to 0.022 at tick 50, below the intact 0.047), yet top-1 at the last tick collapses from 0.73 to 0.28; for k=10 or 20 entropy stays roughly level and final top-1 falls to 0.02–0.03."
+      }
+    },
+    {
+      "setting": "MNIST（D=128）与 CIFAR-10（ResNet-9，D=128）小模型对照。",
+      "result": "两者 ρ(J) 约 0.10 与 0.068，但 σ_max(J) 中位 0.49 与 0.36（CIFAR 最大 3.06），为欧氏压缩；冻结/打乱查询准确率变化至多零点几个百分点。",
+      "evidence": {
+        "page": 12,
+        "section": "8. Smaller models",
+        "quote": "frozen shuffled MNIST (D=128) 0.95 0.10 0.49/0.77 0.97 +0% +0% CIFAR (ResNet-9) 0.84 0.068 0.36/3.06 0.90 +0.3% +0.2% ImageNet (D=4096) 0.72 0.15 3.2/74 0.86 −34% −7% No attention program, and a briefly aligned descent."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "未回答是什么决定了固定点轨迹的形状，尤其是产生行波的相位组织。",
+      "evidence": {
+        "page": 13,
+        "section": "9. Discussion",
+        "quote": "Our work, however, leaves open the question of what determines the shape of the fixedpoint trajectory, and in particular the phase organization giving rise to the CTM’s traveling waves."
+      }
+    },
+    {
+      "point": "注意力查询可预测不应被解读为注意力调度驱动固定点曲线；冻结查询时曲线大部分运动仍存在。",
+      "evidence": {
+        "page": 13,
+        "section": "9. Discussion",
+        "quote": "The predictability of attention queries should not be read as evidence that the attention schedule drives the fixed-point curve."
+      }
+    },
+    {
+      "point": "结果限于单一检查点、验证图像子样本与图像分类任务，其他任务是否出现类似动力学尚待检验。",
+      "evidence": {
+        "page": 13,
+        "section": "9. Discussion",
+        "quote": "The results reported here are limited to a single checkpoint, a subsample of validation images, and image classification; it remains to be seen whether similar dynamics arise when the CTM is engaged in other tasks."
+      }
+    },
+    {
+      "point": "平衡放大结构的功能角色仍开放；行波并非由瞬时前馈级联组织。",
+      "evidence": {
+        "page": 9,
+        "section": "5. The fixed point curve is a traveling wave",
+        "quote": "The traveling waves are thus a signature of the moving fixed-point curve, not of the instantaneous feed-forward cascade; the balanced-amplification structure of J stands as a property of the operator whose functional role is left open."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有结论基于官方 ImageNet 检查点且不再训练，未验证从头训练或不同超参下固定点曲线与滞后是否同样成立。",
+    "Wiki 推断：部分分析（材料化 Jacobian、Schur 形式）样本量小（如 60 个固定点、16 张图像），统计结论的稳健性受样本规模限制。",
+    "Wiki 推断：7% 准确率损失与 R^2=0.98 的预测均在 ImageNet 验证子样本上测得，未报告其他数据集或更大规模模型上的复现。",
+    "Wiki 推断：小模型对照仅 MNIST 与 CIFAR-10 两个 D=128 模型，无法据此推断瞬态放大随规模变化的普遍规律。"
+  ],
+  "concepts": [
+    "Continuous Thought Machine",
+    "fixed-point curve",
+    "non-normal dynamics",
+    "balanced amplification",
+    "synchronization memory",
+    "traveling wave"
+  ],
+  "research_questions": [
+    "CTM 在 ImageNet 上的内部 tick 轨迹是什么类型的动力学对象？",
+    "CTM 的注意力调度在多大程度上是图像特定的、在多大程度上是跨图像共享的？",
+    "类别身份如何沿固定点曲线进入并变得可解码？"
+  ],
+  "study_questions": [
+    "为什么冻结记忆上下文后，一次 tick 可以视为普通映射？固定点与 Jacobian 分别刻画了什么？",
+    "谱半径小于 1 与最大奇异值大于 1 同时出现意味着什么？为什么这解释了状态滞后固定点一步？",
+    "如果注意力查询跨图像打乱只损失 7% 准确率，那么图像特定信息主要通过什么途径影响最终分类？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对无误：原文第 1 页明确 Thomas Hannagan 隶属 Stellantis，mapping_status 保持 explicit。",
+    "未发现需要删除或改写的事实性内容：卡片中的数字、引文与结论均可在原文对应页码与章节找到支持。",
+    "related_work 中 Graves (2016) 的 related_paper_id 保留为 1603.08983，与原文参考文献一致。",
+    "wiki_limitations 均标注为 Wiki 推断，未混入原文事实，保持原样。"
+  ],
+  "audit_issues": []
+}

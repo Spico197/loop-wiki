@@ -1,0 +1,339 @@
+{
+  "institutions": [
+    "AXXX",
+    "HSE University",
+    "Applied AI Institute",
+    "LigandPro"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Talgat Daulbaev",
+      "institutions": [
+        "Applied AI Institute",
+        "LigandPro"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ilya Glazkov",
+      "institutions": [
+        "HSE University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Maxim Rakhuba",
+      "institutions": [
+        "HSE University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ivan Oseledets",
+      "institutions": [
+        "AXXX"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "GFPR 把循环推理的状态直接设为每个站点上的类别信念（单纯形积上的场），使任意参数下固定点存在，并在 Sudoku-Extreme、Maze-Hard、S5 与小型语言模型上超过同规模 FPRM 或 GPT-2 基线。",
+  "research_problem": {
+    "text": "循环推理器通过反复施加权重共享映射来花费测试时计算，但当映射定义在无约束潜空间时，小的迭代残差并不保证状态是固定点；本文研究如何让迭代状态本身即预测，从而在架构上保证固定点存在并便于施加任务结构约束。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "REASONING ON THE SIMPLEX: GEOMETRIC FIXED-POINT MODELS Talgat Daulbaev3,4,∗ Ilya Glazkov2,∗ Maxim Rakhuba2 Ivan Oseledets1 1AXXX 2HSE University 3Applied AI Institute 4LigandPro ∗Equal contribution ABSTRACT Looped reasoners spend test-time compute by iterating a weight-tied map, but a small residual does not mean the state is a fixed point when that map lives in unconstrained latent space."
+    }
+  },
+  "related_work": [
+    {
+      "work": "FPRM (Fixed-Point Reasoners)",
+      "approach": "在自由潜变量 y∈R^d 上迭代阻尼 Picard 步，用相对迭代残差小作为停止条件，并借助 pre-norm、残差缩放与衰减步长鼓励收缩。",
+      "limitation": "作者实测其公开 Sudoku 检查点的停止状态并非固定点：1000 个测试谜题中 89% 被解出，但没有一个停止状态的相对 RMS 残差低于 10^-3（中位数 3.1×10^-2）；禁用停止后 8000 步，75% 的谜题上探测到局部扩张。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.18206",
+      "evidence": {
+        "page": 3,
+        "section": "2 Background: Looped Reasoning as Fixed-Point Iteration",
+        "quote": "On 1000 held-out Sudoku-Extreme puzzles, 89% are solved, yet no halted state has relative RMS residual below 10−3 (median 3.1 × 10−2)."
+      }
+    },
+    {
+      "work": "TRM / HRM 式 ACT 或步数上限停止",
+      "approach": "用自适应计算时间（ACT）或固定步数上限决定何时停止循环。",
+      "limitation": "停止准则不保证迭代到达映射的固定点；本文将其与 FPRM 的残差停止并列视为缺乏固定点保证的循环推理方式。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background: Looped Reasoning as Fixed-Point Iteration",
+        "quote": "FPRM (Movahedi et al., 2026) halts on a small relative iterate residual with decaying step size; TRM and HRM use ACT or a step cap (Graves, 2016; Wang et al., 2025; Jolicoeur-Martineau, 2025); DEQs solve for u⋆implicitly (Bai et al., 2019)."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "把无限深权重共享堆叠视为 z=f_θ(z;x) 的根，并在该根处隐式微分。",
+      "limitation": "状态仍是 R^d 中的向量，固定点不由架构保证；FPRM 与 EqR 沿用该思路作为推理过程本身，但同样缺少架构层面的固定点存在性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 8,
+        "section": "5 Related Work",
+        "quote": "In both, the state remains a vector in Rd; a fixed point is not guaranteed by the architecture."
+      }
+    },
+    {
+      "work": "经典图神经网络（Scarselli et al., 2009）",
+      "approach": "在图上的循环状态转移被约束为收缩映射，以保证唯一固定点，再用单独的解码头解码。",
+      "limitation": "需要收缩性约束，且输出仍需独立读出头，状态本身不是预测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "5 Related Work",
+        "quote": "Classic graph neural nets do the same on a graph, but they constrain the transition to be a contraction so the fixed point is unique, and they still decode with a separate head (Scarselli et al., 2009)."
+      }
+    },
+    {
+      "work": "Universal Transformer / Looped Transformers",
+      "approach": "在深度上共享一个块，可配合 ACT 停止；Looped Transformer 在未共享的前奏与尾声之间放置共享核心，每步重新注入输入并在测试时提高循环次数。",
+      "limitation": "迭代对象是自由潜变量，最后由解码头把末状态转成符号，状态本身不是可读预测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 8,
+        "section": "5 Related Work",
+        "quote": "The iterate in these models is a free latent, and a head turns the last state into symbols."
+      }
+    },
+    {
+      "work": "Chain-of-Thought 推理",
+      "approach": "在给出最终答案前生成更长的思维链文本，以增加测试时计算。",
+      "limitation": "把计算绑定到自回归文本，延迟随每个 token 增长，且没有可施加局部约束的网格状状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "That works well on many open- ended math and logic prompts, but chain-of-thought reasoning is not always the right interface: it ties computation to autoregressive text, grows latency with every token, and offers no grid-shaped state on which to enforce local constraints (Wang et al., 2025)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "信念状态：每个站点 i 持有对 K 个输出符号与 A 个辅助坐标的概率向量 p_i，状态是单纯形积；给定站点（如 Sudoku 线索）被固定为 one-hot，答案取输出块的 arg max。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Belief state and update",
+        "quote": ", pn), where each pi is a probability vector over K output symbols and A auxiliary coordinates."
+      }
+    },
+    {
+      "point": "阻尼 Picard 更新：F_θ(p;x)=Π_x(softmax(f_θ(W_in p+Enc(x))))，T_β(p)=(1-β)p+βF_θ(p;x)；由于 T_β 是紧凸集 P_x 到自身的连续自映射，由 Brouwer 定理对任意 θ、x、β 固定点存在。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Belief state and update",
+        "quote": "Since Px is nonempty, compact, and convex and Tβ maps it continuously into itself, a fixed point exists for every θ, x, and β ∈(0, 1] (section 2)."
+      }
+    },
+    {
+      "point": "训练采用两阶段展开：先无梯度地运行至多 D 步并在批内所有谜题的逐站点 TV 步长连续两步低于容差时提前停止，再从末状态 p^(0) 微分 m 步尾部；损失为自由站点交叉熵、辅助质量惩罚与一步残差项之和。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Training and inference",
+        "quote": "A first rollout of at most D steps runs without gradients and stops early once every puzzle in the batch has a per- site TV step below a tolerance for two consecutive steps."
+      }
+    },
+    {
+      "point": "训练对齐推理轨迹：交叉熵取自与推理相同起点（均匀状态，或以 0.25 概率从随机 Dirichlet 状态）的 rollout 末端，使梯度作用于推理实际访问的状态；Sudoku 上 D 每批从重尾分布重抽，迫使答案在短、长 rollout 下都保持。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Training and inference",
+        "quote": "Training aligns Fθ with that trajectory: the cross-entropy is taken at the end of a rollout from the same start, so gradients act on the states that inference actually visits rather than on equilibria it may never approach."
+      }
+    },
+    {
+      "point": "任务特定凸约束：用紧凑凸松弛 C(x) 与 Fenchel–Young 损失，结构化映射 Ψ_C(x) 作为 softmax 的结构化类比；Sudoku 用一致性多面体，Maze 用单位流多面体，S5 用双随机矩阵状态并在每步施加结构化更新。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 Task-specific convex constraints",
+        "quote": "We encode global task structure by a compact convex relaxation C(x): a terminal structured readout for Sudoku and Maze-Hard, and the recurrent state for S5."
+      }
+    },
+    {
+      "point": "语言模型：站点 t 持有词表上的信念 p_t，一个 Picard 步即一次因果前向；开放生成使用 wavefront decode，交替 Picard 步与提交，窗口内站点用温度锐化后的软嵌入。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Language models: wavefront decode",
+        "quote": "Open-ended generation therefore alternates Picard steps with commits, and we use wavefront decode for it."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "架构保证固定点存在：状态位于紧凸的单纯形积中，更新为连续自映射，Brouwer 定理给出对任意参数的固定点存在性，无需收缩性假设。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Belief state and update",
+        "quote": "Since Px is nonempty, compact, and convex and Tβ maps it continuously into itself, a fixed point exists for every θ, x, and β ∈(0, 1] (section 2)."
+      }
+    },
+    {
+      "point": "中间状态即可读为预测：arg max 就是当前答案，残差直接度量预测移动量，正确解是状态空间顶点，任务约束可施加在中间状态上。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Belief state and update",
+        "quote": "What the simplex adds is that every intermediate state is itself a prediction."
+      }
+    },
+    {
+      "point": "同规模下超过 FPRM：约 7M 参数在 Sudoku-Extreme 达 95.1%（FPRM 94.2%），Maze-Hard 达 92.0%（FPRM 87.0%），S5 长度 128 达 100.0%（FPRM 98.8%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Results",
+        "quote": "On Sudoku-Extreme, GFPR solves 95.1% of the 422,786 test puzzles (96.9% of cells) from a single trajectory, above FPRM (94.2%) and the other single-trajectory models at 5–7M parameters."
+      }
+    },
+    {
+      "point": "结构化约束在信息量大的松弛上带来提升：Maze-Hard 的单位流读出把精确匹配从 92.0% 提高到 96.0%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Results",
+        "quote": "The constrained models of section 3.4 help most on Maze-Hard, where the unit-flow polytope raises exact match from 92.0% to 96.0%."
+      }
+    },
+    {
+      "point": "201M 单纯形语言模型在 24 个 Picard 步时于四个零样本多选题上超过 GPT-2 small，并在 ARC-Easy 上超过 GPT-2 medium。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 Language-model results",
+        "quote": "GFPR-LM, Picard steps K Task GPT-2 S GPT-2 M 1 8 16 24 ARC-Easy 44.2 49.2 32.0 28.4 49.5 51.9 SciQ 72.5 75.3 37.4 32.9 76.1 74.4 PIQA 62.4 66.9 55.6 53.8 62.8 63.1 HellaSwag 31.2 39.5 27.8 26.0 32.2 33.2 LM is above GPT-2 small on all four tasks and above GPT-2 medium on ARC-Easy; it remains below GPT-2 medium on SciQ, PIQA, and HellaSwag."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sudoku-Extreme：9×9 唯一解难题，1000 谜题训练加对称增广；在 422,786 个公开测试谜题上单轨迹评估，β=0.7，至多 35,000 步；基线 HRM、TRM、EqR、FPRM。",
+      "result": "GFPR 精确匹配 95.1%、单元格 96.9%；带约束版本 95.0%；FPRM 94.2%，EqR 93.0%（128 次重启时可达 99.8%）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Results",
+        "quote": "On Sudoku-Extreme, GFPR solves 95.1% of the 422,786 test puzzles (96.9% of cells) from a single trajectory, above FPRM (94.2%) and the other single-trajectory models at 5–7M parameters."
+      }
+    },
+    {
+      "setting": "Maze-Hard：30×30、最短路径长于 110 步的迷宫，1000 训练/1000 测试；预测 BFS 父指针方向，1024 步、β=0.3；使用二面体增广。",
+      "result": "GFPR 精确匹配 92.0%，单元格父指针正确率 99.67%，99.7% 的父场可回溯出连通路线；带单位流约束达 96.0%；FPRM 87.0%。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Results",
+        "quote": "On Maze-Hard, GFPR solves 92.0% of the 1,000 test mazes, compared with 87.0% for FPRM."
+      }
+    },
+    {
+      "setting": "S5 状态跟踪：训练序列至多 32 次置换，测试长度 128（320 有效层），单种子；基线 TRM、TRM+因果卷积、FPRM。",
+      "result": "GFPR 5.6M 模型序列准确率 100.0%，softmax 与 α-entmax 约束变体均为 100.0%；FPRM 98.8%，TRM 39.4%，TRM+因果卷积 97.2%；平均 81 步达到 TV 容差（上限 256）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Results",
+        "quote": "GFPR, a 5.6M product- of-simplices model and a single seed, reaches 100.0% sequence accuracy on the 1,000 test sequences, which implies final-state accuracy."
+      }
+    },
+    {
+      "setting": "语言模型：201M 参数（宽 2048、16 头、两个权重共享块、词表 16,384+16 辅助坐标、上下文 512），FineWeb-Edu 6B token 训练；零样本下一 token 对数似然评分 ARC-Easy、SciQ、PIQA、HellaSwag；对比 GPT-2 small/medium。",
+      "result": "K=24 时 ARC-Easy 51.9、SciQ 74.4、PIQA 63.1、HellaSwag 33.2，四项均高于 GPT-2 small（44.2/72.5/62.4/31.2），ARC-Easy 高于 GPT-2 medium（49.2）；K=1 时各项均低；留出验证困惑度 18.9。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Language-model results",
+        "quote": "Twenty-four steps, the depth used in training, raise ARC-Easy from 32.0% to 51.9%, SciQ from 37.4% to 74.4%, PIQA from 55.6% to 63.1%, and HellaSwag from 27.8% to 33.2%."
+      }
+    },
+    {
+      "setting": "FPRM 停止状态诊断：公开 Sudoku 检查点、作者循环（相对残差阈值 0.1、停滞时步长乘 0.997），1000 个留出谜题；另在 128 个谜题上禁用停止跑 8000 步做局部放大探测。",
+      "result": "89% 谜题被解出但无停止状态残差低于 10^-3（中位数 3.1×10^-2）；8000 步后 75% 谜题上探测值大于 1；作者声明未用 Arnoldi 交叉验证该比例，仅作为局部扩张诊断。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Background: Looped Reasoning as Fixed-Point Iteration",
+        "quote": "With halting disabled for 8000 steps, the same probe with Kpi=10 still reports ∥JF v∥> 1 on 75% of 128 held-out puzzles (supplementary material); we have not cross-checked that fraction with Arnoldi, so it is a diagnostic of local expansion under the probe rather than a population claim that ρ(JF ) > 1."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "基线数字为引用而非在匹配训练配方与推理预算下重跑，因此无法分离状态空间本身带来的增益份额。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion",
+        "quote": "The baselines are quoted rather than re-run under a matched training recipe and inference budget, so the share of the gain due to the state space is not isolated."
+      }
+    },
+    {
+      "point": "语言模型比较未做计算量匹配，且评分的是答案似然而非生成文本；实验规模小（一个 201M 模型、6B token、四个基准），作者视作概念验证。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion",
+        "quote": "The language-model comparison is not compute- matched and scores likelihoods rather than generated text."
+      }
+    },
+    {
+      "point": "少数 Sudoku 谜题收敛到稳定但错误的网格；训练 rollout 仅数十步而测试预算可达 35,000 步，超出训练视野的行为属于外推。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Training and inference",
+        "quote": "Training rollouts are tens of steps long (mean D ≈32 on Sudoku), while test budgets reach 35,000 steps, so behavior beyond the training horizon is extrapolation; a few held-out Sudoku puzzles settle to a stable but incorrect grid."
+      }
+    },
+    {
+      "point": "训练不保证测试时收敛；固定点存在性只保证存在，不保证唯一或从均匀起点可达，到达哪个平衡点由训练决定。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Training and inference",
+        "quote": "None of this certifies convergence at test time."
+      }
+    },
+    {
+      "point": "Sudoku 一致性多面体读出仅与普通单纯形积持平（94.99% 对 94.95%），尚未带来提升。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Results",
+        "quote": "On Sudoku, with α = 1.75, the consistency polytope scores 94.99% against 94.95% for plain GFPR on the same 23,680 random test puzzles, so it matches but does not yet improve on the product of simplices."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：语言模型实验仅覆盖一个 201M 模型、6B token 与四个似然型多选题基准，未验证更大规模或生成式任务上的表现。",
+    "Wiki 推断：S5 结果来自单种子，且训练长度至多 32、测试长度 128，长度泛化结论的统计稳健性有限。",
+    "Wiki 推断：Maze-Hard 上 GFPR 使用二面体增广而 FPRM 未使用，表格对比混合了训练配方差异，不能单独归因于状态空间。",
+    "Wiki 推断：结构化约束仅在 Maze-Hard 上显示明确增益，Sudoku 上持平，S5 上与无约束版本同为 100%，约束的普适收益尚未确立。"
+  ],
+  "concepts": [
+    "Geometric Fixed-Point Reasoning",
+    "product of simplices",
+    "damped Picard iteration",
+    "Brouwer fixed-point theorem",
+    "Fenchel-Young loss",
+    "wavefront decode"
+  ],
+  "research_questions": [
+    "如何设计循环推理器的状态空间，使固定点存在性由架构保证而非依赖收缩性假设？",
+    "把迭代状态直接设为类别信念场，能否在经典结构化推理任务上超过同规模潜空间循环模型？",
+    "同一信念状态更新能否扩展到语言建模，并通过迭代步数获得质量提升？"
+  ],
+  "study_questions": [
+    "GFPR 的状态为什么放在单纯形积上，而不是无约束的 R^d 潜向量？这对固定点存在性和可解释性分别意味着什么？",
+    "训练时为什么要从与推理相同的起点展开、并随机化 rollout 深度 D？如果只在收敛后的状态上计算损失会有什么问题？",
+    "论文如何诊断 FPRM 的停止状态不是固定点？该诊断的证据强度有哪些作者自己承认的边界？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Daulbaev: Applied AI Institute, LigandPro；Glazkov/Rakhuba: HSE University；Oseledets: AXXX），未作改动。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在原文对应页/节找到。",
+    "FPRM 诊断中“75% 的谜题上探测到局部扩张”已按原文限定为探测诊断（作者声明未用 Arnoldi 交叉验证），卡片表述与原文一致。",
+    "语言模型优势“超过 GPT-2 small/medium”已按原文限定为四个零样本多选题与 ARC-Easy，卡片表述与原文一致。"
+  ],
+  "audit_issues": []
+}

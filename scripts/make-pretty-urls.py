@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "site" / "public"
-EXPECTED_PAPERS = 151
+EXPECTED_PAPERS = len(list((ROOT / "Papers").glob("*.md")))
 
 
 def make_pretty_urls() -> int:

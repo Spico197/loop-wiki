@@ -1,0 +1,323 @@
+{
+  "institutions": [
+    "Institute of Foundation Models",
+    "USC",
+    "CMU"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Benhao Huang",
+      "institutions": [
+        "Institute of Foundation Models",
+        "CMU"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chufan Shi",
+      "institutions": [
+        "Institute of Foundation Models",
+        "USC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Junlin Chen",
+      "institutions": [
+        "Institute of Foundation Models"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shicheng Wen",
+      "institutions": [
+        "Institute of Foundation Models",
+        "USC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhengzhong Liu",
+      "institutions": [
+        "Institute of Foundation Models"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Eric Xing",
+      "institutions": [
+        "Institute of Foundation Models"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xuezhe Ma",
+      "institutions": [
+        "Institute of Foundation Models",
+        "USC"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "论文主张当循环语言模型的循环状态接近不动点时，端点可替代整条轨迹，从而支持截断反传、终端 KV 共享、蒸馏预填充与复用 rollout 状态的 RL 更新，并通过学习深度先验与正交输入注入塑造这些不动点。",
+  "research_problem": {
+    "text": "循环语言模型每次循环都会在训练、解码、预填充和强化学习中增加成本；论文研究不动点能否解释并削减这些随深度增长的成本，以及如何通过训练塑造不动点使这些捷径成立。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "In typical implementations, every loop adds cost: activations to store during training, keys and values (KV) to cache during decoding, compute to prefill each prompt, and a replay to score each rollout during reinforcement learning (RL)."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Huginn 的固定宽深度先验",
+      "approach": "使用固定的 Poisson log-normal 深度分布进行训练，以支持终端 KV 共享。",
+      "limitation": "固定宽先验虽支持共享，但在目标深度上稀释监督，超过共享所需。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "A model trained at a single depth predicts best there but breaks KV sharing; Huginn’s fixed broad prior [2] supports sharing but dilutes supervision at the target depth more than sharing requires."
+      }
+    },
+    {
+      "work": "固定深度训练",
+      "approach": "在单一深度 R=5 上训练循环模型。",
+      "limitation": "固定深度训练破坏 KV 共享；在 1.6B 上共享使 GSM8K 准确率从 50.6 降到 21.2。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Fixed-depth training with full backpropagation through time does not; at 1.6B, sharing drops its GSM8K accuracy from 50.6 to 21.2."
+      }
+    },
+    {
+      "work": "Ouro 与 RL-Halting 的熵正则深度分布",
+      "approach": "从循环状态学习熵正则化的深度分布或退出门。",
+      "limitation": "每个训练步都展开到最大深度，且不针对不动点塑造。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 14,
+        "section": "6 Related Work",
+        "quote": "Closest to ours, Ouro [5] and RL-Halting [51] learn entropy-regularized depth distributions from the recurrent state, but they unroll every training step to the maximum depth and do not target fixed-point shaping (Appendix E.1)."
+      }
+    },
+    {
+      "work": "Parcae 的输入注入",
+      "approach": "通过强制收缩性来稳定训练，在循环核心入口注入输入。",
+      "limitation": "未约束携带状态沿输入方向的分量，该分量可能放大或抵消注入。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 14,
+        "section": "6 Related Work",
+        "quote": "We further observe that the carried-over state can have a component along the injected input; OrthoInj projects it out so every recurrence receives the input intact (Appendix E.2)."
+      }
+    },
+    {
+      "work": "隐式模型的不动点复用",
+      "approach": "DEQ-Flow、StreamDEQ 等用前一帧或前一时间步的不动点热启动新输入的前向求解。",
+      "limitation": "复用状态仅用于初始化新的前向求解，而非在 RL 的 rollout 与策略更新两遍之间传递状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 47,
+        "section": "E.4 Fixed-Point Reuse",
+        "quote": "In each case, the reused state initializes a new forward solve. Rollout-state reuse (Section 3.1) instead carries states between the two passes that RL makes over the same tokens, rollout and the policy update."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "截断反传（TBPTT）：只对最后 b 次循环反传，其梯度在访问状态收敛到不动点时逼近不动点梯度，无需隐式梯度的预热阶段。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Training: Endpoint Gradients",
+        "quote": "TBPTT is therefore as stable as full BPTT early in training and recovers the fixed-point gradient once fixed points form, using a single estimator with no warm-up phase or switch."
+      }
+    },
+    {
+      "point": "终端 KV 共享：解码时每个前缀 token 只保留其终端 KV，后续所有循环都读取该终端 bank，从而消除 KV 缓存随循环深度的线性增长。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Inference: Endpoint Caching and Distillation",
+        "quote": "Terminal KV sharing removes this growth: each prefix token keeps only its terminal KV, and every recurrence of later tokens attends to it (Figure 3b).2 This requires a model that predicts well from terminal context."
+      }
+    },
+    {
+      "point": "学习深度先验：从预测反馈学习训练深度分布，并加入熵项保持分布足够宽以支持终端 KV 共享；先验从 PLN-5 初始化，深度上限 64。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 Learning the Depth Prior",
+        "quote": "Both learned priors start from PLN-5 and cap depth at Rmax = 64."
+      }
+    },
+    {
+      "point": "正交输入注入（OrthoInj）：将携带状态投影到与注入输入 q_t 正交的子空间后再加 q_t，使每次循环沿 q_t 的分量恒为 q_t，正交部分自由演化。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Input Injection",
+        "quote": "(8) For qt ̸= 0 and ϵ = 0, the component of ζr t along qt is exactly qt at every recurrence, including at a fixed point, while the orthogonal part evolves freely; the stabilizer ϵ > 0 makes this approximate."
+      }
+    },
+    {
+      "point": "RL rollout 状态复用：保存 rollout 期间的端点状态，更新时只在该端点做一次循环并用截断 Neumann 级数（Neumann-(b−1)）计算梯度，更新成本与循环深度 R 无关。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Training: Endpoint Gradients",
+        "quote": "Reuse applies the recurrent block once at zR and evaluates the right side of equation (2) by looping the backward pass b −1 times over that one recorded recurrence, v ←g + J⊤ R v (Neumann-(b −1), Algorithm 1)."
+      }
+    },
+    {
+      "point": "蒸馏预填充：将学习先验模型蒸馏为两块的、从教师循环核心初始化的非循环学生，学生直接预测不动点以替代预填充循环，解码仍用教师。",
+      "evidence": {
+        "page": 12,
+        "section": "5.5 Distilled Prefill",
+        "quote": "5.5 Distilled Prefill We distill the S, M, and L learned-prior models of Section 5.2 into two-block students initialized from the teacher’s recurrent core (Section 3.2) and trained on 1/4 of the teacher’s pretraining tokens."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "学习深度先验在终端 KV 共享下相对 Huginn 固定 PLN-5 降低验证困惑度 0.7–1.8%，训练 FLOPs 最多增加 1.6%，并在每个规模上提高下游平均。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 Learning the Depth Prior",
+        "quote": "With terminal KV sharing, it lowers validation PPL relative to Fixed PLN-5 by 0.7–1.8%, for at most 1.6% more training FLOPs."
+      }
+    },
+    {
+      "point": "在 1.6B 参数下，学习先验配合 3× 更小的 KV 缓存可匹配固定深度训练全缓存的 downstream 平均。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "With tolerant fixed points, sharing cuts the KV cache 3× at five recurrences, keeping the entropy-regularized learned-prior models within 0.4 points of their full-cache downstream average."
+      }
+    },
+    {
+      "point": "OrthoInj 相对最强注入基线 Parcae，在 100M 到 1.6B 上训练损失更低，验证困惑度降低 0.3–1.4%，下游平均更高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "OrthoInj improves on the strongest injection baseline, Parcae’s (Section 5.3). From 100M to 1.6B, it trains to a lower loss, lowers validation perplexity by 0.3–1.4%, and raises the downstream average."
+      }
+    },
+    {
+      "point": "复用 rollout 状态使每次 RL 更新的打分与反传时间相对全 BPTT 约减半（GSM8K 1.99×、MBPP+ 2.02×），GSM8K pass@1 与全 BPTT 差距在运行间波动范围内。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "5.4 Reinforcement Learning",
+        "quote": "Reuse with Neumann-4 cuts scoring and backward time by 1.99× on GSM8K and 2.02× on MBPP+ (Table 4)."
+      }
+    },
+    {
+      "point": "蒸馏预填充在 8K 提示上最多快 1.79×，下游平均落后教师 1.0–4.5 分；在匹配延迟下比教师提前停止预填充高 0.5–0.9 分。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "5.5 Distilled Prefill",
+        "quote": "At matched latency, it edges out stopping the teacher early: it is 1–4% faster than teacher prefill at R = 2 and 0.5–0.9 points higher on the downstream average."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 100M（21.5B tokens）、400M（85.9B tokens）、1.6B（343.6B tokens）三个规模上，比较固定深度 R=5、Huginn 固定 PLN-5、学习先验（含/不含熵项），评估终端 KV 共享下的验证困惑度与下游任务。",
+      "result": "固定深度训练在共享下困惑度最高且 GSM8K 准确率减半；学习先验在共享下优于 PLN-5，熵项在 L 规模关键：去掉后 GSM8K 从 47.92 降到 36.47。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 Learning the Depth Prior",
+        "quote": "The entropy term is essential at L: without it, GSM8K drops from 47.92 to 36.47."
+      }
+    },
+    {
+      "setting": "在 1.6B 模型上做 GSM8K 与 MBPP+ 的 RL 后训练，比较全 BPTT、重计算+Neumann-4、复用+Neumann-4、复用+Neumann-3 的准确率与更新时间。",
+      "result": "四种方法都把 GSM8K pass@1 从 40.6% 提到 60–63%，MBPP+ 从 30.9% 提到 37–41%；复用+Neumann-4 的更新时间为 1.39s（GSM8K）和 0.51s（MBPP+），全 BPTT 为 2.77s 和 1.03s。",
+      "evidence": {
+        "page": 12,
+        "section": "5.4 Reinforcement Learning",
+        "quote": "All four methods raise GSM8K pass@1 from 40.6% to 60–63% and MBPP+ pass@1 from 30.9% to 37–41%."
+      }
+    },
+    {
+      "setting": "将 S/M/L 学习先验模型蒸馏为两块学生，在教师 1/4 预训练 token 上训练，比较 8K 提示上的预填充延迟与下游平均。",
+      "result": "蒸馏预填充比教师快 1.5–1.8×，下游平均落后 1.0（S）、2.3（M）、4.5（L）分；预填充收益在 R=3 后饱和。",
+      "evidence": {
+        "page": 12,
+        "section": "5.5 Distilled Prefill",
+        "quote": "On 8K prompts, it trails the teacher’s downstream average by 1.0 (S), 2.3 (M), and 4.5 (L) points (Table 5)."
+      }
+    },
+    {
+      "setting": "在 400M 规模上消融熵系数 λ_H ∈ {0, 0.01, 0.05, 0.1}，观察深度分布与共享惩罚。",
+      "result": "λ_H 升高时平均深度保持约 5，p_φ(5) 从 67.4% 降到 14.0%；共享惩罚从 +0.955% 降到 −0.224%。",
+      "evidence": {
+        "page": 27,
+        "section": "C.1 Depth-Prior Learning and Test-Time Scaling",
+        "quote": "As λH rises, the mean depth stays near five while pϕ(5) falls from 67.4% to 14.0% (Table 10)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "模型最大 1.6B 参数，每个配置仅一个随机种子，消融未穷尽设计空间；更大规模与其他模型配置未测试，实际应用可行性需进一步研究。",
+      "evidence": {
+        "page": 14,
+        "section": "7 Discussion and Conclusion",
+        "quote": "We train models of up to 1.6B parameters with one seed per configuration, and our ablations do not exhaust the design space. Larger scales and other model configurations remain untested, and the feasibility of these techniques in real-world applications needs further study."
+      }
+    },
+    {
+      "point": "蒸馏预填充与教师的下游差距随规模增大，作者将更好的蒸馏目标、学生架构与蒸馏 token 预算分配留作未来工作。",
+      "evidence": {
+        "page": 12,
+        "section": "5.5 Distilled Prefill",
+        "quote": "Better distillation objectives, student architectures such as mixture-of-experts layers, and the allocation of the distillation token budget could widen this margin and close the growing gap to the full teacher; we leave them to future work."
+      }
+    },
+    {
+      "point": "RL 中复用状态虽加速更新，但 rollout 生成仍占训练时间的大部分，端到端未必更快。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Training: Endpoint Gradients",
+        "quote": "The update cost and memory of reuse are thus independent of R, though rollout generation still takes most of the training time (Section 5.4)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖最高 1.6B 参数、单一随机种子，结论向更大规模或不同架构的外推需谨慎。",
+    "Wiki 推断：蒸馏预填充的精度损失随规模增大（S 1.0 分到 L 4.5 分），在大模型上该捷径的收益—代价平衡尚未验证。",
+    "Wiki 推断：终端 KV 共享与 rollout 状态复用的有效性依赖模型确实收敛到不动点，论文未在长形式推理或非收敛模型上系统评估。"
+  ],
+  "concepts": [
+    "looped language models",
+    "fixed points",
+    "truncated backpropagation through time",
+    "terminal KV sharing",
+    "learned depth prior",
+    "orthogonal input injection"
+  ],
+  "research_questions": [
+    "不动点能否解释并削减循环语言模型在训练、解码、预填充和 RL 中的深度相关成本？",
+    "如何通过深度先验与输入注入的训练选择来塑造不动点，使终端 KV 共享与状态复用几乎无损？",
+    "学习深度先验与正交输入注入在不同模型规模上是否一致优于固定先验和已有注入方案？"
+  ],
+  "study_questions": [
+    "什么是不动点，为什么循环状态接近不动点后端点可以替代整条轨迹？",
+    "截断反传、终端 KV 共享、蒸馏预填充和 rollout 状态复用分别利用了不动点的哪个性质？",
+    "学习深度先验中的熵项为什么对终端 KV 共享至关重要？去掉它会发生什么？"
+  ],
+  "audit_notes": [
+    "程序预审指出 experiments[3].evidence 的 quote 未能在第 29 页验证；经核对原文第 29 页确实包含该句（“As λ_H rises, the mean depth stays near five while pφ(5) falls from 67.4% to 14.0% (Table 10).”），故保留该 evidence，未作事实性修改。",
+    "作者单位映射经核对第 1 页作者标注（‡ Institute of Foundation Models, † USC, ∗ CMU）与卡片一致，未发现需修正的映射。",
+    "未发现其他无法由原文支持的事实性内容；未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

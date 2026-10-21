@@ -1,0 +1,325 @@
+{
+  "institutions": [
+    "Princeton University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zachary Teed",
+      "institutions": [
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jia Deng",
+      "institutions": [
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RAFT 用全对相关体与权重共享的循环更新算子，在单一高分辨率流场上迭代精化光流，在 Sintel 与 KITTI 上取得当时最优精度并具备强跨数据集泛化与高效率。",
+  "research_problem": {
+    "text": "光流估计长期被视为手工优化问题，难以设计对快速运动、遮挡、运动模糊与无纹理表面鲁棒的优化目标；深度学习方法虽更快，但关键问题在于设计更有效、更易训练且泛化更好的架构。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "A key question for further research is designing efective architectures that perform better, train more easily and generalize well to novel scenes."
+    }
+  },
+  "related_work": [
+    {
+      "work": "传统能量最小化/变分光流（Horn-Schunck、Black-Anandan、TV-L1 等）",
+      "approach": "定义数据项与正则项之间的权衡，用一阶泰勒近似数据项并做梯度迭代，配合由粗到细金字塔处理大位移。",
+      "limitation": "一阶泰勒近似只适合小位移；由粗到细策略可能漏掉小而快速运动的物体，且难以从早期错误中恢复。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "But this coarse-to-fine strategy may miss small fast-moving objects and have dificulty recovering from early mistakes."
+      }
+    },
+    {
+      "work": "离散优化/全局优化光流（Menze 等、Chen 等、DCFlow）",
+      "approach": "在全局目标下做离散优化，DCFlow 用神经网络特征描述子构建 4D 代价体并用半全局匹配（SGM）处理。",
+      "limitation": "DCFlow 的代价体处理不可微，只能用嵌入损失训练特征，无法直接以最终光流误差端到端训练。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "In contrast, DCFlow requires their network to be trained using an embedding loss between pixels; it cannot be trained directly on optical flow because their cost volume processing is not diferentiable."
+      }
+    },
+    {
+      "work": "直接预测光流与迭代精化方法（FlowNet2、SpyNet、PWC-Net、LiteFlowNet、VCN 等）",
+      "approach": "用由粗到细金字塔做迭代精化，逐级上采样并修正光流。",
+      "limitation": "迭代之间不共享权重，因此只能做固定次数的迭代；且由粗到细级联存在粗层错误难恢复、漏检小快速物体、训练迭代次数多等问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "The main diference of these approaches from ours is that they do not share weights between iterations."
+      }
+    },
+    {
+      "work": "IRR（Iterative Residual Refinement）",
+      "approach": "以 FlowNetS 或 PWC-Net 作为循环单元，在精化网络之间共享权重。",
+      "limitation": "用 FlowNetS 时受 38M 参数规模限制且最多 5 次迭代；用 PWC-Net 时迭代次数受金字塔层数限制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "When using FlowNetS, it is limited by the size of the network (38M parameters) and is only applied up to 5 iterations."
+      }
+    },
+    {
+      "work": "Devon",
+      "approach": "不做 warping 地构建代价体，并在固定分辨率上更新。",
+      "limitation": "没有任何循环单元；大位移靠空洞代价体处理，而非多分辨率池化相关体。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "2 Related Work",
+        "quote": "However, Devon does not have any recurrent unit."
+      }
+    },
+    {
+      "work": "TrellisNet 与 Deep Equilibrium Models (DEQ)",
+      "approach": "TrellisNet 在大量层上共享深度权重；DEQ 通过直接求解不动点模拟无限层。",
+      "limitation": "二者面向序列建模任务设计，并非为光流而设；RAFT 仅借用大量权重共享单元的核心思想。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1810.06682",
+      "evidence": {
+        "page": 5,
+        "section": "2 Related Work",
+        "quote": "TrellisNet and DEQ were designed for sequence modeling tasks, but we adopt the core idea of using a large number of weight-tied units."
+      }
+    },
+    {
+      "work": "学习优化/展开优化网络（Adler 等、TVNet 等）",
+      "approach": "把优化问题嵌入网络，通过网络预测优化参数并对求解器反传，或把一阶算法展开为计算图。",
+      "limitation": "这类技术受限于目标函数必须易于定义；TVNet 直接基于亮度梯度而非学习特征，在 Sintel 等困难数据集上精度受限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "2 Related Work",
+        "quote": "However, TVNet operates directly based on intensity gradients instead of learned features, which limits the achievable accuracy on challenging datasets such as Sintel."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "特征提取：卷积特征编码器对两帧输出 1/8 分辨率、D=256 的稠密特征；另用结构相同的上下文网络只从第一帧提取特征，二者只需计算一次。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 Feature Extraction",
+        "quote": "The feature encoder consists of 6 residual blocks, 2 at 1/2 resolution, 2 at 1/4 resolution, and 2 at 1/8 resolution (more details in the supplemental material)."
+      }
+    },
+    {
+      "point": "全对相关体：对所有像素对做点积得到 4D 相关体，可写成一次矩阵乘法；再对后两维做核 1/2/4/8 的平均池化得到 4 层金字塔，保留前两维以维持高分辨率信息。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Computing Visual Similarity",
+        "quote": "C(gθ(I1), gθ(I2)) ∈RH×W ×H×W , Cijkl = X h gθ(I1)ijh · gθ(I2)klh (1) Correlation Pyramid: We construct a 4-layer pyramid {C1, C2, C3, C4} by pooling the last two dimensions of the correlation volume with kernel sizes 1, 2, 4, and 8 and equivalent stride (Figure 2)."
+      }
+    },
+    {
+      "point": "相关查找：按当前光流把第一帧像素映射到第二帧估计对应点，在其 L1 半径 r 的整数网格上做双线性采样，并在金字塔各层查找后拼接；低层相同半径对应更大上下文。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 Computing Visual Similarity",
+        "quote": "A constant radius across levels means larger context at lower levels: for the lowest level, k = 4 using a radius of 4 corresponds to a range of 256 pixels at the original resolution."
+      }
+    },
+    {
+      "point": "循环更新算子：以流、相关特征与隐状态为输入，用卷积 GRU（门控激活）输出流增量并迭代累加，权重跨迭代共享并使用有界激活以鼓励收敛到不动点。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Iterative Updates",
+        "quote": "As such, we used tied weights across depth and use bounded activations to encourage convergence to a fixed point."
+      }
+    },
+    {
+      "point": "上采样：网络在 1/8 分辨率输出光流，用两层卷积预测 8×8×9 的掩码并 softmax，对 3×3 邻域做凸组合得到全分辨率光流。",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Iterative Updates",
+        "quote": "We use two convolutional layers to predict a H/8×W/8×(8×8×9) mask and perform softmax over the weights of the 9 neighbors."
+      }
+    },
+    {
+      "point": "监督：对整条预测序列与真值光流的 L1 距离加权求和，权重随迭代指数增长（γ=0.8）。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4 Supervision",
+        "quote": "3.4 Supervision We supervised our network on the l1 distance between the predicted and ground truth ﬂow over the full sequence of predictions, {f1, ..., fN}, with exponentially increasing weights."
+      }
+    },
+    {
+      "point": "高效实现：全对相关为 O(N²) 但只算一次、与迭代次数无关；利用内积与平均池化的线性性可改为按需查找的 O(NM) 实现。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 Computing Visual Similarity",
+        "quote": "However, there exists an equivalent implementation of our approach which scales O(NM) ex- ploiting the linearity of the inner product and average pooling."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "精度最优：KITTI F1-all 5.10%（较最佳已发表 6.10% 降低 16%），Sintel final EPE 2.855 像素（较 4.098 降低 30%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On KITTI, RAFT achieves an F1-all error of 5.10%, a 16% error reduction from the best published result (6.10%)."
+      }
+    },
+    {
+      "point": "强跨数据集泛化：仅用合成数据训练时 KITTI EPE 5.04，较同数据训练的最佳先前深度网络（8.36）降低 40%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "– Strong generalization: When trained only on synthetic data, RAFT achieves an end-point-error of 5.04 pixels on KITTI [18], a 40% error reduction from the best prior deep network trained on the same data (8.36 pixels)."
+      }
+    },
+    {
+      "point": "高效率：1088×436 视频在 1080Ti 上达 10 FPS，训练迭代次数比其它架构少 10 倍；1/5 参数的小版本达 20 FPS 且仍在 Sintel 上超过所有先前方法。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "A smaller version of RAFT with 1/5 of the parameters runs at 20 frames per second while still outperforming all prior methods on Sintel."
+      }
+    },
+    {
+      "point": "单一高分辨率流场避免了由粗到细级联的缺陷：粗层错误难恢复、漏检小而快速物体、多阶段训练需上百万次迭代。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "By operating on a single high-resolution flow field, RAFT overcomes several limitations of a coarse-to-fine cascade: the dificulty of recovering from errors at coarse resolutions, the tendency to miss smal fast-moving objects, and the many training iterations (often over 1M) typically required for training a multi-stage cascade."
+      }
+    },
+    {
+      "point": "轻量循环更新算子仅 2.7M 参数，可在推理时应用 100+ 次而不发散，突破先前循环方法迭代次数受限的问题。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "In contrast, our update operator has only 2.7M parameters and can be applied 100+ times during inference without divergence."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sintel 与 KITTI，按 FlyingChairs→FlyingThings 预训练再做数据集特定微调；与 FlowNet2、PWC-Net、LiteFlowNet(2)、VCN、MaskFlowNet、IRR-PWC、ScopeFlow 等比较。",
+      "result": "在 Sintel（clean/final）与 KITTI 上均达当时最优；C+T 训练下 Sintel(train) clean EPE 1.43，比 FlowNet2 低 29%。",
+      "evidence": {
+        "page": 10,
+        "section": "4.1 Sintel",
+        "quote": "Our method achieves an average EPE (end-point-error) of 1.43 on the Sintel(train) clean pass, which is a 29% lower error than FlowNet2."
+      }
+    },
+    {
+      "setting": "KITTI-15 跨数据集泛化：仅用 Chairs+FlyingThings 训练后在 KITTI-15(train) 评估。",
+      "result": "EPE 从 8.36 改善到 5.04，作者归因于网络结构促进泛化。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 KITTI",
+        "quote": "Our method outperforms prior works by a large margin, improving EPE (end-point-error) from 8.36 to 5.04, which shows that the underlying structure of our network facilitates generalization."
+      }
+    },
+    {
+      "setting": "消融实验（均以 C+T 训练）：更新算子类型、权重共享、上下文网络、特征尺度、查找半径、相关池化、相关范围、精化特征（相关 vs warping）、上采样方式、推理迭代次数。",
+      "result": "ConvGRU 优于普通卷积；共享权重优于不共享（1.63 vs 1.96，参数 4.8M vs 32.5M）；有上下文更好；单尺度优于多尺度；半径 4 最佳；池化有益；全对相关最佳；相关优于 warping；凸上采样优于双线性。",
+      "evidence": {
+        "page": 11,
+        "section": "4.3 Ablations",
+        "quote": "Accuracy is better when weights are tied and the parameter count is significantly lower."
+      }
+    },
+    {
+      "setting": "推理迭代次数从 1 到 200 的测试。",
+      "result": "3 次更新即超过 PWC-Net、6 次超过 FlowNet2，继续增加仍有提升且不发散；32 次时 Sintel(train) clean 1.43。",
+      "evidence": {
+        "page": 13,
+        "section": "4.3 Ablations",
+        "quote": "Our method quickly converges, surpassing PWC-Net after 3 updates and FlowNet2 after 6 updates, but continues to improve with more updates."
+      }
+    },
+    {
+      "setting": "效率对比：参数量、推理时间（GTX 1080Ti）与训练迭代次数。",
+      "result": "Ours(small) 仅 1.0M 参数、0.05s，精度 3.37，优于参数量 6 倍以上的 PWC-Net 与 VCN；完整模型 5.3M 参数、0.10s、精度 2.83。",
+      "evidence": {
+        "page": 13,
+        "section": "4.4 Timing and Parameter Counts",
+        "quote": "Ours-S uses only 1M parameters, but outperforms PWC-Net and VCN which are more than 6x larger."
+      }
+    },
+    {
+      "setting": "DAVIS 1080p（1088×1920）视频，12 次迭代。",
+      "result": "12 次迭代推理耗时 550ms，其中全对相关占 95ms，说明方法可扩展到高分辨率视频。",
+      "evidence": {
+        "page": 14,
+        "section": "4.5 Video of Very High Resolution",
+        "quote": "Inference takes 550ms for 12 iterations on 1080p video, with all-pairs correlation taking 95ms."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "全对相关体规模为 O(N²)，虽只计算一次且实测仅占 1088×1920 视频推理时间的 17%，但仍是潜在瓶颈，需依赖按需查找的替代实现。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 Computing Visual Similarity",
+        "quote": "Note that we can always switch to the alternative implementation should it become a bottleneck."
+      }
+    },
+    {
+      "point": "网络在 1/8 分辨率输出光流，需依赖学习到的上采样模块恢复到全分辨率，作者承认上采样模块在运动边界附近才体现出相对双线性的优势。",
+      "evidence": {
+        "page": 13,
+        "section": "4.3 Ablations",
+        "quote": "The upsampling module produces better results, particularly near motion boundaries."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：方法依赖全对 4D 相关体，显存与计算随像素数平方增长，在超高分辨率或长视频场景下的可扩展性受限于原文所述的 O(N²) 规模。",
+    "Wiki 推断：精度依赖在 FlyingChairs/FlyingThings 等合成数据上的预训练与数据集特定微调，原文未报告完全脱离合成预训练的训练设置。",
+    "Wiki 推断：循环更新次数在推理时需人为设定（如 Sintel 32 次、KITTI 24 次），原文未提出自适应的停止准则。"
+  ],
+  "concepts": [
+    "RAFT",
+    "all-pairs correlation volume",
+    "convolutional GRU update operator",
+    "weight-tied recurrent refinement",
+    "coarse-to-fine optical flow",
+    "convex upsampling"
+  ],
+  "research_questions": [
+    "如何设计一个无需由粗到细级联、在单一高分辨率流场上迭代精化的光流网络？",
+    "权重共享的循环更新算子能否在光流估计中稳定收敛并支持大量迭代？",
+    "全对多尺度相关体相比局部相关或 warping 特征能否带来更好的精度与泛化？"
+  ],
+  "study_questions": [
+    "RAFT 的三个主要组件分别是什么，各自对应传统优化方法中的哪一步？",
+    "为什么相关金字塔在池化后两维的同时要保留前两维？查找半径与金字塔层级如何共同决定感受野？",
+    "消融实验中权重共享与不共享的参数量和精度差异说明了什么？推理迭代次数增加时精度为何先快速提升后趋于饱和？"
+  ],
+  "audit_notes": [
+    "修正 experiments[2].evidence：原引文在 page 12 未验证，改为 page 11 的原文短句 'Accuracy is better when weights are tied and the parameter count is significantly lower.'",
+    "修正 experiments[3].evidence：原引文在 page 12 未验证，改为 page 13 的原文短句 'Our method quickly converges, surpassing PWC-Net after 3 updates and FlowNet2 after 6 updates, but continues to improve with more updates.'",
+    "修正 experiments[4].evidence：原引文在 page 21 未验证，改为 page 13 的原文短句 'Ours-S uses only 1M parameters, but outperforms PWC-Net and VCN which are more than 6x larger.'",
+    "作者单位映射经原文 page 1 确认，无需修正。"
+  ],
+  "audit_issues": []
+}

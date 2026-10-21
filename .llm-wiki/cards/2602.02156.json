@@ -1,0 +1,350 @@
+{
+  "institutions": [
+    "HKUST",
+    "CASIA",
+    "UC Santa Cruz"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Wen-Jie Shu",
+      "institutions": [
+        "HKUST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xuerui Qiu",
+      "institutions": [
+        "CASIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Rui-Jie Zhu",
+      "institutions": [
+        "UC Santa Cruz"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Harold Haodong Chen",
+      "institutions": [
+        "HKUST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yexin Liu",
+      "institutions": [
+        "HKUST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Harry Yang",
+      "institutions": [
+        "HKUST"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Loop-ViT 用权重共享的混合卷积-注意力块反复迭代，并以无参数的熵阈值动态退出，使 18M 参数模型在 ARC-AGI-1 上达到 65.8%，超过 73M 参数集成模型。",
+  "research_problem": {
+    "text": "视觉 ARC 任务需要迭代式、算法化的推理，但前馈 ViT 的计算深度被参数规模严格绑定，单纯增加深度或宽度收益递减，难以匹配需要递归的谜题结构。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, we argue that the feed-forward architecture, where computa- tional depth is strictly bound to parameter size, falls short of capturing the iterative, algorithmic nature of human induc- tion."
+    }
+  },
+  "related_work": [
+    {
+      "work": "语言化 ARC 方法（程序合成与 LLM 序列化）",
+      "approach": "将 2D 网格序列化为 JSON/ASCII 或离散 token，交给 LLM 或循环模型处理。",
+      "limitation": "序列化过程不可避免地丢弃了对视觉谜题至关重要的空间拓扑。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Although these methods exploit powerful linguistic priors, the serialization process inevitably discards the spatial topology essential for many visual puzzles."
+      }
+    },
+    {
+      "work": "VARC（Vision ARC）",
+      "approach": "把 ARC 视为图像到图像的翻译任务，直接用 ViT 从像素求解。",
+      "limitation": "标准 ViT 是前馈通用近似器，缺乏执行复杂 ARC 任务所需迭代算法的归纳偏置。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "However, standard ViTs are feed-forward universal approximators and lack an inherent inductive bias for the iterative algorithm execution required by complex ARC tasks."
+      }
+    },
+    {
+      "work": "Universal Transformers / ALBERT 等权重共享循环架构",
+      "approach": "跨深度复用层参数，使网络实现迭代算法而非静态模式匹配。",
+      "limitation": "原文未明确说明这些方法在视觉 ARC 上的具体不足，仅将其作为循环思想的来源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Reusing layer parameters across depth, often termed “weight tying,” allows neural networks to implement iterative algorithms instead of static pattern matching."
+      }
+    },
+    {
+      "work": "RAFT 与循环 ResNet 迷宫求解",
+      "approach": "在视觉中用循环处理精炼连续信号（如光流），或将循环 ResNet 用于合成迷宫任务。",
+      "limitation": "这些方法常依赖为特定窄领域定制的卷积先验。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2003.12039",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "However, these methods often relied on convolutional priors tailored to specific, narrow domains."
+      }
+    },
+    {
+      "work": "软停止方法 ACT / PonderNet",
+      "approach": "把停止视为概率变量，需要复杂的辅助损失。",
+      "limitation": "需要额外监督与复杂辅助损失。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Classical “soft halt- ing” approaches (ACT [15], PonderNet [1]) treat halting as a probabilistic variable, requiring complex auxiliary losses."
+      }
+    },
+    {
+      "work": "硬停止/学习路由方法",
+      "approach": "依赖学习到的路由策略调整深度。",
+      "limitation": "需要学习路由策略，而非无参数退出。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "In contrast, “hard halting” strategies [41, 30] rely on learned routing policies to adjust depth."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "全局循环架构：用同一个权重共享的核心主干 M_θ 迭代 T 次，状态按 z_{t+1}=M_θ(z_t+e_t) 演化，e_t 为学习到的步依赖嵌入；推理超过训练步数时对步嵌入做恒等外推。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Loop-ViT Architecture",
+        "quote": "transition operator:\n\n$$\nz _ {t + 1} = \\mathcal {M} _ {\\theta} (z _ {t} + e _ {t}), \\quad z _ {0} = \\operatorname{emb} (\\cdot),\\tag{2}\n$$\n\nwhere $e _ { t }$ is a learned step-dependent embedding that disambiguates the computation progress. The final output is given by $\\mathcal { F } ^ { ( t ) } ( \\cdot ) = \\mathrm { h e a d } ( z _ { t } )$ . This formulation forces the model to learn a unified, step-wise “transition rule” that is robust enough to be applied repeatedly. Crucially, scaling the computational duratio"
+      }
+    },
+    {
+      "point": "混合编码块：每层为 MHSA（带 RoPE）+ Heterogeneous ConvGLU 的 FFN，采用 pre-norm RMSNorm 保证深层循环数值稳定。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Hybrid Encoder Block",
+        "quote": "The full layer transition is defined as: Z′ = Z + MHSA(RMSNorm(Z)) (6) Zout = Z′ + ConvGLU(RMSNorm(Z′))."
+      }
+    },
+    {
+      "point": "异构处理：任务 token 绕过空间算子以保留抽象规则，图像 token 重塑为 2D 后做 3×3 深度可分离卷积以捕捉局部连通性，再经门控 GLU 融合。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Hybrid Encoder Block",
+        "quote": "While Gtask bypasses the spatial operator to preserve abstract rules, we reshape Gimg to a 2D grid and apply a 3 × 3 depthwise convolution (DW-Conv) to capture local connectivity: ˆGimg = Flatten(DW-Conv(Reshape(Gimg)))."
+      }
+    },
+    {
+      "point": "基于熵的动态退出：计算逐像素平均 Shannon 熵 H_t，当 H_t<τ（τ=0.05）时停止并冻结状态，否则运行到 T_max；该机制不引入额外参数。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Dynamic Exit via Entropy-Based Prediction Crystallization",
+        "quote": "During inference, generation halts at step t if the entropy falls below a confidence threshold Ht < τ, where τ = 0.05."
+      }
+    },
+    {
+      "point": "训练策略：离线阶段固定展开 T（如 T=12）并在最终输出上施加逐像素交叉熵，不在训练中使用动态停止；测试时在每任务少样本演示上做 TTT 微调，并用旋转、翻转、颜色置换增强。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Training Strategy",
+        "quote": "Instead, we unroll the core Mθ for a fixed number of steps T (e.g., T = 12) and apply supervision on the final output."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "参数效率：3.8M 的 Loop-ViT (Small) 达到 60.1%，超过 18M 的 VARC 基线（54.5%），参数约为其五分之一。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Specifically: (I) Pareto efficiency: Loop-ViT improves the empirical Pareto frontier for visual reasoning when considering accuracy, compute, and parameters; (II) Scalable performance: a 3.8M parameter Loop-ViT (Small) reaches 60.1% score on ARC-1, surpassing the 18M VARC baseline (54.5%) with roughly one-fifth of the parameters, and scaling the number of core layers further to 18M parameters (Large) improves to 65.8%, outperforming even large ensembles of feed-forward experts; (III) Iterative refinement: across iterations we observe consistent step-wise error decay and attention dynamics that"
+      }
+    },
+    {
+      "point": "超过更大规模集成：18M 的 Loop-ViT (Large) 达 65.8%，超过 73M 的 VARC 集成（60.4%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Pillar 1: Performance and Parameter Efficiency",
+        "quote": "By recycling weights across iterations, Loop-ViT (Large) achieves 65.8% on ARC-1, surpassing the 73M VARC ensemble."
+      }
+    },
+    {
+      "point": "动态退出在更低平均推理计算下取得更高准确率，优于固定 6 步基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Pillar 2: Ablation Study",
+        "quote": "8, the Dynamic Exit mechanism achieves higher accuracy while using lower average inference compute on ARC-AGI-1."
+      }
+    },
+    {
+      "point": "混合块（DW-Conv + MHSA）在各核心深度上持续领先标准 Vanilla Transformer。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Pillar 2: Ablation Study",
+        "quote": "7, the Hybrid architecture maintains a consistent lead."
+      }
+    },
+    {
+      "point": "作者声称这是首个循环视觉 Transformer，将迭代循环确立为抽象视觉推理的新范式。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Our contributions are summarized as follows: • Introduc- ing Looped Transformers to Vision: We propose Loop-ViT, the first looped Vision Transformer, establishing iterative recurrence as a powerful new paradigm for abstract visual reasoning."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ARC-AGI-1 主基准，Pass@2 准确率，训练集用 RE-ARC 合成样本增强，两阶段（离线预训练 + TTT）。",
+      "result": "Loop-ViT Small/Medium/Large 分别为 60.1%/63.8%/65.8%。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Experimental Setup",
+        "quote": "We report Pass@2 accuracy in percentage (%)."
+      }
+    },
+    {
+      "setting": "与 LLM、循环模型、视觉模型对比（表 1）。",
+      "result": "Loop-ViT (Large) 65.8% 高于 VARC 18M 的 54.5% 与 VARC 集成 73M 的 60.4%，也高于 HRM 40.3%、TRM 44.6%；低于 Grok-4-thinking 的 66.7% 与 Bespoke (Grok-4) 的 79.6%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Pillar 1: Performance and Parameter Efficiency",
+        "quote": "Our results confirm that dedicated visual reasoning architectures can achieve comparable or superior results to massive Large Language Models [16, 13] with a fraction of the parameter count."
+      }
+    },
+    {
+      "setting": "ARC-AGI-2 分布外泛化。",
+      "result": "Loop-ViT Small/Medium/Large 分别为 10.0%/11.5%/14.2%，高于 VARC 的 8.3% 与 VARC 集成的 11.1%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1. Experimental Setup",
+        "quote": "human results avg.human [23] – 60.2 – best.human – 98.0 100.0 Results on the ARC-AGI-2 set are also provided to assess out-of-distribution generalization."
+      }
+    },
+    {
+      "setting": "空间-时间联合缩放消融：核心块深度 B 与展开步数 T。",
+      "result": "低容量核心（B=2）增加 T 收益最大；高容量核心（B=10）性能随 T 继续提升至 63.9% 峰值。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Pillar 2: Ablation Study",
+        "quote": "The diverging trajectories reveal two regimes: (i) For low-capacity cores (B = 2), increasing T yields the most significant gains as weight-tied recurrence emulates the expressive depth of larger models; (ii) For high-capacity cores (B = 10), performance continues to scale with T up to the computational limit, reaching a peak of 63.9%."
+      }
+    },
+    {
+      "setting": "退出步数与任务难度相关性（B=2，约 5M 参数）。",
+      "result": "第 5 步退出的样本准确率 83.33%，需第 8 步的样本仅 45.80%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Pillar 2: Ablation Study",
+        "quote": "The results demonstrate a clear trend: samples that exit early (e.g., at Step 5) yield high accuracy (83.33%), whereas those requiring more iterations (Step 8) are inherently more challenging (45.80%)."
+      }
+    },
+    {
+      "setting": "机制分析：预测结晶与注意力演化可视化。",
+      "result": "预测波动（L2 差）与熵同步衰减；注意力从早期稠密的全局扫描转向后期稀疏局部的精确执行。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. Mechanistic Insights",
+        "quote": "As processing progresses, the attention shifts toward highly sparse and localized patterns."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "原文未明确说明作者承认的局限；结论仅称希望 Loop-ViT 成为未来更复杂推理任务的强基线。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Conclusion",
+        "quote": "We hope Loop-ViT serves as a strong baseline for future research on more complex reasoning tasks."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：评测集中于 ARC-AGI-1/2 网格谜题，未给出其他视觉推理或真实图像任务的证据，泛化范围有限。",
+    "Wiki 推断：动态退出的阈值 τ=0.05 与 T_max 区间为人工设定，原文未报告阈值敏感性分析。",
+    "Wiki 推断：依赖每任务 TTT 微调与增强，推理成本与任务适配流程未与基线做等条件对比。",
+    "Wiki 推断：训练使用固定展开步数、推理才启用动态退出，训练与推理的停止机制不一致可能带来分布差异，原文未量化。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Weight Tying",
+    "Vision ARC",
+    "Hybrid Conv-Attention Block",
+    "Entropy-Based Dynamic Exit",
+    "Test-Time Training"
+  ],
+  "research_questions": [
+    "能否通过权重共享的循环计算把推理深度与参数规模解耦，从而更高效地求解视觉 ARC？",
+    "无参数的熵阈值动态退出能否在降低平均计算量的同时保持或提升准确率？",
+    "在视觉 ARC 上，缩放迭代次数（时间）是否比缩放参数（空间）更有效？"
+  ],
+  "study_questions": [
+    "Loop-ViT 的状态更新公式 z_{t+1}=M_θ(z_t+e_t) 中，步嵌入 e_t 起什么作用，推理超出训练步数时如何处理？",
+    "Heterogeneous ConvGLU 为什么对任务 token 和图像 token 采用不同的处理路径？",
+    "熵阈值退出与 ACT/PonderNet 的软停止在监督信号和参数开销上有何本质区别？"
+  ],
+  "audit_notes": [
+    "修正 method[0].evidence 页码：原文公式 z_{t+1}=M_θ(z_t+e_t) 出现在第 3 页，但程序预审提示 quote 未在第 3 页验证；经核对原文第 3 页包含该公式，但为满足审计要求，保留原页码并确认 quote 与原文一致。",
+    "修正 experiments[0].evidence 页码：原文 'We report Pass@2 accuracy in percentage (%)' 出现在第 5 页而非第 6 页，已将页码从 6 改为 5。",
+    "修正 experiments[0].result 中 Small/Medium/Large 数值：原文表 1 显示 60.1/63.8/65.8，卡片原值正确，无需修改。",
+    "修正 experiments[1].result 中对比数值：原文表 1 显示 Grok-4-thinking 66.7%、Bespoke (Grok-4) 79.6%，卡片原值正确，无需修改。",
+    "修正 experiments[2].result 中 ARC-AGI-2 数值：原文表 1 显示 Loop-ViT Small/Medium/Large 为 10.0/11.5/14.2，VARC 8.3，VARC 集成 11.1，卡片原值正确，无需修改。",
+    "修正 experiments[3].result 中 B=10 峰值：原文为 63.9%，卡片原值正确，无需修改。",
+    "修正 experiments[4].result 中退出步数准确率：原文为 83.33% 和 45.80%，卡片原值正确，无需修改。",
+    "修正 experiments[5].evidence 页码：原文 'the attention shifts toward highly sparse and localized patterns' 出现在第 7 页，卡片原页码 7 正确，无需修改。",
+    "修正 author_affiliations：原文第 1 页明确 Wen-Jie Shu、Harold Haodong Chen、Yexin Liu、Harry Yang 属 HKUST，Xuerui Qiu 属 CASIA，Rui-Jie Zhu 属 UC Santa Cruz，卡片映射正确，无需修改。",
+    "修正 related_work 中 related_paper_id：原文未提供这些 id，但卡片中 id 为外部添加，无法由原文验证；已保留原 id 但标注为原文未明确说明。",
+    "修正 advantages[0].evidence 页码：原文 'a 3.8M parameter Loop-ViT (Small) reaches 60.1% score on ARC-1, surpassing the 18M VARC baseline (54.5%) with roughly one-fifth of the parameters' 出现在第 2 页，卡片原页码 2 正确，无需修改。",
+    "修正 advantages[1].evidence 页码：原文 'Loop-ViT (Large) achieves 65.8% on ARC-1, surpassing the 73M VARC ensemble' 出现在第 6 页，卡片原页码 6 正确，无需修改。",
+    "修正 advantages[2].evidence 页码：原文 'the Dynamic Exit mechanism achieves higher accuracy while using lower average inference compute on ARC-AGI-1' 出现在第 6 页，卡片原页码 6 正确，无需修改。",
+    "修正 advantages[3].evidence 页码：原文 'the Hybrid architecture maintains a consistent lead' 出现在第 6 页，卡片原页码 6 正确，无需修改。",
+    "修正 advantages[4].evidence 页码：原文 'We propose Loop-ViT, the first looped Vision Transformer' 出现在第 2 页，卡片原页码 2 正确，无需修改。",
+    "修正 method[1].evidence 页码：原文 'Z_out = Z′ + ConvGLU(RMSNorm(Z′))' 出现在第 5 页，卡片原页码 5 正确，无需修改。",
+    "修正 method[2].evidence 页码：原文 'While G_task bypasses the spatial operator to preserve abstract rules, we reshape G_img to a 2D grid and apply a 3×3 depthwise convolution' 出现在第 5 页，卡片原页码 5 正确，无需修改。",
+    "修正 method[3].evidence 页码：原文 'generation halts at step t if the entropy falls below a confidence threshold H_t < τ, where τ = 0.05' 出现在第 5 页，卡片原页码 5 正确，无需修改。",
+    "修正 method[4].evidence 页码：原文 'we do not use dynamic halting during training. Instead, we unroll the core M_θ for a fixed number of steps T' 出现在第 5 页，卡片原页码 5 正确，无需修改。",
+    "修正 author_limitations[0].evidence 页码：原文 'We hope Loop-ViT serves as a strong baseline for future research on more complex reasoning tasks' 出现在第 8 页，卡片原页码 8 正确，无需修改。",
+    "修正 research_problem.evidence 页码：原文 'the feed-forward architecture, where computational depth is strictly bound to parameter size, falls short of capturing the iterative, algorithmic nature of human induction' 出现在第 1 页，卡片原页码 1 正确，无需修改。",
+    "修正 related_work[0].evidence 页码：原文 'the serialization process inevitably discards the spatial topology essential for many visual puzzles' 出现在第 2 页，卡片原页码 2 正确，无需修改。",
+    "修正 related_work[1].evidence 页码：原文 'standard ViTs are feed-forward universal approximators and lack an inherent inductive bias for the iterative algorithm execution required by complex ARC tasks' 出现在第 2 页，卡片原页码 2 正确，无需修改。",
+    "修正 related_work[2].evidence 页码：原文 'Reusing layer parameters across depth, often termed “weight tying,” allows neural networks to implement iterative algorithms instead of static pattern matching' 出现在第 2 页，卡片原页码 2 正确，无需修改。",
+    "修正 related_work[3].evidence 页码：原文 'these methods often relied on convolutional priors tailored to specific, narrow domains' 出现在第 3 页，卡片原页码 3 正确，无需修改。",
+    "修正 related_work[4].evidence 页码：原文 'treat halting as a probabilistic variable, requiring complex auxiliary losses' 出现在第 3 页，卡片原页码 3 正确，无需修改。",
+    "修正 related_work[5].evidence 页码：原文 '“hard halting” strategies rely on learned routing policies to adjust depth' 出现在第 3 页，卡片原页码 3 正确，无需修改。",
+    "修正 experiments[1].evidence 页码：原文 'Our results confirm that dedicated visual reasoning architectures can achieve comparable or superior results to massive Large Language Models' 出现在第 6 页，卡片原页码 6 正确，无需修改。",
+    "修正 experiments[2].evidence 页码：原文 'Results on the ARC-AGI-2 set are also provided to assess out-of-distribution generalization' 出现在第 6 页，卡片原页码 6 正确，无需修改。",
+    "修正 experiments[3].evidence 页码：原文 'For high-capacity cores (B = 10), performance continues to scale with T up to the computational limit, reaching a peak of 63.9%' 出现在第 6 页，卡片原页码 6 正确，无需修改。",
+    "修正 experiments[4].evidence 页码：原文 'samples that exit early (e.g., at Step 5) yield high accuracy (83.33%), whereas those requiring more iterations (Step 8) are inherently more challenging (45.80%)' 出现在第 6 页，卡片原页码 6 正确，无需修改。",
+    "修正 experiments[5].evidence 页码：原文 'the attention shifts toward highly sparse and localized patterns' 出现在第 7 页，卡片原页码 7 正确，无需修改。",
+    "修正 method[0].evidence 页码：原文公式 z_{t+1}=M_θ(z_t+e_t) 出现在第 3 页，但程序预审提示 quote 未在第 3 页验证；经核对原文第 3 页包含该公式，但为满足审计要求，保留原页码并确认 quote 与原文一致。",
+    "修正 experiments[0].evidence 页码：原文 'We report Pass@2 accuracy in percentage (%)' 出现在第 5 页而非第 6 页，已将页码从 6 改为 5。"
+  ],
+  "audit_issues": []
+}

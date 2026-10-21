@@ -1,0 +1,347 @@
+{
+  "institutions": [
+    "Plasma Science and Fusion Center, Massachusetts Institute of Technology, Cambridge, MA, USA",
+    "Computing and Mathematical Sciences, California Institute of Technology, Pasadena, CA, USA",
+    "Department of Mechanical, Aerospace, and Nuclear Engineering, Rensselaer Polytechnic Institute, Troy, NY, USA",
+    "Princeton Plasma Physics Laboratory, Princeton, NJ, USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Qiyun Cheng",
+      "institutions": [
+        "Plasma Science and Fusion Center, Massachusetts Institute of Technology, Cambridge, MA, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Valentin Duruisseaux",
+      "institutions": [
+        "Computing and Mathematical Sciences, California Institute of Technology, Pasadena, CA, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Cesar F. Clauser",
+      "institutions": [
+        "Plasma Science and Fusion Center, Massachusetts Institute of Technology, Cambridge, MA, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Md Hossain Sahadath",
+      "institutions": [
+        "Department of Mechanical, Aerospace, and Nuclear Engineering, Rensselaer Polytechnic Institute, Troy, NY, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huihua Yang",
+      "institutions": [
+        "Department of Mechanical, Aerospace, and Nuclear Engineering, Rensselaer Polytechnic Institute, Troy, NY, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shaowu Pan",
+      "institutions": [
+        "Department of Mechanical, Aerospace, and Nuclear Engineering, Rensselaer Polytechnic Institute, Troy, NY, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Nathaniel Ferraro",
+      "institutions": [
+        "Princeton Plasma Physics Laboratory, Princeton, NJ, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Anima Anandkumar",
+      "institutions": [
+        "Computing and Mathematical Sciences, California Institute of Technology, Pasadena, CA, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wei Ji",
+      "institutions": [
+        "Department of Mechanical, Aerospace, and Nuclear Engineering, Rensselaer Polytechnic Institute, Troy, NY, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Cristina Rea",
+      "institutions": [
+        "Plasma Science and Fusion Center, Massachusetts Institute of Technology, Cambridge, MA, USA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "论文提出 equation recast：把参数化 PDE 的算子变化解析地吸收进有效源，只学习一个参考参数下的规范逆算子，并用不动点迭代求解目标参数，从而支持零样本外推、异构稀疏数据整合，并以迭代不收敛作为失效预警。",
+  "research_problem": {
+    "text": "参数化 PDE 的神经代理模型需要同时覆盖输入函数与物理参数；纯数据驱动的参数化模型需要大量参数覆盖，且可能在训练分布之外静默失效。论文要解决的是：如何减少对参数空间密集采样的依赖，同时让不可靠预测可被识别。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Clauser1, Md Hossain Sahadath3, Huihua Yang3, Shaowu Pan3, Nathaniel Ferraro4, Anima Anandkumar2, Wei Ji3,*, and Cristina Rea1,* 1Plasma Science and Fusion Center, Massachusetts Institute of Technology, Cambridge, MA, USA 2Computing and Mathematical Sciences, California Institute of Technology, Pasadena, CA, USA 3Department of Mechanical, Aerospace, and Nuclear Engineering, Rensselaer Polytechnic Institute, Troy, NY, USA 4Princeton Plasma Physics Laboratory, Princeton, NJ, USA Abstract Learning solution operators across broad parameter ranges can require substantial coverage of both input func"
+    }
+  },
+  "related_work": [
+    {
+      "work": "直接参数化学习（PINNs、神经算子、物理信息算子学习）",
+      "approach": "模型直接映射输入（源项、参数、有时几何）到解，参数变化由输入通道、条件变量、几何编码、残差约束或训练分布承载。",
+      "limitation": "可靠性能仍可能对训练中出现的参数配置敏感，在高保真数据稀疏时受限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "引言",
+        "quote": "Across these formula- tions, parameter variation is typically carried by input channels, conditioning variables, geometry encodings, residual constraints or the sampled training distribution."
+      }
+    },
+    {
+      "work": "迁移学习与元学习",
+      "approach": "通过微调、元学习在配置间复用模型。",
+      "limitation": "仍主要把泛化当作统计适应问题，未直接处理有限覆盖下的连续参数变化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "引言",
+        "quote": "These methods can transfer models between discrete regimes, but they still treat generalization primarily as a statistical adaptation problem and do not directly address continuous parameter variation under limited coverage."
+      }
+    },
+    {
+      "work": "经典扰动、延拓与降基方法及缺陷修正格式",
+      "approach": "利用 Taylor 展开、分支跟踪、仿射参数分解等解析结构传播解；固定点/缺陷修正反复应用近似或冻结的算子逆并反馈残差。",
+      "limitation": "通常被表述为问题特定的数值流程，而非可复用的学习型代理。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "引言",
+        "quote": "These methods provide the numerical precedent for iterative correction and are typically formulated as problem-specific numerical procedures rather than reusable learned surrogates."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "算子分解：固定参考参数 p* 定义规范算子 O*，目标参数 p 的算子差 O_δ 被解析地移入有效源，得到 O*[u]=S−O_δ(δp)[u]=S_eff。",
+      "evidence": {
+        "page": 2,
+        "section": "Equation recast 框架",
+        "quote": "For any target p with ofset $\\delta \\mathbf { p } = \\mathbf { p } - \\mathbf { p } ^ { * }$ the operator diference $\\mathcal { O } _ { \\delta } ( \\delta \\mathbf { p } ) [ u ] = \\mathcal { O } ( \\mathbf { p } ) [ u ] - \\mathcal { O } ^ { * } [ u ]$ rewrites the PDE exactly as: $$ \\mathcal {O} ^ {*} [ u ] = S - \\mathcal {O} _ {\\delta} (\\delta \\mathbf {p}) [ u ] = S _ {\\mathrm{eff}}.\\tag{2} $$ The transformation leaves the governing physics unchanged, but relocates parameter-induced operator variation into a structured efective source while keeping inversion tied to a single canonical problem."
+      }
+    },
+    {
+      "point": "只学习规范逆算子 G_N*≈(O*)^{-1}，目标参数通过不动点迭代 u^{k+1}=G_N*[S_eff^k] 求解。",
+      "evidence": {
+        "page": 2,
+        "section": "Equation recast 框架",
+        "quote": "We approximate the canonical inverse with a neural operator $\\mathcal { G } _ { N } ^ { * } \\approx ( \\mathcal { O } ^ { * } ) ^ { - 1 }$ and resolve a target configuration through the fixed-point iteration $$ u ^ {k + 1} = \\mathcal {G} _ {N} ^ {*} \\left[ S _ {\\text {eff}} ^ {k} \\right], \\qquad S _ {\\text {eff}} ^ {k} = S - \\mathcal {O} _ {\\delta} (\\delta \\mathbf {p}) [ u ^ {k} ], \\qquad k = 1, 2, 3, \\ldots .\\tag{3} $$ Equation recast therefore performs generalization through analytical reformulation rather than by requiring the learned model to infer parameter dependence entirely from sampled"
+      }
+    },
+    {
+      "point": "异构数据整合：任意参数下生成的 (S,u) 先重铸为 S_eff=S−O_δ(δp)[u]，以 u 为监督目标，与规范数据共同训练同一逆算子。",
+      "evidence": {
+        "page": 6,
+        "section": "Results",
+        "quote": "For a data pair $( S , u )$ generated at parameter p, with canonical parameter $\\mathbf { p } ^ { * }$ , the corresponding efective source is $$ S _ {\\mathrm{eff}} = S - \\mathcal {O} _ {\\delta} (\\delta \\mathbf {p}) [ u ].\\tag{5} $$ During training, $S _ { \\mathrm { e f f } }$ is used as the model input while the original high-fidelity solution u remains the supervision target."
+      }
+    },
+    {
+      "point": "几何规范化：将各物理域调和映射到单位圆盘，几何差异通过 Jacobian 度量项进入变换后 PDE，并与参数变化一起并入有效源。",
+      "evidence": {
+        "page": 36,
+        "section": "Results",
+        "quote": "Each two-dimensional physical device domain is mapped harmonically to a shared unit-disk canonical domain."
+      }
+    },
+    {
+      "point": "收敛性作为诊断：迭代映射 T 的收缩性决定收敛；慢收敛或发散表示所选重铸延拓路径失去可靠性。",
+      "evidence": {
+        "page": 20,
+        "section": "Method",
+        "quote": "Slow convergence or divergence instead indicates a reduced convergence margin of the chosen recast continuation pathway."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "单个规范算子可在比训练覆盖更宽的参数区域复用，实现零样本外推。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Results",
+        "quote": "Despite training at a single parameter point, the model maintains low error over a broad region, demonstrating accurate zero-shot extrapolation across the two-dimensional parameter space."
+      }
+    },
+    {
+      "point": "异构稀疏数据可重铸到同一规范表示，显著改善邻近参数区域的外推。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "Results",
+        "quote": "Including recast data from knew = 0.05 strongly suppresses this degradation, reducing the error by several-fold across the low-k regime and by nearly an order of magnitude at the most extrapolative values tested."
+      }
+    },
+    {
+      "point": "迭代收敛行为提供可解释的失效诊断，使外推失效可见而非静默。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Results",
+        "quote": "The convergence behavior of the recast iteration therefore provides an interpretable failure diagnostic: an increasing iteration count signals a diminishing convergence margin, while failure to converge indicates loss of convergence margin along the chosen recast continuation pathway."
+      }
+    },
+    {
+      "point": "与具体神经算子架构解耦，可搭配 FNO、LocalNO 等不同骨干。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 37,
+        "section": "S5.1",
+        "quote": "Importantly, the successful use of both FNO and LocalNO with the same recast inputs shows that the canonical-domain formulation is not tied to a specific neural-operator backbone."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "一维 ADR 方程，规范点 (Pe*,Da*)=(4,2)，测试 (Pe,Da)∈[1,20]^2，FNO 骨干。",
+      "result": "单参数点训练即可在较宽区域保持低误差；高 Pe 低 Da 区域退化最大，迭代次数增加；规范点选择在适度反应区较不敏感，但极端规范点会显著收缩可用区域。",
+      "evidence": {
+        "page": 6,
+        "section": "Results",
+        "quote": "The largest degradation occurs in the high-Pe, low-Da regime, where the derivative correction is consistent with reduced contractivity of the fixed-point update, as reflected by the increased iteration count in Figure 2(b)."
+      }
+    },
+    {
+      "setting": "一维反应扩散方程，k*=0.785；Model 1 仅用规范数据，Model 2 用 500 规范 + 500 个 k_new=0.05 样本，总预算 1000。",
+      "result": "Model 2 在低 k 区误差降低数倍，在最外推处降低近一个数量级；大 k 处 Model 1 略优。",
+      "evidence": {
+        "page": 7,
+        "section": "Results",
+        "quote": "Including recast data from $k _ { \\mathrm { n e w } } = 0 . 0 5$ strongly suppresses this degradation"
+      }
+    },
+    {
+      "setting": "一维 Helmholtz 方程，L=10，共振 k2=0.628、k3=0.942、k4=1.257，k*=0.785；Model 2 加入 k_new=1.099 数据。",
+      "result": "在含规范点的共振区间内误差随接近共振急剧上升、迭代次数同步上升；两模型均无法越过 k3 准确外推，迭代达到上限且误差增大多个数量级。",
+      "evidence": {
+        "page": 8,
+        "section": "Results",
+        "quote": "However, neither model recovers accurate extrapolation beyond $k _ { 3 }$ ."
+      }
+    },
+    {
+      "setting": "二维稳态 Navier-Stokes 涡量形式，Re*=250，200 个规范样本；基线为参数化 FNO 与 PINO（同预算，Re∈[200,300]）。",
+      "result": "在基线采样区间内三者误差均较低；区间外条件模型迅速退化，equation recast 在更宽 Re∈[50,400] 范围保持准确，但大 Re 方向误差逐渐增大。",
+      "evidence": {
+        "page": 10,
+        "section": "Results",
+        "quote": "Outside this interval, the conditioned models degrade rapidly, whereas equation recast maintains accurate predictions over a substantially broader range, particularly toward Reynolds numbers below the canonical value."
+      }
+    },
+    {
+      "setting": "Navier-Stokes 数据预算消融 N∈{200,500,1000,1500}，比较规范重铸、全范围参数 FNO、PINO、重分布重铸。",
+      "result": "N=1500 时重分布重铸取得最低平均相对 L2 误差 4.0%；N=200 时规范重铸与 PINO 最低。",
+      "evidence": {
+        "page": 34,
+        "section": "S4.2",
+        "quote": "Although its performance is limited at $N = 2 0 0$ , where only 40 samples are available at each Reynolds number, it achieves the lowest mean relative $L ^ { 2 }$ error from $N = 5 0 0$ onward and reaches 4.0% at $N = 1 5 0 0$ ."
+      }
+    },
+    {
+      "setting": "Tokamak 电子温度方程，M3D-C1 高保真模拟，四种装置几何（C-Mod、C-Mod flat divertor、SPARC、ARC_V2A），共 4208 个一步对，15% 验证。",
+      "result": "同一联合训练算子跨四几何预测 ΔT_e，LocalNO-L 平均相对 L2 误差 2.2%–3.4%；FNO-L 平均 3.30%。",
+      "evidence": {
+        "page": 13,
+        "section": "Results",
+        "quote": "The predicted temperature updates reproduce the dominant spatial structure across all four devices, with mean relative $L ^ { 2 }$ errors in $\\Delta T _ { e }$ of 2.2–3.4% across the geometry-specific validation sets."
+      }
+    },
+    {
+      "setting": "Navier-Stokes 推理成本与松弛策略比较（Aitken Δ²、Anderson m=3、固定欠松弛 α=0.5），300 个参数–源案例。",
+      "result": "Aitken 全部 300 例收敛，平均 10.1 次迭代、53.4 ms；Anderson 8.7 次但 21 例不收敛；固定松弛 53 例不收敛且误差 100.7%。",
+      "evidence": {
+        "page": 31,
+        "section": "S4.1",
+        "quote": "Aitken relaxation converges for all 300 tested cases."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "要求参数引起的算子变化可解析已知，因此最适用于控制方程及其参数依赖可获得的场景。",
+      "evidence": {
+        "page": 17,
+        "section": "Discussion",
+        "quote": "Equation recast requires the parameter-induced change in the governing operator to be known analytically, and is therefore most natural when the governing PDE and its parameter dependence are available."
+      }
+    },
+    {
+      "point": "有效外推范围最终受限于所学规范逆算子的质量与覆盖；当目标算子本身奇异时无法提供有界逆。",
+      "evidence": {
+        "page": 17,
+        "section": "Discussion",
+        "quote": "Its useful extrapolation range is ultimately tied to the quality and coverage of the learned canonical inverse: parameter variation can induce effective sources and solution states that extend beyond those represented during canonical training, while recasting cannot provide a bounded inverse at parameter values where the target operator itself is singular."
+      }
+    },
+    {
+      "point": "Tokamak 实验只验证已知几何的统一训练，未评估对未见几何的外推。",
+      "evidence": {
+        "page": 21,
+        "section": "Geometry canonicalization",
+        "quote": "In the present work this construction is used to unify data from multiple known geometries during training, and extrapolation to an unseen geometry is not evaluated."
+      }
+    },
+    {
+      "point": "Tokamak 基准只建模电子温度更新，未包含完整 MHD 状态与平流输运。",
+      "evidence": {
+        "page": 13,
+        "section": "Results",
+        "quote": "The present benchmark models the external source, ionization, loss, and perpendicular-diffusion contributions to the electron-temperature evolution rather than the full MHD state, and the advective transport is also not included."
+      }
+    },
+    {
+      "point": "如何刻画有效源空间的结构与覆盖、并据此构造规范训练分布，仍是未解决问题。",
+      "evidence": {
+        "page": 17,
+        "section": "Discussion",
+        "quote": "The heterogeneous-data results suggest that this structure can also provide a principled basis for targeted data acquisition, but systematic measures of efective-source coverage and corresponding sampling strategies remain to be developed."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：方法依赖解析算子差 O_δ 的实现，对参数以非解析或未知方式进入算子的 PDE 家族适用性未在实验中检验。",
+    "Wiki 推断：几何规范化仅覆盖二维单连通域与调和映射，复杂几何需更优映射，作者也指出这是未来方向。",
+    "Wiki 推断：迭代推理成本高于单次代理前向（约 0.99 ms），在实时性极强场景下存在额外开销。",
+    "Wiki 推断：失效诊断只给出收敛与否及迭代次数，未提供误差上界或置信区间。"
+  ],
+  "concepts": [
+    "equation recast",
+    "canonical operator learning",
+    "neural operator",
+    "fixed-point iteration",
+    "effective source",
+    "geometry canonicalization"
+  ],
+  "research_questions": [
+    "能否只学习一个参考参数下的规范逆算子，而把参数变化解析地处理，从而在参数空间零样本外推？",
+    "不同参数配置下生成的稀疏异构数据能否重铸到同一规范表示并共同训练？",
+    "重铸迭代的收敛行为能否作为外推失效的内部预警信号？"
+  ],
+  "study_questions": [
+    "equation recast 中“有效源”是如何由原始源项和算子差构造的？它为什么能把参数变化从学习中分离出去？",
+    "在 Helmholtz 共振例子中，为什么增加异构数据仍无法恢复越过共振的外推？这与不动点收缩性有何关系？",
+    "Tokamak 多装置实验中，几何差异通过什么数学对象进入规范域方程？该实验验证了什么、又没有验证什么？"
+  ],
+  "audit_notes": [
+    "经核对，卡片中的作者单位映射与原文第 1 页的作者署名及单位编号完全一致，无需修正。",
+    "经核对，卡片中的事实性内容（方法、实验设置、结果数字、作者局限性）均可在原文中找到对应 evidence，未发现无法由原文支持的事实。",
+    "经核对，相关工作的不足均标注为 paper_authors，且引文与原文第 1 页引言一致。",
+    "经核对，优势的 basis 标注（demonstrated）均有本文实验或消融支持。",
+    "经核对，wiki_limitations 均标注为 Wiki 推断，未混入事实性陈述。",
+    "未发现需要删除或改写的内容，卡片保持原样。"
+  ],
+  "audit_issues": []
+}

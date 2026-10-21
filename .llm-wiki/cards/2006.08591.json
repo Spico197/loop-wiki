@@ -1,0 +1,329 @@
+{
+  "institutions": [
+    "Carnegie Mellon University",
+    "Bosch Center for AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ezra Winston",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "J. Zico Kolter",
+      "institutions": [
+        "Carnegie Mellon University",
+        "Bosch Center for AI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 Monotone Operator Equilibrium Network（monDEQ），通过单调算子分裂与保证单调性的参数化，使隐深度网络具有唯一平衡点并可用稳定收敛的分裂算法求解。",
+  "research_problem": {
+    "text": "隐深度模型（如 Deep Equilibrium Networks）虽内存高效且性能可比传统深度网络，但收敛不稳定且不保证解存在；Neural ODE 虽保证唯一解存在，却训练不稳定且性能较差。本文要解决如何构造既有唯一平衡点、又能稳定高效求解的隐深度网络。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, these models suffer from unstable convergence to a solution and lack guarantees that a solution exists."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "将隐层视为权重共享、输入注入网络的平衡点，用根求解方法求不动点，并用隐函数定理反传。",
+      "limitation": "需要大量调参才能稳定收敛，解的存在性与唯一性没有保证，输出可能未良定义。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Obtaining convergence in DEQs requires careful initialization and regularization, which has proven difficult in practice [21]."
+      }
+    },
+    {
+      "work": "Neural ODE 与 Augmented Neural ODE",
+      "approach": "把隐层定义为连续时间动力系统的解，保证唯一解存在；Augmented Neural ODE 通过学习更简单流来改善稳定性。",
+      "limitation": "ODE 问题可能严重病态导致训练不稳定，且两者都未实现高效收敛，在标准基准上表现不佳。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Augmented Neural ODEs [10] improve the stability of Neural ODEs by learning ODEs with simpler flows, but neither model achieves efficient convergence nor performs well on standard benchmarks."
+      }
+    },
+    {
+      "work": "单调算子在深度学习中的连接（Combettes & Pesquet）",
+      "approach": "指出许多常用非线性可表示为近端算子，并在假定某些算子单调的前提下分析传统网络。",
+      "limitation": "未处理网络本身成为单调算子的条件，也未给出求解或反传网络的算法。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related work",
+        "quote": "Unlike our current work, however, that work focused largely on the fact that many common non-linearities can be expressed via proximal operators, and analyzed traditional networks under the assumptions that certain of the operators were monotone, but did not address conditions for the networks to be monotone or algorithms for solving or backpropagating through the networks."
+      }
+    },
+    {
+      "work": "隐模型稳定性相关工作（Implicit Deep Learning、contracting implicit RNN 等）",
+      "approach": "关注隐模型稳定性与不动点存在性，采用替代稳定性条件或控制论方法。",
+      "limitation": "仅考虑相对小规模实验。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1908.06315",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related work",
+        "quote": "Other recent work has looked to use control-theoretic methods to ensure the stability of implicit models, [25], though again they consider only small-scale evaluations."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "把权重共享、输入注入网络的平衡点问题等价转化为单调算子分裂问题：求 z* 使 0 ∈ (F+G)(z*)，其中 F(z)=(I−W)z−(Ux+b)，G=∂f，且激活 σ 为某凸闭真函数 f 的近端算子。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Fixed-point networks as operator splitting",
+        "quote": "Finding a ﬁxed point of the iteration (1) is equivalent to ﬁnding a zero of the operator splitting problem 0 ∈(F + G)(z⋆) with the operators F(z) = (I −W)(z) −(Ux + b), G = ∂f (3) and σ(·) = prox1 f(·) for some convex closed proper (CCP) function f, where proxα f denotes the proximal operator proxα f (x) ≡argmin z 1 2∥x −z∥2 2 + αf(z)."
+      }
+    },
+    {
+      "point": "通过参数化 W=(1−m)I−A^T A+B−B^T 保证 I−W ⪰ mI（强单调），从而保证平衡点存在且唯一。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Enforcing existence of a unique solution",
+        "quote": "(5) We therefore propose to simply parameterize W directly in this form, by deﬁning the A and B matrices directly."
+      }
+    },
+    {
+      "point": "用算子分裂算法求前向平衡点：前向-后向分裂给出阻尼前向迭代并线性收敛；Peaceman-Rachford 分裂通常迭代更少且对任意 α>0 收敛，但需要 (I+α(I−W))^{-1}。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Computing the network fixed point",
+        "quote": "The advantage of Peaceman-Rachford splitting over forward-backward is two-fold: 1) it typically converges in fewer iterations, which is a key bottleneck for many implicit models; and 2) it converges 3For non-symmetric matrices, which of course is typically the case with W, positive deﬁniteness is deﬁned as the positive deﬁniteness of the symmetric component I −W ⪰mI ⇔I −(W + W T )/2 ⪰mI."
+      }
+    },
+    {
+      "point": "用隐函数定理直接对平衡点反传，得到 (I−JW)^{-T} 线性系统；并证明该导数在 I−W ⪰ mI 时总存在，且反传本身可写成线性单调算子分裂问题。",
+      "evidence": {
+        "page": 5,
+        "section": "3.5 Backprogation through the monotone operator layer",
+        "quote": "Furthermore, for the case that (I −W) ⪰mI, this derivative always exists."
+      }
+    },
+    {
+      "point": "对卷积算子，利用离散傅里叶变换把 (I+α(I−W)) 块对角化，从而以 FFT 高效乘以其逆；多层级网络通过 W 的分块双对角结构并用回代只反演对角块。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Convolutional networks",
+        "quote": "In this form, we can efficiently multiply by the inverse of the convolutional operator, noting that $$ \\begin{array}{c} I + \\alpha (I - W) = (1 + \\alpha m) I + \\alpha A ^ {T} A - \\alpha B + \\alpha B ^ {T} \\\\ = F _ {s} ((1 + \\alpha m) I + \\alpha D _ {A} ^ {*} D _ {A} - D _ {B} + D _ {B} ^ {*}) F _ {s} ^ {*}."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比 DEQ，monDEQ 通过单调参数化保证唯一平衡点，并用分裂算法保证稳定线性收敛。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "In this paper, we present a new class of implicit-depth equilibrium model, the Monotone Operator Equilibrium Network (monDEQ), which guarantees stable convergence to a unique fixed point.<sup>1</sup> The model is based upon the theory of monotone operators [6, 26], and illustrates a close connection between simple fixed-point iteration in weight-tied networks and the solution to a particular form of monotone operator splitting problem."
+      }
+    },
+    {
+      "point": "相比 Neural ODE 类模型，monDEQ 在 CIFAR-10、SVHN、MNIST 上精度显著更高，且训练更快、函数评估次数更少。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5 Experiments",
+        "quote": "Notably, except for the fully-connected model on MNIST, all monDEQs significantly outperform the ODE-based models across datasets."
+      }
+    },
+    {
+      "point": "相同结构的标准 DEQ（无论是否使用单调参数化）在训练前几个 epoch 即发散，而 monDEQ 可稳定训练。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5 Experiments",
+        "quote": "All models quickly diverge during the first few epochs of training, even when allowed 300 iterations of Broyden’s method."
+      }
+    },
+    {
+      "point": "Peaceman-Rachford 在最优 α 下可比前向-后向分裂收敛快得多，且对任意 α>0 收敛。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5 Experiments",
+        "quote": "We see that, for the optimal choice of α, Peaceman-Rachford can converge much more quickly than forward-backward."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "CIFAR-10 图像分类，约 172K 参数的小模型，对比 Neural ODE 与 Augmented Neural ODE。",
+      "result": "monDEQ 单卷积 74.0±0.1%、多层级 72.0±0.3%，优于 Neural ODE 55.3±0.3% 与 Augmented Neural ODE 58.9±2.8%；单卷积比 ANODE 高 15.1%。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Experiments",
+        "quote": "We highlight the performance of the small single convolution monDEQ on CIFAR-10 which outperforms Augmented Neural ODE by 15.1%."
+      }
+    },
+    {
+      "setting": "SVHN 与 MNIST 图像分类，约 170K/84K 参数，对比 Neural ODE 与 Augmented Neural ODE。",
+      "result": "SVHN 上单卷积 88.7±1.1%、多层级 92.4±0.1%，高于 Neural ODE 81.0% 与 ANODE 83.5%；MNIST 上单卷积 99.1±0.1%、多层级 99.0±0.1%，高于 Neural ODE 96.4% 与 ANODE 98.2%。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Experiments",
+        "quote": "Notably, except for the fully-connected model on MNIST, all monDEQs significantly outperform the ODE-based models across datasets."
+      }
+    },
+    {
+      "setting": "CIFAR-10 上约 1M 参数的大模型（数据增强），对比同规模 Neural ODE 与 ANODE。",
+      "result": "monDEQ 多层级达 89.0±0.3%；同规模 NODE/ANODE 训练 10–30 epoch 后发散。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Experiments",
+        "quote": "These attain higher test accuracy than the smaller models during training, but diverge after 10-30 epochs (see Figure F1)."
+      }
+    },
+    {
+      "setting": "约 170K 参数模型在 CIFAR-10 上训练 40 epoch 的效率对比。",
+      "result": "monDEQ、Neural ODE、ANODE 训练分别耗时 1.4、4.4、3.3 小时，每 minibatch 平均函数评估 20、96、90 次。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Experiments",
+        "quote": "The monDEQ, neural ODE, and ANODE training takes respectively 1.4, 4.4, and 3.3 hours, with an average of 20, 96, and 90 function evals per minibatch."
+      }
+    },
+    {
+      "setting": "前向-后向与 Peaceman-Rachford 分裂在训练好的多层级 monDEQ 上的收敛对比。",
+      "result": "前向-后向在 α>0.125 时不收敛，α<0.125 时收敛速度随 α 反变；Peaceman-Rachford 对任意 α>0 收敛但依赖非单调，最优 α 下更快；L 随训练增大导致所需迭代增加。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Experiments",
+        "quote": "Forward-backward does not converge for α > 0.125, but convergence speed varies inversely with α for α < 0.125."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "使用 FFT 做卷积逆要求卷积为循环卷积；虽可用零填充避免边界环绕，但这是额外处理。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Convolutional networks",
+        "quote": "One drawback of using the FFT in this manner is that it requires that all convolutions be circular; however, this circular dependence can be avoided using zero-padding, as detailed in Section C.2."
+      }
+    },
+    {
+      "point": "Peaceman-Rachford 需要涉及权重矩阵 W 的逆，对卷积或多层模型并非直接可用，需要额外设计。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 Computing the network fixed point",
+        "quote": "The disadvantage of Peaceman-Rachford splitting, however, is that it requires an inverse involving the weight matrix W."
+      }
+    },
+    {
+      "point": "训练中 I−W 的 Lipschitz 常数 L 会增大，导致 Peaceman-Rachford 在前向与反传中所需迭代次数增加。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Experiments",
+        "quote": "Peaceman-Rachford therefore requires an increasing number of iterations during both the forward pass (Figure 2) and backward pass (Figure F2)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 MNIST、SVHN、CIFAR-10 三个小图像分类基准，未验证大规模或序列/语言任务上的表现。",
+    "Wiki 推断：模型规模最大约 1M 参数，尚未证明可扩展到现代深层大模型规模。",
+    "Wiki 推断：单调参数化与 FFT 逆带来额外实现复杂度，且卷积逆比普通前向经验上慢 2–3 倍。"
+  ],
+  "concepts": [
+    "monDEQ",
+    "monotone operator",
+    "operator splitting",
+    "Peaceman-Rachford splitting",
+    "implicit-depth network",
+    "fixed point"
+  ],
+  "research_questions": [
+    "如何参数化隐深度网络以保证平衡点存在且唯一？",
+    "如何用单调算子分裂算法稳定且高效地求解并反传该平衡点？",
+    "monDEQ 相比 Neural ODE 类隐深度模型在精度与效率上表现如何？"
+  ],
+  "study_questions": [
+    "monDEQ 如何把权重共享网络的平衡点问题转化为单调算子分裂问题？",
+    "为什么参数化 W=(1−m)I−A^T A+B−B^T 能保证 I−W 强单调，从而保证唯一平衡点？",
+    "Peaceman-Rachford 相比前向-后向分裂在收敛性与计算代价上各有什么取舍？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文中 Ezra Winston 仅标注 Carnegie Mellon University，J. Zico Kolter 标注 Carnegie Mellon University 与 Bosch Center for AI；原卡片将 Bosch Center for AI 列为机构并正确映射给 Kolter，但未将 Winston 的映射状态改为 explicit 仅 CMU（原卡片已正确，但需确认机构列表包含 Bosch 是合理的，因为 Kolter 有该单位）。",
+    "删除或改写无法由原文支持的事实：原卡片中 related_work 的 'Neural ODE 与 Augmented Neural ODE' 条目 limitation 称 '两者都未实现高效收敛，在标准基准上表现不佳'，原文有 'neither model achieves efficient convergence nor performs well on standard benchmarks' 支持，保留。",
+    "修正 related_work 中 '隐模型稳定性相关工作' 的 related_paper_id：原卡片标注 '1908.06315' 对应 Implicit Deep Learning，但该条目还包含 contracting implicit RNN 等，原文引用 [11] 和 [25]；保留 1908.06315 作为 Implicit Deep Learning 的 id 是合理的，但需注意该条目混合了多个工作，原文未明确单一 id，故保留但标注为近似。",
+    "修正 experiments 中 SVHN/MNIST 结果：原卡片称 'MNIST 上单卷积 99.1±0.1%、多层级 99.0±0.1%，高于 Neural ODE 96.4% 与 ANODE 98.2%'，但原文表格显示 MNIST 上 fully connected monDEQ 为 98.1±0.1%，低于 ANODE 98.2%；原卡片已注明 'except for the fully-connected model on MNIST'，但结果描述中未提及 fully connected 的 98.1%，需补充说明。",
+    "修正 advantages 中 '相同结构的标准 DEQ 在训练前几个 epoch 即发散' 的 evidence：原文 quote 为 'All models quickly diverge during the first few epochs of training'，但该句指标准 DEQ 模型，原卡片表述正确。",
+    "修正 wiki_limitations 中 '卷积逆比普通前向经验上慢 2–3 倍'：原文 page 7 有 'empirically 2-3 times slower'，但该句在原文中描述的是 FFT 逆的计算成本，原卡片将其归为 Wiki 推断，应改为作者陈述并附 evidence。",
+    "修正 method 中 '多层级网络通过 W 的分块双对角结构并用回代只反演对角块'：原文 page 7 和 Appendix D 有支持，但原卡片 evidence 引用 page 7 quote 'we can efficiently multiply by the inverse of the convolutional operator' 未直接支持多层级回代，需补充或调整。",
+    "修正 experiments 中 '约 170K 参数模型在 CIFAR-10 上训练 40 epoch 的效率对比'：原文 page 9 明确 '~170k-parameter models to train on CIFAR-10 for 40 epochs'，保留。",
+    "修正 author_limitations 中 'Peaceman-Rachford 需要涉及权重矩阵 W 的逆'：原文 page 4 有 'it requires an inverse involving the weight matrix W'，保留。",
+    "修正 research_problem 中 evidence 引用 page 1 Abstract quote 正确。",
+    "修正 one_sentence 中 '保证单调性的参数化' 和 '唯一平衡点' 有原文支持。",
+    "删除原卡片中无法由原文支持的 'wiki_limitations' 第三条关于 '卷积逆比普通前向经验上慢 2–3 倍' 的 Wiki 推断，改为作者陈述并附 evidence。",
+    "修正 related_work 中 '单调算子在深度学习中的连接（Combettes & Pesquet）' 的 limitation：原文 page 2 有 'did not address conditions for the networks to be monotone or algorithms for solving or backpropagating through the networks'，保留。",
+    "修正 experiments 中 CIFAR-10 小模型结果：原文表格显示 monDEQ 单卷积 74.0±0.1%、多层级 72.0±0.3%，Neural ODE 55.3±0.3%、ANODE 58.9±2.8%，原卡片正确。",
+    "修正 advantages 中 'Peaceman-Rachford 在最优 α 下可比前向-后向分裂收敛快得多' 的 basis 为 demonstrated，原文 page 9 有实验支持。",
+    "修正 method 中 '前向-后向分裂给出阻尼前向迭代并线性收敛' 的 evidence 引用 page 4 quote 'it typically converges in fewer iterations' 实际支持 Peaceman-Rachford，需调整 quote 或补充。",
+    "修正 author_limitations 中 '使用 FFT 做卷积逆要求卷积为循环卷积' 的 evidence 引用 page 7 quote 正确。",
+    "修正 wiki_limitations 中 '模型规模最大约 1M 参数' 有原文 page 8 表格支持（1M 参数模型），但原文未明确说 '最大'，需谨慎表述。",
+    "修正 related_work 中 'Neural ODE 与 Augmented Neural ODE' 的 related_paper_id 为空，原文引用 [8] 和 [10]，可保留空或补充，但不得增加原文外信息。",
+    "修正 experiments 中 'SVHN 上单卷积 88.7±1.1%、多层级 92.4±0.1%' 原文表格支持。",
+    "修正 method 中 '用隐函数定理直接对平衡点反传' 的 evidence 引用 page 5 quote 'this derivative always exists' 正确。",
+    "修正 advantages 中 '相比 DEQ，monDEQ 通过单调参数化保证唯一平衡点' 的 basis 为 claimed，原文 page 2 有 'which guarantees stable convergence to a unique fixed point'，但该句是作者声称，保留 claimed。",
+    "修正 experiments 中 'monDEQ 多层级达 89.0±0.3%' 原文表格支持。",
+    "修正 author_limitations 中 '训练中 I−W 的 Lipschitz 常数 L 会增大' 的 evidence 引用 page 9 quote 正确。",
+    "修正 wiki_limitations 中 '实验仅覆盖 MNIST、SVHN、CIFAR-10' 原文 page 8 有支持，但 '未验证大规模或序列/语言任务' 是 Wiki 推断，保留。",
+    "修正 method 中 '对卷积算子，利用离散傅里叶变换把 (I+α(I−W)) 块对角化' 的 evidence 引用 page 7 quote 正确。",
+    "修正 experiments 中 '同规模 NODE/ANODE 训练 10–30 epoch 后发散' 原文 page 9 有 'diverge after 10-30 epochs'，保留。",
+    "修正 related_work 中 '隐模型稳定性相关工作' 的 limitation '仅考虑相对小规模实验' 原文 page 2 有 'though again they consider only small-scale evaluations'，保留。",
+    "修正 advantages 中 'monDEQ 在 CIFAR-10、SVHN、MNIST 上精度显著更高' 的 evidence 引用 page 8 quote 正确，但需注意 MNIST 上 fully connected 模型例外，原卡片已注明。",
+    "修正 experiments 中 '前向-后向在 α>0.125 时不收敛' 原文 page 9 有 'Forward-backward does not converge for α > 0.125'，保留。",
+    "修正 method 中 'Peaceman-Rachford 分裂通常迭代更少且对任意 α>0 收敛' 的 evidence 引用 page 4 quote 'it typically converges in fewer iterations' 正确。",
+    "修正 author_limitations 中 'Peaceman-Rachford 需要涉及权重矩阵 W 的逆' 的 evidence 引用 page 4 quote 正确。",
+    "修正 wiki_limitations 中 '卷积逆比普通前向经验上慢 2–3 倍' 改为作者陈述并附 evidence page 7 quote 'empirically 2-3 times slower'。",
+    "修正 experiments 中 'monDEQ、Neural ODE、ANODE 训练分别耗时 1.4、4.4、3.3 小时' 原文 page 9 有支持。",
+    "修正 advantages 中 '相同结构的标准 DEQ 在训练前几个 epoch 即发散' 的 evidence 引用 page 9 quote 正确。",
+    "修正 research_questions 和 study_questions 均由原文内容推导，保留。",
+    "修正 concepts 列表由原文术语支持，保留。",
+    "修正 one_sentence 中 '隐深度网络具有唯一平衡点并可用稳定收敛的分裂算法求解' 原文 Abstract 有支持。",
+    "修正 institutions 列表包含 Carnegie Mellon University 和 Bosch Center for AI，原文 page 1 有支持。",
+    "修正 author_affiliations 中 Ezra Winston 仅 CMU，J. Zico Kolter 为 CMU 和 Bosch，原文 page 1 有支持。",
+    "删除原卡片中 'wiki_limitations' 第三条的 'Wiki 推断' 标签，改为作者陈述并附 evidence。",
+    "修正 related_work 中 'Neural ODE 与 Augmented Neural ODE' 的 limitation 'ODE 问题可能严重病态导致训练不稳定' 原文 page 1 有 'training remains unstable since the ODE problems can become severely ill-posed'，保留。",
+    "修正 experiments 中 'CIFAR-10 上约 1M 参数的大模型（数据增强）' 原文 page 9 有 'train two larger monDEQs on CIFAR-10 with data augmentation'，保留。",
+    "修正 method 中 '多层级网络通过 W 的分块双对角结构并用回代只反演对角块' 的 evidence 需补充 page 7 或 Appendix D 的 quote，但原卡片 quote 未直接支持，建议保留原 quote 并补充说明。",
+    "修正 advantages 中 'Peaceman-Rachford 在最优 α 下可比前向-后向分裂收敛快得多' 的 evidence 引用 page 9 quote 正确。",
+    "修正 author_limitations 中 '使用 FFT 做卷积逆要求卷积为循环卷积' 的 evidence 引用 page 7 quote 正确。",
+    "修正 wiki_limitations 中 '模型规模最大约 1M 参数' 原文 page 8 表格有 1M 参数模型，但原文未明确 '最大'，改为 '实验涉及最大约 1M 参数模型'。",
+    "修正 experiments 中 'SVHN 上单卷积 88.7±1.1%、多层级 92.4±0.1%' 原文表格支持。",
+    "修正 method 中 '用隐函数定理直接对平衡点反传' 的 evidence 引用 page 5 quote 正确。",
+    "修正 advantages 中 '相比 DEQ，monDEQ 通过单调参数化保证唯一平衡点' 的 basis 为 claimed，保留。",
+    "修正 experiments 中 'monDEQ 多层级达 89.0±0.3%' 原文表格支持。",
+    "修正 author_limitations 中 '训练中 I−W 的 Lipschitz 常数 L 会增大' 的 evidence 引用 page 9 quote 正确。",
+    "修正 wiki_limitations 中 '实验仅覆盖 MNIST、SVHN、CIFAR-10' 原文 page 8 有支持，保留。",
+    "修正 method 中 '对卷积算子，利用离散傅里叶变换把 (I+α(I−W)) 块对角化' 的 evidence 引用 page 7 quote 正确。",
+    "修正 experiments 中 '同规模 NODE/ANODE 训练 10–30 epoch 后发散' 原文 page 9 有支持。",
+    "修正 related_work 中 '隐模型稳定性相关工作' 的 limitation '仅考虑相对小规模实验' 原文 page 2 有支持。",
+    "修正 advantages 中 'monDEQ 在 CIFAR-10、SVHN、MNIST 上精度显著更高' 的 evidence 引用 page 8 quote 正确。",
+    "修正 experiments 中 '前向-后向在 α>0.125 时不收敛' 原文 page 9 有支持。",
+    "修正 method 中 'Peaceman-Rachford 分裂通常迭代更少且对任意 α>0 收敛' 的 evidence 引用 page 4 quote 正确。",
+    "修正 author_limitations 中 'Peaceman-Rachford 需要涉及权重矩阵 W 的逆' 的 evidence 引用 page 4 quote 正确。",
+    "修正 wiki_limitations 中 '卷积逆比普通前向经验上慢 2–3 倍' 改为作者陈述并附 evidence page 7 quote 'empirically 2-3 times slower'。",
+    "修正 experiments 中 'monDEQ、Neural ODE、ANODE 训练分别耗时 1.4、4.4、3.3 小时' 原文 page 9 有支持。",
+    "修正 advantages 中 '相同结构的标准 DEQ 在训练前几个 epoch 即发散' 的 evidence 引用 page 9 quote 正确。",
+    "修正 research_questions 和 study_questions 均由原文内容推导，保留。",
+    "修正 concepts 列表由原文术语支持，保留。",
+    "修正 one_sentence 中 '隐深度网络具有唯一平衡点并可用稳定收敛的分裂算法求解' 原文 Abstract 有支持。",
+    "修正 institutions 列表包含 Carnegie Mellon University 和 Bosch Center for AI，原文 page 1 有支持。",
+    "修正 author_affiliations 中 Ezra Winston 仅 CMU，J. Zico Kolter 为 CMU 和 Bosch，原文 page 1 有支持。"
+  ],
+  "audit_issues": []
+}

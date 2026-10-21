@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Recurrent Refinement"
+concept: "recurrent refinement"
 ---
 
-# Recurrent Refinement
+# recurrent refinement
 
-- [[Papers/2605.18464|PERL: Parameter Efficient Reasoning in CLIP Latent Space]]
+- [[Papers/2609.20623|PhGS: Post-Hoc Pruning and Refinement of Single-View Feed-Forward 3D Gaussian Reconstructions]]

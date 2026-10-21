@@ -1,0 +1,271 @@
+{
+  "institutions": [
+    "Meta AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yanbei Chen",
+      "institutions": [
+        "Meta AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Anirudh Goyal",
+      "institutions": [
+        "Meta AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Raghuraman Krishnamoorthi",
+      "institutions": [
+        "Meta AI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出首个联合建模循环次数、MoE 稀疏度、模型规模与数据的 Loop Scaling Laws，用有界且稀疏度条件的有效参数映射更准确预测留出损失，并在万亿 token 规模上以匹配训练算力使循环 MoE 在推理基准上匹敌约 2 倍大的非循环 MoE。",
+  "research_problem": {
+    "text": "循环 Transformer 与 MoE 分别通过增加计算深度和稀疏容量实现高效扩展，但已有缩放律要么只建模循环（线性或幂律无界映射），要么只建模稀疏（固定循环次数），缺少同时刻画循环与稀疏交互的统一缩放律；核心问题是每次循环增加多少有效容量、该增益是否有界，以及更大稀疏度是否提高并维持该增益。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "arXiv:2609.40316v1 [cs.LG] 30 Sep 2026 Yet the joint scaling behavior of recurrence and sparsity remains underexplored."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Parcae 循环缩放律（Prairie et al., 2026）",
+      "approach": "用完全展开参数计数，即对循环次数 R 的线性映射来建模循环带来的有效参数增益。",
+      "limitation": "线性映射无界，会高估循环增益，无法刻画损失饱和。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Loop Scaling Law",
+        "quote": "Parcae’s training scaling law (Prairie et al., 2026) uses the fully unrolled parameter count: a linear mapping on R; whereas Iso-Depth (Schwethelm et al., 2026) learns a power-law mapping on R with exponent φ: N linear eff (R) = N + (R −1)Nloop, N power eff (R) = N + (Rφ −1)Nloop."
+      }
+    },
+    {
+      "work": "Iso-Depth 缩放律（Schwethelm et al., 2026）",
+      "approach": "学习对 R 的幂律映射，指数 φ 在 0 到 1 之间以产生递减增益。",
+      "limitation": "幂律映射仍无界，在拟合范围外过于乐观，且不刻画稀疏度对饱和的影响。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21106",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Loop Scaling Law",
+        "quote": "Parcae’s training scaling law (Prairie et al., 2026) uses the fully unrolled parameter count: a linear mapping on R; whereas Iso-Depth (Schwethelm et al., 2026) learns a power-law mapping on R with exponent φ: N linear eff (R) = N + (R −1)Nloop, N power eff (R) = N + (Rφ −1)Nloop."
+      }
+    },
+    {
+      "work": "SMELT（Wang et al., 2026）与 Sparse Layers（Lee et al., 2026）",
+      "approach": "研究循环 MoE，但在主要缩放分析中将循环固定为两次（R=2），变化专家数。",
+      "limitation": "循环与稀疏两个轴之间的交互未被建模。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.01343",
+      "evidence": {
+        "page": 3,
+        "section": "Table 1",
+        "quote": "Scaling axes Optimality LLM Category Scaling law N/F D R S/E Recurrence mapping Compute Memory Dense Chinchilla (2022) ✓ ✓ × × – ✓ × MoE Unified routed (2022) ✓ × × ✓ – × × Joint MoE (2025) ✓ ✓ × ✓ – ✓ ✓ Looped Parcae (2026/04) ✓ ✓ ✓ × linear; unbounded† ✓ × Iso-Depth (2026/05) ✓ ✓ ✓ × power law; unbounded ✓ × Looped MoE Sparse Layers (2026/05) ✓ × × × fixed recurrence (R=2) ✓ × SMELT (2026/09) ✓ ✓ × ✓ fixed recurrence (R=2) ✓ × Loop scaling laws (ours) ✓ ✓ ✓ ✓ bounded; sparsity-dependent ✓ ✓ †Parcae uses the fully unrolled parameter count in its trained-recurrence scaling analysis and separat"
+      }
+    },
+    {
+      "work": "MoE 缩放律（Clark et al., 2022; Ludziejewski et al., 2025）",
+      "approach": "通过专家数等变化稀疏度，建立路由 MoE 的缩放律并考虑内存约束。",
+      "limitation": "省略循环维度，无法描述循环带来的有效容量增益。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "MoE laws capture sparsity, varied through expert count, but omit recurrence (Clark et al., 2022; Ludziejewski et al., 2025; Abnar et al., 2025)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义循环模型展开参数计数 N_unroll(R)=N_act+(R−1)N_loop，训练算力为 6N_unroll(R)D，推理算力为 2N_unroll(R)。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Preliminaries",
+        "quote": "N_{\\mathrm{unroll}} (R) = N_{\\mathrm{act}} + (R - 1) N_{\\mathrm{loop}}."
+      }
+    },
+    {
+      "point": "提出有界单调循环映射 N_eff^bounded(R)=N+κ1N_loop(1−e^{−(R−1)/κ2})，κ1 控制渐近增益、κ2 控制饱和速度，R=1 时退化为非循环基线。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Loop Scaling Law",
+        "quote": "N_{\\mathrm{eff}}^{\\mathrm{bounded}} (R) = N + \\kappa_{1} N_{\\mathrm{loop}} \\left(1 - e^{-(R - 1) / \\kappa_{2}}\\right)"
+      }
+    },
+    {
+      "point": "将循环映射扩展为稀疏度条件形式：κ_j(m)=κ_j m^{−θ}，m=N_act/N_total 为活跃参数比，θ≥0 量化稀疏度对循环增益的放大。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 MoE Loop Scaling Law",
+        "quote": "\\kappa_{j} (m) = \\kappa_{j} m^{-\\theta} (j = 1, 2)"
+      }
+    },
+    {
+      "point": "将 N_eff(R,m) 代入 MoE 缩放律，得到联合损失函数 L(N_act,D,R,E,m)=AÊ^δ N_eff^{α+γlnÊ}+BÊ^ω D^{β+ζlnÊ}+c，并证明其在 E=1、R=1 等条件下退化为稠密循环、非循环 MoE 和标准稠密缩放律。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 MoE Loop Scaling Law",
+        "quote": "\\mathcal{L} (N_{\\mathrm{act}}, D, R, E, m) = A \\hat{E}^{\\delta} N_{\\mathrm{eff}} (R, m)^{\\alpha + \\gamma \\ln \\hat{E}} + B \\hat{E}^{\\omega} D^{\\beta + \\zeta \\ln \\hat{E}} + c"
+      }
+    },
+    {
+      "point": "基于拟合律给出算力最优循环 R*、内存最优专家数 E* 及联合最优 (N_act*,E*,R*) 的选择准则，以拟合 RMSE 作为最小有意义损失改进阈值 ε。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Compute- and Memory-Optimal Recurrence and Sparsity",
+        "quote": "R^{\\star} = \\arg \\min_{R} \\mathcal{L} (N_{\\mathrm{act}}, D, R, E, m), \\qquad \\text{s.t.} \\quad 6 N_{\\mathrm{unroll}} (R) D = \\bar{F}_{\\mathrm{train}}, \\quad \\Delta \\mathcal{L} (R) \\geq \\epsilon."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首个同时建模模型规模、数据、循环与稀疏的统一缩放律，并将稠密、稠密循环、非循环 MoE 缩放律作为特例恢复。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "To answer the above questions, we introduce Loop Scaling Laws, the first unified law over model size, data, recurrence, and sparsity."
+      }
+    },
+    {
+      "point": "有界且稀疏度条件的映射在留出 R、E、N、D 上取得比线性、幂律及稀疏无关映射更低的预测 RMSE。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "Table (Held-out prediction RMSE)",
+        "quote": "Sparsity-conditional mapping Predictive loss over R, E MoE recurrence mappings for Neff 1.2 2.6 Mapping Neff −Nact 1.0 1(m) = 1m (MoE asymptotic gain) 2.5 Linear Power Neff(R, m) Linear Power Neff(R, m) E=1 0.8 Linear (R−1)Nloop Power law (Rφ−1)Nloop Bounded Neff(R) κ1Nloop \u0010 1−e−(R−1)/κ2 \u0011 2.4 Linear m = 1.00 m = 0.55 m = 0.29 m = 0.15 Bounded Neff(R, m) κ1(m)Nloop \u0010 1−e−(R−1)/κ2(m)\u0011 E=2 0.6 2.3 Loss E=4 Held-out prediction RMSE (↓) 0.4 2.2 1 (dense asymptotic gain) Evaluation Linear Power Neff(R) Neff(R, m) E=8 0.2 effective-parameter gain m m , m m higher asymptotic gain 0.0 Held-out R 0.28"
+      }
+    },
+    {
+      "point": "下游 14 个基准显示稀疏带来约 3 倍活跃参数效率、循环带来约 2 倍总参数效率，联合缩放进一步推进前沿。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Downstream Scaling with Recurrence and Sparsity",
+        "quote": "Thus, sparsity and recurrence provide complementary routes to parameter-efficient scaling, with sparsity achieving ∼3× active-parameter efficiency on overall performance and recurrence achieving ∼2× total-parameter efficiency on reasoning."
+      }
+    },
+    {
+      "point": "在匹配训练算力的万亿 token 规模上，A0.3B-1.3B LoopMoE 在 R∈{4,5} 时于推理任务上匹敌约 2 倍大的 A0.6B-2.9B 非循环 MoE，并支持按需测试时缩放。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Downstream Scaling with Recurrence and Sparsity",
+        "quote": "Despite using ∼2× fewer active and total parameters, A0.3B-1.3B LoopMoE at R ∈{4, 5} matches A0.6B-2.9B MoE on reasoning tasks (BBH, GSM8K) by using more inference compute, while trailing on Overall performance."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "缩放扫描：N_act∈{0.3,0.6,1.0}B，D∈{100,200,300,400,500}B，E∈{1,2,4,8,16}，R∈{1,2,3,4,6,8}，采用中间块循环（首尾各两层不共享），拟合超过 1000 个损失观测。",
+      "result": "最终 MoE 循环缩放律拟合 RMSE 为 0.0037；bootstrap 显示 κ1、κ2、θ 的 90% 置信区间较窄。",
+      "evidence": {
+        "page": 18,
+        "section": "Table C.2",
+        "quote": "Base scaling law coefficients MoE coefficients Recurrence coefficients Fit A α B β c δ γ ω ζ Estart Emax κ1 κ2 θ RMSE 0.8085 −0.1951 3.4291 −0.7548 1.3555 −0.1935 −0.0137 −0.2056 0.0881 1.3174 57.1201 0.3682 1.4037 0.3286 0.0037 Sparsity exponent ablation."
+      }
+    },
+    {
+      "setting": "留出预测对比：在 R≤8 上拟合，留出 R=16、E=16、N_act=1.0B、D∈(400,500]B，比较线性、幂律、稀疏无关有界与稀疏度条件有界映射。",
+      "result": "稀疏度条件有界映射在留出 R、E、N、D 上 RMSE 分别为 0.0100、0.0047、0.0050、0.0043，均低于其他映射。",
+      "evidence": {
+        "page": 5,
+        "section": "Table (Held-out prediction RMSE)",
+        "quote": "Sparsity-conditional mapping Predictive loss over R, E MoE recurrence mappings for Neff 1.2 2.6 Mapping Neff −Nact 1.0 1(m) = 1m (MoE asymptotic gain) 2.5 Linear Power Neff(R, m) Linear Power Neff(R, m) E=1 0.8 Linear (R−1)Nloop Power law (Rφ−1)Nloop Bounded Neff(R) κ1Nloop \u0010 1−e−(R−1)/κ2 \u0011 2.4 Linear m = 1.00 m = 0.55 m = 0.29 m = 0.15 Bounded Neff(R, m) κ1(m)Nloop \u0010 1−e−(R−1)/κ2(m)\u0011 E=2 0.6 2.3 Loss E=4 Held-out prediction RMSE (↓) 0.4 2.2 1 (dense asymptotic gain) Evaluation Linear Power Neff(R) Neff(R, m) E=8 0.2 effective-parameter gain m m , m m higher asymptotic gain 0.0 Held-out R 0.28"
+      }
+    },
+    {
+      "setting": "下游评估：14 个基准（BBH、GSM8K、ARC-C/E、OBQA、HellaSwag、PIQA、SIQA、WinoGrande、BoolQ、DROP、MMLU、NQ、TQA），比较 0.3B/0.6B/1.0B 活跃模型在不同 E 与 R 下匹配训练 FLOPs 的表现。",
+      "result": "在 5×10^20 FLOPs 下，0.3B MoE 且 E≥8 在 Overall 与 Reasoning 上超过 1.0B 稠密模型；在 10^21 FLOPs 下，0.3B 模型 R≥4 匹敌或超过 0.6B R=1，0.6B 模型 R≥3 匹敌 1.0B R=1。",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Downstream Scaling with Recurrence and Sparsity",
+        "quote": "These recurrence gains can offset a ∼2× increase in total parameters on Reasoning: at 1021 FLOPs, the 0.3B model with R≥4 matches or exceeds the 0.6B model with R=1, while the 0.6B model with R≥3 matches the 1.0B model with R=1."
+      }
+    },
+    {
+      "setting": "万亿 token 案例：A0.3B-1.3B LoopMoE（E=8，由拟合律选出 R*=5，训练约 3T token）对比 A0.6B-2.9B 非循环 MoE（E=8，R=1，训练约 6T token），训练算力约 1.5×10^22 FLOPs。",
+      "result": "LoopMoE 在 R∈{4,5} 时推理任务（BBH、GSM8K）匹敌更大 MoE，但 Overall 落后；测试时 R 从 1 增至 5 使 Overall 提升 +10.3 分（36.6→46.9），推理算力从 0.4× 增至 1.8×。",
+      "evidence": {
+        "page": 10,
+        "section": "Table 2",
+        "quote": "Beyond parameter eficiency, LoopMoE supports test-time scaling on demand: varying recurrence from R=1 to R=5 raises inference compute from low to high and boosts Overall performance by a substantial +10.3 points (36.6 → 46.9; Table 2)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "渐近极限是映射性质而非超出观测循环范围后的保证。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 MoE Loop Scaling Law",
+        "quote": "These asymptotic limits are properties rather than guarantees beyond the observed recurrence range."
+      }
+    },
+    {
+      "point": "仅考虑权重内存，KV 缓存及其他运行时状态的内存优化不在范围内。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Compute- and Memory-Optimal Recurrence and Sparsity",
+        "quote": "Total deployment memory may include KV cache and other runtime state, but their optimization is outside our scope; we therefore consider weight memory only."
+      }
+    },
+    {
+      "point": "采用标准中间块循环策略，其他循环策略留待未来工作。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Scaling Experiments and Analysis",
+        "quote": "As our formulation is agnostic to specific looping strategies, we leave other strategies to future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：缩放扫描的活跃模型规模仅覆盖 0.3B–1.0B、循环 R≤8，联合优化中 1.6B/2.4B、E>16、R>8 属于外推范围，结论在更大规模上的可靠性未由本文实验直接验证。",
+    "Wiki 推断：万亿 token 案例仅比较一个循环 MoE 与一个非循环 MoE 配置，且循环 MoE 在 Overall 上落后，参数效率结论主要限于推理任务。",
+    "Wiki 推断：稀疏度条件映射以专家路径多样性统计为动机，但该统计本身不是缩放律的拟合项，稀疏度对循环增益的因果机制未被单独验证。"
+  ],
+  "concepts": [
+    "Loop Scaling Laws",
+    "Looped Mixture of Experts",
+    "bounded recurrence mapping",
+    "sparsity-conditional effective parameters",
+    "IsoFLOP frontier",
+    "test-time scaling via recurrence"
+  ],
+  "research_questions": [
+    "每次循环增加多少有效容量，该增益是否无限增长？",
+    "更大的 MoE 稀疏度是否提高并在更多循环轮次上维持循环增益？",
+    "在给定训练算力与权重内存预算下，应如何联合选择循环次数与专家数？"
+  ],
+  "study_questions": [
+    "有界循环映射与线性、幂律映射在函数形式上有何区别，为什么前者能更好预测留出循环次数的损失？",
+    "稀疏度条件映射中的 θ 如何同时影响循环增益的渐近上限和饱和速度？",
+    "在匹配训练算力下，循环 MoE 相对更大非循环 MoE 的参数效率优势在哪些任务类别上成立、在哪些类别上不成立？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文中 Anirudh Goyal 和 Raghuraman Krishnamoorthi 标注为 †（Senior authors），但单位均为 Meta AI，映射状态应为 explicit，原卡片正确，未修改。",
+    "修正 one_sentence 中“首个”的表述：原文声称“the first scaling law to jointly model recurrence and sparsity alongside model size and data”，原卡片表述可保留，但需注意“首个”是作者声称，已在 advantages 中标注 basis=claimed。",
+    "修正 research_problem 中“已有缩放律要么只建模循环……要么只建模稀疏”的表述：原文明确“existing scaling laws model recurrence or sparsity in isolation”，原卡片表述可保留。",
+    "修正 related_work 中 SMELT 与 Sparse Layers 的 evidence：原文 Table 1 中 Sparse Layers 和 SMELT 均标注“fixed recurrence (R=2)”，原卡片引用正确。",
+    "修正 method 中“并证明其在 E=1、R=1 等条件下退化为稠密循环、非循环 MoE 和标准稠密缩放律”：原文 Proposition A.2 明确给出三种退化形式，原卡片表述可保留。",
+    "修正 experiments 中缩放扫描的 D 范围：原文为 D∈{100,200,300,400,500}B，原卡片正确。",
+    "修正 experiments 中留出预测对比的 N_act 留出值：原文为 N_act=1.0B（原文写作 N=1.0B），原卡片正确。",
+    "修正 experiments 中下游评估的 FLOPs 表述：原文为 5×10^20 和 10^21 FLOPs，原卡片正确。",
+    "修正 experiments 中万亿 token 案例的训练算力：原文为约 1.5×10^22 FLOPs，原卡片正确。",
+    "修正 author_limitations 中“仅考虑权重内存”的 evidence：原文明确“we therefore consider weight memory only”，原卡片正确。",
+    "修正 wiki_limitations 中“联合优化中 1.6B/2.4B、E>16、R>8 属于外推范围”：原文 Appendix C.2 明确“N_act∈{1.6,2.4}B, expert counts E>16, and recurrences R>8 lie in the extrapolation range”，原卡片正确。",
+    "修正 wiki_limitations 中“稀疏度条件映射以专家路径多样性统计为动机”：原文 Appendix B 明确“As Ψ is only an empirical routing statistic, we introduce sparsity as a condition for modeling the modulated effective-parameter gain”，原卡片正确。",
+    "修正 study_questions 中“在匹配训练算力下，循环 MoE 相对更大非循环 MoE 的参数效率优势在哪些任务类别上成立、在哪些类别上不成立？”：原文 Table 2 显示推理任务匹敌、Overall 落后，原卡片问题合理。",
+    "整体检查：卡片中所有事实性内容均有 evidence 支持，未发现无法由原文支持的事实；作者单位映射正确；未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,288 @@
+{
+  "institutions": [
+    "The Oden Institute, The University of Texas at Austin",
+    "Department of Electrical Engineering, The University of Texas at Austin",
+    "Department of Physics, The University of Texas at Austin"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jeffrey Lai",
+      "institutions": [
+        "The Oden Institute, The University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Anthony Bao",
+      "institutions": [
+        "Department of Electrical Engineering, The University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "John Quinn",
+      "institutions": [
+        "The Oden Institute, The University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "William Gilpin",
+      "institutions": [
+        "Department of Physics, The University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "该论文将循环深度推理模型视为动力系统，发现困难任务会通过鞍点介导的瞬态混沌产生分形收敛时间盆地，并在训练循环 Transformer 的过程中追踪到这一现象的出现。",
+  "research_problem": {
+    "text": "推理模型在更难任务上会推理更久，但导致这种变慢的一般机制尚不清楚；作者希望用动力系统理论给出物理解释，并检验困难任务是否产生分形吸引盆地。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Reasoning models are widely observed to reason for longer on harder tasks, but the general mechanism responsible for these slowdowns is unknown."
+    }
+  },
+  "related_work": [
+    {
+      "work": "连续时间动力系统求解布尔可满足性问题",
+      "approach": "此前工作为 SAT（包含数独）手工设计连续时间动力系统，并观察到约束增加时出现分形盆地。",
+      "limitation": "本文指出这类分形盆地此前只在为特定任务手工设计的求解器中被孤立观察到，尚未证明其在现代人工推理模型中普遍存在。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "正文",
+        "quote": "In particular, a previous work derives a continuous-time dynamical system to solve Boolean satisfiability problems (which include Sudoku puzzles) and finds that fractal basins emerge as constraints increase [26, 27]."
+      }
+    },
+    {
+      "work": "过思考（overthinking）的既有解释",
+      "approach": "过思考常被非正式地归因于需要探索更大或更不确定的解空间。",
+      "limitation": "本文认为目前缺少对推理动力学的机制性理解，阻碍了持续识别与缓解推理变慢的实证努力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "正文",
+        "quote": "Overthinking is often attributed informally to the need to explore larger or more uncertain solution spaces [9–11]."
+      }
+    },
+    {
+      "work": "用循环神经网络建模任务求解",
+      "approach": "现代推理模型延续了用循环神经网络建模任务求解的努力，这类网络会识别支持计算的低维吸引子。",
+      "limitation": "原文未明确说明该路线本身的具体不足，仅将其作为背景。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "正文",
+        "quote": "tend efforts to model task-solving using recurrent neural networks, which identify low-dimensional attractors that support computation [17–19]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "把推理模型与问题实例共同视为作用在潜状态上的自治离散时间动力系统，并在每个循环解码潜状态。",
+      "evidence": {
+        "page": 7,
+        "section": "Appendix B",
+        "quote": "In all cases the reasoning model and problem instance jointly define an autonomous discrete-time dynamical system acting on the latent state, and we decoded the latent state after each loop as an intermediate representation of the solution."
+      }
+    },
+    {
+      "point": "固定模型、提示与循环调度，只在潜空间的随机二维切片上连续改变初始潜状态，记录收敛时间场以构造盆地地图。",
+      "evidence": {
+        "page": 7,
+        "section": "Appendix B",
+        "quote": "For each model and problem instance, we hold the model, prompt, and loop schedule fixed and vary only the initial latent state along a random two-dimensional slice of the full latent space."
+      }
+    },
+    {
+      "point": "用盆地熵、边界盆地熵和不确定性指数量化盆地复杂度，并检验其与平均收敛循环数的相关性。",
+      "evidence": {
+        "page": 2,
+        "section": "正文",
+        "quote": "We determine the prevalence of fractal basins using basin entropy, a recently-introduced metric that distin- Fractal basins form due to transient chaos, the phe- nomenon responsible for extended transients in high- dimensional dynamical systems [29–31]."
+      }
+    },
+    {
+      "point": "用快速李雅普诺夫指标定位分隔不同求解路径的鞍点边界。",
+      "evidence": {
+        "page": 3,
+        "section": "正文",
+        "quote": "We directly measure the saddle sets responsible for transient chaos using the fast Lyapunov indicator λF , a quantity originally developed to measure the stabil- ity of asteroid orbits [34]."
+      }
+    },
+    {
+      "point": "对潜轨迹做 PCA 投影并解码，识别慢轨迹在接近但错误的解附近被鞍点捕获。",
+      "evidence": {
+        "page": 3,
+        "section": "正文",
+        "quote": "Decoding these meandering trajectories into prob- lem states reveals that reasoning becomes trapped near answers that are nearly, but not quite, correct."
+      }
+    },
+    {
+      "point": "训练一个编码器式循环 Transformer 求解有限域整数线性系统，并在训练各阶段分析动力学，以观察分形盆地的出现。",
+      "evidence": {
+        "page": 4,
+        "section": "正文",
+        "quote": "To study the emergence of saddle-mediated fractal basins, we train a miniaturized reasoning model to solve integer linear systems: For prime p, given A ∈ FM×N p , b ∈FM p , solve Ax = b for x ∈FN p ."
+      }
+    },
+    {
+      "point": "计算有限时间李雅普诺夫指数谱，区分简单变量与需要多步高斯消元的核心变量。",
+      "evidence": {
+        "page": 5,
+        "section": "正文",
+        "quote": "We calculate the spectrum of finite-time Lyapunov exponents (FTLE), a set of rates that quantify how small perturbations to the latent state are initially amplified or suppressed along independent directions [40]."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "作者声称分形盆地是跨多种模型架构与任务的普遍现象，而非特定手工设计求解器的产物。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "正文",
+        "quote": "However, here we show that such hardness-induced fractal basins are ubiquitous in modern artificial reasoning models: even in the absence of solvers hand-designed for a particular task, reasoning models produce fractal basins whenever they encounter difficult problems, across highly-distinct model architec- tures and tasks (Figure 2A)."
+      }
+    },
+    {
+      "point": "作者声称盆地熵与迭代次数强相关，且结论在替代架构与替代盆地复杂度指标下依然成立。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "正文",
+        "quote": "We find that the basin entropy strongly correlates with the number of iterations, a measure of overall task dificulty."
+      }
+    },
+    {
+      "point": "作者声称快速李雅普诺夫指标与推理轨迹经过的不同解数量强相关，说明鞍点编码了问题的解结构。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "正文",
+        "quote": "Across many diferent puzzles for the three diferent models considered here, we find that the fast Lyapunov indicator strongly correlates with the number of distinct solutions that a given reasoning trajectory passes through before converging."
+      }
+    },
+    {
+      "point": "作者声称训练中的分岔对应模型获得多步推理能力，从而能逃离核心变量中的错误解。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "正文",
+        "quote": "We thus find that the bifurcation to solvability during training occurs when the model gains multi-step reasoning capability."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "在 Equilibrium Reasoners（EqR）上探测数独与迷宫任务，使用作者发布的 Sudoku-Extreme 与 Maze-Unique 检查点，关闭噪声并固定 24 次循环。",
+      "result": "困难问题上出现分形盆地，盆地熵与收敛循环数强相关。",
+      "evidence": {
+        "page": 7,
+        "section": "Appendix B",
+        "quote": "We use the authors released checkpoints trained on Sudoku-Extreme and Maze-Unique."
+      }
+    },
+    {
+      "setting": "在 Fixed-Point Reasoning Models（FPRM）上探测数独与迷宫，数独阈值 τ=0.02、上限 1000 次迭代，迷宫 τ=0.1、上限 100 次迭代。",
+      "result": "复现了分形盆地随任务难度增加的现象。",
+      "evidence": {
+        "page": 7,
+        "section": "Appendix B",
+        "quote": "For Sudoku, we set τ = 0.02 with a 1000-iteration maximum budget. For mazes we set τ = 0.1 with a 100-iteration cap."
+      }
+    },
+    {
+      "setting": "将 140M 参数的 Parcae 循环语言模型在 Countdown 算术任务上微调，时间步设为 Δt=0.3。",
+      "result": "在困难问题上同样出现分形盆地，且分形性与任务难度相关。",
+      "evidence": {
+        "page": 7,
+        "section": "Appendix B",
+        "quote": "Parcae [3] is a 140M parameter looped language model that we finetuned on the Countdown arithmetic task."
+      }
+    },
+    {
+      "setting": "训练编码器式循环 Transformer 求解 p=3、M=N=8 的有限域整数线性系统，并在训练各阶段分析新采样实例。",
+      "result": "训练早期盆地类似随机动力系统且无分形；随后发生分岔，错误解失稳为鞍点，可解性与盆地熵骤增，核心变量出现正 FTLE。",
+      "evidence": {
+        "page": 5,
+        "section": "正文",
+        "quote": "As a result, at the bifurcation we observe an abrupt increase in solvability and basin entropy, and the appearance of unstable saddle directions, as measured by the number of unstable eigenvalues in the Jacobian of the reasoning model (Fig."
+      }
+    },
+    {
+      "setting": "对每个模型-任务对至少保留 300 个有效二维切片，计算盆地熵、边界盆地熵与不确定性指数。",
+      "result": "三种复杂度指标在不同谜题实例与任务间强相关。",
+      "evidence": {
+        "page": 8,
+        "section": "Appendix B",
+        "quote": "This produces at least 300 valid slices for problems within each pair of reasoning models and tasks, from which we calculate correlations between the mean settling time across a slice, and Sb, Sbb, and α."
+      }
+    },
+    {
+      "setting": "通过反复放大初始条件空间并测量不确定性指数，检验分形是否尺度无关。",
+      "result": "部分模型产生真正的分形，另一些产生维度随分辨率下降的“瘦分形”。",
+      "evidence": {
+        "page": 10,
+        "section": "Appendix E",
+        "quote": "Other reasoning models, however, produce recently-characterized “slim fractals,” which corre- spond to the fractal dimension decreasing with the level of resolution [10]."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "作者指出推理模型并非按物理系统设计，其动力学可能产生单瞬态与双瞬态之外的类型；但作者预期多数模型会表现出某种双瞬态混沌。",
+      "evidence": {
+        "page": 10,
+        "section": "Appendix E",
+        "quote": "Reasoning models are not typically designed to directly map onto physical systems, and so we generally expect that their dynamics can produce types of basins and transient chaos beyond singly- or doubly-transient."
+      }
+    },
+    {
+      "point": "作者在统计中排除多稳态或不一致求解的切片，以及超过 1% 像素达到最大循环数的切片。",
+      "evidence": {
+        "page": 8,
+        "section": "Appendix B",
+        "quote": "Sampled slices are excluded from population statistics when fewer than 90% of initial conditions reach the model’s final solution (corresponding to cases in which the model had multistable or inconsistent solves)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要覆盖数独、迷宫、Countdown 与有限域线性系统，尚未证明该机制可外推到开放域语言推理或大规模前沿模型。",
+    "Wiki 推断：盆地分析依赖可逐循环提取并解码潜状态的循环推理模型，对不暴露中间潜状态的黑箱模型适用性有限。",
+    "Wiki 推断：作者未提出并验证缓解分形盆地或过思考的具体训练或推理干预方法。"
+  ],
+  "concepts": [
+    "transient chaos",
+    "fractal basins",
+    "basin entropy",
+    "fast Lyapunov indicator",
+    "looped Transformer",
+    "saddle points"
+  ],
+  "research_questions": [
+    "为什么推理模型在更难任务上需要更长的推理时间？",
+    "困难任务是否会在推理模型的初始条件空间中产生分形收敛时间盆地？",
+    "分形盆地与瞬态混沌如何在循环 Transformer 的训练过程中出现？"
+  ],
+  "study_questions": [
+    "什么是收敛时间盆地，为什么在二维初始条件切片上可以把它可视化？",
+    "鞍点如何延迟轨迹收敛，并导致瞬态混沌与分形盆地？",
+    "训练中的分岔与模型获得多步推理能力之间有何证据联系？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Lai/Quinn→Oden Institute，Bao→Electrical Engineering，Gilpin→Physics），未作改动。",
+    "原文作者名为“Jefrey Lai”（单 f），卡片沿用“Jeffrey Lai”，属拼写差异，未新增事实。",
+    "related_work 中“过思考的既有解释”与“循环神经网络建模任务求解”两条的 limitation 表述为作者评价，原文对应句为背景陈述，claim_origin 保留 paper_authors 但 limitation 属推断性概括，建议审慎使用。",
+    "advantages 第 2、3、4 条 basis 标为 demonstrated，原文对应句为“We find/we find/we find”，有实验支持，保留。",
+    "experiments 第 1 条 result“盆地熵与收敛循环数强相关”为跨模型总体结论，非仅 EqR 结果，表述略泛化但可由原文支持。",
+    "experiments 第 3 条 result“分形性与任务难度相关”原文 Appendix C 有对应表述，保留。",
+    "author_limitations 第 2 条 quote 仅覆盖排除多稳态切片，未覆盖“超过 1% 像素达最大循环数”的排除条件，quote 不完整但 point 可由同页原文支持。",
+    "wiki_limitations 三条均为 Wiki 推断，原文未直接陈述，保留标注。"
+  ],
+  "audit_issues": []
+}

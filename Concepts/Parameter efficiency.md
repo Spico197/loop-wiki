@@ -1,8 +1,9 @@
 ---
 type: concept
-concept: "Parameter efficiency"
+concept: "parameter efficiency"
 ---
 
-# Parameter efficiency
+# parameter efficiency
 
-- [[Papers/2604.21254|Hyperloop Transformers]]
+- [[Papers/1909.11942|ALBERT: A Lite BERT for Self-supervised Learning of Language Representations]]
+- [[Papers/2104.06022|Lessons on Parameter Sharing across Layers in Transformers]]

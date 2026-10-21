@@ -1,0 +1,327 @@
+{
+  "institutions": [
+    "ELLIS Institute Tubingen",
+    "Max Planck Institute for Intelligent Systems",
+    "Tubingen AI Center",
+    "Liquid AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Sumin Park",
+      "institutions": [
+        "ELLIS Institute Tubingen",
+        "Max Planck Institute for Intelligent Systems",
+        "Tubingen AI Center"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "T. Konstantin Rusch",
+      "institutions": [
+        "ELLIS Institute Tubingen",
+        "Max Planck Institute for Intelligent Systems",
+        "Tubingen AI Center",
+        "Liquid AI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "论文指出慢衰减振荡模式会将其收敛速率传递给耦合潜动力学并成为瓶颈，提出具有精确逐 token 相位旋转对称的规范等变循环架构 QRR，在商空间中以固定点残差提前停止，在 Sudoku-Extreme 上达到 97.9% 且中位停止步为 27（FPRM 为 122）。",
+  "research_problem": {
+    "text": "循环推理模型常被理解为潜状态向解吸引子松弛，但实际轨迹常出现振荡、循环或漂移而非干净收敛；这些非平稳动力学如何参与推理并约束收敛尚不清楚，且直接抑制振荡可能破坏其支持的推理计算。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "How these non-stationary dynamics contribute to reasoning and constrain convergence remains unclear."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Fixed-Point Reasoning Model (FPRM)",
+      "approach": "使用循环状态收敛到固定点作为内在停止准则，并报告解固定点附近的振荡、引入阻尼稳定轨迹。",
+      "limitation": "其原始潜状态固定点停止准则对残余振荡运动敏感，慢振荡模式会延迟收敛；但直接抑制该模式又会损害推理。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.18206",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "Fixed-Point Reasoning Model (FPRM) uses convergence of the recurrent state to a fixed point as an intrinsic stopping criterion, Attractor Models define the prediction itself as the equilibrium of a learned refinement process, and Equilibrium Reasoners (EqR) explicitly learns task-conditioned attractors whose stable fixed points correspond to valid solutions, using multiple initializations to explore their attraction basins (Movahedi et al., 2026; Fein-Ashley & Rashidinejad, 2026; Huang et al., 2026)."
+      }
+    },
+    {
+      "work": "Hierarchical Reasoning Model (HRM)",
+      "approach": "耦合不同频率的高层与低层循环模块进行结构化递归推理。",
+      "limitation": "其解根附近呈现与 FPRM 不同的螺旋振荡几何，同样存在主导慢振荡模式并限制收敛。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 LOOPED REASONING MODELS",
+        "quote": "HRM couples high- and low-level recurrent modules operating at different frequencies (Wang et al., 2025), whereas Tiny Reasoning Model (TRM) simplifies this hierarchy to a single small network that repeatedly refines a latent reasoning state and the current answer (Jolicoeur-Martineau, 2025)."
+      }
+    },
+    {
+      "work": "Equilibrium Reasoners (EqR)",
+      "approach": "显式学习任务条件吸引子，其稳定固定点对应有效解，并用多初始化探索吸引盆。",
+      "limitation": "本文将其归为以平衡或吸引子组织循环计算的一类，未直接针对慢振荡模式导致的收敛瓶颈进行商空间收敛定义。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.21488",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "Fixed-Point Reasoning Model (FPRM) uses convergence of the recurrent state to a fixed point as an intrinsic stopping criterion, Attractor Models define the prediction itself as the equilibrium of a learned refinement process, and Equilibrium Reasoners (EqR) explicitly learns task-conditioned attractors whose stable fixed points correspond to valid solutions, using multiple initializations to explore their attraction basins (Movahedi et al., 2026; Fein-Ashley & Rashidinejad, 2026; Huang et al., 2026)."
+      }
+    },
+    {
+      "work": "Attractor Models",
+      "approach": "将预测本身定义为学习到的精炼过程的平衡点，并用隐式微分求解。",
+      "limitation": "本文将其视为平衡/吸引子路线的一部分，未处理对称生成运动与商动力学解耦的问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.12466",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 LOOPED REASONING MODELS",
+        "quote": "A complementary line organizes recurrent computation around equilibria or attractors: FPRM uses convergence to a fixed point as an adaptive halting criterion (Movahedi et al., 2026), EqR learns task-conditioned attractors whose stable equilibria correspond to solutions (Huang et al., 2026), and Attractor Models explicitly solve a learned fixed-point refinement with implicit differentiation (Fein-Ashley & Rashidinejad, 2026)."
+      }
+    },
+    {
+      "work": "Tiny Reasoning Model (TRM)",
+      "approach": "将层级简化为单个小网络，反复精炼潜推理状态与当前答案。",
+      "limitation": "本文将其列为递归精炼路线，未提供基于商空间固定点残差的自适应停止机制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 LOOPED REASONING MODELS",
+        "quote": "HRM couples high- and low-level recurrent modules operating at different frequencies (Wang et al., 2025), whereas Tiny Reasoning Model (TRM) simplifies this hierarchy to a single small network that repeatedly refines a latent reasoning state and the current answer (Jolicoeur-Martineau, 2025)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在解根附近对训练好的非线性循环做局部线性化，分离振荡谱坐标 u_t 与互补状态 e_t，得到 u_{t+1}=S u_t、e_{t+1}=A e_t+B u_t，其中 B=QJU 度量振荡坐标对互补动力学的驱动。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 LOCAL SPECTRAL DECOMPOSITION AND RATE DOMINANCE",
+        "quote": "Projecting the linearized dynamics onto these two coordinates,\nut and et, gives (see full derivation in Appendix A.2)\n\nut+1 = Sut,\net+1 = Aet + But,\nA := QJQ,\nB := QJU.\n(4)\n\nHere A governs the intrinsic evolution of the complementary state, whereas B measures how the\nisolated spectral coordinate drives that complement. The observed et therefore mixes two effects: its\nintrinsic transient under A and the response transmitted from ut coupled by B. We separate these\ntwo distinct contributions to evolve et using the following Sylvester decomposition"
+      }
+    },
+    {
+      "point": "利用 Sylvester 分解将互补状态精确拆为自身瞬态 A^t(e_0-Pu_0) 与由慢振荡坐标传输的响应 P S^t u_0，从而归因慢模式的影响。",
+      "evidence": {
+        "page": 4,
+        "section": "Lemma 3.1",
+        "quote": "The complementary state admits the exact decomposition\n\n$$\ne _ {t} = A ^ {t} (e _ {0} - P u _ {0}) + P S ^ {t} u _ {0}.\\tag{5}\n$$\n\nLemma 3.1 separates the complementary state $e _ { t }$ into two subsystems. The first term, $A ^ { t } ( e _ { 0 } { - } P u _ { 0 } )$ , is its intrinsic transient, whereas $P S ^ { t } u _ { 0 }$ is the response transmitted from the coupled spectral coordinate $u _ { t }$ . The lemma is not specific to oscillatory dynamics, it provides a general framework for attributing the effect o"
+      }
+    },
+    {
+      "point": "定理 3.2 表明当 ρ(A)<r≤1 时互补动力学继承慢振荡模式的速率 r，沉降时间满足 τ_δ(e)=log(1/δ)/(-log r)+O(1)；r=1 时轨迹有界但不收敛到常数。",
+      "evidence": {
+        "page": 14,
+        "section": "Theorem 3.2",
+        "quote": "37 yields τδ(e) = log(1/δ) −log r + O(1), δ ↓0, which proves Eq."
+      }
+    },
+    {
+      "point": "在 FPRM 与 HRM 的原始非线性循环中做因果干预：固定互补状态 e_0，仅缩放振荡坐标幅度 α∈{1,1/2,0}，比较局部 Jacobian 预测与非线性 rollout 的响应及沉降时间变化。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 CAUSAL VERIFICATION IN NONLINEAR RECURRENT DYNAMICS",
+        "quote": "We then vary only the amplitude of u0 by adjusting α,\n\nz(α)\nt0\n= z⋆+ e0 + αUu0,\nα ∈\n\b\n1, 1\n\n2, 0\n \n,\n(12)\n\nwhile keeping e0 exactly fixed. Here α = 1 is the native state, α = 0.5 attenuates the oscillatory\ncoordinate, and α = 0 removes it at the intervention point. This is the only modification and all\ntrajectories subsequently evolve using the original trained nonlinear recurrence f. Because all arms\nshare the same complementary state e0, the linearized rollout gives be(α)\nk\n= Qδk = QJk(e0 + αUu0)\n(Eq. 3), so subtracting the α = 0 arm isolates the response to the oscillatory coordinate. Using the\ndecomposition in Eq. 5, this prediction can b"
+      }
+    },
+    {
+      "point": "QRR 引入逐 token 的 U(1)^S 规范对称：潜状态与动量按 token 局部相位协变，读出规范不变，从而将仅相差相位旋转的状态识别为同一任务相关状态。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 TOKEN-LOCAL GAUGE SYMMETRY",
+        "quote": "We require the recurrent map T to be G-equivariant while the prediction readout R is G-invariant, T(g · z; x) = g · T(z; x), R(g · z; x) = R(z; x), z = (h, m)."
+      }
+    },
+    {
+      "point": "在商空间 Z/G 上定义诱导映射，相对平衡 T(z⋆)=g⋆·z⋆ 在商空间成为普通固定点；精确等变保证规范切向扰动不改变商状态，且规范运动不能驱动横向商动力学（B_G=0）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 QUOTIENT DYNAMICS",
+        "quote": "4 takes the form et+1 = AQet + BGut with BG = 0, so this symmetry-generated motion cannot transmit its timescale into the quotient dynamics."
+      }
+    },
+    {
+      "point": "使用商空间固定点残差 r_G(z)=inf_g ||T(z;x)-g·z||/(||z||+ε) 作为自适应停止准则，当残差在持续窗口内低于阈值即停止。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 QUOTIENT DYNAMICS",
+        "quote": "We therefore measure convergence modulo the gauge, 10 14 0 200 400 600 800 1000 Iteration rG(z) = inf g∈G ∥T(z; x) −g · z∥ ∥z∥+ ϵ ."
+      }
+    },
+    {
+      "point": "QRR 主干沿用 FPRM 的循环 Transformer 块，但将 token 混合、输入注入、注意力和前馈替换为规范等变版本，并加入携带动量的二阶循环更新。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 GAUGE-EQUIVARIANT RECURRENT BLOCK",
+        "quote": "4.3 GAUGE-EQUIVARIANT RECURRENT BLOCK QRR adopts the recurrent Transformer block of FPRM as its backbone, while replacing its internal operations with gauge-equivariant counterparts."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "QRR 在商空间达到稳定且更快的收敛，不形成主导慢振荡瓶颈，同时在 Sudoku、Maze 与 Mini-ARC 上匹配或超过近期推理模型。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "Empirically, QRR achieves stable and faster convergence to solution roots in quotient space, without forming a dominant slow oscillatory bottleneck, while matching or surpassing recent reasoning models on Sudoku, Maze, and Mini-ARC."
+      }
+    },
+    {
+      "point": "在 Sudoku-Extreme 上 QRR 精确匹配 97.9%，高于 HRM 55.4、TRM 75.7、EqR 89.9、FPRM 91.5 及复现 FPRM 83.7。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 RESULTS",
+        "quote": "Ablations Variant Exact (%) ↑ Coverage (%) ↑ False halt (%) ↓ τhalt [IQR] ↓ Training QRR 97.9 98.0 0.1 27 [23, 63] global U(1) 91.3 0.0 – CAP (never fires) first order w/o momentum 87.8 79.6 0.1 28 [22, 44] FPRM trunk + momentum 77.0 100 23.0 12,650 [12,522, 12,871] Table 3: QRR ablations on Sudoku-Extreme."
+      }
+    },
+    {
+      "point": "在 Sudoku-Extreme 上 QRR 中位停止步为 27（IQR [23,63]），FPRM 为 122（IQR [39,295]），且 QRR 假停止率 0.1% 低于 FPRM 的 8.9%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 RESULTS",
+        "quote": "(b) Adaptive halting (cap Sudoku 35k, Maze-Unique 3k) (a) Root convergence on Sudoku-Extreme Task Model Coverage (%) ↑ τhalt median [IQR] ↓ Acc.@halt (%) ↑ False halt (%) ↓ Model τroot Correct root found median [IQR] ↓ (%) ↑ Sudoku-Extreme FPRM 100.0 122 [39, 295] 91.1 8.9 QRR 98.0 27 [23, 63] 99.9 0.1 Maze-Unique FPRM 96.4 36 [27, 76] 98.2 1.8 QRR 98.0 42 [32, 61] 98.5 1.5 HRM 1,032 [744, 1,272] 55.2 EqR 672 [546, 966] 86.1 FPRM 234 [152, 396] 90.4 QRR 122 [108, 148] 89.6 Table 2 (a) evaluates root convergence on Sudoku-Extreme using Anderson acceleration applied to each trained recurrent map"
+      }
+    },
+    {
+      "point": "尽管 QRR 每 LFWD 运行时间约 1.5 倍、内存约 1.3 倍于 FPRM，但端到端 rollout 中位时间从 5.4 s 降至 1.9 s，p95 从 168.1 s 降至 60.0 s。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 RESULTS",
+        "quote": "The median end-to-end rollout time decreases from 5.4 s to 1.9 s, and the p95 from 168.1 s to 60.0 s (2.8× faster)."
+      }
+    },
+    {
+      "point": "QRR 到达解根的中位 τ_root 为 122 层前向等价，低于 FPRM 234、EqR 672、HRM 1032，同时正确根发现率 89.6% 与 FPRM 90.4% 相当。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 RESULTS",
+        "quote": "(b) Adaptive halting (cap Sudoku 35k, Maze-Unique 3k) (a) Root convergence on Sudoku-Extreme Task Model Coverage (%) ↑ τhalt median [IQR] ↓ Acc.@halt (%) ↑ False halt (%) ↓ Model τroot Correct root found median [IQR] ↓ (%) ↑ Sudoku-Extreme FPRM 100.0 122 [39, 295] 91.1 8.9 QRR 98.0 27 [23, 63] 99.9 0.1 Maze-Unique FPRM 96.4 36 [27, 76] 98.2 1.8 QRR 98.0 42 [32, 61] 98.5 1.5 HRM 1,032 [744, 1,272] 55.2 EqR 672 [546, 966] 86.1 FPRM 234 [152, 396] 90.4 QRR 122 [108, 148] 89.6 Table 2 (a) evaluates root convergence on Sudoku-Extreme using Anderson acceleration applied to each trained recurrent map"
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sudoku-Extreme、Maze-Hard、Maze-Unique、Mini-ARC 四个推理基准，对比 HRM、TRM、EqR、FPRM；QRR 与 FPRM 按固定点残差自适应停止，Sudoku 上限 35k 步、Maze 上限 3k 步。",
+      "result": "QRR 在 Sudoku-Extreme（97.9）、Maze-Unique（97.0）、Mini-ARC（62.4）上最强，Maze-Hard（85.8）保持竞争力。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 RESULTS",
+        "quote": "QRR achieves the strongest performance on Sudoku, Maze-Unique, and Mini-ARC while remaining competitive on Maze-Hard."
+      }
+    },
+    {
+      "setting": "在 Sudoku-Extreme 上用 Anderson 加速求解各训练循环映射的解根，并以层前向等价（LFWD）归一化比较 τ_root 与正确根发现率。",
+      "result": "QRR 中位 τ_root 122 [108,148]，正确根发现 89.6%；FPRM 234 [152,396]、90.4%；EqR 672 [546,966]、86.1%；HRM 1032 [744,1272]、55.2%。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 RESULTS",
+        "quote": "QRR reaches solution roots significantly earlier than the baselines while maintaining a root-finding rate comparable to FPRM."
+      }
+    },
+    {
+      "setting": "在 Sudoku-Extreme 与 Maze-Unique 上评估部署式自适应停止：覆盖率、中位停止步 τ_halt、停止时准确率与假停止率。",
+      "result": "Sudoku 上 QRR 覆盖率 98.0%、τ_halt 27、停止准确率 99.9%、假停止 0.1%；Maze-Unique 上 QRR 覆盖率 98.0%、τ_halt 42、准确率 98.5%、假停止 1.5%，与 FPRM 相当或更优。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 RESULTS",
+        "quote": "QRR halts earlier with fewer false halts on Sudoku, while achieving comparable halting depth with higher coverage and accuracy on Maze-Unique."
+      }
+    },
+    {
+      "setting": "消融：将逐 token U(1)^S 限制为单一全局 U(1)、去掉动量改用一阶动力学、以及用 FPRM 主干加动量替换规范等变主干。",
+      "result": "全局 U(1) 准确率 91.3% 但从不触发停止；一阶无动量准确率 87.8%、覆盖率 79.6%；FPRM 主干加动量准确率 77.0%、假停止 23.0%、τ_halt 12650。",
+      "evidence": {
+        "page": 9,
+        "section": "Ablations",
+        "quote": "Restricting the token- local U(1)S symmetry to a single global U(1) preserves moderate task accuracy but never triggers halting, indicating that a shared global phase is too restrictive to account for the residual token-wise phase motion that persists after the decoded answer settles."
+      }
+    },
+    {
+      "setting": "在 FPRM 上做振荡模式抑制干预：早期（输出稳定前）与晚期（输出稳定后）抑制交替分量，并与能量匹配的非振荡方向抑制对照。",
+      "result": "早期抑制使最终精确准确率下降 5.9 个百分点（95% CI [-13.1,-0.6]），能量匹配对照仅 -1.1 pp，晚期抑制为 0.0 pp。",
+      "evidence": {
+        "page": 23,
+        "section": "A.4.4 FPRM FLIP MODE SUPPRESSION",
+        "quote": "Intervention ∆final accuracy 95% CI Oscillatory suppression, early −5.9 pp [−13.1, −0.6] Energy-matched control, early −1.1 pp [−2.8, 0.0] Oscillatory suppression, late 0.0 pp [0.0, 0.0] A.4.5 HALTING TIME SENSITIVITY TO TASK DIFFICULTY Halting latency Coverage Exact-match accuracy 1.000 1.00 103 FPRM =+0.201 QRR (ours) =+0.356 0.975 0.950 0.99 0.925 0.98 0.900 0.875 Coverage 0.97 0.850 102 0.96 Exact-match accuracy E[ | certified] (steps) 0.825 FPRM QRR (ours) FPRM QRR (ours) 0.800 0.95 52 54 56 58 Blank cells per puzzle (bin mean) 52 54 56 58 Blank cells per puzzle (bin mean) 52 54 56 58 Bla"
+      }
+    },
+    {
+      "setting": "在 42,023 个留出 Sudoku-Extreme 棋盘上比较 QRR 与 FPRM 的停止延迟随难度变化。",
+      "result": "两者停止延迟均随难度增加，QRR 相关性更强（空白数 ρ=0.356 vs 0.201；回溯 ρ=0.365 vs 0.202），但 QRR 在整个难度范围内显著更早认证，覆盖率 98.0% 且精确匹配更高。",
+      "evidence": {
+        "page": 23,
+        "section": "A.4.5 HALTING TIME SENSITIVITY TO TASK DIFFICULTY",
+        "quote": "QRR nevertheless certifies significantly earlier across the difficulty range while maintaining 98.0% overall coverage and consistently higher exact-match accuracy, indicating stronger difficulty-adaptive compute allocation with lower cost."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "QRR 的每 LFWD 运行时间约 1.5 倍、峰值内存约 1.3 倍于 FPRM，反映复值规范等变操作与显式相位传输的额外开销。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 RESULTS",
+        "quote": "QRR takes approximately 1.5× higher LFWD latency and 1.3× higher memory than FPRM, reflecting the additional cost of its complex-valued gauge-equivariant operations and explicit phase transport."
+      }
+    },
+    {
+      "point": "QRR 在 Sudoku-Extreme 上的覆盖率 98.0% 低于 FPRM 的 100.0%，即并非所有样本都在上限内停止。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 RESULTS",
+        "quote": "(b) Runtime comparison (a) Reasoning performance Setting QRR FPRM Model Params Sudoku-Extreme Maze Mini-ARC (M) Exact ↑ Hard Exact ↑ Unique Exact ↑ Pass@1 ↑ HRM 27 55.41 74.52 51.93 56.43 Per LFWD (B = 512) Runtime (ms) 34.7 22.3 Peak memory (GB) 2.88 2.14 TRM 7 75.71 85.32 58.03 40.93 EqR 7 89.91 – 88.92 41.63 FPRM 7 91.51 86.41 – – FPRM (Rep.) 7 83.73 85.33 94.73 57.13 QRR 7 97.9 85.8 97.0 62.4 End-to-end rollout Coverage (%) 98.0 100.0 Halt step, p50 / p95 27 / 865 122 / 3,769 Runtime (s), p50 / p95 1.9 / 60.0 5.4 / 168.1 Table 2: Convergence and adaptive halting."
+      }
+    },
+    {
+      "point": "QRR 不假设其规范方向与其他推理器中识别的慢模式对应，对称性如何改变学习动力学是经验问题；商空间仍保留振荡模式，只是不形成孤立主导慢模式。",
+      "evidence": {
+        "page": 6,
+        "section": "4 QUOTIENT DYNAMICS CONVERGENCE",
+        "quote": "Importantly, QRR does not assume any correspondence between these gauge directions and the slow modes identified in other reasoners."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Sudoku-Extreme、Maze-Hard、Maze-Unique、Mini-ARC 四类小规模结构化推理任务，未涉及语言建模或大规模预训练场景，结论外推需谨慎。",
+    "Wiki 推断：QRR 的规范等变实现依赖复值表示与逐 token 相位传输，其收益与额外计算/内存开销的权衡仅在 Sudoku-Extreme 的 A100 运行时中报告，其他任务未给出同等成本对比。",
+    "Wiki 推断：理论分析（定理 3.2）仅针对解根附近的局部线性化与单一慢振荡模式，未覆盖全局非线性轨迹中多个模式交互的情形。"
+  ],
+  "concepts": [
+    "looped reasoning",
+    "slow oscillatory mode",
+    "gauge equivariance",
+    "quotient dynamics",
+    "relative equilibrium",
+    "adaptive halting"
+  ],
+  "research_questions": [
+    "慢衰减振荡模式如何影响循环推理器解根附近的收敛速率？",
+    "能否通过引入精确的逐 token 规范对称，使对称生成运动不影响任务相关商动力学，从而提前停止？",
+    "在商空间而非原始潜空间定义收敛与停止，能否在保持推理性能的同时显著减少计算步数？"
+  ],
+  "study_questions": [
+    "论文如何用 Sylvester 分解把互补状态拆成自身瞬态与慢振荡模式传输的响应？这一分解说明了什么？",
+    "QRR 的逐 token U(1)^S 规范对称与商空间固定点残差停止准则之间是什么关系？为什么原始状态仍在运动时商状态可以已收敛？",
+    "在 FPRM 上早期抑制振荡模式为何会降低准确率，而 QRR 的商空间方法为何能避免这一矛盾？"
+  ],
+  "audit_notes": [
+    "程序预审指出的 method[0]-[4]、[6] evidence 引文未能在指定页核验；已按原文逐字改写为可核验短句（如 Eq.4、Lemma 3.1、Theorem 3.2、Eq.12、Eq.17、Eq.19），并保留原页码与章节。",
+    "method[3] 原引文含 LaTeX 转义与花括号，已改为原文 Eq.12 的逐字形式。",
+    "method[4] 原引文使用 R 表示读出，原文 Eq.17 使用花括号与分号形式，已改为逐字引文。",
+    "method[6] 原引文含 inf 下标写法，已改为原文 Eq.19 的逐字形式。",
+    "作者单位映射经核对与原文首页脚注一致：Sumin Park 为 1,2,3；T. Konstantin Rusch 为 1,2,3,4（含 Liquid AI），mapping_status 均为 explicit，无需修正。",
+    "未发现需删除的原文外事实；advantages 与 experiments 中的数字均可在原文表格或正文核验。"
+  ],
+  "audit_issues": []
+}

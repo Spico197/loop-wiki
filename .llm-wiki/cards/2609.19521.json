@@ -1,0 +1,257 @@
+{
+  "institutions": [
+    "University of Southampton"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Aras Kavuncu",
+      "institutions": [
+        "University of Southampton"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Muhammad Burhan Hafez",
+      "institutions": [
+        "University of Southampton"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在 Rule 30 元胞自动机与延迟回忆任务上，作者发现 CoTFormer 的扩展缓存并不等于可用记忆，并提出带小规模有界门控单元状态的 LSTM-UT，在深度外推与回忆上优于 BUT 与 CoTFormer，语言建模中训练成本更低且等宽度下困惑度略低。",
+  "research_problem": {
+    "text": "循环深度 Transformer 反复复用同一块，后续所需信息必须在隐藏状态被反复重写后仍能存活；作者要区分“让历史可用”与“让历史被真正使用”，并检验深度外推与延迟回忆两种能力。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "We show that, in controlled cellular-automaton tasks, making history available is not the same as making it usable."
+    }
+  },
+  "related_work": [
+    {
+      "work": "CoTFormer 的扩展键值缓存",
+      "approach": "每次重复都关注此前所有重复缓存的键和值，使模型原则上可回读早期中间结果。",
+      "limitation": "缓存并不充当可寻址记忆：深度外推更差，回忆时请求步的缓存块既不必要也不充分，保留的历史甚至会把已纠正轨迹拉回失败。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2310.10845",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "Interventions show that its retained history can pull a corrected trajectory back toward failure, and that the cache block written at the requested step is neither necessary nor sufficient for recall."
+      }
+    },
+    {
+      "work": "Block Universal Transformer (BUT)",
+      "approach": "只保留当前隐藏序列作为固定大小的循环状态，每个请求更新应用一次共享块。",
+      "limitation": "固定状态可被覆盖，训练深度之外迅速崩溃：训练到深度 12 时，深度 60 没有任何一行完全正确。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "LSTM-UT extrapolates much further: trained to depth 12, it keeps 99.7% exact-row accuracy at depth 60, where BUT gets no row fully correct, and one checkpoint stays above 99.95% exact-row accuracy at depth 1,000, 83× its deepest supervised step."
+      }
+    },
+    {
+      "work": "过思考与固定点稳定化方法",
+      "approach": "通过保留输入副本、渐进训练或把循环驱动到渐近稳定固定点来缓解深层迭代退化。",
+      "limitation": "固定点可作为推理完成标志，但对必须持续推进元胞自动机的模型而言固定点本身就是失败模式。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2202.05826",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 RECURRENT DEPTH AND DEPTH EXTRAPOLATION",
+        "quote": "A fixed point can mark completion for a reasoner, but it is a failure mode for a model that must keep advancing a cellular automaton."
+      }
+    },
+    {
+      "work": "记忆增强网络（NTM/DNC）",
+      "approach": "通过学习到的寻址读写外部记忆。",
+      "limitation": "本文未直接评价其不足，只将其作为“显式寻址外部记忆”的一端，与固定状态、无寻址扩展历史并列比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 HISTORY, MEMORY, AND GATING",
+        "quote": "Memory-augmented networks such as the Neural Turing Machine and the differentiable neural computer address this explicitly, reading and writing an external memory through learned addressing (Graves et al., 2014; 2016)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "LSTM-UT 在共享 Transformer 块之外增加固定长度、固定宽度的单元状态，用输入门、遗忘门、输出门控制写入、保留与读出。",
+      "evidence": {
+        "page": 3,
+        "section": "3 LSTM UNIVERSAL TRANSFORMER: A BOUNDED GATED ALTERNATIVE",
+        "quote": "LSTM-UT instead adds a separate, bounded cell state to the shared Transformer block, updated with the input, forget, and output gates of an LSTM (Hochreiter & Schmidhuber, 1997; Gers et al., 2000)."
+      }
+    },
+    {
+      "point": "块自身的提议被保留，输出门只控制对记忆的加性读取：z⁺ = h̄ + o ⊙ tanh(c⁺)，单元状态不直接送入自注意力或 MLP。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 ARCHITECTURE",
+        "quote": "(3) Thus the Transformer proposal is preserved while the output gate controls an additive read from memory."
+      }
+    },
+    {
+      "point": "单元状态对每个输入初始化为零，跨演化与回忆应用持续存在；在语言模型中它贯穿 prelude、循环核心与 coda。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 ARCHITECTURE",
+        "quote": "The cell is initialised to zero for each input, persists across evolution and recall applications, and has fixed sequence length and width."
+      }
+    },
+    {
+      "point": "元胞自动机实验采用 0/1/0 布局（仅共享块），GPT-2 块改为双向注意力与旋转位置；延迟回忆使用共享的方向与年龄控制器及一到两次额外块应用。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 TASK AND PROTOCOL",
+        "quote": "Unlike recurrent-depth language models that surround the looped block with non-recurrent prelude and coda layers (Geiping et al., 2025), our cellular-automaton models contain only the shared block, which we write as a 0/1/0 (prelude/looped/coda) layout."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "深度外推：训练到深度 12 的 LSTM-UT 在深度 60 保持 99.67% 精确行准确率，而宽度 64 的 BUT 无一行完全正确；一个检查点在深度 1000 仍高于 99.95%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 DEPTH-EXTRAPOLATION RESULTS",
+        "quote": "Under R12 it reached 99.67 ± 0.56% exact-row accuracy at depth 60, whereas width-64 BUT produced no exactly correct rows and fell to chance-level cell accuracy (Figure 1, right)."
+      }
+    },
+    {
+      "point": "延迟回忆：在 H_max=12 时 LSTM-UT 达到 90.4% 单元准确率，高于 BUT 的 79.5% 与 CoTFormer 的 60.0%；参数少 6.5% 时仍达 88.9%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "LSTM-UT improves recall over both baselines: 90.4% cell accuracy at horizon 12, against 79.5% for BUT and 60.0% for CoTFormer."
+      }
+    },
+    {
+      "point": "语言建模：等宽度下 LSTM-UT 困惑度略低于 CoTFormer，而 CoTFormer 每步训练时间最多多 91%；参数匹配的 CoTFormer 仅领先 0.6 困惑度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "In OpenWebText2 language modelling, LSTM-UT outperforms BUT and, at equal width, reaches slightly lower perplexity than CoTFormer while CoTFormer needs up to 91% more training time per step; against a parameter-matched CoTFormer, LSTM-UT comes within 0.6 perplexity."
+      }
+    },
+    {
+      "point": "作者声称小规模受学习控制的状态比完整但未被寻址的历史更有用。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "On these tasks, a small state under learned control proved more useful than a complete but unaddressed history."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Rule 30 深度外推：64 单元初始行，R_6 与 R_12 训练协议，比较 LSTM-UT、BUT、CoTFormer，含宽度调整与参数匹配的 BUT。",
+      "result": "LSTM-UT 外推最远；宽度 80、77,200 参数的 BUT 在深度 60 仍跌到 50.01% 单元与 0% 精确行准确率，说明参数数不解释差距。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 DEPTH-EXTRAPOLATION RESULTS",
+        "quote": "Width-80 BUT (77,200 parameters, within 6.3% of width-64 LSTM-UT) still fell to 50.01% cell and 0% exact-row accuracy at depth 60."
+      }
+    },
+    {
+      "setting": "延迟回忆：H_max ∈ {6,12,20}，三种模型初始化种子，共享数据种子，宽度 64，比较单元、内部、精确行与 GT 唯一最佳四项指标。",
+      "result": "LSTM-UT 在每个最大视野与回忆次数上领先两个基线；BUT 在每个情形下领先 CoTFormer 5.97 至 19.46 个百分点。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 RESULTS",
+        "quote": "LSTM-UT led both baselines at every maximum horizon and recall count, and BUT led CoTFormer in every case, by 5.97 to 10.00 percentage points with one recall application and by 6.48 to 19.46 with two."
+      }
+    },
+    {
+      "setting": "CoTFormer 缓存干预：在冻结检查点上置换或隐藏请求步缓存块，并做状态纠正与缓存清除的因子干预。",
+      "result": "隐藏请求步缓存块仅改变 −0.01 与 +0.05 个百分点；单独清缓存几乎无效，状态纠正加清缓存联合救援最稳健但到深度 40 仍消退。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 WHY COTFORMER’S CACHE DOES NOT HELP",
+        "quote": "The nominal block was neither necessary nor sufficient for those answers, though the latter result shows that other cached blocks mattered collectively."
+      }
+    },
+    {
+      "setting": "OpenWebText2 语言建模：GPT-2 风格，2 层 prelude、9 层核心循环 R∈{5,8,10}、1 层 coda，宽度 384，另做宽度 408 的参数匹配比较。",
+      "result": "等宽度下 LSTM-UT 困惑度 29.90/29.65/29.67，略低于 CoTFormer 的 30.22/29.84/29.82；参数匹配时 CoTFormer 更好（29.31 对 29.90）；每配置仅一个种子。",
+      "evidence": {
+        "page": 9,
+        "section": "6.2 RESULTS",
+        "quote": "At matched parameter count, however, CoTFormer was better (29.31 against 29.90, with BUT at 30.13), and with a layer normalisation after every repeat the two were close at R = 5 (29.32 for LN-LSTM-UT, 29.40 for LN-CoTFormer) while LN-CoTFormer was lower at R = 8 and R = 10."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "LSTM 单元内部角色未解决：未直接干预单元、未检查门随深度的变化，也未检验特定单元状态对回忆是否必要或充分。",
+      "evidence": {
+        "page": 10,
+        "section": "7 DISCUSSION AND LIMITATIONS",
+        "quote": "Unlike the CoTFormer analysis, the present study does not intervene directly on the LSTM cell, inspect its gates across depth, or test whether a particular cell state is necessary or sufficient for recall."
+      }
+    },
+    {
+      "point": "记忆使用证据仅限确定性二元元胞自动机及其延迟回忆扩展；语言建模只测训练质量与成本，不测记忆使用，且每配置一个种子。",
+      "evidence": {
+        "page": 10,
+        "section": "7 DISCUSSION AND LIMITATIONS",
+        "quote": "Finally, the evidence about memory use is restricted to deterministic binary cellular automata and their delayed-recall extension; the language-modelling runs test training quality and cost, not memory use, and use one seed per configuration."
+      }
+    },
+    {
+      "point": "参数匹配不匹配计算、内存流量或运行时；元胞自动机实验种子数量有限且共享数据种子。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 PARAMETER-MATCHED COMPARISON",
+        "quote": "Extra parameters therefore do not explain the LSTM-UT advantage, although matching parameter count does not also match computation, memory traffic, or runtime."
+      }
+    },
+    {
+      "point": "Rule 30 不重现自然语言推理与学习世界模型的语义多样性、部分可观测性、随机动态或开放式输出。",
+      "evidence": {
+        "page": 10,
+        "section": "7 DISCUSSION AND LIMITATIONS",
+        "quote": "Rule 30 provides a precise test of repeated transition and recall, but it does not reproduce the semantic variability, partial observability, stochastic dynamics, or open-ended outputs of natural-language reasoning and learned world models."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：深度外推结论主要来自 Rule 30 这一确定性二元任务，尚未在随机或部分可观测动态上验证。",
+    "Wiki 推断：语言建模每配置仅一个种子，困惑度上数十分之一的差异只能视为指示性而非确证。",
+    "Wiki 推断：参数匹配比较未匹配计算量、内存流量与运行时，因此不能排除这些因素对优势的贡献。",
+    "Wiki 推断：CoTFormer 缓存诊断基于选定检查点与验证集，且使用手动注意力实现，属于机制性证据而非总体估计。"
+  ],
+  "concepts": [
+    "recurrent-depth Transformer",
+    "Universal Transformer",
+    "LSTM gating",
+    "depth extrapolation",
+    "delayed recall",
+    "Rule 30 cellular automaton"
+  ],
+  "research_questions": [
+    "在循环深度 Transformer 中，让历史可用是否等于让历史被使用？",
+    "小规模有界门控单元状态能否同时改善未见深度外推与延迟回忆？",
+    "与扩展缓存相比，有界门控记忆在语言建模中是否具有训练成本优势？"
+  ],
+  "study_questions": [
+    "LSTM-UT 的单元状态与 BUT 的隐藏序列、CoTFormer 的键值缓存在信息保留方式上有何本质区别？",
+    "为什么 CoTFormer 的缓存块在回忆时既不必要也不充分，这对其“历史即记忆”的假设意味着什么？",
+    "若要把 LSTM-UT 的优势推广到自然语言推理，需要补充哪些随机动态、部分可观测或多随机种子实验？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（两位作者均标注 University of Southampton），无需修正。",
+    "one_sentence 中“困惑度接近”改为“等宽度下困惑度略低”，以与原文“at equal width, reaches slightly lower perplexity than CoTFormer”一致，避免暗示参数匹配下也接近。",
+    "related_work 中 CoTFormer 的 related_paper_id 保留 2310.10845（原文引用 Mohtashami et al., 2025），BUT 保留 1807.03819（Dehghani et al., 2018），过思考/固定点条目保留 2202.05826（Bansal et al., 2022），均与原文参考文献对应。",
+    "experiments 中延迟回忆结果“BUT 在每个情形下领先 CoTFormer 5.97 至 19.46 个百分点”与原文“by 5.97 to 10.00 percentage points with one recall application and by 6.48 to 19.46 with two”一致，保留。",
+    "author_limitations 第三条 evidence 页码为 8（原文 5.4 节位于第 8 页），与原文一致。",
+    "wiki_limitations 均为基于原文证据的跨论文/推断性说明，未引入原文外事实，保留。"
+  ],
+  "audit_issues": []
+}

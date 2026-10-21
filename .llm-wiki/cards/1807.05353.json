@@ -1,0 +1,242 @@
+{
+  "institutions": [
+    "National Institute of Information and Communications Technology"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Raj Dabre",
+      "institutions": [
+        "National Institute of Information and Communications Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Atsushi Fujita",
+      "institutions": [
+        "National Institute of Information and Communications Technology"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在编码器与解码器各层之间共享同一套参数、把单层循环堆叠 6 次，可在参数量约为 6 层独立参数模型三分之一的情况下取得接近 6 层模型的翻译质量，并可从回译伪平行语料中进一步获益。",
+  "research_problem": {
+    "text": "NMT 中常见做法是在编码器和解码器堆叠多层各自独立的循环/前馈层，翻译质量随层数增加而显著提升，但参数量也随之大幅增加。本文要回答：能否通过跨层共享参数（即把同一层循环堆叠多次）在保持翻译质量可比的同时大幅压缩模型规模。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "the addition of each new layer improves the translation quality significantly. However, this also leads to a significant increase in the number of parameters."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Knowledge distillation (Hinton et al., 2015)",
+      "approach": "通过蒸馏把大模型压缩为小模型",
+      "limitation": "需要先训练一个父模型，这一过程可能非常耗时",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "2 Related Work The most prominent way of reducing the size of a neural model is knowledge distillation (Hinton et al., 2015), which requires training a parent model which can be a time-consuming task."
+      }
+    },
+    {
+      "work": "Zero-shot NMT (Johnson et al., 2016)",
+      "approach": "让多个语言对共享同一个编码器和解码器",
+      "limitation": "未考虑在编码器或解码器的堆叠层之间共享参数",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "However, this work does not consider sharing the parameters across the stacked layers in the encoder or the decoder."
+      }
+    },
+    {
+      "work": "Universal Transformer (Dehghani et al., 2018)",
+      "approach": "把多层编码器（及解码器）的输出反复送回自身，在英德翻译上提升质量",
+      "limitation": "本文方法与之相似，但 RSNMT 模型规模与 1 层 NMT 相同，却仍能接近 6 层 NMT 的翻译质量",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Our method is similar to this, except that our RSNMT model has the same size as that of a 1-layer NMT model and yet manages to approach the translation quality given by a 6-layer NMT model."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提出 Recurrently Stacked NMT（RSNMT）：在 N 层堆叠中所有层共用同一套参数，模型实际等价于把单层循环堆叠 N 次，规模与单层模型相同。",
+      "evidence": {
+        "page": 2,
+        "section": "3 Recurrent Stacked NMT",
+        "quote": "The right-hand side shows our approach of stacking N layers where we use the same parameters for all layers."
+      }
+    },
+    {
+      "point": "方法基于 Transformer 实现，但作者强调其跨层参数共享与具体实现和模型无关。",
+      "evidence": {
+        "page": 3,
+        "section": "4.3 Implementation and Model Settings",
+        "quote": "However, our approach of sharing parameters across layers is implementation and model independent."
+      }
+    },
+    {
+      "point": "对比设置：一个 6 层不共享参数的基线模型，以及 1 至 6 层全部共享参数的循环堆叠模型。",
+      "evidence": {
+        "page": 3,
+        "section": "4.2 NMT models",
+        "quote": "4.2 NMT models We trained and evaluated the following NMT models: • 6-layer model without any shared parameters across layers • 1, 2, 3, 4, 5 and 6-layer models with parameters shared across all layers."
+      }
+    },
+    {
+      "point": "用 1 层模型对单语语料做回译生成伪平行语料，与原平行语料合并后从头训练各模型。",
+      "evidence": {
+        "page": 5,
+        "section": "5.3 Using Back-translated Corpora",
+        "quote": "We added this pseudo-parallel corpora to the original parallel corpora of 400000 lines and trained all models mentioned in Section 4.2 from scratch."
+      }
+    },
+    {
+      "point": "额外分析：训练 N 层循环模型，但在解码时使用少于或多于 N 次的循环步数，观察质量变化。",
+      "evidence": {
+        "page": 3,
+        "section": "4.3 Implementation and Model Settings",
+        "quote": "For the GCP English-Japanese translation direction, we also tried to see what happens if a model is trained using N-layers of recurrence but is decoded using fewer than N-1 layers and more than N layers of recurrence."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "6 层循环堆叠模型的翻译质量接近 6 层独立参数模型，而参数量与单层模型相同。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "5.1 Main Results",
+        "quote": "The most surprising result is that the performance of our 6- layer recurrently stacked model with shared pa- rameters across all layers approaches the perfor- mance of the vanilla 6-layer model without any pa- rameter sharing across layers."
+      }
+    },
+    {
+      "point": "参数量显著减少：土耳其语-英语方向从 158894599 降至 48640519，约 3.26 倍压缩；英日方向约 2.12 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.4 Parameter Reduction Due to Sharing",
+        "quote": "This corresponds to a 3.26 times reduction in the number of parameters."
+      }
+    },
+    {
+      "point": "结合回译伪平行语料可进一步提升翻译质量，且低资源场景下增加循环层数的收益更大。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.3 Using Back-translated Corpora",
+        "quote": "It is clear that the gains using additional layers of recurrence in a low resource scenario is much higher than the gains in a resource rich scenario."
+      }
+    },
+    {
+      "point": "作者称这是首个证明跨层共享参数可在质量可比的前提下压缩 NMT 模型规模的工作。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "• To the best of our knowledge, this is the first work that shows that it is possible to reduce the NMT model size by sharing parameters across layers and yet achieve results that are comparable to a model that does not share parameters across layers."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "WMT 土耳其语-英语/英语-土耳其语、ALT 日英、KFTT 日英、GCP 日英/英日；基线为 6 层不共享参数模型，对比 1–6 层循环堆叠模型，指标 BLEU。",
+      "result": "6 层循环堆叠在 WMT Tr-En 为 17.31、En-Tr 为 15.77，基线分别为 18.36、16.29；KFTT 日英 26.51 对 27.19；GCP 日英 24.36 对 24.67、英日 25.84 对 26.22，均接近但未超过基线。",
+      "evidence": {
+        "page": 4,
+        "section": "5.1 Main Results",
+        "quote": "#recurrently stacked layers BLEU WMT ALT KFTT GCP Tr-En En-Tr Ja-En Ja-En Ja-En En-Ja 1 13.75 11.94 7.59 21.64 21.95 23.89 2 15.95 14.62 7.60 24.50 23.24 24.47 3 16.39 14.68 7.99 25.84 23.42 25.02 4 17.05 14.93 7.91 26.23 24.33 25.28 5 17.12 15.51 8.28 26.42 23.95 25.38 6 17.31 15.77 8.26 26.51 24.36 25.84 6-layer model 18.36 16.29 8.47 27.19 24.67 26.22 Table 1: Results for our experiments on WMT, ALT, KFTT and the GCP data-sets."
+      }
+    },
+    {
+      "setting": "ALT 日英极低资源设置（训练集 18088 句）。",
+      "result": "随循环堆叠层数增加有提升但趋势不明显（7.59 至 8.26），作者归因于极低资源下训练高度不可靠，但未观察到循环堆叠的负面效果。",
+      "evidence": {
+        "page": 3,
+        "section": "5.1 Main Results",
+        "quote": "We suspect that this is because of the extremely low resource setting in which NMT training is highly unreliable."
+      }
+    },
+    {
+      "setting": "GCP 英日：训练 N 层循环模型，解码时使用 1–8 次循环。",
+      "result": "6 层模型仅用 1 次循环解码 BLEU 仅 2.56，用 6 次为 25.84；用 7、8 次降至 25.53、24.87，说明模型未学到超出训练循环数的复杂特征。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Decoding Using Different Recurrence Steps",
+        "quote": "6 Conclusion we use the more than 6-layer recurrent stacking, the BLEU score starts dropping again (25.53 and 24.87 for 7 and 8 layers during decoding)."
+      }
+    },
+    {
+      "setting": "GCP 加入 1552475 行单语语料回译生成的伪平行语料，训练 200000 步。",
+      "result": "英日方向 3 层循环模型加回译数据即可匹配原数据训练的 6 层基线，6 层循环模型（27.55）超过该基线；日英方向 6 层循环模型从 24.36 提升至 25.82。",
+      "evidence": {
+        "page": 5,
+        "section": "5.3 Using Back-translated Corpora",
+        "quote": "Furthermore, the 6- layer recurrently stacked model beats the 6-layer model trained on the original parallel corpus of 400000 lines."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "ALT 极低资源场景下循环堆叠的收益趋势不清晰，作者推测与低资源下训练不可靠有关。",
+      "evidence": {
+        "page": 3,
+        "section": "5.1 Main Results",
+        "quote": "In the case of the ALT corpus, the performance trends are not very clear."
+      }
+    },
+    {
+      "point": "模型未学到超出训练循环数的复杂特征，解码循环数超过训练值后质量下降；训练/解码超过 6 层循环的极限留待未来研究。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Decoding Using Different Recurrence Steps",
+        "quote": "This indicates that the model has not learned to extract complex features beyond what it has been trained for."
+      }
+    },
+    {
+      "point": "未来工作才计划与知识蒸馏结合，并探索更复杂的循环信息计算机制。",
+      "evidence": {
+        "page": 5,
+        "section": "6 Conclusion",
+        "quote": "In the future, we will perform an indepth analysis of the limits of recurrent stacking of layers in addition to combining our methods with knowledge distillation approaches for high performance compact NMT modeling."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖日英、英日、土耳其语-英语等少数语言对与 BLEU 单一指标，未报告其他语言家族或人工评价结果。",
+    "Wiki 推断：循环堆叠模型在表中所有设置下均未超过 6 层独立参数基线，所谓“可比”是接近而非持平或超越。",
+    "Wiki 推断：解码循环步数需与训练时一致，模型不具备推理时按需增减计算量的自适应能力。",
+    "Wiki 推断：参数压缩倍数依赖具体语言对（3.26 倍与 2.12 倍不同），未给出跨设置的统一结论。"
+  ],
+  "concepts": [
+    "Recurrently Stacked NMT",
+    "parameter sharing across layers",
+    "Transformer",
+    "back-translation",
+    "BLEU",
+    "compact NMT model"
+  ],
+  "research_questions": [
+    "跨层共享参数、把单层循环堆叠多次，能否在参数量接近单层模型的情况下达到多层独立参数模型的翻译质量？",
+    "循环堆叠层数增加时翻译质量如何变化，解码时循环步数与训练步数不一致会怎样？",
+    "回译生成的伪平行语料能否进一步放大循环堆叠模型的收益？"
+  ],
+  "study_questions": [
+    "RSNMT 与普通 N 层堆叠在参数和计算上的具体差别是什么？",
+    "为什么作者认为参数共享会迫使高层学习更复杂的特征，这一解释有哪些实验支持？",
+    "若要把该方法迁移到非 Transformer 架构或非翻译任务，需要额外考虑哪些因素？"
+  ],
+  "audit_notes": [
+    "修正 advantages[0].evidence：原引用句实际位于第 3 页 5.1 Main Results，而非第 4 页；已更新 page 为 3。",
+    "作者单位映射经核对与原文第 1 页作者信息一致，无需修改。",
+    "其余事实性内容（实验数值、参数压缩倍数、回译结果、局限性引文）均可在原文对应页码与章节找到支持，未作改动。"
+  ],
+  "audit_issues": []
+}

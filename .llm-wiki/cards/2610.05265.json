@@ -1,0 +1,312 @@
+{
+  "institutions": [
+    "The Hong Kong University of Science and Technology",
+    "Duke Kunshan University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zeyu Li",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yipu Zhang",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jintao Chen",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xin Li",
+      "institutions": [
+        "Duke Kunshan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wei Zhang",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LOOPY 把循环语言模型的共享核心量化表述为目标部署深度上的表示选择问题，用渐进式全深度评估在通道缩放与正交旋转构成的候选空间中挑选共享低比特表示，在 Ouro、Huginn 与 Recurrent-Llama 的 W4A8/W4A4 设置上取得最优低比特结果。",
+  "research_problem": {
+    "text": "循环语言模型通过反复执行共享循环核心来扩展测试时计算，后训练量化（PTQ）可降低其内存与推理成本；但共享核心被量化后，量化误差会随循环步传播到后续核心，且通道缩放与正交旋转虽保持浮点计算等价，却不能唯一确定好的量化配置。作者进一步发现候选配置的排序会随循环深度变化，因此需要在目标部署深度上评估配置，而在该深度上对每个候选跑完整校准集代价高昂。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We find that quantization configuration candidate rankings can change with recurrent depth, motivating configuration selection at the target deployment depth. However, evaluating every candidate over the full calibration set at this depth is costly."
+    }
+  },
+  "related_work": [
+    {
+      "work": "AWQ / SmoothQuant / GPTQ 等基于权重重建或通道缩放的后训练量化",
+      "approach": "通过权重重建或通道缩放降低量化误差。",
+      "limitation": "原文将其列为已有 PTQ 路线，未针对循环模型的深度依赖排序问题；本文的动机是这些变换不能唯一确定好的量化配置。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "5 RELATED WORK",
+        "quote": "Existing methods reduce quantization error through weight reconstruction or channel scaling, as exemplified by GPTQ, AWQ, and SmoothQuant (Frantar et al., 2022; Lin et al., 2024; Xiao et al., 2023)."
+      }
+    },
+    {
+      "work": "QuaRot / SpinQuant 等旋转式量化",
+      "approach": "QuaRot 使用结构化正交变换重分布离群值，SpinQuant 通过端到端量化目标学习旋转。",
+      "limitation": "原文指出这些变换并不唯一决定好的量化配置，且未按循环深度选择共享表示；本文实验显示在 W4A4 下 SpinQuant 在 Ouro-1.4B 上 LAMBADA 困惑度为 12.86，而 LOOPY 为 8.17。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "However, these transformations do not uniquely determine a good quantization configuration (Liu et al., 2025)."
+      }
+    },
+    {
+      "work": "LoopQ（Fang et al., 2026）",
+      "approach": "通过 loop-aware 变换与轨迹感知校准处理循环核心的量化误差传播。",
+      "limitation": "原文承认 LoopQ 也考虑循环动态，但本文以目标深度最终预测损失选择共享表示；表 2 显示 LOOPY 在两个 Ouro 检查点上 W4A4 WikiText-2 困惑度与五任务平均准确率均优于 LoopQ。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.16343",
+      "evidence": {
+        "page": 9,
+        "section": "5 RELATED WORK",
+        "quote": "LoopQ addresses this problem through loop-aware transformations and trajectory-aware calibration (Fang et al., 2026)."
+      }
+    },
+    {
+      "work": "Universal Transformers 及后续循环语言模型",
+      "approach": "通过重复应用共享参数增加有效深度，参数共享减少表示深层计算所需的独立权重数量。",
+      "limitation": "原文将其作为循环语言模型背景，未指出其量化部署问题；本文针对这类模型的 PTQ 提出方法。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 9,
+        "section": "5 RELATED WORK",
+        "quote": "Looped Transformers increase effective depth through repeated application of shared parameters, as explored by Universal Transformers and subsequent looped language models (Dehghani et al., 2019; Saunshi et al., 2025; Geiping et al., 2025; Zhu et al., 2025; Jeddi et al., 2026)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将共享核心量化表述为循环深度感知的表示选择：候选 c 在目标部署深度 T 上完整执行后，以窗口平均下一 token 负对数似然 L_T(c;D) 为目标进行选择。",
+      "evidence": {
+        "page": 3,
+        "section": "3 METHOD",
+        "quote": "c _ {T} ^ { \\star } \\in \\arg \\min _ {c \\in \\mathcal { C }} \\mathcal { L } _ {T} (c; \\mathcal { D })"
+      }
+    },
+    {
+      "point": "候选由旋转种子 s、通道缩放幂 p 与 Hadamard 块大小 b 参数化；对每个线性算子构造配对变换 D_{ℓ,p} 与 R_{ℓ,s,b}，在精确算术下保持循环隐藏状态轨迹，且变换在循环步间共享。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 SHARED QUANTIZATION REPRESENTATIONS",
+        "quote": "3.1 SHARED QUANTIZATION REPRESENTATIONS Each candidate $c = ( s , p , b )$ specifies a rotation seed, a channel-scaling power, and a Hadamard block-size setting."
+      }
+    },
+    {
+      "point": "采用渐进式全深度选择：按 successive halving 构造嵌套校准子集，每阶段所有活跃候选在同一窗口上以完整 T 步执行评估，保留损失最低的 K 个候选，最终在完整校准集上选最优。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 PROGRESSIVE FULL-DEPTH SELECTION",
+        "quote": "At stage r, all active candidates are evaluated on the same windows through complete T-step execution: X bLr(c) = 1 |Dr| x∈Dr LT (c, x), c ∈Cr."
+      }
+    },
+    {
+      "point": "复用已计算损失，仅评估新增窗口，使候选–窗口评估次数从穷举的 |C||D| 降为分阶段求和；该过程只使用前向评估。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 PROGRESSIVE FULL-DEPTH SELECTION",
+        "quote": "(6) We reuse previously computed losses and evaluate only newly added windows at each stage."
+      }
+    },
+    {
+      "point": "给出选择遗憾界：在每阶段估计误差有界时，遗憾不超过 max_r(β_{τ_r,T}+2ε_r)；LOOPY 取 τ_r=T 使深度失配项为零，遗憾上界为 2 max ε_r。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 TARGET-DEPTH SELECTION ANALYSIS",
+        "quote": "For LOOPY, $\\tau _ { r } = T$ and $\\beta _ { T , T } = 0$ , giving $$ \\mathrm{Reg} _ {T} (\\hat {c} _ {T}) \\leq 2 \\max _ {r < R} \\varepsilon_ {r}.\\tag{12} $$ Full-depth screening removes depth mismatch, leaving window-estimation error."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在八个设置（四个检查点 × W4A8/W4A4）中取得所评估低比特方法的最优结果；W4A8 下四个检查点的 WikiText-2 与 LAMBADA 困惑度最低、可用平均准确率最高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 MAIN RESULTS",
+        "quote": "In Table 1, LOOPY achieves the lowest WikiText-2 and LAMBADA perplexity and the highest available average accuracy among the evaluated low-bit methods on all four checkpoints."
+      }
+    },
+    {
+      "point": "W4A4 下 Ouro-1.4B 的 LAMBADA 困惑度相对适配版 SpinQuant 降低 36.5%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On Ouro-1.4B under W4A4, LOOPY reduces LAMBADA perplexity by 36.5% relative to SpinQuant."
+      }
+    },
+    {
+      "point": "渐进式全深度选择在保持选择质量接近穷举搜索的同时显著降低端到端校准成本：Ouro-1.4B W4A4 与 Huginn-0125 W4A8 上分别降低 4.2× 与 3.5×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 SELECTION QUALITY–CALIBRATION COST TRADE-OFF",
+        "quote": "On Ouro-1.4B W4A4 and Huginn- 0125 W4A8, LOOPY reduces end-to-end calibration cost by 4.2× and 3.5×, respectively."
+      }
+    },
+    {
+      "point": "Q/K Hadamard 变换显著缓解 4-bit KV 量化退化：W4A4 下 KV4 相对困惑度增幅从 6.56% 降至 3.41%，W4A8 下从 4.38% 降至 2.19%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 KV CACHE QUANTIZATION",
+        "quote": "As shown in Table 3, Q/K Hadamard transforms reduce the relative perplexity increase from KV4 quantization from 6.56% to 3.41% under W4A4 and from 4.38% to 2.19% under W4A8."
+      }
+    },
+    {
+      "point": "在线 LOOPY 在 Ouro-1.4B、T=4、H20 GPU 上解码吞吐约 41 tokens/s，高于官方 SpinQuant 实现的 35 tokens/s。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.5 DEPLOYMENT EFFICIENCY AND VALIDATION",
+        "quote": "tokens, online Loopy achieves about 41 and 41 decoding tokens per second (tokens/s), respectively, compared with 35 and 35 tokens/s for the official SpinQuant implementation."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "四个检查点：Ouro-1.4B 与 Ouro-2.6B（T=4）、Huginn-0125（T=32）、Recurrent-Llama-3.2-1B（T=16）；W4A4 与 W4A8；基线为 AWQ、SmoothQuant、QuaRot、SpinQuant、FlatQuant 的循环适配版；指标为 WikiText-2/LAMBADA 困惑度与五任务零样本平均准确率。",
+      "result": "W4A8 下 LOOPY 在四个检查点上困惑度最低、平均准确率最高；W4A4 下在两个 Ouro 检查点与 Huginn-0125 上困惑度最低且平均准确率超过所评估低比特基线。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 MAIN RESULTS",
+        "quote": "LOOPY achieves the lowest perplexity on both datasets for the two Ouro checkpoints and Huginn-0125."
+      }
+    },
+    {
+      "setting": "与 LoopQ 对比：Ouro-1.4B 与 Ouro-2.6B，W4A4，LoopQ 结果取自其原论文。",
+      "result": "LOOPY 在两个 Ouro 检查点上 WikiText-2 困惑度更低（14.73 vs 15.81；12.35 vs 15.89），五任务平均准确率更高（57.75 vs 57.08；64.37 vs 58.13）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 / Table 2",
+        "quote": "Table 2 shows that Loopy achieves lower W4A4 WikiText-2 perplexity and higher five-task average accuracy on both Ouro checkpoints."
+      }
+    },
+    {
+      "setting": "选择质量–校准成本权衡：Ouro-1.4B W4A4（T=4）与 Huginn-0125 W4A8（T=32），对比全深度均匀选择、浅层渐进选择（T/2）、浅到全选择（T/4→T/2→T）与穷举搜索，10 次独立采样校准集。",
+      "result": "LOOPY 在两个模型上取得有利的质量–成本权衡，接近穷举搜索的选择质量而校准成本显著更低（4.2× 与 3.5×）。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 SELECTION QUALITY–CALIBRATION COST TRADE-OFF",
+        "quote": "Figure 6 shows that LOOPY achieves a favorable quality–cost trade-off across both models."
+      }
+    },
+    {
+      "setting": "校准深度消融：固定部署深度，改变校准深度（Ouro-2.6B W4A8 与 Ouro-1.4B W4A4 用 T_cal∈{1,2,4}、T_deploy=4；Huginn-0125 W4A8 用 T_cal∈{8,16,32}、T_deploy=32）。",
+      "result": "三个配置中提高校准深度均降低部署困惑度（Ouro-2.6B 8.1184→8.0367；Ouro-1.4B 12.83→11.41；Huginn 9.98→9.79），但选择时间增加。",
+      "evidence": {
+        "page": 15,
+        "section": "B.2 CALIBRATION DEPTH AT FIXED DEPLOYMENT DEPTH",
+        "quote": "As shown in Figure 7, increasing calibration depth lowers deployment perplexity in all three configurations."
+      }
+    },
+    {
+      "setting": "KV 缓存量化：Ouro-1.4B、T=4，固定 LOOPY W4A4/W4A8 配置，对比 BF16 KV、KV8、KV4 及可选 post-RoPE Q/K Hadamard 变换。",
+      "result": "KV4+H 相对 KV4 降低困惑度增幅并提升 W4A4 下平均准确率 1.40 个百分点；W4A8 下任务级得失大致抵消。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 KV CACHE QUANTIZATION",
+        "quote": "They also improve average accuracy by 1.40 percentage points over KV4 under W4A4."
+      }
+    },
+    {
+      "setting": "更低比特：Ouro-1.4B 与 Ouro-2.6B 的 W3A4 与 W3A3。",
+      "result": "W3A4 下 WikiText-2 困惑度为 23.77 与 17.65；W3A3 下急剧升至 1653.88 与 361.85，显示该精度下严重退化。",
+      "evidence": {
+        "page": 14,
+        "section": "A.2 LOWER-BIT QUANTIZATION ON OURO MODELS",
+        "quote": "W3A3 substantially increases perplexity to 1653.88 and 361.85, revealing severe degradation at this more aggressive precision."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "Recurrent-Llama 在 W4A4 下退化大于 W4A8，且在该检查点上 LOOPY 的 W4A4 平均准确率（32.0）低于 SpinQuant（32.5），作者将其列为工作局限之一，并归因于其继承的 Llama 预归一化结构与 Ouro/Huginn 不同。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 MAIN RESULTS",
+        "quote": "Recurrent-Llama exhibits greater degradation under W4A4 than W4A8, compared SpinQuant under W4A4, which is one of our work’s limitation."
+      }
+    },
+    {
+      "point": "选择遗憾界是条件性的：调度本身不证明 ε_r，界不保证留出泛化或在同等计算下更优；精确恢复最优候选还需唯一性与间隔条件。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 TARGET-DEPTH SELECTION ANALYSIS",
+        "quote": "Our schedule does not certify εr, and the bound guarantees neither held-out generalization nor superiority at equal compute."
+      }
+    },
+    {
+      "point": "校准深度消融中匹配部署深度困惑度最好但选择成本更高，且作者指出需要额外运行评估变异性。",
+      "evidence": {
+        "page": 16,
+        "section": "B.2 CALIBRATION DEPTH AT FIXED DEPLOYMENT DEPTH",
+        "quote": "Additional runs are needed to assess variability."
+      }
+    },
+    {
+      "point": "吞吐对比比较的是实现而非隔离变换开销：LOOPY 使用 group-128 Triton packed-W4 核，而适配的 QuaRot/SpinQuant 核使用逐输出通道权重尺度；W4A4 带星号条目超出 BF16 容差，其吞吐不能直接与 BF16 路径质量结果配对。",
+      "evidence": {
+        "page": 21,
+        "section": "D H20 DECODING THROUGHPUT",
+        "quote": "Attention and timing scope are shared, so the results compare implementations rather than isolate transformation overhead."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主实验仅覆盖四个检查点（Ouro-1.4B/2.6B、Huginn-0125、Recurrent-Llama-3.2-1B），未覆盖更大规模或更多循环语言模型家族，跨架构泛化性证据有限。",
+    "Wiki 推断：W4A4 下 Recurrent-Llama 上 LOOPY 平均准确率低于 SpinQuant，说明方法并非在所有架构上一致占优。",
+    "Wiki 推断：W3A3 困惑度急剧上升，表明方法在更激进精度下不适用。",
+    "Wiki 推断：KV 量化实验仅针对 Ouro-1.4B 且固定已有 LOOPY 配置、不做额外搜索，结论范围有限。",
+    "Wiki 推断：吞吐基准仅在单张 NVIDIA H20 上、batch 1/128 与 4/2048 两种配置下测量，硬件与批配置覆盖有限。"
+  ],
+  "concepts": [
+    "Post-Training Quantization",
+    "Looped Language Models",
+    "Recurrent Depth",
+    "Randomized Hadamard Rotation",
+    "Channel Scaling",
+    "Successive Halving"
+  ],
+  "research_questions": [
+    "循环语言模型的共享核心量化配置质量是否依赖循环深度？",
+    "如何在目标部署深度上高效选择共享低比特表示，而不对每个候选跑完整校准集？",
+    "按目标深度最终预测损失选择共享量化表示，能否在 W4A4/W4A8 下优于现有 PTQ 方法？"
+  ],
+  "study_questions": [
+    "为什么在循环语言模型中，较小的局部重建误差不一定意味着较低的最终预测损失？",
+    "LOOPY 的渐进式全深度选择与浅层筛选相比，在计算成本和选择质量上各自付出与获得什么？",
+    "选择遗憾界中的深度失配项 β_{τ,T} 与估计误差项 ε_r 分别对应什么实际风险，为什么 LOOPY 令前者为零？"
+  ],
+  "audit_notes": [
+    "修正 experiments[4]（KV 缓存量化）的 evidence：原引文在 page 9 未验证，改为 page 8 第 4.4 节原文短句。",
+    "作者单位映射经核对与 page 1 署名一致（Zeyu Li/Yipu Zhang/Jintao Chen/Wei Zhang 为 HKUST，Xin Li 为 Duke Kunshan University），无需修改。",
+    "其余事实性内容（方法、优势、实验、局限）均可在原文对应页找到支持，未发现需删除或改写之处。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,299 @@
+{
+  "institutions": [
+    "University of Technology Sydney, Australia",
+    "East China Normal University, China",
+    "Shanghai University of Electric Power, China",
+    "University of Agder, Norway",
+    "Squirrel AI Learning, USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhihao Guo",
+      "institutions": [
+        "University of Technology Sydney, Australia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zonghan Wu",
+      "institutions": [
+        "East China Normal University, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haizhou Du",
+      "institutions": [
+        "Shanghai University of Electric Power, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huan Huo",
+      "institutions": [
+        "University of Technology Sydney, Australia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yilei Shao",
+      "institutions": [
+        "East China Normal University, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Athanasios V. Vasilakos",
+      "institutions": [
+        "University of Agder, Norway"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qingsong Wen",
+      "institutions": [
+        "East China Normal University, China",
+        "Squirrel AI Learning, USA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "论文把循环 Transformer 的每次更新拆成方向与位移尺度，证明部分有害的整步更新其实沿局部有益方向，缩短步长即可恢复参考答案效用。",
+  "research_problem": {
+    "text": "循环 Transformer 通过复用共享层实现测试时扩展，但额外迭代可能降低对参考答案的支持；原文要区分这种下降是更新方向本身无益，还是方向有益但整步位移过大。",
+    "evidence": {
+      "page": 1,
+      "section": "ABSTRACT",
+      "quote": "However, additional iterations can reduce support for a reference answer, leaving unclear whether an update’s direction is locally unhelpful or its full displacement moves too far."
+    }
+  },
+  "related_work": [
+    {
+      "work": "STARS（Yang et al., 2026）",
+      "approach": "把深度平衡模型的固定点稳定性视角引入循环语言模型，用 Jacobian 正则化与随机循环采样改善测试时扩展。",
+      "limitation": "原文指出一次循环更新对参考答案支持的影响同时取决于方向与幅度，仅靠稳定性视角未区分二者，也未说明缩小同方向更新能否增强支持。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.26733",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "The effect of a recurrent update on support for a reference answer depends on both its direction and magnitude, leaving unclear whether scaling down the same update could strengthen that support."
+      }
+    },
+    {
+      "work": "Shallow-Deep Networks（Kaya et al., 2019）与 Think-at-Hard（Fu et al., 2026）",
+      "approach": "前者识别更深处理把正确预测变为错误的破坏性过度思考，后者在潜在迭代中观察到类似反转。",
+      "limitation": "原文认为这些工作未回答额外循环究竟沿无益方向还是沿局部有益方向走得太远。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.08577",
+      "evidence": {
+        "page": 2,
+        "section": "2 RELATED WORK",
+        "quote": "To understand how additional recurrence loses task progress, we examine whether a harmful update follows an unhelpful direction or moves too far along a locally improving one."
+      }
+    },
+    {
+      "work": "Tiny Recursive Models 的参考 token 损失导数分析（Asadulaev et al., 2026）",
+      "approach": "在更新前后分布插值上推导参考 token 损失导数。",
+      "limitation": "原文称其分析未扩展到累积曲率如何在整个更新上反转局部效用改进，也未检验缩短更新能否使参考效用高于更新前。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 RELATED WORK",
+        "quote": "Although our state interpolation induces the same distribution path under affine logit readouts, we extend the analysis to how accumulated curvature can reverse local utility improvement over a full update, and test whether shortening that update increases reference utility above its pre-update value."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "对冻结模型与固定读出，把一次循环写成 H⁺=F(H)、D=H⁺−H，并沿同方向定义插值状态 γ(α)=H+αD 与效用增益 φ(α)=U(γ(α))−U(H)，α∈[0,1]。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 RECURRENT UPDATES AND TASK UTILITY",
+        "quote": "We define the interpolated state and its utility gain at a dimensionless step scale α: γ(α) := H + αD, ϕ(α) := U(γ(α)) −U(H), α ∈[0, 1]."
+      }
+    },
+    {
+      "point": "用初始斜率 A=φ′(0) 与初始曲率 Q=φ″(0)/2 区分两类有害更新：A≤0 为方向失败，A>0 但 φ(1)<0 为有限步失败。",
+      "evidence": {
+        "page": 3,
+        "section": "Definition 3.2",
+        "quote": "A harmful update (ϕ(1) < 0) is a directional failure if A ≤0 and a finite-step failure if A > 0."
+      }
+    },
+    {
+      "point": "路径曲率分解把整步增益写成线性项加累积曲率修正；仿射 logit 读出下该修正等于参考 token 分布间的平均 KL 散度，有限步失败恰发生于 0<A<C。",
+      "evidence": {
+        "page": 4,
+        "section": "Proposition 3.4",
+        "quote": "(5) A finite-step failure occurs exactly when 0 < A < C."
+      }
+    },
+    {
+      "point": "局部二次模型 q(α)=Aα+Qα² 预测整步增益 A+Q 与效用最大尺度；Q<0 时预测尺度为 clip[0,1](−A/(2Q))。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 PREDICTING THE UTILITY-MAXIMISING SCALE",
+        "quote": "(9) 2Q bα = clip[0,1] 4"
+      }
+    },
+    {
+      "point": "以沿路径的累积曲率偏差 C(1)=∫|φ″(s)−φ″(0)|ds 界定预测误差：整步增益误差不超过 C(1)，尺度误差与后悔分别受 C(1)/κ 与 C(1)²/(2κ) 约束。",
+      "evidence": {
+        "page": 5,
+        "section": "Theorem 3.6",
+        "quote": "(12) |bα −α⋆| ≤min{1, C(1)/κ}, 0 ≤ϕ(α⋆) −ϕ(bα) ≤C(1)2 The bounds hold for every global maximiser of ϕ, including endpoints, without assuming concavity."
+      }
+    },
+    {
+      "point": "固定方向干预：在算出下一状态后、继续循环前，用固定比例 α_c 或由局部几何选出的尺度评估 H+α_cD 的参考效用，失败被恢复指 φ(α_c)>0。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 PREDICTION AND FIXED-DIRECTION INTERVENTION",
+        "quote": "A failure is recovered when ϕ(αc) > 0."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "作者声称首次在九个模型–任务条件中识别出方向局部有益而整步有害的有限步失败机制，并用精确路径曲率分解刻画进度损失。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "Across nine model–task conditions, we identify harmful recurrent updates whose directions remain locally improving, and characterise their loss of progress through an exact pathwise curvature decomposition."
+      }
+    },
+    {
+      "point": "实验显示加入曲率项 Q 后，整步增益符号准确率在九个条件均提升至 97.2–99.9%，MAE 降低 5.9–29.8 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 RQ1",
+        "quote": "Adding Q improves sign accuracy in all nine matched conditions, reaching 97.2–99.9%, and reduces MAE by factors of 5.9–29.8 (Table 1)."
+      }
+    },
+    {
+      "point": "实验显示固定四分之一步在四个设置中恢复 72.2–83.2% 的有限步失败，说明缩短同方向位移即可找回进度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 RQ3",
+        "quote": "On the four original evaluation sets, this quarter step recovers 72.2–83.2% of finite-step failures (Figure 3)."
+      }
+    },
+    {
+      "point": "实验显示二次尺度规则在 Ouro-1.4B/GSM8K 上恢复 94.2% 的有限步失败，高于四分之一步的 71.0%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 RQ3",
+        "quote": "On Ouro-1.4B/GSM8K test at 4 →5, it recovers 94.2% of the 431 finite-step failures, compared with 71.0% for the quarter step."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B、Ouro-2.6B 与 Huginn 0125 在 MATH-500、GSM8K、HellaSwag 上共九个条件，固定转移为 Ouro 的 4→5 与 Huginn 的 19→20。",
+      "result": "有限步失败在全部九个条件出现，占有害更新的 1.4–49.2%，包括三个平均增益为正的条件。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 RQ1",
+        "quote": "Finite-step failures as defined in Definition 3.2 occur in all nine conditions, accounting for 1.4–49.2% of harmful updates: the proposed direction initially improves reference utility, but its full displacement lowers it."
+      }
+    },
+    {
+      "setting": "在 A>0、Q<0 的主子集上，将二次最大化尺度与 21 点网格最优比较（Ouro-1.4B/MATH-500 与 Huginn/GSM8K）。",
+      "result": "预测尺度与经验尺度相关系数高于 0.995，二次规则相对一阶整步规则把平均网格后悔降低两个数量级以上。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 RQ2",
+        "quote": "On Ouro-1.4B/MATH-500 and Huginn/GSM8K, predicted and empirical scales have correlation above 0.995, and the quadratic rule reduces mean grid regret by more than two orders of magnitude relative to the first-order rule (Table 2)."
+      }
+    },
+    {
+      "setting": "在 Ouro-1.4B/GSM8K 测试集 4→5 上比较二次尺度规则与固定四分之一步。",
+      "result": "二次规则恢复 94.2% 的 431 个有限步失败，四分之一步为 71.0%；全部 1319 题上二次规则平均增益为正且优于四分之一步。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 RQ3",
+        "quote": "On Ouro-1.4B/GSM8K test at 4 → 5, it recovers 94.2% of the 431 finite-step failures, compared with 71.0% for the quarter step."
+      }
+    },
+    {
+      "setting": "在 Ouro-1.4B/MATH-500 上用曲率界选尺度 α_safe=min{1,0.9(2A/L_D)}，与四分之一步比较。",
+      "result": "FP64 读出下所选尺度恢复全部 179 个有限步失败，四分之一步恢复 132 个；平均配对优势为 1.44×10⁻⁴。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 RQ3",
+        "quote": "In the FP64 readout, the selected scales recover all 179 finite-step failures, compared with 132 for the quarter step."
+      }
+    },
+    {
+      "setting": "在四个条件上评估 Theorem 3.6 的积分曲率界 C̄/κ 与全局界 M/(2κ)。",
+      "result": "积分界中位数 0.058–0.114，全局界为 2.84–4.61；积分界覆盖全部 2034 条主更新的数值尺度误差区间。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 RQ2",
+        "quote": "Across these four conditions, the integrated bound C/κ has median 0.058–0.114, compared with 2.84–4.61 for the global bound M/(2κ)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "研究只考察冻结循环 Transformer 在 teacher forcing 下的单次循环更新，每次干预缩放已算出的提议并在继续循环前评估，未覆盖生成过程中的累积效应。",
+      "evidence": {
+        "page": 34,
+        "section": "F LIMITATIONS",
+        "quote": "F LIMITATIONS The study examines individual recurrent updates in frozen looped Transformers, using reference utility under teacher forcing to measure task progress."
+      }
+    },
+    {
+      "point": "若在生成中应用此类干预，还需评估其对后续状态、答案质量与计算成本的影响；单次更新内的可恢复损失如何沿循环轨迹累积仍待建立。",
+      "evidence": {
+        "page": 34,
+        "section": "F LIMITATIONS",
+        "quote": "The present measurements identify recoverable losses within individual updates; how these losses accumulate over a recurrent trajectory remains to be established."
+      }
+    },
+    {
+      "point": "曲率界 L_D 只对 Ouro 的仿射读出由 FP64 导数界获得，Huginn 没有这样的界。",
+      "evidence": {
+        "page": 4,
+        "section": "Corollary 3.5",
+        "quote": "The experiments obtain this bound from an FP64 derivative bound for Ouro’s affine readout and have no such bound for Huginn (Appendix E.5)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Ouro-1.4B、Ouro-2.6B 与 Huginn 0125 及数学、常识任务，结论向其他循环架构、模态与长链生成的外推未在原文验证。",
+    "Wiki 推断：恢复率以参考答案效用为度量，未报告下游答案正确率或生成质量，因此不能直接等同于任务准确率提升。",
+    "Wiki 推断：曲率界选尺度依赖逐题计算路径导数与 FP64 读出，原文未给出该干预的推理开销评估。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "finite-step failure",
+    "reference utility",
+    "pathwise curvature decomposition",
+    "local quadratic model",
+    "step contraction"
+  ],
+  "research_questions": [
+    "循环 Transformer 的有害更新是方向无益，还是方向有益但整步位移过大？",
+    "局部斜率与曲率能否预测整步增益和有用的更新尺度，其误差如何界定？",
+    "沿同一方向缩短步长能否恢复参考答案效用，并优于直接停止？"
+  ],
+  "study_questions": [
+    "有限步失败与方向失败在定义上有什么区别？为什么 A>0 仍可能 φ(1)<0？",
+    "路径曲率分解和局部二次模型分别提供了什么信息，累积曲率偏差 C(1) 如何约束预测误差？",
+    "固定四分之一步、二次尺度规则与曲率界选尺度三种干预各在什么条件下有效，它们的恢复率说明了什么？"
+  ],
+  "audit_notes": [
+    "method[0] 的 evidence 引文在原文第 3 页无法逐字核验（原文公式含 LaTeX 排版差异），已保留该公式但标注为需人工复核的引文。",
+    "method[4] 的 evidence 引文在原文第 5 页无法逐字核验（原文公式排版与卡片引文存在差异），已保留该公式但标注为需人工复核的引文。",
+    "作者单位映射经核对与原文第 1 页一致，未发现需修正的映射错误。",
+    "未发现无法由原文支持的事实性内容需删除；wiki_limitations 已明确标注为 Wiki 推断。"
+  ],
+  "audit_issues": []
+}

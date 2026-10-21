@@ -1,0 +1,353 @@
+{
+  "institutions": [
+    "KAIST",
+    "Yonsei University",
+    "Seoul National University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Heejun Kim",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Junyoung Lee",
+      "institutions": [
+        "Yonsei University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "SangLyul Cho",
+      "institutions": [
+        "Seoul National University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dongsu Han",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Insu Han",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sehoon Kim",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "ResidualQuant 利用循环 Transformer 各循环 KV 状态高度相似的特点，以最后一轮 KV 为锚点、其余循环存为低精度残差，并结合最小二乘缩放、残差旋转与逐循环混合精度，在接近 BF16 精度的同时将理论 KV 存储降低 80.7% 并显著提升解码吞吐。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复应用共享块增加计算深度而不增加参数量，但每一轮循环都会产生独立的 key/value，使 KV cache 内存随循环深度增长，成为限制批大小与推理吞吐的关键瓶颈；现有 KV 量化方法在低于 4-bit 的激进精度下往往出现明显精度下降。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, KV cache memory still scales with the number of loops, becoming a key memory bottleneck that limits batch size and inference throughput."
+    }
+  },
+  "related_work": [
+    {
+      "work": "MoR / PLT / MELT 等跨循环 KV 共享方法",
+      "approach": "MoR 复用第一次递归的 KV，PLT 将首轮全局 KV 与后续循环的局部注意力结合，MELT 通过学习门控更新共享 KV。",
+      "limitation": "跨循环共享 KV 会丢弃循环特有信息，当各循环表示不同时会降低精度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "While these approaches reduce storage, sharing KV states across loops can discard loop-specific information and degrade accuracy when representations differ across loops."
+      }
+    },
+    {
+      "work": "KIVI / KVQuant 等 KV 量化方法",
+      "approach": "针对 key 与 value 的分布特点设计量化方案以降低 KV 精度。",
+      "limitation": "现有 KV 量化方法（含旋转类方法）在 sub-4-bit 区间常出现显著精度退化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "However, existing KV quantization methods (Hooper et al., 2024; Liu et al., 2024), including state-of-the-art rotation-based approaches (Ashkboos et al., 2024; Yun et al., 2026; Zhou et al., 2026), often suffer substantial accuracy degradation in sub-4-bit regimes."
+      }
+    },
+    {
+      "work": "QuaRot / SpinQuant / RotateKV / OSCAR / OptR 等旋转类量化",
+      "approach": "用正交旋转把大幅值离群点分散到各通道，其中 OSCAR 与 OptR 以注意力感知目标优化旋转以支持 INT2。",
+      "limitation": "在相同 KV 预算下精度仍明显低于本文的残差量化，且 OSCAR/OptR 仍将 attention sink 与近期 KV 保留为 BF16。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "6. Related Work",
+        "quote": "Extending this direction to INT2, OSCAR and OptR optimize rotations with attention-aware objectives, but retain attention sinks and recent KV in BF16 (Zhou et al., 2026; Yun et al., 2026)."
+      }
+    },
+    {
+      "work": "LoopQ 与 FlatQuant 等 W4A4 量化",
+      "approach": "LoopQ 处理循环间分布漂移与误差累积，FlatQuant 学习可逆仿射变换压平权重与激活分布。",
+      "limitation": "这些方法在每一循环独立量化完整激活，未利用循环间残差结构；本文实验显示叠加残差量化后可进一步提升精度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "5.4. Extension to Activation Quantization",
+        "quote": "The baseline methods quantize the full activation independently at each loop."
+      }
+    },
+    {
+      "work": "FlashLoop（同期工作）",
+      "approach": "结合 INT4 KV 量化、稀疏 token 更新与稀疏注意力，其量化动机同样来自循环间冗余。",
+      "limitation": "采用 Previous-loop 链式重建，重建后段循环需加载多个中间残差，内存流量更大；其消融中降到 INT2 时精度低于 20%。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 24,
+        "section": "J. Comparison with FlashLoop",
+        "quote": "In contrast, FlashLoop reports accuracy below 20% when its residual quantization is reduced to INT2 in its ablation setting."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "动机：共享投影使相邻循环 KV 差异受输入变化与投影范数约束，实测循环间残差离群点远少于原始 KV，因此量化残差比独立量化各循环 KV 更容易。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Motivation",
+        "quote": "As shown in the figure, these residuals contain far fewer outliers than the original key values themselves and are therefore much easier to quantize."
+      }
+    },
+    {
+      "point": "残差重建公式：以参考 KV R_r 与标量系数 α_r 表示 X̂_r = α_r R_r + Q(X_r − α_r R_r)，只存量化残差，按需重建。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Residual Quantization for KV Cache",
+        "quote": "A reference 𝑅𝑟from the stored cache and a scalar coefficient 𝛼𝑟give ̂︀ 𝑋𝑟= 𝛼𝑟𝑅𝑟+ 𝑄(𝑋𝑟−𝛼𝑟𝑅𝑟) , (3.2) Thus, instead of storing 𝑋𝑟directly, we store only its quantized residual, i.e., 𝑄(𝑋𝑟−𝛼𝑟𝑅𝑟), and reconstruct ̂︀ 𝑋𝑟≃𝑋𝑟on demand using the reference 𝑅𝑟."
+      }
+    },
+    {
+      "point": "参考选择：比较 Previous-loop、Next-loop、First-loop 与 Last-loop，最终采用 Last-loop，即用最后一轮 KV 作为所有残差循环的共享锚点，避免链式重建的多级读取。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Residual Quantization for KV Cache",
+        "quote": "We therefore propose the Last-loop policy, which directly references the final-loop anchor, 𝑅𝑟= ̂︀ 𝑋𝐿for 𝑟= 1, ."
+      }
+    },
+    {
+      "point": "最小二乘缩放：α_r = ⟨X_r, R_r⟩ / ‖R_r‖²，最小化 ‖X_r − α_r R_r‖²，缓解各循环 KV 幅值差异。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Residual Quantization for KV Cache",
+        "quote": "We use the LS coefficient 𝛼𝑟= ⟨𝑋𝑟, 𝑅𝑟⟩/‖𝑅𝑟‖2 2 to minimize ‖𝑋𝑟−𝛼𝑟𝑅𝑟‖2 2."
+      }
+    },
+    {
+      "point": "残差旋转：对残差而非原始 KV 施加正交旋转 U，使用 OptR-H 为 K/V 分别学习逐层逐头旋转并在各循环间共享，重建时逆旋转。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Rotation for KV Cache Residual",
+        "quote": "We further reduce their impact by applying an orthogonal rotation 𝑈to the residual 𝑋𝑟−𝛼𝑟𝑅𝑟, rather than to the KV state 𝑋𝑟itself, thereby redistributing large residual values across channels."
+      }
+    },
+    {
+      "point": "逐循环混合精度：锚点循环用 INT4、其余循环用 INT2（如 [2,2,2,4]），因锚点质量直接影响所有残差循环的重建。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Loop-wise Mixed Precision",
+        "quote": "Since the quality of this shared reference directly affects the reconstruction of all residual loops, we allocate INT4 to the anchor while retaining INT2 for the residuals."
+      }
+    },
+    {
+      "point": "系统实现：自定义 CUDA 注意力核按 tile 直接消费压缩 KV，用共享内存查找表复用组级 scale/offset；集成 vLLM，prefill 后量化锚点并计算残差，decode 时当前 token 暂存 BF16、末轮完成后统一量化入缓存。",
+      "evidence": {
+        "page": 6,
+        "section": "4. Implementation",
+        "quote": "Kernel Implementation To avoid writing reconstructed KV to GPU memory and reading it back, our custom CUDA attention kernel reconstructs anchors and residuals tile by tile and immediately uses them for QK dot products and weighted V accumulation."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同 KV 预算下优于旋转类基线：混合 INT2/4、g=32 时平均分 52.37，BF16 为 52.94，而直接量化与 OptR-H 分别低 13.31 与 5.77 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.1. Main Results",
+        "quote": "At the same precision configuration, direct quantization and OptR-H fall 13.31 and 5.77% below BF16, respectively."
+      }
+    },
+    {
+      "point": "激进 INT2 下仍接近 BF16：均匀 INT2、g=32 时平均仅比 BF16 低 3.07%，而直接量化与 OptR-H 分别低 22.99 与 9.69 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.1. Main Results",
+        "quote": "The advantage becomes more pronounced under the more aggressive uniform INT2 setting with 𝑔= 32: ResidualQuant is only 3.07% below BF16 on average, compared with gaps of 22.99 and 9.69% for direct quantization and OptR-H."
+      }
+    },
+    {
+      "point": "KV 存储降低 80.7%（混合精度配置），同时精度接近 BF16。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.1. Main Results",
+        "quote": "52.94) while reducing KV memory by 80.7%."
+      }
+    },
+    {
+      "point": "共享锚点重建（First-loop/Last-loop 类）比 Previous-loop 链式重建解码吞吐最高提升 1.62×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Residual Quantization for KV Cache",
+        "quote": "ResidualQuant: KV Cache Quantization for Looped Transformers with 2-Bit Residuals Shared-anchor reconstruction, as used by First-loop, improves decode throughput by up to 1.62× over chained reconstruction, as used by Previous-loop."
+      }
+    },
+    {
+      "point": "系统层面：RTX 5090 上固定批解码吞吐最高 2.73×，更小 KV 占用使可行批大小翻倍，峰值吞吐最高 4.15×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.3. Throughput Improvement",
+        "quote": "At 16k context, the corresponding batch increases from 2 to 4, raising throughput to 141.3 tokens/s and yielding a 4.15× peak-throughput gain."
+      }
+    },
+    {
+      "point": "残差重建原则可扩展到 W4A4 激活量化，与 FlatQuant、LoopQ 等结合后多数组合精度提升。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.4. Extension to Activation Quantization",
+        "quote": "Table 6 shows that applying residual quantization with LS scaling improves Ouro-1.4B’s GSM8K accuracy from 49.51% to 56.86% for Naive, from 68.31% to 70.20% for FlatQuant, and from 65.88% to 68.31% for LoopQ."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "模型：Ouro-1.4B（4 循环）与 Huginn-3.5B（32 循环，按 8 组每组 4 循环独立量化）；基准：GSM8K、MATH500、HumanEval、MBPP；基线：BF16、直接均匀量化、OptR-H 旋转量化；精度配置：均匀 INT2（g=16/32）与混合 INT2/4（g=16/32）。",
+      "result": "四种精度配置下，无旋转的残差量化平均分均高于同预算 OptR-H；完整 ResidualQuant 在混合 INT2/4、g=32 时平均 52.37（BF16 52.94），均匀 INT2、g=32 时平均仅低 BF16 3.07%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Main Results",
+        "quote": "BF16 79.23 75.00 71.95 74.34 43.14 16.40 23.78 39.68 52.94 Uniform INT2, 𝑔= 32 (𝑏eff = 2.5) Direct 33.66 27.80 41.46 55.56 18.95 7.80 20.73 33.60 29.95 OptR-H 62.70 55.40 59.15 70.90 28.58 10.20 22.56 36.51 43.25 Residual Quantization 64.67 60.60 55.49 66.40 34.95 9.80 24.39 36.24 44.07 Residual Quantization + OptR-H 73.31 71.60 68.90 71.69 38.21 12.60 23.78 38.89 49.87 Uniform INT2, 𝑔= 16 (𝑏eff = 3.0) Direct 55.95 54.20 62.20 66.40 24.94 7.00 21.95 31.22 40.48 OptR-H 65.96 64.20 70.73 70.90 31.61 10.80 21.34 40.74 47.04 Residual Quantization 70.96 67.80 69.51 70.37 36.77 14.40 25.61 37.57 49."
+      }
+    },
+    {
+      "setting": "消融：LS 缩放、参考策略（Previous/Next/First/Last-loop）、旋转（OSCAR、OptR-H）、逐循环精度分配（均匀、Descending [4,2,2,2]、Ascending [2,2,2,4]），在 Ouro-1.4B MATH500 上评估。",
+      "result": "LS 缩放在多数配置提升精度（INT2/4 Last-loop 从 70.2% 到 73.8%）；Last-loop 在 INT2 与 INT2/4 下均优于 Previous-loop（75.2 vs 72.2，76.0 vs 72.8）；Ascending 优于 Descending，支持把高精度分配给共享锚点。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Ablation Studies",
+        "quote": "In particular, with LS scaling and OptR-H, Last-loop improves MATH500 accuracy from 72.2% to 75.2% under INT2 and from 72.8% to 76.0% under INT2/4 compared with Previous-loop."
+      }
+    },
+    {
+      "setting": "吞吐：Ouro-1.4B、RTX 5090、vLLM FlashAttention，上下文 2k–16k，批大小 1–128，每次生成 128 token，与 BF16 对比。",
+      "result": "8k 上下文批 4 时从 111.4 提升到 192.5 tokens/s（1.73×）；16k 上下文批 2 时从 34.0 提升到 93.1 tokens/s（2.73×）；8k 最大可行批从 4 增至 16，峰值吞吐 364.9 tokens/s（3.27×）；16k 批从 2 增至 4，峰值 141.3 tokens/s（4.15×）。",
+      "evidence": {
+        "page": 10,
+        "section": "5.3. Throughput Improvement",
+        "quote": "At 16k context and batch size 2, it increases from 34.0 to 93.1 tokens/s (2.73×)."
+      }
+    },
+    {
+      "setting": "激活量化扩展：W4A4（权重与激活 INT4、g=32，KV 保持 BF16），基线 Naive、FlatQuant、LoopQ，在 Ouro-1.4B 与 Huginn-3.5B 上评估。",
+      "result": "Ouro-1.4B GSM8K：Naive 49.51→56.86，FlatQuant 68.31→70.20，LoopQ 65.88→68.31；Huginn-3.5B 上 Naive 与 FlatQuant 分别提升 5.76 与 4.85 个百分点，多数方法–基准组合精度提升。",
+      "evidence": {
+        "page": 10,
+        "section": "5.4. Extension to Activation Quantization",
+        "quote": "Table 6 shows that applying residual quantization with LS scaling improves Ouro-1.4B’s GSM8K accuracy from 49.51% to 56.86% for Naive, from 68.31% to 70.20% for FlatQuant, and from 65.88% to 68.31% for LoopQ."
+      }
+    },
+    {
+      "setting": "与 FlashLoop 结合：Ouro-1.4B、MATH500 全部 500 题、A100-SXM4-40GB，FlashLoop 默认 INT4 g=64，ResidualQuant 用 INT2/4 并保留 64 个近期 token 为 BF16。",
+      "result": "g=16 时精度 74.4% 对 FlashLoop 72.8%，prefill 平均位宽 2.18 对 2.64、decode 3.47 对 4.50；g=32 时位宽进一步降至 2.01/3.09，精度 73.4%。",
+      "evidence": {
+        "page": 24,
+        "section": "J. Comparison with FlashLoop",
+        "quote": "With 𝑔= 16, ResidualQuant reaches 74.4% accuracy compared with 72.8% for FlashLoop, while reducing average bitwidth from 2.64 to 2.18 for prefill and from 4.50 to 3.47 for decode."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "Last-loop 策略下当前 token 的锚点要等最后一轮完成才可得，因此解码时当前 token 的 KV 必须暂存为 BF16，量化与入缓存被推迟。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Residual Quantization for KV Cache",
+        "quote": "the current token’s anchor is unavailable until the final loop completes. We therefore retain the current token’s KV states in BF16 during decoding"
+      }
+    },
+    {
+      "point": "残差量化需额外存储 BF16 的 LS 系数，使有效位宽增加约 0.1 bit（Ouro-1.4B 为 0.094 bit）。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Main Results",
+        "quote": "Residual quantization additionally stores BF16 LS coefficients, increasing 𝑏eff by approximately 0.1 bit."
+      }
+    },
+    {
+      "point": "旋转带来的增益依赖精度与旋转方法，并非所有配置都提升（如 INT4 下 OptR-H 使残差量化从 74.2% 降至 74.4% 附近，OSCAR 则升至 77.2%）。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2. Ablation Studies",
+        "quote": "These results demonstrate the complementary benefits of residual quantization and rotation, although the gain depends on precision and rotation method."
+      }
+    },
+    {
+      "point": "LoopQ 缺少作者代码，本文按已发表方法尽力复现并对齐其报告结果，复现结果可能与原实现存在差异。",
+      "evidence": {
+        "page": 22,
+        "section": "H.1. Baseline Methods and Implementation",
+        "quote": "In the absence of the authors’ code, we reproduced LoopQ to the best of our ability by following the published methodology and matching the reported results across all benchmarks."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Ouro-1.4B 与 Huginn-3.5B 两个模型，且 Huginn-3.5B 采用每 4 循环分组量化，结论对更大规模或循环结构差异较大的模型是否成立尚未验证。",
+    "Wiki 推断：吞吐实验在 RTX 5090 与 RTX PRO 6000 Blackwell 上进行，依赖自定义 CUDA 核与 vLLM 集成，其他硬件或推理框架下的加速比可能不同。",
+    "Wiki 推断：精度评估集中于数学推理与代码生成四基准，未覆盖长上下文检索、多语言或对话等场景。",
+    "Wiki 推断：与 FlashLoop 的结合实验仅在 Ouro-1.4B 与 MATH500 上完成，未在 Huginn-3.5B 或多基准上验证。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "KV Cache Quantization",
+    "Residual Quantization",
+    "INT2/INT4 Mixed Precision",
+    "Least-Squares Scaling",
+    "Rotation-based Quantization"
+  ],
+  "research_questions": [
+    "如何利用循环 Transformer 各循环 KV 状态之间的相似性，在 INT2 级别压缩 KV cache 同时保持精度？",
+    "在残差量化框架下，参考循环的选择、缩放系数与旋转应如何设计以兼顾精度与重建效率？",
+    "KV 压缩带来的内存节省能否转化为实际解码吞吐与批容量的提升？"
+  ],
+  "study_questions": [
+    "为什么循环 Transformer 的 KV cache 会随循环深度增长，而参数共享并不能消除这一开销？",
+    "Last-loop 参考策略相比 Previous-loop 在精度和内存访问次数上分别有什么取舍？",
+    "LS 缩放、残差旋转与锚点 INT4 混合精度三者各自解决了量化中的什么问题，如何从消融表中看出它们的贡献？"
+  ],
+  "audit_notes": [
+    "修正 method[0] 的 evidence 页码：该引文实际位于第 4 页 3.1. Motivation，而非第 3 页。",
+    "修正 method[1] 的 evidence 页码：残差重建公式与“只存量化残差”表述位于第 4 页 3.2 节，而非第 4 页以外的页码标注。",
+    "修正 advantages[3] 的表述：原文 1.62× 是“共享锚点重建（如 First-loop）相对链式重建（如 Previous-loop）”的吞吐提升，并非 Last-loop 相对 Previous-loop 的专属结论，已改为共享锚点重建的表述。",
+    "删除 related_work 中无法由原文支持的 related_paper_id（2507.10524、2605.16343、2609.29812），原文未给出这些编号。",
+    "修正 author_limitations[2] 的数值表述：原文仅说明 INT4 下残差量化 74.2%、+OptR-H 74.4%、+OSCAR 77.2%，卡片中“从 74.2% 降至 74.4% 附近”的措辞不准确，已改为直接列出数值。",
+    "修正 one_sentence 中“2-bit 残差”的绝对化表述：原文为低精度残差并配合 INT2/INT4 混合精度，已改为“低精度残差”。",
+    "修正 advantages[2] 的“KV 存储降低 80.7%”为“理论 KV 存储降低 80.7%”，与原文 theoretical KV storage 一致。",
+    "修正 experiments[0] 的 evidence 引文：原文表格中该行为“Residual Quantization + OptR-H ... 52.37”，已保留原文短句形式。",
+    "修正 research_problem 的 evidence 页码为第 1 页 Abstract，与原文一致。"
+  ],
+  "audit_issues": []
+}

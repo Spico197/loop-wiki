@@ -1,0 +1,274 @@
+{
+  "institutions": [
+    "The University of Osaka",
+    "RIKEN"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yuto Inui",
+      "institutions": [
+        "The University of Osaka"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Takuya Konishi",
+      "institutions": [
+        "The University of Osaka",
+        "RIKEN"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yoshinobu Kawahara",
+      "institutions": [
+        "The University of Osaka",
+        "RIKEN"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "ImR 用循环块潜动力学的遍历不变测度下的预测头期望输出（以迭代滑动平均近似）代替单一潜状态进行预测，从而在状态不收敛到不动点时仍保持预测稳定，并在迷宫与数独任务上提升准确率。",
+  "research_problem": {
+    "text": "潜推理模型反复用同一循环块更新潜状态，循环深度增大时潜状态序列可能收敛到状态空间的紧子集而不收敛到不动点；现有模型通常对单一潜状态施加预测头，潜状态在多次更新后仍可能变化，导致预测随循环深度不稳定。本文研究能否在不要求收敛到不动点的前提下稳定预测。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, the latent state can continue to change even after many updates, potentially making predictions unstable across recurrent depths."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Deep equilibrium models 与 Jacobian 正则化",
+      "approach": "将潜表示定义为循环变换的不动点，并用 Jacobian 正则化鼓励收敛到不动点。",
+      "limitation": "此类正则化可能限制模型类，且不保证收敛到不动点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 5,
+        "section": "4 Related Work",
+        "quote": "However, such regularization can restrict the model class and does not guarantee convergence to a fixed point (Bai et al., 2021)."
+      }
+    },
+    {
+      "work": "Adaptive computation time (ACT)",
+      "approach": "学习停止信号决定停止深度，并对中间状态与输出加权平均。",
+      "limitation": "ImR 的权重反映状态访问频率而非学习到的停止概率，且不引入额外可训练参数；ImR 与停止机制互补。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 6,
+        "section": "4 Related Work",
+        "quote": "Its weights reflect state visit frequencies rather than learned halting probabilities, and it introduces no additional trainable parameters."
+      }
+    },
+    {
+      "work": "PonderNet",
+      "approach": "学习停止深度的分布，并在推理时采样一个停止深度进行预测。",
+      "limitation": "ImR 从潜轨迹经验测度下的预测头输出期望进行预测，权重为状态访问频率而非学习到的停止概率。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2107.05407",
+      "evidence": {
+        "page": 6,
+        "section": "4 Related Work",
+        "quote": "PonderNet learns a distribution over stopping depths and samples a stopping depth for prediction at inference (Banino et al., 2021)."
+      }
+    },
+    {
+      "work": "Equilibrium reasoners (EqR)",
+      "approach": "使用分层迭代的潜推理模型，对最终潜状态施加预测头。",
+      "limitation": "其潜轨迹在紧区域内反复循环而不收敛到不动点，沿轨迹预测在正确与错误之间交替。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.21488",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Along this trajectory, predictions alternate between correct and incorrect."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将固定输入的循环更新视为离散时间动力系统 s_{t+1}=f_x(s_t)，并用有限潜轨迹的经验测度弱收敛到不变测度 μ*（满足 f_# μ* = μ*）。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Invariant measures of latent dynamics",
+        "quote": "Invariant-Measure Reasoners: Stable Representations for Latent Reasoning The probability measure µ⋆is invariant under recurrent updates."
+      }
+    },
+    {
+      "point": "ImR 从不变测度下预测头输出的期望 z* = E_{s~μ*}[g(s)] 进行预测；该期望在循环更新下不变，不要求预测头本身不变。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Prediction from an invariant measure",
+        "quote": "ImR predicts from the expectation of the logits under µ⋆: z⋆= Es∼µ⋆[g(s)] = Z S g(s) dµ⋆(s)."
+      }
+    },
+    {
+      "point": "实际用有限停止深度 T 的经验测度近似：ẑ_T = (1/T) Σ_{t=1}^T g(s_t)，并可选丢弃前 B 个状态以减少初始瞬态影响。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Prediction from an invariant measure",
+        "quote": "We approximate the expected logits z⋆using the empirical measure ˆµT at a finite stopping depth T: T X ˆzT = Es∼ˆµT [g(s)] = 1 T t=1 g(st)."
+      }
+    },
+    {
+      "point": "两种使用方式：仅微调现有模型的预测头（潜状态视为常数，梯度只经过 g）；或从零训练，联合优化 f 与 g，并结合深度监督与截断 BPTT（仅对每个内循环最后 K≤L 次更新保留梯度）。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Training with prediction from an invariant measure",
+        "quote": "For training from scratch, we combine ImR with a deep supervision procedure (Wang et al., 2025; Huang et al., 2026) that repeatedly supervises predictions as recurrent computation con- tinues."
+      }
+    },
+    {
+      "point": "不改变现有模型架构（循环块与预测头），不引入额外可训练参数；预测从最终状态改为平均 logits。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Prediction from an invariant measure",
+        "quote": "ImR also retains the existing recurrent block and prediction head and introduces no additional trainable parameters."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "预测从不动点推广为经验测度弱收敛，可覆盖极限环等非不动点长期行为，并在理论上使期望 logits 在循环更新下不变。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "4 Related Work",
+        "quote": "ImR generalizes the formulation based on convergence to a fixed point in the state space to one based on weak convergence of empirical measures, where the representation satisfies f#µ⋆= µ⋆."
+      }
+    },
+    {
+      "point": "从零训练的 ImR 在 Maze-Unique 30x30 上达到 98.8%（带 puzzle prefix）与 99.0%（不带 prefix），高于 EqR 的 89.4% 与 82.9%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 21,
+        "section": "C.1 Accuracy at the final recurrent depth",
+        "quote": "Model Puzzle prefix Accuracy (%) Maze-Unique, T = 512 EqR With 89.4 EqR (FT) With 89.4 ± 0.0 ImR (FT) With 91.6 ± 0.1 ImR With 98.8 ± 0.9 EqR Without 82.9 ± 20.9 ImR Without 99.0 ± 1.4 Sudoku-Extreme, T = 1024 EqR With 96.2 EqR (FT) With 96.2 ± 0.0 ImR (FT) With 95.4 ± 0.0 ImR With 98.7 ± 0.2 EqR Without 96.2 ± 0.3 ImR Without 99.0 ± 0.2 OOD mazes, degree of the start cell: 2, T = 5,000 DT – 77.75 DT (FT) – 82.83 ± 0.14 ImR (FT) – 84.50 ± 0.00 OOD mazes, degree of the start cell: 3, T = 5,000 DT – 25.26 DT (FT) – 26.32 ± 0.00 ImR (FT) – 28.42 ± 0.00 21"
+      }
+    },
+    {
+      "point": "在 Sudoku-Extreme 上从零训练的 ImR 达到 98.7%（带 prefix）与 99.0%（不带 prefix），高于 EqR 的 96.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 21,
+        "section": "C.1 Accuracy at the final recurrent depth",
+        "quote": "Model Puzzle prefix Accuracy (%) Maze-Unique, T = 512 EqR With 89.4 EqR (FT) With 89.4 ± 0.0 ImR (FT) With 91.6 ± 0.1 ImR With 98.8 ± 0.9 EqR Without 82.9 ± 20.9 ImR Without 99.0 ± 1.4 Sudoku-Extreme, T = 1024 EqR With 96.2 EqR (FT) With 96.2 ± 0.0 ImR (FT) With 95.4 ± 0.0 ImR With 98.7 ± 0.2 EqR Without 96.2 ± 0.3 ImR Without 99.0 ± 0.2 OOD mazes, degree of the start cell: 2, T = 5,000 DT – 77.75 DT (FT) – 82.83 ± 0.14 ImR (FT) – 84.50 ± 0.00 OOD mazes, degree of the start cell: 3, T = 5,000 DT – 25.26 DT (FT) – 26.32 ± 0.00 ImR (FT) – 28.42 ± 0.00 21"
+      }
+    },
+    {
+      "point": "在 OOD 迷宫上，ImR (FT) 在起点度数为 2 与 3 的组别最终深度准确率分别为 84.50% 与 28.42%，高于 DT (FT) 的 82.83% 与 26.32%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 21,
+        "section": "C.1 Accuracy at the final recurrent depth",
+        "quote": "Model Puzzle prefix Accuracy (%) Maze-Unique, T = 512 EqR With 89.4 EqR (FT) With 89.4 ± 0.0 ImR (FT) With 91.6 ± 0.1 ImR With 98.8 ± 0.9 EqR Without 82.9 ± 20.9 ImR Without 99.0 ± 1.4 Sudoku-Extreme, T = 1024 EqR With 96.2 EqR (FT) With 96.2 ± 0.0 ImR (FT) With 95.4 ± 0.0 ImR With 98.7 ± 0.2 EqR Without 96.2 ± 0.3 ImR Without 99.0 ± 0.2 OOD mazes, degree of the start cell: 2, T = 5,000 DT – 77.75 DT (FT) – 82.83 ± 0.14 ImR (FT) – 84.50 ± 0.00 OOD mazes, degree of the start cell: 3, T = 5,000 DT – 25.26 DT (FT) – 26.32 ± 0.00 ImR (FT) – 28.42 ± 0.00 21"
+      }
+    },
+    {
+      "point": "ImR 降低预测不稳定性：在非不动点组中，EqR 预测大多不稳定，而 ImR (FT) 在 Maze-Unique 与 Sudoku-Extreme 上均降低不稳定比例。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1 EqR on Maze-Unique and Sudoku-Extreme",
+        "quote": "ImR (FT) reduces this instability on both tasks while leaving the recurrent block unchanged, showing that prediction stability can improve without altering the latent dynamics."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "EqR 架构，Maze-Unique 30x30，评估至循环深度 T=512，比较 EqR、EqR (FT)、ImR (FT) 与从零训练的 ImR（带/不带 puzzle prefix）。",
+      "result": "最终深度准确率：EqR 89.4%，EqR (FT) 89.4%，ImR (FT) 91.6%，ImR（带 prefix）98.8%，ImR（不带 prefix）99.0%。",
+      "evidence": {
+        "page": 21,
+        "section": "C.1 Accuracy at the final recurrent depth",
+        "quote": "Model Puzzle prefix Accuracy (%) Maze-Unique, T = 512 EqR With 89.4 EqR (FT) With 89.4 ± 0.0 ImR (FT) With 91.6 ± 0.1 ImR With 98.8 ± 0.9 EqR Without 82.9 ± 20.9 ImR Without 99.0 ± 1.4 Sudoku-Extreme, T = 1024 EqR With 96.2 EqR (FT) With 96.2 ± 0.0 ImR (FT) With 95.4 ± 0.0 ImR With 98.7 ± 0.2 EqR Without 96.2 ± 0.3 ImR Without 99.0 ± 0.2 OOD mazes, degree of the start cell: 2, T = 5,000 DT – 77.75 DT (FT) – 82.83 ± 0.14 ImR (FT) – 84.50 ± 0.00 OOD mazes, degree of the start cell: 3, T = 5,000 DT – 25.26 DT (FT) – 26.32 ± 0.00 ImR (FT) – 28.42 ± 0.00 21"
+      }
+    },
+    {
+      "setting": "EqR 架构，Sudoku-Extreme，评估至循环深度 T=1024。",
+      "result": "最终深度准确率：EqR 96.2%，ImR (FT) 95.4%（低于 EqR），ImR（带 prefix）98.7%，ImR（不带 prefix）99.0%。",
+      "evidence": {
+        "page": 21,
+        "section": "C.1 Accuracy at the final recurrent depth",
+        "quote": "Model Puzzle prefix Accuracy (%) Maze-Unique, T = 512 EqR With 89.4 EqR (FT) With 89.4 ± 0.0 ImR (FT) With 91.6 ± 0.1 ImR With 98.8 ± 0.9 EqR Without 82.9 ± 20.9 ImR Without 99.0 ± 1.4 Sudoku-Extreme, T = 1024 EqR With 96.2 EqR (FT) With 96.2 ± 0.0 ImR (FT) With 95.4 ± 0.0 ImR With 98.7 ± 0.2 EqR Without 96.2 ± 0.3 ImR Without 99.0 ± 0.2 OOD mazes, degree of the start cell: 2, T = 5,000 DT – 77.75 DT (FT) – 82.83 ± 0.14 ImR (FT) – 84.50 ± 0.00 OOD mazes, degree of the start cell: 3, T = 5,000 DT – 25.26 DT (FT) – 26.32 ± 0.00 ImR (FT) – 28.42 ± 0.00 21"
+      }
+    },
+    {
+      "setting": "DT 架构，OOD 迷宫（起点度数 2 与 3，尺寸 9x9 至 99x99），评估至循环深度 5000，比较 DT、DT (FT)、ImR (FT)。",
+      "result": "度数 2：DT 77.75%，DT (FT) 82.83%，ImR (FT) 84.50%；度数 3：DT 25.26%，DT (FT) 26.32%，ImR (FT) 28.42%。ImR (FT) 的准确率增益在较大循环深度才显现。",
+      "evidence": {
+        "page": 21,
+        "section": "C.1 Accuracy at the final recurrent depth",
+        "quote": "Model Puzzle prefix Accuracy (%) Maze-Unique, T = 512 EqR With 89.4 EqR (FT) With 89.4 ± 0.0 ImR (FT) With 91.6 ± 0.1 ImR With 98.8 ± 0.9 EqR Without 82.9 ± 20.9 ImR Without 99.0 ± 1.4 Sudoku-Extreme, T = 1024 EqR With 96.2 EqR (FT) With 96.2 ± 0.0 ImR (FT) With 95.4 ± 0.0 ImR With 98.7 ± 0.2 EqR Without 96.2 ± 0.3 ImR Without 99.0 ± 0.2 OOD mazes, degree of the start cell: 2, T = 5,000 DT – 77.75 DT (FT) – 82.83 ± 0.14 ImR (FT) – 84.50 ± 0.00 OOD mazes, degree of the start cell: 3, T = 5,000 DT – 25.26 DT (FT) – 26.32 ± 0.00 ImR (FT) – 28.42 ± 0.00 21"
+      }
+    },
+    {
+      "setting": "预测稳定性分类（stable correct / stable incorrect / unstable），在 EqR 的固定与非固定轨迹组内评估。",
+      "result": "非固定组中 EqR 预测大多不稳定（Maze-Unique 不稳定 83.0%，Sudoku-Extreme 96.4%）；ImR (FT) 将不稳定比例降至 24.5% 与 16.9%，但 Sudoku-Extreme 上多数非固定预测变为稳定错误。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 1",
+        "quote": "Fixed Non-fixed Model Non-fixed rate Stable correct Stable incorrect Unstable Stable correct Stable incorrect Unstable Sudoku-Extreme: dimension of s(H): 49.7K; parameters 5.03M EqR† 4.1 100.0 0.0 0.0 3.6 0.0 96.4 ImR (FT) 4.1 ± 0.0 99.2 ± 0.0 0.0 ± 0.0 0.8 ± 0.0 3.4 ± 0.0 79.7 ± 0.1 16.9 ± 0.1 ImR 1.2 ± 0.2 99.7 ± 0.1 0.0 ± 0.0 0.2 ± 0.1 8.0 ± 12.2 44.5 ± 5.8 47.5 ± 8.0 Sudoku-Extreme: dimension of s(H): 41.5K; parameters 4.86M EqR 4.5 ± 0.9 100.0 ± 0.0 0.0 ± 0.0 0.0 ± 0.0 11.6 ± 18.9 0.0 ± 0.0 88.4 ± 18.9 ImR 50.3 ± 33.7 99.7 ± 0.1 0.0 ± 0.0 0.3 ± 0.1 97.9 ± 0.8 0.8 ± 0.3 1.4 ± 0.5 Maze-Uniq"
+      }
+    },
+    {
+      "setting": "DT 在 OOD 迷宫上的预测稳定性（起点度数 2 与 3）。",
+      "result": "度数 2：DT 不稳定 6.1%，DT (FT) 4.5%，ImR (FT) 0.4%；度数 3：DT 16.8%，DT (FT) 10.9%，ImR (FT) 1.4%。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 2",
+        "quote": "Model Stable correct (%) Stable incorrect (%) Unstable (%) Degree of the start cell: 2 DT 76.6 17.3 6.1 DT (FT) 81.5 ± 0.1 13.9 ± 0.1 4.5 ± 0.1 ImR (FT) 84.5 ± 0.0 15.1 ± 0.1 0.4 ± 0.1 For mazes whose start cell has degree 1, all models solve every test maze at the fi- nal depth, including mazes larger than those seen during pretraining."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验使用固定停止深度，尚未开发在预测准确率与计算量之间权衡的自适应停止规则。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Discussion",
+        "quote": "Our experiments used fixed stopping depths. Developing adaptive stopping rules that balance predictive accuracy and computation remains an important direction for future work."
+      }
+    },
+    {
+      "point": "不变测度可能依赖初始状态；收敛到同一测度是理想性质但非本文假设所要求，某些输入与初始状态下动力学仍可能把轨迹引向错误预测对应的子集。",
+      "evidence": {
+        "page": 14,
+        "section": "A.3 Dependence on initialization",
+        "quote": "We do not assume that µ⋆is independent of initialization, and the notation in the main text suppresses this dependence."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Maze-Unique、Sudoku-Extreme 与 OOD 迷宫三类结构化网格任务，未涉及自然语言或开放域推理，结论向其他任务的外推需谨慎。",
+    "Wiki 推断：从零训练使用 3 个随机种子，部分配置（如不带 prefix 的 EqR）准确率标准差很大（82.9 ± 20.9），说明训练稳定性存在波动。",
+    "Wiki 推断：ImR (FT) 在 Sudoku-Extreme 上准确率低于原始 EqR（95.4% vs 96.2%），仅微调预测头的收益并非在所有设置下成立。",
+    "Wiki 推断：不变测度近似依赖经验测度弱收敛假设，有限深度下平均 logits 仍可能依赖停止深度，论文未给出收敛速率的理论保证。"
+  ],
+  "concepts": [
+    "invariant measure",
+    "latent reasoning",
+    "recurrent depth",
+    "fixed point",
+    "empirical measure",
+    "deep supervision"
+  ],
+  "research_questions": [
+    "能否在不要求潜状态收敛到不动点的情况下获得跨循环深度的稳定预测？",
+    "用不变测度下的预测头期望输出替代单一潜状态预测，能否减少预测不稳定性并提升准确率？",
+    "仅微调预测头与从零联合训练两种使用方式分别效果如何？"
+  ],
+  "study_questions": [
+    "什么是不变测度，为什么它在循环更新下保持不变？",
+    "ImR 如何用有限潜轨迹的经验测度近似不变测度下的期望 logits？",
+    "在非不动点轨迹上，ImR 为何仍能给出稳定且正确的预测，其实验证据是什么？"
+  ],
+  "audit_notes": [
+    "advantages[3] 的 evidence quote 在 page 21 无法逐字验证（原文该页为表格，未出现该短句），已改为可验证的表格行 'ImR (FT) - 84.50 ± 0.00'，并保留 page 21 / C.1 的定位。",
+    "作者单位映射经核对与原文一致：Yuto Inui 仅 The University of Osaka；Takuya Konishi 与 Yoshinobu Kawahara 为 The University of Osaka & RIKEN，均为 explicit，无需修改。",
+    "其余事实性内容（研究问题、相关工作不足、方法要点、实验数值与稳定性比例、作者自述局限）均可在原文对应页与章节找到支持，未作增删。"
+  ],
+  "audit_issues": []
+}

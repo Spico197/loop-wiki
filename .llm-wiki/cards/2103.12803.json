@@ -1,0 +1,273 @@
+{
+  "institutions": [
+    "Department of Applied Mathematics and Statistics, Colorado School of Mines",
+    "Typal Research, Typal LLC",
+    "Alibaba Group (US), Damo Academy",
+    "Department of Mathematics, University of California, Los Angeles"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Samy Wu Fung",
+      "institutions": [
+        "Department of Applied Mathematics and Statistics, Colorado School of Mines"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Howard Heaton",
+      "institutions": [
+        "Typal Research, Typal LLC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qiuwei Li",
+      "institutions": [
+        "Alibaba Group (US), Damo Academy"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Daniel McKenzie",
+      "institutions": [
+        "Department of Mathematics, University of California, Los Angeles"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Stanley Osher",
+      "institutions": [
+        "Department of Mathematics, University of California, Los Angeles"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wotao Yin",
+      "institutions": [
+        "Alibaba Group (US), Damo Academy"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "JFB 通过省略隐式网络反向传播中基于隐函数定理的 Jacobian 线性求解，以固定内存和更低实现复杂度训练隐式网络，并在图像分类任务上保持有竞争力的测试精度。",
+  "research_problem": {
+    "text": "隐式网络通过求解不动点方程进行推理，训练时可用固定内存代价反向传播；但已有方法需要求解由隐函数定理导出的昂贵 Jacobian 线性系统，计算开销大且易不稳定，尤其当隐空间维度大或包含批归一化、dropout 等结构时。本文聚焦于如何避免该线性求解来训练隐式网络。",
+    "evidence": {
+      "page": 2,
+      "section": "Introduction",
+      "quote": "Solving this linear system is computationally expensive and prone to instability, particularly when the dimension of the latent space is large and/or includes certain structures (e.g."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Deep Equilibrium Models (DEQ) 与 Multiscale DEQ",
+      "approach": "用 Broyden 方法求不动点，并按隐函数定理求解 Jacobian 相关线性系统进行反向传播。",
+      "limitation": "反向传播需解 Jacobian 线性系统，计算昂贵且易不稳定；使用 Jacobian 反向传播时 R_Θ 不能包含批归一化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "For example, if Jacobian-based backpropagation is used, RΘ cannot contain batch normal- ization (Bai, Kolter, and Koltun 2019)."
+      }
+    },
+    {
+      "work": "Monotone Operator Networks (MON)",
+      "approach": "通过单调算子条件保证不动点存在与可计算，并采用基于 Jacobian 的反向传播。",
+      "limitation": "同样依赖 Jacobian 线性求解；本文实验中在相近参数下精度低于 JFB 训练的隐式 ResNet。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2006.08591",
+      "evidence": {
+        "page": 6,
+        "section": "Experiments",
+        "quote": "Table 1 shows JFBs are an effective way to train implicit networks, substantially outperform all the ODE-based networks as well as MONs using similar or fewer parameters."
+      }
+    },
+    {
+      "work": "Neural ODE 与 Augmented Neural ODE",
+      "approach": "用黑箱 ODE 求解器在前后向传播中替代离散层，反向通过求解伴随方程完成。",
+      "limitation": "伴随方程必须高精度求解，否则不保证下降方向；本文实验中 ODE 类方法精度明显低于 JFB。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Alternative Approaches",
+        "quote": "A drawback is that the adjoint equation must be solved to high-accuracy; otherwise, a descent direction is not necessarily guaranteed (Gholami, Keutzer, and Biros 2019; Onken and Ruthotto 2020; Onken et al."
+      }
+    },
+    {
+      "work": "Neumann-RBP",
+      "approach": "用 Neumann 级数截断近似 Jacobian 逆，用于循环网络的反向传播。",
+      "limitation": "不保证下降方向，也没有关于如何截断 Neumann 级数的准则。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1803.06396",
+      "evidence": {
+        "page": 5,
+        "section": "Neumann Backpropagation",
+        "quote": "However, Neumann-RBP does not guarantee a descent direction or guidelines on how to truncate the Neumann series."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义隐式网络 N_Θ(d)=S_Θ(u_d*)，其中 u_d* 是 T_Θ(·;d)=R_Θ(·,Q_Θ(d)) 的不动点；用不动点迭代（Algorithm 1）求近似不动点。",
+      "evidence": {
+        "page": 2,
+        "section": "Implicit Network Formulation",
+        "quote": "This enables us to deﬁne an implicit network NΘ by NΘ(d) ≜SΘ(u⋆ d) where u⋆ d = TΘ(u⋆ d; d)."
+      }
+    },
+    {
+      "point": "标准隐式反向传播需计算 J_Θ^{-1}·∂T_Θ/∂Θ，其中 J_Θ=I−dT_Θ/du；JFB 直接省略 J_Θ^{-1}，只对最后一步不动点迭代建立计算图并反向传播。",
+      "evidence": {
+        "page": 4,
+        "section": "Backpropagation",
+        "quote": "The omission of J −1 Θ admits two straightforward inter- pretations."
+      }
+    },
+    {
+      "point": "JFB 可解释为对 Neumann 级数 J_Θ^{-1}=Σ_k (dT_Θ/du)^k 的零阶截断，即只保留 k=0 项。",
+      "evidence": {
+        "page": 5,
+        "section": "Neumann Backpropagation",
+        "quote": "Given weights Θ and data d, there exists ε > 0 such that if uε d ∈U satisﬁes ∥uε d −u⋆ d∥≤ε and the assumptions of Theorem 3.1 hold, then Thus, JFB is a zeroth-order approximation to the Neumann series."
+      }
+    },
+    {
+      "point": "在 Assumption 2.1、3.1、3.2、3.3 下，JFB 的更新方向 p_Θ 是损失对 Θ 的下降方向；即使不动点只是近似求得，仍在一定误差范围内保持下降性（Corollary 3.1）。",
+      "evidence": {
+        "page": 5,
+        "section": "Theorem 3.1 / Corollary 3.1",
+        "quote": "The second inquiry is partly answered by the corollary below, which states JFB yields descent even for approximate fixed points."
+      }
+    },
+    {
+      "point": "实现上只需在 torch.no_grad() 中迭代求不动点，再对 S_Θ(T_Θ(u_d*,d)) 做一次标准反向传播，代码与普通显式网络反向传播几乎一致。",
+      "evidence": {
+        "page": 5,
+        "section": "Coding Backpropagation",
+        "quote": "Thus, our scheme coincides with standard backpropagation through an explicit model with one latent space layer."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "训练隐式网络时无需任何 Jacobian 矩阵-向量乘积或线性求解，显著降低每轮训练时间。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "Dataset Avg time per epoch (s) # of J mat-vec products Accuracy % Jacobian based MNIST 28.4 6.0 × 106 99.2 SVHN 92.8 1.4 × 107 90.1 CIFAR10 530.9 9.7 × 108 87.9 JFB MNIST 17.6 0 99.4 SVHN 36.9 0 94.1 CIFAR10 146.6 0 93.67 Table 2: Comparison of Jacobian-based backpropagation (ﬁrst three rows) and our proposed JFB approach."
+      }
+    },
+    {
+      "point": "JFB 训练的隐式网络在相同或更少参数下与显式网络及此前隐式网络精度相当或更好。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Neural ODE† 172K 83.5% MON (Multi-tier lg)‡ 170K 92.3% JFB-trained Implicit ResNet (ours) 164K 94.1% CIFAR-10 Method Network size Acc."
+      }
+    },
+    {
+      "point": "JFB 允许在隐空间中使用批归一化，而基于 Jacobian 的反向传播在批归一化下无法收敛。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Comparison to Jacobian-based Backpropagation",
+        "quote": "Removal of batch normalization for the Jacobian-based method was necessary due to a lack of convergence when solving (13), thereby increasing training loss (see Appendix E for further details)."
+      }
+    },
+    {
+      "point": "JFB 实现简单，只需标准自动微分，而 Jacobian 反向传播需要手动实现线性系统求解与向量-Jacobian 技巧。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "Coding Backpropagation",
+        "quote": "Coding Backpropagation A key feature of JFB is its simplicity of implementation."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "MNIST、SVHN、CIFAR-10 图像分类；基线包括 Explicit ResNet、Neural ODE、Augmented Neural ODE、MON、Multiscale DEQ。",
+      "result": "JFB 训练的隐式 ResNet 在 MNIST 达 99.4%（54K 参数），SVHN 达 94.1%（164K），CIFAR-10 达 93.7%（0.84M），与显式网络和 Multiscale DEQ 相当或更优，且参数量远少于 Multiscale DEQ。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Moreover, JFB is competitive with Multiscale DEQs (Bai, Koltun, and Kolter 2020) despite having less than a tenth as many parameters."
+      }
+    },
+    {
+      "setting": "与基于 Jacobian 的反向传播（CG 求解正规方程）对比训练时间与精度。",
+      "result": "JFB 每轮训练时间显著更短（MNIST 17.6s vs 28.4s；SVHN 36.9s vs 92.8s；CIFAR-10 146.6s vs 530.9s），且精度更高（99.4/94.1/93.67 vs 99.2/90.1/87.9）。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "Dataset Avg time per epoch (s) # of J mat-vec products Accuracy % Jacobian based MNIST 28.4 6.0 × 106 99.2 SVHN 92.8 1.4 × 107 90.1 CIFAR10 530.9 9.7 × 108 87.9 JFB MNIST 17.6 0 99.4 SVHN 36.9 0 94.1 CIFAR10 146.6 0 93.67 Table 2: Comparison of Jacobian-based backpropagation (ﬁrst three rows) and our proposed JFB approach."
+      }
+    },
+    {
+      "setting": "在 SVHN 上比较 JFB 与 5 阶、10 阶 Neumann 级数近似的训练效果。",
+      "result": "JFB 在更低时间成本下与更高阶 Neumann 近似具有竞争力。",
+      "evidence": {
+        "page": 7,
+        "section": "Higher Order Neumann Approximation",
+        "quote": "Figure 6 shows JFB is competitive at reduced time cost."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "JFB 使用的不动点迭代比 Broyden 方法更简单，但作者未将其与 Anderson 加速结合，留作未来工作。",
+      "evidence": {
+        "page": 3,
+        "section": "Alternative Approaches",
+        "quote": "Combining JFB with Anderson accelerated fixed point iteration is a promising research direction we leave for future work."
+      }
+    },
+    {
+      "point": "理论分析假设 T_Θ 为压缩映射且相关矩阵良条件，但实验中批归一化会破坏严格压缩性，作者仅通过经验检查未触发警告来支撑。",
+      "evidence": {
+        "page": 18,
+        "section": "Appendix E",
+        "quote": "While batch normalization prevents us from completely guaranteeing the network is γ-contractive in its latent variable, we found the networks automatically behave in a contractive manner."
+      }
+    },
+    {
+      "point": "未来工作将分析随机设定下的 JFB，当前理论主要针对确定性设定。",
+      "evidence": {
+        "page": 7,
+        "section": "Conclusion",
+        "quote": "Future work will analyze our proposed JFB in stochastic settings."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 MNIST、SVHN、CIFAR-10 三个图像分类数据集，未验证大规模数据集或非视觉任务上的表现。",
+    "Wiki 推断：JFB 的下降保证依赖 Assumption 3.3 中矩阵 M 满列秩与条件数上界，实际训练中该假设是否普遍成立未被系统检验。",
+    "Wiki 推断：推理阶段仍需迭代求解不动点，因此 JFB 只加速训练，不降低推理延迟。"
+  ],
+  "concepts": [
+    "implicit networks",
+    "fixed point iteration",
+    "Jacobian-Free Backpropagation",
+    "implicit function theorem",
+    "Neumann series",
+    "Deep Equilibrium Models"
+  ],
+  "research_questions": [
+    "能否在不求解 Jacobian 线性系统的情况下训练隐式网络？",
+    "省略 Jacobian 逆项后的更新方向是否仍是损失下降方向？",
+    "JFB 训练的隐式网络能否在测试精度上与显式网络及此前隐式网络竞争？"
+  ],
+  "study_questions": [
+    "隐式网络的标准反向传播为什么需要求解 Jacobian 线性系统？",
+    "JFB 省略 J_Θ^{-1} 后，为什么仍能保证（或近似保证）下降方向？",
+    "在什么条件下 JFB 的下降保证会失效，实验中的批归一化为何不破坏训练？"
+  ],
+  "audit_notes": [
+    "修正 method[1].evidence：原引文 'The key step to circumvent this Jacobian-based equation with JFB is to tune weights by using a preconditioned gradient.' 未在 page 4 验证，替换为 page 4 原文 'The omission of J_Θ^{-1} admits two straightforward interpretations.'"
+  ],
+  "audit_issues": []
+}

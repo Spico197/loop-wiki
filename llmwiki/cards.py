@@ -30,6 +30,25 @@ REQUIRED_CARD_KEYS = {
 }
 
 
+# Quartz normalizes case, spaces, and hyphens when producing URL slugs. These
+# source labels are semantically identical, so keep one stable Obsidian page
+# instead of allowing one generated concept note to shadow another.
+CONCEPT_ALIASES = {
+    "depth recurrence": "Depth-Recurrence",
+    "fixed-point iteration": "Fixed-Point Iteration",
+    "fixed point iteration": "Fixed-Point Iteration",
+    "kv-cache sharing": "KV cache sharing",
+    "looped mixture-of-experts": "Looped Mixture of Experts",
+    "recursive-transformer": "Recursive Transformer",
+    "sparse mixture-of-experts": "Sparse Mixture of Experts",
+}
+
+
+def canonical_concept_name(value: Any) -> str:
+    concept = re.sub(r"\s+", " ", str(value or "")).strip()
+    return CONCEPT_ALIASES.get(concept.casefold(), concept)
+
+
 CARD_SYSTEM = """你是严谨的机器学习论文研究员，负责把论文原文整理为可审计的中文知识卡片。
 只能使用输入中的论文原文和目录元数据。不得根据记忆补充作者、单位、数字、相关工作或结论。
 所有事实性内容必须附 evidence，格式为 {page: 整数, section: 字符串, quote: 原文短句}。
@@ -325,6 +344,12 @@ def _yaml_frontmatter(record: PaperRecord, card: Dict[str, Any], source_commit: 
         "focus_tags": record.focus_tags,
         "domain_tags": record.domain_tags,
         "model_tags": record.tags,
+        "survey_sections": record.survey_sections,
+        "loop_topology": record.loop_topology,
+        "sharing": record.sharing,
+        "depth_control": record.depth_control,
+        "claims": record.claims,
+        "comparison": record.comparison,
         "status": "needs-review" if card.get("audit_issues") else "verified",
         "source_commit": source_commit,
     }
@@ -434,7 +459,8 @@ def render_card(record: PaperRecord, card: Dict[str, Any], source_commit: str) -
         for x in record.mechanism_tags + record.domain_tags + [record.category]
     ]
     concept_links = [
-        _wiki_link(f"Concepts/{x}", x) for x in card.get("concepts", [])
+        _wiki_link(f"Concepts/{canonical_concept_name(x)}", x)
+        for x in card.get("concepts", [])
     ]
     lines += [" · ".join(topic_links + concept_links), ""]
     lines += ["## 相关论文", "", "<!-- LLMWIKI:RELATIONS:START -->", "关系构建后自动更新。", "<!-- LLMWIKI:RELATIONS:END -->", ""]

@@ -46,6 +46,14 @@ def public_pdf_url(source_url: str) -> str:
         return source_url.removesuffix(".pdf")
     if "openreview.net/forum?id=" in source_url:
         return source_url.replace("/forum?id=", "/pdf?id=")
+    if "openaccess.thecvf.com/" in source_url and "/html/" in source_url:
+        return source_url.replace("/html/", "/papers/").removesuffix(".html") + ".pdf"
+    if "aclanthology.org/" in source_url:
+        return source_url.rstrip("/") + ".pdf"
+    if "isca-archive.org/" in source_url and source_url.endswith(".html"):
+        return source_url.removesuffix(".html") + ".pdf"
+    if source_url == "https://www.alphaxiv.org/pdf/2610.looped-models-fixed-points":
+        return "https://arxiv.org/pdf/2610.06833"
     return source_url
 
 
@@ -129,8 +137,9 @@ def copy_public_content() -> tuple[int, int]:
             unresolved.append(str(note.relative_to(OUTPUT)))
     if unresolved:
         raise RuntimeError(f"Unresolved local PDF links in public content: {unresolved[:10]}")
-    if len(sources) != 151:
-        raise RuntimeError(f"Expected 151 public paper sources, found {len(sources)}")
+    expected = len(list((ROOT / "Papers").glob("*.md")))
+    if len(sources) != expected:
+        raise RuntimeError(f"Expected {expected} public paper sources, found {len(sources)}")
     return copied, rewritten
 
 

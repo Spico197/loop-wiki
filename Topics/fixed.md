@@ -1,0 +1,218 @@
+---
+type: topic
+topic: fixed
+---
+
+# fixed
+
+## 论文时间线
+
+- 2016 · [[Papers/1511.04491|Deeply-Recursive Convolutional Network for Image Super-Resolution]]
+- 2016 · [[Papers/1511.08228|Neural GPUs Learn Algorithms]]
+- 2019 · [[Papers/1807.05353|Recurrent Stacking of Layers for Compact Neural Machine Translation Models]]
+- 2019 · [[Papers/1810.06682|Trellis Networks for Sequence Modeling]]
+- 2020 · [[Papers/1909.11942|ALBERT: A Lite BERT for Self-supervised Learning of Language Representations]]
+- 2020 · [[Papers/2003.12039|RAFT: Recurrent All-Pairs Field Transforms for Optical Flow]]
+- 2021 · [[Papers/2012.04124|Parameter Efficient Multimodal Transformers for Video Representation Learning]]
+- 2021 · [[Papers/2101.00234|Subformer: Exploring Weight Sharing for Parameter Efficiency in Generative Transformers]]
+- 2021 · [[Papers/2106.04537|Can You Learn an Algorithm? Generalizing from Easy to Hard Problems with Recurrent Networks]]
+- 2022 · [[Papers/2110.07732|The Neural Data Router: Adaptive Control Flow in Transformers Improves Systematic Generalization]]
+- 2022 · [[Papers/2111.05297|Sliced Recursive Transformer]]
+- 2023 · [[Papers/2104.06022|Lessons on Parameter Sharing across Layers in Transformers]]
+- 2023 · [[Papers/2301.13196|Looped Transformers as Programmable Computers]]
+- 2024 · [[Papers/2405.16039|MoEUT: Mixture-of-Experts Universal Transformers]]
+- 2024 · [[Papers/2410.08292|Can Looped Transformers Learn to Implement Multi-step Gradient Descent for In-context Learning?]]
+- 2024 · [[Papers/2410.21698|On the Role of Depth and Looping for In-Context Learning with Task Diversity]]
+- 2025 · [[Papers/2402.13572|AlgoFormer: An Efficient Transformer Framework with Algorithmic Structures]]
+- 2025 · [[Papers/2410.01405|On Expressive Power of Looped Transformers: Theoretical Analysis and Enhancement via Timestep Encoding]]
+- 2025 · [[Papers/2410.11268|Bypassing the Exponential Dependency: Looped Transformers Efficiently Learn In-context by Multi-step Gradient Descent]]
+- 2025 · [[Papers/2410.20672|Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA]]
+- 2025 · [[Papers/2502.17416|Reasoning with Latent Thoughts: On the Power of Looped Transformers]]
+- 2025 · [[Papers/2510.10089|What Makes Looped Transformers Perform Better Than Non-Recursive Ones]]
+- 2025 · [[Papers/2510.24824|Parallel Loop Transformer for Efficient Test-Time Computation Scaling]]
+- 2026 · [[Papers/2602.11698|SpiralFormer: Looped Transformers Can Learn Hierarchical Dependencies via Multi-Resolution Recursion]]
+- 2026 · [[Papers/2603.02193|Symbol-Equivariant Recurrent Reasoning Models]]
+- 2026 · [[Papers/2603.04971|Mixture of Universal Experts: Scaling Virtual Width via Depth-Width Transformation]]
+- 2026 · [[Papers/2603.08082|Tiny Autoregressive Recursive Models]]
+- 2026 · [[Papers/2603.29057|LA-Sign: Looped Transformers with Geometry-aware Alignment for Skeleton-based Sign Language Recognition]]
+- 2026 · [[Papers/2604.11791|A Mechanistic Analysis of Looped Reasoning Language Models]]
+- 2026 · [[Papers/2604.14442|Hierarchical vs. Flat Iteration in Shared-Weight Transformers]]
+- 2026 · [[Papers/2604.18839|One Step Forward and K Steps Back: Better Reasoning with Denoising Recursion Models]]
+- 2026 · [[Papers/2604.21106|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
+- 2026 · [[Papers/2604.21254|Hyperloop Transformers]]
+- 2026 · [[Papers/2604.27981|ITS-Mina: A Harris Hawks Optimization-Based All-MLP Framework with Iterative Refinement and External Attention for Multivariate Time Series Forecasting]]
+- 2026 · [[Papers/2605.06510|Is One Layer Enough? Understanding Inference Dynamics in Tabular Foundation Models]]
+- 2026 · [[Papers/2605.06609|Transformers Efficiently Perform In-Context Logistic Regression via Normalized Gradient Descent]]
+- 2026 · [[Papers/2605.16048|Looped SSMs: Depth-Recurrence and Input Reshaping for Time Series Classification]]
+- 2026 · [[Papers/2605.16343|LoopQ: Quantization for Recursive Transformers]]
+- 2026 · [[Papers/2605.18464|PERL: Parameter Efficient Reasoning in CLIP Latent Space]]
+- 2026 · [[Papers/2605.18797|Simply Stabilizing the Loop via Fully Looped Transformer]]
+- 2026 · [[Papers/2605.20613|HRM-Text: Efficient Pretraining Beyond Scaling]]
+- 2026 · [[Papers/2605.20670|LT2: Linear-Time Looped Transformers]]
+- 2026 · [[Papers/2605.20784|Interaction Locality in Hierarchical Recursive Reasoning]]
+- 2026 · [[Papers/2605.23872|Training-Free Looped Transformers]]
+- 2026 · [[Papers/2605.26106|Looped Diffusion Language Models]]
+- 2026 · [[Papers/2606.00605|Looped Transformers with Layer Normalization Provably Learn the Power Method]]
+- 2026 · [[Papers/2606.01495|CART: Context-Anchored Recurrent Transformer -- A Parameter-Efficient Architecture with Learned Stability]]
+- 2026 · [[Papers/2606.03287|BA-T: An Iterative Transformer for Two-View Bundle Adjustment]]
+- 2026 · [[Papers/2606.03741|When to Re-Plan: Subgoal Persistence in Hierarchical Latent Reasoning]]
+- 2026 · [[Papers/2606.04438|LoopMoE: Unifying Iterative Computation with Mixture-of-Experts for Language Modeling]]
+- 2026 · [[Papers/2606.06245|MPCoT: Reward-Guided Multi-Path Latent Reasoning for Test-Time Scalable Vision-Language-Action]]
+- 2026 · [[Papers/2606.09357|Rethinking Depth: A study of the Recursive-Transformer for Speech Recognition]]
+- 2026 · [[Papers/2606.18023|LoopCoder-v2: Only Loop Once for Efficient Test-Time Computation Scaling]]
+- 2026 · [[Papers/2606.18524|On the Residual Scaling of Looped Transformers: Stability and Transferability]]
+- 2026 · [[Papers/2606.24898|Dense Supervision Is Not Enough: The Readout Blind Spot in Looped Language Models]]
+- 2026 · [[Papers/2606.26488|What Survives When You Compress a Recursive Reasoner for the Edge?]]
+- 2026 · [[Papers/2606.31779|Bridging the Gap Between Latent and Explicit Reasoning with Looped Transformers]]
+- 2026 · [[Papers/2606.31796|CHERRY: Compressed Hierarchical Experts with Recurrent Representational Yield]]
+- 2026 · [[Papers/2607.00341|DiscoLoop: Looping Discrete Embeddings and Continuous Hidden States for Multi-hop Reasoning]]
+- 2026 · [[Papers/2607.00774|Soft Mixture-of-Recursions: Going Deeper with Recursive Vision Transformers]]
+- 2026 · [[Papers/2607.10541|RecRec: Recursive Refinement for Sequential Recommendation]]
+- 2026 · [[Papers/2607.13491|DeepLoop: Depth Scaling for Looped Transformers]]
+- 2026 · [[Papers/2607.15456|Looped Latent Attention: Cross-Loop KV Compression for Looped Transformers]]
+- 2026 · [[Papers/2607.16237|Quantizing Recursive Reasoning Models]]
+- 2026 · [[Papers/2607.20594|When Does Recurrence Become an Algorithm? Convergence Selection in Weight-Tied Looped Transformers]]
+- 2026 · [[Papers/2607.22083|Nanbeige4.2-3B: Unlocking Agentic Capabilities in a Compact Model]]
+- 2026 · [[Papers/2607.27656|Looped Transformers with Source-Centered State Evolution]]
+- 2026 · [[Papers/2607.28751|ReLoop-UME: Recurrent Depth with Learnable Retrieval Registers for Universal Multimodal Embedding]]
+- 2026 · [[Papers/2608.03624|LoopMTP: A looped transformer guided by latent multi-token prediction]]
+- 2026 · [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
+- 2026 · [[Papers/2608.08113|Think Deep, Speak Once: ReLIT, A Recursive Latent Implicit Transformer Framework]]
+- 2026 · [[Papers/2608.08888|Full-bandwidth transformer]]
+- 2026 · [[Papers/2608.11233|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]
+- 2026 · [[Papers/2608.11352|ODE-Based Transformer Decoders for Iterative Sign Language Translation]]
+- 2026 · [[Papers/2608.13141|MergeOver: Post-Training Token Merging for Recursive Vision Transformers]]
+- 2026 · [[Papers/2608.14856|BRAID: Learning Equilibrium Maps in Interdependent Security Games via Weight-Tied Iterative Graph Neural Networks]]
+- 2026 · [[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]
+- 2026 · [[Papers/2608.18230|Allocating Recurrent Compute in Looped Language Models]]
+- 2026 · [[Papers/2608.20083|SABET-QA: Temporal Knowledge Graph Question Answering]]
+- 2026 · [[Papers/2608.20524|Frozen CLIP Priors for Robust Self-Supervised Poisson Inverse Problems]]
+- 2026 · [[Papers/2608.21207|Curriculum-Aware Interpolate-then-Refine: Learned Physiological Time-Series Imputation under Realistic Missingness]]
+- 2026 · [[Papers/2608.26973|Squeezing More from Limited Data with Recursive Transformers]]
+- 2026 · [[Papers/2608.29376|Evaluating Tiny Recursive Models Across Training for Code Generation]]
+- 2026 · [[Papers/2609.01117|Latent Recurrent Thoughts: Recurrent Refinement of Proposed Latents for Reasoning with Frozen LLMs]]
+- 2026 · [[Papers/2609.01343|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]
+- 2026 · [[Papers/2609.01924|Looped Transformers under the Jacobian Lens: Does the Global Workspace Survive Recurrence?]]
+- 2026 · [[Papers/2609.03181|Jina-OCR-v1: Efficient Document Parsing with Speculative Decoding and Dense Verifiable Rewards]]
+- 2026 · [[Papers/2609.03807|Free Pause Tokens]]
+- 2026 · [[Papers/2609.06746|Reason Through the Latent! Making Latent Visual Reasoning Necessary]]
+- 2026 · [[Papers/2609.09691|Looped GPT-BERT: Trading Parameters for Computation in Small Language Modeling]]
+- 2026 · [[Papers/2609.11516|LoopVAE: Recurrent Depth Across Scales for Visual Tokenization]]
+- 2026 · [[Papers/2609.13640|FlowTSFM: Turning Encoder Depth into Quantile Transport]]
+- 2026 · [[Papers/2609.13688|SONAR: A Structure-Consistent Neural Operator for Null-Space-Aware Sparse View CT Reconstruction]]
+- 2026 · [[Papers/2609.13920|Finite-Time Node Separation in Recurrent Graph Neural Networks with Persistent Gaussian Perturbations]]
+- 2026 · [[Papers/2609.15498|Same path, different: a mechanistic comparison of looped and stacked transformer encoders on 12-lead ECG]]
+- 2026 · [[Papers/2609.16665|Right Direction, Wrong Step: Geometric Analysis of Finite-Step Failure in Looped Transformers]]
+- 2026 · [[Papers/2609.17184|LoopSpec: Pipelined Self-Speculative Decoding for Looped Transformers]]
+- 2026 · [[Papers/2609.19521|LSTM-UT and Recurrent-Depth Transformers on Cellular Automata]]
+- 2026 · [[Papers/2609.21108|REFINEPPO: Learning Continuous Control Policies by Iterative Action Refinement]]
+- 2026 · [[Papers/2609.21870|Neural Cellular Automata Learn General Features in their Hidden Channels]]
+- 2026 · [[Papers/2609.23033|WaveFront Decoding: Parallelized Self-Speculative Decoding for Looped Language Models]]
+- 2026 · [[Papers/2609.25778|Statistical Gains from Looped Estimation under Parameter Budgets]]
+- 2026 · [[Papers/2609.26487|When Recursive Models Finish Computing]]
+- 2026 · [[Papers/2609.27032|LexLattice: Multilingual Extractive Summarization via Neural Cellular Automata on Document Hierarchies]]
+- 2026 · [[Papers/2609.27373|Attention Routing Stabilizes Early: Working-Set Inference for Recurrent Language Models]]
+- 2026 · [[Papers/2609.29755|On Growth and Form, and Function: Reusable Regulatory Handles Control Phenotypic Variation]]
+- 2026 · [[Papers/2609.29768|Depth through recurrence: Looped transformers for flow-matching TTS]]
+- 2026 · [[Papers/2609.29812|FlashLoop: Fast and Memory-Efficient Looped Transformers via Lazy Updates]]
+- 2026 · [[Papers/2609.33270|Structured Sparse Memory for Recurrent Reasoning]]
+- 2026 · [[Papers/2609.33306|LoopTrack: A Simple Baseline for Parameter-Efficient Transformer Tracking]]
+- 2026 · [[Papers/2609.33540|Reasoning on the Simplex: Geometric Fixed-Point Models]]
+- 2026 · [[Papers/2609.34218|Loop Dropout: Regularizing Shared Updates in Looped Language Models]]
+- 2026 · [[Papers/2609.34538|Shallow Queries, Mature Values: Depth-Asynchronous Self-Speculation for Looped Transformers]]
+- 2026 · [[Papers/2609.35751|How to Loop MoE: Flatten the Experts, Untie the Attention]]
+- 2026 · [[Papers/2609.37379|Looped Transformers as Optimizers]]
+- 2026 · [[Papers/2609.37905|Beyond Interaction Capacity: Estimator Scaling with Recursive Models for CTR Prediction]]
+- 2026 · [[Papers/2609.38426|LoopVL: Recurrent Visual Intelligence]]
+- 2026 · [[Papers/2609.39456|Mutual Equilibrium: Multimodal Representation Learning through Reciprocal Feedback]]
+- 2026 · [[Papers/2609.39892|Shared Weights, Selected Computations: How Looped Transformers Route What Each Loop Does]]
+- 2026 · [[Papers/2609.40305|Looped Diffusion Transformer]]
+- 2026 · [[Papers/2609.40316|Scaling Laws for Looped Mixture of Experts]]
+- 2026 · [[Papers/2610.00541|Random Recursive Models]]
+- 2026 · [[Papers/2610.01153|Looping Beyond Twice: A Scalable Recipe for Looped Mixture-of-Experts]]
+- 2026 · [[Papers/2610.01926|LAST: Looped Audio Spectrogram Transformer]]
+- 2026 · [[Papers/2610.02185|Decoding Looped Transformers Better for (Almost) Free]]
+- 2026 · [[Papers/2610.02383|The Surprising Effectiveness of Shared Memory in Looped Transformers]]
+- 2026 · [[Papers/2610.02741|On the Chain-of-Thought Monitorability of Looped Language Models]]
+- 2026 · [[Papers/2610.05265|Loopy: Low-Bit Quantization Framework for Looped Language Models]]
+- 2026 · [[Papers/2610.07559|TAFFY: A Task-Adaptive Tabular Foundation Model with In-Context Diversity]]
+- 2026 · [[Papers/2610.07730|SanSi: A Looped Typed Decision Model for System 1.5 Thinking]]
+- 2026 · [[Papers/2610.07940|Hybrid Latent Attention for Looped Language Models]]
+- 2026 · [[Papers/2610.08518|2D Spatial Reasoning with Adaptive Neural Cellular Automata]]
+- 2026 · [[Papers/2610.09876|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]]
+- 2026 · [[Papers/2610.10381|ResidualQuant: KV Cache Quantization for Looped Transformers with 2-Bit Residuals]]
+- 2026 · [[Papers/2610.10623|Recurrent Self-Improvement: Dynamic Cross-Loop On-Policy Distillation for Looped Language Models]]
+- 2026 · [[Papers/2610.10625|Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models]]
+- 2026 · [[Papers/2610.10996|Invariant-Measure Reasoners: Stable Representations for Latent Reasoning]]
+- 2026 · [[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]
+- 2026 · [[Papers/2610.11570|Scaling to Tens of Thousands of Test-Time Iterations with Loop-Native Attention Residuals]]
+- 2026 · [[Papers/2610.13041|RAMP: Recurrent Adaptive Mixed Precision for Efficient Prefill in Recurrent-Depth Language Models]]
+- 2026 · [[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
+- 2026 · [[Papers/2610.14982|Fitting Every Hint Is Not Enough: Premature Floods in Recurrent Algorithmic Reasoners]]
+- 2026 · [[Papers/2610.15106|RELAGRAM: Recursive Latent Graph Model for the Capacitated Vehicle Routing Problem]]
+- 2026 · [[Papers/2610.16368|LoopQuant: Accurate and Efficient Post-Training Quantization for Looped Transformers]]
+- 2026 · [[Papers/2610.17877|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]
+- 2026 · [[Papers/2610.19220|Riding the Fixed-Point Curve: Image Classification in the Continuous Thought Machine]]
+- 2026 · [[Papers/2610.19975|LatentLoop: Scaling Looped MoE Models with Asymmetric Compute Allocation]]
+- 2026 · [[Papers/2610.21594|LoopAhead: Speculating Ahead for Faster Decoding in Looped Language Models]]
+- 2026 · [[Papers/2610.22075|Retrofitting Recurrent Vision-Language Models from Pretrained Backbones]]
+- 2026 · [[Papers/2610.22796|Causal Latent Workspaces for Looped Transformers]]
+- 2026 · [[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]
+
+## 已验证的论文关系
+
+- [[Papers/2410.21698|On the Role of Depth and Looping for In-Context Learning with Task Diversity]] — `uses_same_mechanism` → [[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]：两篇论文都以权重共享的循环 Transformer（同一块被重复应用）作为核心机制：2410.21698 分析 Looped Transformer 的表达力与鲁棒性；2610.11472 用共享 Transformer 对固定潜在工作区做多轮迭代精炼。共享机制具体且可辨识（层间权重共享的循环应用），而非宽泛的“都是 Transformer”。
+- [[Papers/2510.24824|Parallel Loop Transformer for Efficient Test-Time Computation Scaling]] — `addresses_same_problem` → [[Papers/2605.20670|LT2: Linear-Time Looped Transformers]]：两篇论文都针对循环Transformer的推理效率瓶颈：PLT解决循环串行导致的延迟和KV缓存增长，LT2解决循环中二次注意力导致的成本和存储增长。它们都旨在保持循环模型性能的同时提升效率，但采用不同机制（跨循环并行 vs 线性/稀疏注意力）。
+- [[Papers/2510.24824|Parallel Loop Transformer for Efficient Test-Time Computation Scaling]] — `predecessor_of` → [[Papers/2606.18023|LoopCoder-v2: Only Loop Once for Efficient Test-Time Computation Scaling]]：2606.18023 明确以 PLT（2510.24824）为研究对象，分析其循环数选择问题，并引用 PLT 的 CLP 机制作为核心效率机制。2606.18023 是后续工作，直接建立在 PLT 之上。
+- [[Papers/2602.11698|SpiralFormer: Looped Transformers Can Learn Hierarchical Dependencies via Multi-Resolution Recursion]] — `addresses_same_problem` → [[Papers/2603.08082|Tiny Autoregressive Recursive Models]]：两篇论文都研究循环/递归 transformer 中迭代计算应如何组织以在固定计算预算下最大化性能：SpiralFormer 提出多分辨率递归调度以改善循环 transformer 的计算效率与层级依赖学习；2603.08082 则在匹配块传递预算下系统比较不同迭代计算放置（绑定/非绑定、单流/双流、平坦/层级）对泛化的影响。二者共享同一核心问题——循环架构中迭代计算的有效分配。
+- [[Papers/2603.29057|LA-Sign: Looped Transformers with Geometry-aware Alignment for Skeleton-based Sign Language Recognition]] — `uses_same_mechanism` → [[Papers/2610.01926|LAST: Looped Audio Spectrogram Transformer]]：两篇论文都以共享参数的循环 Transformer 块作为核心机制，用循环深度替代层堆叠；LA-Sign 在编码器-解码器上做循环精炼，LAST 在完整一遍后仅对类 token 做循环更新，机制具体且可辨识（共享块复用、状态反馈、循环次数作为计算旋钮），因此判为 uses_same_mechanism。
+- [[Papers/2604.27981|ITS-Mina: A Harris Hawks Optimization-Based All-MLP Framework with Iterative Refinement and External Attention for Multivariate Time Series Forecasting]] — `uses_same_mechanism` → [[Papers/2605.16048|Looped SSMs: Depth-Recurrence and Input Reshaping for Time Series Classification]]：两篇论文都采用共享权重的循环迭代细化机制：ITS-Mina 重复应用同一残差混合器堆栈 N 次，而 Looped SSMs 重复应用同一 SSM 块 L 次。两者都强调参数共享带来的参数效率，并都引用了 Universal Transformer 作为相关工作。
+- [[Papers/2604.27981|ITS-Mina: A Harris Hawks Optimization-Based All-MLP Framework with Iterative Refinement and External Attention for Multivariate Time Series Forecasting]] — `uses_same_mechanism` → [[Papers/2605.26106|Looped Diffusion Language Models]]：两篇论文都采用共享参数迭代细化这一具体机制：将同一组权重（残差混合器堆栈 / 去噪 transformer 的 mid-block）重复应用多次以加深有效计算而不增加参数。ITS-Mina 明确将 Universal Transformers 和 Loop-Residual Networks 作为其迭代细化的来源，LoopMDM 同样基于循环 transformer 的权重共享。机制具有辨识度且双方均有原文证据。
+- [[Papers/2604.27981|ITS-Mina: A Harris Hawks Optimization-Based All-MLP Framework with Iterative Refinement and External Attention for Multivariate Time Series Forecasting]] — `uses_same_mechanism` → [[Papers/2606.06245|MPCoT: Reward-Guided Multi-Path Latent Reasoning for Test-Time Scalable Vision-Language-Action]]：两篇论文都采用“权重共享的迭代细化”这一具体机制：ITS-Mina 将同一残差混合器堆栈重复应用 N 次以加深有效计算而不增加参数；MPCoT 对每个潜在假设用共享细化算子 F_theta 展开 K 步残差更新。两者共享可辨识的权重绑定迭代细化机制，而非仅宽泛的“循环/Transformer”相似。
+- [[Papers/2605.06510|Is One Layer Enough? Understanding Inference Dynamics in Tabular Foundation Models]] — `uses_same_mechanism` → [[Papers/2605.16048|Looped SSMs: Depth-Recurrence and Input Reshaping for Time Series Classification]]：两篇论文都探索了循环（looped）或递归（recursive）架构，通过重复使用同一层或块来提升参数效率。前者构建循环单层模型nanoTabPFN_looped，后者提出循环SSM。两者都利用深度循环（depth-recurrence）机制，但应用于不同模型（Transformer vs SSM）。共享的具体机制是深度循环。
+- [[Papers/2605.06510|Is One Layer Enough? Understanding Inference Dynamics in Tabular Foundation Models]] — `uses_same_mechanism` → [[Papers/2606.04438|LoopMoE: Unifying Iterative Computation with Mixture-of-Experts for Language Modeling]]：两篇论文都研究循环Transformer（权重共享层重复使用）的机制，并关注其训练稳定性和超参数迁移。2605.06510通过机制研究发现深度冗余，构建单层循环模型nanoTabPFN_looped，重复单层六次，性能与六层模型相当；2606.04438则提出LoopMoE，将循环与MoE结合，并引入IterAdaLN和容量平衡策略。两者共享'循环Transformer'这一具体机制，并都涉及迭代精化与深度冗余的利用。
+- [[Papers/2605.16048|Looped SSMs: Depth-Recurrence and Input Reshaping for Time Series Classification]] — `uses_same_mechanism` → [[Papers/2606.31796|CHERRY: Compressed Hierarchical Experts with Recurrent Representational Yield]]：两篇论文都涉及循环深度压缩和参数共享机制。前者将深度循环引入SSM，后者通过相邻层平均压缩深度并循环展开恢复有效深度。两者都利用共享权重循环来提升参数效率，但应用于不同架构（SSM vs Transformer），且后者明确引用Universal Transformers作为相关工作。
+- [[Papers/2605.18797|Simply Stabilizing the Loop via Fully Looped Transformer]] — `addresses_same_problem` → [[Papers/2606.18524|On the Residual Scaling of Looped Transformers: Stability and Transferability]]：两篇论文都针对循环权重共享 Transformer 在循环次数增大时的训练不稳定问题：FLT 诊断梯度振荡与残差爆炸并提出无参数架构修改，另一篇从残差缩放角度证明需要 1/N 缩放并实现超参数迁移。研究问题高度一致，且双方证据均明确指向循环深度下的训练稳定性。
+- [[Papers/2605.18797|Simply Stabilizing the Loop via Fully Looped Transformer]] — `addresses_same_problem` → [[Papers/2607.13491|DeepLoop: Depth Scaling for Looped Transformers]]：两篇论文都明确针对循环 Transformer 在高循环次数下的训练不稳定问题：FLT 诊断出梯度振荡和残差爆炸并提出无参数架构修改，DeepLoop 则从残差缩放角度分析共享参数导致的稳定性条件变化并提出新的缩放指数。研究问题高度一致。
+- [[Papers/2605.20613|HRM-Text: Efficient Pretraining Beyond Scaling]] — `uses_same_mechanism` → [[Papers/2605.26106|Looped Diffusion Language Models]]：两篇论文都采用循环架构，通过共享参数和多次迭代来增加有效深度，并都关注训练计算效率。HRM-Text 使用双时间尺度层级循环，LoopMDM 使用选择性循环的 transformer 层。两者都通过循环实现深度缩放，并强调在匹配训练 FLOPs 下的性能提升。
+- [[Papers/2605.20670|LT2: Linear-Time Looped Transformers]] — `shares_bottleneck` → [[Papers/2607.15456|Looped Latent Attention: Cross-Loop KV Compression for Looped Transformers]]：两篇论文都针对循环权重共享 Transformer 的推理/扩展瓶颈：LT2 指出每次循环重复全注意力导致训练 FLOPs 与推理 KV 缓存随循环次数增长；LLA 同样指出解码时每个循环步骤仍需存储独立 K/V 缓存，成为推理内存瓶颈。二者共享“循环导致 KV 缓存随循环次数膨胀”这一具体瓶颈，但解决路径不同（LT2 替换注意力以降低单次成本，LLA 压缩跨循环缓存），因此主关系取 shares_bottleneck 而非 addresses_same_problem。
+- [[Papers/2605.20670|LT2: Linear-Time Looped Transformers]] — `uses_same_mechanism` → [[Papers/2606.31779|Bridging the Gap Between Latent and Explicit Reasoning with Looped Transformers]]：两篇论文都使用循环Transformer架构，并共享'循环块迭代'机制：LT2循环共享块以增加有效深度，LOTUS循环处理潜在块R次以细化潜在表示。两者都强调循环次数对性能的影响，且都涉及推理时计算扩展。
+- [[Papers/2605.26106|Looped Diffusion Language Models]] — `uses_same_mechanism` → [[Papers/2606.31779|Bridging the Gap Between Latent and Explicit Reasoning with Looped Transformers]]：两篇论文都使用循环Transformer机制，在推理时迭代共享层块，但分别应用于掩码扩散模型和潜在推理，且监督方式不同。
+- [[Papers/2605.26106|Looped Diffusion Language Models]] — `uses_same_mechanism` → [[Papers/2609.01343|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]：两篇论文都研究循环Transformer架构，具体共享了'中间块循环'机制：LoopMDM将去噪Transformer分为head、mid-block、tail，mid-block为共享权重的循环块；SMELT采用prelude-recur-coda布局，循环中间一半层。两者都强调选择性循环中间层而非全栈，且都涉及循环次数对性能的影响。
+- [[Papers/2606.01495|CART: Context-Anchored Recurrent Transformer -- A Parameter-Efficient Architecture with Learned Stability]] — `addresses_same_problem` → [[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]：两篇论文都直接针对同一核心问题：标准 Transformer 深度与参数刚性耦合导致内存瓶颈，而朴素权重共享循环会损害性能，需要设计有效的循环深度架构。CART 与 GRT 都采用 prelude-core-coda 式共享循环结构并讨论参数效率，研究问题高度一致。
+- [[Papers/2606.03741|When to Re-Plan: Subgoal Persistence in Hierarchical Latent Reasoning]] — `extends` → [[Papers/2605.20613|HRM-Text: Efficient Pretraining Beyond Scaling]]：2606.03741 明确以 HRM 骨干为基础，指出 HRM 两层协调是隐式的、缺乏中期意图信号，并在此基础上增加封建式管理器-工人子目标接口，属于对 HRM 架构的明确扩展。
+- [[Papers/2606.04438|LoopMoE: Unifying Iterative Computation with Mixture-of-Experts for Language Modeling]] — `addresses_same_problem` → [[Papers/2608.03624|LoopMTP: A looped transformer guided by latent multi-token prediction]]：两篇论文都研究循环Transformer中迭代计算未分化/表示对称性的问题，并试图通过条件调制或对齐引导来打破对称性、提升迭代有效性。LoopMoE指出权重共享导致表示对称性，提出IterAdaLN联合迭代索引与逐token状态生成调制参数；LOOPMTP指出中间表示缺乏引导导致潜在过度思考和未分化计算，提出将每次迭代与未来token嵌入软对齐。两者研究问题高度一致：如何让共享循环块在不同迭代中产生有区分度的计算。
+- [[Papers/2606.04438|LoopMoE: Unifying Iterative Computation with Mixture-of-Experts for Language Modeling]] — `addresses_same_problem` → [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]：两篇论文都研究循环/权重共享Transformer在参数效率与计算效率之间的权衡：LoopMoE在匹配参数与FLOPs下比较循环MoE与Vanilla MoE，2608.04879在匹配FLOPs或参数内存下比较bViT与标准ViT，核心研究问题一致。
+- [[Papers/2606.06245|MPCoT: Reward-Guided Multi-Path Latent Reasoning for Test-Time Scalable Vision-Language-Action]] — `uses_same_mechanism` → [[Papers/2607.10541|RecRec: Recursive Refinement for Sequential Recommendation]]：两篇论文都采用“共享递归模块多步精炼潜在状态 + 深度监督”的具体机制：MPCoT 对 M 条路径用共享细化算子 F_theta 做 K 步残差更新；RecRec 用共享递归模块 f_phi 做 n 步内循环更新潜在状态 z_t，并对每步偏好状态施加深度监督。二者共享权重共享递归精炼与逐步监督机制。
+- [[Papers/2606.18023|LoopCoder-v2: Only Loop Once for Efficient Test-Time Computation Scaling]] — `addresses_same_problem` → [[Papers/2609.01343|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]：两篇论文都研究循环Transformer的最佳循环次数，并发现两次循环通常是最优的。2606.18023发现两循环变体带来主要性能提升，而三循环及以上性能回退；2609.01343也发现循环两次优于三次或四次。两者都关注循环次数对性能的影响。
+- [[Papers/2606.18524|On the Residual Scaling of Looped Transformers: Stability and Transferability]] — `addresses_same_problem` → [[Papers/2607.13491|DeepLoop: Depth Scaling for Looped Transformers]]：两篇论文都研究循环Transformer（权重共享）的残差缩放问题，以稳定训练并实现超参数迁移。2606.18524 提出因子化参数化 ε=λ/(N√L)，而 2607.13491 提出 DeepLoop 规则，将指数从 1/4 提高到 1/2。两者都针对共享权重导致的残差增长问题，但给出的缩放规则不同，属于同一问题的不同解决方案。
+- [[Papers/2606.31779|Bridging the Gap Between Latent and Explicit Reasoning with Looped Transformers]] — `addresses_same_problem` → [[Papers/2608.08113|Think Deep, Speak Once: ReLIT, A Recursive Latent Implicit Transformer Framework]]：两篇论文都针对显式思维链（CoT）的高计算开销和潜在推理的不足，提出在潜在空间中进行迭代推理的方法，以在不生成显式token的情况下实现高效推理。LOTUS通过循环填充Transformer在潜在块上直接监督金标准CoT token，ReLIT通过将轻量递归块嵌入冻结的LLM骨干在潜在空间中迭代细化思考状态。两者都旨在弥合潜在推理与显式CoT之间的差距，并解决潜在推理在自然语言任务上的性能问题。
+- [[Papers/2607.00341|DiscoLoop: Looping Discrete Embeddings and Continuous Hidden States for Multi-hop Reasoning]] — `addresses_same_problem` → [[Papers/2608.03624|LoopMTP: A looped transformer guided by latent multi-token prediction]]：两篇论文都针对循环Transformer中中间表示缺乏引导导致计算冗余或泛化不完美的问题，提出通过额外的监督信号（离散嵌入通道/多token预测对齐）来引导循环过程，从而提升推理性能。
+- [[Papers/2607.13491|DeepLoop: Depth Scaling for Looped Transformers]] — `addresses_same_problem` → [[Papers/2607.27656|Looped Transformers with Source-Centered State Evolution]]：两篇论文都关注循环Transformer在深度外推或多次循环时的稳定性问题。DeepLoop 提出残差缩放规则以稳定训练，SCSE 通过源中心状态演化控制共享转换在输入条件参考点的响应。它们都试图解决循环共享块在多次应用时的不稳定或退化问题，但具体机制不同。
+- [[Papers/2607.22083|Nanbeige4.2-3B: Unlocking Agentic Capabilities in a Compact Model]] — `uses_same_mechanism` → [[Papers/2608.29376|Evaluating Tiny Recursive Models Across Training for Code Generation]]：两文都使用循环/权重共享 Transformer 块来在不增加参数的情况下增加有效深度：Nanbeige4.2-3B 的 Looped Transformer 与 TRM-AR 的递归共享两层块（有效深度20）。机制具体且双方均有原文证据。
+- [[Papers/2607.22083|Nanbeige4.2-3B: Unlocking Agentic Capabilities in a Compact Model]] — `uses_same_mechanism` → [[Papers/2610.01926|LAST: Looped Audio Spectrogram Transformer]]：两文都采用循环/权重共享 Transformer 架构：Nanbeige4.2-3B 使用 Looped Transformer 将隐藏状态再次通过同一层栈；LAST 复用同一组 Transformer 块做多遍循环。共享“复用同一层栈以固定参数增加有效深度”这一具体机制，且双方均有明确原文证据。
+- [[Papers/2607.28751|ReLoop-UME: Recurrent Depth with Learnable Retrieval Registers for Universal Multimodal Embedding]] — `uses_same_mechanism` → [[Papers/2608.11233|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]：两篇论文都采用“将预训练Transformer切分为前缀/循环块/后缀，并对中间循环块做权重共享的深度循环”这一具体机制；ReLoop-UME明确把检索形成层作为参数共享循环块，2608.11233明确把模型切分为Prelude/Recurrent Block/Coda并做权重共享循环。机制具有辨识度，非宽泛相似。
+- [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]] — `addresses_same_problem` → [[Papers/2609.01343|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]：两篇论文都研究循环Transformer在计算匹配下的性能。前者在视觉任务上比较循环与独立参数化深度，后者在语言建模上研究计算匹配的循环MoE。两者都关注循环架构的效率和扩展性，但领域不同。后者引用前者作为相关工作，指出其未控制额外FLOPs。
+- [[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]] — `uses_same_mechanism` → [[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]：两篇论文都研究循环Transformer，并采用前奏-共享-尾声架构或类似的分阶段循环设计，以解耦深度与参数。2608.04879使用单块循环ViT，2608.15062使用前奏-共享-尾声架构，两者共享'共享块循环'这一具体机制。
+- [[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]] — `alternative_to` → [[Papers/2608.11233|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]：两篇论文都研究循环深度架构（前奏-共享核心-尾声 + 权重共享），但采取不同路线：2608.11233 通过外科手术式改造预训练稠密模型并施加精确中间状态监督来安装迭代机制；2608.15062 则从头设计带逐元素门控的循环 Transformer，以门控维持表示多样性并支持自然早期退出。二者构成同一设计空间中的替代方案，且 2608.15062 在相关工作比较中明确讨论了与改造/适配器路线的差异。
+- [[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]] — `uses_same_mechanism` → [[Papers/2608.26973|Squeezing More from Limited Data with Recursive Transformers]]：两篇论文都采用递归权重共享的 Transformer 架构，通过共享层在深度上重复应用来解耦参数与计算量。2608.15062 提出门控循环 Transformer，使用前奏-共享-尾声架构和逐元素门控；2608.26973 提出 RecursiveGPT，使用递归共享块和分解嵌入。两者共享了递归权重共享这一核心机制。
+- [[Papers/2608.18230|Allocating Recurrent Compute in Looped Language Models]] — `addresses_same_problem` → [[Papers/2605.26106|Looped Diffusion Language Models]]：两篇论文都研究循环（looped）语言模型中“在块内循环哪个算子/子层”这一核心问题：LoopMDM 研究在掩码扩散 transformer 中应选择性循环哪些层（发现循环少量早期-中层最有效），MixerLoop 研究在循环语言模型块内应循环混合器还是 FFN（发现只循环 GDN 混合器即可保留大部分收益）。二者共享高度一致的研究问题——循环计算在块内的分配与选择性，而非仅泛泛同属循环主题。
+- [[Papers/2608.26973|Squeezing More from Limited Data with Recursive Transformers]] — `uses_same_mechanism` → [[Papers/2609.01343|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]：两篇论文都使用递归共享 Transformer 块（循环 Transformer）作为核心机制，通过重复应用共享块来增加有效深度。RecursiveGPT 在有限数据预训练中应用递归权重共享，SMELT 则在 MoE 架构中循环中间一半层。两者都涉及循环 Transformer 的设计和优化。
+- [[Papers/2609.09691|Looped GPT-BERT: Trading Parameters for Computation in Small Language Modeling]] — `uses_same_mechanism` → [[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]：两篇论文都采用权重共享的循环 Transformer 骨干，把同一组参数在深度方向重复应用以增加有效计算深度，只是应用领域分别为小规模语言建模与潜在推理。
+- [[Papers/2609.11516|LoopVAE: Recurrent Depth Across Scales for Visual Tokenization]] — `uses_same_mechanism` → [[Papers/2610.09876|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]]：两篇论文都把 TRM 式权重共享递归推理器作为核心组件：LoopVAE 在视觉 tokenizer 中复用共享核心块，PaTh 则把 TRM 式递归推理器嵌入去噪步，二者共享同一递归精炼机制。
+- [[Papers/2609.23033|WaveFront Decoding: Parallelized Self-Speculative Decoding for Looped Language Models]] — `addresses_same_problem` → [[Papers/2610.21594|LoopAhead: Speculating Ahead for Faster Decoding in Looped Language Models]]：两篇论文都针对循环语言模型解码延迟高的问题，且都采用自推测解码/流水线推测来加速；WFD 明确批评 draft-then-verify 的草稿与验证交替阶段，LoopAhead 则批评 LoopSpec 的流水线自推测仍受前驱深度限制。二者研究问题高度一致：如何在不损失输出的前提下并行化循环模型的推测解码。
+- [[Papers/2609.29768|Depth through recurrence: Looped transformers for flow-matching TTS]] — `uses_same_mechanism` → [[Papers/2610.01926|LAST: Looped Audio Spectrogram Transformer]]：两篇论文都采用循环 Transformer 块（权重复用）来增加有效深度：2609.29768 在流匹配 TTS 中比较多种权重复用布局，2610.01926 在音频识别中复用共享块并仅更新类 token。共享“复用同一组 Transformer 块多次”的具体机制。
+- [[Papers/2609.29768|Depth through recurrence: Looped transformers for flow-matching TTS]] — `uses_same_mechanism` → [[Papers/2610.22075|Retrofitting Recurrent Vision-Language Models from Pretrained Backbones]]：两文都研究在预训练/已有网络中通过跨层权重复用（循环深度）来减少参数并增加有效深度：前者在流匹配 TTS 中比较七种权重复用布局，后者在 VLM 中删除中间层后循环剩余层。共享“跨层权重复用/循环深度”这一具体机制，且都关注复用布局与参数效率。
+- [[Papers/2609.33306|LoopTrack: A Simple Baseline for Parameter-Efficient Transformer Tracking]] — `uses_same_mechanism` → [[Papers/2609.40305|Looped Diffusion Transformer]]：两篇论文都采用“共享 Transformer 块在单次前向内重复执行”的循环计算机制：LoopTrack 保留 M 个块构成共享循环单元循环 K 次，Looped-DiT 把中间 5 个 MMDiT 块以共享参数重复 N 次；共享块循环是具体可辨识的机制而非宽泛相似。
+- [[Papers/2609.33306|LoopTrack: A Simple Baseline for Parameter-Efficient Transformer Tracking]] — `uses_same_mechanism` → [[Papers/2610.17877|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]：两篇论文都把 Transformer 块设为共享参数的循环单元，在单次前向/单次评估内重复执行同一组权重以增加有效深度而不增加参数副本；LoopTrack 用共享循环单元做模板-搜索交互，LoopREG 用共享循环块做扩散去噪精化，机制具体且可辨识。
+- [[Papers/2609.33540|Reasoning on the Simplex: Geometric Fixed-Point Models]] — `uses_same_mechanism` → [[Papers/2609.39456|Mutual Equilibrium: Multimodal Representation Learning through Reciprocal Feedback]]：两篇论文都把表示学习/推理建模为阻尼不动点迭代，并以截断迭代结果作为输出：GFPR 用阻尼 Picard 更新 T_β(p)=(1-β)p+βF_θ(p;x) 并在固定点处读取答案，MEQ 用阻尼不动点迭代 z^{(k+1)}=βT(u,z^{(k)})+(1-β)z^{(k)} 并在固定步数 K 处读取表示；两者共享“阻尼不动点迭代 + 截断读取”的具体机制。
+- [[Papers/2609.37379|Looped Transformers as Optimizers]] — `addresses_same_problem` → [[Papers/2610.22796|Causal Latent Workspaces for Looped Transformers]]：两文都关注循环 Transformer 在共享深度细化中轮次之间传递什么信息：2609.37379 研究循环转移的设计原则，2610.22796 研究在共享块连续轮次之间引入因果潜工作区以交换前缀摘要。研究问题同属循环 Transformer 的轮次间状态/转移设计。
+- [[Papers/2609.37379|Looped Transformers as Optimizers]] — `addresses_same_problem` → [[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]：两文都研究循环 Transformer 中循环转移/循环设计如何影响效果：2609.37379 指出循环转移设计缺乏统一原则并给出优化视角框架；2610.23036 则把循环位置、输入注入与循环状态组织拆开做受控归因。二者研究问题高度一致，都是循环 Transformer 的循环机制设计原则。
+- [[Papers/2609.38426|LoopVL: Recurrent Visual Intelligence]] — `addresses_same_problem` → [[Papers/2610.22075|Retrofitting Recurrent Vision-Language Models from Pretrained Backbones]]：两篇论文都研究如何把循环/深度复用计算扩展到视觉-语言模型，并都在多模态理解基准上评估循环 VLM 的收益；LoopVL 提出循环 VLM 架构，RR-VLM 则明确把“不剪枝直接循环预训练 VLM”作为其对比路线之一，问题设定高度一致。
+- [[Papers/2610.01926|LAST: Looped Audio Spectrogram Transformer]] — `uses_same_mechanism` → [[Papers/2012.04124|Parameter Efficient Multimodal Transformers for Video Representation Learning]]：LAST 与多模态 Transformer 论文都采用跨层/跨遍共享 Transformer 块参数以在不增加参数的前提下增加有效深度：前者复用同一组 K 个块做 R 遍并只更新类 token，后者让每个 Transformer 内部各层共享参数；共享的具体机制（权重跨层复用）一致且有辨识度。
+- [[Papers/2610.09876|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]] — `uses_same_mechanism` → [[Papers/2610.17877|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]：两篇都把权重共享的循环块作为推理期增加有效深度的核心机制：同一组参数被反复调用以精化隐状态，且都强调额外循环计算不增加权重副本。虽然应用领域（扩散视觉推理 vs 扩散图像生成）不同，但共享的“共享块重复调用以增加有效深度”机制具体且有辨识度。
+- [[Papers/2610.22796|Causal Latent Workspaces for Looped Transformers]] — `uses_same_mechanism` → [[Papers/1909.11942|ALBERT: A Lite BERT for Self-supervised Learning of Language Representations]]：两篇论文都采用跨层/跨轮参数共享这一具体机制：ALBERT 在所有层之间共享全部参数（注意力与 FFN），使参数量不随深度增长；2610.22796 的循环 Transformer 在四轮中复用同一共享块。二者共享有辨识度的具体机制——权重共享的 Transformer 块。
+
+## 研究问题
+
+详见 [[Research Questions/fixed|fixed 研究问题]]。

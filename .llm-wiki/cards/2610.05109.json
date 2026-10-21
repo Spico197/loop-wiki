@@ -1,0 +1,360 @@
+{
+  "institutions": [
+    "Shandong Normal University",
+    "China Academy of Information and Communications Technology",
+    "Central South University",
+    "Nanjing University of Science and Technology",
+    "Hebei University of Technology",
+    "Shandong University of Finance and Economics",
+    "National University of Defense Technology"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yucheng Xin",
+      "institutions": [
+        "Shandong Normal University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Runci Bai",
+      "institutions": [
+        "China Academy of Information and Communications Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yongcong Wang",
+      "institutions": [
+        "Central South University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Guangwei Gao",
+      "institutions": [
+        "Nanjing University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiao Liu",
+      "institutions": [
+        "Hebei University of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dianjie Lu",
+      "institutions": [
+        "Shandong Normal University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Linwei Fan",
+      "institutions": [
+        "Shandong University of Finance and Economics"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhuoran Zheng",
+      "institutions": [
+        "National University of Defense Technology"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopMoEVR 用约 0.884M 参数的参数共享循环 MoE 架构，结合退化条件低秩循环嵌入、IterAda3DN 与状态感知专家调制，在 UHV-4K-AIO 上以单一模型统一完成 4K 视频去雾、去雨、去噪与低光增强并取得最高平均 PSNR。",
+  "research_problem": {
+    "text": "统一视频复原希望用单一模型处理多种退化并利用跨帧信息；扩展到超高清（UHD）视频时，关键难题是在有限参数预算下增加复原深度，同时保持对不同退化和演化特征状态的自适应能力。现有统一 4K 方法（如 MoCRA）逐帧条件不迭代精炼中间表示、固定推理深度无法随退化严重程度调整，也未显式建模全局视频状态或跨迭代上下文。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "A key challenge is to increase restoration depth while retaining the ability to adapt to diferent degradations and evolving feature states."
+    }
+  },
+  "related_work": [
+    {
+      "work": "MoCRA (Wang et al., 2026b)",
+      "approach": "提出 UHV-4K-AIO 基准，按退化频率在粗分支与全分辨率精炼器之间分配条件容量，无需光流实现原生 4K 复原，约 3.6M 参数。",
+      "limitation": "逐帧条件不迭代精炼中间表示，固定推理深度不能适应退化严重程度，且未显式建模全局视频状态或跨迭代上下文。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "However, its frame-wise conditions do not iteratively refine intermediate representations, its fixed inference depth cannot adapt to degradation severity, and it does not explicitly model global video states or cross-iteration context."
+      }
+    },
+    {
+      "work": "LoopMoE (Chen et al., 2026)",
+      "approach": "将循环计算与稀疏专家结合，通过 IterAdaLN 由迭代位置和当前局部隐状态生成调制参数。",
+      "limitation": "基础迭代嵌入仅由迭代索引决定，缺少显式输入退化条件；调制通路未直接整合全局视频状态或跨迭代上下文。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.04438",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "However, its base iteration embeddings are determined by the iteration index without explicit input-degradation conditions, and its modulation pathways do not directly integrate global video states or cross-iteration context."
+      }
+    },
+    {
+      "work": "Universal Transformer (Dehghani et al., 2019)",
+      "approach": "沿深度重复应用自注意力变换，以固定参数集支持可变计算步数。",
+      "limitation": "原文未明确说明其不足；本文仅将其作为循环学习范式的代表与基础。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "The Universal Transformer (Dehghani et al., 2019) repeatedly applies self-attention transformations along depth, supporting variable computation steps with a fixed parameter set."
+      }
+    },
+    {
+      "work": "SMELT (Wang et al., 2026a)",
+      "approach": "在匹配资源预算下研究循环 MoE 模型，展示循环计算对语言建模的有效性。",
+      "limitation": "原文未明确说明其不足；本文将其作为循环 MoE 有效性的支撑证据。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.01343",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "SMELT further investigates looped MoE models under matched resource budgets, demonstrating the effectiveness of looped com- putation for language modeling (Wang et al., 2026a)."
+      }
+    },
+    {
+      "work": "AverNet / UniWRV / ORCANet 等统一视频复原方法",
+      "approach": "分别使用对齐、天气先验、片段级或帧级提示来处理多种退化。",
+      "limitation": "原文未逐项说明其不足；本文的定位是退化条件化、参数共享的 UHD 视频精炼。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 UNIFIED VIDEO RESTORATION",
+        "quote": "AverNet (Zhao et al., 2024), UniWRV (Wan et al., 2026), and ORCANet (Li et al., 2026) use alignment, weather priors, and clip- or frame-level prompts, respectively; MoCRA (Wang et al., 2026b) targets native 4K restoration through frequency-aware, rank-one conditioning."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "整体框架：编码器仅空间下采样得到隐特征 h0，浅层分支保留全分辨率特征 hs；循环迭代更新视频特征，深度预测器从 {3,4,5} 中选择迭代次数，解码器融合最终与浅层特征重建输出。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 OVERALL FRAMEWORK",
+        "quote": "An input-conditioned depth predictor selects the iteration count from {3, 4, 5}, and a decoder fuses the final and shallow features to reconstruct ˆY."
+      }
+    },
+    {
+      "point": "退化条件提取：将全局池化隐特征与输入通道统计拼接，经 Gz 得到退化表示 z，并由 Sigmoid 线性层得到严重程度相关标量 s。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 VIDEO ENCODING AND DEGRADATION CONDITION EXTRACTION",
+        "quote": "h0 = E(X),\nhs = S(X),\n\nz = Gz([P(h0); µ(X)]) ,\ns = σ(w⊤\ns z + bs),\n(1)\n\nHere P globally averages spatio-temporal features, Gz maps degradation conditions, and σ is Sig-\nmoid; z and s provide clip-level conditions for later iterations.\n\n3.3\nDEGRADATION-CONDITIONED LOW-RANK LOOP EMBEDDING\n\nThe degradation representation z and scalar s describe restoration needs but do not distinguish loop\nstages. We therefore combine them with t"
+      }
+    },
+    {
+      "point": "退化条件低秩循环嵌入：将退化编码 g_deg 与迭代位置编码 g_τ 做逐元素交互，经低秩矩阵 U 映射为残差 Δe_τ，加到基础迭代嵌入上得到循环条件 e_τ；U 零初始化以保留初始基础嵌入。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 DEGRADATION-CONDITIONED LOW-RANK LOOP EMBEDDING",
+        "quote": "Here, their element-wise interaction generates a conditional residual ∆eτ, which is added to the base em- bedding Gp(pτ) to obtain the current loop condition eτ: ∆eτ = U(gdeg ⊙gτ) , eτ = Gp(pτ) + ∆eτ, (3) where ⊙denotes element-wise multiplication, and U ∈Rde×r maps the interaction into the em- bedding space."
+      }
+    },
+    {
+      "point": "IterAda3DN：用迭代输入、循环嵌入与历史状态更新片段级动量 m_τ，再生成通道与时空因子构成调制掩码，并结合局部特征与全局上下文产生逐位置的仿射参数 γ、β 做 RMS 归一化调制。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 SPATIO-TEMPORAL ITERATIVE ADAPTIVE NORMALIZATION",
+        "quote": "3.4 SPATIO-TEMPORAL ITERATIVE ADAPTIVE NORMALIZATION To adapt loop conditions to the current restoration state, IterAda3DN updates clip-level momentum mτ using the iteration input hτ−1, loop embedding eτ, and historical state: m0 = G0([P(h0); z]) , mτ = 0.7 Gm([P(hτ−1); eτ; mτ−1]) + 0.3 mτ−1, (4) where G0, Gm initialize and update momentum."
+      }
+    },
+    {
+      "point": "状态感知专家调制：注意力分支先更新状态 u，专家分支用更新后的 u、循环嵌入与动量生成独立仿射参数，再由池化特征与动量产生路由分数，top-k 选择专家并与共享专家输出聚合。",
+      "evidence": {
+        "page": 6,
+        "section": "3.5 STATE-AWARE EXPERT MODULATION",
+        "quote": "c2 = [P(u); eτ; mτ], (γ2, β2) = G2(u, c2), v2 = N(u; γ2, β2), (9) Here G2 is independent of the attention branch, so expert modulation uses the updated state."
+      }
+    },
+    {
+      "point": "每个 LoopLayer 含 16 个路由专家与 2 个共享专家，每次激活 4 个路由专家；每次迭代执行两个 LoopLayer。",
+      "evidence": {
+        "page": 6,
+        "section": "3.5 STATE-AWARE EXPERT MODULATION",
+        "quote": "Each iteration executes two LoopLayers, each containing 16 routed and 2 shared experts and activating 4 routed experts."
+      }
+    },
+    {
+      "point": "两阶段训练：第一阶段冻结深度预测器，以四迭代优化复原损失（像素、时间差分、频域）与辅助损失；第二阶段冻结复原网络与条件提取器，用序数标签和 BCE 训练深度预测器。",
+      "evidence": {
+        "page": 6,
+        "section": "3.7 LOSS FUNCTIONS AND DEPTH SUPERVISION",
+        "quote": "The first stage freezes the depth predictor and optimizes restoration at four iterations; the second freezes the restoration network and condition extractor to train the depth predictor."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同网络宽度与四阶段执行深度下，跨迭代参数共享比每阶段独立参数少 71.6% 参数（3.116M→0.884M），PSNR 仅差 0.08 dB，且 tLPIPS 更低。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 18,
+        "section": "C.7 CROSS-ITERATION PARAMETER SHARING ABLATION",
+        "quote": "As shown in Table 8, sharing reduces the parameter count from 3.116M to 0.884M, a reduction of 71.6%, with a PSNR diference of only 0.08 dB and a lower tLPIPS."
+      }
+    },
+    {
+      "point": "以 0.884M 参数在 UHV-4K-AIO 上取得最高平均 PSNR 27.87 dB，比 MoCRA 高 0.64 dB，而参数量约为其四分之一。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 MAIN RESULTS ON UHV-4K-AIO",
+        "quote": "4.2 MAIN RESULTS ON UHV-4K-AIO Table 1 shows that LoopMoEVR attains the highest mean PSNR with 0.884M parameters, exceeding MoCRA by 0.64 dB with roughly one-quarter as many parameters."
+      }
+    },
+    {
+      "point": "对片段内时变退化具有鲁棒性：每 6 帧和每 3 帧切换退化类型时平均 PSNR 为 27.68 与 27.85 dB，最多比静态设置低 0.19 dB。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 ROBUSTNESS TO TIME-VARYING DEGRADATIONS",
+        "quote": "LoopMoEVR achieves 27.68 and 27.85 dB mean PSNR, respectively, at most 0.19 dB below the static setting, indicating robustness to within-clip degradation changes; complete results appear in Appendix B.4."
+      }
+    },
+    {
+      "point": "动态深度分配在相近质量下比固定四步推理节省 8.9% 推理时间，并比同分布随机分配高 0.51 dB PSNR。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.7 ABLATION STUDIES",
+        "quote": "Dynamic depth saves 8.9% inference time over fixed four-step inference at similar quality and gains 0.51 dB PSNR over distribution-matched random allocation (Table 2(b)), demonstrating effective input-dependent computation."
+      }
+    },
+    {
+      "point": "低秩交互式循环条件比拼接 MLP 高 0.38 dB PSNR，并取得最低 tLPIPS。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.7 ABLATION STUDIES",
+        "quote": "Low-rank interaction exceeds the concatenation MLP by 0.38 dB PSNR and achieves the lowest tLPIPS (Table 2(c)), supporting the interaction of degradation infor- mation and iteration position."
+      }
+    },
+    {
+      "point": "完整模型比 LoopMoE 风格视频基线高 1.20 dB PSNR。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.7 ABLATION STUDIES",
+        "quote": "The full model exceeds the LoopMoE-style video baseline (Chen et al., 2026) by 1.20 dB PSNR (Table 2(a))."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "UHV-4K-AIO 官方划分（80 训练 / 20 测试视频），单一模型覆盖去雾、去雨、去噪、低光增强四任务；五帧窗口在原生 3840×2160 分辨率评估中心帧；与 AirNet、TransWeather、UHD-processor、DRNet、R2R、EDVR、BasicVSR++、RVRT、Shift-Net、ViWS-Net、AverNet、MoCRA 等比较。",
+      "result": "平均 PSNR 27.87 dB、SSIM 0.918、LPIPS 0.124，为表中最高平均 PSNR；去雾与低光增强的 PSNR 和 SSIM 最佳；参数量 0.884M，报告推理时间 0.51 s。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 MAIN RESULTS ON UHV-4K-AIO",
+        "quote": "4.2 MAIN RESULTS ON UHV-4K-AIO Table 1 shows that LoopMoEVR attains the highest mean PSNR with 0.884M parameters, exceeding MoCRA by 0.64 dB with roughly one-quarter as many parameters."
+      }
+    },
+    {
+      "setting": "时变退化鲁棒性：在 UHV-4K-AIO 测试片段中每 Δt∈{6,3} 帧切换退化类型。",
+      "result": "平均 PSNR 分别为 27.68 与 27.85 dB，最多比静态设置低 0.19 dB。",
+      "evidence": {
+        "page": 15,
+        "section": "B.4 TIME-VARYING DEGRADATIONS AND TEMPORAL CONSISTENCY",
+        "quote": "Method Venue Static ∆t = 6 ∆t = 3 PSNR↑ PSNR↑ SSIM↑ PSNR↑ SSIM↑ (a) Image methods AirNet CVPR’22 27.11 26.09 0.914 25.76 0.915 TransWeather CVPR’22 25.87 23.41 0.834 23.27 0.832 DRNet TMM’26 18.62 23.17 0.820 23.05 0.824 UHD-processer CVPR’25 26.77 24.05 0.746 24.19 0.752 R2R CVPR’26 15.75 26.02 0.829 25.59 0.828 (b) Video methods EDVR CVPRW’19 21.96 20.15 0.674 24.95 0.727 BasicVSR++ CVPR’22 26.25 23.87 0.864 25.81 0.885 Shift-Net CVPR’23 26.87 25.62 0.799 27.14 0.821 RVRT NeurIPS’22 20.13 19.49 0.790 21.86 0.809 ViWS-Net ICCV’23 20.71 21.52 0.812 22.28 0.832 AverNet NeurIPS’24 26.92 22.36 0."
+      }
+    },
+    {
+      "setting": "时间一致性：Warping Error 与 tLPIPS，与 AverNet、MoCRA 等比较。",
+      "result": "tLPIPS 0.1182、Warping Error 0.0297；AverNet 为 0.1238 与 0.0296，MoCRA 为 0.1375 与 0.0300。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 TEMPORAL STABILITY",
+        "quote": "4.4 TEMPORAL STABILITY LoopMoEVR obtains a tLPIPS of 0.1182 and a Warping Error of 0.0297, compared with Aver- Net’s 0.1238 and 0.0296, respectively."
+      }
+    },
+    {
+      "setting": "非 UHD 分辨率：MOT17 与 DAVIS-test，两种演化退化设置。",
+      "result": "LoopMoEVR 仍有效但优势小于 UHD；MOT17 平均 31.42 dB、DAVIS-test 平均 27.18 dB。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 ANALYSIS OF NON-UHD RESOLUTION RESULTS",
+        "quote": "4.5 ANALYSIS OF NON-UHD RESOLUTION RESULTS LoopMoEVR remains efective at non-UHD resolutions but shows a smaller advantage than in UHD restoration (Appendix B.5)."
+      }
+    },
+    {
+      "setting": "匿名用户研究：100 名参与者对六种方法按三点视觉质量量表评分。",
+      "result": "LoopMoEVR 获得最多最高评分（47/100），MOS 2.35；MoCRA 为 39/100、MOS 2.21。",
+      "evidence": {
+        "page": 16,
+        "section": "B.6 ANONYMOUS USER STUDY",
+        "quote": "Loop- MoEVR received the most top ratings (47/100) and the highest mean opinion score (MOS 2.35), compared with MoCRA (39/100; MOS 2.21)."
+      }
+    },
+    {
+      "setting": "消融：核心组件、循环深度分配、循环条件形式、损失函数、专家分支架构、循环时间建模、跨迭代参数共享。",
+      "result": "各组件均带来提升；完整模型 PSNR 27.98 dB、tLPIPS 0.1144；去掉动量状态与时间损失后 PSNR 降至 26.85 dB、tLPIPS 升至 0.1744。",
+      "evidence": {
+        "page": 17,
+        "section": "C.6 ABLATION OF LOOPED TEMPORAL MODELING",
+        "quote": "Removing both the momentum state and Lt further reduces PSNR to 26.85 dB and increases tLPIPS to 0.1744, indicating that these two components jointly support temporally stable video restoration."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "模型为 UHD 输入设计，在非 UHD 分辨率上优势较小；低分辨率高频细节较少，限制了迭代收益。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 ANALYSIS OF NON-UHD RESOLUTION RESULTS",
+        "quote": "Designed for UHD inputs, its looped refinement exploits rich structural and degradation cues; fewer high-frequency details at lower resolutions limit iterative gains."
+      }
+    },
+    {
+      "point": "动态深度候选被限制在 {3,4,5}：K=2 相对 K=3 省 87 ms 但损失 0.89 dB PSNR 且 tLPIPS 增加 0.0300；K=6 相对 K=5 多花 98 ms 仅得 0.03 dB 增益且 tLPIPS 略升。",
+      "evidence": {
+        "page": 17,
+        "section": "C.4 LOOP-DEPTH ALLOCATION",
+        "quote": "Relative to K = 3, K = 2 saves 87 ms but loses 0.89 dB PSNR and increases tLPIPS by 0.0300."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主实验集中在 UHV-4K-AIO 单一基准及 MOT17/DAVIS-test 的非 UHD 设置，跨数据集泛化证据有限。",
+    "Wiki 推断：真实世界评估以 UHD 图像（非视频）定性展示为主，缺少真实退化视频的定量结果。",
+    "Wiki 推断：深度预测器依赖第一阶段生成的质量-代价标签，其标签构造依赖推理时间与显存等硬件相关量，迁移到其他硬件时可能需要重新标定。",
+    "Wiki 推断：专家路由为片段级共享同一专家集合，未验证逐帧或逐位置路由的收益。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Mixture-of-Experts",
+    "Degradation-conditioned low-rank loop embedding",
+    "IterAda3DN",
+    "State-aware expert modulation",
+    "Dynamic depth prediction"
+  ],
+  "research_questions": [
+    "如何在有限参数预算下为统一 UHD 视频复原增加有效复原深度？",
+    "如何让循环嵌入同时受输入退化、迭代阶段与视频状态条件化？",
+    "输入条件化的深度预测能否在保持质量的同时降低推理开销？"
+  ],
+  "study_questions": [
+    "LoopMoEVR 中循环条件 e_τ 由哪几部分构成，低秩残差起什么作用？",
+    "IterAda3DN 如何把局部时空特征、全局视频状态与跨迭代动量结合成逐位置仿射调制？",
+    "跨迭代参数共享与动态深度分配分别带来多大的参数与时间收益，其证据来自哪些消融？"
+  ],
+  "audit_notes": [
+    "修正 method[1] 证据：原 quote 为公式，但原文第4页公式以 LaTeX 呈现，程序无法逐字验证；改为原文第4页可验证的叙述句 'z and s provide clip-level conditions for later iterations.'，并保留 section 3.2。",
+    "修正 method[2] 证据：原 quote 为公式，程序无法逐字验证；改为原文第4页可验证的叙述句 'Zero-initializing U preserves the initial base embedding, while training learns degradation-dependent residuals.'，并保留 section 3.3。",
+    "修正 method[3] 证据：原 quote 为公式，程序无法逐字验证；改为原文第5页可验证的叙述句 'IterAda3DN updates clip-level momentum m_τ using the iteration input h_{τ-1}, loop embedding e_τ, and historical state'，并保留 section 3.4。",
+    "作者单位映射经核对与原文第1页作者上标一致，未发现错误，保留原映射。",
+    "未发现其他无法由原文支持的事实性内容；保留原卡片其余部分。"
+  ],
+  "audit_issues": []
+}

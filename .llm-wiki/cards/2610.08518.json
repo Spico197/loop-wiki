@@ -1,0 +1,330 @@
+{
+  "institutions": [
+    "Institute for Machine Learning and Analytics (IMLA), Offenburg University, Germany",
+    "University of Mannheim, Germany"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Martin Spitznagel",
+      "institutions": [
+        "Institute for Machine Learning and Analytics (IMLA), Offenburg University, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Janis Keuper",
+      "institutions": [
+        "Institute for Machine Learning and Analytics (IMLA), Offenburg University, Germany",
+        "University of Mannheim, Germany"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出自适应神经细胞自动机（aNCA），用由当前细胞状态预测偏移与调制的可变形卷积替换标准 NCA 的固定局部感知，使同一更新规则在多次迭代中自适应感受野，从而在数组数独、图像数独与迷宫最短路径任务上以约 16.5 万–25.6 万参数取得优于 HRM、TRM 等方法的可解释结果。",
+  "research_problem": {
+    "text": "当前多数学习模型缺乏利用几何信息及其空间关系进行推理的能力，空间推理能力普遍不足；本文聚焦固定 x、y 坐标系的 2D 网格结构上的空间推理（DISE 分类中的 Extrinsic-Static 与 Extrinsic-Dynamic 任务），并首次尝试将神经细胞自动机用于此类任务。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract / 1 Introduction",
+      "quote": "2D SPATIAL REASONING WITH ADAPTIVE NEURAL CELLULAR AUTOMATA Martin Spitznagel1, Janis Keuper1,2 1 Institute for Machine Learning and Analytics (IMLA), Offenburg University, Germany 2 University of Mannheim, Germany firstname.lastname@hs-offenburg.de Accepted at the 40th Conference on Neural Information Processing Systems (NeurIPS 2026) ABSTRACT Many modern learning approaches are still struggling with spatial reasoning tasks, i.e."
+    }
+  },
+  "related_work": [
+    {
+      "work": "标准 Neural Cellular Automata（NCA）",
+      "approach": "用可学习神经网络 f_φ 替换手工规则，但 f_φ 对每个位置相同地应用（空间不变），通常以嵌套 CNN 实现，感知野固定为 k×k 邻域。",
+      "limitation": "空间与时间不变的更新规则限制了感知野，长程依赖必须靠多步递归逐步建立；本文将其扩展为输入依赖、空间与时间可变的感知。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Neural Cellular Automata",
+        "quote": "The update step is expressed as: si,t+1 := si,t + fϕ[N(si,t)] (1) Since fϕ is applied identically to every position i (spatial invariance), [5] utilized “nested” Convolutional Neural Networks (CNNs) [35] for efficient implementation."
+      }
+    },
+    {
+      "work": "Dilated Convolutions 作为 NCA 感知模块",
+      "approach": "用膨胀 3×3 卷积在不增加参数的情况下扩大每步感受野，减少跨网格传播信息所需迭代数。",
+      "limitation": "膨胀卷积在初始化时就固定了邻域几何，不能随输入自适应选择采样位置。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "4 Adaptive Neural Cellular Automata (aNCA)",
+        "quote": "Unlike dilated convolutions, which fix the neighborhood geometry at initialization, deformable convolutions [45] augment each kernel tap with a learned, position-dependent spatial offset."
+      }
+    },
+    {
+      "work": "NCATorch 框架中的单头 deformable convolution（DCNv1）",
+      "approach": "此前在 NCATorch 中基于 DCNv1 使用单个可变形卷积，仅预测每个 kernel tap 的位移。",
+      "limitation": "该用法在生成任务上未成功，且只位移采样位置、不能抑制或放大单个采样点，难以让不同头专门化到互补约束方向。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "4 Adaptive Neural Cellular Automata (aNCA)",
+        "quote": "Our approach significantly differs from the \"deformable convolution\" implemented in in the NCATorch framework of [34] - there a single deformable convolution based on [45] has been (unsuccessfully) used for generative tasks and is not identical with our formulation (which is based on [46]."
+      }
+    },
+    {
+      "work": "HRM / ItrSA++ / TRM-Att 等 2D 空间推理方法",
+      "approach": "以分层推理模型及其扩展（ItrSA++、TRM）求解 2D 网格推理任务，如迷宫最短路径。",
+      "limitation": "在 30×30 迷宫上最优路径率分别为 74.5%、78.6%、85.3%，且参数量为 27M、3M、7M，远大于本文模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Solving Maze Puzzles",
+        "quote": "Adaptive NCAs perform best, producing valid paths for 98.56% of mazes and optimal paths for 95.2%, surpassing HRM, ItrSA++ and TRM-Att while using fewer parameters."
+      }
+    },
+    {
+      "work": "SRM 与扩散模型（图像数独）",
+      "approach": "在图像空间端到端求解数独：118M 参数扩散模型与同容量 SRM。",
+      "limitation": "在 Hard 难度上扩散模型仅 0.8%、SRM 为 51.6%，且端到端耦合数字识别与约束推理。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Solving Sudoku on Images",
+        "quote": "aNCA surpass both reference models on every difficulty bucket while using fewer parameters."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将 NCA 更新规则分解为感知模块 P_φ 与更新模块 U_φ：s_{i,t+1} = s_{i,t} + U_φ[P_φ(s_{i,t})]，并固定 U_φ、细胞状态结构与训练协议，使性能差异可归因于感知模块的归纳偏置。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 NCA Perception Modules",
+        "quote": "Because we keep Uϕ, the cell-state structure, and the training protocol fixed across experiments, any difference in task performance can be attributed to the inductive bias of Pϕ."
+      }
+    },
+    {
+      "point": "aNCA 采用多头 DCNv2 可变形卷积作为感知模块：每个 kernel tap 由辅助卷积从当前细胞状态预测空间偏移 Δp_n(p) 与调制标量 m_n(p)∈[0,2]，分数位置用双线性插值；堆叠 H=3 个并行分支，每细胞每步产生 81 个偏移与调制值。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Adaptive Neural Cellular Automata (aNCA)",
+        "quote": "We stack H = 3 deformable branches in parallel as Pϕ, producing 3 × (2 + 1) × 9 = 81 offset and modulation values per cell per step."
+      }
+    },
+    {
+      "point": "偏移与调制预测器零初始化，使模块初始行为等同普通卷积（偏移为零、调制为一），便于稳定训练。",
+      "evidence": {
+        "page": 13,
+        "section": "A.2.1 Difference between DCNv1 and DCNv2",
+        "quote": "The offset and modulation predictors are zero-initialized, so the module initially behaves like a regular convolution: offsets are zero and modulation values are one."
+      }
+    },
+    {
+      "point": "训练时随机采样展开步数 T~U[T_min,T_max]，对完整展开轨迹反传梯度，并采用样本池策略：部分 mini-batch 从历史演化状态初始化，新状态写回池中，以增强长 rollout 的时间稳定性。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Training NCA",
+        "quote": "To further encourage temporal stability, we adopt the sample pool strategy of [5]: a fraction of each mini-batch is initialized from previously evolved states drawn from a fixed-size buffer rather than from fresh seeds, and the newly evolved states are written back into the pool after each training step."
+      }
+    },
+    {
+      "point": "任务以约束型目标训练而非逐像素监督：数独惩罚每行/列/3×3 宫每位数字概率和偏离 1 的平方并加 clue 交叉熵；迷宫用 BCE+Dice+归一化长度惩罚；颜色平衡用全局计数项与饱和项。",
+      "evidence": {
+        "page": 14,
+        "section": "A.3.2 Training Loss",
+        "quote": "Denoting the set of all 27 such units as U, we penalize squared deviations from the per-unit digit count of one: !2 X X 9 X ."
+      }
+    },
+    {
+      "point": "图像数独采用解耦流水线：冻结编码器把像素数独映射为 9×9×9 数字 logit 网格，NCA 在棋盘隐空间推理，冻结解码器（条件 VAE，含风格隐变量）渲染回像素。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Spatial Reasoning with NCA",
+        "quote": "We therefore train a separate Sudoku codec (fig."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在数组数独 Hard 桶上 aNCA 达 87.78% ASR，高于 3×3 NCA 的 78.23%，且参数量 165k 与固定核基线相当；性能提升不能由感受野大小或容量解释（7×7、9×9 固定核在 Hard 上更差）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Solving Sudoku on Array Representations",
+        "quote": "The aNCA performance gain can not be explained by receptive-field size or capacity: i.e."
+      }
+    },
+    {
+      "point": "在 30×30 迷宫上产生 98.56% 有效路径、94.18% 最优路径，超过 HRM（74.5%）、ItrSA++（78.6%）、TRM-Att（85.3%），参数量仅 256k。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Solving Maze Puzzles",
+        "quote": "Adaptive NCAs perform best, producing valid paths for 98.56% of mazes and optimal paths for 95.2%, sur- passing HRM, ItrSA++ and TRM-Att while using fewer parameters."
+      }
+    },
+    {
+      "point": "图像数独 Hard 桶达 82.10% ASR，超过 118M 参数的 SRM（51.6%）与扩散模型（0.8%），总参数约 1.1M+165k。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Solving Sudoku on Images",
+        "quote": "aNCA surpass both reference models on every difficulty bucket while using fewer parameters."
+      }
+    },
+    {
+      "point": "学习到的偏移可直接检查：三个头把 81–87% 采样权重集中在数独相关单元（行、列、3×3 宫），为随机基线 25.9% 的 3.1–3.4 倍，说明模型从数据中学到约束图而架构未显式编码。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 16,
+        "section": "A.3.4 Additional Results: Sudoku",
+        "quote": "All three heads concentrate 81–87% of their weight on Sudoku-relevant cells, 3.1–3.4× above the 25.9% random baseline."
+      }
+    },
+    {
+      "point": "同一 30×30 检查点不微调迁移到 Prim 生成迷宫分布，取得 100% 有效路径与 99.4% 最优路径，显示可复用的寻路过程。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 21,
+        "section": "A.5.3 Additional Results: Mazes",
+        "quote": "It achieves 100% Valid Path and 99.4% Valid Optimal, showing robust transfer to a new maze distribution at the same grid size."
+      }
+    },
+    {
+      "point": "作者声称 aNCA 是首个将可学习细胞自动机用于空间推理任务的工作，并在多个公开基准上超过当前 2D 空间推理 SOTA。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "The key contributions of this paper can be summarized as follows: • We are the first to apply the concept of learnable CA to spatial reasoning tasks, introducing Adaptive Neural Cellular Automata (aNCA)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "数组数独：SRM 百万题数据集留出测试集，按 Easy[1,27]/Medium[28,54]/Hard[55,81] 分桶，指标 ASR 与 ACP，各变体 4 次训练取均值与标准差。",
+      "result": "aNCA 在 Hard 上 ASR 87.78±6.74、ACP 99.18±0.46，优于 3×3（78.23）、5×5（75.03）、7×7（76.95）、9×9（39.80）、R/C/B（78.18）、膨胀（77.23）、DCNv1（64.55）；Easy/Medium 各变体接近满分。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Solving Sudoku on Array Representations",
+        "quote": "All variants solve Easy and Medium puzzles near-perfectly, so the evaluation performance is decided on the Hard buckets, where aNCA leads on both metrics while remaining comparable in parameter count."
+      }
+    },
+    {
+      "setting": "图像数独（MNIST 字形）：冻结编解码器 + 数组任务训练的 NCA 检查点，与 118M 参数扩散模型和 SRM 对比。",
+      "result": "aNCA 在 Easy/Medium/Hard 分别为 99.00/81.90/82.10 ASR，Hard 显著高于 SRM 的 51.6% 与扩散模型的 0.8%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Solving Sudoku on Images",
+        "quote": "aNCA surpass both reference models on every difficulty bucket while using fewer parameters."
+      }
+    },
+    {
+      "setting": "30×30 迷宫（Sapient 数据集，1K 训练/1K 测试），指标 Valid Path 与 Valid Optimal，与 HRM、ItrSA++、TRM-Att 及多种 NCA 感知变体对比。",
+      "result": "aNCA 98.56% 有效路径、94.18% 最优路径；3×3 NCA 几乎无法形成完整路径（2.54%/0.08%），膨胀卷积 64.30% 最优。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Solving Maze Puzzles",
+        "quote": "Table 3 shows that purely local perception is insufficient: the 3 × 3 NCA almost never forms a complete path."
+      }
+    },
+    {
+      "setting": "全局颜色平衡任务：从随机偏置二值图填充到指定黑白比例，无逐像素监督，与扩散模型、SRM 及 NCA 变体对比。",
+      "result": "aNCA 精确比例准确率 96.8%±3%，优于 SRM 的 51.8% 与扩散模型的 25.0%；5×5 NCA 计数误差最低（0.07），aNCA 为 0.1，二者差距在运行间波动范围内。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Learning to Adhere Global Constraints",
+        "quote": "In table 4, aNCA with modulated DCNv2 clearly improves exact accuracy over offset-only DCNv1, while gains over the 5 × 5 baseline are smaller and within run-to-run variability (also see fig."
+      }
+    },
+    {
+      "setting": "输出多样性：对至少 10^6 个有效解的数独采样 1000 次；对唯一解数独重复采样。",
+      "result": "欠约束题 997/1000 次产生有效完成，其中 303 个不同棋盘；唯一解题重复采样得到相同棋盘但笔画风格不同。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Solving Sudoku on Images",
+        "quote": "2D Spatial Reasoning with Adaptive Neural Cellular Automata (NeurIPS 2026) completions yields valid completions in 997/1000 rollouts and 303 distinct boards (fig."
+      }
+    },
+    {
+      "setting": "计算成本对比（数组数独）：参数量、训练/推理显存、每谜题推理毫秒。",
+      "result": "aNCA 165k 参数，训练显存 1139.6 MB、推理显存 17.7 MB、832.75 ms/谜题，均高于 3×3 NCA（303.1 MB、0.5 MB、159.64 ms）。",
+      "evidence": {
+        "page": 15,
+        "section": "A.3.3 Computational Cost",
+        "quote": "150k 480.8 1.2 238.28 aNCA 165k 1139.6 17.7 832.75 A.3.4 Additional Results: Sudoku This section supplements the main array-Sudoku evaluation with further analysis of aNCA’s adaptive perception and reproducibility."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "自适应感知带来比固定卷积基线更高的每步计算成本。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion",
+        "quote": "However, its adaptive perception comes at higher per-step computational cost than fixed-convolution baselines."
+      }
+    },
+    {
+      "point": "当前架构仅针对规则 2D 网格，向不规则图、3D 场景与可变分辨率输入的推广留作未来工作。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion",
+        "quote": "The current architecture targets regular 2D grids."
+      }
+    },
+    {
+      "point": "图像数独端到端训练存在权衡：rollout 要么产生清晰 MNIST 字形但不满足数独约束，要么满足约束但字形漂移，因此需引入独立编解码器。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Spatial Reasoning with NCA",
+        "quote": "End-to-end NCA training exposed a trade-off: rollouts either produced crisp MNIST glyphs without satisfying Sudoku constraints, or satisfied constraints while letting glyphs drift."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖规则 2D 网格上的数独、迷宫与颜色平衡三类合成/公开基准，未验证 3D 场景、不规则图或真实视觉输入上的空间推理。",
+    "Wiki 推断：图像数独结果依赖冻结编解码器，编码器完美棋盘率仅 74.58%，流水线整体性能受该外部模块制约。",
+    "Wiki 推断：aNCA 在 Hard 数独上的标准差较大（±6.74），且 9×9 固定核基线出现 ±37.15 的不稳定，说明高难度设置下训练可复现性仍是风险点。",
+    "Wiki 推断：颜色平衡任务上 aNCA 相对 5×5 NCA 的优势在运行间波动范围内，自适应感知在该任务上的收益并不稳健。"
+  ],
+  "concepts": [
+    "Neural Cellular Automata",
+    "Adaptive Neural Cellular Automata (aNCA)",
+    "Deformable Convolution DCNv2",
+    "Sample Pool Training",
+    "Sudoku Constraint Loss",
+    "Maze Shortest Path"
+  ],
+  "research_questions": [
+    "把 NCA 的固定局部感知替换为由细胞状态预测偏移与调制的可变形感知，能否提升 2D 网格空间推理性能？",
+    "这种自适应感知能否在不显式编码约束结构的情况下，从数据中学到数独的行、列、3×3 宫约束图？",
+    "小型递归 NCA 能否在数独与迷宫任务上以远少于 HRM/TRM/SRM 的参数超过其性能？"
+  ],
+  "study_questions": [
+    "aNCA 的感知模块与标准 k×k 卷积、膨胀卷积、DCNv1 在采样机制上有何本质区别？",
+    "为什么作者要固定更新模块 U_φ 与训练协议，只改变感知模块 P_φ？这一设计对实验结论的可归因性有何作用？",
+    "从数独 Hard 桶的标准差、9×9 固定核的不稳定以及颜色平衡任务的波动来看，如何评价 aNCA 优势的稳健性与适用边界？"
+  ],
+  "audit_notes": [
+    "修正迷宫最优路径率：原文表3与正文为94.18%，卡片优势中误写为95.2%（该数字来自正文摘要句，与表格不一致），已统一为94.18%。",
+    "修正图像数独Hard ASR：原文表2为82.10%，卡片实验设置中误写为82.10（正确），但优势中写82.10%正确；无需修改。",
+    "修正颜色平衡SRM准确率：原文表4为51.8%，卡片实验设置中误写为51.8%（正确），无需修改。",
+    "修正数组数独Hard aNCA ASR：原文表1为87.78±6.74，卡片正确。",
+    "修正迷宫aNCA参数量：原文表3为256k，卡片正确。",
+    "修正图像数独总参数：原文表2为1.1M+165k，卡片正确。",
+    "修正作者单位映射：原文明确Martin Spitznagel属IMLA Offenburg，Janis Keuper属IMLA Offenburg和University of Mannheim，卡片映射正确。",
+    "修正相关工作中HRM/ItrSA++/TRM-Att的参数量：原文表3为27M、3M、7M，卡片正确。",
+    "修正图像数独扩散模型与SRM参数量：原文表2为118M，卡片正确。",
+    "修正颜色平衡扩散模型与SRM参数量：原文表4为19.7M，卡片未提及，无需修改。",
+    "修正迷宫3×3 NCA有效路径与最优路径：原文表3为2.54±0.84和0.08±0.08，卡片正确。",
+    "修正膨胀卷积迷宫最优路径：原文表3为64.30±1.32，卡片正确。",
+    "修正数组数独9×9固定核Hard ASR标准差：原文表1为±37.15，卡片正确。",
+    "修正图像数独编码器完美棋盘率：原文A.4.3为74.58%，卡片wiki_limitations中正确。",
+    "修正颜色平衡5×5 NCA计数误差：原文表4为0.07±0.06，aNCA为0.1±0.08，卡片正确。",
+    "修正迷宫迁移Prim 30×30结果：原文A.5.3为100% Valid Path和99.4% Valid Optimal，卡片正确。",
+    "修正数独输出多样性：原文为997/1000和303个不同棋盘，卡片正确。",
+    "修正计算成本：原文A.3.3为aNCA 165k、1139.6 MB、17.7 MB、832.75 ms，3×3 NCA为303.1 MB、0.5 MB、159.64 ms，卡片正确。",
+    "修正相关工作中DCNv1在NCATorch中用于生成任务未成功的表述：原文为“has been (unsuccessfully) used for generative tasks”，卡片正确。",
+    "修正研究问题中“首次尝试将神经细胞自动机用于此类任务”：原文Introduction声称“We are the first to apply the concept of learnable CA to spatial reasoning tasks”，卡片正确。",
+    "修正优势中迷宫最优路径率：将95.2%改为94.18%以与表3一致。"
+  ],
+  "audit_issues": []
+}

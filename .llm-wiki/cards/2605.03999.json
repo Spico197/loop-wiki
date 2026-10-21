@@ -1,0 +1,356 @@
+{
+  "institutions": [
+    "Department of Radiation Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Renjie He",
+      "institutions": [
+        "Department of Radiation Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RD-ViT 将循环深度 Transformer 架构适配到 2D/3D 语义分割，通过共享块循环、LTI 稳定注入、ACT、深度 LoRA 与可选 MoE，在心脏 MRI 上以更少参数接近标准 ViT，并在 2D 与牙科任务上展示数据效率与跨域泛化。",
+  "research_problem": {
+    "text": "标准 ViT 每层参数独立，导致参数随深度线性增长且需要大量训练数据；医学分割场景标注稀缺，因此需要一种参数共享、可自适应计算且数据依赖更低的稠密预测架构。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "RD-ViT: Recurrent-Depth Vision Transformer for Segmentation RD-ViT: Recurrent-Depth Vision Transformer for Semantic Segmentation with Reduced Data Dependence Extending the Recurrent-Depth Transformer Architecture to Dense Prediction Renjie He Department of Radiation Oncology, The University of Texas MD Anderson Cancer Center, Houston, TX, USA Abstract Vision Transformers (ViTs) achieve state-of-the-art segmentation accuracy but require large training datasets because each layer has unique parameters that must be learned independently."
+    }
+  },
+  "related_work": [
+    {
+      "work": "标准 ViT 与分割 ViT（SETR、Swin、SegFormer、Mask2Former）",
+      "approach": "每层使用独立参数堆叠 Transformer 块进行稠密预测。",
+      "limitation": "参数随深度线性增长，每层需独立学习特征变换，缺乏参数共享与自适应计算机制，模型数据需求大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Vision Transformers for Dense Prediction",
+        "quote": "All of these architectures use unique parameters per transformer block."
+      }
+    },
+    {
+      "work": "Universal Transformers",
+      "approach": "重复应用同一 Transformer 块并配合 ACT，在算法任务上提升样本效率与泛化。",
+      "limitation": "本文将其作为权重共享先例，未直接指出其不足；RD-ViT 进一步引入 LTI 稳定注入、深度 LoRA 与 MoE 以适配稠密预测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Weight Sharing and Recurrent Transformers",
+        "quote": "Universal Transformers [7] pioneered this approach by applying the same transformer block repeatedly with Adaptive Computation Time (ACT), showing improved sample efficiency and generalization on algorithmic tasks."
+      }
+    },
+    {
+      "work": "ALBERT",
+      "approach": "在 BERT 中跨层共享参数，显著减小模型规模。",
+      "limitation": "面向 NLP 分类/语言建模，未涉及稠密视觉预测与循环深度稳定性。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "1909.11942",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Weight Sharing and Recurrent Transformers",
+        "quote": "ALBERT [8] demonstrated that cross-layer parameter sharing in BERT-style models reduces model size by 4× without proportional accuracy degradation for NLP tasks."
+      }
+    },
+    {
+      "work": "OpenMythos 的 Recurrent-Depth Transformer (RDT)",
+      "approach": "用 LTI 稳定注入参数化状态转移矩阵，并用深度 LoRA 提供逐循环适配。",
+      "limitation": "原文未明确说明其在稠密预测上的不足；RD-ViT 将其组件适配到 2D/3D 分割。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Weight Sharing and Recurrent Transformers",
+        "quote": "The Recurrent-Depth Transformer (RDT) in OpenMythos [1] extends these ideas with several innovations."
+      }
+    },
+    {
+      "work": "MoE / Switch Transformer / V-MoE / Soft MoE",
+      "approach": "通过路由器将 token 分配给不同专家子网络，实现条件计算与专家特化。",
+      "limitation": "本文指出此前 MoE 多用于分类或语言模型，尚未在循环块内用于分割并观察空间类别自发特化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Mixture of Experts",
+        "quote": "Our work applies MoE within a recurrent block for segmentation, where the router must learn to associate spatial patches with class-specific expert sub-models—a form of implicit spatial routing that we show leads to spontaneous category specialization."
+      }
+    },
+    {
+      "work": "U-Net / nnU-Net / TransUNet 等医学分割方法",
+      "approach": "编码器-解码器与跳跃连接，或 CNN+ViT 混合。",
+      "limitation": "本文不追求匹配高度优化管线，而是研究循环深度能否在受控实验中降低数据依赖；原文未直接贬低这些方法。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.4 Medical Image Segmentation",
+        "quote": "Our work does not aim to match these highly optimized pipelines; instead, we investigate whether the recurrentdepth architectural principle can reduce data dependence in a controlled experimental setting."
+      }
+    },
+    {
+      "work": "ACT 与深度自适应 Transformer",
+      "approach": "为每个输入或空间位置动态分配计算步数。",
+      "limitation": "本文将其扩展到循环共享块内的空间 halting，并报告边界区域获得更多迭代。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 4,
+        "section": "2.5 Adaptive Computation and Dynamic Inference",
+        "quote": "Our ACT implementation in RD-ViT is analogous: each patch token has its own halting probability, creating a spatial compute map that allocates more iterations to boundaries and challenging regions."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "整体结构为 Prelude → Recurrent Loop → Coda → SegHead：Prelude/Coda 为普通 ViT 块，循环部分将单个共享 ViT 块重复 T 次。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Methods",
+        "quote": "RD-ViT: Recurrent-Depth Vision Transformer for Segmentation 3 Methods RD-ViT follows a Prelude → Recurrent Loop → Coda → SegHead architecture."
+      }
+    },
+    {
+      "point": "2D 用 Conv2d、3D 用 Conv3d 做 patch embedding，并使用固定正弦位置编码以保持循环迭代间一致。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Patch Embedding",
+        "quote": "We use fixed sinusoidal positional encodings rather than learned embeddings."
+      }
+    },
+    {
+      "point": "循环状态更新为 h_{t+1}=A·h_t+B·e+ViTBlock(h_t)，其中 A 参数化为 exp(-exp(log_dt+log_A))，保证特征值在 (0,1)，谱半径小于 1。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4 LTI-Stable Injection",
+        "quote": "This guarantees that every element of A lies strictly in (0, 1), ensuring spectral radius 𝜌(A) &lt; 1 by construction."
+      }
+    },
+    {
+      "point": "ACT 为每个 patch token 计算 halting 概率，累计超过阈值 τ=0.95 后冻结；输出按 halting 权重加权，并加入 ponder 代价正则。",
+      "evidence": {
+        "page": 7,
+        "section": "3.5 Adaptive Computation Time",
+        "quote": "Once Ct exceeds a threshold 𝜏 (we use 𝜏 = 0.95), that patch’s state is frozen and contributes no further to computation."
+      }
+    },
+    {
+      "point": "深度 LoRA 使用共享 down/up 投影与逐循环 scale 向量，并加入正弦循环索引嵌入，以低开销实现逐深度差异化。",
+      "evidence": {
+        "page": 8,
+        "section": "3.6 Depth-wise LoRA Adaptation",
+        "quote": "The LoRA adapter consists of shared down-projection Adown ∈ ℝ dim ×r), shared up-projection Bup ∈ ℝ r ×dim), and a per-loop scale embedding st ∈ ℝ r indexed by the loop counter t."
+      }
+    },
+    {
+      "point": "可选 MoE 将 SwiGLU FFN 替换为 8 个路由专家 + 1 个共享专家，top-k=2，采用可学习路由器偏置做无辅助损失负载均衡。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Feed-Forward Network",
+        "quote": "The top-k = 2 experts are selected per token, their outputs weighted by softmax-normalized gating scores, and summed."
+      }
+    },
+    {
+      "point": "分割头将 patch 特征投影后经转置卷积逐步上采样到像素/体素级，最终 1×1 卷积输出类别 logits。",
+      "evidence": {
+        "page": 8,
+        "section": "3.7 Segmentation Head",
+        "quote": "3.7 Segmentation Head The segmentation head converts patch-level features (B, N, dim) to pixel/voxel-level predictions (B, C, H, W) or (B, C, D, H, W)."
+      }
+    },
+    {
+      "point": "牙科实例分割将分割头替换为 seed、offset、FDI 三头，单阶段同时预测前景、实例中心偏移与 FDI 编号。",
+      "evidence": {
+        "page": 16,
+        "section": "6.8.2 Architecture Adaptation",
+        "quote": "The backbone remains identical to the ACDC architecture (PatchEmbed3D → Prelude → RecurrentBlock×T → Coda), but the segmentation head is replaced with three task-specific output heads operating on shared upsampled features: Spatial offset head (3 channels): Each foreground voxel predicts a 3D displacement vector pointing toward its instance center."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "3D 心脏分割中 RD-ViT+MoE 以 3.0M 参数达到 Dice 0.812，为标准 ViT（0.817）的 99.4%，参数仅 53%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "6.1 3D Volumetric Segmentation",
+        "quote": "Configuration Params Best Dice Time (s) 𝛥 vs Tiny Standard ViT (baseline) 5,676,036 0.817 1,123 — RD-ViT Tiny 2,579,110 0.804 1,154 ref RD-ViT Tiny + MoE 3,023,014 0.812 2,189 +0.8 pp RD-ViT Tiny T=16 2,579,142 0.796 1,418 −0.8 pp RD-ViT Tiny − ACT 2,579,110 0.801 1,158 −0.3 pp RD-ViT Tiny − LoRA 2,579,110 0.802 1,153 −0.2 pp RD-ViT Small 10,304,838 0.817 1,751 +1.3 pp Figure 3: 3D training curves for RD-ViT Tiny on ACDC."
+      }
+    },
+    {
+      "point": "2D 切片分割中 RD-ViT 在 10% 数据（0.774 vs 0.762）与全数据（0.882 vs 0.872）均优于标准 ViT，支持数据效率假设。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "6.6 Data Efficiency",
+        "quote": "In 2D, RD-ViT outperforms Standard ViT at both the lowest (10%, +1.2 pp) and highest (100%, +1.0 pp) data fractions, with the advantage persisting across most training sizes."
+      }
+    },
+    {
+      "point": "MoE 专家在无显式路由监督下自发按心脏结构特化：背景偏向专家 7，RV 偏向 1–2，LV 强烈偏向专家 3。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "6.3 MoE Expert Specialization",
+        "quote": "Without any explicit supervision of the routing mechanism—the router is trained end-to-end solely through the segmentation loss—different experts develop distinct specializations for different cardiac structures."
+      }
+    },
+    {
+      "point": "ACT halting 图显示边界区域获得 3–5 次有效迭代，均匀区域仅 1–2 次；平均 ponder 时间从 2.6 降至 1.4。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "6.4 ACT Halting Maps",
+        "quote": "We observe that boundary regions between cardiac structures consistently receive more iterations (3–4 effective iterations) than homogeneous regions (1–2 iterations), validating the adaptive computation hypothesis."
+      }
+    },
+    {
+      "point": "LTI 稳定性使深度外推可行：推理时 T 增至 10/12/16 性能保持 0.77 不降，减少 T 则性能平滑下降。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 15,
+        "section": "6.7 Depth Extrapolation",
+        "quote": "When we increase iterations beyond the training depth (T=10, 12, 16), performance remains stable at 0.77 with no degradation."
+      }
+    },
+    {
+      "point": "同一架构迁移到 ToothFairy2 牙科 CBCT，单阶段模型取得 seed Dice 0.797 与 FDI 分类准确率 89.1%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 17,
+        "section": "6.8.4 Results",
+        "quote": "Metric Value Model parameters 5,416,775 Seed Dice (tooth vs background) 0.797 FDI classification accuracy (foreground) 89.1% Mean epoch time (RTX 4090) 210.7 s Total training time 11.7 hours Loop iterations T 8 MoE experts 8 routed + 1 shared Spectral radius 𝜌(A) 0.368 Figure 9: ToothFairy2 training dynamics."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ACDC 心脏 MRI 3D 体数据，标准 ViT 基线（5.7M 参数，10 层独立权重）对比 RD-ViT Tiny / Tiny+MoE / Small 及消融。",
+      "result": "标准 ViT Dice 0.817；RD-ViT Tiny 0.804；Tiny+MoE 0.812（3.0M 参数）；Small 0.817（10.3M 参数）；T=16 降至 0.796；去 ACT 0.801；去 LoRA 0.802。",
+      "evidence": {
+        "page": 10,
+        "section": "6.1 3D Volumetric Segmentation",
+        "quote": "Configuration Params Best Dice Time (s) 𝛥 vs Tiny Standard ViT (baseline) 5,676,036 0.817 1,123 — RD-ViT Tiny 2,579,110 0.804 1,154 ref RD-ViT Tiny + MoE 3,023,014 0.812 2,189 +0.8 pp RD-ViT Tiny T=16 2,579,142 0.796 1,418 −0.8 pp RD-ViT Tiny − ACT 2,579,110 0.801 1,158 −0.3 pp RD-ViT Tiny − LoRA 2,579,110 0.802 1,153 −0.2 pp RD-ViT Small 10,304,838 0.817 1,751 +1.3 pp Figure 3: 3D training curves for RD-ViT Tiny on ACDC."
+      }
+    },
+    {
+      "setting": "ACDC 2D 切片分割，RD-ViT Tiny 对比标准 ViT。",
+      "result": "RD-ViT Tiny Dice 0.889（4.2M 参数），标准 ViT 0.872（约 5.7M 参数），RD-ViT 领先 1.7 个百分点。",
+      "evidence": {
+        "page": 14,
+        "section": "6.5 2D Slice Segmentation",
+        "quote": "Configuration Best Dice Params RD-ViT Tiny (2D) 0.889 4,200,742 Standard ViT (2D) 0.872 ~5.7M The 2D result (Dice 0.889 vs 0.872, +1.7 pp for RD-ViT) suggests that recurrent depth is more effective when individual samples provide rich spatial context."
+      }
+    },
+    {
+      "setting": "数据效率协议：在 10%、25%、50%、75%、100% 训练数据上分别训练 RD-ViT 与标准 ViT（2D 与 3D）。",
+      "result": "2D 多数数据比例下 RD-ViT 占优（10% +1.2pp，100% +1.0pp，50% 例外 -3.6pp）；3D 标准 ViT 在所有比例占优，但差距从 5.2pp 缩小到 2.9pp。",
+      "evidence": {
+        "page": 14,
+        "section": "6.6 Data Efficiency",
+        "quote": "Data % RD-ViT 2D Std ViT 2D 𝛥 2D RD-ViT 3D Std ViT 3D 𝛥 3D 10% 0.774 0.762 +1.2 pp 0.444 0.496 −5.2 pp 25% 0.833 0.826 +0.7 pp 0.526 0.610 −8.4 pp 50% 0.846 0.882 −3.6 pp 0.704 0.744 −4.0 pp 75% 0.880 0.876 +0.4 pp 0.751 0.766 −1.5 pp 100% 0.882 0.872 +1.0 pp 0.765 0.794 −2.9 pp The data efficiency hypothesis is confirmed in 2D but not in 3D."
+      }
+    },
+    {
+      "setting": "深度外推：训练 T=8，推理时改变循环次数 T=2/4/8/10/12/16。",
+      "result": "T=4 得 0.76，T=2 得 0.61，T=8 约 0.77；T=10/12/16 保持 0.77 不降。",
+      "evidence": {
+        "page": 15,
+        "section": "6.7 Depth Extrapolation",
+        "quote": "T=4 achieves 0.76 (vs 0.77 at T=8), and even T=2 achieves 0.61. When we increase iterations beyond the training depth (T=10, 12, 16), performance remains stable at 0.77"
+      }
+    },
+    {
+      "setting": "ToothFairy2 牙科 CBCT 单阶段实例分割与 FDI 编号，RD-ViT Tiny+MoE（5.4M 参数），128^3 各向同性裁剪，200 epoch。",
+      "result": "seed Dice 0.797，FDI 前景准确率 89.1%，谱半径 0.368，训练 11.7 小时；作者指出尚未在官方测试服务器与多阶段基线直接比较。",
+      "evidence": {
+        "page": 17,
+        "section": "6.8.4 Results",
+        "quote": "Metric Value Model parameters 5,416,775 Seed Dice (tooth vs background) 0.797 FDI classification accuracy (foreground) 89.1% Mean epoch time (RTX 4090) 210.7 s Total training time 11.7 hours Loop iterations T 8 MoE experts 8 routed + 1 shared Spectral radius 𝜌(A) 0.368 Figure 9: ToothFairy2 training dynamics."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "心脏实验模型较小（2.6–10.3M 参数）且仅用单一数据集 ACDC（100 名患者），需更大模型与多中心数据验证。",
+      "evidence": {
+        "page": 21,
+        "section": "7.6 Limitations and Future Work",
+        "quote": "First, our cardiac experiments use relatively small models (2.6–10.3M parameters) on a single dataset (ACDC, 100 patients)."
+      }
+    },
+    {
+      "point": "3D MoE 变体因专家路由开销约比基线慢 2 倍。",
+      "evidence": {
+        "page": 21,
+        "section": "7.6 Limitations and Future Work",
+        "quote": "Second, the 3D MoE variant is approximately 2× slower than the baseline due to expert routing overhead."
+      }
+    },
+    {
+      "point": "未评估 OpenMythos 中的 Multi-Latent Attention，其可能改善 3D 体数据的显存效率。",
+      "evidence": {
+        "page": 21,
+        "section": "7.6 Limitations and Future Work",
+        "quote": "Third, we did not evaluate Multi-Latent Attention (MLA) from OpenMythos, which could improve memory efficiency for 3D volumes."
+      }
+    },
+    {
+      "point": "牙科结果来自单阶段模型，未在 ToothFairy2 官方测试服务器与多阶段基线直接比较。",
+      "evidence": {
+        "page": 21,
+        "section": "7.6 Limitations and Future Work",
+        "quote": "Fourth, the tooth segmentation results are from a single-phase model without comparison against multi-phase baselines on the official ToothFairy2 test server; direct benchmark comparison is needed."
+      }
+    },
+    {
+      "point": "受算力限制仅训练 100–200 epoch，作者认为更长训练（400+ epoch）会进一步提升结果。",
+      "evidence": {
+        "page": 21,
+        "section": "7.6 Limitations and Future Work",
+        "quote": "Fifth, the training curves on both tasks suggest that longer training (400+ epochs) would improve results, but computational constraints limited our experiments to 100–200 epochs."
+      }
+    },
+    {
+      "point": "尚未深入分析牙科 MoE 专家是否按切牙、尖牙、前磨牙、磨牙分组特化。",
+      "evidence": {
+        "page": 21,
+        "section": "7.6 Limitations and Future Work",
+        "quote": "Sixth, deeper analysis of MoE expert specialization for dental structures—tracking whether experts align with incisors, canines, premolars, and molars—would validate the tooth-group specialization hypothesis."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：3D 数据效率实验未包含 MoE 变体，因此“MoE 可缩小 3D 差距”仅为作者推测，缺少本文实验证据。",
+    "Wiki 推断：所有实验在单张 T4 或 RTX 4090 上完成，batch size 较小（2D 为 8，3D 为 4），未报告多随机种子方差，结论稳定性有限。",
+    "Wiki 推断：牙科任务仅报告单阶段结果且训练曲线在 200 epoch 仍在上升，当前 89.1% FDI 准确率并非收敛上限。",
+    "Wiki 推断：与标准 ViT 的对比使用相同有效深度但参数预算不同，RD-ViT Small 需 1.8 倍参数才能匹配标准 ViT，参数效率优势并非在所有容量下成立。"
+  ],
+  "concepts": [
+    "Recurrent-Depth Transformer",
+    "LTI-stable injection",
+    "Adaptive Computation Time",
+    "depth-wise LoRA",
+    "Mixture-of-Experts",
+    "semantic segmentation"
+  ],
+  "research_questions": [
+    "循环深度 Transformer 能否在稠密 2D/3D 分割中减少对训练数据的依赖？",
+    "LTI 稳定注入、ACT、深度 LoRA 与 MoE 各自对分割性能贡献多少？",
+    "循环共享块中的 MoE 专家能否在无路由监督下自发按解剖类别特化？"
+  ],
+  "study_questions": [
+    "RD-ViT 如何用单个共享 Transformer 块替代深层独立堆叠，并保持训练稳定？",
+    "为什么 LTI 参数化能保证深度外推不退化？其谱半径条件与收缩映射有何关系？",
+    "在 2D 与 3D 心脏分割中 RD-ViT 与标准 ViT 的表现为何反转？这对架构选择有何启示？"
+  ],
+  "audit_notes": [
+    "修正 method[2] 的 evidence：原引用位于第 6 页，但该句实际出现在第 7 页 3.4 节，已更新 page 为 7。"
+  ],
+  "audit_issues": []
+}

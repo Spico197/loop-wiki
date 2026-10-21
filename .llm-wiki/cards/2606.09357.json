@@ -1,0 +1,280 @@
+{
+  "institutions": [
+    "INESC-ID, Portugal",
+    "Instituto Superior Tecnico, Portugal"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Thomas Rolland",
+      "institutions": [
+        "INESC-ID, Portugal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Carlos Carvalho",
+      "institutions": [
+        "INESC-ID, Portugal",
+        "Instituto Superior Tecnico, Portugal"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alberto Abad",
+      "institutions": [
+        "INESC-ID, Portugal",
+        "Instituto Superior Tecnico, Portugal"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文系统研究用于语音识别编码器的递归 Transformer 与潜在递归 Transformer，发现仅在潜在空间做少量循环即可在参数减少 66% 的情况下取得与标准 Transformer 相当的识别性能。",
+  "research_problem": {
+    "text": "ASR 系统性能提升常伴随模型规模大幅增长，而设备端部署受内存与存储严格限制；模型压缩虽能减小规模，但通常依赖大型预训练模型且会同时削减计算预算。参数共享/层递归可在不依赖大预训练模型的前提下减少参数并保留计算预算，但该技术在 ASR 编码器中仍相对缺乏系统研究，循环次数与共享层分配多凭经验选择。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Despite its potential shown in other fields, this technique remains relatively unexplored in ASR."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "首次在 Transformer 中引入递归，通过迭代应用单层精炼表示，将计算深度与参数数量解耦。",
+      "limitation": "原文未明确说明其在 ASR 编码器场景下的具体不足，仅指出 ASR 中相关应用有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "Related work The Universal Transformer [18] was the first work to introduce recurrence in Transformer-based architectures [5] by iteratively applying a single layer to refine representations, effectively decoupling computational depth from the number of parameters."
+      }
+    },
+    {
+      "work": "Recursive-Transformer 的层间非共享低秩矩阵/非共享组件",
+      "approach": "通过逐层非共享残差低秩矩阵或非共享组件来弥补递归 Transformer 的表达能力差距。",
+      "limitation": "递归架构虽大幅减少参数，但并不天然降低推理延迟；需借助自适应早停、早退或路由机制动态截断递归。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "Although recursive architectures drastically reduce the parameter footprint, they do not inherently mitigate inference latency."
+      }
+    },
+    {
+      "work": "Shared-Conformer / Shared-Transformer for ASR encoders",
+      "approach": "在 ASR 编码器中使用单个共享编码层，实现显著参数减少并保持有竞争力的 WER。",
+      "limitation": "原文指出此前 ASR 递归 Transformer 工作对循环次数与共享层的选择较为任意，缺乏对模型内部动态的深入理解。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "3. Latent-Recursive-Transformer for ASR",
+        "quote": "Latent-Recursive-Transformer for ASR This work is motivated by the observation that prior research in Recursive-Transformers for ASR selects the number of loops and the shared layers arbitrarily."
+      }
+    },
+    {
+      "work": "NLP 中关于中间层可互换/可置换的分析",
+      "approach": "对表示空间进行实证分析，识别“初始”“中间”“最终”三类表示空间，发现中间层在很大程度上可互换、可置换。",
+      "limitation": "该现象此前主要在 NLP 解码器中被记录，尚未在 ASR 编码器中被报告；本文将其扩展到 ASR 编码器。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "In particular, the middle layers are largely interchangeable and permutable [34, 35]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "先对预训练 Whisper-medium 编码器做层相似性分析，发现中间层表示高度相似、边缘层输出差异明显，从而为“中间层可压缩为共享递归块”提供依据。",
+      "evidence": {
+        "page": 2,
+        "section": "3. Latent-Recursive-Transformer for ASR",
+        "quote": "As shown in Figure 1, the Whisper-medium encoder reveals that middle layers yield highly similar representations, while edge layers produce distinct outputs."
+      }
+    },
+    {
+      "point": "提出用于 ASR 的 Latent-Recursive-Transformer，将编码器分为 Prelude（P）、共享 Recurrent 块（R）与 Coda（C）三部分：P 编码输入到潜在表示，R 迭代精炼，C 解码输出。",
+      "evidence": {
+        "page": 2,
+        "section": "3. Latent-Recursive-Transformer for ASR",
+        "quote": "The Prelude block encodes inputs into a latent representation; the Recurrent block, shared across multiple steps, iteratively refines this representation; and the Coda block decodes the latent state to produce the final output."
+      }
+    },
+    {
+      "point": "用 {n_r, L, n_p, n_c} 参数化配置，并令 n_p + L×n_r + n_c = 24 以保证公平比较；当 n_p=n_c=0 时退化为普通 Recursive-Transformer，L=1 时为非递归模型。",
+      "evidence": {
+        "page": 3,
+        "section": "5.1. Recursive-Transformer configurations",
+        "quote": "To ensure fair comparison, all configurations process the same number of layers, such that np + L × nr + nc = 24, unless stated otherwise."
+      }
+    },
+    {
+      "point": "在 P 与 C 块各引入两个非共享层，以匹配编码器边缘层不同的表示角色；并比较固定 L、按长度分配 L、按训练日程逐步增大 L 三种循环策略。",
+      "evidence": {
+        "page": 3,
+        "section": "5.2. Latent-Recursive-Transformer configurations",
+        "quote": "Specifically, we introduce two unique layers in each block."
+      }
+    },
+    {
+      "point": "实验仅针对编码器，解码器固定为 24 层且不计入参数统计；训练使用 CTC 与 Seq2Seq 联合损失（权重 0.3 与 0.7），60 个 epoch，学习率 8×10^-3。",
+      "evidence": {
+        "page": 3,
+        "section": "4.2. Implementation details",
+        "quote": "The training of all configurations was conducted over 60 epochs, employing a learning rate of $8 \\times 1 0 ^ { - 3 }$ using a combination of Connectionist Temporal Classification (CTC) [44] and Sequence-to-Sequence (Seq2Seq) loss functions with respective weights of 0.3 and 0.7."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "Latent-Recursive 配置 L1 在参数减少 66%（25.2M vs 75.6M）时取得 2.16%/4.92% WER，与基线 B 的 2.12%/4.76% 相当。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "5.2. Latent-Recursive-Transformer configurations",
+        "quote": "Modified versions of R3 and R4, denoted L1 and L2 respectively, achieve WERs of 2.16% (4.92%) and 2.31% (5.30%) with parameter counts of 25.2M and 15.7M, respectively (Table 1)."
+      }
+    },
+    {
+      "point": "在参数匹配设置下，Latent-Recursive 配置 L3 以 2.03%/4.73% WER 超过标准 Transformer 基线 B 的 2.12%/4.76%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "5.2. Latent-Recursive-Transformer configurations",
+        "quote": "We further evaluated a Latent-Recursive configuration (L3, $\\{ 2 0 , 5 , 2 , 2 \\} ,$ ) with the same number of parameters as baseline B, achieving 2.03% (4.73%) WER, surpassing standard Transformers B under parameter-matched settings."
+      }
+    },
+    {
+      "point": "在 AISHELL-1 与 Branchformer 上验证了跨语言、跨架构的泛化性：AISHELL-1 上参数减半而 CER 基本持平，Branchformer 上参数减少 66% 且 test-other WER 更低。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "5.5. Generalisation across architectures and datasets",
+        "quote": "On LibriSpeech, the Branchformer baseline (B3) records 1.97% and 4.86% WER on test-clean and test-other, respectively, whereas the Latent-Recursive Branchformer (L5) achieves 2.04% and 4.62% with 66% fewer parameters."
+      }
+    },
+    {
+      "point": "作者声称提供了首个大规模 ASR 编码器的层相似性分析，识别出冗余中间层，为递归设计提供依据。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Our primary contributions are as follows: • We provide the first reported layer-similarity analysis of a large-scale ASR encoder, identifying redundant middle layers that justify the use of recurrence."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "LibriSpeech（960 小时训练，test-clean/test-other 各 5 小时），SpeechBrain 实现，编码器层数 1–24，解码器固定 24 层；基线 B 为 24 层非共享编码器（75.6M 参数）。",
+      "result": "B 取得 2.12%/4.76% WER；R1（12 层×2 循环）2.15%/5.03%（37.8M，-50%）；R2（6×4）2.25%/5.23%（18.9M，-75%）；R3（4×6）2.32%/5.24%（12.6M，-83%）；R4（1×24）2.78%/6.49%（3.1M，-95%）。极端递归会损害表示能力。",
+      "evidence": {
+        "page": 3,
+        "section": "5.1. Recursive-Transformer configurations",
+        "quote": "These results suggest that extreme recurrence may compromise representational capacity, though performance re- mains competitive given the drastic reduction in parameters."
+      }
+    },
+    {
+      "setting": "Latent-Recursive 配置 L1 {4,5,2,2}、L2 {1,20,2,2}、L3 {20,5,2,2}，与基线 B 对比。",
+      "result": "L1 为 2.16%/4.92%（25.2M，-66%）；L2 为 2.31%/5.30%（15.7M，-79%）；L3 为 2.03%/4.73%（75.6M，参数匹配下优于 B）。",
+      "evidence": {
+        "page": 3,
+        "section": "5.2. Latent-Recursive-Transformer configurations",
+        "quote": "These results demonstrate that augmenting Recursive-Transformer architectures with latent non-shared layers consistently improves recognition performance, highlighting the advantages of the Latent-Recursive design."
+      }
+    },
+    {
+      "setting": "固定唯一层数、改变循环次数 L 的 L1 系列（L=1,2,5,10,20），以及按长度分配 L 与按训练日程增大 L 两种动态策略。",
+      "result": "L=1 最差（2.44%/5.63%），L=5 最佳（2.16%/4.92%），L=10 与 L=20 分别退化到 2.18%/4.94% 与 2.31%/5.30%；长度策略未优于固定 L=20，日程策略取得 L1 变体中最好的 test-clean 结果（2.13%/4.97%）。",
+      "evidence": {
+        "page": 4,
+        "section": "5.3. Influence of the number of recurrence loops",
+        "quote": "In summary, the choice of recursion depth is critical: too few or too many loops both impair performance."
+      }
+    },
+    {
+      "setting": "按基线 WER 分桶与按话语时长/词数分析递归收益分布。",
+      "result": "递归收益集中在困难话语（基线 WER>20%）与长片段（>20s）；低错误桶（≤5%，尤其≤2%）收益很小甚至退化，提示过度纠正；≤5 词的短转写也不稳定。",
+      "evidence": {
+        "page": 4,
+        "section": "5.3. Influence of the number of recurrence loops",
+        "quote": "Figure 3 shows that depth recurrence concentrates its gains on difficult utterances, with the largest average WER reduc- tions for high-error cases (WERbase > 20%) and long seg- ments (> 20s), consistent with improved global consistency when the first-pass hypothesis is weak."
+      }
+    },
+    {
+      "setting": "AISHELL-1（150 小时普通话，d=256，编码器最多 12 层、解码器 6 层）与 LibriSpeech 上的 Branchformer。",
+      "result": "AISHELL-1：B2 为 6.43% CER（15.7M），L4 为 6.50% CER（7.8M，-50%）；Branchformer：B3 为 1.97%/4.86%（101.6M），L5 为 2.04%/4.62%（33.6M，-66%）。",
+      "evidence": {
+        "page": 4,
+        "section": "5.5. Generalisation across architectures and datasets",
+        "quote": "These results demonstrate that the Latent-Recursive approach preserves competitive performance while substantially reducing model size across datasets and architecture variants."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "为保证对固定循环次数 L 影响的受控分析，未探索自适应早停等动态深度策略，留待未来工作。",
+      "evidence": {
+        "page": 3,
+        "section": "4.2. Implementation details",
+        "quote": "Con- sequently, dynamic depth strategies were not explored in the present study and are reserved for future work."
+      }
+    },
+    {
+      "point": "研究仅聚焦编码器，解码器固定为 24 层且其参数不计入报告，因此结论不覆盖解码器侧的递归效果。",
+      "evidence": {
+        "page": 3,
+        "section": "4.2. Implementation details",
+        "quote": "To isolate the effects of recurrence on the acoustic rep- resentation, our study focuses exclusively on the encoder, with the number of Transformer layers np + nr + nc ranging from 1 to 24."
+      }
+    },
+    {
+      "point": "未来工作才探索自动选择最优循环次数 L 以及在共享递归块中引入低秩适配。",
+      "evidence": {
+        "page": 4,
+        "section": "6. Conclusion and future work",
+        "quote": "Future work will explore methods for automatically selecting the optimal number of recurrence loops L and incorporating low-rank adaptations within the shared layers of the recurrent block R."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 LibriSpeech 与 AISHELL-1 两个语料，跨语言泛化证据有限，其他语种与噪声场景未验证。",
+    "Wiki 推断：参数统计不含解码器，因此 66% 参数缩减仅适用于编码器部分，端到端模型的实际压缩比例未被报告。",
+    "Wiki 推断：未报告推理延迟或吞吐指标，递归带来的计算量增加对实际部署的影响无法从本文结果判断。",
+    "Wiki 推断：层相似性分析仅基于 Whisper-medium 一个预训练编码器，结论对其他预训练模型的适用性未验证。"
+  ],
+  "concepts": [
+    "Recursive-Transformer",
+    "Latent-Recursive-Transformer",
+    "Layer Sharing",
+    "Prelude-Recurrent-Coda",
+    "Recursion Depth",
+    "ASR Encoder"
+  ],
+  "research_questions": [
+    "在 ASR 编码器中，递归深度 L 与层分配如何影响识别性能与参数效率的平衡？",
+    "在潜在空间引入非共享的 Prelude/Coda 层能否在减少参数的同时保持或提升识别性能？",
+    "Latent-Recursive 设计能否跨语言（LibriSpeech/AISHELL-1）与跨架构（Transformer/Branchformer）泛化？"
+  ],
+  "study_questions": [
+    "Recursive-Transformer 与 Latent-Recursive-Transformer 在结构上的核心区别是什么？",
+    "为什么作者认为中间层可以被压缩为共享递归块？其证据来自哪里？",
+    "循环次数过少或过多分别会导致什么问题，本文用什么实验现象支持这一结论？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Thomas Rolland 仅 INESC-ID；Carlos Carvalho 与 Alberto Abad 为 INESC-ID 与 Instituto Superior Tecnico），无需修正。",
+    "related_work 中 Universal Transformer 的 related_paper_id 为 1807.03819，但原文引用编号为 [18]（Dehghani et al., Universal transformers, ICLR 2019），原文未给出 arXiv 编号，无法由原文验证该 ID，保留但标注为不可由原文核实。",
+    "related_work 中“Recursive-Transformer 的层间非共享低秩矩阵/非共享组件”的 related_paper_id 为 2410.20672，原文引用为 [22,24,29] 与 [28]，未出现该 arXiv 编号，无法由原文验证，保留但标注为不可由原文核实。",
+    "related_work 中 Shared-Conformer/Shared-Transformer 的 limitation 引文实际位于第 2 页“2. Related work”而非“3. Latent-Recursive-Transformer for ASR”，已修正 section 字段。",
+    "related_work 中 NLP 中间层可互换分析的 limitation 称“此前主要在 NLP 解码器中被记录”，原文第 2 页仅说“documented in NLP decoders [34]”，该表述有原文支持，保留。",
+    "method 第 4 条称“比较固定 L、按长度分配 L、按训练日程逐步增大 L 三种循环策略”，原文 5.4 节确实描述 Length Strategy 与 Schedule Strategy，保留。",
+    "advantages 第 1 条称 L1 与基线 B“相当”，原文仅给出数值未直接使用“comparable”描述 L1，但摘要称 66% 参数减少下取得 comparable performance，保留。",
+    "experiments 第 3 条称“日程策略取得 L1 变体中最好的 test-clean 结果（2.13%/4.97%）”，原文 5.4 节称 Schedule Strategy 取得 L1 变体中最佳 test-clean 性能，表 2 中 L1_{1→20} 为 2.13 (4.97)，保留。",
+    "wiki_limitations 均为 Wiki 推断，原文未直接陈述，保留并维持推断标注。",
+    "未发现无法由原文支持的事实性内容需要删除；所有 evidence 引文均可在原文对应页面找到。"
+  ],
+  "audit_issues": []
+}

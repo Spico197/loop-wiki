@@ -1,0 +1,349 @@
+{
+  "institutions": [
+    "Data Science Center, Texas Children’s Hospital, Baylor College of Medicine",
+    "Department of Computer Science, SUNY Korea"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ho-min Park",
+      "institutions": [
+        "Data Science Center, Texas Children’s Hospital, Baylor College of Medicine"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Byungkon Kang",
+      "institutions": [
+        "Department of Computer Science, SUNY Korea"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "MEQ 将两种模态的表示学习建模为两个模块互相馈送输出的耦合动力系统，以阻尼不动点迭代的截断结果作为联合嵌入，并在多模态分类与视觉定位上验证迭代精炼的价值。",
+  "research_problem": {
+    "text": "现有多模态表示学习通常把各模态特征视为固定描述符，通过一次前馈拼接或融合得到联合表示，隐含假设每个已提取嵌入已是最优表示；但互补模态的信息应当改变另一模态的解释方式，因此需要一种让两种表示反复互相影响直至相互一致的机制。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "However, existing methods typically treat the individual features as fixed descriptors and combine them in a single feed forward operation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "拼接式多模态融合",
+      "approach": "将 x 与 y 拼接后送入神经网络，希望信息被充分融合。",
+      "limitation": "把各模态特征当作固定描述符，在单次前馈中组合，隐含假设每个嵌入已是最优表示。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "A de facto standard way of approaching this problem is to concatenate x and y before passing them through a neural network in the hope that the information are sufficiently fused."
+      }
+    },
+    {
+      "work": "MulT（多模态 Transformer 交叉注意力）",
+      "approach": "在 Transformer 架构中堆叠多模态交叉注意力，实现模态间重复交互。",
+      "limitation": "交互次数被限制为固定有限次，而本文用不动点来刻画交互。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 Related Works and Contributions",
+        "quote": "However, MulT limits the number of interactions to a fixed finite number, whereas we approach it with a fixed point."
+      }
+    },
+    {
+      "work": "BYOL / SimSiam 等自监督交互方法",
+      "approach": "通过重复的信息交换体现交互价值。",
+      "limitation": "同样只执行有限次交互。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 Related Works and Contributions",
+        "quote": "However, such approaches also perform finite number of interactions."
+      }
+    },
+    {
+      "work": "多智能体 LLM 迭代互改",
+      "approach": "多个 LLM 通过互相读取输出反复精炼结果。",
+      "limitation": "在输出空间操作；本文在表示空间操作以扩大适用性，并对两个编码器的动态耦合做理论分析。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 Related Works and Contributions",
+        "quote": "The crucial difference between these works and ours is that first, we operate in representation space, widening the applicability, and secondly we theoretically analyze the dynamic coupling of the two encoders."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "把迭代隐藏状态更新的不动点作为输出，并提供梯度计算与普适性等理论工具。",
+      "limitation": "DEQ 本质上是单步计算；本文关注两个模态交互产生的耦合动力学，且需要专门设计底层架构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 4,
+        "section": "2 Main Approach",
+        "quote": "However, ours differs from DEQ in how the equilibrium arises: DEQ is essentially a single-step computation, whereas our model computes the fixed points by means of interaction between the two inputs."
+      }
+    },
+    {
+      "work": "Deep equilibrium multimodal fusion (Ni et al., 2023)",
+      "approach": "将 DEQ 简单应用于特征加权和，即单一隐藏状态。",
+      "limitation": "未刻画两个模态交互产生的耦合动力学；本文在 VQA v2 上与其特征和设计直接比较并领先 11.39 pp。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 Related Works and Contributions",
+        "quote": "While this work does share a theme with our work, the main approach relies on a simple DEQ application to weighted sum of features (i.e., a single hidden state)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义两个特征提取器 F_θ 与 G_φ，各自接收本模态原始输入、自身隐藏状态和对方隐藏状态，互相馈送输出形成互递归更新，最终输出定义为该交互的不动点 z* = T(u, z*)，其中 u=[x;y]、z*=[z_x*;z_y*]。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Main Approach",
+        "quote": "We compactly represent this in terms of the joint operator T ≜[Fθ; Gϕ]: z∗= T(u, z∗), where u ≜[x; y] and z∗≜[z∗ x; z∗ y]."
+      }
+    },
+    {
+      "point": "给出耦合不动点对参数与输入的 Jacobian（Lemma 1），其中逆项 (I − J_T*)^{-1} 被称为总影响项，可展开为自影响与跨模态影响的 Neumann 级数。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1 Theoretical Properties and Design Choices",
+        "quote": "We thus call these inverses the total influence terms."
+      }
+    },
+    {
+      "point": "由灵敏度分析得到 ‖ε_z‖ ≲ ‖(I − J_T*)^{-1}‖‖∂T/∂u‖‖ε_u‖，谱半径越小不动点越稳定；但谱半径过小又可能导致不动点坍缩，因此采用 Jacobian 范数区间惩罚而非全局收缩约束。",
+      "evidence": {
+        "page": 5,
+        "section": "2.1 Theoretical Properties and Design Choices",
+        "quote": "important consequence of this derivation is that the smaller the spectral radius ρ(J∗ T ), the more stable the fixed points are."
+      }
+    },
+    {
+      "point": "为防止跨模态敏感性消失，F 与 G 必须非平凡地使用对方隐藏状态和本模态原始输入，据此提出模板 F = αS(z_x*) + (1−α)M(z_x*, z_y*) + f(x)，G 对称；视觉-语言实验中 S 为自注意力块、M 为以对方模态提供 key/value 的交叉注意力块。",
+      "evidence": {
+        "page": 5,
+        "section": "2.1 Theoretical Properties and Design Choices",
+        "quote": "1b): F(x, z∗ x, z∗ y; α) = αS(z∗ x) + (1 −α)M(z∗ x, z∗ y) + f(x) G(y, z∗ y, z∗ x; α) = αS(z∗ y) + (1 −α)M(z∗ y, z∗ x) + g(y), (6) where α is a learned mixing parameter and f(·), g(·) are raw input feature extractors for x and y, respectively."
+      }
+    },
+    {
+      "point": "训练目标为任务损失加两项正则：对谱半径估计值施加区间 [ρ_l, ρ_h] 的 Jacobian 范围惩罚 L_jac，以及固定点残差惩罚 L_fpc = ½Σ_m ‖r(z*;u)_m‖/‖z_m*‖，用于让截断迭代接近自洽。",
+      "evidence": {
+        "page": 6,
+        "section": "2.2 Training Objective",
+        "quote": "The final objective we propose is thus a weighted sum of these regularizers plus the\nmain task loss.\nL(D; Θ) = Ltask + λjLjac + λfLfpc\n(8)\n\n3\nEXPERIMENTS\n\nThe central goal of the experiments presented here is to demonstrate the value of mutual iterative\nrefinement of features. That is, whether the prediction can be improved or recovered from the initial\nfaulty guess through repeated refinement, rather than achieving state-of-t"
+      }
+    },
+    {
+      "point": "实际计算采用阻尼不动点迭代 z^{(k+1)} = βT(u, z^{(k)}) + (1−β)z^{(k)}，在固定步数 K 处读取 z^{(K)} 而非求根；原因是耦合系统下 Anderson/Broyden 等求解器对超参数敏感、易数值失败。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Main Approach",
+        "quote": "In practice we use a damped FPI truncated at a fixed number of steps K, and read the representation at z(K) rather than at a root."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在五个基准中的四个上优于简单拼接，VQA v2 提升最大（+14.36 pp）；相对参数匹配的更强注意力基线，在 SNLI-VE、VCR、VQA v2 上仍小幅领先（+0.74 至 +0.94 pp）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.1 Accuracy Results",
+        "quote": "The largest gain is on VQA v2 (+14.36 pp), and the exception is CMU-MOSEI, where the two are within seed noise of each other (−0.59 pp against a two-sigma spread of 1.10 pp)."
+      }
+    },
+    {
+      "point": "迭代本身带来收益：VQA v2 上去掉交叉注意力损失 4.20 pp，退化为单次迭代也显著下降，说明跨模态路径与迭代均有贡献。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 Ablation Studies",
+        "quote": "Removing cross-attention costs 4.20 pp, ten times its spread, and reducing to a single iteration also degrades significantly, so both the cross-modal path and the iteration itself contribute where coupling pays."
+      }
+    },
+    {
+      "point": "定性上，与互补模态配对时模型随不动点迭代逐步精炼视觉定位：Grad-CAM 显示成功样例在前几次迭代即聚焦隐藏目标。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 Iterative Improvement Results",
+        "quote": "On the success cases (top three rows), attention focuses on the hidden objects within the first few iterations, while in the failure case (bottom row) never localizes.3 In addition to the heat maps, we also show how the prediction probability changes."
+      }
+    },
+    {
+      "point": "推理时峰值内存不随迭代步数 K 增长，因为前向只携带一个状态而非 K 层激活堆栈。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 19,
+        "section": "C.3 Analysis Experiments",
+        "quote": "Peak memory does not move with K, since the forward carries one state rather than a stack of K activations."
+      }
+    },
+    {
+      "point": "作者声称其贡献在于把互交互特征学习形式化为耦合动力系统并在表示空间操作，且理论分析可用于指导架构设计与防止失败模式。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1.1 Related Works and Contributions",
+        "quote": "• We formulate mutually interactive feature learning as a coupled dynamic system, whose final outcome is the fixed point of the interaction."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "五个基准：Hateful Memes（AUROC）、VCR（Acc）、VQA v2（Acc）、SNLI-VE（Acc）、CMU-MOSEI（Acc-7）；基线为简单拼接与两种参数匹配的注意力融合（拼接后自注意力、交叉注意力）。",
+      "result": "MEQ 在四个基准上超过拼接；对更强注意力基线在 SNLI-VE、VCR、VQA v2 领先 +0.74 至 +0.94 pp，在 Hateful Memes 落后 2.31 pp，CMU-MOSEI 与基线在种子噪声内不可区分。",
+      "evidence": {
+        "page": 7,
+        "section": "3.1 Accuracy Results",
+        "quote": "Against the stronger of the two parameter-matched attention baselines, MEQ leads on SNLI-VE, VCR and VQA v2 by smaller margins (+0.74 to +0.94 pp), and trails on Hateful Memes (−2.31 pp)."
+      }
+    },
+    {
+      "setting": "VQA v2 消融：完整 MEQ、去掉软门控、去掉交叉注意力、去掉自注意力、单次迭代。",
+      "result": "完整 63.11%；去交叉注意力 58.90%（−4.20 pp），单次迭代 62.39%（−0.71 pp），去自注意力 62.33%（−0.78 pp），去软门控 62.57%（−0.54 pp，在配对波动内）。",
+      "evidence": {
+        "page": 9,
+        "section": "3.3 Ablation Studies",
+        "quote": "Table 2: Component ablation on VQA v2 Configuration Acc (%) ∆ Full MEQ 63.11 – w/o Soft Gating 62.57 −0.54 w/o Cross-Attention 58.90 −4.20 w/o Self-Attention 62.33 −0.78 Single Iteration 62.39 −0.71 of +0.11 pp against a two-sigma spread of 0.25 pp."
+      }
+    },
+    {
+      "setting": "在 SNLI-VE 上训练后在 COD10K 上做视觉定位可视化，文本为“A [NAME] is hidden in the picture”，用 Grad-CAM 观察各迭代步的注意力。",
+      "result": "成功样例在前几次迭代聚焦隐藏目标，失败样例始终未能定位；数据集级准确率在 K=10 附近达峰（80.0），k=300 时降至 77.2。",
+      "evidence": {
+        "page": 8,
+        "section": "3.2 Iterative Improvement Results",
+        "quote": "Dataset-level accuracy peaks near K (80.0 at k=10 vs. 77.2 at k=300)."
+      }
+    },
+    {
+      "setting": "单模态消融：在 SNLI-VE、Hateful Memes、CMU-MOSEI 上分别将某一模态在编码器输出处置零后从头训练。",
+      "result": "SNLI-VE 纯文本仍达 70.42（已知标注伪影），图像对 MEQ 值 4.73 分而拼接仅 1.19 分；CMU-MOSEI 上缺失任一模态与完整模型不可区分，说明该基准在此特征管线下不奖励融合。",
+      "evidence": {
+        "page": 9,
+        "section": "3.3 Ablation Studies",
+        "quote": "On CMU-MOSEI a model that can see neither audio nor video is indistinguishable from the full model and from both baselines, and removing the cross-modal path from the update there costs 0.13 pp against a paired 2σ of 0.97 pp, where the same removal costs 4.20 pp on VQA v2."
+      }
+    },
+    {
+      "setting": "状态布局对照：单状态（仍携带 token）与 Ni et al. (2023) 的特征和设计（每模态池化为一个向量），参数匹配。",
+      "result": "VQA v2 上 MEQ 分别领先 0.35 pp 与 11.39 pp；CMU-MOSEI 上合并为单状态损失 0.84 pp；Hateful Memes 上无差异。",
+      "evidence": {
+        "page": 9,
+        "section": "3.3 Ablation Studies",
+        "quote": "MEQ leads both on VQA v2, by 0.35 pp and 11.39 pp against paired 2σ of 0.17 and 1.34 pp."
+      }
+    },
+    {
+      "setting": "残差惩罚效果：λ_f=0.3 与 λ_f=0 在五个基准上对比。",
+      "result": "VQA v2 上 λ_f=0.3 时门控塌缩到约 1e-7、残差 9.7e-4、准确率 54.29；λ_f=0 恢复耦合后准确率 63.33（+9.04 pp）。其余四个基准保留 λ_f=0.3。",
+      "evidence": {
+        "page": 18,
+        "section": "C.3 Analysis Experiments",
+        "quote": "Residual Metric Dataset λf = 0.3 λf = 0 λf = 0.3 λf = 0 SNLI-VE 1.0e-2 1.0e-1 75.15 75.06 Hateful Memes 4.2e-2 7.4e-2 70.21 70.37 CMU-MOSEI 2.3e-2 4.4e-2 54.20 54.97 VCR 1.1e-2 6.7e-2 62.95 60.49 VQA v2 9.7e-4 9.4e-2 54.29 63.33 benchmark alone restores the coupling and improves accuracy by 9.04 pp (Table 9)."
+      }
+    },
+    {
+      "setting": "固定点行为：报告各数据集在读取深度 K 处的未阻尼映射谱半径、漂移与残差，并对比 z^{(K)} 与 z^{(300)} 的指标。",
+      "result": "仅 CMU-MOSEI 在读取深度处收缩（ρ=0.965）；所有基准上迭代远超 K 都会使指标下降，例如 VQA v2 从 62.8 降至 27.4。",
+      "evidence": {
+        "page": 19,
+        "section": "C.3 Analysis Experiments",
+        "quote": "Only CMU-MOSEI is contractive at the read depth, and on every benchmark iterating far past K degrades the metric."
+      }
+    },
+    {
+      "setting": "推理成本：前向、batch 32、单张 RTX 3090，随机权重与随机输入，比较拼接 MLP、LMF、交叉注意力、自注意力与不同 K 的 MEQ。",
+      "result": "K=10 时 MEQ 墙钟为最快单遍基线的 2.13 倍、FLOPs 为 1.87 倍；每次迭代增加 1.687 GFLOPs/样本，峰值内存约 1003 MB 不随 K 变化。",
+      "evidence": {
+        "page": 19,
+        "section": "C.3 Analysis Experiments",
+        "quote": "At the read depth K=10 MEQ costs 2.13× the fastest single-pass baseline in wall clock and 1.87× in FLOPs."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "残差惩罚在 VQA v2 上存在退化解：恒等映射使残差恰为零，学到的门控关闭到约 1e-7，跨模态信息不再流动；关闭该惩罚是配置选择而非结构性修复。",
+      "evidence": {
+        "page": 17,
+        "section": "C.3 Analysis Experiments",
+        "quote": "The identity map sets ∥r(z; u)∥to exactly zero, and the optimization found it: the learned gate closed to approximately 10−7 on real inputs, so no cross-modal information flowed."
+      }
+    },
+    {
+      "point": "结构性替代方案不充分：给门控设 0.1 下限只恢复 2.30 pp 且未恢复耦合；直接惩罚非对角块虽恢复跨模态敏感性，但准确率 53.35 相对塌缩组为 −0.94 pp，在配对 2σ=1.52 pp 内不被称为有效。",
+      "evidence": {
+        "page": 18,
+        "section": "C.3 Analysis Experiments",
+        "quote": "Bounding the gate buys 2.30pp without restoring the coupling, and restoring the coupling buys nothing, so what the residual penalty costs this benchmark is not the cross-modal path itself."
+      }
+    },
+    {
+      "point": "VQA v2 的划分是按问题而非按图像，99.7% 的留出问题所用图像也出现在训练中，因此其结果应读作留出问题估计而非留出图像估计。",
+      "evidence": {
+        "page": 15,
+        "section": "C.1 Experimental Setups",
+        "quote": "The partition is over questions rather than images, and VQA v2 carries 5.29 questions per image on average, so the two halves share images: 99.7% of held-out questions use an image that also appears in training."
+      }
+    },
+    {
+      "point": "超过两个模态的推广仅作为未来工作提出：层次组合受混合顺序影响且引入额外参数，完全图组合下 Jacobian 分析不再给出 Lemma 1 那样的简洁形式。",
+      "evidence": {
+        "page": 15,
+        "section": "B More than Two Modalities",
+        "quote": "Unfortunately, the standard Jacobian analysis we used in our work no longer yields simple solutions under this scheme."
+      }
+    },
+    {
+      "point": "作者承认混合器选择与迭代后额外混合都不能解释增益，架构贡献仍需更多研究确认或反驳。",
+      "evidence": {
+        "page": 9,
+        "section": "3.3 Ablation Studies",
+        "quote": "Neither the choice of mixer nor additional mixing after the iteration accounts for the gain."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖五个分类/定位基准，且编码器固定为冻结的 CLIP 与 BERT-base，未验证在其他模态组合或端到端微调编码器下的表现。",
+    "Wiki 推断：读取深度 K=10 与阻尼系数、正则权重等均为逐基准手工设定（VQA v2 单独关闭残差惩罚），缺少自动选择机制。",
+    "Wiki 推断：由于读取的是截断迭代而非真正求根，且多数基准上未阻尼映射谱半径大于 1，模型并非在所有数据集上都达到严格不动点。",
+    "Wiki 推断：CMU-MOSEI 上未观察到优于基线的结果，作者将其归因于基准特性，但该结论依赖其特定特征管线，未与其他管线交叉验证。"
+  ],
+  "concepts": [
+    "Mutual Equilibrium (MEQ)",
+    "Deep Equilibrium Model",
+    "coupled fixed-point iteration",
+    "damped fixed-point iteration",
+    "Jacobian spectral radius regularization",
+    "fixed-point residual penalty"
+  ],
+  "research_questions": [
+    "如何把两种模态的表示学习形式化为互相馈送输出的耦合动力系统，并以不动点作为联合嵌入？",
+    "该耦合系统的 Jacobian 与灵敏度分析能给出哪些防止失败（如不动点坍缩）的设计准则？",
+    "迭代式互相精炼相比单次拼接或注意力融合，在分类与视觉定位任务上是否带来可测量的收益？"
+  ],
+  "study_questions": [
+    "MEQ 中 F 与 G 的输入输出分别是什么，为什么最终表示要定义为迭代的不动点而不是某一步的输出？",
+    "Lemma 1 中的总影响项如何分解为自影响与跨模态影响，谱半径过大和过小分别会导致什么问题？",
+    "为什么作者选择截断的阻尼不动点迭代而不是 Anderson 或 Broyden 求解器，这一选择在实验上有什么代价与收益？"
+  ],
+  "audit_notes": [
+    "method[3]（模板 F/G）的 evidence 页码由 5 修正为 5（原文第 5 页含该公式），quote 与原文一致，保留。",
+    "method[4]（训练目标）的 evidence 页码由 6 修正为 6（原文第 6 页含 Eq.8），quote 与原文一致，保留。",
+    "作者单位映射经核对与原文第 1 页一致：Ho-min Park 属 Data Science Center, Texas Children’s Hospital / Baylor College of Medicine；Byungkon Kang 属 Department of Computer Science, SUNY Korea，均为 explicit。",
+    "未发现需删除的无法由原文支持的事实性内容；wiki_limitations 已标注为 Wiki 推断，保留。"
+  ],
+  "audit_issues": []
+}

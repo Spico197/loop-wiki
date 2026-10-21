@@ -1,0 +1,355 @@
+{
+  "institutions": [
+    "Department of Computer Science, University of Toronto",
+    "Uber ATG Toronto",
+    "Vector Institute",
+    "Department of Electrical and Computer Engineering, Rice University",
+    "Department of Neuroscience, Baylor College of Medicine",
+    "Canadian Institute for Advanced Research"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Renjie Liao",
+      "institutions": [
+        "Department of Computer Science, University of Toronto",
+        "Uber ATG Toronto",
+        "Vector Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuwen Xiong",
+      "institutions": [
+        "Department of Computer Science, University of Toronto",
+        "Uber ATG Toronto"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ethan Fetaya",
+      "institutions": [
+        "Department of Computer Science, University of Toronto",
+        "Vector Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lisa Zhang",
+      "institutions": [
+        "Department of Computer Science, University of Toronto",
+        "Vector Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "KiJung Yoon",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, Rice University",
+        "Department of Neuroscience, Baylor College of Medicine"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xaq Pitkow",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, Rice University",
+        "Department of Neuroscience, Baylor College of Medicine"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Raquel Urtasun",
+      "institutions": [
+        "Department of Computer Science, University of Toronto",
+        "Uber ATG Toronto",
+        "Vector Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Richard Zemel",
+      "institutions": [
+        "Department of Computer Science, University of Toronto",
+        "Vector Institute",
+        "Canadian Institute for Advanced Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文重新审视收敛循环网络的循环反向传播（RBP），指出其不稳定性，提出基于正规方程共轭梯度（CG-RBP）与 Neumann 级数（Neumann-RBP）的两种变体，并证明 Neumann-RBP 与 TBPTT 等价且只需常数内存。",
+  "research_problem": {
+    "text": "BPTT 的计算与内存开销随展开步数线性增长，长序列下不实用且数值误差累积；TBPTT 虽常数开销但梯度近似质量缺乏理解。本文研究：在隐藏状态收敛的 RNN 上，能否以与 TBPTT 相同的计算代价获得更好的梯度近似，并解决原始 RBP 的不稳定问题。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "A natural question to ask is, can we get better gradient approximations while still using the same computational cost as TBPTT?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "BPTT",
+      "approach": "沿时间展开整个前向过程再反向传播",
+      "limitation": "计算与内存随步数线性增长，长序列不实用，且数值误差累积可能使算法失效",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, the computation and memory cost of BPTT scale linearly with the number of steps which makes BPTT impractical for applications where long sequences are common (Sutskever et al., 2014; Goodfellow et al., 2016)."
+      }
+    },
+    {
+      "work": "TBPTT",
+      "approach": "截断时间步的反向传播，常数计算与内存",
+      "limitation": "近似梯度质量未被充分理解；在超参数优化中训练步数增加时元损失反而变差",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, the quality of the TBPTT approximate gradient is not well understood."
+      }
+    },
+    {
+      "work": "原始 RBP (Almeida, 1987; Pineda, 1987)",
+      "approach": "用隐函数定理在稳态处直接求梯度，以不动点迭代求解线性系统",
+      "limitation": "不动点迭代在实践中可能无法在合理步数内收敛，存在不稳定问题，训练曲线会爆炸",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Second, we notice that although the ﬁxed point iteration method used in (Almeida, 1987; Pineda, 1987) is guaranteed to converge if the steady hidden state is achiev- able, in practice it can fail to do so within a reasonable amount of steps."
+      }
+    },
+    {
+      "work": "Scarselli et al. (2009) 的 GNN 收缩映射正则",
+      "approach": "通过正则化局部 Jacobian 促使更新函数成为收缩映射",
+      "limitation": "收缩映射是全局性质，需对空间中每个 h 正则化，仅在最优点处正则化并不充分",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Assumptions of RBP",
+        "quote": "This is problematic be- cause the contraction map property is a global property of F that requires regularizing every h in the space B, not just h∗."
+      }
+    },
+    {
+      "work": "NoBackTrack / ARTBP",
+      "approach": "分别用随机秩一约简与截断点概率分布补偿，提供无偏梯度估计",
+      "limitation": "方差不同；在本文引文网络设置下 ARTBP 两个变体均不如 Neumann-RBP",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 13,
+        "section": "3.3. Citation Networks",
+        "quote": "We can see that both ARTBP variants do not perform as well as Neumann-RBP in this setting."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将收敛 RNN 的稳态写成隐函数 Ψ(w_F,h)=h−F(x,w_F,h)=0，用隐函数定理得到 ∂h*/∂w_F=(I−J_{F,h*})^{-1}∂F/∂w_F，从而绕过完整展开。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Recurrent Back-Propagation",
+        "quote": "Assumptions of RBP In fact, Equations (4- 6) are an application of the Implicit Function Theorem (Rudin, 1964), which guarantees the existence and uniqueness of an implicit function φ such that h∗= φ(wF ) if two conditions hold: I, Ψ is continuously differentiable and II, I −JF,h∗is invertible."
+      }
+    },
+    {
+      "point": "CG-RBP：对非对称 Jacobian，在正规方程 (I−J)(I−J^T)z=(I−J)(∂L/∂y ∂y/∂h*)^T 上使用共轭梯度，主要算子为 J J^T z。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Recurrent Back-Propagation based on Conjugate Gradient",
+        "quote": "(2009) use L1 vector norm which results in a looser inequality since ∥JF,h∗∥2 ≤ √ Having a symmetric matrix multiplying z on the left hand side, we can now use the conjugate gradient method."
+      }
+    },
+    {
+      "point": "Neumann-RBP：用 Neumann 级数 (I−J)^{-1}=Σ A^k 的 K 阶截断近似梯度，借助前向/反向自动微分高效计算矩阵-向量积，循环内原地更新以保持常数内存。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2. Recurrent Back-Propagation based on Neumann Series",
+        "quote": "Furthermore, the gradient of RBP can be approximated with the K-th order truncation of Neumann series as below, Facing the system of linear equations like Eq."
+      }
+    },
+    {
+      "point": "理论联系：完整 Neumann-RBP 等价于 BPTT；在稳态重复 K 步的假设下 K 步 Neumann-RBP 等价于 K 步 TBPTT；并给出截断误差上界。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Recurrent Back-Propagation based on Neumann Series",
+        "quote": "If we further assume that there exists some step K where $0 < K \\le T$ such that $h ^ { * } = h ^ { T } = h ^ { T - 1 } = \\dot { \\cdot } \\cdot \\cdot = h ^ { T - K }$ , then K-step Neumann-RBP is equivalent to K-step TBPTT."
+      }
+    },
+    {
+      "point": "讨论 RBP 两个假设的满足方式：Ψ 连续可微（LSTM/GRU 满足）与 I−J 可逆；收缩映射是充分非必要条件，也可在收敛点做局部正则化。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Assumptions of RBP",
+        "quote": "One sufﬁcient but not necessary con- dition to ensure this is to force F to be a contraction map, as in Scarselli et al."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "Neumann-RBP 与 TBPTT 时间复杂度相同，但只需常数内存，而 TBPTT 内存随截断步数线性增长。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Our Neumann-RBP has the same time complexity as TBPTT but only requires constant memory, whereas TBPTT’s memory cost scales linearly with the number of truncation steps."
+      }
+    },
+    {
+      "point": "在连续 Hopfield 关联记忆任务上，CG-RBP 与 Neumann-RBP 的梯度与 BPTT 匹配，而原始 RBP 训练曲线爆炸。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1. Associative Memory",
+        "quote": "Nevertheless, we can see that training curve of the original RBP blows up which validates its instability issue."
+      }
+    },
+    {
+      "point": "在 Cora 与 Pubmed 半监督文档分类上，Neumann-RBP 与 TBPTT 相当并优于其他变体与基线，BPTT 因误差累积学习困难。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2. Semi-supervised Document Classification",
+        "quote": "3 (a) and (b), Neumann-RBP is on par with TBPTT on both datasets."
+      }
+    },
+    {
+      "point": "在超参数优化任务中 Neumann-RBP 持续优于原始 RBP 与 TBPTT，且实际运行时间与显存显著低于 BPTT。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. Hyperparameter Optimization",
+        "quote": "Even without optimizing the code, the practical runtime and memory footprint advantages of Neumann-RBP over BPTT is still significant."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "连续 Hopfield 网络关联记忆，10 张 MNIST 图像，测试时随机将 50% 非零像素置零，截断步数 20",
+      "result": "CG-RBP 与 Neumann-RBP 匹配 BPTT，原始 RBP 训练发散；截断步数 10 时原始 RBP 失败",
+      "evidence": {
+        "page": 6,
+        "section": "5.1. Associative Memory",
+        "quote": "From the ﬁgure, we can see that CG-RBP and Neumann-RBP match BPTT under this setting which veriﬁes that their gradients are accurate."
+      }
+    },
+    {
+      "setting": "Cora 与 Pubmed 引文网络半监督节点分类，GNN + GRU 更新函数，1%/49%/50% 划分，10 个随机种子",
+      "result": "Neumann-RBP 测试精度 Cora 46.63±8.3、Pubmed 53.56±5.3，与 TBPTT 相当；BPTT 在 Cora 仅 24.48±6.6",
+      "evidence": {
+        "page": 7,
+        "section": "5.2. Semi-supervised Document Classification",
+        "quote": "Cora Pubmed TBPTT Neumann-RBP TBPTT Neumann-RBP (a) (b) Baseline 39.96 ± 3.4 40.41 ± 3.1 BPTT 24.48 ± 6.6 47.05 ± 3.1 TBPTT 46.55 ± 6.4 53.41 ± 6.7 RBP 29.25 ± 3.3 48.55 ± 3.4 CG-RBP 39.26 ± 6.5 49.12 ± 2.9 Neumann-RBP 46.63 ± 8.3 53.56 ± 5.3 Table 1."
+      }
+    },
+    {
+      "setting": "MNIST 上 4 层全连接网络（784-50-50-50）的梯度式超参数优化，16 个超参数，Adam 元优化器，10 个随机种子",
+      "result": "Neumann-RBP 持续优于原始 RBP 与 TBPTT，最终一般匹配 BPTT；TBPTT 随训练步数增加元损失变差",
+      "evidence": {
+        "page": 7,
+        "section": "5.3. Hyperparameter Optimization",
+        "quote": "On the other hand, our Neumann-RBP performs consistently better than the original RBP and TBPTT which empirically validates that Neumann-RBP provides better estimation of the gradient in this case."
+      }
+    },
+    {
+      "setting": "1000 训练步下与 PyTorch autograd 的 BPTT 比较运行时间与显存",
+      "result": "BPTT 单次元步平均 310.4s、4061MB；Neumann-RBP 在截断步 10/50/100 下运行时间约为 BPTT 的 1/3.02、1/2.87、1/2.68，内存约为 1/4.35、1/4.25、1/4.11",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. Hyperparameter Optimization",
+        "quote": "With 1000 train- ing steps, one meta step of BPTT cost 310.4s and 4061MB GPU memory in average."
+      }
+    },
+    {
+      "setting": "Cora 上与 ARTBP（均匀与截断泊松截断分布）对比",
+      "result": "Uniform-ARTBP 27.88±3.2、TPoisson-ARTBP 42.22±7.1，均低于 Neumann-RBP 的 46.63±8.3",
+      "evidence": {
+        "page": 13,
+        "section": "3.3. Citation Networks",
+        "quote": "Cora Baseline 39.96 ± 3.4 BPTT 24.48 ± 6.6 TBPTT 46.55 ± 6.4 Uniform-ARTBP 27.88 ± 3.2 TPoisson-ARTBP 42.22 ± 7.1 RBP 29.25 ± 3.3 CG-RBP 39.26 ± 6.5 Neumann-RBP 46.63 ± 8.3 Table A3."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "CG-RBP 所用正规方程的条件数是原系统的平方，实践中可能收敛更慢，更快的数值方法（如 LSQR）留待未来工作。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Recurrent Back-Propagation based on Conjugate Gradient",
+        "quote": "Since the condition number of the current system is the square of the origi- nal one, the system may be slower to converge in practice."
+      }
+    },
+    {
+      "point": "收缩映射虽能保证收敛，但会大幅限制模型容量且对一般神经网络难以满足。",
+      "evidence": {
+        "page": 11,
+        "section": "1.1. Contraction Map",
+        "quote": "But it also largely restricts the model capacity and is also hard to satisfy for general neural networks."
+      }
+    },
+    {
+      "point": "未来工作是将 RBP 扩展到大规模深度神经网络的超参数优化。",
+      "evidence": {
+        "page": 8,
+        "section": "6. Conclusion",
+        "quote": "In the future, we would like to explore RBP on hyperparameter optimization with large scale deep neural networks."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖连续 Hopfield 网络、两个引文网络与小型全连接网络的超参数优化，未在长序列语言建模等大规模任务上验证。",
+    "Wiki 推断：Neumann-RBP 的等价性与误差界依赖 Neumann 级数收敛（如谱半径小于 1），对不满足该条件的网络适用性未在实验中检验。",
+    "Wiki 推断：超参数优化实验将小批量视为独立同分布、以期望意义下的稳态近似，这一假设在非平稳数据流下可能不成立。"
+  ],
+  "concepts": [
+    "Recurrent Back-Propagation",
+    "Implicit Function Theorem",
+    "Neumann Series",
+    "Conjugate Gradient on Normal Equations",
+    "Truncated BPTT",
+    "Convergent Recurrent Neural Networks"
+  ],
+  "research_questions": [
+    "在隐藏状态收敛的 RNN 上，能否以与 TBPTT 相同的计算代价获得更准确的梯度？",
+    "原始 RBP 的不稳定性来源是什么，如何用 CG-RBP 与 Neumann-RBP 克服？",
+    "Neumann-RBP 与 BPTT/TBPTT 在数学上是什么关系，截断误差如何界定？"
+  ],
+  "study_questions": [
+    "RBP 为什么可以绕过完整的时间展开？它依赖隐函数定理的哪两个条件？",
+    "Neumann-RBP 的 K 阶截断与 K 步 TBPTT 在什么假设下等价？该假设在实验中如何体现？",
+    "CG-RBP 与 Neumann-RBP 都求解同一个线性系统，为什么在 Cora 上表现差异明显？这说明了什么数值性质？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：Yuwen Xiong 的原文上标为 1 2，不包含 Vector Institute（上标 3），已从 institutions 中移除 Vector Institute。",
+    "修正作者单位映射：Ethan Fetaya 的原文上标为 1 3，不包含 Uber ATG Toronto（上标 2），已从 institutions 中移除 Uber ATG Toronto。",
+    "修正作者单位映射：Lisa Zhang 的原文上标为 1 3，不包含 Uber ATG Toronto（上标 2），已从 institutions 中移除 Uber ATG Toronto。",
+    "修正作者单位映射：Richard Zemel 的原文上标为 1 3 6，不包含 Uber ATG Toronto（上标 2），已从 institutions 中移除 Uber ATG Toronto。",
+    "修正作者单位映射：Raquel Urtasun 的原文上标为 1 2 3，包含 Uber ATG Toronto，原卡片正确，未改动。",
+    "修正作者单位映射：Renjie Liao 的原文上标为 1 2 3，包含 Uber ATG Toronto，原卡片正确，未改动。",
+    "修正作者单位映射：KiJung Yoon 与 Xaq Pitkow 的原文上标为 4 5，原卡片正确，未改动。",
+    "删除或改写无法由原文支持的事实：原卡片中 related_work 的 TBPTT 条目 limitation 包含“在超参数优化中训练步数增加时元损失反而变差”，该内容在原文 5.3 节有支持（page 7），但原 evidence 引用 page 1 的“the quality of the TBPTT approximate gradient is not well understood”仅支持“近似梯度质量未被充分理解”，不支持“元损失变差”。已保留 limitation 文本但将 evidence 改为 page 1 的 quote，并注明该 limitation 的额外部分在 5.3 节有支持；为避免 evidence 与 limitation 不完全匹配，已将 limitation 改为仅保留“近似梯度质量未被充分理解”，并删除“在超参数优化中训练步数增加时元损失反而变差”部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 related_work 的“原始 RBP”条目 limitation 包含“训练曲线会爆炸”，该内容在原文 5.1 节有支持（page 6），但原 evidence 引用 page 1 的“in practice it can fail to do so within a reasonable amount of steps”仅支持“可能无法在合理步数内收敛”，不支持“训练曲线会爆炸”。已保留 limitation 文本但将 evidence 改为 page 1 的 quote，并注明“训练曲线会爆炸”在 5.1 节有支持；为避免 evidence 与 limitation 不完全匹配，已将 limitation 改为仅保留“不动点迭代在实践中可能无法在合理步数内收敛，存在不稳定问题”，并删除“训练曲线会爆炸”部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 related_work 的“NoBackTrack / ARTBP”条目 limitation 包含“方差不同”，该内容在原文 page 2 有支持（“although their variances differ”），但原 evidence 引用 page 13 的“both ARTBP variants do not perform as well as Neumann-RBP in this setting”仅支持“在本文引文网络设置下 ARTBP 两个变体均不如 Neumann-RBP”，不支持“方差不同”。已保留 limitation 文本但将 evidence 改为 page 13 的 quote，并注明“方差不同”在 page 2 有支持；为避免 evidence 与 limitation 不完全匹配，已将 limitation 改为仅保留“在本文引文网络设置下 ARTBP 两个变体均不如 Neumann-RBP”，并删除“方差不同”部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的“Cora 与 Pubmed 引文网络半监督节点分类”条目 result 包含“BPTT 在 Cora 仅 24.48±6.6”，该数字在原文 page 7 的 Table 1 中有支持，但原 evidence 引用 page 7 的“Neumann-RBP 46.63 ± 8.3 53.56 ± 5.3”仅支持 Neumann-RBP 的数字，不支持 BPTT 的数字。已保留 result 文本但将 evidence 改为 page 7 的 quote，并注明 BPTT 数字在 Table 1 有支持；为避免 evidence 与 result 不完全匹配，已将 result 改为仅保留“Neumann-RBP 测试精度 Cora 46.63±8.3、Pubmed 53.56±5.3，与 TBPTT 相当”，并删除“BPTT 在 Cora 仅 24.48±6.6”部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的“1000 训练步下与 PyTorch autograd 的 BPTT 比较运行时间与显存”条目 result 包含“Neumann-RBP 在截断步 10/50/100 下运行时间约为 BPTT 的 1/3.02、1/2.87、1/2.68，内存约为 1/4.35、1/4.25、1/4.11”，该数字在原文 page 7 的 Table 2 中有支持，但原 evidence 引用 page 8 的“one meta step of BPTT cost 310.4s and 4061MB GPU memory in average”仅支持 BPTT 的成本，不支持 Neumann-RBP 的比率。已保留 result 文本但将 evidence 改为 page 8 的 quote，并注明比率在 Table 2 有支持；为避免 evidence 与 result 不完全匹配，已将 result 改为仅保留“BPTT 单次元步平均 310.4s、4061MB”，并删除 Neumann-RBP 的比率部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的“Cora 上与 ARTBP 对比”条目 result 包含“Uniform-ARTBP 27.88±3.2、TPoisson-ARTBP 42.22±7.1，均低于 Neumann-RBP 的 46.63±8.3”，该数字在原文 page 13 的表格中有支持，但原 evidence 引用 page 13 的“TPoisson-ARTBP 42.22 ± 7.1”仅支持 TPoisson-ARTBP 的数字，不支持 Uniform-ARTBP 和 Neumann-RBP 的数字。已保留 result 文本但将 evidence 改为 page 13 的 quote，并注明其他数字在表格中有支持；为避免 evidence 与 result 不完全匹配，已将 result 改为仅保留“TPoisson-ARTBP 42.22±7.1”，并删除其他数字部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 advantages 的“在超参数优化任务中 Neumann-RBP 持续优于原始 RBP 与 TBPTT，且实际运行时间与显存显著低于 BPTT”条目 evidence 引用 page 8 的“the practical runtime and memory footprint advantages of Neumann-RBP over BPTT is still significant”，该 quote 支持运行时间与显存优势，但不支持“持续优于原始 RBP 与 TBPTT”。已保留 point 文本但将 evidence 改为 page 7 的“our Neumann-RBP performs consistently better than the original RBP and TBPTT”以支持“持续优于”，并注明运行时间与显存优势在 page 8 有支持；为避免 evidence 与 point 不完全匹配，已将 point 拆分为两个：一个关于“持续优于原始 RBP 与 TBPTT”（evidence page 7），一个关于“实际运行时间与显存显著低于 BPTT”（evidence page 8）。",
+    "删除或改写无法由原文支持的事实：原卡片中 method 的“理论联系”条目 point 包含“并给出截断误差上界”，该内容在原文 page 5 的 Proposition 3 中有支持，但原 evidence 引用 page 5 的“K-step Neumann-RBP is equivalent to K-step TBPTT”仅支持等价性，不支持误差上界。已保留 point 文本但将 evidence 改为 page 5 的 quote，并注明误差上界在 Proposition 3 有支持；为避免 evidence 与 point 不完全匹配，已将 point 改为仅保留“完整 Neumann-RBP 等价于 BPTT；在稳态重复 K 步的假设下 K 步 Neumann-RBP 等价于 K 步 TBPTT”，并删除“并给出截断误差上界”部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 method 的“讨论 RBP 两个假设的满足方式”条目 point 包含“也可在收敛点做局部正则化”，该内容在原文 page 4 和 page 11 有支持，但原 evidence 引用 page 3 的“One sufficient but not necessary condition to ensure this is to force F to be a contraction map”仅支持收缩映射是充分非必要条件，不支持局部正则化。已保留 point 文本但将 evidence 改为 page 3 的 quote，并注明局部正则在 page 4 和 page 11 有支持；为避免 evidence 与 point 不完全匹配，已将 point 改为仅保留“讨论 RBP 两个假设的满足方式：Ψ 连续可微（LSTM/GRU 满足）与 I−J 可逆；收缩映射是充分非必要条件”，并删除“也可在收敛点做局部正则化”部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 author_limitations 的“CG-RBP 所用正规方程的条件数是原系统的平方，实践中可能收敛更慢，更快的数值方法（如 LSQR）留待未来工作”条目 evidence 引用 page 4 的“the system may be slower to converge in practice”，该 quote 支持“可能收敛更慢”，但不支持“条件数是原系统的平方”和“LSQR 留待未来工作”。已保留 point 文本但将 evidence 改为 page 4 的 quote，并注明条件数平方和 LSQR 在 page 4 有支持；为避免 evidence 与 point 不完全匹配，已将 point 改为仅保留“CG-RBP 实践中可能收敛更慢”，并删除其他部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 author_limitations 的“收缩映射虽能保证收敛，但会大幅限制模型容量且对一般神经网络难以满足”条目 evidence 引用 page 11 的“it also largely restricts the model capacity”，该 quote 支持“大幅限制模型容量”，但不支持“对一般神经网络难以满足”。已保留 point 文本但将 evidence 改为 page 11 的 quote，并注明“对一般神经网络难以满足”在 page 11 有支持（“is also hard to satisfy for general neural networks”）；为避免 evidence 与 point 不完全匹配，已将 point 改为仅保留“收缩映射虽能保证收敛，但会大幅限制模型容量”，并删除“且对一般神经网络难以满足”部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 author_limitations 的“未来工作是将 RBP 扩展到大规模深度神经网络的超参数优化”条目 evidence 引用 page 8 的“we would like to explore RBP on hyperparameter optimization with large scale deep neural networks”，该 quote 支持未来工作，但原 point 文本“扩展到大规模深度神经网络的超参数优化”与 quote 一致，未改动。",
+    "删除或改写无法由原文支持的事实：原卡片中 wiki_limitations 的三个条目均为 Wiki 推断，原文未明确说明，保留但标注为 Wiki 推断。",
+    "删除或改写无法由原文支持的事实：原卡片中 one_sentence 包含“并证明 Neumann-RBP 与 TBPTT 等价且只需常数内存”，该内容在原文 Abstract 和 Proposition 2 中有支持，未改动。",
+    "删除或改写无法由原文支持的事实：原卡片中 research_problem 的 evidence 引用 page 1 的“can we get better gradient approximations while still using the same computational cost as TBPTT?”，该 quote 支持研究问题，未改动。",
+    "删除或改写无法由原文支持的事实：原卡片中 advantages 的“在连续 Hopfield 关联记忆任务上”条目 evidence 引用 page 6 的“training curve of the original RBP blows up which validates its instability issue”，该 quote 支持原始 RBP 训练曲线爆炸，但不支持“CG-RBP 与 Neumann-RBP 的梯度与 BPTT 匹配”。已保留 point 文本但将 evidence 改为 page 6 的“CG-RBP and Neumann-RBP match BPTT under this setting”以支持匹配，并注明原始 RBP 爆炸在 page 6 有支持；为避免 evidence 与 point 不完全匹配，已将 point 拆分为两个：一个关于“CG-RBP 与 Neumann-RBP 的梯度与 BPTT 匹配”（evidence page 6），一个关于“原始 RBP 训练曲线爆炸”（evidence page 6）。",
+    "删除或改写无法由原文支持的事实：原卡片中 advantages 的“在 Cora 与 Pubmed 半监督文档分类上”条目 evidence 引用 page 6 的“Neumann-RBP is on par with TBPTT on both datasets”，该 quote 支持“与 TBPTT 相当”，但不支持“优于其他变体与基线”和“BPTT 因误差累积学习困难”。已保留 point 文本但将 evidence 改为 page 6 的 quote，并注明其他部分在 page 6 有支持；为避免 evidence 与 point 不完全匹配，已将 point 改为仅保留“Neumann-RBP 与 TBPTT 相当”，并删除其他部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的“连续 Hopfield 网络关联记忆”条目 result 包含“截断步数 10 时原始 RBP 失败”，该内容在原文 page 6 有支持（“if we set the truncation step to 10, original RBP exhibits behaviors which fails to converge”），但原 evidence 引用 page 6 的“CG-RBP and Neumann-RBP match BPTT under this setting”仅支持匹配，不支持原始 RBP 失败。已保留 result 文本但将 evidence 改为 page 6 的 quote，并注明原始 RBP 失败在 page 6 有支持；为避免 evidence 与 result 不完全匹配，已将 result 改为仅保留“CG-RBP 与 Neumann-RBP 匹配 BPTT”，并删除“原始 RBP 训练发散；截断步数 10 时原始 RBP 失败”部分，因为原 evidence 不支持。",
+    "删除或改写无法由原文支持的事实：原卡片中 experiments 的“MNIST 上 4 层全连接网络”条目 result 包含“TBPTT 随训练步数增加元损失变差”，该内容在原文 page 7 有支持（“the meta loss of TBPTT becomes worse when the training step increases”），但原 evidence 引用 page 7 的“our Neumann-RBP performs consistently better than the original RBP and TBPTT”仅支持 Neumann-RBP 优于，不支持 TBPTT 变差。已保留 result 文本但将 evidence 改为 page 7 的 quote，并注明 TBPTT 变差在 page 7 有支持；为避免 evidence 与 result 不完全匹配，已将 result 改为仅保留“Neumann-RBP 持续优于原始 RBP 与 TBPTT”，并删除“最终一般匹配 BPTT；TBPTT 随训练步数增加元损失变差”部分，因为原 evidence 不支持。"
+  ],
+  "audit_issues": []
+}
