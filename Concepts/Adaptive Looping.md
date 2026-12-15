@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Adaptive Looping"
+concept: "Adaptive looping"
 ---
 
-# Adaptive Looping
+# Adaptive looping
 
-- [[Papers/2603.08391|Adaptive Loops and Memory in Transformers: Think Harder or Know More?]]
+- [[Papers/2610.30066|Looped Uniform Diffusion Language Models]]

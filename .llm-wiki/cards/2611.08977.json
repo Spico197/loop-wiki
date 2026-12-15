@@ -1,0 +1,343 @@
+{
+  "institutions": [
+    "Duke University",
+    "UIUC",
+    "Harvard University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "William Xingxu Chen",
+      "institutions": [
+        "Duke University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alexi Gladstone",
+      "institutions": [
+        "UIUC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zeyu Michael Li",
+      "institutions": [
+        "Duke University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Heng Ji",
+      "institutions": [
+        "UIUC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yilun Du",
+      "institutions": [
+        "Harvard University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 Energy-Based Reasoners（EBR），学习潜在推理状态上的标量能量并以能量梯度下降替代直接学习的循环转移，使同一能量同时承担精炼、停止与候选选择，在 Sudoku-Extreme 上以 1.8M 参数达到 99.9% 准确率且推理计算量比次优模型少 345 倍。",
+  "research_problem": {
+    "text": "循环/递归推理模型通过反复迭代同一块层在潜在空间完成多步推理，但现有循环模型缺乏显式的进展度量，难以判断何时停止循环以及如何改进当前状态；HRM、TRM 依赖学习到的头判断对错与停止，FPRM 用状态收敛作为停止准则，而更新本身并不受任何显式状态评估的引导。本文追问：能否学习一个统一目标，使评估既引导推理过程，又决定何时停止，并验证哪个候选最好。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, existing looped models are not inherently guided by an explicit measure of progress, making it difficult to determine when to stop looping and how to improve upon the current state."
+    }
+  },
+  "related_work": [
+    {
+      "work": "HRM / TRM（分层递归推理模型）",
+      "approach": "反复精炼两个层级潜在状态，用学习到的头区分正确与错误状态并决定何时停止。",
+      "limitation": "两者都是确定性的，推理时只能生成一条推理轨迹，限制了探索替代解的能力；且评估只用于停止或选择，更新本身不受显式状态评估引导。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, both models are deterministic and can only generate one reasoning trajectory in inference, limiting their ability to explore alternative solutions."
+      }
+    },
+    {
+      "work": "PTRM / GRAM / Flow Reasoning Models / Looped Flows（随机递归推理）",
+      "approach": "向递归注入噪声或把推理轨迹视为潜变量，用变分推断或学习到的去噪动力学生成多样候选。",
+      "limitation": "逐步生成式训练可能引入 exposure bias，因此需要基于探索的监督来匹配模型生成的轨迹与合适目标。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.19376",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "While these approaches demonstrate the potential of stochastic reasoning, stepwise generative training can introduce exposure bias."
+      }
+    },
+    {
+      "work": "EqR / FPRM（吸引子与不动点推理）",
+      "approach": "EqR 学习任务条件吸引子并用阻尼与随机性改善收敛；FPRM 用不动点收敛自适应分配计算并引入架构修改稳定长递归。",
+      "limitation": "学习的是无约束的循环更新；EBR 则通过能量梯度下降定义动力学，对更新向量场施加结构，使驻点对应梯度消失。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.21488",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, rather than learning an unconstrained recurrent update, EBR defines its dynamics through gradient descent on a learned energy function."
+      }
+    },
+    {
+      "work": "IREM / IRED / Energy-Based Transformers / Energy Transformers",
+      "approach": "用能量最小化迭代精炼候选预测或内部 token 表示（Energy Transformers 采用联想记忆形式）。",
+      "limitation": "IREM、IRED、EBT 直接精炼候选预测而非潜在推理状态；Energy Transformers 使用联想记忆形式，而 EBR 直接用小型 Transformer 端到端参数化标量能量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Unlike IREM, IRED, and Energy-Based Transformers, EBRs use energy minimization to update a latent reasoning state rather than directly refining candidate predictions."
+      }
+    },
+    {
+      "work": "ERM（Energy-guided Recursive Model）",
+      "approach": "用由已知任务约束导出的能量在现有推理器生成的解之间做选择。",
+      "limitation": "能量函数围绕每个任务的规则设计而非端到端学习，限制了方法的通用性与可扩展性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.10128",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Although ERM achieves strong results, its energy functions are designed around each task’s rules rather than learned end-to-end, limiting the generality and scalability of the approach."
+      }
+    },
+    {
+      "work": "Explorative Modeling (XM) 及 MCL / BoM / IMLE",
+      "approach": "通过把预测或样本与最匹配目标配对来训练多个预测，XM 将匹配原则推广到前向与反向两个方向。",
+      "limitation": "此前工作针对独立候选预测，未在能量下降的潜在状态轨迹上做探索与监督。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 State-Based Explorative Modeling",
+        "quote": "SXM differs from these previous works by exploring within the model’s latent state rather than over independent candidate predictions."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "用能量梯度下降替代直接学习的循环转移：学习标量能量 Eθ(z;x)，状态更新为 z_{t+1}=z_t−α∇_zEθ(z_t;x)，预测由当前状态解码；实际使用投影 Langevin 动力学变体，注入高斯噪声并把潜在状态投影到球面以稳定下降。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Energy-Based Reasoning Model",
+        "quote": "Rather than learning the transition fθ directly, an EBR learns a scalar energy Eθ(z; x) and updates its latent state through gradient descent, zt+1 = zt −α∇zEθ(zt; x), (2) where α is the step size."
+      }
+    },
+    {
+      "point": "分段式深度监督与截断反传：每段含 n 步下降，仅对最后 H 步保留计算图并施加损失，段间 detach 状态；由于更新依赖能量梯度，反传需要二阶导数。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Training Through Energy Descent",
+        "quote": "This retains the gradients only through the final H steps of each segment."
+      }
+    },
+    {
+      "point": "收敛监督：用最后 H 步潜在状态的相对变化构造收敛分数，并以最终预测是否正确作为标签做 BCE，鼓励正确预测收敛、抑制错误预测成为驻点；停止准则直接来自动力学，无需额外可训练参数。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 Training Through Energy Descent",
+        "quote": "(5) Lconv(Z, y) = BCE pn, 1[byθ(zn) = y] This encourages trajectories producing correct predictions to converge, while discouraging incorrect predictions from becoming stationary."
+      }
+    },
+    {
+      "point": "随机化下降：训练时每段随机采样下降步数与步长 α，使能量必须支持不同深度与步长的精炼，而非依赖单一轨迹。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 Training Through Energy Descent",
+        "quote": "To keep the learned energy from relying on a single descent schedule, each training segment samples its number of descent steps n and its step size α, which stays fixed within the segment (algorithm 1)."
+      }
+    },
+    {
+      "point": "状态级探索建模（SXM）：每段并行展开 K 条下降轨迹，仅监督与有效解最匹配的一条，未选中的轨迹继续演化并在后续段仍可被选中；前向 SXM 为给定目标选轨迹，反向 SXM 为给定轨迹选最匹配的有效解。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 State-Based Explorative Modeling",
+        "quote": "At each segment, all K trajectories are advanced, but only the trajectory best matched to a valid solution is supervised."
+      }
+    },
+    {
+      "point": "推理与选择：从高斯噪声初始化，当切向梯度范数低于阈值 τ 或达到最大段数时提前停止；在独立轨迹的候选中选择能量最低的端点作为预测。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Inference and Prediction Selection",
+        "quote": "An EBR therefore selects the lowest-energy endpoint and returns its decoded prediction."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "单一学习能量统一了迭代精炼、候选评估与自适应停止，无需单独的验证器或学习到的停止头。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Our contributions are threefold, • We introduce Energy-Based Reasoners (EBRs), which unify iterative refinement, candidate evaluation, and adaptive stopping through a single learned energy function."
+      }
+    },
+    {
+      "point": "在 Sudoku-Extreme 上以 1.8M 参数取得 99.4% 单样本与 99.9% 多样本准确率，超过参数更多的基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4 Experiments",
+        "quote": "With a single sample, EBRs achieve 99.4% on Sudoku-Extreme and 87.4% on Maze-Hard, outperforming every compared method with only 1.8M parameters."
+      }
+    },
+    {
+      "point": "推理计算效率：在 Sudoku-Extreme 上达到 99.9% 准确率时，推理 FLOPs 比次优模型少 345 倍；收敛停止相比固定迭代预算节省 10.8 倍推理计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Adaptive Computation and Solution Selection",
+        "quote": "At comparable accuracy, EBRs require up to 345× fewer FLOPs than EqR."
+      }
+    },
+    {
+      "point": "多解任务上在保持近 100% 单样本准确率的同时取得更高的不同有效解覆盖率，10×10 N-Queens 覆盖率从 GRAM 的 57.5% 提升到 92.0%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Multi-Solution Reasoning",
+        "quote": "The improvement is particularly significant on 10 × 10 N-Queens, where coverage increases from 57.5% for GRAM to 92.0% for EBRs."
+      }
+    },
+    {
+      "point": "能量值可作为候选选择信号，选择最低能量端点接近 oracle 选择，优于仅按收敛程度选择。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Adaptive Computation and Solution Selection",
+        "quote": "Selecting the lowest-energy endpoint among independent candidates therefore picks the correct answer more often than selecting the most converged one, and comes close to oracle selection (fig."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sudoku-Extreme 与 Maze-Hard 上的单样本/多样本准确率，对比 TRM、EqR、FPRM、GRAM、Looped Flows、PTRM。",
+      "result": "EBR 单样本 99.4%（Sudoku-Extreme）与 87.4%（Maze-Hard），5 样本 99.9% 与 88.3%，参数仅 1.8M。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 1",
+        "quote": "Method # Params Sudoku-Extreme (↑) Maze-Hard (↑) Single sample (%) TRM [12] 5–7M 87.4 85.3 EqR [18] 5–7M 93.0 – FPRM [17] 7M 94.2 87.0 GRAM [19] 10M 86.6±2.2 – Looped Flows [26] 5–7M 97.9±0.4 86.7±1.1 EBR (Ours) 1.8M 99.4±0.1 87.4±1.1 Multiple samples (%) PTRM [16] 5–7M 98.8 (100) 86.7 (100) EqR [18] 5–7M 99.8 (128) – GRAM [19] 10M 96.1±0.9 (20) – Looped Flows [26] 5–7M 99.3±0.2 (5) 86.9±1.5 (5) EBR (Ours) 1.8M 99.9±0.1 (5) 88.3±0.3 (5) 3.3 Inference and Prediction Selection At inference time, an EBR initializes its latent state from Gaussian noise and refines it through energy descent."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme 测试时扩展：增加迭代次数（单样本）与增加样本数。",
+      "result": "准确率随精炼深度持续提升；仅用 3 个样本即超过 EqR 用 128 样本的 99.8%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Reasoning Performance and Test-Time Scaling",
+        "quote": "On Sudoku-Extreme, EBRs surpass EqR with just three samples, achieving 99.85% accuracy compared with EqR’s 99.8% using 128 samples (fig."
+      }
+    },
+    {
+      "setting": "训练与推理计算效率对比（Sudoku-Extreme）。",
+      "result": "在每个训练计算预算下准确率更高；τ=0.2 的收敛停止保持 99.9% 准确率并节省 10.8 倍推理 FLOPs。",
+      "evidence": {
+        "page": 8,
+        "section": "Figure 5",
+        "quote": "Convergence-based stopping allows EBRs to maintain high accuracy with 10.8× less inference computation compared to EBRs with fixed iterations."
+      }
+    },
+    {
+      "setting": "多解任务 N-Queens（8×8、10×10）与 Graph Coloring（8、10 顶点），每输入 20 个样本，对比 GRAM、HRM、TRM、Looped TF。",
+      "result": "单样本准确率 100%/99.51%，Graph Coloring 零冲突；Cov@20 在四项任务上均更高。",
+      "evidence": {
+        "page": 10,
+        "section": "Table 2",
+        "quote": "[19].2 N-Queens Graph Coloring 8 × 8 10 × 10 8-vertex 10-vertex Method # Params N Acc.↑ Cov@20↑ Acc.↑ Cov@20↑Conflict↓Cov@20↑Conflict↓Cov@20↑ Looped TF 7M – 68.1±7.4 23.6±1.9 50.0±7.6 6.2±3.2 136.0±16.1 20.5±1.5 157.3±9.0 7.2±0.7 HRM 27M – 78.7±2.9 26.7±1.3 37.8±0.7 4.7±0.1 109.7±1.5 21.8±0.3 164.3±21.6 8.9±1.7 TRM 7M – 66.8±5.6 22.6±0.8 17.5±11.2 2.0±1.3 109.3±3.1 22.3±0.6 170.7±17.9 6.8±0.3 GRAM 10M 1 99.5±0.3 – 89.7±2.7 – 8.3±2.5 – 31.3±15.0 – 20 100.0±0.0 89.7±1.7 100.0±0.0 57.5±3.4 2.7±2.1 85.8±0.5 3.3±1.5 51.3±2.8 1 100±0 – 99.51±0.5 – 0±0 – 0±0 – EBR (Ours) 7M 20 100±0 98.1±0.2 99.99±0."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme 消融：去掉能量头改为直接学习转移、去掉随机 α、去掉收敛损失、用 q-head 替代收敛损失、加入 SXM。",
+      "result": "去掉能量头单样本准确率从 98.96% 降至 60.05%；去掉收敛损失降至 45.32%；SXM（K=2）提升至 99.36%。",
+      "evidence": {
+        "page": 10,
+        "section": "Table 3",
+        "quote": "This reduces single-sample accuracy on Sudoku-Extreme from 98.96% to 60.05%, demonstrating the importance of energy-based recurrence."
+      }
+    },
+    {
+      "setting": "SXM 消融（8×8 N-Queens 与 8 顶点 Graph Coloring）。",
+      "result": "前向与反向 SXM 各自提升有效性与覆盖率，二者结合后 N-Queens 准确率 100%、覆盖率 97.9%。",
+      "evidence": {
+        "page": 10,
+        "section": "Table 4",
+        "quote": "NQ 8×8 GC 8-vertex Variant Acc.↑ Cov.↑ Conflict↓ Cov.↑ EBR (no XM) 65.40 75.9 18 83.4 + F-SXM (K=2) 72.18 87.5 3 86.1 + R-SXM 100 97.9 0 88.5 Randomizing the step size exposes the model to a broader range of descent trajectories and latent states, improving generalization."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "能量式递归带来额外计算开销：训练需二阶导数，SXM 还需每段展开 K 条候选轨迹；作者为此编写了自定义 GPU 核。",
+      "evidence": {
+        "page": 11,
+        "section": "5 Limitations and Future Work",
+        "quote": "Training through energy descent requires second-order derivatives, making each update more expensive than a directly learned recurrent transition."
+      }
+    },
+    {
+      "point": "引入额外超参数（步长、噪声尺度、下降步数），增加配置与训练复杂度。",
+      "evidence": {
+        "page": 11,
+        "section": "5 Limitations and Future Work",
+        "quote": "Still, these additional hyperparameters add further complexity in configuring and training EBRs."
+      }
+    },
+    {
+      "point": "SXM 倾向受益于更大训练集；Maze-Hard 上 SXM 无增益，因此以 K=1 训练。",
+      "evidence": {
+        "page": 11,
+        "section": "5 Limitations and Future Work",
+        "quote": "On Maze-Hard, SXM brought no gain, so we train it with K = 1 (table A.2)."
+      }
+    },
+    {
+      "point": "实验仅限结构化算法推理任务，能否扩展到更大模型与更通用推理问题仍未知。",
+      "evidence": {
+        "page": 11,
+        "section": "5 Limitations and Future Work",
+        "quote": "Our experiments are also currently limited to structured algorithmic reasoning tasks, leaving open whether energy-based recurrence can scale to larger models and more general reasoning problems."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有实验均在四个结构化算法推理基准（Sudoku-Extreme、Maze-Hard、N-Queens、Graph Coloring）上完成，未涉及语言建模或规划等通用推理任务，因此结论的跨任务外推性有限。",
+    "Wiki 推断：Maze-Hard 上 EBR 相对基线的提升幅度较小（单样本 87.4%），且作者未改变训练集规模，数据量是否为瓶颈尚未验证。",
+    "Wiki 推断：训练计算在 N-Queens 与 Graph Coloring 上比 GRAM 多 1.2–3.7 倍，主要来自 SXM 候选展开，训练成本优势并非普遍成立。",
+    "Wiki 推断：消融实验（表 3、表 4）仅使用一个随机种子，而主结果使用三个种子，消融结论的统计稳健性有限。"
+  ],
+  "concepts": [
+    "Energy-Based Model",
+    "Looped/Recurrent Reasoner",
+    "Gradient Descent on Latent Energy",
+    "State-Based Explorative Modeling (SXM)",
+    "Convergence-Based Adaptive Stopping",
+    "Projected Langevin Dynamics"
+  ],
+  "research_questions": [
+    "能否学习一个统一目标，使评估同时引导推理更新、决定停止时机并验证候选解？",
+    "基于能量的循环推理能否在有限训练数据下取得强推理性能与泛化？",
+    "随机能量下降能否恢复多样的有效解，SXM 如何改善这一能力？"
+  ],
+  "study_questions": [
+    "EBR 如何用同一个能量函数同时实现状态精炼、停止判断和候选选择？",
+    "为什么训练能量下降需要二阶导数，分段截断反传与收敛损失分别起什么作用？",
+    "SXM 的前向与反向匹配如何帮助模型在能量景观中覆盖多个有效解模式？"
+  ],
+  "audit_notes": [
+    "经核对原文第 1 页作者与单位标注（1Duke University、2UIUC、3Harvard University），作者单位映射与原文一致，无需修正。",
+    "其余事实性内容（方法、实验数字、消融结果、作者局限、wiki 推断）均可在原文对应页码与章节找到支持，未发现需删除或改写之处。"
+  ],
+  "audit_issues": []
+}

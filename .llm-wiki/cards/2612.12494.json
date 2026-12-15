@@ -1,0 +1,281 @@
+{
+  "institutions": [
+    "Horizon Robotics",
+    "IAI, Hefei Comprehensive National Science Center"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zequn Chen",
+      "institutions": [
+        "Horizon Robotics"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhengyu Zou",
+      "institutions": [
+        "Horizon Robotics"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiangyu Sun",
+      "institutions": [
+        "Horizon Robotics"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Liu Liu",
+      "institutions": [
+        "Horizon Robotics"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dingwen Zhang",
+      "institutions": [
+        "IAI, Hefei Comprehensive National Science Center"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhizhong Su",
+      "institutions": [
+        "Horizon Robotics"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoFT 用两个各自跨迭代共享权重的循环 Transformer 分别做时间窗口特征聚合与相机状态反馈精化，在 514.5M 参数下于 SpatialBench 等视频重建基准上取得领先的深度、位姿与轨迹精度。",
+  "research_problem": {
+    "text": "现有几何基础模型把多张图像当作无序集合处理，在视频上依赖视觉特征建立跨帧对应而不显式利用时间顺序；本文聚焦连续视频重建，设计能利用时间连续性且参数高效的架构。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "When applied to video, however, it relies on visual features to establish correspondences across frames without explicitly using their temporal order."
+    }
+  },
+  "related_work": [
+    {
+      "work": "VGGT / π3 / DA3 / VGGT-Ω 等几何基础模型",
+      "approach": "把多视图作为集合，跨 ViT 层聚合特征并跨视图匹配视觉特征，支持任意顺序输入。",
+      "limitation": "应用于视频时未显式利用帧的时间顺序，仅靠视觉特征建立跨帧对应。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "arXiv:2612.12494v1 [cs.CV] 8 Dec 2026 Existing GFMs [10, 48, 60, 100, 101, 106] often treat multiple images as a set and recover scene geometry by aggregating features across vision transformer layers and matching visual features across views."
+      }
+    },
+    {
+      "work": "4RC / D4RT 等 3D 点跟踪方法",
+      "approach": "将场景重建与逐点 3D 轨迹估计结合，编码视频后按查询帧与目标时间预测点位置。",
+      "limitation": "在相机位姿估计与稠密点云重建上仍落后于领先的几何基础模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "evaluation, representative tracking-oriented models such as 4RC [63] still fall behind leading GFMs in camera pose estimation and dense point cloud reconstruction."
+      }
+    },
+    {
+      "work": "DVLT / Solv3R 等循环 Transformer 重建方法",
+      "approach": "重复应用共享 Transformer 块，在多视图特征上迭代精化重建，推理时可改变精化步数。",
+      "limitation": "原文未明确说明其不足；LoFT 在此基础上进一步引入显式相机状态反馈与时间局部-全局注意力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.30215",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "DVLT [10] and Solv3R [48] have applied this design to multi-view 3D reconstruction, showing that a shared block can effectively refine a reconstruction over multiple iterations."
+      }
+    },
+    {
+      "work": "Bundle Adjustment / DROID-SLAM 等显式几何精化",
+      "approach": "通过最小化重投影误差或可微稠密 BA 层迭代更新相机参数与深度。",
+      "limitation": "原文未明确说明其不足；LoFT 将显式相机状态与共享视觉精化结合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Classical bundle adjustment [94] jointly refines camera parameters and 3D points by minimizing reprojection error."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "两阶段循环架构：LB1 聚合跨帧视觉特征，LB2 精化相机；每个循环在迭代间复用各自的帧内与跨帧 Transformer 块，总参数 514.5M（共享权重只计一次）。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Two-stage Looped Architecture",
+        "quote": "Each loop reuses its own pair of within-frame and cross-frame transformer blocks at every iteration, using hidden width 1024, 16 attention heads, and an MLP expansion factor of four, for a total of 514.5M parameters when counting shared weights once."
+      }
+    },
+    {
+      "point": "LB1 的四个局部步按半径倍增扩大时间窗口（aℓ=2^(ℓ−1)a0，Wℓ=2aℓ+1），并与全片段注意力交替，利用时间连续性先验。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 Temporal Local–Global Interaction",
+        "quote": "On its four local steps ℓ∈{1, 2, 3, 4} (iterations 1, 3, 5, 7), LB1 expands its temporal windows by progressively doubling the temporal radius from a single integer initial radius a0 ≥1: at local step ℓ, queries from frame i attend to all patch and register tokens in frames j ∈{1, ."
+      }
+    },
+    {
+      "point": "LB2 每步预测每帧绝对位姿与视场角，并以阻尼系数 αk 在 SE(3) 与对数 FoV 空间更新相机状态，再编码为新的相机 token 反馈到下一步特征更新。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Explicit Camera-state Feedback",
+        "quote": "For k < L, we update the pose by moving a fraction αk of the way toward the prediction in SE(3)."
+      }
+    },
+    {
+      "point": "推理时可按片段长度对数缩放初始窗口半径 a0(N)，无需重训即可在长片段上抑制轨迹漂移。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Temporal Local–Global Interaction",
+        "quote": "At inference on longer clips, we can therefore either keep a0 = 1 or scale a0 logarithmically with clip length N relative to Ntrain without retraining: \u0013\u0019 \u0013 \u0012\u0018 \u0012 2N , (4) , 1, amax a0(N) = clamp log2 Ntrain which retains a0 = 1 for N ≤Ntrain = 64 and increments a0 by one at each power-of-two multiple (N > 64, 128, 256, 512) up to a cap amax (amax = 5 by default; Section 4.3)."
+      }
+    },
+    {
+      "point": "训练分两阶段：Phase 1 用 42 个数据源、全全局注意力；Phase 2 用 80 个公开数据源、启用局部-全局注意力并采样 LB2 迭代数 L∈{6,8,10}，对每步相机预测直接监督。",
+      "evidence": {
+        "page": 6,
+        "section": "3.5 Training",
+        "quote": "Phase 1 uses 42 of these sources, and phase 2 trains on all 80; for datasets with official evaluation splits, only designated training splits enter training."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 SpatialBench Continuous 上 AbsRel 0.0734，优于重训 VGGT-Ω 的 0.1136；在四个评测上取得最佳深度精度与 AUC@30。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Main Reconstruction Results",
+        "quote": "Even with fixed a0 = 1, LoFT achieves the best depth accuracy (AbsRel, δ1.03) and AUC@30 on all four evaluations and the highest baseline AUC@3 on ClassicBench, VRBench, and Pooled (within 0.0041 of Solv3R on SpatialBench Continuous)."
+      }
+    },
+    {
+      "point": "自适应 a0(N) 在同一 checkpoint 上取得 SpatialBench Continuous、VRBench 与 Pooled 的最低 ATE，并降低长时程漂移。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Main Reconstruction Results",
+        "quote": "(4); Section 4.3) achieves the lowest ATE on SpatialBench Continuous (0.1927), VRBench (0.2107), and Pooled (0.2585 vs."
+      }
+    },
+    {
+      "point": "参数仅 514.5M，不到 VGGT-Ω 与 VGGT 的一半；512×512 下比 Public VGGT-Ω 在 100 帧快 27.7%、500 帧快 34.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "4.4 Inference Efficiency",
+        "quote": "At matched 512 × 512 resolution, LoFT (default, a0 = 1) is 27.7% faster than Public VGGT-Ωat 100 frames and 34.2% faster at 500 frames (and ∼32% faster than DVLT and Solv3R), while DA3-Giant and 4RC run out of memory past 440 frames."
+      }
+    },
+    {
+      "point": "显式相机反馈与逐步监督显著提升指标：AbsRel 从 0.1093 降至 0.0864，AUC@3 从 0.1082 升至 0.1533。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Ablation Studies and Analysis",
+        "quote": "Moving to LoFT base—supervising every camera readout and re-encoding damped SE(3)/FoV updates—improves all five metrics, cutting AbsRel from 0.1093 to 0.0864 and lifting AUC@3 from 0.1082 to 0.1533."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "SpatialBench Continuous（98 序列）与 ClassicBench（169 序列），对比 MapAnything、VGGT、4RC、π3、DA3-Giant、DVLT、Solv3R、重训 VGGT-Ω 等。",
+      "result": "LoFT（默认 a0=1）AbsRel 0.0734、δ1.03 0.6765、AUC@30 0.8342；自适应 a0(N) 的 ATE 0.1927 为最低。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 2",
+        "quote": "Method SpatialBench Continuous ClassicBench AbsRel ↓ δ1.03 ↑ AUC@3 ↑AUC@30 ↑ ATE ↓ AbsRel ↓ δ1.03 ↑ AUC@3 ↑AUC@30 ↑ ATE ↓ MapAnything [44] 0.1772 0.2854 0.1710 0.5808 1.8061 0.1739 0.3522 0.1171 0.5539 3.7913 VGGT [100] 0.1552 0.4617 0.3776 0.6806 0.4108 0.1713 0.3770 0.2300 0.6599 0.9471 4RC [63] 0.1073 0.5494 0.3696 0.7207 0.8225 0.1852 0.4532 0.2706 0.7004 1.3776 π3 [106] 0.1019 0.5217 0.3591 0.7538 0.3680 0.1536 0.4856 0.2499 0.6795 1.0273 DA3-Giant [60] 0.1033 0.5359 0.4328 0.7670 0.7690 0.1566 0.4690 0.2758 0.6999 0.8492 DVLT [10] 0.1452 0.5200 0.4587 0.7930 0.1987 0.1599 0.4638 0.2877 0"
+      }
+    },
+    {
+      "setting": "VRBench（207 序列）与 Pooled（357 唯一连续序列）。",
+      "result": "自适应 a0(N) 在 Pooled 上所有指标排名第一，ATE 0.2585 优于 DVLT 的 0.2788。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Main Reconstruction Results",
+        "quote": "0.3381), and improves δ1.03, AUC@3, and AUC@30 across all four benchmarks—ranking first among all baselines on every Pooled metric."
+      }
+    },
+    {
+      "setting": "SpatialBench Full 上 100K 步受控消融，逐步加入相机增强、循环深度采样与局部-全局注意力。",
+      "result": "三者结合达到 AUC@3 0.2313、AUC@30 0.7056、AbsRel 0.0860。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Ablation Studies and Analysis",
+        "quote": "Combining all three reaches 0.2313 AUC@3, 0.7056 AUC@30, and 0.0860 AbsRel."
+      }
+    },
+    {
+      "setting": "单张 NVIDIA RTX PRO 5000 上 100/500 帧推理成本对比。",
+      "result": "LoFT 514.5M 参数，500 帧峰值显存 39.39 GiB、延迟 74.51 s；DA3-Giant 与 4RC 在 500 帧 OOM。",
+      "evidence": {
+        "page": 12,
+        "section": "Table 6",
+        "quote": "(PFLOPs) MapAnything [44] 1,228.5 518 1,369 16.14 7.67 1.32 62.28 130.02 25.05 VGGT [100] 1,256.5 518 1,369 13.08 12.52 2.17 48.13 239.98 47.98 4RC [63] 1,520.1 504 1,296 21.64 11.42 1.85 OOM π3 [106] 958.7 504 1,296 8.62 8.65 1.54 28.76 163.67 32.64 DA3-Giant [60] 1,355.7 504 1,296 20.94 11.40 1.84 OOM DVLT [10] 117.1 504 1,296 9.72 5.78 0.95 22.35 109.34 21.38 Solv3R [48] 117.4 504 1,296 4.45 5.97 0.95 20.49 110.16 21.39 Retrained VGGT-Ω[101] 1,143.8 416 676 9.27 3.47 0.51 29.25 52.46 10.03 Public VGGT-Ω[101] 1,143.8 512 1,024 11.79 6.58 1.06 41.86 113.30 22.15 LoFT (default, a0 = 1) 514.5 5"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "前景主导运动：当运动物体几乎占满画面、背景可见很少时，仅凭视觉线索无法分离物体运动与相机运动。",
+      "evidence": {
+        "page": 13,
+        "section": "4.5 Discussion and Limitations",
+        "quote": "Several limitations point to natural extensions: (1) Foreground-dominated motion: when a moving object fills nearly the entire frame with little visible background, visual cues alone cannot separate object and camera motion."
+      }
+    },
+    {
+      "point": "LB2 使用确定性阻尼调度 αk 且仅在最后解码一次深度，未将中间深度状态反馈进 LB2。",
+      "evidence": {
+        "page": 13,
+        "section": "4.5 Discussion and Limitations",
+        "quote": "(2) Learned feedback and dense recurrence: LB2 uses a deterministic damping schedule αk and decodes depth once at the end; predicting adaptive step sizes or feeding intermediate depth states into LB2 could tighten geometric coupling at addi- tional compute cost."
+      }
+    },
+    {
+      "point": "长时程窗口训练：在千帧序列上使用大 a0 会增加激活显存，直接训练更长片段是后续方向。",
+      "evidence": {
+        "page": 13,
+        "section": "4.5 Discussion and Limitations",
+        "quote": "(3) Long-horizon window training: while a0(N) scales a 64-frame-trained checkpoint to 1,000-frame clips at inference, large a0 on thousand-frame sequences increases activation memory; training directly on longer clips with randomized a0 is a natural next step."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：模型设计依赖输入帧的时间顺序，原文明确不要求处理任意顺序视图，因此对无序多视图集合的适用性有限。",
+    "Wiki 推断：全局注意力步仍保留对片段长度的二次依赖，超长片段的计算与显存开销未被消除。",
+    "Wiki 推断：训练数据全部来自 80 个公开数据源，未使用内部数据，其泛化到未覆盖场景类型的表现未在原文中验证。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Video Geometry Reconstruction",
+    "Camera-state Feedback",
+    "Temporal Local–Global Attention",
+    "Weight Sharing",
+    "Adaptive Window Radius"
+  ],
+  "research_questions": [
+    "如何在不显式建模时间顺序的前提下，让几何基础模型利用视频的时间连续性？",
+    "共享权重的循环 Transformer 能否在较少参数下同时精化视觉特征与相机估计？",
+    "推理时按片段长度缩放局部窗口半径能否抑制长时程轨迹漂移？"
+  ],
+  "study_questions": [
+    "LoFT 的两个循环各自负责什么，为什么它们要分别共享权重而不是共享同一组权重？",
+    "显式相机状态反馈中的阻尼更新 αk 起什么作用，消融实验如何证明其必要性？",
+    "自适应窗口半径 a0(N) 为什么能在不重训的情况下改善长片段轨迹精度，又为何会损害短而稀疏的片段？"
+  ],
+  "audit_notes": [
+    "experiments[1].evidence 的 quote 未能在第 9 页验证（该句实际位于第 8 页 4.2 Main Reconstruction Results），已改为第 8 页可验证的原文短句。",
+    "其余字段（作者单位映射、方法、优势、实验数值、局限与概念）均与原文一致，未作改动。"
+  ],
+  "audit_issues": []
+}

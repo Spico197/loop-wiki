@@ -9,3 +9,4 @@ concept: "Residual Scaling"
 - [[Papers/2607.13491|DeepLoop: Depth Scaling for Looped Transformers]]
 - [[Papers/2609.36108|LoopICL: Looping a single transformer block to solve tabular tasks]]
 - [[Papers/2610.01153|Looping Beyond Twice: A Scalable Recipe for Looped Mixture-of-Experts]]
+- [[Papers/2611.34821|LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?]]

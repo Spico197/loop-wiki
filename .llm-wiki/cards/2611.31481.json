@@ -1,0 +1,275 @@
+{
+  "institutions": [
+    "University of Virginia"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Tianyi Zhao",
+      "institutions": [
+        "University of Virginia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ke Wan",
+      "institutions": [
+        "University of Virginia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chen Chen",
+      "institutions": [
+        "University of Virginia"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "SwiftLoop 通过基于事后监督学习的位置级冻结策略，在循环 Transformer 中自适应地停止对已稳定位置的细化，同时保留其 K/V 供注意力使用，从而在几乎不损失准确率的情况下大幅减少循环计算。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复应用共享模块进行隐式链式推理，但现有循环推理器通常采用固定深度循环，每次迭代更新所有潜在位置，在无需进一步细化时产生冗余计算；推理时既不知道每个实例需要多少循环，也不知道哪些潜在槽位仍能从更新中受益。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, existing looped reason- ers typically employ fixed-depth recurrence, updating all latent positions at every iteration and incurring redundancy when further refine- ment is unnecessary."
+    }
+  },
+  "related_work": [
+    {
+      "work": "LOTUS (Fan et al., 2026)",
+      "approach": "在循环 Transformer 架构上迭代细化并行潜在槽位工作区，训练时使用显式 CoT 步骤的 token 级监督。",
+      "limitation": "采用固定推理策略：每个实例执行相同数量的循环，每个潜在槽位在每次迭代都被更新，无论是否需要进一步细化，造成冗余计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.31779",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Despite effectiveness, it employs a fixed inference strategy: every instance executes the same number of loops, and every latent slot is updated at each iteration, regardless of whether fur- ther refinement is necessary, incurring redundant computation (Figure 1a,b)."
+      }
+    },
+    {
+      "work": "FlashLoop (Yang and Liu, 2026)",
+      "approach": "基于隐藏状态变化分配循环计算，优先保留更新幅度最大的位置。",
+      "limitation": "在 LOTUS 上保留几乎全部循环计算（5.86–6.00 循环），节省有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.29812",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results on Implicit Reasoning",
+        "quote": "FlashLoop, SureLock, and the Huginn KL exit retain nearly all recurrent com- putation, while CALM and GCEE achieve lim- ited savings on the 3B models."
+      }
+    },
+    {
+      "work": "CALM (Schuster et al., 2022) 与 GCEE (Gu et al., 2026)",
+      "approach": "利用隐藏状态收敛性（连续表示余弦相似度、更新幅度与方向稳定性）进行自适应早退。",
+      "limitation": "在 3B 模型上节省有限；且局部 K/V 稳定性不一定意味着未来可复用，58% 低于阈值的槽位–循环观测随后漂移超过阈值。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "3 Empirical Analysis of Recurrent Computation",
+        "quote": "However, local K/V stability does not necessarily imply future reusability: 58% of slot–loop obser- vations exhibiting below-threshold inter-iteration K/V changes subsequently drift beyond ϵ = 0.45 (Figure 1c)."
+      }
+    },
+    {
+      "work": "H2O (Zhang et al., 2023) 与 LazyLLM (Fu et al., 2024)",
+      "approach": "基于注意力重要性选择需要继续计算的位置。",
+      "limitation": "在 LOTUS-1B 上较有竞争力（2.75–2.95 循环），但在 3B 模型上仍需执行 5.40–5.80 循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results on Implicit Reasoning",
+        "quote": "Attention-based methods H2O and LazyLLM are more compet- itive on LOTUS-1B, requiring 2.75–2.95 loops, but still execute 5.40–5.80 loops on the 3B mod- els."
+      }
+    },
+    {
+      "work": "SureLock (Oba et al., 2026) 与 Huginn KL exit (Geiping et al., 2025)",
+      "approach": "利用输出分布稳定性（KL 散度）判断是否停止计算。",
+      "limitation": "保留几乎全部循环计算，在 Huginn 上准确率损失可达 1.45 个百分点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Generalization to Recurrent Prompt Prefilling",
+        "quote": "FlashLoop and the Huginn KL exit require 18.13–20.23 steps, with accuracy losses reaching 1.45 points."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "位置级冻结：冻结位置 i 后停止其后续状态更新，但保留各层 K/V 缓存，活跃位置在后续迭代中仍可通过注意力访问这些 K/V。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Problem Formulation",
+        "quote": ", R} halts its subse- quent state updates while preserving its layer-wise K/V cache."
+      }
+    },
+    {
+      "point": "在线冻结策略：每轮循环后，将当前位置隐藏状态与最近一次循环更新拼接为特征，由轻量预测器输出冻结分数，超过阈值 λ 的位置被冻结。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1 Online Freezing Policy",
+        "quote": "A lightweight predictor gϕ maps z(t) i to a freezing score s(t) i , with higher scores favoring freezing over continued refinement."
+      }
+    },
+    {
+      "point": "事后引导监督：冻结判据依赖未来循环计算，SwiftLoop 在校准集上从完整循环轨迹离线构造监督信号，推理时仅依据当前隐藏状态做决策。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Hindsight-Guided Policy Learning",
+        "quote": "SwiftLoop bridges this gap through hindsight-guided learning: supervision is derived offline from full recurrent computation trajectories on calibration sets, enabling online freezing deci- sions based solely on current hidden states at infer- ence."
+      }
+    },
+    {
+      "point": "两种互补判据：内部表示层面的 K/V 可复用性（后续循环中最大 K/V 偏差）与输出层面的功能影响（冻结对最终 logit margin 的影响）。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Problem Formulation",
+        "quote": "We consider two criteria for adaptive freezing at different levels: K/V reusabil- ity at the internal representation level, and func- tional impact at the output level."
+      }
+    },
+    {
+      "point": "联合路径积分梯度归因：沿 K/V 插值路径用中点求积估计每个位置对输出 margin 的贡献，单次反向传播即可为所有位置归因，避免逐位置反事实 rollout。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Hindsight-Guided Policy Learning",
+        "quote": "Each step computes gradients for all positions in a single backward pass, enabling effi- cient functional-impact estimation compared with position-wise counterfactual rollouts while captur- ing interactions along the joint freezing path."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在全部 12 个模型–基准组合上，SwiftLoop 所需循环数少于所有自适应基线，且 11 个设置中准确率与稠密推理差距在 0.5 个百分点以内。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 Main Results on Implicit Reasoning",
+        "quote": "Across all 12 model–benchmark pairs, SwiftLoop requires fewer loops than every adaptive baseline, Selective refinement improves the accu- racy–efficiency trade-off."
+      }
+    },
+    {
+      "point": "在 CODI 风格 LOTUS-1B 上，SwiftLoop (impact, IG) 以每潜在位置 1.80 次循环达到 58.83% 准确率，减少约 70% 循环计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 Main Results on Implicit Reasoning",
+        "quote": "On CODI-style LOTUS- 1B, SwiftLoop (impact, IG) achieves 58.83% accuracy with only 1.80 loops per latent, reducing recurrent computation by 70%."
+      }
+    },
+    {
+      "point": "在 Huginn-3.5B 的循环提示预填充上，K/V 可复用性监督将平均循环步数从 32 降至 12.36–14.07（减少 56–61%），准确率与完整循环差距在 0.17 个百分点以内。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Generalization to Recurrent Prompt Prefilling",
+        "quote": "reducing the average recurrent steps from 32 to 12.36–14.07, a 56–61% reduction. Across all three benchmarks, accuracy remains within 0.17 percentage points of full recurrence."
+      }
+    },
+    {
+      "point": "端到端实测加速：IG 监督的 SwiftLoop 在 LOTUS-1B 上于 GSM8K、SVAMP、MultiArith 分别取得 1.76×、2.26×、2.48× 加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.5 Wall-Clock Speedup",
+        "quote": "For implicit reasoning, IG- supervised SwiftLoop achieves 1.76×, 2.26×, and 2.48× speedups on LOTUS-1B across GSM8K, SVAMP, and MultiArith, respectively."
+      }
+    },
+    {
+      "point": "学习到的冻结预测器优于回顾式状态变化信号：可复用性预测器 AUC 为 0.91–0.97，而局部 K/V 与隐藏状态变化仅为 0.69–0.84。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 16,
+        "section": "D.1 Predictor Fit on Held-Out Samples",
+        "quote": "D Additional Analyses D.1 Predictor Fit on Held-Out Samples achieve AUCs of 0.91–0.97, compared with 0.69– 0.84 for local K/V and hidden-state changes."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "隐式推理：三个 LOTUS 配置（CODI 风格 LOTUS-1B、CODI 风格 LOTUS-3B、Coconut 风格 LOTUS-3B），在 GSM8K、SVAMP、MultiArith、GSM-Hard 上对比固定深度与 FlashLoop、H2O、LazyLLM、CALM、GCEE、SureLock、Huginn KL exit 等自适应基线。",
+      "result": "SwiftLoop 在所有 12 个模型–基准组合上循环数最少，11 个设置准确率差距在 0.5 个百分点以内；在可比 FLOPs 下，三个模型在 GSM8K 上分别比固定循环推理高 9.1、4.4、1.5 个准确率点。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results on Implicit Reasoning",
+        "quote": "At comparable FLOPs, it also outperforms fixed-loop inference by 9.1, 4.4, and 1.5 accuracy points on GSM8K across the three models, respectively."
+      }
+    },
+    {
+      "setting": "循环提示预填充：Ouro-1.4B（4 步）与 Huginn-3.5B（32 步），在 WinoGrande、ARC-Challenge、HellaSwag 上评估。",
+      "result": "Ouro 上 IG 监督仅需每上下文 token 2.01–2.23 步；Huginn 上 K/V 可复用性将 32 步降至 12.36–14.07 步，准确率差距在 0.17 个百分点以内。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Generalization to Recurrent Prompt Prefilling",
+        "quote": "On Ouro-1.4B, integrated-gradient supervision achieves the most favorable accuracy–computation trade-off, requiring only 2.01–2.23 steps per con- text token."
+      }
+    },
+    {
+      "setting": "端到端墙钟时间测量（单张 A100 80GB，batch size 256 等配置）。",
+      "result": "隐式推理上 LOTUS-1B 加速 1.76–2.48×，两个 LOTUS-3B 模型加速 1.07–1.50×；提示预填充上 Ouro 加速 1.43–1.86×，Huginn 加速 1.46–1.82×。",
+      "evidence": {
+        "page": 8,
+        "section": "5.5 Wall-Clock Speedup",
+        "quote": "5.4 Inference-Time Adaptive Computation also accelerates recurrent prompt prefilling, achiev- ing 1.43–1.86× speedups with functional-impact supervision on Ouro and 1.46–1.82× with K/V reusability on Huginn."
+      }
+    },
+    {
+      "setting": "与预算匹配的随机冻结对比。",
+      "result": "SwiftLoop 在 LOTUS-1B 上比随机冻结高 3.6–20.0 个准确率点，在两个 LOTUS-3B 配置上也有持续优势。",
+      "evidence": {
+        "page": 18,
+        "section": "E.2 Comparison with Random Freezing",
+        "quote": "IG Ouro-1.4B WinoGrande 27.8 24.9 19.4 ARC-C 402.1 257.1 247.7 HellaSwag 322.4 212.1 173.3 Huginn-3.5B Table 12 shows that SwiftLoop improves accu- racy over random freezing by 3.6–20.0 percentage points on LOTUS-1B across reasoning benchmarks."
+      }
+    },
+    {
+      "setting": "统一校准下的基线对比（在相同验证集上重新校准 FlashLoop、CALM、GCEE、SureLock、Huginn KL exit）。",
+      "result": "在全部 12 个模型–基准设置中，SwiftLoop 仍取得比重新校准的自适应基线更大的循环计算节省，同时保持有竞争力的准确率。",
+      "evidence": {
+        "page": 18,
+        "section": "E.1 Unified Baseline Calibration",
+        "quote": "Across all 12 model–benchmark settings, SwiftLoop achieves greater recurrent computation savings than the recalibrated adaptive baselines, while preserving competitive accuracy."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "原文未明确说明作者承认的局限。",
+      "evidence": {
+        "page": 9,
+        "section": "7 Conclusion",
+        "quote": "Yuntian Deng, Kiran Prasad, Roland Fernandez, Paul We present SWIFTLOOP, a hindsight-guided frame- work for selective refinement in looped Transform- ers."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：冻结阈值在 LOTUS 上使用与预测器拟合相同的 500 个 GSM8K 验证问题选择，阈值选择与预测器拟合共享数据，可能使报告的操作点偏乐观。",
+    "Wiki 推断：预测器按模型和任务分别拟合，且需要离线收集完整循环轨迹构造监督信号，迁移到新模型或新任务时需要额外的校准数据与拟合流程。",
+    "Wiki 推断：K/V 可复用性与功能影响两种判据在不同模型上表现不一致（Ouro 上可复用性在 WinoGrande 下降 1.18 点，Huginn 上可复用性更优），选择哪种监督需要按模型调参。",
+    "Wiki 推断：实验仅覆盖数学推理与常识/科学问答基准，未涉及代码生成、长链推理等更广泛任务。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Implicit Chain-of-Thought",
+    "Position-wise Freezing",
+    "K/V Reusability",
+    "Functional Impact",
+    "Hindsight-guided Supervision"
+  ],
+  "research_questions": [
+    "如何在循环 Transformer 的推理阶段自适应地决定每个位置何时停止进一步细化，同时不损害预测性能？",
+    "内部表示层面的 K/V 可复用性与输出层面的功能影响，哪种判据更适合指导位置级冻结？",
+    "位置级选择性冻结能否从隐式推理的潜在槽位推广到通用循环模型的提示预填充？"
+  ],
+  "study_questions": [
+    "SwiftLoop 中“位置级冻结”与“保留 K/V 缓存”分别解决了什么问题？为什么冻结后仍需保留 K/V？",
+    "为什么局部 K/V 稳定性不能直接作为冻结依据？论文用哪些经验分析说明了这一点？",
+    "K/V 可复用性与功能影响两种监督信号在 LOTUS 与 Ouro/Huginn 上的表现有何差异？如何解释这种差异？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（三位作者均标注 University of Virginia），未作修改。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 的页码、章节与引文均与原文对应。",
+    "未增加原文外的信息。"
+  ],
+  "audit_issues": []
+}

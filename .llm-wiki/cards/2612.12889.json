@@ -1,0 +1,306 @@
+{
+  "institutions": [
+    "Department of Engineering Science, University of Oxford"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Quentin Guilhot",
+      "institutions": [
+        "Department of Engineering Science, University of Oxford"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hugh Blayney",
+      "institutions": [
+        "Department of Engineering Science, University of Oxford"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiaowen Dong",
+      "institutions": [
+        "Department of Engineering Science, University of Oxford"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "循环 Transformer 只有在每个操作数位于固定偏移时才能外推；一旦必须从输入中推断操作数位置，增加迭代、模型规模、位置编码或使用 3.5B 预训练循环模型都无法弥补，而向冻结模型提供真实操作数位置可修复扫描任务上的外推，并在训练外一个深度上修复树任务的大部分失败。",
+  "research_problem": {
+    "text": "组合泛化要求在新组合中复用熟悉操作。对依赖关系构成 DAG 的计算，这既包括定位每个操作的操作数（语法推断），也包括用这些操作数进行计算（语法执行）。循环 Transformer 通过重复应用共享块展示了泛化能力，但尚不清楚它们能泛化到哪些任务以及原因。本文研究：当模型必须推断它所执行的语法时，额外的循环计算是否足以泛化；若不足，缺失的是什么。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Looped Transformers have demon- strated impressive generalization abilities by repeatedly applying a shared block, but it is unclear to what tasks they can generalize and why."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Bansal et al. (2022) 的循环网络算法外推（前缀和、迷宫）",
+      "approach": "在算法任务上训练循环网络并测试长度外推，任务依赖与卷积的局部邻域匹配。",
+      "limitation": "架构与任务依赖结构良好匹配，模型无需推断语法，因此只测试了语法执行的外推。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2202.05826",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Despite the strong extrapolation results of looped models on algorithmic tasks (Bansal et al., 2022; Fan et al., 2025), their architecture is typically well-matched to the task’s dependencies, so the model never has to infer the syntax."
+      }
+    },
+    {
+      "work": "Chen (2026) 的图可达性实验",
+      "approach": "用邻接掩码直接向每个节点提供邻居，模型需 N 次迭代跟随 N 跳。",
+      "limitation": "邻接掩码直接给出邻居，同样只测试语法执行的外推。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2603.21676",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "In the reachability experiments of Chen (2026), adjacency masks supply each node’s neighbors directly."
+      }
+    },
+    {
+      "work": "Dziri et al. (2023) 与 Zhou et al. (2024) 的组合泛化失败研究",
+      "approach": "报告模型在更大组合上的分布外错误。",
+      "limitation": "只度量分布外误差而不归因，无法区分是定位了错误操作数还是缺少执行计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Conversely, past work reporting failure of generalization measures only out-of-distribution error, not its cause (Dziri et al., 2023; Zhou et al., 2024): when a model fails on a larger composition, we cannot tell whether it located the wrong operands or lacked the computation to execute them."
+      }
+    },
+    {
+      "work": "Fan et al. (2025) 的循环 Transformer 长度泛化",
+      "approach": "选择单步具有长度泛化程序的任务并监督步数。",
+      "limitation": "任务绑定规则固定，未测试操作数位置需从输入推断的情形。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2409.15647",
+      "evidence": {
+        "page": 10,
+        "section": "5 Related Work",
+        "quote": "Looped models extrapolate mostly where binding is fixed."
+      }
+    },
+    {
+      "work": "Movahedi et al. (2026) 的 Fixed-Point Reasoners",
+      "approach": "在置换状态跟踪中发现因果卷积必不可少，每步读取前一位置。",
+      "limitation": "绑定规则被架构内置，未检验绑定规则需学习时的外推。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.18206",
+      "evidence": {
+        "page": 10,
+        "section": "5 Related Work",
+        "quote": "(2026) find a causal convolution essential on permutation state tracking, where each step reads the previous position."
+      }
+    },
+    {
+      "work": "Popescu et al. (2026) 的循环语言模型工具调用",
+      "approach": "在 API 工具调用任务中循环减少对先前结果的无效引用。",
+      "limitation": "仅在训练规模的组合上有效。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2608.18171",
+      "evidence": {
+        "page": 10,
+        "section": "5 Related Work",
+        "quote": "There, looping reduces invalid references to earlier results, but only on compositions of training size (Popescu et al., 2026)."
+      }
+    },
+    {
+      "work": "Veličković et al. (2025) 与 Spiegel et al. (2025) 的注意力锐化观点",
+      "approach": "认为 softmax 在大尺寸下分散，测试时增强对正确 token 的注意力可帮助外推。",
+      "limitation": "本文的 top-k 对照显示，将冻结模型注意力限制到其自身最高分位置并不能改善外推，说明问题在于选对位置而非锐化本身。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "5 Related Work",
+        "quote": "Our top-k control tests this directly: restricting a frozen model’s attention to its own top positions leaves extrapolation at or below the base level, whereas restricting it to the true operand positions substantially improves it."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "构建从前缀扫描到后缀算术树的四级任务阶梯（A 前缀 XOR、B1 有序扫描、B2 带干扰项扫描、C 后缀算术树），逐步增加语法推断难度；每个任务由精确参考计算定义为 DAG，操作数位置由绑定规则给出。",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "In this work we intro- duce a task ladder, from prefix scans to serialized arithmetic trees, that progres- sively increases the difficulty of syntax inference."
+      }
+    },
+    {
+      "point": "区分语法推断（定位操作数位置）与语法执行（用操作数计算），并定义操作数掩码：限制每个位置只注意自身及其真实操作数，从而在保持计算不变时检验语法推断是否为失败原因。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Problem Setup",
+        "quote": "Since the tasks we define have a known binding rule, the true operands can be supplied to a model through an operand mask, which restricts each position’s attention to itself and its operands: Mi = {i} ∪{b1(i; x≤i), ."
+      }
+    },
+    {
+      "point": "在训练好的模型上做单因素干预：固定计算、在测试时插入真实操作数掩码（冻结或 50 步适配），并与 top-k 注意力对照；固定操作数访问、扫描 1–128 次迭代预算。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Holding Computation Fixed",
+        "quote": "To distinguish the two, we intervene on trained models, varying one while holding the other fixed."
+      }
+    },
+    {
+      "point": "逐操作错误分解：将错误操作归为传播错误、无操作数访问、值未检索、执行错误四类，用注意力阈值与线性探针判定，并辅以扰动测试验证模型沿 DAG 计算。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Remaining Error Decomposition",
+        "quote": "For a wrong operator that does not only propagate a wrong operand, we test (i) operand access by the largest attention any head places on each operand, and (ii) retrieval by a linear probe reading the operands’ outputs from its state."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "提出可归因组合泛化失败的框架，能区分语法推断与语法执行两类失败原因，而此前工作只报告分布外误差。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "This work introduces a rigorous framework that attributes failure of compositional generalization in trained models: it tests whether a failure comes from locating operands or from computing with them."
+      }
+    },
+    {
+      "point": "实验表明，向冻结模型提供真实操作数位置可将扫描任务深度 32 的准确率从约 0.21 提升到 0.95（B1），B2 从 0.47 提升到 0.71，而 top-k 对照无改善。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Holding Computation Fixed",
+        "quote": "At scan depth 32, frozen insertion raises accuracy from approximately 0.21 to 0.95 on B1 and from 0.47 to 0.71 on B2."
+      }
+    },
+    {
+      "point": "实验表明增加迭代预算不能恢复外推：失败模型在约 16 次迭代后准确率停止上升，而 oracle 在扫描深度 32 需要 64 次迭代达到 1.00。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Holding the Operand Access Fixed",
+        "quote": "Their accuracy stops rising after about 16 iterations and stays far below the oracle’s: on B2 it even falls, for the base model from 0.55 at 16 iterations to 0.41 at 128."
+      }
+    },
+    {
+      "point": "错误分解显示训练范围外树操作错误几乎都是缺少操作数访问：深度 8 时完全树 78%、右毛毛虫 59% 的操作错误属于此类，执行错误不足 1%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Remaining Error Decomposition",
+        "quote": "Beyond the training range, almost every error is a missing operand access: at depth 8, 78% of operators on complete trees and 59% on right caterpillars, against less than 1% execution errors."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "任务阶梯上的循环 Transformer 基线（RoPE 基础模型、卷积变体、oracle），扫描训练深度 1–8 测试至 32，树训练深度 1–4 测试至 8。",
+      "result": "基础模型在训练范围内拟合所有任务，但超出后退化：深度 32 时 A 约 0.53（随机 0.5）、B1 0.20、B2 0.43；树深度 8 时 ragged 0.15。卷积变体在 A、B1 和左毛毛虫上近乎完美，但在 B2、ragged 树和右毛毛虫上失败。oracle 全程接近完美。",
+      "evidence": {
+        "page": 6,
+        "section": "3 Looped Models Fail Once Operands Must Be Located",
+        "quote": "The base model fits every task within the training range but deteriorates beyond it: at the largest tested depth it reaches approximately 0.53 on A (chance 0.5), 0.20 on B1 and 0.43 on B2 (chance 0.17), and 0.15 on ragged trees (chance 0.09)."
+      }
+    },
+    {
+      "setting": "树任务上的对照：固定深度 Transformer、CoT trace 与 scratchpad 模型、LoRA 适配的 3.5B Huginn 循环模型。",
+      "result": "深度 5–8 平均，trace 模型与 Huginn 分别达到 0.23 和 0.31，与基础模型 0.23 相当，尽管计算量约为其 40 倍和 10^4 倍；随深度增加均趋向随机。",
+      "evidence": {
+        "page": 7,
+        "section": "3 Looped Models Fail Once Operands Must Be Located",
+        "quote": "On trees, av- eraged over depths 5–8, the trace model and Huginn reach 0.23 and 0.31, against 0.23 for the base model (Figures D.6 and D.7)."
+      }
+    },
+    {
+      "setting": "单因素对照：容量（0.13M–34M 参数）、位置编码（NoPE、FIRE）、训练时长（4×、16×）、固定深度。",
+      "result": "更大容量在相邻操作数任务上帮助外推（A 0.98、B1 0.97），但在 B2 仅 0.73、树上 0.26；NoPE 与 FIRE 在 B2 为 0.16、树上 0.29；训练 16 倍在树深度 8 仅从 0.15 到 0.19；固定深度模型在所有任务上接近随机。",
+      "evidence": {
+        "page": 7,
+        "section": "3 Looped Models Fail Once Operands Must Be Located",
+        "quote": "Higher capacity helps models extrapo- late on the tasks with adjacent operands, reaching 0.98 on A and 0.97 on B1 at the best size, but not on those where the operand must be located: 0.73 on B2 and 0.26 on trees (Figure D.2)."
+      }
+    },
+    {
+      "setting": "测试时操作数掩码干预：冻结插入、50 步适配、top-k 对照，以及最长 5,000 步适配。",
+      "result": "扫描深度 32：B1 从约 0.21 升至 0.95（冻结）和约 0.98（适配），B2 从 0.47 升至 0.71 和约 0.98；ragged 树深度 8：0.15→0.35→0.49。top-k 在所有任务上不高于基线。右毛毛虫深度 8 经 1,000 步适配达 0.88，完全树 5,000 步仅 0.29。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Holding Computation Fixed",
+        "quote": "Top-k stays at or below the base level on every task (0.21 on B1 at depth 32), although it keeps as many positions as the operand mask."
+      }
+    },
+    {
+      "setting": "固定迭代预算扫描（1–128 次迭代，关闭自适应停止）。",
+      "result": "外推模型随深度增加所需迭代数（oracle 在扫描深度 8、16、32 分别需 5、10、20 次）；失败模型在约 16 次迭代后准确率停止上升，B2 上基础模型从 16 次迭代的 0.55 降至 128 次的 0.41。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Holding the Operand Access Fixed",
+        "quote": "Their accuracy stops rising after about 16 iterations and stays far below the oracle’s: on B2 it even falls, for the base model from 0.55 at 16 iterations to 0.41 at 128."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "任务为合成任务，值域有限且参考依赖已知，模型规模相对较小；容量部分缓解某些失败，因此不对规模作渐近断言。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Discussion and Conclusion",
+        "quote": "Our tasks are synthetic, with finite value domains and known refer- ence dependencies, and our models remain relatively small."
+      }
+    },
+    {
+      "point": "掩码插入不仅改变操作数访问，也改变循环动力学，会降低 A 和 B2 的分布内准确率；干预未应用于 CoT 模型或 Huginn。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Discussion and Conclusion",
+        "quote": "Mask insertion further changes the recurrent dynamics as well as operand access, lowering in-distribution accuracy on A and B2 (Appendix C), and we did not apply the interventions to chain-of-thought models or Huginn."
+      }
+    },
+    {
+      "point": "错误分解依赖线性探针，且不构成机制证明，只是各步骤的操作性检验。",
+      "evidence": {
+        "page": 16,
+        "section": "B.2 Error Decomposition",
+        "quote": "We do not claim that they are a proof of mechanism. They are instead operational tests of each step"
+      }
+    },
+    {
+      "point": "提供正确操作数访问并不能完全修复未用其训练的模型：ragged 树恢复部分，完全树在更大深度恢复很小。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Discussion and Conclusion",
+        "quote": "Correct operand access, as shown in Section 4, does not fully repair a model trained without it: recovery after 5,000 adaptation steps is partial on ragged trees and small on complete trees at larger depth, where length, operand distance and the number of operations grow together."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有结论基于合成任务阶梯（前缀 XOR、S₃ 扫描、模 11 算术树）与相对较小的循环模型，未在自然语言或真实程序任务上验证。",
+    "Wiki 推断：操作数掩码干预未应用于 CoT 模型和 Huginn，因此“语法推断是主因”的归因在这些模型上未直接检验。",
+    "Wiki 推断：错误分解依赖注意力阈值与线性探针，对非注意力访问（如卷积变体）不适用。"
+  ],
+  "concepts": [
+    "looped Transformer",
+    "compositional generalization",
+    "syntax inference",
+    "operand access",
+    "task ladder",
+    "recurrent depth"
+  ],
+  "research_questions": [
+    "当模型必须推断它所执行的语法时，额外的循环计算是否足以实现组合泛化？",
+    "循环 Transformer 在哪些任务上能外推、在哪些任务上失败，失败是否源于语法推断而非计算深度？",
+    "提供真实操作数位置或增加迭代次数，哪一种能修复外推失败？"
+  ],
+  "study_questions": [
+    "本文如何区分“语法推断”与“语法执行”？操作数掩码为什么能用来检验失败原因？",
+    "为什么卷积变体在 A、B1 和左毛毛虫上能外推，却在 B2 和右毛毛虫上失败？这与绑定规则的结构有何关系？",
+    "top-k 注意力对照与操作数掩码对照的结果差异说明了什么？为什么“锐化注意力”本身不足以解释外推失败？"
+  ],
+  "audit_notes": [
+    "one_sentence 中“向冻结模型提供真实操作数位置可修复大部分失败”过度概括：原文仅称修复扫描任务外推，并在训练外一个深度上修复树任务的大部分失败（Abstract、4.1），已改写为限定表述。",
+    "advantages 第二条原写“树任务深度 8 从 0.15 提升到 0.35（适配后 0.49）”，但所引 evidence 仅支持 B1/B2 扫描数值；已改为仅陈述 evidence 支持的扫描结果，树任务数值保留在 experiments 中。",
+    "experiments 第四条中“B2 从 0.47 升至 0.71 和约 0.98”与原文一致（4.1），保留；其余数值均可在原文对应页找到。",
+    "作者单位映射经核对与原文首页一致，无需修改。"
+  ],
+  "audit_issues": []
+}

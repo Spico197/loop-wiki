@@ -1,0 +1,358 @@
+{
+  "institutions": [
+    "Zhongguancun Academy",
+    "Zhongguancun Institute of Artificial Intelligence",
+    "University of Science and Technology of China",
+    "Peking University",
+    "University of Chinese Academy of Sciences",
+    "Nanjing University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Wenjun Feng",
+      "institutions": [
+        "Zhongguancun Academy",
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yifei Shen",
+      "institutions": [
+        "Zhongguancun Academy",
+        "Zhongguancun Institute of Artificial Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Liu",
+      "institutions": [
+        "Zhongguancun Institute of Artificial Intelligence",
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jinbo Sun",
+      "institutions": [
+        "Zhongguancun Institute of Artificial Intelligence",
+        "University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haoxiang Guan",
+      "institutions": [
+        "Zhongguancun Academy",
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Guang Liang",
+      "institutions": [
+        "Zhongguancun Academy",
+        "Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiaoqian Cheng",
+      "institutions": [
+        "Zhongguancun Academy",
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhouchen Lin",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bin Shao",
+      "institutions": [
+        "Zhongguancun Academy",
+        "Zhongguancun Institute of Artificial Intelligence"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiyan He",
+      "institutions": [
+        "Zhongguancun Academy",
+        "Zhongguancun Institute of Artificial Intelligence"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Recurloop 通过门控 RMS 重缩放反馈、非对称双流复用与周期性多遍调度，把垂直深度循环与水平跨 token 循环统一到同一共享骨干中，在 113M–1.3B 参数上以匹配 token 与 FLOPs 超越标准与循环基线，最高带来 2.39× FLOP 效率。",
+  "research_problem": {
+    "text": "在固定参数量下如何进一步提升效率，是有限数据与新鲜数据两种情形共同关心的问题。自回归建模沿深度与 token 两个正交维度展开，已有工作分别探索垂直深度循环与水平跨 token 反馈，但二者天然互补却尚未被统一；本文的核心问题是：如何统一垂直与水平循环以最大化参数效率。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "This raises a central architectural question: How can we unify vertical and horizontal loops to maximize parameter efficiency?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers / Huginn / Ouro / Parcae / ARLoop 等垂直深度循环模型",
+      "approach": "在单个 token 内迭代共享层，把多步精炼叠加进固定权重。",
+      "limitation": "所有这类模型都把精炼限制在每个 token 内部，预测下一个 token 后即丢弃连续最终状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Yet all of these models confine refinement within each token and discard the continuous final state once the next token is predicted."
+      }
+    },
+    {
+      "work": "Recycler / Full-bandwidth 等水平跨 token 状态传播模型",
+      "approach": "通过加性适配器或乘性门控，把前一位置的连续最终状态注入固定深度单流堆栈，并以每 token 一次缓存前向解码。",
+      "limitation": "它们没有把垂直深度循环与序列并行的水平反馈统一起来；直接嫁接到循环骨干上会降低性能。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "recycler-hidden-state-recycling",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "None unify vertical depth loops with sequence-parallel horizontal feedback, and Section 3.2 shows directly grafting single-stream feedback onto a Looped Transformer degrades performance."
+      }
+    },
+    {
+      "work": "单流跨 token 反馈（Loop + Recycler、Loop + Full-bandwidth）",
+      "approach": "把 token 嵌入与携带状态折叠进同一个 d 维残差流后再进入循环骨干。",
+      "limitation": "在匹配 FLOPs 下，两种单流融合在 Val CE 与 OLMES QA BPB 上均落后于朴素 Looped 基线。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2608.08888",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Naive Single-Stream Unification Underperforms",
+        "quote": "Simply grafting single-stream cross-token feedback onto a looped backbone therefore degrades performance rather than compounding gains."
+      }
+    },
+    {
+      "work": "多流残差架构（Hyper-Connections、DenseFormer、LAuReL、mHC）",
+      "approach": "通过深度加权聚合、学习到的残差算子或动态多流混合来丰富残差拓扑。",
+      "limitation": "本文指出这些工作未研究如何用非对称多流路由统一垂直深度循环与水平跨 token 循环，也未处理有限多遍训练与快速解码的对齐问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Building on these three lines of work, we study how to unify vertical depth loops and horizontal cross-token loops via asymmetric multi-stream routing, and how to align finite multi-pass training with fast test-time decoding."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用 Prelude–Core–Coda 三段结构：输入 Prelude、迭代共享 Core、输出 Coda，并沿用 Parcae 的学习式通道级衰减与 Dynamic HC 在注意力与前馈子层周围混合两条流。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Final Architecture and Multi-Pass Training",
+        "quote": "Recurloop adopts the three-stage Prelude–Core–Coda structure (input Prelude, iterated Core, and output Coda) and learned channel-wise decay Dθ of Parcae [28], with Dynamic HC [37] mixing the two streams around every attention and feedforward sublayer: X = Preludeθ(B), \u0010 \u0011 , (3) H(r+1) = Coreθ Dθ ⊙H(r) + Jθ(X) h = Readoutθ(H(T ))."
+      }
+    },
+    {
+      "point": "门控 RMS 重缩放反馈：用 token 嵌入门控前一位置状态，并把反馈 RMS 缩放到与 token 嵌入一致，α=0.3，序列与文档边界处反馈置零。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Final Architecture and Multi-Pass Training",
+        "quote": "where brackets stack along the stream dimension, s(et) rescales to the detached RMS norm of et, α = 0.3, and feedback is zeroed at sequence and document boundaries."
+      }
+    },
+    {
+      "point": "非对称双流复用：Stream 1 保持未受扰动的 token 嵌入，Stream 2 为 et+αat，使两条流线性独立、可分别承载 token 身份与携带历史。",
+      "evidence": {
+        "page": 2,
+        "section": "Figure 2",
+        "quote": "(c) Stream 1 preserves the unperturbed token embedding et and Stream 2 adds gated state feedback from ht−1, dynamically mixed by Dynamic Hyper-Connections (Dynamic HC) [37] across every shared Core iteration."
+      }
+    },
+    {
+      "point": "并行多遍训练：以 K 次右移反馈遍并行处理序列位置，第 1 遍不施加预测损失，仅监督 k≥2 的遍，并对反馈加入均匀抖动正则。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Final Architecture and Multi-Pass Training",
+        "quote": "We omit the prediction loss on pass 1 and supervise passes k ≥2: K X Lk, (5) L = 1 K −1 k=2 where 1/(K −1) keeps the loss scale invariant to K."
+      }
+    },
+    {
+      "point": "周期性多遍调度：默认 7:1 调度，即七次 K=2 更新加一次 K=3 更新，使反馈路径在每一步都保持活跃。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Design Space Exploration",
+        "quote": "At matched training FLOPs, we compare three schedules for K ∈{1, 2, 3} (Figure 4d, Appendix Table D.2): Periodic (A) (repeating seven K = 2 updates and one K = 3 update), Shuffled (B) (randomly interleaving a fixed multiset of K ∈{1, 2, 3} steps), and Staged (C) (running the same multiset sequentially from K = 1 to K = 3)."
+      }
+    },
+    {
+      "point": "全前缀解码与 Parallel KV 缓存：为每个遍维护一份 KV 缓存，使新 token 的 K 个遍彼此独立、可作为批量 K 并发执行，从而对齐训练与推理的有限 K 遍视野。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Inference and Dual Decoding Modes",
+        "quote": "Maintaining one KV cache per pass (Figure 6c, right) executes all K passes concurrently as a single batch of size K without prefix recomputation, predicting xt+1 from h[K] t ."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 113M–1.3B 全部尺度上，匹配 token 与匹配 FLOPs 两种协议下均优于标准 Transformer 与 Looped 基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 Controlled Scaling Results",
+        "quote": "At matched training FLOPs, where baselines see at least twice as many tokens, Recurloop still leads on both aggregate scores at every scale, and its Extended46 margin over the looped baseline grows monotonically from +0.53 at 113M to +9.76 at 1.3B, winning 43 of 46 Extended46 tasks at 1.3B (including all 11 symbolic and math tasks; Appendix E.3)."
+      }
+    },
+    {
+      "point": "有限数据下最高 2.39× FLOP 效率，无数据重复的单轮情形下 2.0× FLOP 效率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "5.4 Model Efficiency and Inference-Time Loop Scaling",
+        "quote": "Under this larger fixed-dataset budget, Recurloop matches plain Looped’s terminal loss using 0.418× its training compute (2.39× FLOP efficiency) while also leading at matched token exposure."
+      }
+    },
+    {
+      "point": "有效稠密容量从约 1.6× 提升到约 1.8× 唯一参数量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "It delivers up to 2.39× FLOP efficiency under finite data and 2.0× without data repetition, while lifting effective dense capacity from ≈1.6× (Looped) to ≈1.8× unique parameters."
+      }
+    },
+    {
+      "point": "1.3B 模型在十任务均值与四项数学/代码基准上超过 Qwen3.5-2B-Base，并在实体状态跟踪与无草稿代码执行上显著更强。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "5.3 Public Base Model Benchmarks",
+        "quote": "it surpasses Qwen3.5-2B-Base on the ten-task mean (55.65 vs. 53.60) and all four math and coding benchmarks"
+      }
+    },
+    {
+      "point": "融合 BF16 训练引擎把 FLOP 节省转化为 H100 上 1.64×–1.85× 的等损失墙钟加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "5.5 Training and Inference Systems Efficiency",
+        "quote": "Combined with our equal-loss FLOP ratios, Recurloop translates algorithmic efficiency into real wall-clock speedups over plain Looped: 1.64× faster (0.61× time; 31.3% vs."
+      }
+    },
+    {
+      "point": "全前缀解码配合 Parallel KV 在 1.3B 上带来 +7.6 点生成准确率，同时保留 87%–93% 的单遍解码速度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "5.5 Training and Inference Systems Efficiency",
+        "quote": "Because bandwidth-bound decoding amortizes shared weight reads across batched passes, two-pass Parallel KV (Full prefix (2)) retains 87%–93% of Standard (1-pass) throughput (148.1 tok/s at 1.3B) with TTFT within 2.1% of Cached (2)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "四个尺度（113M/400M/766M/1.3B）在 10B/40B/80B/130B token 上预训练，与标准 Transformer、Looped Transformer 在匹配 token 与匹配 FLOPs 下比较。",
+      "result": "Recurloop 在所有尺度两种协议下均领先；1.3B 匹配 FLOPs 下 Extended46 相对 Looped 的优势从 113M 的 +0.53 单调增至 +9.76，并在 46 项中赢 43 项。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 Controlled Scaling Results",
+        "quote": "At matched training FLOPs, where baselines see at least twice as many tokens, Recurloop still leads on both aggregate scores at every scale, and its Extended46 margin over the looped baseline grows monotonically from +0.53 at 113M to +9.76 at 1.3B, winning 43 of 46 Extended46 tasks at 1.3B (including all 11 symbolic and math tasks; Appendix E.3)."
+      }
+    },
+    {
+      "setting": "113M 单轮无重复的 1020-FLOP 预算扫描，与 159M–222M 稠密 Transformer 锚点对比。",
+      "result": "Recurloop 以 0.50× FLOPs 匹配 113M Looped 的终端损失，并把有效稠密容量从 [172M,185M] 上移到 [185M,210M]。",
+      "evidence": {
+        "page": 11,
+        "section": "5.4 Model Efficiency and Inference-Time Loop Scaling",
+        "quote": "Without any token repetition, Recurloop matches the 113M Looped Transformer’s terminal loss (2.1143 at 52.9B unique tokens) using only 0.50× its training FLOPs (2.0× FLOP efficiency)."
+      }
+    },
+    {
+      "setting": "400M 在 83.8B token 固定数据集上的扩展预算研究，对比 Transformer、Looped、LOOP + HC 与 Recurloop。",
+      "result": "Recurloop 全程验证损失最低；Dynamic HC 贡献约三分之一的相对 Looped 降幅，跨 token 反馈贡献其余三分之二。",
+      "evidence": {
+        "page": 11,
+        "section": "5.4 Model Efficiency and Inference-Time Loop Scaling",
+        "quote": "Across the entire trajectory, Recurloop achieves the lowest validation loss, ahead of LOOP + HC (a Looped Transformer with two-stream Dynamic HC but no cross-token feedback), plain Looped Transformer, and standard Transformer: Dynamic HC accounts for roughly one-third of the reduction over plain Looped, while cross-token feedback provides 11"
+      }
+    },
+    {
+      "setting": "1.3B 匹配 FLOPs 检查点在 Entity Tracking (Boxes) 与 CRUXEval-O Direct 上免重训评测。",
+      "result": "Boxes 上 Recurloop 在 ≥1 次更新箱子上达 24.1%（约为两基线 4.9% 的 5 倍）；CRUXEval-O Direct 达 34.8%，高于 Looped 30.9% 与 Transformer 24.3%。",
+      "evidence": {
+        "page": 13,
+        "section": "5.4 Model Efficiency and Inference-Time Loop Scaling",
+        "quote": "Recurloop reaches 24.1% (about 5× both baselines; 39.3% overall vs. 26.8% / 24.1%, including 36.2% at 1 op)"
+      }
+    },
+    {
+      "setting": "单张 H100 80GB 上 BF16 训练与推理系统基准，T=8、b=4。",
+      "result": "Recurloop 单卡 MFU 31%–42%；全前缀解码相对朴素重算加速 18.9×–23.3×（K=2）与 26.8×–33.2×（K=3），4K 上下文下 1.3B 达 84.8×/108.6×。",
+      "evidence": {
+        "page": 14,
+        "section": "5.5 Training and Inference Systems Efficiency",
+        "quote": "Eliminating per-step prefix recomputation speeds up decoding by 18.9×–23.3× (K = 2) and 26.8×–33.2× (K = 3) over CUDA-graphed naive recomputation across 113M–1.3B (Appendix Table F.2), widening to 84.8× and 108.6× at 1.3B / 4K context while retaining 92.5% of single-pass speed (Figure 13b)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "主实验锁定两条流，扩展到四条流仅作为有前景的未来探索。",
+      "evidence": {
+        "page": 20,
+        "section": "D Component Ablations",
+        "quote": "Extending from two to four Dynamic HC streams (Figure 14, Table D.1) shows that preserving the half-stream feedback fraction via repeated pairs lowers 10B Val CE from 2.080/2.081 to 2.072, outperforming one dedicated stream (2.078) and symmetric four-stream equal inputs (2.085); we lock two streams for the main scaling study and leave four-stream scaling as promising future exploration."
+      }
+    },
+    {
+      "point": "扩展到更多残差流与更大尺度是自然的下一步工作。",
+      "evidence": {
+        "page": 15,
+        "section": "6 Conclusion",
+        "quote": "More broadly, our results suggest that superposing computation across depth and tokens offers a practical path to parameter efficiency beyond scaling model size; extending Recurloop to more residual streams and larger scales is a natural next step."
+      }
+    },
+    {
+      "point": "两遍 Parallel KV 解码在推理时使用 2× KV 缓存，存在显存与吞吐权衡。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 Controlled Scaling Results",
+        "quote": "Note that Table 1 matches training budgets while Recurloop’s two-pass Parallel KV decoding uses 2× KV cache at inference (1×-KV trade-offs are analyzed in Section 5.4)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：公开基座模型对比（Table 2）中不同检查点的预训练语料与配方不同，作者明确说明该表反映端到端系统效率而非纯架构对比，架构归因需依赖共享数据的 Table 1。",
+    "Wiki 推断：Recurloop 单卡 MFU（31%–42%）低于 Looped（38%–59%），作者归因于双流 FP32 Dynamic HC 残差流量与 8K 下的选择性检查点，因此算法效率优势需依赖融合引擎才能转化为墙钟加速。",
+    "Wiki 推断：默认配置 (K,T)=(2,8) 与 7:1 调度是在 113M 消融与 400M 扩展研究中选定的，更大尺度或更长上下文下的最优调度未在本文中系统验证。"
+  ],
+  "concepts": [
+    "Recurloop Transformer",
+    "Prelude-Core-Coda",
+    "Dynamic Hyper-Connections",
+    "gated RMS-rescaled feedback",
+    "Parallel KV caching",
+    "multi-pass training"
+  ],
+  "research_questions": [
+    "如何统一垂直深度循环与水平跨 token 循环以最大化固定参数量下的参数效率？",
+    "为什么把单流跨 token 反馈直接嫁接到 Looped Transformer 上会降低性能，而双流非对称路由能带来复合增益？",
+    "如何让有限 K 遍的多遍训练与快速自回归解码在视野上对齐？"
+  ],
+  "study_questions": [
+    "Recurloop 的两条残差流分别承载什么信号，为什么 Stream 1 必须保持未受扰动？",
+    "门控 RMS 重缩放反馈中的 α 与 RMS 缩放各自解决什么问题？",
+    "Parallel KV 缓存为什么能让 K 个遍并发执行，其代价是什么？"
+  ],
+  "audit_notes": [
+    "修正 card.method[1].evidence：原引用位于第 8 页（4.1 Final Architecture and Multi-Pass Training），而非第 7 页；已改为 page 8 并保留原文短句。",
+    "核对作者单位映射：与第 1 页作者编号及单位列表一致，无需改动。",
+    "其余事实性内容均可在原文中找到对应证据，未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

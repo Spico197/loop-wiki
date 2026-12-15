@@ -1,0 +1,275 @@
+{
+  "institutions": [
+    "College of Artificial Intelligence, Zhejiang University",
+    "College of Computer Science and Technology, Zhejiang University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Muhan Xiao",
+      "institutions": [
+        "College of Artificial Intelligence, Zhejiang University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shijian Li",
+      "institutions": [
+        "College of Computer Science and Technology, Zhejiang University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopSkim 把循环语言模型流水线中的每个中间深度读出头当作草稿验证器，并预先固定每个位置的随机抽样噪声，从而在无需训练的情况下实现无损的多深度投机解码；在贪心解码与采样下，其相对自回归的加速比平均为 LoopSpec 的 1.73 倍。",
+  "research_problem": {
+    "text": "循环语言模型（如 Ouro、Raven）对每个 token 重复应用同一权重共享块多次，测试时增加循环次数可提升推理能力，但自回归解码必须等一个 token 跑完全部 R 次循环才开始下一个 token，带来延迟。已有的流水线自投机解码（LoopSpec、WaveFront 等）用浅层读出头起草 token 并在全深度验证，但每步最多提交一个 token；而每步起草多个 token 的并发解码器一旦草稿出错，就要从纠正位置重启并丢弃其后所有 token 的循环。本文要解决的是：如何在不训练、不增加额外前向的情况下，让循环模型自身的深度充当验证器，同时保持采样下的无损性。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "arXiv:2611.19896v1 [cs.LG] 15 Nov 2026 Looped language models such as Ouro and Raven apply one weight-shared block several times per token, so autoregressive decoding (AR) runs every loop of every token in se- quence."
+    }
+  },
+  "related_work": [
+    {
+      "work": "LoopSpec / WaveFront",
+      "approach": "从浅层读出头起草单个 token，并在全深度用投机采样验证。",
+      "limitation": "每步最多只提交一个 token，无法提升每步提交 token 数 τ。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.17184",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "LoopSpec and WaveFront draft only one token ahead, so a step commits at most one token."
+      }
+    },
+    {
+      "work": "LoopAhead / CopyLoop",
+      "approach": "每步起草多个 token（LoopAhead 用训练好的 drafter 起草树，CopyLoop 复制上下文草稿并在浅层检查）。",
+      "limitation": "草稿 token 出错代价高：若只有全深度才能发现，流水线要从纠正 token 重启并丢弃其后所有 token 的循环；且 CopyLoop 仅在贪心解码下评估。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.21594",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Drafting several tokens per step, as concurrent de- coders do (Liu et al., 2026; Du and Chung, 2026), lifts this cap but makes a wrong draft token costly."
+      }
+    },
+    {
+      "work": "SPEED",
+      "approach": "将单 token 草稿通过循环共享的解码层做流水线。",
+      "limitation": "需要定制训练，且仅在贪心解码下评估。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Related Work",
+        "quote": "SPEED (Hooper et al., 2023) pipelines single-token drafts through cyclically shared decoder layers but needs custom training and is evaluated only greedily."
+      }
+    },
+    {
+      "work": "Huginn",
+      "approach": "用同一模型的较少循环起草 token，并在全深度验证。",
+      "limitation": "原文未明确说明其具体不足，仅作为对比基线列出。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Related Work",
+        "quote": "Huginn (Geiping et al., 2025) drafts tokens with fewer loops of the same model and verifies them at full depth."
+      }
+    },
+    {
+      "work": "自适应计算（early exit / learned halting）",
+      "approach": "对部分 token 运行更少循环，如学习停止、早退、路由递归深度。",
+      "limitation": "会改变模型输出，与 LoopSkim 的无损性不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Related Work",
+        "quote": "Adaptive computation runs fewer loops for some tokens, by learned halting (Graves, 2016; Banino et al., 2021), early exit (Schuster et al., 2022; Bae et al., 2023, 2025a), routed recursion depths (Bae et al., 2025b) or the per-token exits of Ouro and Huginn (Zhu et al., 2025; Geiping et al., 2025), and so changes the output, unlike LoopSkim."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "多深度投机：草稿 token 在第一次循环后进入流水线，准入检查（admission check）用深度 ℓ1 的读出头判断哪些草稿被复现；之后每个检查深度（Ouro 为每个循环，Raven 为循环数每次翻倍）比较读出头与已准入 token，在第一个矛盾处替换并重启流水线，只有全深度读出头才提交 token。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Multi-Depth Speculation",
+        "quote": "A wrong token is thus replaced at the first check depth whose read- out contradicts it, instead of at R, and the positions behind it restart there."
+      }
+    },
+    {
+      "point": "固定随机抽样：为每个种子、位置和 token 预先生成 i.i.d. Gumbel(0,1) 噪声，所有深度和所有草稿链的读出头都使用同一噪声，使全深度抽样只依赖种子和前缀；Raven 的随机初始状态也由种子、位置和隐藏维度确定。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Lossless Sampling",
+        "quote": "For seed s, every position i and token v carry an i.i.d. Gumbel(0, 1) noise gs,i,v, and every readout, at any depth and for any draft chain, draws"
+      }
+    },
+    {
+      "point": "无损性定理：在精确算术下，无论草稿 token 被准入、替换还是丢弃，LoopSkim 提交的 token 始终是同一噪声下自回归解码输出的前缀，终止时两者输出相等；贪心解码下返回模型贪心输出，T>0 时精确采样自 top-p 分布。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Lossless Sampling",
+        "quote": "In exact arith- metic, for every prompt and seed s, after every pipeline step the committed tokens of LoopSkim are a prefix of the tokens that AR generates with the same noise gs,·,· and, on Raven, the same ini- tial states ξs,·, whatever draft tokens the steps ad- mit, replace or discard."
+      }
+    },
+    {
+      "point": "草稿链：默认从上下文复制 n-gram 草稿链（类似 prompt lookup decoding，在主机端查找，无需前向或训练）；可选的一层草稿头（16.8M 参数）在冻结模型上增加第二条链，两条链同时运行，准入 token 数多者保留。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Draft Chains",
+        "quote": "By default, LoopSkim copies one chain of draft tokens from the context, as in prompt lookup decoding (Saxena, 2023)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需训练、无需额外前向即可每步起草多个 token 并在多个深度检查，且采样下保持无损。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "LoopSkim thus drafts sev- eral tokens without training, checks them at every check depth, and stays lossless under sampling."
+      }
+    },
+    {
+      "point": "在五个 Ouro/Raven 模型上，无训练版本相对 LoopSpec 的加速比平均为 1.73×，且在贪心解码下平均比自回归解码快 7.66×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Main Results",
+        "quote": "Averaged over the cells of Table 1 and without training, LoopSkim decodes 7.66× faster than AR under greedy decoding and 4.87× faster at T=1."
+      }
+    },
+    {
+      "point": "准入检查与全深度之间的中间检查在每个模型上都带来加速；去掉中间检查后吞吐量降至 0.73–0.92。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Robustness",
+        "quote": "Without them, LoopSkim keeps 0.73–0.92 of its throughput per model and mode, each at its faster stride (Figure 3a, Table 7)."
+      }
+    },
+    {
+      "point": "可选草稿头把相对 LoopSpec 的平均加速比提升到 1.99×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Main Results",
+        "quote": "The draft head raises the two ra- tios to 1.99× and 1.51× (Figure 2a, Table 1)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B、Ouro-2.6B（4 次循环）与 Raven-Llama、Raven-OLMo、Raven-TinyLlama（32 次循环），任务为 GSM8K、MATH500、BBH、HumanEval+、MBPP+，单张 H200、BF16、单请求；基线为 LoopSpec、CopyLoop（仅贪心）及 LoopAhead 报告的循环数。",
+      "result": "无训练 LoopSkim 在贪心解码下平均比 AR 快 7.66×、T=1 时快 4.87×；相对 LoopSpec 平均 1.73×（95% 区间 1.71–1.74×），相对 CopyLoop 平均 1.30×；加草稿头后分别为 1.99× 和 1.51×。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Main Results",
+        "quote": "Averaged over the cells of Table 1 and without training, LoopSkim decodes 7.66× faster than AR under greedy decoding and 4.87× faster at T=1."
+      }
+    },
+    {
+      "setting": "同一引擎内运行 LoopSpec 的调度作为对照，以分离方法与引擎差异。",
+      "result": "相对该调度，LoopSkim 每个模型和模式快 1.64–2.08×，加草稿头快 1.85–2.35×。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Main Results",
+        "quote": "Against this schedule at its fastest configuration per cell, LoopSkim is 1.64– 2.08× as fast per model and mode (Figure 2c)."
+      }
+    },
+    {
+      "setting": "四个留出数据集（SVAMP、OlympiadBench、MMLU-Pro、BigCodeBench）与 Spec-Bench。",
+      "result": "相对 LoopSpec 的平均加速比：LoopSkim 1.69×，加草稿头 1.90×；在全部 26 个单元中均快于 LoopSpec。",
+      "evidence": {
+        "page": 17,
+        "section": "4.4 Robustness",
+        "quote": "The ratio of speedups over LoopSpec then averages 1.62× for LoopSkim and 1.88× for LoopSkim + head."
+      }
+    },
+    {
+      "setting": "消融：去掉中间检查、去掉准入检查、G=0、去掉 n-gram 链、独立噪声、批大小 B=2–32、RTX 5090、Huginn-0125、长上下文 PG-19。",
+      "result": "去掉准入检查保留 0.56–0.63 吞吐；G=0 保留 0.52–0.68；去掉 n-gram 链保留 0.68–0.79；独立噪声在 Ouro-1.4B 保留 0.764、Raven-Llama 保留 0.331；B≤32 时加草稿头在每个任务上都快于 AR；RTX 5090 上相对 LoopSpec 为 1.36–2.13×；Huginn-0125 上相对 LoopSpec 调度为 1.98×。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Ablations",
+        "quote": "With B requests per pass, we choose G, the draft chains and Raven’s stride per batch size. Then LoopSkim + head is faster than AR on every task up to B = 32"
+      }
+    },
+    {
+      "setting": "FP32 与 BF16 下的输出一致性检验，3,300 个提示。",
+      "result": "FP32 下 LoopSkim + head 与自回归输出逐 token 相等；BF16 下在 Ouro 贪心解码中 75.5% 提示相等，而自回归与 SGLang 自回归仅 68.9% 相等；配对准确率差异在贪心为 −0.01 点、T=1 为 −0.22 点，95% 区间均含零。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 Lossless in Practice",
+        "quote": "the outputs of LoopSkim + head, with both draft chains, equal our AR’s token for token on 3,300 prompts from every task and setting of Table 1 (Ap- pendix C.10)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "LoopSkim 以计算换延迟：每个输出 token 在所有位置上运行的循环数是自回归的 4.74–7.74 倍，可能提高每 token 能耗并减少留给其他请求的算力。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations",
+        "quote": "Per output token, LoopSkim and LoopSkim + head run 4.74–7.74× as many loops as AR over all to- ken positions, which may raise the energy per token and leaves less compute for other requests."
+      }
+    },
+    {
+      "point": "设置依赖批大小，需按批大小选择；集成到生产服务引擎是未来工作。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations",
+        "quote": "Its set- tings therefore depend on the batch size, and we choose them per batch size (Section 4.4)."
+      }
+    },
+    {
+      "point": "相对 LoopSpec 的优势在长上下文时收窄；n-gram 链在输出重复上下文或自身文本时收益最大。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations",
+        "quote": "The margin over LoopSpec narrows at long contexts (Appendix C.9). The n-gram chain gains most where an output repeats text from the context or from itself"
+      }
+    },
+    {
+      "point": "可选草稿头需要 2.24–4.16 H200 小时解码模型自身输出及数分钟训练；在 BBH 上（训练数据排除 BBH 问题）加草稿头略慢于不加。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations",
+        "quote": "5 Conclusion The optional draft head needs 2.24–4.16 H200- hours to decode the model’s own outputs and min- utes of training per model (Appendix A.2)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖至多 3.5B 参数的循环模型（Ouro、Raven、Huginn-0125），更大规模模型上的加速比与无损性未在原文中验证。",
+    "Wiki 推断：无损性定理依赖精确算术；BF16 下因矩阵乘形状导致的舍入差异，输出与自回归并非逐 token 相等，实际部署需考虑数值非确定性。",
+    "Wiki 推断：n-gram 草稿链依赖上下文重复，在无重复文本的任务上收益可能有限，原文未给出无重复场景下的单独加速比。"
+  ],
+  "concepts": [
+    "looped language models",
+    "speculative decoding",
+    "multi-depth speculation",
+    "pipelined self-speculative decoding",
+    "Gumbel-max trick",
+    "prompt lookup decoding"
+  ],
+  "research_questions": [
+    "如何让循环语言模型自身的中间深度读出头充当草稿验证器，从而在不增加额外前向的情况下提前发现错误草稿？",
+    "在采样（T>0）下，如何保证多深度检查与多条草稿链不改变最终输出分布？",
+    "多深度投机解码相对 LoopSpec 等流水线自投机方法能带来多少加速，且哪些组件贡献了加速？"
+  ],
+  "study_questions": [
+    "LoopSkim 的准入检查与中间检查分别做什么？为什么只有全深度读出头才能提交 token？",
+    "固定 Gumbel 噪声为什么能保证采样下的无损性？如果各深度独立抽样会怎样？",
+    "在什么条件下 LoopSkim 相对 LoopSpec 的优势会收窄？批大小和长上下文分别如何影响其设置与收益？"
+  ],
+  "audit_notes": [
+    "one_sentence 原句称“在贪心解码下平均比自回归解码快 7.66 倍、比 LoopSpec 快 1.73 倍”，与原文不符：7.66× 是贪心解码下相对 AR 的加速，1.73× 是跨贪心与采样、相对 LoopSpec 的平均加速比。已改写为“在贪心解码与采样下，其相对自回归的加速比平均为 LoopSpec 的 1.73 倍”。",
+    "作者单位映射经核对与原文一致（Muhan Xiao 为 College of Artificial Intelligence，Shijian Li 为 College of Computer Science and Technology），未作改动。",
+    "其余事实性内容（方法、实验数字、局限、相关工作）均可在原文找到对应证据，未作增删。"
+  ],
+  "audit_issues": []
+}

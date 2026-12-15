@@ -1,0 +1,249 @@
+{
+  "institutions": [
+    "The University of Tokyo"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Shota Takashiro",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Takeshi Kojima",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Masanori Koyama",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kohei Hayashi",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yusuke Iwasawa",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Best-of-Depth 通过最小化循环 Transformer 各监督深度预测损失中的最小值，把一条循环轨迹训练成候选解集合，从而在 N-Queens、图着色和代码生成上比末深度训练发现更多不同有效解。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复更新隐状态扩展推理计算，但仅监督最终深度不会直接鼓励中间深度产生有用的替代解；作者追问能否把单条循环轨迹训练成访问多个不同有效候选解的集合。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Under review as a conference paper at ICLR 2027 BEST-OF-DEPTH: LEARNING EXPLORATORY DYNAMICS IN LOOPED TRANSFORMERS Shota Takashiro Takeshi Kojima Masanori Koyama Kohei Hayashi Yusuke Iwasawa The University of Tokyo takashiro@weblab.t.u-tokyo.ac.jp ABSTRACT Looped Transformers extend inference-time computation through repeated latent- state updates, but final-depth training does not directly encourage useful interme- diate alternatives."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Last-Depth / 固定深度末输出监督（Universal Transformer 等）",
+      "approach": "只在最大训练深度监督预测，或对采样深度监督。",
+      "limitation": "不直接奖励有用的中间替代解，中间读出往往重复同一目标。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Supervising only the final prediction (Dehghani et al., 2019; Saunshi et al., 2025) does not directly reward useful intermediate alternatives; supervising every depth against the same target asks all readouts to reproduce that target."
+      }
+    },
+    {
+      "work": "Mean-Depth / Random-Depth / Soft-Depth 等中间监督",
+      "approach": "对所有深度用同一目标监督，或按退出概率加权损失。",
+      "limitation": "要求所有读出复现同一目标，难以让不同深度匹配不同有效解。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Supervising only the final prediction (Dehghani et al., 2019; Saunshi et al., 2025) does not directly reward useful intermediate alternatives; supervising every depth against the same target asks all readouts to reproduce that target."
+      }
+    },
+    {
+      "work": "Best-of-N 与 Explorative Modeling",
+      "approach": "生成多个候选并用验证器选择，或从最接近目标的候选中学习。",
+      "limitation": "候选来自独立采样而非同一条耦合的循环轨迹；BoD 则让后续假设依赖先前状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "BoD instead minimizes supervised prediction loss over recurrent readouts: later hypotheses depend on earlier states, and the selected loss trains the shared update and decoder."
+      }
+    },
+    {
+      "work": "固定点收敛与自适应停止方法",
+      "approach": "通过约束循环动力学促进固定点收敛，或用收敛决定停止。",
+      "limitation": "收敛本身不决定轨迹会发现哪些替代解。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Recent work promotes fixed-point convergence for stability (Yang et al., 2026) or uses convergence for halting (Movahedi et al., 2026), but convergence alone does not determine which alternatives a trajectory discovers."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "循环 Transformer 共享变换 Fθ 与解码器，在深度 d 读出预测 pd；BoD 在监督深度集合上取最小损失 L_BoD = min_d L_d，每个目标只需在一个深度被匹配。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Best-of-Depth Objective",
+        "quote": "BoD minimizes LBoD(x, y) = min d∈D Ld(x, y)."
+      }
+    },
+    {
+      "point": "无需架构改动、额外参数或深度专属标签；不同有效目标可在不同深度匹配，不规定访问顺序。",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "BoD requires no architectural changes, additional parameters, or depth-specific labels."
+      }
+    },
+    {
+      "point": "理论联系：在 0-1 损失下，BoD 期望损失等于目标未被任何深度命中的概率，并在均匀目标下等于 1 减 Coverage@Depth。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Interpreting the Best-of-Depth Objective",
+        "quote": "(8) Minimizing this risk maximizes coverage; repeated candidates do not increase coverage."
+      }
+    },
+    {
+      "point": "Soft-Depth 用温度 τ 平滑最小值，τ→0 退化为 BoD，τ→∞ 退化为 Mean-Depth。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Best-of-Depth Objective",
+        "quote": "(6) exp[−Ld(x, y)/τ] LSoft-Depth(x, y) = −τ log 1 |D| d∈D Lower-loss depths receive greater gradient weight; the limits τ →0 and τ →∞recover BoD and Mean-Depth, respectively."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 N-Queens 上深度 64 覆盖率 91.03%，显著高于末深度训练的 45.75%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "N-Queens cover- age reaches 91.03%, versus 45.75% for final-depth training."
+      }
+    },
+    {
+      "point": "在图着色上覆盖率 72.16%，高于 Soft-Depth 的 44.39%，且成功率先饱和而覆盖率继续增长。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Graph Coloring",
+        "quote": "BoD achieves 72.16% coverage at depth 64 and solves nearly all test graphs (Figure 2, right)."
+      }
+    },
+    {
+      "point": "在熟悉输入上能恢复教师池中被保留的有效解，Unseen Coverage 随训练解数从 29.4% 升至 46.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.5.3 Discovering Solutions Beyond the Training Targets",
+        "quote": "BoD has the highest unseen coverage in every restricted-pool condition, increasing from 29.4% with one training solution to 46.2% with four."
+      }
+    },
+    {
+      "point": "微调 Huginn 后，池化多深度程序在 HumanEval 与 MBPP 上取得最高 Success@32。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 Code Generation",
+        "quote": "BoD achieves the highest Success@32 on both benchmarks (Table 1): 37.8% versus Last-Depth’s 34.8% on HumanEval, and 44.2% versus 39.2% on MBPP."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "N-Queens 补全：10×10 棋盘固定 5 个皇后，训练 24,320 题，测试 1,000 个多解问题，Dtrain=16、Dtest=64。",
+      "result": "BoD 覆盖率 91.03%、成功率 99.03%，均优于 Last/Mean/Random/Soft-Depth。",
+      "evidence": {
+        "page": 15,
+        "section": "C.1 Solution Discovery Across Depth",
+        "quote": "On the multi-solution N-Queens test population, the corresponding values are 99.03 ± 0.12% and 91.03 ± 1.05%."
+      }
+    },
+    {
+      "setting": "图着色：10 顶点连通图 3 着色，训练 4,096 图、测试 512 图。",
+      "result": "BoD 深度 64 覆盖率 72.16%、成功率 99.93%。",
+      "evidence": {
+        "page": 15,
+        "section": "C.1 Solution Discovery Across Depth",
+        "quote": "Method @1 @4 @8 @16 @32 @64 Last-Depth 0.59 ±0.34 20.70 ±1.47 50.98 ±2.92 70.31 ±1.86 73.76 ±1.39 74.09 ±1.30 Mean-Depth 23.37 ±0.96 61.72 ±1.22 67.38 ±0.20 68.42 ±0.11 68.82 ±0.11 68.88 ±0.11 Random-Depth 21.88 ±1.28 60.16 ±0.52 66.28 ±0.63 67.12 ±0.30 67.32 ±0.11 67.38 ±0.00 Soft-Depth 10.74 ±1.79 79.88 ±2.34 94.60 ±1.58 97.98 ±0.11 98.44 ±0.20 98.63 ±0.20 Best-of-Depth 9.18 ±4.04 74.48 ±1.47 94.21 ±0.74 99.67 ±0.30 99.87 ±0.23 99.93 ±0.11 At depth 64, graph-coloring BoD achieves 99.93 ± 0.11% success and 72.16 ± 3.62% coverage."
+      }
+    },
+    {
+      "setting": "代码生成：微调 3B Huginn，CodeFeedback 20,000 例，Dtrain=32，在 HumanEval(164) 与 MBPP(500) 上按固定深度 {4,8,12,16,24,32} 贪心生成并池化。",
+      "result": "Success@32：HumanEval 37.8% vs Last-Depth 34.8%；MBPP 44.2% vs 39.2%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 Code Generation",
+        "quote": "BoD achieves the highest Success@32 on both benchmarks (Table 1): 37.8% versus Last-Depth’s 34.8% on HumanEval, and 44.2% versus 39.2% on MBPP."
+      }
+    },
+    {
+      "setting": "固定循环步预算 ND=64 的深度/轨迹数分配消融。",
+      "result": "BoD 在两任务上均于 (N,D)=(4,16) 取得最高平均覆盖率，支持深度与多轨迹结合。",
+      "evidence": {
+        "page": 7,
+        "section": "4.5.1 Width vs. Depth Under a Fixed Recurrent-Step Budget",
+        "quote": "BoD achieves its highest mean coverage at (N, D) = (4, 16) on both tasks; Last-Depth peaks at (2, 32) on N-Queens and (4, 16) on graph coloring."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "证据仅覆盖小型组合任务和一个预训练语言模型，且发现随深度饱和，泛化性需在更大任务和更多模型上检验。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Discussion and Limitations",
+        "quote": "Our evidence covers small combinatorial tasks and one pretrained language model; discovery satu- rates with depth."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：受控任务规模较小（10×10 棋盘、10 顶点图），结论向更大组合问题或更长序列的外推尚未验证。",
+    "Wiki 推断：代码生成仅在一个 3B 循环语言模型与两个基准上评估，且采用贪心解码与固定深度池化，未涉及随机采样、验证器或自适应停止。",
+    "Wiki 推断：基线比较中参数与计算量未对齐，跨架构优势需谨慎解读。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Best-of-Depth",
+    "solution coverage",
+    "recurrent depth",
+    "candidate set training",
+    "latent trajectory"
+  ],
+  "research_questions": [
+    "能否把单条循环轨迹训练成访问多个不同有效候选解的集合？",
+    "最小跨深度损失目标与解覆盖率之间有何理论联系？",
+    "BoD 能否在训练深度之外和教师池之外发现新解？"
+  ],
+  "study_questions": [
+    "BoD 与 Last-Depth、Mean-Depth 在损失定义上的关键区别是什么？",
+    "为什么在 0-1 损失下最小化 BoD 期望损失等价于最大化 Coverage@Depth？",
+    "固定循环步预算下，深度与多轨迹应如何分配，BoD 的结果说明了什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（五位作者均列于 The University of Tokyo 之下），未作改动。",
+    "其余事实性内容（方法、理论、实验数字、局限与推断标注）均可在原文中找到对应证据，未发现需删除或改写的无支持陈述。"
+  ],
+  "audit_issues": []
+}

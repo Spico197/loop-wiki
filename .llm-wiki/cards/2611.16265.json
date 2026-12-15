@@ -1,0 +1,276 @@
+{
+  "institutions": [
+    "Tsinghua University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Musheng Li",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiawei Zhang",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziyuan Liu",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuantao Gu",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RLT 用受 rectified flow 启发的剩余时间线性插值替代循环 Transformer 的直接反馈，在相同参数与计算下获得更低困惑度、更稳定的隐状态范数和对推理深度变化的更强鲁棒性。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复应用共享块以参数高效方式增加有效深度，但现有方法大多把每轮输出直接作为下一轮输入，随着循环加深可能出现隐状态尺度增长与扰动放大；本文追问能否保留当前输入状态并控制其向新预测的推进，从而获得更有效且稳定的循环计算。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, most existing works directly reuse each loop’s output as the next’s input, which can lead to hidden-state scale growth and perturbation amplification as recurrence deepens."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Standard Looped Transformer (SLT) / Ouro / Loopie / LoopFormer 的直接反馈",
+      "approach": "每轮网络输出完全替换当前输入状态，即 ηk=1，不单独保留当前输入。",
+      "limitation": "从动力系统视角看，每轮施加从当前状态到预测的完整变化，变化可累积为隐状态尺度增长与扰动放大，并对循环次数敏感。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "In the direct- feedback formulation (hereafter referred to as Standard Looped Transformer, SLT) commonly used in current looped language models, including Ouro (Zhu et al., 2025), Loopie (Gao et al., 2026), and LoopFormer (Jeddi et al., 2026), the network output fully replaces the current input, without retaining it as a separate component of the feedback update."
+      }
+    },
+    {
+      "work": "ELR / TAPS 等反馈控制方法",
+      "approach": "通过缩放当前状态与网络输出之间的残差更新来控制反馈，ELR 用学习门控，TAPS 依据轨迹估计的进展与波动自适应调整更新幅度。",
+      "limitation": "本文指出 RLT 使用预定义的剩余时间插值调度，并在理论上对状态幅度与扰动放大给出比直接反馈更紧的控制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.12582",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Our RLT uses a predefined remaining-time interpolation schedule, with theoretical analysis establishing tighter control over state magnitudes and perturbation amplification than direct feedback."
+      }
+    },
+    {
+      "work": "Fixed-Point Reasoners",
+      "approach": "使用阻尼反馈抑制振荡并促进向不动点收敛。",
+      "limitation": "本文将其归为稳定循环动力学的已有尝试，并主张 RLT 的剩余时间调度在状态幅度与扰动放大界上更紧。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.18206",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "To stabilize these dynamics, Fixed-Point Reasoners (Movahedi et al., 2026) use damped feedback to suppress oscillation and promote convergence toward fixed points."
+      }
+    },
+    {
+      "work": "Thinking with Looped Flows / Unrolled Flow Models",
+      "approach": "将循环计算与基于流的生成结合，前者把噪声到答案的流与循环隐状态耦合，后者用 DiT 骨干学习流式答案生成。",
+      "limitation": "本文强调 RLT 的不同之处在于把流启发的插值用于自回归语言模型的状态反馈，将每轮输出与输入状态组合成下一输入。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.11801",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "In contrast, our RLT applies flow-inspired interpolation to state feedback in autoregressive language models, combining each loop’s output with its input state to form the next input."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将 K 次循环对应到 [0,1] 上的均匀时间网格 Δt=1/K、tk=k/K，共享 Transformer 栈 Fθ 通过 AdaLN 式调制接收时间与步长条件。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Preliminaries",
+        "quote": "We associate K ≥1 loops with a uniform time grid on [0, 1]: ∆t = 1 K , tk = k K , k = 0, ."
+      }
+    },
+    {
+      "point": "反馈规则为 xk+1=(1−ηk)xk+ηk hk+1；SLT 取 ηk=1 直接反馈，RLT 取 ηk=Δt/(1−tk)=1/(K−k)，权重从 1/K 增至 1。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Flow-inspired State Feedback",
+        "quote": "ηk = ∆t 1 −tk = 1 K −k , k = 0, . . . , K −1."
+      }
+    },
+    {
+      "point": "每轮网络输出被视为端点预测，插值把剩余位移分摊到剩余循环，使状态沿初始输入到最终预测的轨迹更平滑推进。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Flow-inspired State Feedback",
+        "quote": "Intuitively, each loop re-estimates the endpoint and distributes the remaining displacement over the remaining loops."
+      }
+    },
+    {
+      "point": "训练采用均匀全步监督，损失为各轮读出交叉熵的平均；推理解码最终隐输出 hK。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Preliminaries",
+        "quote": "In this work, the looped Transformer receives uniform all-step supervision with training loss K−1 ∑︁K 3.2 FLOW-INSPIRED STATE FEEDBACK Inspired by linear interpolation in rectified flow (Liu et al., 2023), we propose Rectified Looped Transformer (RLT), which treats each loop’s network output as an endpoint prediction and separates prediction from state advancement."
+      }
+    },
+    {
+      "point": "理论分析给出深度一致的状态与输出范数界，并在一致 Lipschitz 条件下把初始扰动的最坏放大界从指数降为多项式。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Theoretical Analysis of Stability",
+        "quote": "(13) Corollary 2.1 shows that the RLT schedule reduces the depth dependence of the worst-case amplification bound from exponential to polynomial, providing tighter control over sensitivity to initial perturbations."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在匹配训练与推理深度时，RLT 在三个深度和三个语料上均取得比 SLT 更低的困惑度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Language Modeling Performance",
+        "quote": "Table 1 shows that RLT consistently achieves lower perplexity across all three depths and all three evaluation corpora."
+      }
+    },
+    {
+      "point": "隐状态尺度更受控：第 8 轮相对 h1 的均值比 SLT 为 5.08，RLT 为 0.65。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Recurrent Stability and Robustness",
+        "quote": "SLT exhibits pronounced scale accumulation over the early loops: by loop eight, the mean ratio relative to h1 reaches 5.08, compared with 0.65 for RLT."
+      }
+    },
+    {
+      "point": "对循环扰动更鲁棒：ρ=0.5 的输出扰动使 Pile 交叉熵增加 0.61 nats/token（RLT）对 2.86（SLT）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Recurrent Stability and Robustness",
+        "quote": "At ρ = 0.5, output perturbations increase Pile cross-entropy by 0.61 nats/token for RLT versus 2.86 for SLT."
+      }
+    },
+    {
+      "point": "对推理深度变化更鲁棒：训练 8 轮、推理 32 轮时 RLT 困惑度 23.04 对 SLT 83.35，平均准确率 39.92% 对 36.19%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Latent Dynamics Across Inference Depths",
+        "quote": "At Ktest = 32, RLT achieves a PPL of 23.04 versus 83.35 for SLT and an average accuracy of 39.92% versus 36.19%."
+      }
+    },
+    {
+      "point": "不增加可训练反馈参数或额外循环块前向计算，仅需逐元素插值。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Notably, these gains require only elementwise interpolation, with no additional trainable feedback parameters or recurrent-block forward passes, highlighting the efficiency of RLT’s feedback design."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "3⊗8 结构、278M 物理参数，在去重 The Pile 的 6.88B token 上从头训练，SLT 与 RLT 使用相同初始权重、数据与顺序；在 Pile、FineWeb-Edu、OpenWebText 上测困惑度，并在十个下游基准上零样本评测。",
+      "result": "匹配深度 K∈{2,4,8} 时 RLT 困惑度均更低；K=4 时 Pile/FWE/OWT 分别降低 4.1%、5.3%、5.2%，十任务平均准确率从 41.75% 升至 42.34%。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Language Modeling Performance",
+        "quote": "At K = 4, it reduces PPL by 4.1%, 5.3%, and 5.2% on Pile, FWE, and OWT, respectively."
+      }
+    },
+    {
+      "setting": "在初始嵌入输入 x0 注入 RMS 缩放高斯噪声，测量最终隐输出位移；并在每轮向反馈前的 h 或反馈后的 x 注入噪声。",
+      "result": "RLT 在所有语料与噪声水平下最终输出位移更小；循环扰动下 RLT 整体更好地保持预测性能，输出扰动处收益更大。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Recurrent Stability and Robustness",
+        "quote": "Across all three corpora and all tested noise levels, RLT exhibits smaller absolute output displacements (Figure 3), in line with the initial-perturbation analysis in Theorem 2."
+      }
+    },
+    {
+      "setting": "训练 8 轮后固定权重，在 Ktest∈{2,…,12,16,24,32} 上评测困惑度与下游准确率。",
+      "result": "RLT 在每个评测深度上 Pile 困惑度更低，训练深度附近曲线更平坦；Ktest=2 时相对 SLT 降低 Pile/FWE/OWT 困惑度 38.8%、50.7%、50.1%，平均准确率 39.76% 对 38.67%。",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Latent Dynamics Across Inference Depths",
+        "quote": "The results show that RLT achieves lower Pile perplexity at every evaluated depth and exhibits a flatter performance profile around the training depth."
+      }
+    },
+    {
+      "setting": "W8A16、W4A16、W8A8 量化，在推理深度 2、4、8 轮下评测。",
+      "result": "RLT 在三种量化设置、各推理预算与各评测语料上均保持困惑度优势。",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Recurrent Stability and Robustness",
+        "quote": "Figure 7 shows that RLT retains its perplexity advantage across all three quantization settings, inference budgets, and evaluation corpora."
+      }
+    },
+    {
+      "setting": "循环级对比解码与循环内引导：用原生中间输出 hi 或辅助 MLP 预测 ĥi 作为参考做隐状态外推，并比较 RMS 对齐与否。",
+      "result": "以第 3 轮 MLP 参考、λ=0.5 且不对齐时，RLT 平均准确率从 42.69% 升至 44.46%；引导第 3–5 轮在 λ=0.4 时 RLT 提升 0.33 个百分点、SLT 提升 0.39 个百分点，更强引导下 SLT 下降更大。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Recurrent Stability and Robustness",
+        "quote": "RLT also benefits from MLP references, reaching 44.46% from a 42.69% baseline with the third-loop reference at λ = 0.5 without alignment."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "理论保证依赖假设：状态范数界需要存在 M 与 α 使 ∥Fθ(x,t)−x∥≤M(1−t)^α，扰动放大界需要一致 Lipschitz 条件 L>1，不动点残差界需要网络时不变且非扩张。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Theoretical Analysis of Stability",
+        "quote": "Suppose there exist M ≥0 and 0 < α ≤1 such that, for all 0 ≤t < 1, sup x∈Rd ∥Fθ(x, t) −x∥≤M(1 −t)α."
+      }
+    },
+    {
+      "point": "下游基准上两种方法的平均准确率总体相当，差异主要体现在具体任务与深度上，而非全面领先。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Language Modeling Performance",
+        "quote": "On downstream benchmarks, the two methods achieve comparable average accuracy, with task- specific differences across depths."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 278M 参数、3 层共享栈、8 轮训练与最多 32 轮推理的 GPT-2 风格模型，更大规模或更长循环下的表现未在原文中给出。",
+    "Wiki 推断：对比解码与循环内引导依赖额外训练的辅助 MLP 分支，因此这些增益并非完全无额外训练成本。",
+    "Wiki 推断：量化实验为无校准、无重训练的模拟量化，未涉及真实硬件部署或训练期量化。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Rectified Flow",
+    "State Feedback",
+    "Remaining-Time Interpolation",
+    "Perturbation Amplification",
+    "Inference-Depth Extrapolation"
+  ],
+  "research_questions": [
+    "保留当前输入状态并控制其向每轮新预测的推进，能否带来更有效且稳定的循环计算？",
+    "剩余时间插值调度能否在理论上保证状态范数深度一致有界并降低扰动放大？",
+    "RLT 在匹配深度、更少或更多推理循环以及量化条件下是否优于直接反馈？"
+  ],
+  "study_questions": [
+    "RLT 的反馈系数 ηk=1/(K−k) 是如何从剩余时间插值推导出来的，它与 SLT 的 ηk=1 有何本质区别？",
+    "为什么插值反馈能把初始扰动的最坏放大界从指数级降为多项式级，这一结论依赖哪些假设？",
+    "在训练 8 轮、推理 32 轮的设置下，SLT 与 RLT 的隐状态轨迹差异如何解释二者困惑度的巨大差距？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（四位作者均标注 Tsinghua University），未作改动。",
+    "其余事实性内容（方法、实验数字、理论假设、局限）均可在原文对应页码与章节找到证据，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

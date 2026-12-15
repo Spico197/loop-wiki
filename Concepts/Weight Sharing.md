@@ -11,3 +11,8 @@ concept: "weight sharing"
 - [[Papers/2609.11516|LoopVAE: Recurrent Depth Across Scales for Visual Tokenization]]
 - [[Papers/2609.19934|Beyond Depth Truncation: Controlled Evaluation of Depth Utilization in Recursive Language Models]]
 - [[Papers/2609.39892|Shared Weights, Selected Computations: How Looped Transformers Route What Each Loop Does]]
+- [[Papers/2610.33517|One Model, Two Paths: Balancing Single-Pass and Looped Performance in Language Models]]
+- [[Papers/2610.41720|UpLoop: Training Looped Transformers via Upcycling at No Extra Pretraining Compute]]
+- [[Papers/2611.14947|One Block Is Enough: LoopMR for Accelerated MRI Reconstruction]]
+- [[Papers/2611.33468|Learning from Recurrence: Internalizing Depth-Induced Preferences in Looped Language Models]]
+- [[Papers/2612.10823|TinyLoop: Selective Block Looping Makes Parameter-Efficient DiTs]]

@@ -1,0 +1,240 @@
+{
+  "institutions": [
+    "National University of Singapore"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Haiquan Lu",
+      "institutions": [
+        "National University of Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zigeng Chen",
+      "institutions": [
+        "National University of Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinchao Wang",
+      "institutions": [
+        "National University of Singapore"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopMax 复用循环 Transformer 目标模型自身的浅层循环与最终循环前缀 KV 缓存并行起草多个 token 块，并用前若干循环做投机验证，在三个循环模型、七个基准上实现平均 9.90× 的无损贪心解码加速。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复应用共享权重块以紧凑参数获得更强能力，但每个新 token 需多次遍历循环权重，且常规实现为每个循环维护独立 KV 缓存，导致解码延迟与缓存开销高；现有投机解码方法在完整深度目标只接受短前缀时，验证成本难以摊薄。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Each new token must traverse the recurrent weights multiple times, and conventional implementations maintain separate key-value caches for each loop."
+    }
+  },
+  "related_work": [
+    {
+      "work": "流水线式投机解码（如 LoopSpec、WaveFront、LoopAhead、LoopFill）",
+      "approach": "从浅层循环起草每个 token，并在同一批处理中由更深循环验证，同时开始下一个 token。",
+      "limitation": "当完整深度模型只接受短前缀时，验证成本被摊到过少的 token 上，限制了加速比。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.17184",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Despite promising results, a central challenge persists: when the full-depth model accepts only a short prefix, its verification cost is amortized over too few tokens, limiting speedup."
+      }
+    },
+    {
+      "work": "DFlash（块扩散并行起草）",
+      "approach": "一次前向预测被掩码的 token 块，并通过投影融合的目标特征构造前缀键值。",
+      "limitation": "需要单独训练起草器并构造前缀键值，而非直接复用目标缓存；在相同训练数据与块大小下平均加速低于 LoopMax。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "4.1. Shared-Backbone Drafting",
+        "quote": "DFlash uses the same mask and constructs its prefix keys and val- ues by projecting fused target features (Chen et al., 2026)."
+      }
+    },
+    {
+      "work": "自投机解码（Draft & Verify、SWIFT、LayerSkip、Kangaroo）",
+      "approach": "复用目标模型参数与计算，通过跳过选定层、在线层跳过或共享浅层子网加轻量适配器来起草。",
+      "limitation": "面向标准 Transformer 的层跳过设计，未利用循环 Transformer 共享物理栈同时支持浅层起草与全深度验证的特性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "LoopMax applies shared- model drafting to looped Transformers, whose common physical stack supports both shallow drafting and full-depth verification."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "共享骨干起草：起草器与目标共享冻结的 Fθ、嵌入、FFN、归一化与输出头，仅训练从目标注意力复制的注意力投影，一次浅层前向并行预测整个块。",
+      "evidence": {
+        "page": 3,
+        "section": "4.1. Shared-Backbone Drafting",
+        "quote": "Only the attention projections are learned, starting from copies of the target’s attention."
+      }
+    },
+    {
+      "point": "块内双向注意力，前缀读取目标最终循环 R 的逐层 KV 缓存，锚点 token 置于块首，其余 B−1 位置掩码。",
+      "evidence": {
+        "page": 3,
+        "section": "4.1. Shared-Backbone Drafting",
+        "quote": "For the prefix, it reads the keys and values that the same layer produced on the target’s final loop R, so the drafter conditions on the most deeply processed context without recomputing it."
+      }
+    },
+    {
+      "point": "训练损失为交叉熵与全词表 L1 距离的加权组合（λ=0.1），并按位置指数衰减加权，仅对锚点回复内的掩码位置计算。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Shared-Backbone Drafting",
+        "quote": "We set λ = 0.1 when training LoopMax."
+      }
+    },
+    {
+      "point": "跨循环深度的投机验证：目标先只跑前 d 个循环做浅层检查，若连续匹配数达到阈值 k 则继续起草下一块，否则停止扩展。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2. Speculative Verification",
+        "quote": "Instead, the target first runs the anchor and candidates causally through only its first d < R loops and applies its readout at depth d (Figure 2c)."
+      }
+    },
+    {
+      "point": "摊薄验证：扩展停止后从保存的深度 d 状态恢复，一次跑完 d+1 到 R 循环验证所有块，最终接受仍由全深度目标决定，保证无损。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Speculative Verification",
+        "quote": "When extension stops, the target resumes from the saved depth-d states and runs loops d + 1 through R over the whole sequence in one pass, so the first d loops are never recomputed."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在三个循环模型、七个基准上，贪心解码平均加速 9.90×，为 DFlash 的 1.85×、LoopSpec 的 2.82×，平均接受长度超过 16 token。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Main Results",
+        "quote": "Under greedy decoding (temperature = 0), its speedup over autoregressive decoding averages 9.90× across the three targets and seven benchmarks."
+      }
+    },
+    {
+      "point": "无损性：输出分布与单独使用目标模型解码一致，贪心解码下完全匹配。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Speculative Verification",
+        "quote": "LoopMax is therefore lossless: its outputs follow the same distribution as decoding with the target alone, exactly matching it under greedy decoding."
+      }
+    },
+    {
+      "point": "读取最终循环前缀缓存比读取第一循环缓存提升加速 18.0–48.4%、接受长度 15.9–40.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.4.1. Prefix Memory Depth",
+        "quote": "As shown in Table 3, R4 improves speedup by 18.0–48.4% and mean acceptance length by 15.9–40.2% over R1 across all three benchmarks."
+      }
+    },
+    {
+      "point": "仅训练注意力投影优于全 LoRA、注意力加 FFN LoRA 及独立五层 DFlash 起草器。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.4.2. Drafter Parameterization",
+        "quote": "As shown in Table 4, attention-only draft- ing achieves the highest speedup on all three benchmarks."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B、Ouro-2.6B、Huginn-3.5B 三个循环 Transformer，七个基准（GSM8K、MATH-500、AIME25、HumanEval、MBPP、BBH、MT-Bench），batch size 1，NVIDIA H200，对比 AR、DFlash、LoopSpec。",
+      "result": "贪心解码平均 9.90× 加速；核采样（T=1, p=0.7）平均 7.67×，为 DFlash 的 1.74×、LoopSpec 的 2.52×。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Main Results",
+        "quote": "Temperature = 0 Speedup τ Speedup τ Speedup τ Speedup τ Speedup τ Speedup τ Speedup τ Speedup τ Ouro-1.4B DFlash 5.58× 6.09 4.81× 5.24 5.26× 5.82 5.30× 5.72 3.36× 3.86 4.33× 5.01 3.11× 3.59 4.53× 5.05 LoopSpec 3.58× 3.62 3.47× 3.58 3.51× 3.62 3.72× 3.86 3.36× 3.54 3.47× 3.58 3.07× 3.16 3.45× 3.57 LoopMax 9.69× 14.02 8.30× 11.78 9.07× 13.29 13.33× 23.57 6.17× 8.26 9.67× 13.34 5.76× 7.03 8.86× 13.04 Ouro-2.6B DFlash 5.31× 5.87 4.76× 5.10 5.04× 5.56 5.22× 5.74 3.64× 3.99 4.71× 5.21 3.29× 3.64 4.57× 5.01 LoopSpec 3.41× 3.72 3.28× 3.69 3.41× 3.70 3.61× 3.89 3.41× 3.75 3.40× 3.69 3.16× 3.39 3.38× 3."
+      }
+    },
+    {
+      "setting": "SGLang 单卡 H200 服务性能，并发请求数 1–16，Ouro-2.6B 与 Huginn-3.5B，对比 AR 与 SGLang 原生 DFlash。",
+      "result": "在 1–16 并发下均取得加速，Ouro-2.6B 最高 10.1×，Huginn-3.5B 最高 14.3×。",
+      "evidence": {
+        "page": 6,
+        "section": "5.3. Serving Performance",
+        "quote": "Main Results As shown in Table 2, LoopMax consistently provides speedups over concurrency levels ranging from 1 to 16, achieving up to a 10.1x speedup on Ouro-2.6B and 14.3x on Huginn-3.5B."
+      }
+    },
+    {
+      "setting": "消融：前缀记忆深度（R1 vs R4）、起草器参数化（仅注意力、Full-LoRA、Attn.+LoRA、独立模型）、Huginn 起草循环深度 R1–R8、扩展门控阈值 k、浅层验证深度 R∈{1,4,8,16}。",
+      "result": "默认配置为 Ouro 起草 1 循环、Huginn 起草 2 循环，k=8，浅层验证深度 Ouro 为 1、Huginn 为 8；无条件扩展使 BBH 加速从 9.31× 降至 7.70×。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4.4. Speculative Verification",
+        "quote": "Un- gated extension increases τ on all three benchmarks but reduces BBH speedup from 9.31× to 7.70×."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "起草器循环深度增加会持续增加起草延迟，超过两次后接受长度增益递减，R8 加速甚至低于单次起草。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4.3. Drafter Recurrent Depth",
+        "quote": "Beyond two passes, however, drafting latency keeps growing with depth while acceptance gains diminish and nearly saturate by R8."
+      }
+    },
+    {
+      "point": "浅层验证深度增加虽提高接受长度，但 R=16 的加速低于 R=8，说明更高接受率不一定抵消更深预验证开销。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4.5. Shallow Verifier Depth",
+        "quote": "How- ever, R = 16 yields longer accepted sequences but lower speedups than R = 8 in every case, showing that greater acceptance does not always compensate for deeper pre- verification."
+      }
+    },
+    {
+      "point": "扩展本身是投机的，若全深度目标拒绝扩展块中的 token，该块及其起草调用、浅层检查和缓存状态都需回滚。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Speculative Verification",
+        "quote": "Second, extension is itself speculative: if the full target rejects a token before an extended block, that block is discarded along with its draft call, shallow check, and cached states, which must be rolled back."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Ouro-1.4B、Ouro-2.6B 与 Huginn-3.5B 三个循环模型，其他循环架构上的适用性未在本文验证。",
+    "Wiki 推断：每个目标模型需用其自身重新生成的约 1.4M 对话训练起草器，训练成本与数据依赖未与其他方法做系统对比。",
+    "Wiki 推断：效率评估在 NVIDIA H200 上进行，未报告其他硬件或量化条件下的表现。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Speculative Decoding",
+    "Self-Speculative Drafting",
+    "KV Cache Reuse",
+    "Block Diffusion Drafting",
+    "Lossless Verification"
+  ],
+  "research_questions": [
+    "如何为循环 Transformer 设计高接受率的并行投机起草器？",
+    "如何利用循环深度在单次全深度验证中摊薄多个起草块的验证成本？",
+    "LoopMax 在贪心与采样解码下相对 AR、DFlash、LoopSpec 的加速与接受长度如何？"
+  ],
+  "study_questions": [
+    "LoopMax 的起草器为什么只需训练注意力投影，而共享其余冻结权重？",
+    "浅层验证的连续匹配阈值 k 如何影响扩展收益与回滚开销之间的权衡？",
+    "为什么读取最终循环而非第一循环的前缀 KV 缓存能提升起草接受率？"
+  ],
+  "audit_notes": [
+    "核对作者单位映射：原文第1页脚注为“National University of Singapore”，三位作者均标注同一上标1，映射正确，无需修改。",
+    "核对 one_sentence、research_problem、method、advantages、experiments、author_limitations 中的引文与数字，均可在原文对应页/节找到支持，未发现需删除或改写的事实。",
+    "核对 related_work 中 LoopSpec 的 related_paper_id 为 2609.17184，与原文参考文献 Cho et al. 2026 一致；其余条目无原文可支持的 ID，保持为空。",
+    "核对 wiki_limitations 三条均为基于原文的推断性说明（实验模型范围、训练数据规模、硬件条件），未引入原文外事实，保留。"
+  ],
+  "audit_issues": []
+}

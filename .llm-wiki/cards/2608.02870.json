@@ -1,0 +1,254 @@
+{
+  "institutions": [
+    "The University of Texas at Austin"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Bo Liu",
+      "institutions": [
+        "The University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qiang Liu",
+      "institutions": [
+        "The University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Maglev 提出一种固定大小记忆的循环 Transformer：训练时用全注意力预填充器 Q 并行生成记忆目标，滑动窗口解码器 P 通过一致性损失学习复现并注入移位记忆，推理时仅保留 P 以有界 KV 缓存实现逐 token 非线性循环记忆。",
+  "research_problem": {
+    "text": "全因果自注意力保留全部 token 但成本随上下文增长；滑动窗口注意力限制成本却丢弃窗口外信息、缺乏持久长期记忆；LSTM 等经典循环模型状态小且难以并行；线性注意力与状态空间模型虽可并行但更新为线性或仿射结构；记忆 Transformer 常在段或块边界更新记忆，粒度人为。作者希望得到一种逐 token 非线性循环记忆，同时保持有界推理与并行预训练。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "The missing piece is a practical way to give a nonlinear Transformer persistent memory that it can rewrite after every token."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Sliding-window attention (Longformer, Mistral)",
+      "approach": "用局部窗口限制注意力与 KV 缓存成本。",
+      "limitation": "丢弃窗口外信息，不提供持久长期记忆。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Sliding-window attention bounds both attention and KV-cache costs, but discards distant information and therefore provides no persistent long-term memory [Beltagy et al., 2020, Jiang et al., 2023]."
+      }
+    },
+    {
+      "work": "Memory Transformers (Transformer-XL, Compressive Transformers, Recurrent Memory Transformer, Block-Recurrent Transformer)",
+      "approach": "在段或块边界复用或压缩激活、携带记忆 token 或块状态。",
+      "limitation": "只在段或块边界更新记忆，对记忆施加人为粒度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Memory Transformers offer richer states, yet commonly update them only at segment or 1In practice, we use interleaved full and sliding-window attention for Q, as this yields stronger performance."
+      }
+    },
+    {
+      "work": "Linear attention and state-space models (Linear Transformer, S4, Mamba, gated delta networks, xLSTM)",
+      "approach": "用固定大小循环状态替代完整 KV 缓存，通过结构化线性或仿射更新并行化逐 token 循环。",
+      "limitation": "记忆变换通常是线性、仿射或专门的循环/卷积算子，而非完整非线性 Transformer 深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "3 Related Work",
+        "quote": "These approaches are efficient, but their memory transformations are typically linear, affine, or specialized recurrent or convolutional operators."
+      }
+    },
+    {
+      "work": "Latent Recurrent Transformer (LRT)",
+      "approach": "把上一 token 的记忆状态传入下一 token，并通过并行精炼轮次训练该循环。",
+      "limitation": "本文将其作为匹配基线，Maglev 在相同共享循环 K/V 注入下进一步引入预填充器一致性与参数共享；原文未明确说明 LRT 的具体不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.26797",
+      "evidence": {
+        "page": 5,
+        "section": "3 Related Work",
+        "quote": "Concurrently, LRT [Huang et al., 2026] passes a previous-token memory state into the next token and trains this recurrence through parallel refinement passes."
+      }
+    },
+    {
+      "work": "Supervised Memory Training / Rec2PM",
+      "approach": "用 Transformer 生成的记忆标签训练通用 RNN，或训练紧凑偏好记忆更新。",
+      "limitation": "Maglev 指出其自身将类似思想用于语言建模 Transformer，并通过 Q/P 参数共享把并行训练信号直接绑定到循环 Transformer，而非完全独立的师生系统。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "3 Related Work",
+        "quote": "It also supports sharing parameters between the prefiller Q and decoder P, tying the parallel training signal directly to the recurrent Transformer rather than using a fully separate teacher–student system."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "提升式并行训练：预填充器 Q 以一次因果并行前向生成记忆目标 m′_{1:T}，解码器 P 接收移位目标 m′_{0:T−1} 并行预测下一 token 并输出自身记忆 m_{1:T}，从而用两次序列并行前向替代长度 T 的顺序展开。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Lifted Parallel Training",
+        "quote": "Maglev thus replaces a length-T unroll with two sequence-parallel training passes while retaining recurrent inference."
+      }
+    },
+    {
+      "point": "记忆一致性损失：总损失为下一 token 交叉熵加上 λ 倍的解码器记忆与预填充器目标记忆之间的归一化均方误差，使 P 学会产生下一步所需的记忆。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Lifted Parallel Training",
+        "quote": "From a shifted prefiller-memory window, P learns both to predict the next token and to produce the memory for the next window."
+      }
+    },
+    {
+      "point": "Transformer 实例化：Q 使用 SLSL 层模式（512 滑动窗口与 2048 全注意力交替），P 使用 SSSS 全滑动窗口（W=512）；默认 Q 与 P 共享 Transformer 块但解码器路径有独立残差缩放参数，也评估独立 Q 栈变体。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Transformer Instantiation",
+        "quote": "By default, Q and P share Transformer blocks, with separate residual-scaling parameters for the decoder path."
+      }
+    },
+    {
+      "point": "循环 K/V 注入：解码器把移位记忆经共享投影映射为循环 K/V 特征，用层特定门控与局部 K/V 混合后送入滑动窗口注意力，不分配额外记忆 token 或序列位置；解码器最终归一化状态既是记忆 m_t 也是语言模型头输入。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Transformer Instantiation",
+        "quote": "(9) t, ¯kℓ max(1,t−W +1):t, ¯vℓ max(1,t−W +1):t t = Attention Each cached entry at position j therefore combines features of local token xj and shifted memory m′ j−1 during training, or mj−1 during inference."
+      }
+    },
+    {
+      "point": "推理：丢弃 Q，P 以自身先前记忆 m_{t−W:t−1} 循环运行，KV 缓存大小与注意力成本与普通滑动窗口注意力相同，且与序列长度无关。",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Inference",
+        "quote": "The W existing K/V entries represent both token and memory histories, so Maglev matches the cache size and attention cost of ordinary sliding-window attention, independent of sequence length."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 435M 规模、43.52B token 预训练下，独立参数 Maglev（λ=1）将 FineWeb-Edu 验证 BPB 从滑动窗口基线 0.7413 降至 0.7251，平均下游准确率从 54.1 升至 56.4，并优于匹配的 LRT 基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4 Experiments",
+        "quote": "The separate-parameter variant with λ = 1 gives the best FW BPB (0.7251) and average downstream score (56.4)."
+      }
+    },
+    {
+      "point": "共享参数 Maglev（λ=0.1）达到 0.7295 FW BPB 与 56.2 平均下游准确率，在减少参数记忆的同时保留大部分增益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4 Experiments",
+        "quote": "The shared Maglev model with λ = 0.1 reaches 0.7295 FW BPB and 56.2 average downstream accuracy, improving over both the SSSS sliding-window baseline and the corresponding LRT baseline."
+      }
+    },
+    {
+      "point": "推理时无需全注意力，缓存大小与注意力成本与普通滑动窗口注意力一致，同时通过循环记忆携带窗口外信息。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Inference",
+        "quote": "The W existing K/V entries represent both token and memory histories, so Maglev matches the cache size and attention cost of ordinary sliding-window attention, independent of sequence length."
+      }
+    },
+    {
+      "point": "每个记忆更新经过完整非线性 Transformer 深度，提供类似循环 Transformer 的循环深度而无需额外 Transformer 迭代，且不需要专门记忆 token 或缓存。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Unlike the structured, layer-local linear or affine updates of linear attention and state-space models [Katharopoulos et al., 2020, Gu et al., 2022, Gu and Dao, 2023, Dao and Gu, 2024], each memory update traverses the full nonlinear Trans- former depth, providing looped-Transformer-like recurrent depth without extra Transformer iterations [Dehghani et al., 2019, Giannou et al., 2023]."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "nanochat d20 架构（20 层、宽度 1280、10 头、最大序列 2048、W=512），435,159,040 非嵌入缩放参数，训练 43.52B token；基线为 SLSL 全/滑窗 Transformer、SSSS 纯滑窗模型及相同层模式的 LRT 变体。",
+      "result": "Maglev 在共享与独立参数两种设置下均优于对应 SSSS 滑窗与 LRT 基线；独立参数 λ=1 最佳。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Experiments",
+        "quote": "The standard d20 model has 435,159,040 non-embedding scaling parameters, and we train for 43.52B tokens, corresponding to a 100× Chinchilla-style token budget when embedding parameters are excluded [Hoffmann et al., 2022]."
+      }
+    },
+    {
+      "setting": "评估 FineWeb-Edu 验证 BPB、LAMBADA 困惑度与准确率，以及 PIQA、HellaSwag、WinoGrande、ARC-Easy、ARC-Challenge、SocialIQA、BoolQ 下游基准。",
+      "result": "一致性权重 λ 的影响非单调：较大 λ 改善独立参数模型，但在共享模型上损害若干下游任务。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Experiments",
+        "quote": "A larger λ improves the separate-parameter model, but hurts the shared model on several downstream tasks."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "受可用算力限制，实验仅为初步研究而非对该设计空间的确定性研究。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Conclusion and Future Work",
+        "quote": "Because our experiments were constrained by available compute, Maglev remains a preliminary investigation rather than a definitive study of this design space."
+      }
+    },
+    {
+      "point": "扩展 Maglev 需要研究预填充器强度与解码器容量的权衡，以及使循环注入在部署中高效的核实现。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Conclusion and Future Work",
+        "quote": "First, scaling Maglev will require studying the tradeoff between prefiller strength and decoder capacity, together with kernels that make recurrent injection efficient in deployment."
+      }
+    },
+    {
+      "point": "Q 与 P 之间最佳参数共享模式尚不明确，中间设计（共享嵌入、MLP、注意力投影或选定层）有待探索。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Conclusion and Future Work",
+        "quote": "Third, our results show that substantial sharing between Q and P is possible, but the best sharing pattern remains unclear; intermediate designs could share embeddings, MLPs, attention projections, or selected layers while retaining task-specific components."
+      }
+    },
+    {
+      "point": "循环 K/V 注入只是暴露过去记忆的一种方式，残差流注入、循环 token、交叉注意力等替代方案尚未比较。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Conclusion and Future Work",
+        "quote": "Finally, recurrent K/V injection is only one way to expose past memories."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在单一 435M 规模、单一 nanochat d20 架构与 43.52B token 预算下进行，未报告更大规模或不同窗口/层模式下的结果。",
+    "Wiki 推断：训练需要两次序列并行前向（Q 与 P），其训练吞吐与显存开销未在原文中量化。",
+    "Wiki 推断：推理时丢弃 Q，但 Q 在训练中提供的记忆目标质量对最终性能的影响仅通过共享/独立参数与 λ 间接体现，未做系统消融。"
+  ],
+  "concepts": [
+    "sliding-window attention",
+    "recurrent K/V injection",
+    "prefiller-decoder consistency",
+    "lifted parallel training",
+    "fixed-size memory",
+    "latent recurrent transformer"
+  ],
+  "research_questions": [
+    "如何在保持滑动窗口有界推理成本的同时，为 Transformer 提供逐 token 的非线性持久记忆？",
+    "如何在不顺序展开循环的情况下并行预训练非线性循环记忆模型？",
+    "预填充器与解码器之间共享参数对性能与参数记忆有何影响？"
+  ],
+  "study_questions": [
+    "Maglev 中预填充器 Q 与解码器 P 各自的作用是什么，为什么推理时可以丢弃 Q？",
+    "记忆一致性损失如何使解码器在推理时用自身记忆替代预填充器记忆？",
+    "为什么一致性权重 λ 在共享参数与独立参数模型上表现出不同的效果？"
+  ],
+  "audit_notes": [
+    "经核对原文，作者单位映射（Bo Liu、Qiang Liu 均属 The University of Texas at Austin）与原文一致，无需修正。",
+    "其余事实性内容（研究问题、相关工作、方法、实验设置与结果、作者局限）均可在原文对应页码与章节找到支持，未发现需删除或改写之处。"
+  ],
+  "audit_issues": []
+}

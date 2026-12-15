@@ -1,0 +1,299 @@
+{
+  "institutions": [
+    "NXAI",
+    "Johannes Kepler University Linz, Austria"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Lucia Licakova",
+      "institutions": [
+        "NXAI",
+        "Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Niklas Schmidinger",
+      "institutions": [
+        "NXAI",
+        "Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lukas Hauzenberger",
+      "institutions": [
+        "NXAI",
+        "Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sebastian Böck",
+      "institutions": [
+        "NXAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sepp Hochreiter",
+      "institutions": [
+        "NXAI",
+        "Johannes Kepler University Linz, Austria"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在深度循环语言模型中，用循环序列混合器替代大部分注意力层、将循环限制在专用工作区，以及训练时采用跨迭代 KV 重放，都能降低推理 KV 内存，其中跨迭代 KV 重放（stride 3）在保留接近完整循环 Transformer 性能的同时减少 KV 组数。",
+  "research_problem": {
+    "text": "深度循环模型通过重复应用固定计算块增加有效深度，但不同循环迭代生成的 KV 状态并不共享，导致自回归解码时内存随循环深度增长；论文研究如何在保留精确注意力收益的同时降低推理内存。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, sharing attention parameters does not share the key–value (KV) states generated at different recurrence iterations, which causes memory growth with recurrence depth during autoregressive decoding."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Cross-Layer Attention 等跨层 KV 共享方法",
+      "approach": "在不同 Transformer 层之间共享 key–value 表示。",
+      "limitation": "本文指出这些方法共享的是不同层之间的 KV，而本文关注同一权重共享注意力层在不同循环迭代之间的 KV 共享。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "In contrast, we share KV states across recurrence iterations of the same weight-shared attention layer."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions",
+      "approach": "将 token 路由到不同数量的共享层循环，并包含复用第一次循环 KV 对的变体。",
+      "limitation": "本文将其视为互补工作，未直接指出其不足；本文研究的是同一权重共享注意力层跨迭代的固定写/复用调度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Mixture- of-Recursions (Bae et al., 2025) routes tokens through different numbers of shared-layer recursions and includes a variant that reuses KV pairs from the first recursion."
+      }
+    },
+    {
+      "work": "Parallel Loop Transformer",
+      "approach": "在后续循环中共享第一次循环的 KV 缓存，并结合门控滑动窗口注意力引入局部信息。",
+      "limitation": "本文未直接评价其不足，仅将其列为互补的跨循环 KV 共享研究。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.24824",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Parallel Loop Transformer (Wu et al., 2025a) shares the first loop’s KV cache across subsequent loops and combines it with local information via gated sliding-window attention."
+      }
+    },
+    {
+      "work": "PARCAE",
+      "approach": "将计算分为 prelude、core、coda 三阶段，把循环限制在潜在核心中，并用稳定化适配器反复注入原始表示。",
+      "limitation": "本文在其基础上用 mLSTM 实例化核心以做架构比较；原文未明确说明 PARCAE 本身的不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "PARCAE (Prairie et al., 2026), separates computation into prelude, core, and coda stages. It confines recurrence to the latent core and applies a stabilising adapter that repeatedly injects the original representation into the recurrent state."
+      }
+    },
+    {
+      "work": "Looped Latent Attention",
+      "approach": "将循环特定的 key 和 value 压缩为低秩编码，在注意力读取缓存时重建。",
+      "limitation": "本文未直接评价其不足，仅将其列为互补的跨循环 KV 压缩研究。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.15456",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Looped Latent Attention (O’Neill and Reid, 2026) compresses loop-specific keys and values into low-rank codes and reconstructs them when attention reads the cache."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "循环混合架构：在精确注意力 Transformer 锚点之间插入循环序列混合器（mLSTM 或 Gated DeltaNet），完整逻辑栈重复多次；Transformer 参数跨循环共享，循环混合器参数按迭代独立，MLP 参数在同一垂直位置跨循环共享。",
+      "evidence": {
+        "page": 2,
+        "section": "3 Method",
+        "quote": "The complete logical stack is repeated, and Transformer parameters are shared across recurrence iterations, while recurrent mixer parameters are iteration-specific, and MLP parameters are shared across loops at the same vertical position."
+      }
+    },
+    {
+      "point": "PARCAE 风格架构：将循环限制在 Transformer prelude 与 coda 之间的专用潜在工作区，核心用 mLSTM 实例化，并采用输入注入适配器、随机循环调度和截断反向传播。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Method",
+        "quote": "PARCAE and PARCAE Wrapper Modes Unlike the looped hybrid, which repeats an entire logical stack, PARCAE confines recurrence to a dedicated latent workspace between fixed Transformer stages."
+      }
+    },
+    {
+      "point": "缓存压缩训练：将循环迭代分为写入者（计算并存储新的 K/V）和读取者（计算新 query 但复用最近写入者的 K/V），使训练前向传播与推理时的 KV 共享拓扑一致。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Method",
+        "quote": "Cache-compression training incorporates the intended sharing policy into the training forward pass. Recurrence iterations are divided into writers, which compute and store fresh keys and values, and readers, which compute fresh queries but reuse the keys and values of the most recent writer."
+      }
+    },
+    {
+      "point": "缓存路由策略：stride-s 缓存将循环迭代按窗口 s 分组，每组第一个迭代写入新 K/V，其余复用；共享缓存（s=R）和逐迭代缓存（s=1）是其特例。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Method",
+        "quote": "Only the first recurrence iteration in each stride group writes new keys and values."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "循环混合架构中，Gated DeltaNet 混合器在评估的锚点间距下比 mLSTM 更稳健，下游准确率显著更高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5 Results and Discussion",
+        "quote": "In our settings, the looped-hybrid performance depends strongly on the choice of recurrent mixer, and replacing the mLSTM mixers with Gated DeltaNet substantially improves the results."
+      }
+    },
+    {
+      "point": "在训练与评估使用相同缓存拓扑时，重放训练优于仅在推理时压缩缓存。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5 Results and Discussion",
+        "quote": "For both cache strides, matched replay training outperforms inference-only cache compression when training and evaluation use the same cache topology."
+      }
+    },
+    {
+      "point": "stride 3 重放训练在保留更少 KV 组（2 组）的情况下取得最强结果，CORE 18.71 接近逐迭代缓存的 18.96。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5 Results and Discussion",
+        "quote": "Majority@8 Pass@8 Model and cache topology Peak memory delta (MB) Transformer baseline 2205.1 Looped Transformer, stride 2 3241.5 ± 350.7 Looped Transformer, stride 3 2922.9 ± 348.3 Replay s = 2 s = 2 0.016 [0.010, 0.023] 0.080 [0.066, 0.096] Replay s = 2 s = 3 0.005 [0.002, 0.010] 0.039 [0.029, 0.049] Replay s = 3 s = 3 0.024 [0.017, 0.033] 0.092 [0.077, 0.108] Standard s = 2 0.017 [0.010, 0.024] 0.072 [0.058, 0.086] Standard s = 3 0.006 [0.002, 0.011] 0.046 [0.034, 0.057] The strongest observed results are obtained by replay training with stride 3, despite retaining fewer KV groups than stri"
+      }
+    },
+    {
+      "point": "跨迭代 KV 共享可纳入训练，同时保留接近完整循环 Transformer（逐迭代独立缓存）的性能。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion",
+        "quote": "Thus in our setting, cross-iteration KV sharing can be incorporated into training while retaining performance close to the full looped Transformer with separate KV caches."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "循环混合架构主配置：24 逻辑层、4 次循环、序列长度 4096，锚点间距 sd ∈ {2,3,4,6,8,12}，混合器为 mLSTM 或 Gated DeltaNet，训练预算约 5.03B tokens。",
+      "result": "mLSTM 混合器在更密锚点下下游准确率更高、困惑度更低，但间距间不呈单调关系；Gated DeltaNet 显著优于 mLSTM，sd=3 时 CORE 18.79、WikiText PPL 30.703。",
+      "evidence": {
+        "page": 18,
+        "section": "D.1 Complete Looped-Hybrid Results",
+        "quote": "WikiText PPL Transformer baseline 1 24 – 0.664 0.500 0.497 0.369 0.276 0.713 14.95 ± 0.29 10.26 ± 0.39 35.988 mLSTM, main 4 24 2 0.633 0.505 0.448 0.368 0.257 0.641 13.56 ± 0.25 9.87 ± 0.35 57.423 mLSTM, main 4 24 3 0.644 0.522 0.447 0.372 0.268 0.674 13.08 ± 0.13 9.12 ± 0.19 52.008 mLSTM, main 4 24 4 0.652 0.521 0.473 0.372 0.266 0.677 13.16 ± 0.15 9.35 ± 0.38 48.746 mLSTM, main 4 24 6 0.649 0.511 0.447 0.353 0.270 0.626 11.76 ± 0.02 8.20 ± 0.09 52.524 mLSTM, main 4 24 8 0.587 0.506 0.391 0.275 0.229 0.490 5.94 ± 0.05 4.31 ± 0.11 105.098 mLSTM, main 4 24 12 0.583 0.511 0.386 0.271 0.224 0.500"
+      }
+    },
+    {
+      "setting": "PARCAE 实现（mLSTM 核心）：12 层、8 次循环匹配配置，工作区维度 dr ∈ {768,1024,1536}，prelude/core/coda 分配 2/4/6、4/4/4、6/4/2，5.03B tokens；另训练 2/4/6、dr=1536 的 29.6B tokens 版本。",
+      "result": "没有单一架构在所有指标上占优；增大 dr 不带来一致提升；29.6B tokens 版本在所有报告指标上优于同配置 5.03B tokens 版本（CORE 15.10 vs 12.47）。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Results and Discussion",
+        "quote": "The 29.6B-token run improves every reported metric relative to the same 2/4/6, dr = 1536 configuration trained for 5.03B tokens."
+      }
+    },
+    {
+      "setting": "完整循环 Transformer：24 物理层、6 次循环，比较重放训练（stride 2/3）与标准训练后仅在评估时压缩，评估 PIQA、WinoGrande、ARC-Easy、HellaSwag、ARC-Challenge、SciQ、CORE、WikiText PPL。",
+      "result": "匹配拓扑下重放训练优于推理时压缩；stride 3 重放训练 CORE 18.71、PPL 31.095，接近逐迭代缓存完整循环 Transformer 的 18.96、31.204；不匹配拓扑（如训练 s=2 评估 s=3）性能大幅下降（CORE 11.29）。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 2",
+        "quote": "WikiText PPL Transformer baseline – 0.664 0.500 0.497 0.369 0.276 0.713 14.95 ± 0.29 10.26 ± 0.39 35.988 Full looped Transformer Per-iteration 0.678 0.528 0.542 0.429 0.303 0.782 18.96 ± 0.23 12.58 ± 0.09 31.204 Replay s = 2 s = 2 0.660 0.502 0.508 0.393 0.283 0.739 16.76 ± 0.07 11.07 ± 0.29 34.214 Replay s = 2 s = 3 0.606 0.510 0.374 0.342 0.279 0.548 11.29 ± 0.02 8.59 ± 0.05 162.992 Replay s = 3 s = 2 0.670 0.510 0.512 0.424 0.310 0.698 11.34 ± 0.15 8.24 ± 0.05 60.969 Replay s = 3 s = 3 0.678 0.542 0.532 0.418 0.296 0.784 18.71 ± 0.16 12.41 ± 0.16 31.095 Standard s = 2 0.651 0.495 0.460 0.38"
+      }
+    },
+    {
+      "setting": "GSM8K 推理评估：8-shot chain-of-thought，每题 8 次生成，报告 Majority@8 与 Pass@8 及 95% bootstrap 置信区间。",
+      "result": "匹配重放训练在压缩解码下改善推理，stride 3 最强（Majority@8 0.024，Pass@8 0.092），但绝对分数低且仅单训练种子。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 3",
+        "quote": "Majority@8 Pass@8 Model and cache topology Peak memory delta (MB) Transformer baseline 2205.1 Looped Transformer, stride 2 3241.5 ± 350.7 Looped Transformer, stride 3 2922.9 ± 348.3 Replay s = 2 s = 2 0.016 [0.010, 0.023] 0.080 [0.066, 0.096] Replay s = 2 s = 3 0.005 [0.002, 0.010] 0.039 [0.029, 0.049] Replay s = 3 s = 3 0.024 [0.017, 0.033] 0.092 [0.077, 0.108] Standard s = 2 0.017 [0.010, 0.024] 0.072 [0.058, 0.086] Standard s = 3 0.006 [0.002, 0.011] 0.046 [0.034, 0.057] The strongest observed results are obtained by replay training with stride 3, despite retaining fewer KV groups than stri"
+      }
+    },
+    {
+      "setting": "内存分析：8-shot GSM8K 解码期间峰值 GPU 内存增量，比较 stride 2（3 组）与 stride 3（2 组）。",
+      "result": "减少 KV 组数降低测得峰值（3241.5 MB vs 2922.9 MB），但差异小于标准差；解析 KV 缓存大小为每 token 576/288/192 KiB（逐迭代/stride 2/stride 3）。",
+      "evidence": {
+        "page": 8,
+        "section": "Memory Analysis",
+        "quote": "Within the recurrent models, reducing the number of KV groups lowers the measured peak but the difference is smaller than either standard deviation."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验比较的是完整配置而非隔离每个架构因素，且参数规模不匹配（基线/完整循环 Transformer 406.37M，循环混合 965M–1.47B），结果属探索性而非资源匹配比较。",
+      "evidence": {
+        "page": 9,
+        "section": "Discussion and Future Work",
+        "quote": "our experiments compare complete configurations rather than isolating every architectural factor. The results are therefore exploratory rather than resource-matched comparisons."
+      }
+    },
+    {
+      "point": "重放结果仅在固定确定性缓存共享调度下评估，未证明改进可推广到 token 依赖路由或不同层使用不同训练时重放调度的策略。",
+      "evidence": {
+        "page": 9,
+        "section": "Discussion and Future Work",
+        "quote": "The replay results are evaluated only for fixed deterministic cache-sharing schedules and do not establish that the observed improvements extend to token-dependent routing or policies in which different layers use different training-time replay schedules."
+      }
+    },
+    {
+      "point": "GSM8K 绝对分数低且每个配置仅用单一训练种子，结果只能作为缓存策略间的比较，不能证明排序在多次训练间稳健。",
+      "evidence": {
+        "page": 8,
+        "section": "Caution",
+        "quote": "Caution However, the absolute GSM8K scores are low, and each configuration uses a single training seed."
+      }
+    },
+    {
+      "point": "内存测量是实现层面的峰值，包含参数、临时激活、分配器开销等与缓存路由无关的状态。",
+      "evidence": {
+        "page": 8,
+        "section": "Memory Analysis",
+        "quote": "The measurement also includes parameters, temporary activations, allocator overhead, and other states unaffected by cache routing."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有模型均在约 5.03B tokens 的 Nemotron-CC-HQ 上训练（除一个 29.6B tokens 的 PARCAE 配置），结论是否适用于更大规模、不同数据集或更长训练未经验证。",
+    "Wiki 推断：完整逐迭代缓存的 6 次循环配置在作者环境中计算上不可行，因此与完整循环 Transformer 的内存对比未直接测得。",
+    "Wiki 推断：PARCAE 比较使用作者自己的数据管线、分词器和优化器，而非原论文设置，不能视为对已发表 PARCAE 结果的复现。"
+  ],
+  "concepts": [
+    "depth-recurrent language models",
+    "KV cache sharing",
+    "recurrent KV replay",
+    "looped hybrid architecture",
+    "mLSTM",
+    "Gated DeltaNet"
+  ],
+  "research_questions": [
+    "循环混合架构中需要多频繁地重建精确 token 级交互（Transformer 锚点间距）？",
+    "将循环限制在专用潜在工作区是否优于在整个隐藏表示上循环？",
+    "完全循环的 Transformer 能否学会在压缩的跨迭代 KV 拓扑下运行？"
+  ],
+  "study_questions": [
+    "为什么深度循环模型中参数共享不等于 KV 内存共享？",
+    "缓存压缩训练（replay training）与仅在推理时压缩 KV 缓存的区别是什么，为什么前者更好？",
+    "stride-s 缓存路由策略如何决定哪些循环迭代写入新 K/V、哪些复用，以及它如何影响性能与内存？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Licakova、Schmidinger、Hauzenberger、Hochreiter 为 NXAI 与 JKU Linz；Böck 仅 NXAI），无需修正。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在原文对应页/节找到，故卡片内容保持不变。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,294 @@
+{
+  "institutions": [
+    "Daegu Gyeongbuk Institute of Science and Technology, Daegu, South Korea",
+    "Korea Advanced Institute of Science and Technology, Daejeon, South Korea"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Kiljoon Han",
+      "institutions": [
+        "Daegu Gyeongbuk Institute of Science and Technology, Daegu, South Korea"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kyumin Hwang",
+      "institutions": [
+        "Korea Advanced Institute of Science and Technology, Daejeon, South Korea"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wonheok Choi",
+      "institutions": [
+        "Daegu Gyeongbuk Institute of Science and Technology, Daegu, South Korea"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jeonghoon Kim",
+      "institutions": [
+        "Daegu Gyeongbuk Institute of Science and Technology, Daegu, South Korea"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sunghoom Im",
+      "institutions": [
+        "Korea Advanced Institute of Science and Technology, Daejeon, South Korea"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "DEQ-Stereo 将视频立体匹配的迭代细化改写为深度平衡不动点问题，用 Broyden 求解器自适应收敛，并以 ConvSGU 与跨帧隐藏状态热启动（TST）提升收敛速度与稳定性，在多个基准上取得更优的精度—时延权衡。",
+  "research_problem": {
+    "text": "迭代细化立体匹配依赖固定迭代次数，推理时间随迭代线性增长，在速度与精度间形成严格权衡；视频场景中在线方法又常通过减少特征通道或依赖昂贵的时序 warp 来换取实时性，导致误差累积。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Iterative refinement models have significantly improved stereo matching accuracy, but their rigid, fixed update schedules incur heavy computational costs and a strict trade-off between speed and accuracy."
+    }
+  },
+  "related_work": [
+    {
+      "work": "迭代细化立体匹配（如 RAFT-Stereo、IGEV-Stereo 等）",
+      "approach": "将光流中的 RAFT 迭代细化架构迁移到立体匹配，通过固定步数逐步细化视差。",
+      "limitation": "依赖经验选定的固定迭代次数 N，缺乏显式收敛判据，造成精度与效率的权衡。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2003.12039",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Iterative Stereo Matching",
+        "quote": "A key lim- itation is their reliance on a fixed iteration count N, chosen empirically rather than based on explicit convergence criteria."
+      }
+    },
+    {
+      "work": "在线视频立体匹配（如 TemporalStereo、TC-Stereo）",
+      "approach": "使用轻量模型与前一帧信息，通过 warp 上一帧深度提供强初始估计。",
+      "limitation": "warp 策略需要辅助相机参数，直接注入先验估计妨碍模型纠错，导致误差随时间累积。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Video Stereo Matching Networks",
+        "quote": "This warping strategy, however, necessitates auxiliary camera parameters, and its direct injec- tion of prior estimates hinders the model’s ability to correct errors, leading to their accumulation over time."
+      }
+    },
+    {
+      "work": "DEQ-Flow",
+      "approach": "将 DEQ 框架与 ConvGRU 结合用于光流，并复用上一帧预测光流与隐藏状态以加速收敛。",
+      "limitation": "复用最终预测会传播其固有的尖锐不连续，形成刚性先验，在动态场景中时序失配并导致收敛不稳定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2204.08442",
+      "evidence": {
+        "page": 14,
+        "section": "5.7 Comparative Analysis with DEQ-Flow",
+        "quote": "While Fixed-point Reuse provides strong temporal cues, propagating a final prediction with its inherent sharp discontinuities creates a rigid prior."
+      }
+    },
+    {
+      "work": "离线视频立体匹配方法",
+      "approach": "利用完整序列信息提升精度与时序平滑性。",
+      "limitation": "非因果，依赖未来帧，不适用于实时应用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Video Stereo Matching Networks",
+        "quote": "While offline approaches [18–20] yield high-quality, temporally smooth results, their non-causal nature makes them unsuitable for real-time ap- plications."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将迭代细化改写为隐式不动点问题：联合状态 s=[h,d] 满足 s*=fθ(s*,C)，用 Broyden 拟牛顿法配合 Armijo 回溯线搜索求解残差 gθ(s,C)=0，并按残差阈值或最大迭代数自适应终止。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Deep Equilibrium Paradigm",
+        "quote": "The core idea of DEQ is to find a joint equilibrium state s∗by finding the root of gθ(s∗, C) = 0 through a numerical solver, instead of performing a fixed number of explicit iterations."
+      }
+    },
+    {
+      "point": "提出 ConvSGU：受 Recurrent Additive Network 启发简化 ConvGRU，移除 reset gate 并引入 forget gate 作为动态阻尼因子，将隐藏状态建模为门控逐元素和，以平滑残差函数、加速并稳定收敛。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Convolutional Simplified Gated Unit",
+        "quote": "ConvSGU modifies the stan- dard ConvGRU by removing the reset gate—eliminating unstable multiplicative dynamics [3,23]—and introducing a forget gate f as a dynamic damping factor."
+      }
+    },
+    {
+      "point": "提出 Temporal State Transfer（TST）：仅将上一帧收敛的隐藏状态 h*_{t-1} 作为当前帧初始隐藏状态，而初始视差 d0_t 由当前相关体积重新回归，无需位姿或 warp 先验。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Temporal State Transfer",
+        "quote": "Inspired by Fixed-point Reuse in DEQ-Flow [2], TST selectively reuses the converged hidden state h∗ t−1 from the previous joint equi- librium state s∗ t−1]."
+      }
+    },
+    {
+      "point": "训练时用隐函数定理计算梯度，仅需收敛状态 s*，并加入随机中间视差估计的辅助损失以引导迭代过程趋向有意义的平衡点。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 Loss Function",
+        "quote": "To address this and better guide the learning process towards meaningful equilibrium, inspired by DEQ-Flow [2], we introduce an auxiliary loss term com- puted on randomly selected intermediate disparity estimates."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比固定迭代方法，自适应收敛在保持精度的同时显著降低推理时间，实现更优的精度—时延权衡。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "5.5 Ablation study for DEQ-Stereo",
+        "quote": "Comparing our full model with a recurrent variant without the DEQ solver further supports this: removing the solver increases the EPE by 15.4% (0.39 →0.45), while our full model achieves higher accuracy at nearly twice the speed."
+      }
+    },
+    {
+      "point": "TST 跨帧热启动将推理运行时间降低 34%，仅带来约 0.5% 的 Bad 3.0 精度下降。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "5.5 Ablation study for DEQ-Stereo",
+        "quote": "6, while incurring only a minor drop in accuracy, around 0.5% in Bad 3.0, under challenging conditions."
+      }
+    },
+    {
+      "point": "在遮挡区域显著优于依赖不可靠时序 warp 的在线视频方法，对误导或缺失的时序先验更鲁棒。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 Comparison with State-of-the-Art Methods",
+        "quote": "Our approach exhibits its most significant advantage in occluded regions, decisively outperforming online video methods that falter in these areas due to their reliance on unreliable temporal warping."
+      }
+    },
+    {
+      "point": "相比基础模型方法，零样本精度具竞争力，同时运行快 2.5–7.5 倍、参数量少 27–31 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "5.6 Comparison with Foundation Models",
+        "quote": "In contrast, DEQ-Stereo attains competitive zero-shot accuracy while running 2.5–7.5× faster with 27–31× fewer parameters, highlighting its superior efficiency."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "SceneFlow 数据集，与在线视频方法 CODD、TemporalStereo、TC-Stereo 对比。",
+      "result": "EPE 0.45，优于 TC-Stereo 约 10%，在在线视频立体方法中达到最优。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 Comparison with State-of-the-Art Methods",
+        "quote": "2 demonstrate that our method achieves state-of-the-art performance among online video stereo approaches, attaining an EPE of 0.45 and outperforming TC-Stereo by 10%."
+      }
+    },
+    {
+      "setting": "TartanAir 数据集，与在线视频方法对比。",
+      "result": "ALL EPE 0.39、Bad 3.0 1.88%，在遮挡区域优势最明显。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 1",
+        "quote": "OCC ALL Method EPE Bad 3.0 Method (px) (%) EPE Bad 3.0 Bad 1.0 EPE Bad 3.0 Bad 1.0 (px) (%) (%) (px) (%) (%) CODD 0.60 2.80 TemporalStereo 0.53 2.75 TC-Stereo 0.50 2.39 CODD - - - 0.90 5.30 - TemporalStereo 1.60 18.46 39.76 0.66 3.81 11.18 TC-Stereo 1.36 16.36 34.68 0.52 3.31 8.51 DEQ-Stereo (Ours) 0.45 2.37 DEQ-Stereo (Ours) 0.77 4.48 11.20 0.39 1.88 5.12 5 Experiments 5.1 Implementation Details Training Setup."
+      }
+    },
+    {
+      "setting": "KITTI2015 数据集，逐帧与视频模式对比 RAFT-Stereo、IGEV-Stereo、MoCha-Stereo、TC-Stereo 等。",
+      "result": "逐帧模式 0.16s，比 MoCha-Stereo 快 3.12 倍；视频模式 0.10s，精度与 TC-Stereo 相当，前景略有下降。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 Comparison with State-of-the-Art Methods",
+        "quote": "In the per-frame mode, DEQ-Stereo maintains strong accuracy and operates 3.12× faster than MoCha-Stereo [9], demonstrating an improved balance between accuracy and efficiency."
+      }
+    },
+    {
+      "setting": "ETH3D SLAM 零样本泛化（TartanAir 预训练）。",
+      "result": "EPE 3.18，相比 TC-Stereo 提升 2.25 倍。",
+      "evidence": {
+        "page": 11,
+        "section": "5.3 Zero-Shot Generalization to Real-World",
+        "quote": "Compared to TC-Stereo, DEQ-Stereo achieves a substantially lower EPE, with a 2.25× improvement, indicating that large disparity errors are significantly reduced."
+      }
+    },
+    {
+      "setting": "Spring 高分辨率数据集零样本泛化（SceneFlow 预训练）。",
+      "result": "EPE 2.78，相比 TC-Stereo 提升 3.56 倍，相比 CODD 提升 2.45 倍。",
+      "evidence": {
+        "page": 12,
+        "section": "5.4 Zero-Shot Generalization to Unseen Domains",
+        "quote": "As a result, our method achieves a 3.56× improvement in EPE over TC-Stereo [42] and a 2.45× improvement over the second-best method, CODD [25]."
+      }
+    },
+    {
+      "setting": "TartanAir 消融实验（DEQ solver、ConvSGU、TST 组合）。",
+      "result": "完整模型 EPE 0.39、Bad 3.0 1.88%、时间 0.125s；朴素 DEQ 插件导致精度下降与运行时间增加。",
+      "evidence": {
+        "page": 12,
+        "section": "5.5 Ablation study for DEQ-Stereo",
+        "quote": "A naive DEQ plug-in leads to degraded accuracy and increased runtime."
+      }
+    },
+    {
+      "setting": "与 DEQ-Flow 的 Fixed-point Reuse 对比（TartanAir）。",
+      "result": "Fixed-point Reuse 在各迭代数下性能显著退化（如 1 次迭代 EPE 13.39），TST 保持稳定（0.59）。",
+      "evidence": {
+        "page": 14,
+        "section": "Table 8",
+        "quote": "Iterations 1 2 4 8 16 Adaptive w/o Temporal Cue 0.64 0.53 0.47 0.42 0.39 0.39 Fixed-point Reuse 13.39 9.18 6.79 5.77 4.94 6.70 TST 0.59 0.52 0.47 0.42 0.40 0.39 convergence behaviors across iterations in Tab."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "TST 在挑战性条件下带来约 0.5% 的 Bad 3.0 精度下降。",
+      "evidence": {
+        "page": 13,
+        "section": "5.5 Ablation study for DEQ-Stereo",
+        "quote": "6, while incurring only a minor drop in accuracy, around 0.5% in Bad 3.0, under challenging conditions."
+      }
+    },
+    {
+      "point": "在 KITTI2015 前景区域精度出现中等程度下降。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2 Comparison with State-of-the-Art Methods",
+        "quote": "Without employing additional modules for high-frequency detail preservation, our method achieves higher accu- racy than most existing approaches [9,37,42] in background and overall metrics, while showing a moderate decline in the foreground region."
+      }
+    },
+    {
+      "point": "朴素地将 DEQ 插件接入会因 ConvGRU 收敛不稳定而导致精度下降与运行时间增加，需要额外机制保证收敛。",
+      "evidence": {
+        "page": 12,
+        "section": "5.5 Ablation study for DEQ-Stereo",
+        "quote": "6, this failure arises from the ConvGRU’s unstable convergence, which struggles to reach a fixed point under the complex stereo dynamics."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文仅在 SceneFlow、TartanAir、KITTI2015、ETH3D SLAM 与 Spring 上评估，未报告在更长视频序列或极端动态场景下的时序误差累积情况。",
+    "Wiki 推断：TST 依赖帧间时序连贯性，原文指出其在低帧间运动场景中更有效，对高动态场景的适用性未给出定量分析。",
+    "Wiki 推断：DEQ 求解器在推理时使用固定阈值与最大迭代数（16），自适应终止的实际迭代数分布未在正文中报告。"
+  ],
+  "concepts": [
+    "Deep Equilibrium Models",
+    "Video Stereo Matching",
+    "Broyden's Method",
+    "ConvSGU",
+    "Temporal State Transfer",
+    "Implicit Function Theorem"
+  ],
+  "research_questions": [
+    "如何用深度平衡不动点公式替代固定迭代次数的立体匹配细化，实现自适应收敛？",
+    "如何设计循环单元以加速并稳定 DEQ 框架下的帧内收敛？",
+    "如何在不依赖位姿或 warp 先验的情况下利用跨帧时序连贯性加速视频立体匹配？"
+  ],
+  "study_questions": [
+    "DEQ-Stereo 如何将迭代立体匹配的更新函数改写为不动点问题，并用 Broyden 方法求解？",
+    "ConvSGU 相比 ConvGRU 移除了哪些结构，这些改动为何能改善收敛稳定性？",
+    "TST 为何只传播隐藏状态而不传播视差预测？与 DEQ-Flow 的 Fixed-point Reuse 相比有何差异？"
+  ],
+  "audit_notes": [
+    "核对作者单位映射：原文第1页明确 Kiljoon Han、Wonhyeok Choi、Jeonghoon Kim 属单位1（DGIST），Kyumin Hwang、Sunghoon Im 属单位2（KAIST）；卡片映射与原文一致，无需改动。",
+    "程序预审提示的 'Wonheok Choi' 与 'Sunghoom Im' 为拼写错误，原文作者名为 Wonhyeok Choi 与 Sunghoon Im，卡片已使用正确拼写，无需新增行。",
+    "其余事实性内容（方法、实验数值、优势与局限）均可在原文对应页码与章节找到证据，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

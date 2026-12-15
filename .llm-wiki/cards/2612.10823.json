@@ -1,0 +1,280 @@
+{
+  "institutions": [
+    "Fudan University",
+    "vivo BlueImage Lab",
+    "Macquarie University",
+    "University of Macau",
+    "GVC Lab, Great Bay University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Bochong Zhang",
+      "institutions": [
+        "Fudan University",
+        "GVC Lab, Great Bay University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Peng-Tao Jiang",
+      "institutions": [
+        "vivo BlueImage Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chengcheng Liu",
+      "institutions": [
+        "vivo BlueImage Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bo Li",
+      "institutions": [
+        "vivo BlueImage Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bin Li",
+      "institutions": [
+        "Fudan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xuhui Fan",
+      "institutions": [
+        "Macquarie University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chi-Man Pun",
+      "institutions": [
+        "University of Macau"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiaodong Cun",
+      "institutions": [
+        "GVC Lab, Great Bay University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "TinyLoop 将结构化深度剪枝与可学习的逐块循环复用相结合，在参数量减半的条件下恢复 DiT 的有效计算深度，从而在 DiT、JiT 与 Qwen-Image 上优于仅做深度剪枝的基线。",
+  "research_problem": {
+    "text": "扩散 Transformer（DiT）生成能力强但参数量大、难以部署；现有深度剪枝直接删除整块 Transformer，虽减少参数却同时降低计算深度，激进剪枝下生成质量下降。本文追问：在固定计算预算下，应重复哪些保留块、各重复多少次，以在不增加独立参数的前提下恢复被剪掉的计算深度。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Existing depth-pruning approaches reduce model size by removing redundant Transformer blocks di- rectly, often at the cost of degraded generation quality."
+    }
+  },
+  "related_work": [
+    {
+      "work": "结构化深度剪枝（TinyFusion、PPCL、HierarchicalPrune 等）",
+      "approach": "按重要性/位置准则、冗余连续块区间或微调后可恢复性选择要删除的整块 Transformer。",
+      "limitation": "删除整块同时减少计算深度，激进剪枝下会损害生成质量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Although effec- tive, removing entire blocks reduces computational depth, which can hurt generation quality under aggressive prun- ing [11, 29]."
+      }
+    },
+    {
+      "work": "语言模型中的循环 Transformer（Universal Transformers、Mixture-of-Recursions、LoopFormer、Relaxed Recursive Transformers、UpLoop、Think-at-Hard）",
+      "approach": "通过共享权重反复应用同一批块，解耦参数量与计算深度，并探索自适应停止、动态递归与弹性推理深度。",
+      "limitation": "这些工作主要面向 NLP，未回答从预训练 DiT 剪枝后如何在保留块之间分配循环次数的问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "This paradigm has been extensively explored in natural lan- guage processing (NLP), where recurrent computation pro- vides a parameter-efficient means of increasing effective depth."
+      }
+    },
+    {
+      "work": "视觉生成中的循环 Transformer（ELT、LiFT、Looped-DiT、LoopREG）",
+      "approach": "研究弹性推理深度、连续深度流目标、中间监督与自调制注意力、表示监督层递归等训练共享块的方法。",
+      "limitation": "这些研究关注如何训练共享块重复执行，而非在剪枝后的大 DiT 保留块之间分配执行次数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.09168",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "We study how to allocate those executions across the blocks retained after pruning a pretrained large DiT."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "三阶段框架：可学习深度剪枝 → 计算约束下的循环分配 → 循环感知恢复训练，将唯一块数与有效执行深度解耦。",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Although depth pruning We propose TinyLoop, a three-stage framework for parameter-efficient compression that combines depth prun- ing with selective block reuse."
+      }
+    },
+    {
+      "point": "深度剪枝阶段将预训练块分组，用 Gumbel-Softmax 采样可微掩码，并以 LoRA 更新近似候选架构的可恢复性，每组保留一个块。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1.1. Learnable Depth Pruning",
+        "quote": "3 (a), we partition the pretrained blocks into groups and employ differentiable Gumbel-Softmax sampling [20] to select the retained block from each group."
+      }
+    },
+    {
+      "point": "循环分配阶段为每个保留块引入有序延续门（stretched hard-concrete + 直通估计），第 k 次执行仅在前序门全开时启用，并用单边软惩罚约束平均执行次数。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1.2. Compute-Constrained Loop Allocation",
+        "quote": "h \u0000 \u0001i , (4) LGT x; Φ0 + ∆Φprune, m min p(m),∆Φprune E x∼D m∼p(m) Rather than directly optimizing discrete execution counts, we formulate per-block looping allocation as a se- quence of ordered continuation decisions."
+      }
+    },
+    {
+      "point": "恢复训练阶段固定架构，从原始预训练权重重新初始化学生并全参数微调；对执行次数大于 1 的块加入零初始化的循环索引嵌入以区分不同次执行。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Loop-Aware Recovery Training",
+        "quote": "To distinguish these executions, we introduce a learnable loop- index embedding ek for blocks executed more than once."
+      }
+    },
+    {
+      "point": "蒸馏目标由生成损失、输出蒸馏与组末端特征蒸馏组成：学生块最后一次执行的表示对齐教师对应剪枝组末端的表示。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2. Loop-Aware Recovery Training",
+        "quote": "Lrec = LGT + λoutLout + λfeatLfeat, (14) 4.1."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同参数预算下优于仅深度剪枝：DiT-XL/2 参数 675M→340M，FID-50K 由 3.73 降至 2.76。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1. Quantitative Results",
+        "quote": "On DiT-XL/2, TinyLoop re- duces FID from 3.73 to 2.76, a 26.0% reduction, and in- creases IS from 207.27 to 229.66 with the same 340M pa- rameters."
+      }
+    },
+    {
+      "point": "可扩展到 20B 文生图模型：Qwen-Image 由 20B 压到 10B，七项质量指标均优于 TinyFusion。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.1. Quantitative Results",
+        "quote": "As shown in Table 2, both TinyLoop and Tiny- Fusion reduce the model size from 20B to 10B parame- ters, while TinyLoop consistently outperforms TinyFusion across all seven quality metrics."
+      }
+    },
+    {
+      "point": "学习到的非均匀分配优于手工或均匀循环配置：同为 14 块 29 次执行，手工配置 FID 3.45，学习分配为 2.76。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation Study",
+        "quote": "Despite the identi- cal number of retained blocks and block executions, manual allocation increases FID from 2.76 to 3.45, demonstrating the importance of learning how to distribute computation across blocks."
+      }
+    },
+    {
+      "point": "作者声称该框架在保持生成质量的同时显著减少唯一块数，从而降低参数与存储需求。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Our main contributions are summarized as follows: • We present a parameter-efficient DiT compression frame- work that combines structured depth pruning with parameter-shared block looping, decoupling the number of unique Transformer blocks from the effective execu- tion depth."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ImageNet 256×256 类条件生成，DiT-XL/2、JiT-L/16、JiT-H/16，基线 TinyFusion，参数减半。",
+      "result": "FID 分别由 3.73→2.76、5.84→5.10、3.65→3.01，IS 均提升；代价是每步块执行次数增加（如 14→29、12→26、16→33）。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "As shown in Table 1, TinyLoop retains approximately half of the origi- nal parameters across all three backbones while achieving lower FID than TinyFusion."
+      }
+    },
+    {
+      "setting": "Qwen-Image 1328×1328 文生图，20B→10B，30 个保留块执行 59 次。",
+      "result": "DPG 84.3→86.3，GenEval 0.663→0.739，OneIG 英文 0.330→0.366、中文 0.369→0.385。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1. Quantitative Results",
+        "quote": "Specifically, TinyLoop im- proves DPG from 84.3 to 86.3 and GenEval from 0.663 to 0.739, while increasing OneIG scores from 0.330 to 0.366 for English and from 0.369 to 0.385 for Chinese."
+      }
+    },
+    {
+      "setting": "激进剪枝 1:4（28 块保留 7 块）与 1:3（保留 10 块），对比 TinyFusion。",
+      "result": "1:4 下 FID 19.25→7.96；1:3 下 FID 10.08→5.05，IS 121.36→168.60，参数量相同。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation Study",
+        "quote": "As shown in Table 5, TinyLoop re- duces FID from 19.25 to 7.96 compared with TinyFusion, a relative improvement of 58.6%."
+      }
+    },
+    {
+      "setting": "消融：循环分配、循环索引条件、解耦搜索、恢复损失与特征对齐方式。",
+      "result": "去掉循环搜索 FID 3.45，去掉循环条件 3.33，联合搜索 3.30；去掉生成损失或特征蒸馏会发散；组末端对齐优于块索引对齐（3.19→2.76）。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 3 / Table 4",
+        "quote": "Removing either the diffusion loss or feature dis- tillation leads to training divergence."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "循环分配仅在单块粒度进行，未考虑连续块的联合重复，可能限制架构搜索空间。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations & Future Work",
+        "quote": "Our current loop allocation operates at the individual-block level, without considering the joint repetition of consecutive blocks, which may re- strict the architecture search space."
+      }
+    },
+    {
+      "point": "软预算正则只鼓励效率，不严格保证离散化后的架构满足硬计算约束。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations & Future Work",
+        "quote": "Moreover, the soft bud- get regularization encourages computational efficiency but does not strictly guarantee that the discretized architecture satisfies a hard computation constraint."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：质量提升依赖共享权重的额外执行次数，因此推理计算量高于仅剪枝基线，论文未报告与原始未剪枝模型的推理时延对比。",
+    "Wiki 推断：Qwen-Image 实验使用教师模型生成的 100K 合成图文对进行恢复训练，结论在真实数据分布上的泛化性未在原文中验证。",
+    "Wiki 推断：循环分配搜索与恢复训练均需多卡 H100 与完整微调流程，压缩成本本身未与基线对比。"
+  ],
+  "concepts": [
+    "Diffusion Transformer (DiT)",
+    "structured depth pruning",
+    "selective block looping",
+    "weight sharing",
+    "loop-index embedding",
+    "feature distillation"
+  ],
+  "research_questions": [
+    "在固定计算预算下，剪枝后应重复哪些保留块、各重复多少次？",
+    "共享权重的选择性块复用能否在不增加参数的前提下恢复深度剪枝损失的生成质量？",
+    "循环感知的恢复训练与特征蒸馏如何稳定压缩后的循环架构？"
+  ],
+  "study_questions": [
+    "为什么深度剪枝会同时降低参数与计算深度，而循环复用可以解耦二者？",
+    "有序延续门与软预算惩罚如何把离散的循环次数选择变成可微优化问题？",
+    "组末端特征对齐相比块索引对齐为何更有效，它对应剪枝中的什么结构？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页脚注一致（Bochong Zhang 1,5；Peng-Tao Jiang 2；Chengcheng Liu 2；Bo Li 2；Bin Li 1；Xuhui Fan 3；Chi-Man Pun 4；Xiaodong Cun 5），无需修正。",
+    "其余事实性内容（方法、实验数字、消融结果、作者局限）均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据陈述。",
+    "wiki_limitations 三项均标注为 Wiki 推断，且与原文第6页（100K 合成数据、H100 训练）及第12页（4×/8×H100）信息一致，保留。"
+  ],
+  "audit_issues": []
+}

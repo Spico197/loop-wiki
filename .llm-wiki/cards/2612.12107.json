@@ -1,0 +1,284 @@
+{
+  "institutions": [
+    "University of Illinois Chicago",
+    "Amazon",
+    "Stanford University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yuqing Liu",
+      "institutions": [
+        "University of Illinois Chicago"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huiyuan Chen",
+      "institutions": [
+        "Amazon"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jingru Cheng",
+      "institutions": [
+        "Stanford University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Geo Zhang",
+      "institutions": [
+        "Stanford University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Philip S. Yu",
+      "institutions": [
+        "University of Illinois Chicago"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RecScale 通过递归参数共享与逐深度 LoRA 适配器，在保持有效深度 16 时将序列推荐编码器参数减少约 87.5%（严格共享）或至少 57.7%–59.0%（加适配器），同时把 NDCG@10 损失压到约 0.94% 或为 Mamba-2 带来 1.50% 增益。",
+  "research_problem": {
+    "text": "序列推荐模型通常通过堆叠独立参数层来扩展深度，但交互数据稀疏、用户历史有限，独立参数化与计算深度被绑定在一起，难以判断多少独立参数是保持推荐性能所必需的。本文研究在固定有效深度下，递归参数共享能在多大程度上替代独立参数化层。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "This motivates us to revisit depth expansion in sequential recommendation: is stack- ing more independent layers a parameter-efficient way to improve recommendation performance?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer 等递归模型",
+      "approach": "在 Transformer 中跨深度复用参数，实现隐表示的迭代精炼。",
+      "limitation": "严格参数共享要求同一编码块服务多个计算深度，限制了学习深度相关变换的能力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "However, strict parameter sharing requires the same encoder block to serve multiple computational depths, limiting its ability to learn depth-dependent transformations."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers (RRT) 与 Mixture-of-Recursions (MoR)",
+      "approach": "在共享变换之外补充深度特定的适配，以放松严格共享约束。",
+      "limitation": "原文未明确说明其不足；本文仅将其作为放松共享约束的启发来源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "In language modeling, Relaxed Recursive Transformers (RRT) [2] and Mixture- of-Recursions (MoR) [3] relax this constraint by supplementing shared transformations with depth-specific adaptations."
+      }
+    },
+    {
+      "work": "HSTU、MTGR 与选择性状态空间模型等序列推荐架构",
+      "approach": "通过堆叠独立参数化块来扩展模型容量。",
+      "limitation": "每个块都贡献更大的稠密编码器参数占用和更高内存成本。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Sequential Recommendation",
+        "quote": "Despite these advances, these architectures commonly scale model capacity by stacking independently param- eterized blocks, each contributing to a larger dense encoder pa- rameter footprint and higher memory costs."
+      }
+    },
+    {
+      "work": "LARES、LoopCTR、RecRec、LoopRec 等递归推荐工作",
+      "approach": "通过专用递归架构、隐式推理、多深度监督或条目级自适应递归来提升推荐性能或优化计算分配。",
+      "limitation": "这些工作侧重专用架构与计算分配，而非刻画既有序列推荐架构中递归参数共享的参数–性能权衡。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.30128",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 Recursive Models",
+        "quote": "Unlike prior recursive recommenders that develop specialized architectures to improve recommendation performance or optimize computation allocation, our work characterizes the parameter–performance trade-off of recursive parameter sharing in established sequential recommender architectures."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将计算深度与独立参数化解耦：编码器含 K 个独立参数块，按调度 π 重复应用 R 次，有效深度 D_eff = K·R。",
+      "evidence": {
+        "page": 3,
+        "section": "4.1 Recursive Parameter Sharing",
+        "quote": "Each block is applied 𝑅times, yielding 𝐷eff = 𝐾𝑅."
+      }
+    },
+    {
+      "point": "提供两种循环策略：model-loop 每轮依次应用全部 K 个块；layer-loop 每个块连续应用 R 次后再进入下一块，二者参数量与有效深度相同。",
+      "evidence": {
+        "page": 3,
+        "section": "4.1 Recursive Parameter Sharing",
+        "quote": "(10) 𝑅+ 𝑟𝑆proj 𝑃stack 𝑃block Both strategies use the same parameter count and effective depth, isolating the effect of block application order."
+      }
+    },
+    {
+      "point": "在每个块每次应用时，对输入与输出投影加入独立的低秩适配器 W_k,m = W_k + W↓_k,m W↑_k,m，其余块参数跨循环完全共享。",
+      "evidence": {
+        "page": 3,
+        "section": "4.2 Depth-Specific Low-Rank Specialization",
+        "quote": "The base weight W𝑘is shared across iterations, whereas the adapter factors are independent across blocks, iterations, and projec- tions."
+      }
+    },
+    {
+      "point": "适配器仅加在输入/输出投影上，不改变 Φ 内部结构，因此方法对 HSTU 与 Mamba-2 两种骨干均适用。",
+      "evidence": {
+        "page": 3,
+        "section": "4.2 Depth-Specific Low-Rank Specialization",
+        "quote": "Since low-rank updates are effective on the linear projections of both Transformers [20] and state space models [11], we apply adapters only to the input and output projections in both backbones."
+      }
+    },
+    {
+      "point": "共享权重与适配器从零联合训练，采用采样 softmax 的下一项预测目标，而非从预训练权重微调。",
+      "evidence": {
+        "page": 4,
+        "section": "4.4 Training Objective",
+        "quote": "Rather than initializing from pretrained weights, we optimize the embeddings, shared encoder parameters, and depth-specific"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在有效深度 16 下，两个共享块循环八次可将编码器参数减少约 87.5%，平均 NDCG@10 与 HR@10 相对损失约 3–4%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Parameter–Performance Trade-offs (RQ1)",
+        "quote": "Without LoRA, two independent blocks looped eight times reduce encoder parameters by approximately 87.5% for both backbones, with average relative losses of roughly 3–4% in N@10 and H@10."
+      }
+    },
+    {
+      "point": "加入逐深度 LoRA 后，HSTU 的平均 NDCG@10 损失从 3.92% 收窄到 0.94%，Mamba-2 从 3.48% 损失转为 1.50% 增益，同时保留至少 57.7% 与 59.0% 的参数缩减。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Parameter–Performance Trade-offs (RQ1)",
+        "quote": "Adding LoRA to the same (2, 8) structure narrows HSTU’s average N@10 loss from 3.92% to 0.94% and turns Mamba-2’s 3.48% loss into a 1.50% gain."
+      }
+    },
+    {
+      "point": "在固定参数预算下增加循环次数可提升性能：HSTU 在 Books 上 R 从 4 增至 12 时 NDCG@10 相对提升 8.94%，且不增加编码器参数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.4 Recursive Computation: Depth and Order",
+        "quote": "Figure 6 shows that HSTU on Books improves N@10 from 0.0302 to 0.0329 as 𝑅increases from four to twelve, a relative gain of 8.94% without additional encoder parameters."
+      }
+    },
+    {
+      "point": "循环顺序在不增加参数与块应用次数的前提下影响性能：layer-loop 在 HSTU Books 上比 model-loop 提升 NDCG@10 6.27%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Recursive Computation: Depth and Order",
+        "quote": "As shown in Figure 7, layer-loop improves HSTU’s N@10 on Books by 6.27% over model-loop."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "四个 Amazon 数据集（Books、Electronics、Movies、CDs），leave-two-out 划分，输入历史截断为最近 50 次交互；基线为同有效深度的独立堆叠编码器，指标为全物品排序 NDCG@10 与 HR@10。",
+      "result": "在 D_eff=16 下，(K,R)=(2,8) 严格共享减少 87.5% 编码器参数，平均相对损失约 3–4%；加 LoRA 后 HSTU 损失 0.94%、Mamba-2 增益 1.50%。",
+      "evidence": {
+        "page": 5,
+        "section": "5.1 Experimental Setup",
+        "quote": "We evaluate RecScale on four Amazon datasets [27]: “Books”, “Electronics”, “Movies & TV” (Movies), and “CDs & Vinyl” (CDs)."
+      }
+    },
+    {
+      "setting": "独立块数 K∈{1,2,4}，固定有效深度 16，比较有无 LoRA。",
+      "result": "HSTU 无 LoRA 时 K 从 2 增至 4 使平均 N@10 损失从 3.92% 降至 1.64% 并保留 75% 参数缩减；Mamba-2 加适配器后在所有 K 下平均增益 1.20–1.50%。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Parameter–Performance Trade-offs (RQ1)",
+        "quote": "For HSTU without LoRA, increasing 𝐾from two to four narrows the average N@10 loss from 3.92% to 1.64%, while retaining a 75% en- coder parameter reduction."
+      }
+    },
+    {
+      "setting": "适配器秩 r∈{1,2,4,8,16}，固定 (K,R)=(2,8) 与 model-loop。",
+      "result": "HSTU 秩 16 在 Books 与 CDs 上分别提升 N@10 6.27% 与 6.56%；Mamba-2 秩 2 在四个数据集上均有提升（1.23–6.84%）；最优秩随数据集与骨干变化。",
+      "evidence": {
+        "page": 6,
+        "section": "5.3 Effect of Depth-Specific Specialization (RQ2)",
+        "quote": "For HSTU, rank 16 improves N@10 by 6.27% on Books and 6.56% on CDs. For Mamba-2, rank 2 improves N@10 across all four datasets, with gains of 1.23–6.84%"
+      }
+    },
+    {
+      "setting": "有效深度 8、16、24 的跨深度比较，K=2、model-loop，LoRA 秩由验证集 N@10 选择。",
+      "result": "深度 24 时加适配器 HSTU 平均参数缩减 74.9%、平均 N@10 损失 0.93%；Mamba-2 参数缩减 77.0% 且平均 N@10 增益 1.45%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.4 Recursive Computation: Depth and Order",
+        "quote": "At depth 24, adapted HSTU retains a mean encoder parameter reduction of 74.9%, with an average relative N@10 loss of 0.93% against its depth-matched stacked baseline."
+      }
+    },
+    {
+      "setting": "model-loop 与 layer-loop 对比，(K,R)=(2,8) 且无 LoRA，参数量与有效深度相同。",
+      "result": "layer-loop 在 HSTU Books 上 N@10 提升 6.27%，在 Mamba-2 Movies 上 N@10 提升 3.76%、H@10 提升 2.13%；偏好策略随骨干与数据集变化。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Recursive Computation: Depth and Order",
+        "quote": "For Mamba-2 on Movies, it improves N@10 by 3.76% and H@10 by 2.13%."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "逐深度特化的收益依赖骨干与数据集：HSTU 在 Movies 上加 LoRA 未优于无 LoRA 版本。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Parameter–Performance Trade-offs (RQ1)",
+        "quote": "For HSTU on CDs, LoRA raises N@10 from 0.0488 to 0.0520, exceeding the stacked baseline of 0.0502, whereas on Movies it does not improve over the counter- part without LoRA."
+      }
+    },
+    {
+      "point": "更大的独立块数 K 并不稳定带来更高 N@10，即使有效深度相同。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Parameter–Performance Trade-offs (RQ1)",
+        "quote": "The dataset-level curves show that a larger 𝐾does not consis- tently yield higher N@10, even at the same effective depth."
+      }
+    },
+    {
+      "point": "更深的堆叠并未建立一致更强的性能目标：堆叠深度从 8 增至 24 时平均 N@10 指数未提升。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Recursive Computation: Depth and Order",
+        "quote": "Thus, the evaluated deeper stacks do not establish a consistently stronger performance target."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在四个 Amazon 数据集与 HSTU、Mamba-2 两种骨干上进行，且所有模型从零训练，结论向其他数据集、工业规模场景或预训练微调范式的迁移性未被验证。",
+    "Wiki 推断：参数统计仅计编码器参数，排除物品嵌入与位置嵌入，因此端到端模型的总参数节省比例可能低于文中报告的编码器缩减比例。",
+    "Wiki 推断：最优 LoRA 秩与循环策略需按数据集和骨干分别选择，文中未给出统一的自动选择规则。"
+  ],
+  "concepts": [
+    "RecScale",
+    "recursive parameter sharing",
+    "depth-specific LoRA",
+    "HSTU",
+    "Mamba-2",
+    "model-loop vs layer-loop"
+  ],
+  "research_questions": [
+    "在匹配有效深度下，递归参数共享的参数–性能权衡如何？",
+    "逐深度低秩特化能否改善该权衡？",
+    "固定共享块数时，计算深度与循环顺序如何影响性能？"
+  ],
+  "study_questions": [
+    "RecScale 如何用 K 个共享块与 R 次循环构造有效深度 D_eff，并与独立堆叠编码器在参数量上对比？",
+    "为什么严格参数共享会限制深度相关变换，逐深度 LoRA 适配器如何缓解这一问题？",
+    "在什么条件下（骨干、数据集、适配器秩、循环策略）递归共享能接近或超过同深度堆叠基线？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Yuqing Liu、Philip S. Yu 为 University of Illinois Chicago；Huiyuan Chen 为 Amazon；Jingru Cheng、Geo Zhang 为 Stanford University），无需修正。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验设置与结果、作者局限）均可在原文中找到对应证据，未发现无法由原文支持的事实，故未作增删。"
+  ],
+  "audit_issues": []
+}

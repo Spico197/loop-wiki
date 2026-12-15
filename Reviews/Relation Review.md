@@ -63,11 +63,23 @@
 - 目标：[[Papers/2605.26733|Stabilizing Recurrent Dynamics for Test-Time Scalable Latent Reasoning in Looped Language Models]]
 - 理由：两篇论文都从动力系统视角分析循环语言模型的稳定性，并采用谱半径约束（Parcae约束注入参数谱范数，STARS正则化Jacobian谱半径）来保证稳定。它们共享具体机制：通过约束谱半径实现稳定循环。
 
+## 2611.22426 → 2510.24824 · `extends` · 0.95
+
+- 来源：[[Papers/2611.22426|InfuseLoop: Cross-Trajectory Latent Injection for Scalable Parallel Looped Transformers]]
+- 目标：[[Papers/2510.24824|Parallel Loop Transformer for Efficient Test-Time Computation Scaling]]
+- 理由：InfuseLoop 明确以 vanilla PLT 为基线和前作，指出其训练损失尖峰与循环间信息流受限问题，并在保留 PLT 的 G-SWA 与 KV 共享设计基础上加入跨轨迹状态聚合，属于对 PLT 的直接扩展。
+
 ## 2608.13141 → 2111.05297 · `extends` · 0.93
 
 - 来源：[[Papers/2608.13141|MergeOver: Post-Training Token Merging for Recursive Vision Transformers]]
 - 目标：[[Papers/2111.05297|Sliced Recursive Transformer]]
 - 理由：MergeOver 明确以 SReT 为基座，在其递归权重共享架构上接入 ToMe 令牌合并，属于对 SReT 的后训练扩展；双方证据均直接点名 SReT 的递归共享与计算瓶颈。
+
+## 2610.16427 → 2605.19943 · `alternative_to` · 0.93
+
+- 来源：[[Papers/2610.16427|Resample the Answer: Where to Spend Test-Time Compute in Recursive Reasoning]]
+- 目标：[[Papers/2605.19943|Probabilistic Tiny Recursive Model]]
+- 理由：GAR 与 PTRM 都针对 TRM 确定性递归陷入坏盆地的问题，在测试时通过多次重试/rollout 提升准确率；GAR 明确将 PTRM 作为对比方法，指出其扰动推理状态 z 且对所有谜题抽取新轨迹，而 GAR 改为仅对 halting head 拒绝的谜题重采样答案状态 y，二者构成同一问题下的替代方案。
 
 ## 1603.08983 → 2603.08391 · `uses_same_mechanism` · 0.90
 
@@ -123,6 +135,12 @@
 - 目标：[[Papers/2606.29983|Stabilizing Extrapolation in Looped Transformers via Learned Stochastic Stopping]]
 - 理由：2311.12424提出循环Transformer的训练方法（截断BPTT和输入注入），而2606.29983研究循环Transformer在长度外推中的稳定性问题，并引用Fan et al. (2024)等先前工作。2606.29983明确将循环Transformer的训练稳定性作为研究问题，并建立在先前循环Transformer工作的基础上。
 
+## 2402.04029 → 2006.08591 · `alternative_to` · 0.90
+
+- 来源：[[Papers/2402.04029|Positive concave deep equilibrium models]]
+- 目标：[[Papers/2006.08591|Monotone operator equilibrium networks]]
+- 理由：pcDEQ 明确将 monDEQ 作为替代方案：两者都旨在为 DEQ 提供不动点存在唯一性与迭代收敛保证，但 monDEQ 依赖单调算子理论、需复杂参数化与 FFT 卷积逆，pcDEQ 则用非负权重与凹激活、标准不动点迭代实现更简单的保证。
+
 ## 2402.13572 → 2502.17416 · `predecessor_of` · 0.90
 
 - 来源：[[Papers/2402.13572|AlgoFormer: An Efficient Transformer Framework with Algorithmic Structures]]
@@ -140,6 +158,12 @@
 - 来源：[[Papers/2409.15647|Looped Transformers for Length Generalization]]
 - 目标：[[Papers/1603.08983|Adaptive Computation Time for Recurrent Neural Networks]]
 - 理由：Looped Transformer 论文在讨论自适应推理时明确以 ACT/PonderNet 作为停止机制的先例，并在此基础上提出步数依赖训练与循环 Transformer 架构，属于对 ACT 思想的沿用与扩展。
+
+## 2410.11268 → 2410.08292 · `contradicts` · 0.90
+
+- 来源：[[Papers/2410.11268|Bypassing the Exponential Dependency: Looped Transformers Efficiently Learn In-context by Multi-step Gradient Descent]]
+- 目标：[[Papers/2410.08292|Can Looped Transformers Learn to Implement Multi-step Gradient Descent for In-context Learning?]]
+- 理由：两篇论文研究同一问题（线性循环 Transformer 的上下文线性回归/多步梯度下降），但结论相反：2410.08292 证明梯度流收敛到实现多步预条件梯度下降的全局最优解，而 2410.11268 指出其误差界随循环次数 T 指数增长、需 exp(Ω(T)) 样本，并给出随 T 指数衰减的误差界，直接反驳前者的样本复杂度结论。
 
 ## 2410.20672 → 2511.07384 · `predecessor_of` · 0.90
 
@@ -273,6 +297,12 @@
 - 目标：[[Papers/2605.31215|Fixed-Point Masked Generative Modeling]]
 - 理由：两篇论文都采用深度均衡模型（DEQ）的固定点求解机制，用共享权重的隐式层替换部分网络，并通过隐式微分或类似方法实现常数内存训练。DEQ-Unmix用可训练卷积网络替换梯度算子并采用Anderson加速，FP-MGM用固定点块替换中间层并采用SJFB训练，两者共享'固定点迭代+隐式微分'的具体机制。
 
+## 2604.12946 → towards-looped-models-done-right-part-ii · `extends` · 0.90
+
+- 来源：[[Papers/2604.12946|Parcae: Scaling Laws For Stable Looped Language Models]]
+- 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
+- 理由：后作明确将 Parcae 的输入注入作为最强基线进行对比，并指出其未约束携带状态沿输入方向的分量，进而提出 OrthoInj 改进，构成对前作方法的明确沿用与扩展。
+
 ## 2604.14442 → 2606.01495 · `addresses_same_problem` · 0.90
 
 - 来源：[[Papers/2604.14442|Hierarchical vs. Flat Iteration in Shared-Weight Transformers]]
@@ -387,6 +417,12 @@
 - 目标：[[Papers/2605.26106|Looped Diffusion Language Models]]
 - 理由：两篇论文都研究循环Transformer在推理时增加计算以提升性能，且都关注训练-推理不匹配问题。Training-Free Looped Transformers在冻结模型上推理时循环，LoopMDM在扩散语言模型上训练时随机循环次数以匹配推理时的不同循环次数。两者都旨在解决循环深度在训练和推理之间的不一致。
 
+## 2605.26797 → recycler-hidden-state-recycling · `compares_with` · 0.90
+
+- 来源：[[Papers/2605.26797|Latent Recurrent Transformer: Architecture Exploration, Training Strategies, and Scaling Behavior]]
+- 目标：[[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]
+- 理由：Recycler 在相关工作中明确将自身与 Latent Recurrent Transformer 对比：两者都把上一 token 的高层状态注入当前 token，但 Recycler 使用更简单的加性适配器与浅层 MTP 式多遍近似，而 LRT 使用 KV 投影与残差注入。双方卡片均提供了该对比的原文证据。
+
 ## 2605.28919 → 2607.20519 · `addresses_same_problem` · 0.90
 
 - 来源：[[Papers/2605.28919|CosmicFish-HRM: Adaptive Reasoning via Hierarchical Recurrent Mechanisms in Compact Language Models]]
@@ -489,6 +525,12 @@
 - 目标：[[Papers/2608.26556|Dynamical phase selection controls compute scaling in looped transformers]]
 - 理由：两篇论文都研究循环Transformer/循环推理模型的推理动力学和计算时间。2608.24136关注如何通过主动引导潜在轨迹来改进冻结的循环推理模型，而2608.26556研究循环Transformer的推理时间由什么决定，并发现动力学相决定计算缩放。两者都聚焦于循环模型的推理过程，但具体问题不同：前者是测试时干预方法，后者是动力学相分析。然而，两者都涉及循环模型的推理动力学和计算成本，且都关注推理时的迭代行为。
 
+## 2608.24136 → 2612.08401 · `predecessor_of` · 0.90
+
+- 来源：[[Papers/2608.24136|Steering Recurrent Reasoners at Inference Time with Readout Feedback]]
+- 目标：[[Papers/2612.08401|Unleashing the Intuition Potential of Looped Reasoning Models with Memory-Based Steering]]
+- 理由：2612.08401 在相关工作与实验中明确将 RoFB 作为前作进行对比：指出 RoFB 的排斥力只作用于单次读出内的 token 对、不保留历史，并在 36 个检查点上与 push 直接比较。这是后作对前作的明确引用与对比证据。
+
 ## 2608.26556 → 2608.29376 · `addresses_same_problem` · 0.90
 
 - 来源：[[Papers/2608.26556|Dynamical phase selection controls compute scaling in looped transformers]]
@@ -519,6 +561,24 @@
 - 目标：[[Papers/2610.18649|Tiny Recursive Message Passing]]
 - 理由：2610.18649 明确将 TRM 的训练/推理机制（深监督、截断递归、自适应停机、演绎格）移植到消息传递网络，而 2609.01449 的共享更新正是以 TRM 式循环 Transformer 为基础；两者共享截断反传与循环精化机制，且 2610.18649 明确以 TRM 为前作进行迁移。
 
+## 2609.16485 → 1909.01377 · `extends` · 0.90
+
+- 来源：[[Papers/2609.16485|Certified Inference and Training for Deep Equilibrium Networks: A Continuation Framework with Polynomial Complexity Guarantees]]
+- 目标：[[Papers/1909.01377|Deep Equilibrium Models]]
+- 理由：后作明确以原始 DEQ 为前作，指出其常数内存优势并未消除前向求根与反向线性求解的工作量，并在此基础上提出带证书的延拓推理与训练修复框架，属于对前作的明确扩展。
+
+## 2609.31360 → 2606.06574 · `contradicts` · 0.90
+
+- 来源：[[Papers/2609.31360|Programs-of-Layers in LLMs through the Lens of Cortical Areas]]
+- 目标：[[Papers/2606.06574|Skip a Layer or Loop It? Learning Program-of-Layers in LLMs]]
+- 理由：目标论文提出 POLAR 学习路由器可在冻结模型上预测跳过/重复层程序并提升准确率；源论文明确复现该工作，报告其学习路由器在 pass@1 上的增益无法复现、top-1 始终塌缩为标准前向传播，构成直接矛盾。
+
+## 2609.34488 → 2602.05999 · `extends` · 0.90
+
+- 来源：[[Papers/2609.34488|FlexLoop: Depth-Elastic Looped Policies for Adaptive Test-Time Computation in Deep RL]]
+- 目标：[[Papers/2602.05999|On the Role of Computation in Reinforcement Learning]]
+- 理由：FlexLoop明确以IRU/循环计算用于DRL为前作，指出其固定深度训练导致循环深度特化，并在其基础上提出弹性后训练框架，属于明确沿用并改进前作。
+
 ## 2609.34538 → 2610.21594 · `addresses_same_problem` · 0.90
 
 - 来源：[[Papers/2609.34538|Shallow Queries, Mature Values: Depth-Asynchronous Self-Speculation for Looped Transformers]]
@@ -537,17 +597,173 @@
 - 目标：[[Papers/2610.16427|Resample the Answer: Where to Spend Test-Time Compute in Recursive Reasoning]]
 - 理由：两篇论文都基于 Tiny Recursive Model 的权重共享递归精化机制（潜状态 z 与答案状态 y、深度监督、halting head），机制具体一致；TRM4CO 还明确引用 TRM 作为骨干。
 
+## 2609.40305 → 2611.22757 · `predecessor_of` · 0.90
+
+- 来源：[[Papers/2609.40305|Looped Diffusion Transformer]]
+- 目标：[[Papers/2611.22757|LoopPrune: Recurrent Pruning for Looped Diffusion Transformers]]
+- 理由：LoopPrune 明确以 Looped-DiT 为被剪枝对象，指出其重复注意力与 MLP 带来内存和推理成本，并直接在其上做循环感知剪枝；这是后作对前作模型的明确沿用与对比。
+
+## 2609.40305 → 2612.02451 · `predecessor_of` · 0.90
+
+- 来源：[[Papers/2609.40305|Looped Diffusion Transformer]]
+- 目标：[[Papers/2612.02451|Let the Loop Decide: Training-Free Loop-Guided Caching for Looped Diffusion Transformers]]
+- 理由：LoopCache 明确以 Looped-DiT 为加速对象，指出其每个采样步仍运行完整网络导致采样慢，并沿用其共享块循环结构设计缓存；属于后作对前作模型的明确沿用。
+
+## 2610.02185 → 2609.24196 · `extends` · 0.90
+
+- 来源：[[Papers/2610.02185|Decoding Looped Transformers Better for (Almost) Free]]
+- 目标：[[Papers/2609.24196|LoopCD: Loop-wise Contrastive Decoding for Improving Reasoning in Looped Language Models]]
+- 理由：2610.02185（LoopCD）明确引用并扩展2609.24196的LoopCD方法：前者将后者基于早期/最终循环logits对比的解码扩展为隐藏状态与logits两种引导空间、自适应强度，并在四个模型族上验证及减半循环次数。
+
+## 2610.02383 → 2605.20670 · `compares_with` · 0.90
+
+- 来源：[[Papers/2610.02383|The Surprising Effectiveness of Shared Memory in Looped Transformers]]
+- 目标：[[Papers/2605.20670|LT2: Linear-Time Looped Transformers]]
+- 理由：LPT 论文在相关工作与实验中明确将 LT2 混合循环架构作为对比对象：指出 LT2 虽减少全注意力缓存数量，但每个剩余全注意力层在每次递归仍需独立全上下文缓存，并在五次递归时报告 H-LPT 相对 LT2 的困惑度、准确率与内存对比。
+
+## 2610.16427 → 2510.04871 · `extends` · 0.90
+
+- 来源：[[Papers/2610.16427|Resample the Answer: Where to Spend Test-Time Compute in Recursive Reasoning]]
+- 目标：[[Papers/2510.04871|Less is More: Recursive Reasoning with Tiny Networks]]
+- 理由：2610.16427 明确以 TRM 为基座，针对其失败轨迹提出 Gated Answer Resampling，在 TRM 的答案状态 y 上做测试时重采样，属于对 TRM 的直接扩展。
+
 ## 2610.18547 → 2610.23302 · `transfers_idea_from` · 0.90
 
 - 来源：[[Papers/2610.18547|Input-Conditioned Search for Efficient Test-Time Scaling of Recursive Reasoners]]
 - 目标：[[Papers/2610.23302|Look, Reason, Draw a Region: Recursive Refinement for Spatial Context Prediction]]
 - 理由：Spatial-TRM 明确沿用 TRM 的潜在递归精化机制（z/y 双状态、共享两层 Transformer、每周期 4 次 z 更新后 1 次 y 更新、训练期停机头），并将其迁移到自然图像空间上下文预测；ICS 则是在冻结 TRM 类递归推理器上做输入条件搜索。两者共享 TRM 这一具体机制，但 Spatial-TRM 的迁移对象是 TRM 本身而非 ICS，因此以 transfers_idea_from 指向 ICS 证据不足。更准确地说，二者是同一 TRM 机制的两个下游应用，但候选对要求给出双方证据支持的关系；Spatial-TRM 卡片明确引用 TRM 并说明“adapt this latent refinement mechanism”，而 ICS 卡片也以 TRM 为基座并引用其深度缩放。由于 ICS 并非 Spatial-TRM 的直接前作，且 Spatial-TRM 未引用 ICS，不能判 extends/predecessor_of。二者共享“冻结/紧凑递归推理器 + 测试时重复精化”的具体机制，可判 uses_same_mechanism。
 
+## 2610.20951 → 2510.25741 · `extends` · 0.90
+
+- 来源：[[Papers/2610.20951|LEV: Thinking Fast and Deep with Looped Decision Models]]
+- 目标：[[Papers/2510.25741|Scaling Latent Reasoning via Looped Language Models]]
+- 理由：LEV 明确以 Ouro 等原生循环语言模型为骨干，把其循环深度机制用于多选题决策模型，并联合训练所有深度、加装一致性停止器，属于对 Ouro 循环架构的后续扩展应用。
+
 ## 2610.23036 → towards-looped-models-done-right-part-ii · `predecessor_of` · 0.90
 
 - 来源：[[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]
 - 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
 - 理由：Part II 明确引用并沿用 Part I 的 Huginn 式设计与固定宽深度先验（引用 [2]），在其基础上研究不动点与成本削减，构成明确的后作对前作的沿用与对比。
+
+## 2610.23302 → 2510.04871 · `extends` · 0.90
+
+- 来源：[[Papers/2610.23302|Look, Reason, Draw a Region: Recursive Refinement for Spatial Context Prediction]]
+- 目标：[[Papers/2510.04871|Less is More: Recursive Reasoning with Tiny Networks]]
+- 理由：Spatial-TRM明确沿用TRM的潜在递归精化机制（z/y两状态、共享网络、深度监督、学习停机），并将其从离散抽象推理迁移到自然图像空间上下文预测。
+
+## 2610.26030 → 2604.21106 · `extends` · 0.90
+
+- 来源：[[Papers/2610.26030|Truncate or Not? A Scaling Study of Looped Transformers with Truncated Backpropagation]]
+- 目标：[[Papers/2604.21106|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
+- 理由：2610.26030 明确引用 Iso-Depth（2604.21106）并指出其只对全BPTT与半长反向传播分别拟合缩放律、未联合建模前向与反向循环数；本文在其基础上提出同时建模前向循环数T与反向循环数B的统一有效参数缩放律，属于明确的后作扩展。
+
+## 2610.30128 → 2611.29462 · `addresses_same_problem` · 0.90
+
+- 来源：[[Papers/2610.30128|Think Harder Where It Matters: Item-Level Adaptive Recursion for Sequential Recommendation]]
+- 目标：[[Papers/2611.29462|MoR4Rec: Mixture-of-Recursion for Sequential Recommendation]]
+- 理由：两篇论文都针对序列推荐中固定深度模型对所有交互项施加统一计算深度、无法按项分配计算的问题，并提出物品级自适应递归深度方案。
+
+## 2610.38822 → 2611.19649 · `alternative_to` · 0.90
+
+- 来源：[[Papers/2610.38822|CopyLoop: Fast Looped Transformer Decoding via Context Copying and Shallow Screening]]
+- 目标：[[Papers/2611.19649|LoopFill: Pipelined Multi-Token Speculative Decoding for Looped Transformers]]
+- 理由：两篇论文都针对循环 Transformer 自回归解码延迟高的问题，提出免训练的投机解码加速方案，但机制不同：CopyLoop 用上下文复制后缀加浅层筛选，LoopFill 用后缀树与浅层循环预测合并成草稿树。LoopFill 明确将 LoopSpec/WaveFront 等流水线自投机方法列为对比基线，并指出其只沿循环深度起草单个 token 的局限；CopyLoop 也以 LoopSpec/WaveFront 为基线。二者构成同一问题下的替代方案。
+
+## 2611.08977 → 2605.21488 · `alternative_to` · 0.90
+
+- 来源：[[Papers/2611.08977|Energy-Based Reasoners: Your Recurrent Reasoner Should Be an Energy-Based Model]]
+- 目标：[[Papers/2605.21488|Equilibrium Reasoners: Learning Attractors Enables Scalable Reasoning]]
+- 理由：EBR 明确将 EqR 列为相关工作，并指出 EqR 学习无约束循环更新，而 EBR 通过能量梯度下降定义动力学，使驻点对应梯度消失；两者都针对循环潜在推理的收敛与测试时计算，但机制不同，构成替代关系。
+
+## 2611.19649 → 2609.17184 · `extends` · 0.90
+
+- 来源：[[Papers/2611.19649|LoopFill: Pipelined Multi-Token Speculative Decoding for Looped Transformers]]
+- 目标：[[Papers/2609.17184|LoopSpec: Pipelined Self-Speculative Decoding for Looped Transformers]]
+- 理由：LoopFill 明确将 LoopSpec/WaveFront 作为基线，指出其只沿循环深度起草单个 token、加速比受 T/d 限制且拒绝后强制重启，并在此基础上引入后缀树多 token 草稿与浅层循环预测合并到同一草稿树，属于对前作的明确沿用与扩展。
+
+## 2611.19896 → 2611.30205 · `compares_with` · 0.90
+
+- 来源：[[Papers/2611.19896|LoopSkim: Lossless Multi-Depth Speculative Decoding for Looped Language Models]]
+- 目标：[[Papers/2611.30205|PackLoop: Row-Packed Self-Speculative Decoding for Looped Language Models under Concurrency]]
+- 理由：PackLoop 在相关工作与实验中明确将 LoopSkim 作为对比基线，指出其未对 pass 成本建模，并在重实现后报告 PackLoop 相对 LoopSkim 的加速比；LoopSkim 则聚焦单请求流水线自投机，二者构成直接可比关系。
+
+## 2611.20404 → 2608.08888 · `extends` · 0.90
+
+- 来源：[[Papers/2611.20404|Latent Feedback Is a Compute and Data Amplifier]]
+- 目标：[[Papers/2608.08888|Full-bandwidth transformer]]
+- 理由：2611.20404 在相关工作中直接讨论 Full-bandwidth Transformer，并指出其以更多 token 而非更多轮数比较，本文在其潜在反馈机制上做数据受限缩放律分析，属于明确沿用与扩展。
+
+## 2611.24301 → 2612.11533 · `addresses_same_problem` · 0.90
+
+- 来源：[[Papers/2611.24301|LoopCache: Accelerating Long-Context Self-Speculative Decoding for Looped Transformers]]
+- 目标：[[Papers/2612.11533|LoopMax: Aggressive Speculative Decoding for Looped Transformers]]
+- 理由：两篇论文都针对循环 Transformer 自投机解码中“每 token 需多次遍历循环权重、且每循环维护独立 KV 缓存导致长上下文解码延迟与内存流量高”的同一核心问题，并都提出无损加速方案。
+
+## 2611.28227 → 2002.09402 · `extends` · 0.90
+
+- 来源：[[Papers/2611.28227|Feedback Shortcut: Speculative Decoding for Latent Feedback Transformers]]
+- 目标：[[Papers/2002.09402|Addressing Some Limitations of Transformers with Feedback Memory]]
+- 理由：Feedback Shortcut 明确以 Feedback Transformer 为前作，指出其顺序反馈依赖破坏投机解码，并在此基础上提出状态对齐替身与流水线修正。
+
+## 2611.28227 → 2611.20404 · `extends` · 0.90
+
+- 来源：[[Papers/2611.28227|Feedback Shortcut: Speculative Decoding for Latent Feedback Transformers]]
+- 目标：[[Papers/2611.20404|Latent Feedback Is a Compute and Data Amplifier]]
+- 理由：Feedback Shortcut 明确以潜在反馈 Transformer 为对象，针对其顺序反馈破坏投机解码的问题提出状态对齐与流水线修正，属于对前作模型与训练设置的直接沿用和扩展。
+
+## 2611.30205 → 2611.05150 · `extends` · 0.90
+
+- 来源：[[Papers/2611.30205|PackLoop: Row-Packed Self-Speculative Decoding for Looped Language Models under Concurrency]]
+- 目标：[[Papers/2611.05150|What Sets the Serving Speed of Looped Language Models? Measurements and Optimizations Graded by Exactness]]
+- 理由：PackLoop 明确以 Lu et al. (2026) 的 vllm-rlt 块模式为对照，指出其把并发下投机失效归因于 GPU 饱和，而 PackLoop 将成本定位到 KV 读取行并证明共享行后高负载下投机仍有利；这是对前作引擎/调度方案的明确沿用与改进。
+
+## 2611.33896 → 2611.40037 · `alternative_to` · 0.90
+
+- 来源：[[Papers/2611.33896|Looped Models are Fast Multi-Token Predictors]]
+- 目标：[[Papers/2611.40037|Meet the Future Halfway: Foresight-Guided Speculative Decoding for Looped Transformers]]
+- 理由：两文都针对循环 Transformer 的自推测解码，但路线不同：Floodgates 用 LoRA 训练掩码槽位在单次浅层循环并行起草多 token 并读取最终循环前缀缓存；LoopAhead 免训练，用早期 bonus logits 与块波前流水线推进多 token。二者互为替代方案。
+
+## 2611.33896 → 2612.03418 · `alternative_to` · 0.90
+
+- 来源：[[Papers/2611.33896|Looped Models are Fast Multi-Token Predictors]]
+- 目标：[[Papers/2612.03418|LoopD: Diffusion Drafting for Looped Language Models]]
+- 理由：两篇论文都针对循环语言模型的自推测解码，且都使用 LoRA 适配浅层循环并行起草多个 token；但 Floodgates 读取最终循环前缀缓存、起草与验证交替，LoopD 只读取第一层循环缓存、采用扩散蒸馏并与跨深度验证重叠。双方卡片均明确将对方列为对比方法，属于同一问题的替代方案。
+
+## 2611.33948 → 2611.02857 · `extends` · 0.90
+
+- 来源：[[Papers/2611.33948|Where to Approximate: Understanding and Accelerating Looped Multi-View Reconstruction]]
+- 目标：[[Papers/2611.02857|Solv3R: 3D Looped Transformer as a Multi-view Solver]]
+- 理由：Déjà Vite 明确以 Solv3R 为前作：Solv3R 使循环更新与迭代索引无关并研究随机扰动下的稳定性，Déjà Vite 在此基础上研究近似操作误差的传播并设计加速调度，属于对前作的直接扩展与对比。
+
+## 2611.34821 → 2609.01343 · `contradicts` · 0.90
+
+- 来源：[[Papers/2611.34821|LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?]]
+- 目标：[[Papers/2609.01343|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]
+- 理由：两篇论文在预算匹配下对循环 MoE 的收益来源给出相反结论：SMELT 报告循环中间层在匹配参数、FLOPs 与 KV cache 时优于未循环基线并节省训练 FLOPs；而 2611.34821 明确以 SMELT 为对照，构造非重访控制后声称参数重访本身几乎不带来收益，收益来自网络形状、残差缩放与优化器设置。双方均直接点名对方并给出可核对的实验证据。
+
+## 2611.37142 → 2610.35556 · `alternative_to` · 0.90
+
+- 来源：[[Papers/2611.37142|Towards One-Loop Inference for Looped Language Models]]
+- 目标：[[Papers/2610.35556|LoopFold: Parallelizing Recurrent Depth in Looped Transformers]]
+- 理由：两文都针对循环语言模型串行深度带来的解码延迟，用第一轮循环预测后续状态；LoopFold 并行运行骨干并校正输出，而 2611.37142 直接预测晚状态、省略中间骨干调用，二者是同一问题的不同替代方案，且后者明确引用前者。
+
+## 2611.40037 → 2612.03418 · `predecessor_of` · 0.90
+
+- 来源：[[Papers/2611.40037|Meet the Future Halfway: Foresight-Guided Speculative Decoding for Looped Transformers]]
+- 目标：[[Papers/2612.03418|LoopD: Diffusion Drafting for Looped Language Models]]
+- 理由：LoopD 明确将 LoopAhead 列为现有流水线自推测方法，并指出其依赖额外辅助网络、起草仍占顺序步骤，随后提出用 LoRA 扩散草稿器并行起草 token 块作为改进；这是后作对前作的明确引用与对比。
+
+## 2612.11715 → 2605.30215 · `extends` · 0.90
+
+- 来源：[[Papers/2612.11715|LoopViM: Looped Visual Memory Transformer]]
+- 目标：[[Papers/2605.30215|Déjà View: Looping Transformers for Multi-View 3D Reconstruction]]
+- 理由：LoopViM 明确以 DVLT（即 2605.30215 的循环多视图重建基线）为对照，指出其权重共享虽消除参数增长但未消除稠密 token 上反复全局注意力的 O(RN²) 代价，并在此基础上用持续工作记忆替代全全局注意力，属于对前作的直接扩展与改进。
+
+## 2612.14712 → 2510.25741 · `compares_with` · 0.90
+
+- 来源：[[Papers/2612.14712|Direct Mixture Optimization: Your Looped Language Model is Secretly a Finite Mixture Model]]
+- 目标：[[Papers/2510.25741|Scaling Latent Reasoning via Looped Language Models]]
+- 理由：DMO 论文明确将 Ouro 的期望交叉熵加退出分布正则作为对比基线，并给出理论分解（期望交叉熵 = 混合负对数似然 + KL(π∥r)）与实验比较，属于直接对比关系。
 
 ## 2111.05177 → 2604.11279 · `applies_to` · 0.88
 
@@ -566,6 +782,12 @@
 - 来源：[[Papers/2402.13572|AlgoFormer: An Efficient Transformer Framework with Algorithmic Structures]]
 - 目标：[[Papers/2608.11233|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]
 - 理由：2402.13572提出AlgoFormer，将Transformer分为pre、loop、post三个部分，其中循环部分共享权重，用于算法学习。2608.11233将预训练模型改造为类似的prelude、recurrent block、coda结构，并安装循环机制。后者明确引用了前者的相关工作，并采用了类似的三区域架构，因此前者是后者的前身。
+
+## 2410.15059 → 1908.06315 · `extends` · 0.88
+
+- 来源：[[Papers/2410.15059|Deep Equilibrium Algorithmic Reasoning]]
+- 目标：[[Papers/1908.06315|Implicit Deep Learning]]
+- 理由：DEAR 明确将神经算法推理重构为在 GNN 处理器上求解不动点方程，并采用 DEQ 式根求解器；1908.06315 系统建立了隐式预测规则与不动点方程框架，DEAR 是对该隐式/平衡框架在算法推理任务上的明确沿用与扩展。
 
 ## 2502.07827 → 2510.25741 · `uses_same_mechanism` · 0.88
 
@@ -609,6 +831,18 @@
 - 目标：[[Papers/2605.19705|i-DEQ: A stable inertial deep equilibrium model for image restoration]]
 - 理由：两篇论文都采用深度平衡模型（DEQ）框架，通过不动点迭代求解问题，并利用隐式微分进行常数内存训练。它们都针对DEQ的计算成本或训练稳定性问题提出改进，如Anderson加速或惯性动量与重启机制。
 
+## 2605.11011 → 2609.03379 · `addresses_same_problem` · 0.88
+
+- 来源：[[Papers/2605.11011|LoopUS: Recasting Pretrained LLMs into Looped Latent Refinement Models]]
+- 目标：[[Papers/2609.03379|RecurTrace: Adaptive Latent Reasoning with Loop-Time Memory]]
+- 理由：两文都研究将预训练LLM改造为权重共享循环块以在测试时扩展潜空间计算，并都关注循环稳定性与自适应停机/早停；RecurTrace明确将LoopUS列为同类方法并指出其停机过度花费循环。
+
+## 2605.12466 → 2211.09961 · `extends` · 0.88
+
+- 来源：[[Papers/2605.12466|Solve the Loop: Attractor Models for Language and Reasoning]]
+- 目标：[[Papers/2211.09961|Path Independent Equilibrium Models Can Better Exploit Test-Time Computation]]
+- 理由：Attractor Models 明确以 Deep Equilibrium Models 为前作，把循环语言模型的迭代细化转化为输出嵌入空间中的不动点求解，并用隐式微分训练；平衡模型论文则系统研究平衡模型的不动点、路径无关性与测试时迭代扩展。前者是对后者不动点/隐式微分框架在语言建模上的明确沿用与扩展。
+
 ## 2605.21488 → 2607.11116 · `contradicts` · 0.88
 
 - 来源：[[Papers/2605.21488|Equilibrium Reasoners: Learning Attractors Enables Scalable Reasoning]]
@@ -638,6 +872,12 @@
 - 来源：[[Papers/2607.11116|The Equilibrium Is the Initialization: Lazy Identity Collapse in Physics-Structured Deep Equilibrium Reasoning]]
 - 目标：[[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
 - 理由：两篇论文都关注深度均衡模型（DEQ）的训练和推理问题。2607.11116 发现 DEQ 可能发生'惰性恒等坍缩'，即隐式计算无效；2608.23725 提出响应重整化方法解决 DEQ 中近奇异伴随放大导致的梯度不可靠问题。两者都研究 DEQ 的隐式计算的有效性和稳定性，但一个关注推理时的退化，一个关注训练时的梯度问题。
+
+## 2607.28751 → 2610.22075 · `compares_with` · 0.88
+
+- 来源：[[Papers/2607.28751|ReLoop-UME: Recurrent Depth with Learnable Retrieval Registers for Universal Multimodal Embedding]]
+- 目标：[[Papers/2610.22075|Retrofitting Recurrent Vision-Language Models from Pretrained Backbones]]
+- 理由：2610.22075 在相关工作与问题设定中明确把 ReLoop-UME 归为“不剪枝直接循环预训练 VLM”的路线，并与之对比：其指出这类方法参数量近乎不变，而本文走剪枝后再循环以降低参数足迹。这是后作对前作的明确对比证据，方向为 2610.22075 对比 2607.28751。
 
 ## 2608.08113 → 2608.11233 · `addresses_same_problem` · 0.88
 
@@ -687,6 +927,48 @@
 - 目标：[[Papers/2609.37818|Thinking in Depth, Speaking Directly: Recurrent Latent Reasoning for Paralinguistically Grounded Spoken Dialogue]]
 - 理由：AdaLoop 在引言中明确把 Thinking-in-Depth（即 LoopSLM 的循环潜推理路线）列为前作，并指出其面向副语言对话、未覆盖通用音频理解基准，随后提出问题条件化自适应停机来扩展该路线；这是后作对前作的明确引用与对比。
 
+## 2610.23036 → 2611.34276 · `uses_same_mechanism` · 0.88
+
+- 来源：[[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]
+- 目标：[[Papers/2611.34276|Scaling Looped MoE Language Models under Matched Budgets: Information Flow and Parameter Allocation]]
+- 理由：两文共享同一套具体机制：prelude–core–coda 三明治拓扑、共享 Core 循环、以及每步向循环状态注入固定 prelude 表示。前者把该设计拆解归因并证明其优于 Ouro，后者在此基础上提出门控内循环状态更新与跨阶段残差，属于同一机制谱系。
+
+## 2611.27610 → 1908.06315 · `extends` · 0.88
+
+- 来源：[[Papers/2611.27610|Circular Predictive Coding Unlocks Effective Depth]]
+- 目标：[[Papers/1908.06315|Implicit Deep Learning]]
+- 理由：CPCN 论文明确将深度平衡模型（DEQ）作为其等价对象，并证明环形预测编码网络的零能量平衡态等价于 DEQ 固定点、可用平衡传播近似隐式梯度；而 1908.06315 正是建立隐式不动点模型与良定性/训练理论的基础工作。CPCN 在 DEQ 固定点框架上扩展出环形预测编码实现，构成对隐式不动点模型理论的明确沿用与扩展。
+
+## 2611.31154 → 2610.25076 · `extends` · 0.88
+
+- 来源：[[Papers/2611.31154|Attention Latent Feedback]]
+- 目标：[[Papers/2610.25076|P2N: Reusing Deep Representations for Greater Effective Depth]]
+- 理由：ALF 明确把 P2N 归入“预先固定跨位置链接”的既有设计，并在此基础上改为按内容动态选择前一位置更深层输出，属于对 P2N 的明确引用与扩展。
+
+## 2611.31154 → 2611.20404 · `extends` · 0.88
+
+- 来源：[[Papers/2611.31154|Attention Latent Feedback]]
+- 目标：[[Papers/2611.20404|Latent Feedback Is a Compute and Data Amplifier]]
+- 理由：2611.31154 的 ALF 明确针对 2611.20404 所代表的潜在反馈路线（前一位置最终状态注入下一 token 输入）进行扩展：改为每个子层通过注意力读取前一位置自身及更深层输出，并在 MoE 模型上验证，属于对潜在反馈 Transformer 的明确后续改进。
+
+## 2611.31513 → 2604.12946 · `extends` · 0.88
+
+- 来源：[[Papers/2611.31513|How to build and train your recurrent-depth model: A fixed-point perspective]]
+- 目标：[[Papers/2604.12946|Parcae: Scaling Laws For Stable Looped Language Models]]
+- 理由：Sparrow 论文明确把 Parcae 的输入注入与谱范数约束纳入其理论框架：将加性输入注入证明为 Halpern 迭代，并指出 Parcae 的谱范数约束只覆盖部分矩阵，进而提出联合行范数与谱范数约束的 Sparrow 优化器作为 Muon 的直接替代。这是后作对前作机制的明确沿用与扩展。
+
+## 2611.33468 → 2511.07384 · `extends` · 0.88
+
+- 来源：[[Papers/2611.33468|Learning from Recurrence: Internalizing Depth-Induced Preferences in Looped Language Models]]
+- 目标：[[Papers/2511.07384|Teaching Pretrained Language Models to Think Deeper with Retrofitted Recurrence]]
+- 理由：GradSplat 的循环语言模型改造与深度课程直接沿用 McLeish et al. 2026（即 2511.07384）的循环改造路线，并在此基础上提出偏好写回，属于明确的后作对前作的沿用与扩展。
+
+## 2611.40037 → 2610.21594 · `alternative_to` · 0.88
+
+- 来源：[[Papers/2611.40037|Meet the Future Halfway: Foresight-Guided Speculative Decoding for Looped Transformers]]
+- 目标：[[Papers/2610.21594|LoopAhead: Speculating Ahead for Faster Decoding in Looped Language Models]]
+- 理由：两篇都解决循环 Transformer 解码延迟高的问题，但路线不同：2610.21594 训练轻量前瞻草稿器并做反馈引导调度；2611.40037 提出免训练、利用早期 bonus logits 与块波前流水线的方案，并明确与 LoopSpec 等自推测流水线对比。
+
 ## 1807.05353 → 2610.22796 · `predecessor_of` · 0.86
 
 - 来源：[[Papers/1807.05353|Recurrent Stacking of Layers for Compact Neural Machine Translation Models]]
@@ -704,6 +986,24 @@
 - 来源：[[Papers/2107.05407|PonderNet: Learning to Ponder]]
 - 目标：[[Papers/universal-speech-transformer|Universal Speech Transformer]]
 - 理由：PonderNet 与 Universal Speech Transformer 都解决“按输入动态分配计算深度/步数”的问题，且都基于 ACT 式停机机制；PonderNet 用几何分布+KL 正则的可微概率模型替代 ACT 的启发式损失，而后者直接沿用 ACT 为每个时间步计算停机概率。两者构成同一问题下的替代方案，且双方证据均明确指向 ACT 机制。
+
+## 2204.08442 → 2605.12466 · `predecessor_of` · 0.86
+
+- 来源：[[Papers/2204.08442|Deep Equilibrium Optical Flow Estimation]]
+- 目标：[[Papers/2605.12466|Solve the Loop: Attractor Models for Language and Reasoning]]
+- 理由：Attractor Models 明确将经典 DEQ 作为前作并沿用其不动点求解与隐式微分训练机制，同时指出 DEQ 从零初始化隐藏状态、平衡点不在输出嵌入空间等局限，并在此基础上提出输出嵌入空间中的吸引子模型。
+
+## 2204.08442 → 2103.12803 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2204.08442|Deep Equilibrium Optical Flow Estimation]]
+- 目标：[[Papers/2103.12803|JFB: Jacobian-Free Backpropagation for Implicit Networks]]
+- 理由：DEQ-Flow 明确采用非精确梯度（如 1-step 梯度，A=I）近似 IFT 逆 Jacobian 以几乎消除反向传播成本，这与 JFB 省略 Jacobian 逆、仅保留零阶项的核心机制一致。
+
+## 2207.00787 → 2602.07845 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2207.00787|Object Representations as Fixed Points: Training Iterative Refinement Algorithms with Implicit Differentiation]]
+- 目标：[[Papers/2602.07845|Recurrent-Depth VLA: Implicit Test-Time Compute Scaling of Vision-Language-Action Models via Latent Iterative Reasoning]]
+- 理由：两文都把迭代精炼视为不动点过程，并用隐式微分/一阶 Neumann 近似替代展开反向传播，从而获得常数反向复杂度；这是有辨识度的具体机制共享，而非泛泛的“循环”相似。
 
 ## 2310.07096 → polymorphic-universal-transformer · `addresses_same_problem` · 0.86
 
@@ -729,11 +1029,41 @@
 - 目标：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
 - 理由：2610.14456 在相关工作与问题设定中明确引用并对比了循环 Transformer 训练动力学（含 Gatmiry et al. 2024 一类工作），指出其关注训练动力学本身，而本文关注训练块在超过训练深度后的运行行为，构成明确的后作对前作的沿用与推进。
 
+## 2410.20672 → 2611.16265 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2410.20672|Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA]]
+- 目标：[[Papers/2611.16265|Rectified Looped Transformer]]
+- 理由：两文都研究循环/递归Transformer的层间参数共享与循环深度计算，且都关注循环加深带来的稳定性与性能问题；2410.20672提出递归Transformer及松弛LoRA，2611.16265针对直接反馈导致的隐状态尺度增长与扰动放大提出剩余时间插值反馈，问题高度一致。
+
 ## 2410.21698 → 2610.14456 · `addresses_same_problem` · 0.86
 
 - 来源：[[Papers/2410.21698|On the Role of Depth and Looping for In-Context Learning with Task Diversity]]
 - 目标：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
 - 理由：两篇论文都研究循环/权重共享 Transformer 在训练深度之外继续展开（外推）时的行为与可靠性：2410.21698 证明 Looped Transformer 在任务多样化线性回归中具有可证明的鲁棒性并刻画深度作用；2610.14456 则刻画训练后冻结块在更深测试深度展开时的有限成功窗口。二者共享“循环 Transformer 深度外推是否安全/何时有害”这一核心问题，且各自卡片都提供了明确的问题陈述证据。
+
+## 2507.10524 → 2609.39967 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2507.10524|Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation]]
+- 目标：[[Papers/2609.39967|What Limits Recursive Reasoning Models: Optimization, Architecture and Test-Time Scaling]]
+- 理由：两篇论文都针对递归/循环Transformer中“固定深度导致无法按token或按难度自适应分配计算”的问题：MoR指出多数递归Transformer退化为固定深度、无法实现真正的token级自适应计算；2609.39967则指出HRM/TRM/URM等递归推理器同时改变架构与训练流程、优化不稳定，需在统一流水线中隔离因素并给出稳定配方。二者研究问题高度一致（递归架构的自适应计算与优化），但方法路径不同，故取对称的addresses_same_problem。
+
+## 2507.10524 → 2609.15160 · `extends` · 0.86
+
+- 来源：[[Papers/2507.10524|Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation]]
+- 目标：[[Papers/2609.15160|T-LoopFormer: Token-Level Elastic-Depth Looped Transformers for Latent Reasoning With Dynamic Routing]]
+- 理由：T-LoopFormer 明确沿用 MoR 的 token-choice 路由与递归级 KV cache 思路，并针对其固定深度/非因果路由问题提出 token 级弹性深度与 gather–scatter 压缩，属于对 MoR 的扩展。
+
+## 2508.16745 → 2605.30757 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2508.16745|Beyond Memorization: Extending Reasoning Depth with Recurrence, Memory and Test-Time Compute Scaling]]
+- 目标：[[Papers/2605.30757|Chain-of-Thought and Compressed Looped Transformers: A Memory-Budget Separation]]
+- 理由：两文都研究循环/迭代式测试时计算能否真正扩展多步推理能力，并都指出仅增加循环步数或有效深度存在瓶颈：前者用1dCA基准发现固定深度模型在k≥2崩溃、ACT仅增加约一个有效推理步，后者从理论上论证压缩循环的推理受持久状态大小限制而非循环步数。研究问题高度一致。
+
+## 2509.23314 → 2610.32246 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2509.23314|Two-Scale Latent Dynamics for Recurrent-Depth Transformers]]
+- 目标：[[Papers/2610.32246|Do Halting Heads Really Save Compute in Looped Language Models?]]
+- 理由：两文都针对循环深度 Transformer 的测试时计算分配与早停/退出问题：前者提出基于二阶差分的早停准则，后者系统测量停止头预测步数与实际批处理成本之间的差距，研究问题高度一致。
 
 ## 2510.25741 → 2507.10524 · `extends` · 0.86
 
@@ -777,6 +1107,12 @@
 - 目标：[[Papers/2604.14442|Hierarchical vs. Flat Iteration in Shared-Weight Transformers]]
 - 理由：两篇论文都聚焦于共享权重循环Transformer中迭代精炼为何有效、需要何种内部结构的问题：SpiralFormer指出早期循环Transformer在同等计算下不如非递归基线，并提出多分辨率递归作为改进；HRM-LM论文则直接追问共享权重循环需要什么样的内部结构，并比较层级双速循环与平坦迭代。两者研究问题高度一致。
 
+## 2602.17993 → 2607.15178 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2602.17993|Turbo Connection: Reasoning as Information Flow from Higher to Lower Layers]]
+- 目标：[[Papers/2607.15178|T^2MLR: Transformer with Temporal Middle-Layer Recurrence]]
+- 理由：两篇论文都针对标准 Transformer 固定层数导致有效推理深度受限、且循环/潜在推理方法推理开销随循环次数增长的问题，提出跨 token 的深到浅信息回注以在不增加自回归延迟的前提下提升有效深度。
+
 ## 2603.01914 → 2510.25741 · `extends` · 0.86
 
 - 来源：[[Papers/2603.01914|AdaPonderLM: Gated Pondering Language Models with Token-Wise Adaptive Depth]]
@@ -788,6 +1124,12 @@
 - 来源：[[Papers/2603.02193|Symbol-Equivariant Recurrent Reasoning Models]]
 - 目标：[[Papers/2610.11570|Scaling to Tens of Thousands of Test-Time Iterations with Loop-Native Attention Residuals]]
 - 理由：两篇论文都针对 HRM/TRM 式循环推理模型（RRM）在数独、ARC-AGI 等结构化推理任务上的不足：SE-RRM 指出 RRM 只靠数据增强隐式处理符号对称性、样本效率低；InfiLoop 指出 carry-last 状态传递导致 latent overthinking、深层循环准确率下降。二者共享同一研究问题——如何改进 RRM 的循环机制以提升结构化推理的鲁棒性与可扩展性，且都以 TRM/HRM 为主要对比基线。
+
+## 2603.05234 → 2609.34585 · `extends` · 0.86
+
+- 来源：[[Papers/2603.05234|Recursive Inference Machines for Neural Reasoning]]
+- 目标：[[Papers/2609.34585|Compute Time Scaling with Recursive Models for Combinatorial Optimization]]
+- 理由：RIM 论文明确将 TRM 形式化为 RIM 实例（SimRIM），并指出其缺乏对隐状态更新的系统解释；TRM4CO 则直接以 TRM 为骨干，在潜状态上迭代并扩展测试时计算。两者共享 TRM 递归骨干，RIM 对 TRM 的扩展/统一框架与 TRM4CO 对 TRM 的应用形成明确的前后作关系。
 
 ## 2603.21676 → 2607.27656 · `addresses_same_problem` · 0.86
 
@@ -819,11 +1161,23 @@
 - 目标：[[Papers/2607.27656|Looped Transformers with Source-Centered State Evolution]]
 - 理由：两篇论文都聚焦循环Transformer在循环深度上的内部动态与稳定性问题：2604.11791 机制分析循环块是否收敛到不动点及注意力模式是否稳定；2607.27656 则指出共享循环块在输入条件参考点仍可能产生非零更新，导致一致性负担，并据此设计锚点不变性。二者研究问题高度一致，均关心循环块在重复应用下的状态演化与稳定性。
 
+## 2604.11791 → 2612.04683 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2604.11791|A Mechanistic Analysis of Looped Reasoning Language Models]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两篇论文都研究循环语言模型重复应用共享块时的内部动态与额外循环的收益/行为：前者分析循环块收敛到不动点及推理阶段，后者追问额外计算应继续循环更深还是分支更宽。研究问题高度一致，均聚焦循环深度带来的计算与表示行为。
+
 ## 2604.21106 → 2608.15062 · `addresses_same_problem` · 0.86
 
 - 来源：[[Papers/2604.21106|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
 - 目标：[[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]
 - 理由：两篇论文都研究循环/共享块Transformer中参数共享与有效深度的权衡：2604.21106量化每个循环相当于多少唯一参数（φ），2608.15062设计门控循环架构以在isoFLOPs/isoPARAMS下改善这一权衡。二者共享同一核心问题——循环共享块的参数效率与深度解耦。
+
+## 2604.21106 → 2610.41720 · `predecessor_of` · 0.86
+
+- 来源：[[Papers/2604.21106|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
+- 目标：[[Papers/2610.41720|UpLoop: Training Looped Transformers via Upcycling at No Extra Pretraining Compute]]
+- 理由：UpLoop 在相关工作部分明确引用并对比了 2604.21106 的缩放定律工作，指出其在匹配计算深度时更多循环反而更差，而计算匹配收益此前只在稀疏循环 MoE 上报告；UpLoop 正是针对这一空白提出在参数、token 与训练 FLOPs 均匹配条件下训练循环模型。
 
 ## 2604.21254 → 2609.01343 · `addresses_same_problem` · 0.86
 
@@ -843,17 +1197,47 @@
 - 目标：[[Papers/2608.09444|Depth-adaptive Inference of Looped Language Models via Continuous Depth Batching]]
 - 理由：2605.09165 论证循环模型在循环边界处具有天然的早退优势（输出分布更早收敛，无需额外训练信号），而 2608.09444 正是利用这一循环边界早退性质构建连续深度批处理系统，并在 Ouro/Huginn 上实现加速。前者为后者的核心前提提供了实证支持。
 
+## 2605.09226 → 2009.06211 · `extends` · 0.86
+
+- 来源：[[Papers/2605.09226|Quantum Injection Pathways for Implicit Graph Neural Networks]]
+- 目标：[[Papers/2009.06211|Implicit Graph Neural Networks]]
+- 理由：目标论文明确将 IGNN 作为隐式图模型的基础工作引用，并在其不动点算子框架上引入量子信号注入路径，属于对 IGNN 的扩展。
+
 ## 2605.12466 → 2608.23725 · `addresses_same_problem` · 0.86
 
 - 来源：[[Papers/2605.12466|Solve the Loop: Attractor Models for Language and Reasoning]]
 - 目标：[[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
 - 理由：两篇论文都聚焦于隐式微分/不动点模型（DEQ类）中伴随系统与Jacobian近奇异导致的梯度不稳定问题，并都试图在保留有效平衡敏感度的同时控制逆响应。Attractor Models 通过输出嵌入空间的不动点求解与隐式微分训练来稳定细化；Response Renormalization 则直接针对DEQ伴随系统中近奇异Jacobian的放大问题提出选择性重整化。两者研究问题高度一致。
 
+## 2605.12578 → 2609.13640 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2605.12578|Recurrent Transformer-Based Near- and Far-Field THz Wideband Channel Estimation for UM-MIMO]]
+- 目标：[[Papers/2609.13640|FlowTSFM: Turning Encoder Depth into Quantile Transport]]
+- 理由：两文都采用“单一共享 Transformer 块循环应用并带状态记忆/残差更新”的具体机制：BRT 将同一块带记忆状态循环用于信道估计，FlowTSFM 用单个权重绑定块按 ODE 式残差更新循环展开编码器深度。
+
+## 2605.12578 → 2609.36108 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2605.12578|Recurrent Transformer-Based Near- and Far-Field THz Wideband Channel Estimation for UM-MIMO]]
+- 目标：[[Papers/2609.36108|LoopICL: Looping a single transformer block to solve tabular tasks]]
+- 理由：两篇论文都采用“单个共享 Transformer 块带状态记忆循环应用”的具体机制：BRT 将同一块带记忆状态反复应用以迭代精化估计，LoopICL 将单个共享 axial 块循环展开并保留状态。
+
 ## 2605.18464 → 2608.08113 · `uses_same_mechanism` · 0.86
 
 - 来源：[[Papers/2605.18464|PERL: Parameter Efficient Reasoning in CLIP Latent Space]]
 - 目标：[[Papers/2608.08113|Think Deep, Speak Once: ReLIT, A Recursive Latent Implicit Transformer Framework]]
 - 理由：两篇论文都采用“冻结骨干 + 轻量可训练模块 + 跨步共享的迭代潜在细化”这一具体机制：PERL 在冻结 CLIP 上共享 thought projector 迭代更新池化表示，ReLIT 在冻结 TinyLlama 上共享递归块迭代细化潜在思考状态。共享模块跨推理步复用、容量随计算步数而非参数增长，是有辨识度的共同机制，而非宽泛的“潜在推理”相似。
+
+## 2605.19705 → 2106.14342 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2605.19705|i-DEQ: A stable inertial deep equilibrium model for image restoration]]
+- 目标：[[Papers/2106.14342|Stabilizing Equilibrium Models by Jacobian Regularization]]
+- 理由：两篇论文都针对 DEQ 训练不稳定与不动点求解收敛慢这一同一核心问题，分别以 Jacobian 正则化和惯性重启加速来缓解，问题高度一致。
+
+## 2605.19943 → 2610.09876 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2605.19943|Probabilistic Tiny Recursive Model]]
+- 目标：[[Papers/2610.09876|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]]
+- 理由：两篇论文都基于 Tiny Recursive Model (TRM) 的权重共享递归精炼机制：PTRM 在 TRM 的深度递归隐状态上注入噪声并并行采样轨迹，PaTh 则把 TRM 式递归推理器嵌入每个去噪步、沿用其深度监督步与隐状态更新结构。二者共享有辨识度的 TRM 递归精炼机制。
 
 ## 2605.20670 → 2607.27656 · `addresses_same_problem` · 0.86
 
@@ -872,6 +1256,24 @@
 - 来源：[[Papers/2605.21488|Equilibrium Reasoners: Learning Attractors Enables Scalable Reasoning]]
 - 目标：[[Papers/2608.26556|Dynamical phase selection controls compute scaling in looped transformers]]
 - 理由：两篇论文都聚焦于循环/迭代式潜在推理模型在测试时扩展计算时的行为机制：EqR 研究迭代推理的吸引子动力学如何使深度与广度扩展可靠提升准确率，2608.26556 研究循环 Transformer 的推理动力学相如何决定测试时计算成本。二者共享同一核心问题——迭代潜在推理的测试时计算扩展由何种潜在动力学决定——而非仅同属一个主题。
+
+## 2605.23872 → 2610.41720 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2605.23872|Training-Free Looped Transformers]]
+- 目标：[[Papers/2610.41720|UpLoop: Training Looped Transformers via Upcycling at No Extra Pretraining Compute]]
+- 理由：两文都聚焦循环Transformer的中间块循环：前者研究冻结检查点推理时循环中间块，后者研究训练时对共享中间块循环并匹配计算预算，问题高度一致。
+
+## 2605.26106 → 2610.42030 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2605.26106|Looped Diffusion Language Models]]
+- 目标：[[Papers/2610.42030|There Is No Free Loop: When Does Looping a Trained Model Pay for Its Inference Compute?]]
+- 理由：两篇论文都追问循环深度在固定计算预算下是否真正划算：LoopMDM 主张选择性循环在匹配训练 FLOPs 下优于非循环基线，而 2610.42030 系统检验事后加循环能否在等参数与等 FLOPs 两项基线下存活，二者研究问题高度一致。
+
+## 2605.26797 → 2611.31154 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2605.26797|Latent Recurrent Transformer: Architecture Exploration, Training Strategies, and Scaling Behavior]]
+- 目标：[[Papers/2611.31154|Attention Latent Feedback]]
+- 理由：两文都提出跨token的潜在循环反馈：把前一位置的高层隐状态注入当前token的注意力/残差路径，并采用两遍并行训练、单遍解码。机制高度一致且具体（KV/注意力注入+并行训练），构成有辨识度的共享机制。
 
 ## 2605.30215 → 2606.03287 · `addresses_same_problem` · 0.86
 
@@ -903,11 +1305,53 @@
 - 目标：[[Papers/2608.11233|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]
 - 理由：两篇论文都研究深度循环/权重共享 Transformer 的可行性问题：CART 关注如何让权重共享有效工作并验证参数效率，2608.11233 关注能否将预训练稠密模型改造为循环深度系统并安装稳定迭代机制。二者共享同一核心研究问题——深度循环架构能否在语言模型中有效工作。
 
+## 2606.01495 → 2610.26030 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2606.01495|CART: Context-Anchored Recurrent Transformer -- A Parameter-Efficient Architecture with Learned Stability]]
+- 目标：[[Papers/2610.26030|Truncate or Not? A Scaling Study of Looped Transformers with Truncated Backpropagation]]
+- 理由：两文都采用 prelude–共享循环核心–coda 的深度循环 Transformer 架构，并共享权重跨循环迭代；这是具体且有辨识度的架构机制。
+
+## 2606.04438 → 2609.35751 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2606.04438|LoopMoE: Unifying Iterative Computation with Mixture-of-Experts for Language Modeling]]
+- 目标：[[Papers/2609.35751|How to Loop MoE: Flatten the Experts, Untie the Attention]]
+- 理由：两篇论文都在固定专家参数与每 token 专家计算预算下研究循环 MoE 的架构设计：LoopMoE 关注循环 MoE 与 Vanilla MoE 的严格匹配比较及容量平衡，Foil 关注专家在循环块中的分布与注意力归属；Foil 明确将 Loop-MoE 列为前作并指出其未研究专家分布问题。
+
+## 2606.06245 → 2609.21108 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2606.06245|MPCoT: Reward-Guided Multi-Path Latent Reasoning for Test-Time Scalable Vision-Language-Action]]
+- 目标：[[Papers/2609.21108|REFINEPPO: Learning Continuous Control Policies by Iterative Action Refinement]]
+- 理由：两文都在策略内部用权重共享的残差算子对潜在/动作提案做 K 步迭代细化，再交给下游解码或采样；机制具体且可辨识（共享 F_theta 的残差更新、多步展开、终态用于动作输出），而非泛泛的“迭代”相似。
+
+## 2606.18206 → 2612.12889 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2606.18206|Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers]]
+- 目标：[[Papers/2612.12889|Depth Is Not Enough: Compositional Generalization in Looped Transformers]]
+- 理由：两文都研究循环Transformer在推理任务上的泛化/外推能力，且都指出循环次数增加带来的有效深度与信号传播问题；2612.12889明确引用2606.18206的Fixed-Point Reasoners作为相关循环模型工作。
+
+## 2606.18524 → 2610.14456 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2606.18524|On the Residual Scaling of Looped Transformers: Stability and Transferability]]
+- 目标：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
+- 理由：两篇论文都研究循环（权重共享）Transformer 在训练后改变循环次数时的行为：前者关注循环次数增大时的残差缩放与超参数迁移，后者关注固定深度训练后向更深测试深度外推的窗口与失效条件，研究问题高度一致。
+
+## 2606.26488 → 2609.26487 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2606.26488|What Survives When You Compress a Recursive Reasoner for the Edge?]]
+- 目标：[[Papers/2609.26487|When Recursive Models Finish Computing]]
+- 理由：两篇论文都研究递归推理模型（TRM）在名义推理预算下输出错误时，如何区分“计算失败”与“计算尚未完成”，并都通过延长递归步数来检验这一现象。2606.26488 指出压缩会破坏全局推理，2609.26487 则直接证明名义 16 步下的许多“失败”其实是未完成计算，二者研究问题高度一致。
+
 ## 2606.29983 → 2607.10110 · `addresses_same_problem` · 0.86
 
 - 来源：[[Papers/2606.29983|Stabilizing Extrapolation in Looped Transformers via Learned Stochastic Stopping]]
 - 目标：[[Papers/2607.10110|Looped State-Space Language Models with Adaptive Exit-State Selection]]
 - 理由：两篇论文都研究循环语言模型的自适应计算/停止问题：源论文研究循环Transformer的训练时停止调度如何影响长度外推稳定性，目标论文研究循环Mamba的自适应退出及缓存孔问题。两者共享“循环深度模型在推理时如何选择计算深度”这一核心问题，且目标论文明确引用并对比了源论文所讨论的Ouro退出门方法。
+
+## 2607.00341 → 2611.28808 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2607.00341|DiscoLoop: Looping Discrete Embeddings and Continuous Hidden States for Multi-hop Reasoning]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两篇论文都研究循环 Transformer 在多跳推理中如何组合存储事实，并都指出仅看最终输出不足以解释循环深度上的检索与组合过程；DiscoLoop 关注循环中桥接实体表示错位，2611.28808 则直接测量存储事实在各循环深度何时可读以及中间实体表示的因果作用，研究问题高度一致。
 
 ## 2607.00774 → edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion · `addresses_same_problem` · 0.86
 
@@ -920,6 +1364,12 @@
 - 来源：[[Papers/2607.12945|RecRec: Latent Interests Recursive Reasoning for Sequential Recommendation]]
 - 目标：[[Papers/2609.01117|Latent Recurrent Thoughts: Recurrent Refinement of Proposed Latents for Reasoning with Frozen LLMs]]
 - 理由：RecRec 明确将 TRM 的双状态递归推理（scratchpad/answer 交替更新、共享权重块、深度监督）迁移到序列推荐，并把 TRM 的 answer 状态对应为潜在兴趣 M、scratchpad 对应为中间推理状态 S；LRT 同样以 TRM 的递归精炼器作为其循环精炼器核心，并明确引用 TRM 作为其计算引擎来源。两篇论文都从 TRM 迁移了同一套双状态递归推理机制，因此构成共享同一来源思想的迁移关系。
+
+## 2607.16051 → 2610.19975 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2607.16051|Loop the Loopies!]]
+- 目标：[[Papers/2610.19975|LatentLoop: Scaling Looped MoE Models with Asymmetric Compute Allocation]]
+- 理由：两篇论文都聚焦循环MoE在固定计算预算下能否优于标准Transformer/非循环基线这一核心问题，并都采用预算匹配的对照设置；Loopie研究层循环与计算匹配缩放，LatentLoop在匹配参数、KV缓存与FLOPs下改进循环MoE。
 
 ## 2607.18618 → 2608.18171 · `uses_same_mechanism` · 0.86
 
@@ -939,11 +1389,53 @@
 - 目标：[[Papers/2502.17416|Reasoning with Latent Thoughts: On the Power of Looped Transformers]]
 - 理由：SCSE 论文明确以循环 Transformer 为对象，针对其共享块在训练与外推深度上的轨迹一致性问题提出源中心状态演化方法，属于对 2502.17416 所建立循环 Transformer 范式的直接扩展；2502.17416 提供了循环 Transformer 的定义与推理归纳偏置证据，2607.27656 提供了针对该架构的改进证据。
 
+## 2608.06727 → 2611.29462 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2608.06727|bioMoR: Biology-Guided Mixture-of-Recursions for Effective Genomic Learning]]
+- 目标：[[Papers/2611.29462|MoR4Rec: Mixture-of-Recursion for Sequential Recommendation]]
+- 理由：两篇论文都采用 Mixture-of-Recursions 的核心机制：共享 Transformer 块并在 token/物品级用路由器分配递归深度；bioMoR 明确以 MoR 为骨干并加入生物感知路由，MoR4Rec 明确将 MoR 范式引入序列推荐。
+
 ## 2608.09444 → 2603.19714 · `addresses_same_problem` · 0.86
 
 - 来源：[[Papers/2608.09444|Depth-adaptive Inference of Looped Language Models via Continuous Depth Batching]]
 - 目标：[[Papers/2603.19714|LoopRPT: Reinforcement Pre-Training for Looped Language Models]]
 - 理由：两篇论文都聚焦循环语言模型（Looped LMs）的推理效率问题：2603.19714 通过强化预训练改善潜在迭代推理与早退策略，2608.09444 则针对不同 token 循环次数不同导致标准批处理失效的问题提出连续深度批处理。二者共同研究循环 LM 的自适应深度推理与早退机制，问题高度一致。
+
+## 2608.09444 → 2610.00673 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2608.09444|Depth-adaptive Inference of Looped Language Models via Continuous Depth Batching]]
+- 目标：[[Papers/2610.00673|Closing the Loop: Practical Training Recipes for Looped Language Models]]
+- 理由：两篇论文都围绕循环语言模型（looped LM）的实用化展开：前者解决循环次数可变导致的标准批处理失效与推理调度问题，后者解决循环模型训练成本高、收益难以归因的问题；二者共同指向“循环语言模型如何高效训练与部署”这一核心问题，且都明确以 Ouro/Huginn 等循环架构为对象。
+
+## 2608.15062 → 2610.26030 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]
+- 目标：[[Papers/2610.26030|Truncate or Not? A Scaling Study of Looped Transformers with Truncated Backpropagation]]
+- 理由：两文都研究循环Transformer在固定算力/参数预算下如何分配深度与参数，并比较循环深度与标准深度的扩展行为；GRT明确讨论isoFLOPs/isoPARAMS下循环模型的扩展律，后者则联合建模前向与反向循环数的缩放律。
+
+## 2608.15062 → 2610.41720 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]
+- 目标：[[Papers/2610.41720|UpLoop: Training Looped Transformers via Upcycling at No Extra Pretraining Compute]]
+- 理由：两篇论文都针对循环 Transformer 在固定参数下增加有效深度但带来额外计算/内存开销的问题，并都在 isoFLOPs 或计算匹配约束下评估循环架构相对稠密基线的收益；GRT 明确讨论 isoFLOPs 与 isoPARAMS 两种机制，UpLoop 则追问参数、token 与训练 FLOPs 均匹配时循环是否仍优于稠密模型。
+
+## 2608.16085 → 2611.28808 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2608.16085|Behaviour Is an Incomplete Measure of Reasoning Development: Cross-surface pre-arrival accessibility and the limits of developmental inference in a recurrent-depth reasoner]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两文都研究循环深度Transformer中隐藏状态在推理过程中何时变得可读/可访问，并指出仅看最终输出不足以刻画内部信息何时可用；2608.16085研究训练时间上的行为获取与探针可访问性，2611.28808研究推理循环深度上的事实可读性与中间表示因果作用，问题高度一致。
+
+## 2608.23725 → 2609.16485 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
+- 目标：[[Papers/2609.16485|Certified Inference and Training for Deep Equilibrium Networks: A Continuation Framework with Polynomial Complexity Guarantees]]
+- 理由：两篇论文都聚焦深度平衡模型（DEQ）隐式微分/训练中的数值病态问题：前者处理近奇异残差 Jacobian 导致的伴随放大，后者处理 DEQ 训练中参数到输出方向不足与隐式求解成本，并都涉及 Tikhonov 正则化与隐式 Jacobian 求解。
+
+## 2609.01449 → 2611.08977 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2609.01449|Diffusion as a Training Curriculum for Timestep-Free Iterative Reasoning]]
+- 目标：[[Papers/2611.08977|Energy-Based Reasoners: Your Recurrent Reasoner Should Be an Energy-Based Model]]
+- 理由：两篇论文都针对循环/递归推理模型在潜在状态上迭代时缺乏显式进展度量、难以判断何时停止与如何改进的问题，并都在 Sudoku-Extreme 上以迭代求解器形式验证。
 
 ## 2609.01449 → 2610.18547 · `shares_bottleneck` · 0.86
 
@@ -975,6 +1467,12 @@
 - 目标：[[Papers/2609.15498|Same path, different: a mechanistic comparison of looped and stacked transformer encoders on 12-lead ECG]]
 - 理由：两文都直接研究“循环（权重共享）Transformer 与堆叠独立层 Transformer 的受控比较”：FlowTSFM 用单个共享块替代 K 个独立层并比较精度/效率，BVIT 固定其他变量只改变参数共享并比较表示与动力学。研究问题高度一致，且双方都有明确证据。
 
+## 2609.15498 → 2608.04879 · `extends` · 0.86
+
+- 来源：[[Papers/2609.15498|Same path, different: a mechanistic comparison of looped and stacked transformer encoders on 12-lead ECG]]
+- 目标：[[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
+- 理由：2609.15498 在单块循环 Transformer 的受控比较框架下，进一步刻画循环与堆叠架构的表示和动力学差异，并明确以权重共享这一单一变量做机制研究，是对 2608.04879 所固定 bViT 受控实证表征的后续扩展。
+
 ## 2609.16665 → 2610.23036 · `addresses_same_problem` · 0.86
 
 - 来源：[[Papers/2609.16665|Right Direction, Wrong Step: Geometric Analysis of Finite-Step Failure in Looped Transformers]]
@@ -987,6 +1485,12 @@
 - 目标：[[Papers/universal-speech-transformer|Universal Speech Transformer]]
 - 理由：2609.19107 明确把 Universal Transformer 系列（含循环 Transformer）作为前作背景，指出其循环数固定或随机、不提供模型增长，并在 prelude–core–coda 框架下加入边界算子与训练中增长循环数，属于对循环 Transformer 思路的明确沿用与扩展。
 
+## 2609.19521 → 2508.16745 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2609.19521|LSTM-UT and Recurrent-Depth Transformers on Cellular Automata]]
+- 目标：[[Papers/2508.16745|Beyond Memorization: Extending Reasoning Depth with Recurrence, Memory and Test-Time Compute Scaling]]
+- 理由：两文都在受控元胞自动机任务上检验循环/递归深度模型能否真正执行多步状态传播与回忆，而非仅让历史可用；研究问题高度一致。
+
 ## 2609.23033 → 2610.23036 · `addresses_same_problem` · 0.86
 
 - 来源：[[Papers/2609.23033|WaveFront Decoding: Parallelized Self-Speculative Decoding for Looped Language Models]]
@@ -998,6 +1502,12 @@
 - 来源：[[Papers/2609.24196|LoopCD: Loop-wise Contrastive Decoding for Improving Reasoning in Looped Language Models]]
 - 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
 - 理由：两篇论文都聚焦循环语言模型（LoopLMs）的循环/迭代行为问题：LoopCD 关注循环不稳定导致的困难 token 与推理错误，Part II 关注循环带来的训练/解码/预填充/RL 成本并研究不动点。二者共享同一研究对象（循环语言模型）且都试图通过理解循环迭代动态来改进其推理表现与效率，研究问题高度一致。
+
+## 2609.26487 → 2604.18839 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2609.26487|When Recursive Models Finish Computing]]
+- 目标：[[Papers/2604.18839|One Step Forward and K Steps Back: Better Reasoning with Denoising Recursion Models]]
+- 理由：两篇都针对循环 Transformer（TRM 类）在固定名义推理预算下输出错误时无法区分“计算失败”与“计算尚未完成”的问题：DRM 通过多步递归去噪训练改善长轨迹学习，本文则延长同一 TRM 递归到 512 步并刻画完成时刻的状态动力学，研究问题高度一致。
 
 ## 2609.26487 → 2610.11570 · `addresses_same_problem` · 0.86
 
@@ -1029,6 +1539,18 @@
 - 目标：[[Papers/2204.08442|Deep Equilibrium Optical Flow Estimation]]
 - 理由：SheafDEQ 明确沿用 SubDEQ 的次齐次收缩框架，而 SubDEQ 本身是对 DEQ 光流估计（2204.08442）所代表的 DEQ 范式的扩展；SheafDEQ 将 DEQ 从光流推广到图上的自适应 sheaf 均衡，属于对 DEQ 隐式均衡框架的后续扩展。
 
+## 2609.31360 → 2507.07996 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2609.31360|Programs-of-Layers in LLMs through the Lens of Cortical Areas]]
+- 目标：[[Papers/2507.07996|Skip a Layer or Loop it? Test-Time Depth Adaptation of Pretrained LLMs]]
+- 理由：两篇论文都研究冻结预训练LLM在测试时通过跳过或重复连续层块来按输入动态调整深度，以提升准确率与效率；2609.31360明确复现并审计PoLar的MCTS层程序搜索，与2507.07996的CoLa问题高度一致。
+
+## 2609.33540 → 2610.11570 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2609.33540|Reasoning on the Simplex: Geometric Fixed-Point Models]]
+- 目标：[[Papers/2610.11570|Scaling to Tens of Thousands of Test-Time Iterations with Loop-Native Attention Residuals]]
+- 理由：两篇论文都针对循环推理器在测试时增加迭代时状态更新不可靠的问题：GFPR 指出自由潜空间中的小残差不保证固定点，InfiLoop 指出 carry-last 会让噪声更新覆盖已解状态（latent overthinking）。二者都把“如何让更多迭代持续产生有用计算而不破坏状态”作为核心研究问题，且都在 Sudoku-Extreme 等任务上以 7M 规模与 FPRM/TRM 对比。
+
 ## 2609.34585 → 2610.15106 · `transfers_idea_from` · 0.86
 
 - 来源：[[Papers/2609.34585|Compute Time Scaling with Recursive Models for Combinatorial Optimization]]
@@ -1059,11 +1581,29 @@
 - 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
 - 理由：两篇论文都研究循环语言模型在训练视界之外的测试时循环扩展：源文追问额外循环是否仍提供有用计算及哪些架构因素决定其有效性，目标文追问不动点能否解释并削减随循环深度增长的成本、以及如何塑造不动点使捷径成立。二者共享同一核心问题——循环深度超出训练视界后的行为与可利用性。
 
+## 2609.37379 → 2610.40325 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2609.37379|Looped Transformers as Optimizers]]
+- 目标：[[Papers/2610.40325|How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference]]
+- 理由：两文都研究循环 Transformer 的循环转移/循环设计如何在参数高效下有效扩展深度，并都指出循环收益与设计选择缺乏统一理解；2609.37379 提出统一优化框架比较多种循环转移，2610.40325 系统比较七种循环设计并分析收益随预算饱和/反转。研究问题高度一致。
+
+## 2609.39892 → 2610.25998 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2609.39892|Shared Weights, Selected Computations: How Looped Transformers Route What Each Loop Does]]
+- 目标：[[Papers/2610.25998|Internalizing Chain-of-thought into Looped Transformers]]
+- 理由：两篇论文都研究循环 Transformer 中共享参数在多次循环迭代间如何执行不同计算：前者从机制上检验状态能否因果选择冻结层的下一步计算，后者从理论上构造把多步 CoT 折叠进同一共享块多次迭代的循环 Transformer。
+
 ## 2609.40305 → 2610.17877 · `addresses_same_problem` · 0.86
 
 - 来源：[[Papers/2609.40305|Looped Diffusion Transformer]]
 - 目标：[[Papers/2610.17877|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]
 - 理由：两篇论文都研究扩散 Transformer 中共享循环块在训练深度之外是否仍能带来收益，以及如何稳定循环；Looped-DiT 诊断朴素循环不稳定并设计深监督与自调制注意力，LoopREG 则指出朴素循环超出训练深度会退化，并把循环块放在表示监督位置。研究问题高度一致。
+
+## 2610.00368 → 2611.36219 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2610.00368|DeepJEPA: Scaling World Models from Within]]
+- 目标：[[Papers/2611.36219|Looped-WAM: Efficient Robotic Manipulation via Looped World Action Modeling]]
+- 理由：两文都在权重共享的循环/递归转移单元上引入学习到的退出/继续门，按输入或候选动态决定内部迭代深度，属于同一具体机制（自适应循环深度+学习门控），但应用场景不同。
 
 ## 2610.00673 → 2610.20951 · `supports` · 0.86
 
@@ -1071,11 +1611,59 @@
 - 目标：[[Papers/2610.20951|LEV: Thinking Fast and Deep with Looped Decision Models]]
 - 理由：2610.20951 明确以 Ouro 等原生循环语言模型为骨干，并依赖其循环步提升精度；2610.00673 提供更便宜的两阶段从零训练配方与稠密到循环的转换配方，直接降低此类循环骨干的训练成本，构成对 LEV 所用骨干训练方法的支持。
 
+## 2610.01153 → 2601.21582 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.01153|Looping Beyond Twice: A Scalable Recipe for Looped Mixture-of-Experts]]
+- 目标：[[Papers/2601.21582|Depth-Recurrent Attention Mixtures: Giving Latent Reasoning the Attention it Deserves]]
+- 理由：两篇论文都针对深度循环/MoE 模型在 FLOPs 匹配条件下扩展循环深度收益递减、深层循环不稳定的问题，并都提出稳定深层循环的机制；研究问题高度一致。
+
+## 2610.01153 → 2603.04971 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.01153|Looping Beyond Twice: A Scalable Recipe for Looped Mixture-of-Experts]]
+- 目标：[[Papers/2603.04971|Mixture of Universal Experts: Scaling Virtual Width via Depth-Width Transformation]]
+- 理由：两文都针对循环/跨层复用 MoE 在深层循环下的可扩展性与稳定性问题：MOUE 通过跨层复用专家池扩展容量，LOOM 则解决循环 MoE 深层循环的方差增长与专家选择坍缩，研究问题高度一致。
+
+## 2610.01926 → 2610.40325 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.01926|LAST: Looped Audio Spectrogram Transformer]]
+- 目标：[[Papers/2610.40325|How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference]]
+- 理由：两文都研究循环复用 Transformer 块以在不增加参数的情况下获得额外有效深度，并追问循环收益在何种条件下成立；LAST 在音频分类中比较类 token 循环与全 token 循环，后者系统比较全栈/中段循环及循环收益的饱和与反转，问题高度一致。
+
+## 2610.02383 → 2610.25998 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.02383|The Surprising Effectiveness of Shared Memory in Looped Transformers]]
+- 目标：[[Papers/2610.25998|Internalizing Chain-of-thought into Looped Transformers]]
+- 理由：两篇论文都针对循环 Transformer 中每次递归各自维护全上下文 KV 缓存、导致上下文内存随递归深度线性增长的问题，并都提出跨递归共享/复用 KV 缓存的方案；研究问题高度一致。
+
+## 2610.02383 → 2610.40325 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.02383|The Surprising Effectiveness of Shared Memory in Looped Transformers]]
+- 目标：[[Papers/2610.40325|How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference]]
+- 理由：两篇论文都研究循环 Transformer 在固定参数下复用权重时的收益与代价：前者系统研究共享记忆作为训练期归纳偏置对质量与内存的影响，后者系统比较不同循环设计在参数、训练算力与推理效率约束下的收益。二者共享“循环复用是否以及何时带来质量收益”的核心问题，且都涉及全栈循环与并行循环设计。
+
+## 2610.05109 → 2610.30824 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2610.05109|LoopMoEVR: Loop-Based Degradation-Aware Mixture-of-Experts for Unified UHD Video Restoration]]
+- 目标：[[Papers/2610.30824|Loop to Look Better: Learning Adaptive Depth for Question-Guided Perception in Vision-Language Models]]
+- 理由：两篇论文都采用共享权重的循环 Transformer 块，并引入输入/任务条件化的调制（LoopMoEVR 的退化条件低秩循环嵌入与 IterAda3DN；LoopLook 的任务条件化调制），且都使用自适应深度/退出机制。
+
+## 2610.05109 → 2612.09152 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2610.05109|LoopMoEVR: Loop-Based Degradation-Aware Mixture-of-Experts for Unified UHD Video Restoration]]
+- 目标：[[Papers/2612.09152|LoopHR: Efficient High-Resolution Image Generation via Detail-Aware Loop Allocation]]
+- 理由：两文都采用参数共享的循环 Transformer 块，并依据输入/内容自适应决定循环次数：LoopMoEVR 用深度预测器在 {3,4,5} 中选择迭代次数，LoopHR 用细节感知循环分配按窗口内容决定 L_min/L_max。共享的是“循环共享块 + 内容自适应深度”这一具体机制，而非泛泛的循环架构。
+
 ## 2610.05265 → 2610.23036 · `applies_to` · 0.86
 
 - 来源：[[Papers/2610.05265|Loopy: Low-Bit Quantization Framework for Looped Language Models]]
 - 目标：[[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]
 - 理由：LOOPY 的量化方法在 Ouro 与 Huginn 等循环语言模型上验证；目标论文正是对 Ouro 与 Huginn 两种循环架构做受控拆解，并明确把二者作为比较对象。LOOPY 的评估对象覆盖目标论文所研究的架构族，属于方法应用于该架构族的关系。
+
+## 2610.06949 → 2611.40542 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2610.06949|AdaLoop: Adaptive-Depth Latent Reasoning for Audio Language Models]]
+- 目标：[[Papers/2611.40542|Thinking Deeper, Not Longer: Adaptive Looped Latent Reasoning for Video]]
+- 理由：两篇都在循环潜变量精炼中采用基于当前状态的自适应停机机制，按输入难度决定迭代次数，属于有辨识度的具体机制共享。
 
 ## 2610.08830 → universal-speech-transformer · `extends` · 0.86
 
@@ -1083,17 +1671,41 @@
 - 目标：[[Papers/universal-speech-transformer|Universal Speech Transformer]]
 - 理由：MoR-MLLM 在相关工作部分明确把 Universal Transformer 列为递归模型，并指出其固定递归深度导致计算低效、对语义复杂 token 表达不足，随后以逐 token 专家选择路由的自适应递归深度作为改进，构成对 Universal Transformer 固定深度递归的明确沿用与扩展。
 
+## 2610.09876 → 2610.33288 · `transfers_idea_from` · 0.86
+
+- 来源：[[Papers/2610.09876|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]]
+- 目标：[[Papers/2610.33288|Tiny Recursive Policy: Recursive Latent Refinement for Visuomotor Control]]
+- 理由：PaTh 明确沿用 TRM 的递归精炼结构（深度监督步、隐状态更新、halting head），而 TRP 明确以 TRM 为直接前作并沿用其截断梯度方案；两篇共享同一 TRM 式递归精炼机制，但 PaTh 将其迁移到扩散去噪，TRP 将其迁移到机器人策略。
+
 ## 2610.10381 → 2610.21594 · `shares_bottleneck` · 0.86
 
 - 来源：[[Papers/2610.10381|ResidualQuant: KV Cache Quantization for Looped Transformers with 2-Bit Residuals]]
 - 目标：[[Papers/2610.21594|LoopAhead: Speculating Ahead for Faster Decoding in Looped Language Models]]
 - 理由：两篇论文都针对循环 Transformer 解码阶段的核心瓶颈：每个 token 需完成全部循环并反复访问权重/产生独立 KV，导致延迟与内存开销。ResidualQuant 从 KV 缓存随循环深度增长切入，LoopAhead 从每 token 全深度串行计算切入，二者共享同一底层瓶颈（循环深度带来的解码成本），但分别从存储与调度两侧解决，不构成同一问题或机制复用。
 
+## 2610.10623 → 2612.12385 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.10623|Recurrent Self-Improvement: Dynamic Cross-Loop On-Policy Distillation for Looped Language Models]]
+- 目标：[[Papers/2612.12385|LoopDistill: Student-Aware Knowledge Distillation for Looped Language Models]]
+- 理由：两篇论文都针对循环语言模型（LoopLM）后训练/蒸馏中中间循环缺乏直接监督、不同循环深度读出行为不一致的问题，并提出跨循环的监督方案；研究问题高度一致。
+
+## 2610.14594 → 2610.30824 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2610.14594|SpikCTU: A Compact Spiking Network with Adaptive Recurrent Computation for Speech Command Recognition]]
+- 目标：[[Papers/2610.30824|Loop to Look Better: Learning Adaptive Depth for Question-Guided Perception in Vision-Language Models]]
+- 理由：两文都在预训练/固定骨干上采用共享权重循环块，并以学习到的门控/置信度决定是否提前退出，属于同一具体机制（权重共享循环+自适应退出），但应用领域不同。
+
 ## 2610.14594 → universal-speech-transformer · `uses_same_mechanism` · 0.86
 
 - 来源：[[Papers/2610.14594|SpikCTU: A Compact Spiking Network with Adaptive Recurrent Computation for Speech Command Recognition]]
 - 目标：[[Papers/universal-speech-transformer|Universal Speech Transformer]]
 - 理由：两篇论文都采用“循环深度作为可控计算轴 + 按置信度/停机概率自适应决定迭代步数”的具体机制：SpikCTU 的置信度早退与 Universal Speech Transformer 的 ACT 停机共享同一辨识度高的机制核心（逐步累积停机概率、达到阈值即停止），且双方证据均明确指向该机制。
+
+## 2610.14998 → 2610.41819 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.14998|Recurrent In-Context Learning for Tabular Foundation Models]]
+- 目标：[[Papers/2610.41819|ElTab: Elastically Looped Tabular Transformers]]
+- 理由：两篇论文都研究表格基础模型中循环 Transformer 的深度与参数解耦问题：Tab-Loop 追问 ICL 阶段是否需要每层独立参数，ElTab 则解决循环模型无法按推理计算预算弹性停止的问题。二者共享“表格 ICL 中循环深度作为可调资源”的核心研究问题，且均以 TabICLv2/TabPFN 为基线。
 
 ## 2610.14998 → 2610.23036 · `uses_same_mechanism` · 0.86
 
@@ -1106,6 +1718,264 @@
 - 来源：[[Papers/2610.14998|Recurrent In-Context Learning for Tabular Foundation Models]]
 - 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
 - 理由：两篇论文都采用“共享循环块 + 无参数输入再注入”这一具体机制：Tab-Loop 在每次块应用前把缓存的编码输入 X0 加回当前状态；Part II 则把持续输入注入（prelude 条件写入）作为循环语言模型的核心设计轴，并明确其增益。二者共享可辨识的机制组合，而非仅泛泛的“循环”。
+
+## 2610.17877 → 2611.22757 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.17877|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]
+- 目标：[[Papers/2611.22757|LoopPrune: Recurrent Pruning for Looped Diffusion Transformers]]
+- 理由：两篇论文都针对循环扩散 Transformer 在训练深度之外复用共享块时性能退化的问题：LoopREG 研究如何让循环块在训练视界之外仍有用，LoopPrune 研究循环扩散 Transformer 的剪枝与循环位置恢复，二者共享“循环深度外推/循环贡献”这一核心问题。
+
+## 2610.18649 → 2610.23302 · `transfers_idea_from` · 0.86
+
+- 来源：[[Papers/2610.18649|Tiny Recursive Message Passing]]
+- 目标：[[Papers/2610.23302|Look, Reason, Draw a Region: Recursive Refinement for Spatial Context Prediction]]
+- 理由：2610.18649 明确将微小递归模型（TRM）的深监督、截断递归、自适应停机与离散演绎格等训练/推理机制移植到消息传递网络；2610.23302 则明确沿用 TRM 的潜在精化机制与学习式停机（并引用 ACT），把同一套递归精化思想迁移到自然图像空间上下文预测。两文共享可辨识的 TRM 递归精化+深监督+学习停机机制，且双方均给出对 TRM 的明确沿用证据，构成跨任务的思想迁移关系。
+
+## 2610.19768 → 2311.12424 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.19768|Learning to Compute Is Not Learning to Retain or Reuse in Looped Transformers]]
+- 目标：[[Papers/2311.12424|Looped Transformers are Better at Learning Learning Algorithms]]
+- 理由：两篇都研究循环 Transformer 在迭代超过训练深度时的行为：前者区分计算、保持与复用并分析过度思考，后者研究循环 Transformer 的固定点迭代与训练方法，问题高度一致。
+
+## 2610.19975 → 2612.13385 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.19975|LatentLoop: Scaling Looped MoE Models with Asymmetric Compute Allocation]]
+- 目标：[[Papers/2612.13385|Scaling Looped Language Models: Regularization and Efficiency in Depth]]
+- 理由：两篇论文都研究循环 MoE 在匹配参数/算力预算下如何改进循环结构：LatentLoop 在 SMELT 的预算匹配框架下重新分配两次访问的算力，MiMiMo 则在约 700B MoE 上比较不同循环方式与共享内容，并明确把从零训练的循环 MoE 工作列为相关背景。二者共享“循环 MoE 的预算匹配与循环设计”这一核心问题，但规模与任务不同，故置信度略低于 0.9。
+
+## 2610.22796 → 2611.37142 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.22796|Causal Latent Workspaces for Looped Transformers]]
+- 目标：[[Papers/2611.37142|Towards One-Loop Inference for Looped Language Models]]
+- 理由：两篇论文都针对循环 Transformer 在共享块多轮细化中“轮次间状态传递/信息流”这一核心问题：前者指出连续轮次缺少专门状态来交换因果前缀摘要，后者追问第一轮状态是否足以预测后续轮次状态以减少串行循环。研究问题高度一致，均聚焦循环深度细化中的跨轮状态信息。
+
+## 2610.23036 → 2610.41720 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]
+- 目标：[[Papers/2610.41720|UpLoop: Training Looped Transformers via Upcycling at No Extra Pretraining Compute]]
+- 理由：两文都针对循环语言模型在参数/计算预算约束下如何有效训练与部署共享循环块这一核心问题：前者系统拆解循环拓扑、输入注入与循环状态设计，后者追问能否在参数、token 与训练 FLOPs 均匹配稠密基线的条件下训练出更优循环模型。
+
+## 2610.23353 → 2610.26747 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2610.23353|RTSM: Adapting Recursive Models to Multivariate Time-Series Classification]]
+- 目标：[[Papers/2610.26747|recAMPLIFY: Large-Scale Pretraining of Recursive Protein Language Models]]
+- 理由：两文都采用权重共享的递归精化核心：RTSM 将同一注意力精化模块在多个 cycle 中重复应用，recAMPLIFY 将权重共享的递归 Transformer 核心重复应用；这是有辨识度的具体机制，而非宽泛的“循环”相似。
+
+## 2610.24998 → 2101.00234 · `compares_with` · 0.86
+
+- 来源：[[Papers/2610.24998|Block Recursive Transformers for Structured Parameter Sharing]]
+- 目标：[[Papers/2101.00234|Subformer: Exploring Weight Sharing for Parameter Efficiency in Generative Transformers]]
+- 理由：BRT 论文在相关工作与引言中明确把 Subformer 列为“研究共享哪些参数/如何放松共享约束”的一类方法，并指出其关注点不同于本文的复用拓扑；双方卡片均给出对应原文，构成明确的对比关系。
+
+## 2610.27559 → 2610.34563 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2610.27559|Exploring Recurrent-Depth Language Models for Multitask Clinical Text Processing]]
+- 目标：[[Papers/2610.34563|Recursive CLIP: Vision-Language Distillation with Looped Transformer Blocks]]
+- 理由：两篇论文都采用“循环深度/权重共享 Transformer 块”这一具体机制：前者评估 Ouro 等循环深度语言模型在临床 NLP 上的表现，后者将 CLIP 编码器的 Transformer 块循环复用。双方证据均明确描述共享块重复执行，属于可辨识的具体机制共享，而非宽泛的“Transformer”相似。
+
+## 2610.27559 → 2611.38273 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2610.27559|Exploring Recurrent-Depth Language Models for Multitask Clinical Text Processing]]
+- 目标：[[Papers/2611.38273|Language Models Can Manufacture and Scale Looped Transformers via Weight Rewriting]]
+- 理由：两篇论文都围绕 Ouro-1.4B 这一循环深度 Transformer 展开：前者将其作为临床多任务微调与评估对象，后者直接读取并改写其权重以改善深度缩放。共享的具体机制是 Ouro 的循环深度/共享层栈计算，而非泛泛的 Transformer 相似。
+
+## 2610.28489 → 2610.33360 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.28489|Asymmetric Looped Transformers: Fixed Global Representations for an Iterative Decoder]]
+- 目标：[[Papers/2610.33360|LSTM-Style Looped Transformers with Shared KV Caches]]
+- 理由：两篇论文都研究循环 Transformer 中权重共享与 KV 缓存组织的问题：AsymLoop 关注如何把上下文构建与迭代精炼分离并复用 Global KV，另一篇关注在循环核心内共享单一 KV 缓存并修复续写惩罚。二者研究问题高度一致，均围绕循环 Transformer 的缓存复用与计算组织。
+
+## 2610.32246 → 2611.12293 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.32246|Do Halting Heads Really Save Compute in Looped Language Models?]]
+- 目标：[[Papers/2611.12293|Depth as a Candidate Source: Portfolio Allocation for Recurrent Test-Time Scaling in Large Language Models]]
+- 理由：两篇论文都研究循环深度语言模型在测试时如何分配/停止计算：前者系统测量停止头在循环语言模型中的实际节省与批处理成本，后者质疑单深度停止视角并提出跨深度预算分配。二者共享“循环深度下如何决定计算量”的核心问题，但前者聚焦停止头收益测量，后者聚焦非嵌套深度候选的组合分配，故为同一问题的不同侧面。
+
+## 2610.38422 → towards-looped-models-done-right-part-ii · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.38422|Deeper Backpropagation or More Updates? Training Looped Language Models Across Budgets]]
+- 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
+- 理由：两篇论文都研究循环语言模型中截断反向传播（TBPTT）的窗口选择问题：前者在等训练时间预算下比较 K4/K8 反向窗口并分析预算变化时窗口最优性，后者主张当循环状态接近不动点时端点可替代整条轨迹，从而支持截断反传。二者共享“循环模型训练中保留多少末尾循环迭代梯度”这一具体研究问题，且双方卡片均给出明确证据。
+
+## 2610.38422 → 2611.13378 · `shares_bottleneck` · 0.86
+
+- 来源：[[Papers/2610.38422|Deeper Backpropagation or More Updates? Training Looped Language Models Across Budgets]]
+- 目标：[[Papers/2611.13378|Looping Deeper Without Growing the KV Cache: Recurrent Depth for Causal Encoder-Decoders]]
+- 理由：两篇论文都针对循环语言模型在训练/推理中因重复循环带来的计算与缓存开销，并都采用“只对末尾若干循环反传/只保留最后一轮 KV”的截断策略；2611.13378 明确引用 Parcae 的门控注入与 last-round KV 共享，2610.38422 则在 Parcae 上系统研究反向窗口 K4/K8 的预算权衡。二者共享“循环深度与反向/缓存开销的权衡”这一具体瓶颈，但研究问题不同（训练窗口选择 vs 推理 KV 缓存），故为 shares_bottleneck 而非 addresses_same_problem。
+
+## 2610.38951 → 2003.12039 · `transfers_idea_from` · 0.86
+
+- 来源：[[Papers/2610.38951|GradSplat: Gradients Inside the Forward Pass for Feed-Forward 3D Gaussian Splatting]]
+- 目标：[[Papers/2003.12039|RAFT: Recurrent All-Pairs Field Transforms for Optical Flow]]
+- 理由：GradSplat 在相关工作与精修机制中明确把 RAFT 列为“学习优化过程/循环更新”的代表，并沿用其核心思想：用学习到的循环更新算子迭代修正预测（RAFT 迭代修正光流，GradSplat 迭代修正高斯参数），属于跨任务的思想迁移。
+
+## 2610.41720 → 2610.26030 · `compares_with` · 0.86
+
+- 来源：[[Papers/2610.41720|UpLoop: Training Looped Transformers via Upcycling at No Extra Pretraining Compute]]
+- 目标：[[Papers/2610.26030|Truncate or Not? A Scaling Study of Looped Transformers with Truncated Backpropagation]]
+- 理由：UpLoop 在相关工作与问题设定中直接对比并发缩放律工作（含 Wang et al. 2026 等），指出匹配计算深度时联合优化模型规模与数据后更多循环反而更差，而计算匹配收益此前只在稀疏循环 MoE 上报告；本文则给出稠密循环模型在参数、token、FLOPs 全匹配下优于稠密基线的结果，构成对同一计算匹配问题的直接对照。
+
+## 2610.41825 → 2611.19446 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.41825|Where KV-Cache Error Lives in Looped Language Models: A Diagnostic Study of Ouro and Huginn]]
+- 目标：[[Papers/2611.19446|Architectures and KV Replay for Depth-Recurrent Language Models]]
+- 理由：两篇论文都针对深度循环语言模型中“共享权重但各循环迭代的 KV 状态不共享、导致推理内存随循环深度增长”这一同一问题：前者研究多平面 KV 缓存的量化与比特分配，后者研究跨迭代 KV 共享/重放以降低 KV 内存。
+
+## 2610.42030 → 2610.28871 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2610.42030|There Is No Free Loop: When Does Looping a Trained Model Pay for Its Inference Compute?]]
+- 目标：[[Papers/2610.28871|How Much Gradient Does Truncated Backprop Lose in Looped Transformers?]]
+- 理由：两文都针对循环 Transformer 的循环深度带来的训练/推理代价问题：前者检验事后加循环在等参数与等 FLOPs 下是否划算，后者测量截断反传在每个 k 上丢失多少梯度并评估截断训练代价，研究问题高度一致。
+
+## 2611.16265 → 2611.37814 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2611.16265|Rectified Looped Transformer]]
+- 目标：[[Papers/2611.37814|Rectifying Latent Dynamics inside Looped Transformers]]
+- 理由：两篇论文都针对循环 Transformer 在加深循环时隐状态动态失稳、性能随循环深度变化的问题：RLT 指出直接反馈导致隐状态尺度增长与扰动放大，RLD 则把过度思考归因于首轮更新过大与后期持续漂移，并都提出稳定循环反馈/更新的方案。
+
+## 2611.22737 → 2609.26487 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2611.22737|Proximal Targets: Training Looped Refiners on Problems with Many Correct Answers]]
+- 目标：[[Papers/2609.26487|When Recursive Models Finish Computing]]
+- 理由：两篇都研究 TRM 类循环精炼器在固定名义步数下失败的原因：前者指出多答案问题中深度监督目标导致混合损失下界，后者指出名义预算下失败可能是计算未完成而非能力不足，均针对循环精炼器的失败诊断与改进。
+
+## 2611.28603 → 2611.31154 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2611.28603|Bridging Teacher-Student Capability Gaps with Recurrent Computation]]
+- 目标：[[Papers/2611.31154|Attention Latent Feedback]]
+- 理由：两文都采用“把前一位置的高层/最终状态反馈到当前token计算”的跨位置递归机制，并都用两遍/多遍并行教师强制前向近似顺序递归、单遍解码；2611.28603明确引用Huang et al. (2026a)的跨token循环，2611.31154则把该机制扩展为逐子层注意力读取。
+
+## 2611.29704 → towards-looped-models-done-right-part-ii · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2611.29704|Loop-Count Schedules in Looped Transformers: An Empirical Study]]
+- 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
+- 理由：两篇论文都研究循环 Transformer 中循环次数调度与循环状态收敛/不动点之间的关系：前者追问训练时采样循环次数 R 的哪一性质产生收敛区间，后者追问循环状态接近不动点时端点能否替代整条轨迹并据此削减训练、解码与 RL 成本。二者共享“循环次数调度如何影响循环状态收敛”这一核心问题，且双方卡片均给出明确证据。
+
+## 2611.29843 → 2611.20404 · `extends` · 0.86
+
+- 来源：[[Papers/2611.29843|The Temporal Residual: Fast and Effective Retrofitting of Latent Feedback into Pretrained Language Models]]
+- 目标：[[Papers/2611.20404|Latent Feedback Is a Compute and Data Amplifier]]
+- 理由：2611.29843 明确把“潜在反馈”作为其核心机制，并指出已有潜在反馈设计多在预训练阶段构建、加到预训练模型上收益很小；它提出时间残差以在预训练模型上改装潜在反馈。2611.20404 正是系统研究潜在反馈 Transformer 的工作，因此前者可视为对后者所研究机制的后作扩展/改装。
+
+## 2611.32452 → 2611.38273 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2611.32452|The Teacher Is Already Inside: Self-Distilling Looped Language Models Beyond Their Last Loop]]
+- 目标：[[Papers/2611.38273|Language Models Can Manufacture and Scale Looped Transformers via Weight Rewriting]]
+- 理由：两篇论文都针对循环语言模型（Ouro-1.4B）在部署/测试时循环深度上的性能问题：ELPSD 研究如何直接训练部署的最后一层循环以提升推理表现，Altum 研究为何深度缩放停在训练深度附近并如何在不训练的情况下改写权重以改善深度缩放。二者共享“循环模型在部署循环深度上表现不足”这一核心问题，但方法路径不同（训练 vs 权重编辑）。
+
+## 2611.33896 → 2612.11533 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2611.33896|Looped Models are Fast Multi-Token Predictors]]
+- 目标：[[Papers/2612.11533|LoopMax: Aggressive Speculative Decoding for Looped Transformers]]
+- 理由：两篇论文都针对循环语言模型自推测解码中“浅层循环起草、最终循环前缀缓存复用、无损验证”的同一核心问题，并都指出既有方法每次循环只起草一个 token 或验证成本难以摊薄。
+
+## 2611.33948 → 2612.11715 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2611.33948|Where to Approximate: Understanding and Accelerating Looped Multi-View Reconstruction]]
+- 目标：[[Papers/2612.11715|LoopViM: Looped Visual Memory Transformer]]
+- 理由：两篇论文都针对循环式多视图重建 Transformer 中每步全局注意力代价过高的问题，并都在共享循环块内通过近似/压缩全局通信来降低计算，同时保持重建质量。
+
+## 2611.33952 → 2603.04971 · `extends` · 0.86
+
+- 来源：[[Papers/2611.33952|DuoMI: Dual Mutual Information Regularization for Expert Reuse in Looped Transformers]]
+- 目标：[[Papers/2603.04971|Mixture of Universal Experts: Scaling Virtual Width via Depth-Width Transformation]]
+- 理由：DuoMI 明确将 MoUE 列为共享专家池的既有架构，并在其固定架构上进一步提出跨轮路由正则，属于对 MOUE 的沿用与扩展。
+
+## 2611.34276 → 2608.15062 · `extends` · 0.86
+
+- 来源：[[Papers/2611.34276|Scaling Looped MoE Language Models under Matched Budgets: Information Flow and Parameter Allocation]]
+- 目标：[[Papers/2608.15062|RecurrentGPT: Expressive Depth through Recurrent Modulation in Transformers]]
+- 理由：2611.34276 采用与 GRT 相同的 Prelude–Core–Coda 循环结构，并在其门控状态更新基础上增加跨阶段残差与参数再分配，属于对 GRT 的直接扩展。
+
+## 2611.34821 → 2611.36567 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2611.34821|LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?]]
+- 目标：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 理由：两篇论文都聚焦循环 Transformer 在匹配计算预算下的训练与缩放问题，并都质疑/分析循环带来的收益是否来自参数共享本身，而是与残差缩放、网络形状等设计选择混杂。2611.34821 明确追问参数重访本身带来什么，2611.36567 则研究循环 Transformer 在匹配计算下如何有效训练、缩放并保持竞争力，二者研究问题高度一致。
+
+## 2611.37142 → 2608.26973 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2611.37142|Towards One-Loop Inference for Looped Language Models]]
+- 目标：[[Papers/2608.26973|Squeezing More from Limited Data with Recursive Transformers]]
+- 理由：两篇论文都针对循环/递归 Transformer 在有限计算预算下如何有效扩展的问题：RecursiveGPT 研究有限数据预训练中通过递归共享块解耦参数量与每 token 计算量；2611.37142 研究循环语言模型中额外循环带来的串行计算开销，并追问如何用更少循环达到同等或更好效果。二者共享“循环深度与计算效率权衡”这一核心研究问题，且双方卡片均给出明确问题陈述证据。
+
+## 2611.37142 → 2612.12433 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2611.37142|Towards One-Loop Inference for Looped Language Models]]
+- 目标：[[Papers/2612.12433|Expressivity Gains and Frozen-KV Bottlenecks in Looped Transformers]]
+- 理由：两文都研究循环Transformer在测试时重复应用共享块时的计算开销与循环轮数问题：前者追问首轮状态是否足以预测晚轮状态以减少串行循环，后者追问循环何时真正扩展表达能力、冻结KV何时成为瓶颈。研究问题高度一致，均围绕循环轮数与计算效率的权衡。
+
+## 2611.41582 → 2611.31977 · `alternative_to` · 0.86
+
+- 来源：[[Papers/2611.41582|Mixture of Looped Modalities]]
+- 目标：[[Papers/2611.31977|Distill to Loop: Turning Pretrained Diffusion Transformers into Looped Models with Adjustable Depth]]
+- 理由：MoLo 与 Dooop 都研究循环扩散/流匹配 Transformer 的深度可调性，但路线不同：Dooop 通过蒸馏预训练非循环教师得到可任意循环数的学生，MoLo 则让图像与文本各自拥有独立循环核心与深度网格，在推理时按模态分配深度。两者构成同一问题下的替代方案。
+
+## 2612.00989 → 2612.08874 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2612.00989|Speculative Loop: An Empirical Analysis of Draft Depth for Loop Transformers]]
+- 目标：[[Papers/2612.08874|LoopTransX: Lossless Acceleration of Looped Transformer Decoding on Mobile NPUs]]
+- 理由：两篇论文都针对循环 Transformer 的自推测解码：利用浅层循环起草、全深度验证，并分析草稿深度/窗口与验证成本之间的权衡。2612.00989 系统实证草稿深度与窗口的联合选择，2612.08874 则针对同一类自推测解码在移动 NPU 上的顺序依赖与 KV 访问开销提出改进，研究问题高度一致。
+
+## 2612.02451 → 2612.09152 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2612.02451|Let the Loop Decide: Training-Free Loop-Guided Caching for Looped Diffusion Transformers]]
+- 目标：[[Papers/2612.09152|LoopHR: Efficient High-Resolution Image Generation via Detail-Aware Loop Allocation]]
+- 理由：两篇论文都针对 Looped-DiT 在推理时重复运行共享块导致采样慢的问题，并都采用免训练、按内容/收敛情况自适应决定循环或缓存步数的思路；LoopCache 用循环更新决定预热结束，LoopHR 用细节感知循环分配决定窗口深度，研究问题高度一致。
+
+## 2612.02451 → 2612.17080 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2612.02451|Let the Loop Decide: Training-Free Loop-Guided Caching for Looped Diffusion Transformers]]
+- 目标：[[Papers/2612.17080|LoopExit: Prefill Early Exit with Cache Sharing for Looped Transformers]]
+- 理由：两篇论文都针对循环 Transformer 在推理阶段的计算开销问题：LoopCache 通过免训练缓存加速 Looped-DiT 采样，LoopExit 通过 prefill 中途退出削减循环 Transformer 的 prefill 计算与 KV 缓存。二者共享“循环模型推理成本高、需在不改架构/不加参数下降低计算”的核心问题，但具体场景（扩散采样 vs 语言模型 prefill）不同，故置信度略低于最高档。
+
+## 2612.03418 → 2612.04683 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2612.03418|LoopD: Diffusion Drafting for Looped Language Models]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两篇论文都针对循环语言模型“每 token 必须顺序通过全部循环深度、解码延迟高”这一核心问题：LoopD 通过浅层循环并行起草 token 块实现无损加速，另一篇则通过最后一轮循环并行分支减少顺序循环次数并加快生成。二者研究问题高度一致，但方法机制不同，故归为同一问题。
+
+## 2612.10823 → 2612.15928 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2612.10823|TinyLoop: Selective Block Looping Makes Parameter-Efficient DiTs]]
+- 目标：[[Papers/2612.15928|LoopBit: Low-Bit Looped LLMs Whose Loops Learn to Refine]]
+- 理由：两文都把预训练稠密 Transformer 通过权重共享的循环复用转化为参数高效模型，并都采用“先压缩/量化、再以蒸馏恢复”的路线；TinyLoop 在剪枝后为保留块分配循环次数并做循环感知恢复训练，LoopBit 则把稠密检查点蒸馏为共享三值核心加逐遍低秩修正的循环模型。共享的具体机制是权重共享循环块加蒸馏式恢复，而非泛泛的“循环/Transformer”。
+
+## 2612.10865 → 2612.11715 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2612.10865|Structure-from-Motion by Looping a Feedforward Transformer]]
+- 目标：[[Papers/2612.11715|LoopViM: Looped Visual Memory Transformer]]
+- 理由：两篇论文都针对循环多视图重建 Transformer 的推理深度与计算代价问题：LoopMap 通过循环聚合器与重注入图像编码提升有效深度，LoopViM 则用紧凑工作记忆替代全全局注意力以降低循环步的 O(RN²) 代价。二者共享“循环 Transformer 用于多视图 3D 重建”这一高度一致的研究问题，但方法机制不同，故不判为 uses_same_mechanism。
+
+## 2612.11715 → 2612.12494 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2612.11715|LoopViM: Looped Visual Memory Transformer]]
+- 目标：[[Papers/2612.12494|Looped Foundation Transformer for Video Geometry]]
+- 理由：两篇论文都针对循环 Transformer 在多视图/视频 3D 重建中反复对稠密视觉 token 做全局注意力导致计算随循环深度增长的问题，并都提出以共享权重循环结构在固定参数下增加迭代深度；LoopViM 用紧凑工作记忆替代全全局注意力，LoFT 用时间局部-全局注意力与相机状态反馈，问题高度一致。
+
+## 2612.12433 → 2607.20594 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2612.12433|Expressivity Gains and Frozen-KV Bottlenecks in Looped Transformers]]
+- 目标：[[Papers/2607.20594|When Does Recurrence Become an Algorithm? Convergence Selection in Weight-Tied Looped Transformers]]
+- 理由：两篇论文都追问权重共享循环 Transformer 的循环究竟实现何种计算机制、循环何时真正扩展表达能力，并都指出循环并非自动执行逐步迭代计算；研究问题高度一致。
+
+## 2612.14712 → universal-speech-transformer · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2612.14712|Direct Mixture Optimization: Your Looped Language Model is Secretly a Finite Mixture Model]]
+- 目标：[[Papers/universal-speech-transformer|Universal Speech Transformer]]
+- 理由：两篇论文都针对循环/共享层 Transformer 中“固定深度对所有输入一视同仁”的问题，研究如何为不同 token/时间步分配自适应计算深度；前者在循环语言模型中用退出头与混合似然训练，后者在语音识别中为每个时间步动态决定编码器/解码器层数。
+
+## 2612.15467 → 2612.17080 · `addresses_same_problem` · 0.86
+
+- 来源：[[Papers/2612.15467|MixLoop: Mixed-Depth Serving of Looped Language Models via Model-System Co-Design]]
+- 目标：[[Papers/2612.17080|LoopExit: Prefill Early Exit with Cache Sharing for Looped Transformers]]
+- 理由：两篇论文都针对循环语言模型在服务场景中按不同循环深度处理请求时的效率问题：MixLoop 关注异构深度请求的批处理调度与 KV 内存管理，LoopExit 关注 prefill 阶段循环深度带来的计算与持久 KV 开销；二者共享“循环深度是推理计算旋钮、需在服务中高效利用”的核心问题。
+
+## 2612.15928 → 2612.16395 · `uses_same_mechanism` · 0.86
+
+- 来源：[[Papers/2612.15928|LoopBit: Low-Bit Looped LLMs Whose Loops Learn to Refine]]
+- 目标：[[Papers/2612.16395|Thinking is Talking: Looped Transformers Natively Support Latent Communication]]
+- 理由：两文都基于循环Transformer的共享循环计算接口：LoopBit在中间层周期上反复应用共享三值核心并带每遍低秩修正，2612.16395则直接利用循环Transformer反复应用共享模块Fθ的接口在实例间传递循环状态。共享的循环接口是具体且有辨识度的机制。
 
 ## 1511.08228 → 2301.13196 · `predecessor_of` · 0.85
 
@@ -1142,6 +2012,12 @@
 - 来源：[[Papers/1807.03819|Universal Transformers]]
 - 目标：[[Papers/2507.02199|Latent Chain-of-Thought? Decoding the Depth-Recurrent Transformer]]
 - 理由：Universal Transformer 是深度循环 Transformer 的早期代表，其核心思想是在深度维度上循环应用共享参数。Huginn 作为深度循环 Transformer 的后续工作，明确引用了 Universal Transformer 作为基础，并针对其潜在推理能力进行探测。因此，Universal Transformer 是 Huginn 的前身。
+
+## 1810.06682 → 2605.16048 · `transfers_idea_from` · 0.85
+
+- 来源：[[Papers/1810.06682|Trellis Networks for Sequence Modeling]]
+- 目标：[[Papers/2605.16048|Looped SSMs: Depth-Recurrence and Input Reshaping for Time Series Classification]]
+- 理由：TrellisNet 提出跨深度权重绑定与输入注入，并证明截断循环网络是其稀疏特例；Looped SSMs 明确把“跨层重复使用同一块”的深度循环范式从 Transformer 扩展到 SSM，并引用 Universal Transformer 等作为该范式的来源。虽然 Looped SSMs 未直接引用 TrellisNet，但其核心机制（跨深度权重共享+输入注入）与 TrellisNet 一致，属于对同一思想的迁移应用。
 
 ## 1909.01377 → 2510.25741 · `predecessor_of` · 0.85
 
@@ -1263,6 +2139,12 @@
 - 目标：[[Papers/2605.18797|Simply Stabilizing the Loop via Fully Looped Transformer]]
 - 理由：2410.01405 建立循环Transformer的逼近率并揭示其架构局限性，2605.18797 诊断循环Transformer训练不稳定性并提出全循环架构和注意力注入，两者均针对循环Transformer的架构缺陷，但2605.18797 未明确引用2410.01405，且研究问题不同（逼近率 vs 训练稳定性），故为弱相关。
 
+## 2410.15059 → 1803.06396 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2410.15059|Deep Equilibrium Algorithmic Reasoning]]
+- 目标：[[Papers/1803.06396|Reviving and Improving Recurrent Back-Propagation]]
+- 理由：两篇论文都使用不动点/隐函数方程求解循环网络的稳态，而非展开固定步数：1803.06396 用隐函数定理与 Neumann 级数近似循环反向传播的稳态梯度；2410.15059 将 GNN 处理器输出定义为不动点方程 H*=P_UE(H*) 并用 DEQ 式根求解器求解。二者共享“以不动点方程替代逐步展开”这一有辨识度的具体机制，但应用领域不同（RNN 梯度 vs 神经算法推理），故为 uses_same_mechanism。
+
 ## 2502.05171 → 2502.17416 · `addresses_same_problem` · 0.85
 
 - 来源：[[Papers/2502.05171|Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach]]
@@ -1365,11 +2247,23 @@
 - 目标：[[Papers/2606.18524|On the Residual Scaling of Looped Transformers: Stability and Transferability]]
 - 理由：两篇论文都研究循环深度Transformer的稳定性与超参数迁移问题，但角度不同：前者关注推理时的早停准则，后者关注训练时的残差缩放。它们共享对循环迭代几何和稳定性的关注，但研究问题并不完全一致。
 
+## 2509.23314 → 2611.12293 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2509.23314|Two-Scale Latent Dynamics for Recurrent-Depth Transformers]]
+- 目标：[[Papers/2611.12293|Depth as a Candidate Source: Portfolio Allocation for Recurrent Test-Time Scaling in Large Language Models]]
+- 理由：两篇论文都研究循环深度Transformer的测试时计算分配：前者提出基于二阶差分的早停准则以决定循环何时停止，后者质疑单深度停止视角并提出跨深度预算组合分配。二者共享“循环深度下如何决定计算量/何时停止”的核心问题，但前者是单轨迹早停，后者是多深度候选分配。
+
 ## 2509.23314 → 2511.07384 · `uses_same_mechanism` · 0.85
 
 - 来源：[[Papers/2509.23314|Two-Scale Latent Dynamics for Recurrent-Depth Transformers]]
 - 目标：[[Papers/2511.07384|Teaching Pretrained Language Models to Think Deeper with Retrofitted Recurrence]]
 - 理由：两篇论文都研究循环深度Transformer（参数共享的循环块）的测试时计算扩展，都关注循环迭代的几何或训练动态，并都涉及自适应深度或循环次数调度。它们共享循环Transformer这一具体机制，并研究其训练或推理效率。
+
+## 2510.10089 → 2410.08292 · `extends` · 0.85
+
+- 来源：[[Papers/2510.10089|What Makes Looped Transformers Perform Better Than Non-Recursive Ones]]
+- 目标：[[Papers/2410.08292|Can Looped Transformers Learn to Implement Multi-step Gradient Descent for In-context Learning?]]
+- 理由：2510.10089 明确引用并讨论 Gatmiry et al. (2024)（即 2410.08292）关于循环 Transformer 在线性回归上下文学习中的理论保证，并指出其仅限线性回归、未从损失景观几何解释一般推理优势，从而将工作扩展到 River-V-Valley 景观与 SHIFT 训练策略。这是后作对前作的明确引用与对比。
 
 ## 2510.25741 → 2507.02199 · `addresses_same_problem` · 0.85
 
@@ -1406,6 +2300,12 @@
 - 来源：[[Papers/2511.07384|Teaching Pretrained Language Models to Think Deeper with Retrofitted Recurrence]]
 - 目标：[[Papers/2607.16051|Loop the Loopies!]]
 - 理由：2511.07384 提出将预训练非循环语言模型转换为深度循环模型的方法，而 2607.16051 研究循环 Transformer 在相同预训练计算预算下能否匹配或超越标准 Transformer，并提出了层循环和计算匹配的缩放配方。后者明确引用了前者的相关工作（如深度循环 Transformer 的预训练方法），并在此基础上进一步探索了循环架构的扩展性。
+
+## 2602.02156 → 2609.39967 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2602.02156|LoopViT: Scaling Visual ARC with Looped Transformers]]
+- 目标：[[Papers/2609.39967|What Limits Recursive Reasoning Models: Optimization, Architecture and Test-Time Scaling]]
+- 理由：两文都研究权重共享循环 Transformer 在算法/抽象推理任务上的有效深度与动态退出/停机问题：前者用熵阈值动态退出，后者系统分析递归推理模型的优化与稳定化，研究问题高度一致。
 
 ## 2602.02156 → edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion · `uses_same_mechanism` · 0.85
 
@@ -1472,6 +2372,12 @@
 - 来源：[[Papers/2602.11451|LoopFormer: Elastic-Depth Looped Transformers for Latent Reasoning via Shortcut Modulation]]
 - 目标：[[Papers/2605.11011|LoopUS: Recasting Pretrained LLMs into Looped Latent Refinement Models]]
 - 理由：两篇论文都致力于解决循环Transformer在可变计算预算下的推理问题，并都关注表示崩溃和训练稳定性。LoopFormer通过时间/步长条件化和捷径一致性训练实现弹性深度，而LoopUS通过后训练将预训练LLM转换为循环架构，并采用选择性门控和随机深度监督来稳定循环。它们共享核心问题：如何使循环模型在深度变化时保持稳定和有效。
+
+## 2602.11451 → 2609.19107 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2602.11451|LoopFormer: Elastic-Depth Looped Transformers for Latent Reasoning via Shortcut Modulation]]
+- 目标：[[Papers/2609.19107|How Model Growth, Recursion, and Boundary Operators Influence Scaling Exponents]]
+- 理由：两篇论文都研究循环 Transformer 的循环深度/计算预算如何影响性能与缩放：LoopFormer 研究可变循环预算下的条件化训练，后者研究循环深度增长与边界算子对预训练缩放指数的影响，均关注循环深度与计算效率的关系。
 
 ## 2602.11698 → 2605.20613 · `uses_same_mechanism` · 0.85
 
@@ -1689,6 +2595,12 @@
 - 目标：[[Papers/2606.18206|Fixed-Point Reasoners: Stable and Adaptive Deep Looped Transformers]]
 - 理由：两篇论文都针对循环Transformer在推理任务中的训练和泛化问题，但提出的解决方案不同：DRM通过扩散式去噪训练，FPRM通过固定点收敛和信号传播改进。它们共享研究问题但方法不同，属于同一问题的不同解决路径。
 
+## 2604.18839 → 2607.16237 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2604.18839|One Step Forward and K Steps Back: Better Reasoning with Denoising Recursion Models]]
+- 目标：[[Papers/2607.16237|Quantizing Recursive Reasoning Models]]
+- 理由：两文都研究权重共享递归推理模型（TRM 等）在反复应用同一转移算子时的行为与稳定性：DRM 关注递归去噪训练轨迹与测试时自应用的一致性，量化文关注同一转移算子在低比特下反复应用产生的漂移。
+
 ## 2604.18839 → 2605.17811 · `uses_same_mechanism` · 0.85
 
 - 来源：[[Papers/2604.18839|One Step Forward and K Steps Back: Better Reasoning with Denoising Recursion Models]]
@@ -1712,6 +2624,12 @@
 - 来源：[[Papers/2604.21106|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
 - 目标：[[Papers/2605.20670|LT2: Linear-Time Looped Transformers]]
 - 理由：两篇论文都聚焦于循环Transformer（looped transformer）的可扩展性问题：前者通过等深度缩放定律量化循环共享参数的价值（φ指数），后者则通过替换二次注意力为线性/稀疏注意力来降低循环的计算和内存成本。两者都旨在解决循环模型在训练和推理中因循环次数增加而带来的计算开销问题，但切入点不同（参数共享成本 vs 注意力复杂度）。
+
+## 2604.21106 → 2611.34821 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2604.21106|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
+- 目标：[[Papers/2611.34821|LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?]]
+- 理由：两篇论文都追问循环/参数重访本身在匹配计算与参数预算下究竟带来多少收益：2604.21106 测量一个循环相当于多少独立参数（循环等价指数 φ），2611.34821 在匹配参数、FLOPs 与 KV cache 下分离参数重访本身的贡献。研究问题高度一致。
 
 ## 2604.21254 → 2607.16051 · `predecessor_of` · 0.85
 
@@ -1755,6 +2673,12 @@
 - 目标：[[Papers/2609.01343|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]
 - 理由：两篇论文都使用循环/权重共享的Transformer块来增加有效深度，并都涉及将循环块应用于部分层（中间层或全部）。2604.27981的ITS-Mina通过共享参数迭代细化，将残差混合器堆栈重复应用N次，而2609.01343的SMELT将MoE Transformer的中间一半层循环两次。两者都共享'通过重复应用共享块来增加有效深度'这一具体机制。
 
+## 2605.03999 → 2611.29180 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2605.03999|RD-ViT: Recurrent-Depth Vision Transformer for Semantic Segmentation with Reduced Data Dependence Extending the Recurrent-Depth Transformer Architecture to Dense Prediction]]
+- 目标：[[Papers/2611.29180|loopxDINO: Dense Visual Prediction via Iterative Latent Reasoning]]
+- 理由：两文都把单个权重共享的 Transformer 块重复 T 次作为循环核心，并配合逐循环条件化与自适应停机（ACT/熵引导 ACT）来稳定循环动力学；机制具体且一致。
+
 ## 2605.06510 → 2605.09165 · `uses_same_mechanism` · 0.85
 
 - 来源：[[Papers/2605.06510|Is One Layer Enough? Understanding Inference Dynamics in Tabular Foundation Models]]
@@ -1797,6 +2721,12 @@
 - 目标：[[Papers/2605.12466|Solve the Loop: Attractor Models for Language and Reasoning]]
 - 理由：两篇论文都针对循环语言模型的扩展性问题提出改进：前者通过MoE替换稠密FFN，后者通过不动点求解和隐式微分。两者都旨在解决循环模型在固定计算下性能不如标准Transformer的问题，并都关注训练-推理不匹配。
 
+## 2605.09165 → polymorphic-universal-transformer · `shares_bottleneck` · 0.85
+
+- 来源：[[Papers/2605.09165|Sparse Layers are Critical to Scaling Looped Language Models]]
+- 目标：[[Papers/polymorphic-universal-transformer|Polymorphic Universal Transformer]]
+- 理由：两篇论文都指出循环/递归 Transformer 中稠密 FFN 是表达瓶颈：2605.09165 假设稠密 FFN 的逐 token 不变性在循环中被放大，PUT 指出重复应用同一算子导致表示同质化、过平滑与秩坍缩，并用条件稀疏子空间缓解。二者共享“循环中稠密 FFN 导致表达瓶颈/表示坍缩”的具体机制性瓶颈，但研究问题不同（isoFLOP 扩展律 vs 表示秩与深度稀疏），故不判为 addresses_same_problem。
+
 ## 2605.11011 → 2605.26106 · `uses_same_mechanism` · 0.85
 
 - 来源：[[Papers/2605.11011|LoopUS: Recasting Pretrained LLMs into Looped Latent Refinement Models]]
@@ -1814,6 +2744,12 @@
 - 来源：[[Papers/2605.12466|Solve the Loop: Attractor Models for Language and Reasoning]]
 - 目标：[[Papers/2605.23872|Training-Free Looped Transformers]]
 - 理由：两篇论文都针对循环Transformer的局限提出不同解决方案：Attractor Models通过训练时的不动点求解和隐式微分实现常数内存和自适应深度；Training-Free Looped Transformers则通过推理时的阻尼子步迭代在冻结模型上获得增益。两者方法不同但目标相似，互为替代方案。
+
+## 2605.12466 → 2611.27610 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2605.12466|Solve the Loop: Attractor Models for Language and Reasoning]]
+- 目标：[[Papers/2611.27610|Circular Predictive Coding Unlocks Effective Depth]]
+- 理由：两文都把循环细化表述为不动点/平衡态求解：Attractor Models 在输出嵌入空间求不动点并用隐式微分训练；CPCN 证明其零能量平衡态等价于 DEQ 固定点并用平衡传播近似隐式梯度。共享“固定点求解+隐式梯度”这一具体机制。
 
 ## 2605.12578 → 2606.00114 · `uses_same_mechanism` · 0.85
 
@@ -1869,6 +2805,12 @@
 - 目标：[[Papers/2605.20784|Interaction Locality in Hierarchical Recursive Reasoning]]
 - 理由：两篇论文都研究递归推理模型（如HRM、TRM）的内部机制，GRAM关注随机潜在轨迹和变分推断，而交互局部性则通过激活修补分析这些模型的空间局部性。两者都使用HRM和TRM作为测试平台，并关注其推理过程的内部状态。
 
+## 2605.19705 → 2610.39701 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2605.19705|i-DEQ: A stable inertial deep equilibrium model for image restoration]]
+- 目标：[[Papers/2610.39701|DEQ-Stereo: Deep Euilibrium Video Stereo Matching via Adaptive Convergence]]
+- 理由：两篇论文都将迭代细化改写为深度平衡（DEQ）不动点问题，并用数值求解器（i-DEQ 的惯性/重启迭代；DEQ-Stereo 的 Broyden 求解器）替代固定迭代次数，同时用隐式微分训练。
+
 ## 2605.20613 → 2605.28919 · `extends` · 0.85
 
 - 来源：[[Papers/2605.20613|HRM-Text: Efficient Pretraining Beyond Scaling]]
@@ -1916,6 +2858,12 @@
 - 来源：[[Papers/2605.21488|Equilibrium Reasoners: Learning Attractors Enables Scalable Reasoning]]
 - 目标：[[Papers/2607.12945|RecRec: Latent Interests Recursive Reasoning for Sequential Recommendation]]
 - 理由：两篇论文都采用双状态递归推理机制，将推理状态与预测状态分离，并通过深度监督和截断反向传播训练，实现推理深度可扩展。具体机制包括：双状态更新、深度监督、截断梯度。
+
+## 2605.23872 → 2610.33517 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2605.23872|Training-Free Looped Transformers]]
+- 目标：[[Papers/2610.33517|One Model, Two Paths: Balancing Single-Pass and Looped Performance in Language Models]]
+- 理由：两文都针对“冻结/预训练模型在推理时循环中间层”这一设定，并都指出朴素循环会偏离后循环层训练分布、损害单次前向质量；前者用阻尼子步保持训练分布，后者用联合监督与冻结教师保持单次前向质量，问题高度一致。
 
 ## 2605.23872 → 2607.16051 · `uses_same_mechanism` · 0.85
 
@@ -2151,6 +3099,12 @@
 - 目标：[[Papers/openreview-modr|MoDr: Mixture-of-Depth-Recurrent Transformers for Test-Time Reasoning]]
 - 理由：目标论文明确基于源论文所采用的Huginn架构（深度循环Transformer），并针对其单一链式传播的局限性提出多分支动态路由改进。源论文展示了循环MoE语言模型在大规模预训练中的优势，目标论文则在其基础上增强推理的适应性和探索性。
 
+## 2607.16237 → 2609.26487 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2607.16237|Quantizing Recursive Reasoning Models]]
+- 目标：[[Papers/2609.26487|When Recursive Models Finish Computing]]
+- 理由：两篇论文都研究权重共享递归推理模型（TRM 等）在延长递归步数时的行为：前者分析低比特量化下递归转移的漂移与收缩，后者分析延长递归到 512 步时完成计算的局部稳定性。二者共享“递归推理模型在多次迭代中的状态演化与稳定性”这一核心问题，但一个关注量化、一个关注完成动力学。
+
 ## 2607.16237 → 2610.11570 · `addresses_same_problem` · 0.85
 
 - 来源：[[Papers/2607.16237|Quantizing Recursive Reasoning Models]]
@@ -2313,6 +3267,12 @@
 - 目标：[[Papers/2609.01343|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]
 - 理由：两篇论文都采用迭代循环机制：SABET-QA通过可微工作记忆上的迭代多跳推理，SMELT通过循环Transformer的迭代层块，两者都通过重复应用共享模块来增强推理能力。
 
+## 2608.23725 → 2610.39701 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
+- 目标：[[Papers/2610.39701|DEQ-Stereo: Deep Euilibrium Video Stereo Matching via Adaptive Convergence]]
+- 理由：两文都针对深度平衡模型（DEQ）隐式微分/不动点求解的稳定性与收敛问题：前者控制近奇异伴随放大以稳定梯度，后者用 Broyden 求解器与 ConvSGU 阻尼保证不动点收敛，研究问题一致。
+
 ## 2608.23725 → 2608.31067 · `uses_same_mechanism` · 0.85
 
 - 来源：[[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
@@ -2385,11 +3345,47 @@
 - 目标：[[Papers/openreview-chaingpt|ChainGPT: Dual-Reasoning Model with Recurrent Depth and Multi-Rank State Updates]]
 - 理由：两篇论文都采用循环 Transformer 架构，通过重复共享层块增加有效深度，并都涉及将推理移入潜在空间（SMELT 的循环中间层，ChainGPT 的潜在推理），但具体机制不同：SMELT 关注预算匹配下的缩放定律，ChainGPT 关注多子步状态更新与稀疏注意力。
 
+## 2609.09691 → 2608.26973 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2609.09691|Looped GPT-BERT: Trading Parameters for Computation in Small Language Modeling]]
+- 目标：[[Papers/2608.26973|Squeezing More from Limited Data with Recursive Transformers]]
+- 理由：两篇论文都在有限数据预训练场景下使用深度维权重共享的循环 Transformer 块，以固定物理层数重复应用来增加有效深度并减少参数量；Looped GPT-BERT 与 RecursiveGPT 都明确采用共享块递归。
+
+## 2609.15498 → 2610.34563 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2609.15498|Same path, different: a mechanistic comparison of looped and stacked transformer encoders on 12-lead ECG]]
+- 目标：[[Papers/2610.34563|Recursive CLIP: Vision-Language Distillation with Looped Transformer Blocks]]
+- 理由：两文都以“直接复用未改动的标准 Transformer 块、不引入层特定变换”的严格权重共享递归作为核心机制：BVIT 复用单个块 12 次与 12 层独立 ViT 做受控对比；2610.34563 明确把 bViT 式“标准块直接跨有效深度复用、无层特定变换”作为其递归 CLIP 的严格递归形式。双方均给出该具体机制证据。
+
+## 2609.19934 → 2610.14456 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2609.19934|Beyond Depth Truncation: Controlled Evaluation of Depth Utilization in Recursive Language Models]]
+- 目标：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
+- 理由：两篇论文都针对“循环 Transformer 在训练深度之外改变循环次数时，模型质量如何随深度变化”这一评估/理论问题：DCP 追问深度截断曲线实际测量了什么并分解块应用次数、不同深度与读出校准；后者刻画固定深度 K 训练后冻结块在更深 T>K 展开时的有限成功窗口与何时额外循环有害。研究问题高度一致。
+
+## 2609.21108 → 2610.33288 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2609.21108|REFINEPPO: Learning Continuous Control Policies by Iterative Action Refinement]]
+- 目标：[[Papers/2610.33288|Tiny Recursive Policy: Recursive Latent Refinement for Visuomotor Control]]
+- 理由：REFINEPPO 与 TRP 都在策略内部用共享权重的残差/递归模块对动作提案做有限步迭代精化，并以终态提案作为动作输出；共享的具体机制是权重绑定的迭代动作精化，而非泛泛的循环网络。
+
+## 2609.27373 → 2609.34538 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2609.27373|Attention Routing Stabilizes Early: Working-Set Inference for Recurrent Language Models]]
+- 目标：[[Papers/2609.34538|Shallow Queries, Mature Values: Depth-Asynchronous Self-Speculation for Looped Transformers]]
+- 理由：两篇论文都针对循环深度语言模型推理时每个循环步重复执行完整全局注意力/循环计算导致的高成本问题，分别从路由支撑复用和深度异步前缀读取两个角度提出免训练加速方案，研究问题高度一致。
+
 ## 2609.27373 → 2610.23036 · `addresses_same_problem` · 0.85
 
 - 来源：[[Papers/2609.27373|Attention Routing Stabilizes Early: Working-Set Inference for Recurrent Language Models]]
 - 目标：[[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]
 - 理由：两篇论文都研究循环深度语言模型（recurrent-depth / looped LM）的内部机制与设计：WISE 研究循环深度上注意力路由与表示精炼的演化并提出免训练路由复用；Part I 拆解循环语言模型的包络、输入注入与循环状态三条设计轴。二者共享“循环深度语言模型如何组织其循环计算与信息流”这一研究问题，且都以 Huginn 等循环架构为分析对象。
+
+## 2609.30277 → 2611.27610 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2609.30277|Fixed Points Without Fixed Diffusion: Implicit Neural Sheaves for Convergent Test-Time Computation]]
+- 目标：[[Papers/2611.27610|Circular Predictive Coding Unlocks Effective Depth]]
+- 理由：两文都以不动点/均衡方程定义表示，并用隐式微分或平衡传播近似隐式梯度来训练；SheafDEQ 用正次齐次收缩保证唯一均衡，CPCN 证明其零能量平衡态等价于 DEQ 固定点并用 EP 逼近隐式梯度。
 
 ## 2609.35748 → 2610.20951 · `addresses_same_problem` · 0.85
 
@@ -2409,11 +3405,29 @@
 - 目标：[[Papers/2610.00368|DeepJEPA: Scaling World Models from Within]]
 - 理由：两篇论文都把循环/递归计算视为可分配预算，并用学习到的停机头按输入决定是否继续；Looped Actor 以动作分布 KL 稳定为停机判据，DeepJEPA 以 continue head 预测潜预测改进是否值得继续，机制同源。
 
+## 2609.37432 → 2610.30128 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2609.37432|Looped Actor: Depth-Recurrent Reasoning Models for Reinforcement Learning]]
+- 目标：[[Papers/2610.30128|Think Harder Where It Matters: Item-Level Adaptive Recursion for Sequential Recommendation]]
+- 理由：两篇论文都采用“权重共享的循环 Transformer 块 + 自适应停机/深度路由”这一具体机制：Looped Actor 反复应用共享块并以输出分布 KL 稳定为停机判据，LoopRec 反复应用共享块并以逐物品门控决定停止或继续。二者共享可辨识的“共享块循环 + 自适应停止”机制，但应用领域不同。
+
+## 2609.38426 → 2605.17811 · `extends` · 0.85
+
+- 来源：[[Papers/2609.38426|LoopVL: Recurrent Visual Intelligence]]
+- 目标：[[Papers/2605.17811|One Model, Two Roles: Emergent Specialization in a Shared Recurrent Transformer]]
+- 理由：LoopVL 明确沿用 HRM 式 L/H 双堆栈循环架构（HRM 即 AIR 论文所对比的独立参数双模块基线），并将其扩展到视觉-语言模型；AIR 则研究共享权重下 L/H 角色分工。LoopVL 对 HRM 架构的沿用构成对前作思路的扩展。
+
 ## 2609.38426 → 2610.11570 · `uses_same_mechanism` · 0.85
 
 - 来源：[[Papers/2609.38426|LoopVL: Recurrent Visual Intelligence]]
 - 目标：[[Papers/2610.11570|Scaling to Tens of Thousands of Test-Time Iterations with Loop-Native Attention Residuals]]
 - 理由：两篇论文都使用循环 Transformer 的潜状态迭代机制：共享块反复更新潜状态并在循环间传递；InfiLoop 明确针对 carry-last 循环推理器（TRM/HRM 式）改进状态组合，而 LoopVL 的 L/H 嵌套循环正属于同一类循环潜状态计算。
+
+## 2609.40316 → 2610.01153 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2609.40316|Scaling Laws for Looped Mixture of Experts]]
+- 目标：[[Papers/2610.01153|Looping Beyond Twice: A Scalable Recipe for Looped Mixture-of-Experts]]
+- 理由：两文都研究循环 MoE 在固定架构下循环次数增加时收益递减/饱和的问题：2609.40316 用有界循环映射刻画循环增益饱和并联合建模稀疏度，2610.01153 指出循环 MoE 大模型额外迭代收益迅速递减并设计稳定深层循环的配方。研究问题高度一致。
 
 ## 2610.05538 → 2610.14998 · `addresses_same_problem` · 0.85
 
@@ -2421,11 +3435,89 @@
 - 目标：[[Papers/2610.14998|Recurrent In-Context Learning for Tabular Foundation Models]]
 - 理由：两篇论文都研究循环 Transformer 在训练深度之外是否仍能带来收益，以及如何通过训练/监督设计使推理深度成为可调的计算轴。LiFT 关注循环扩散 Transformer 的深度外推，Tab-Loop 关注表格 ICL 中循环深度作为推理旋钮，二者共享“循环深度能否在训练视界外有用”这一核心问题。
 
+## 2610.09013 → 2611.33722 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2610.09013|Enabling Dynamic Computation in Looped LMs]]
+- 目标：[[Papers/2611.33722|Practice Makes Fluent: Learning to Use Earlier Predictions in Looped Models]]
+- 理由：两篇论文都针对循环语言模型的早退/自适应深度问题：前者解决 KV 缓存与退出分布同质化，后者解决浅层预测质量与退出策略学习，研究问题高度一致。
+
 ## 2610.23036 → 2610.23353 · `transfers_idea_from` · 0.85
 
 - 来源：[[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]
 - 目标：[[Papers/2610.23353|RTSM: Adapting Recursive Models to Multivariate Time-Series Classification]]
 - 理由：RTSM 明确以 TRM 式权重共享递归精化（与 Part I 所研究的循环/共享深度家族同源）为基础，并沿用其深度监督、仅最后 cycle 反传与学习式停止等训练配方，属于将循环精化思想迁移到时间序列分类。
+
+## 2610.34639 → 2611.28808 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2610.34639|Cross-Loop Query Handoff: How Later Loops Redirect Two-Hop Retrieval in the Ouro Looped Language Models]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两篇论文都研究循环语言模型（Ouro 家族）中多跳检索/推理如何随循环深度展开：前者检验后轮循环的注意力查询移植能否挽救早轮两跳失败并区分桥接检索与答案复制，后者追踪存储事实与中间桥接实体表示在各循环深度的可读性及其因果作用。二者共享“循环深度如何逐步实现多跳桥接检索”这一高度一致的研究问题，双方证据明确。
+
+## 2610.41720 → 2609.37379 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2610.41720|UpLoop: Training Looped Transformers via Upcycling at No Extra Pretraining Compute]]
+- 目标：[[Papers/2609.37379|Looped Transformers as Optimizers]]
+- 理由：两文都研究循环 Transformer 的循环转移与训练计算效率：OperLoop 追问如何设计有效的循环转移并统一其优化视角，UpLoop 追问能否在参数、token 与训练 FLOPs 均匹配稠密基线的条件下训练循环模型。共同聚焦循环 Transformer 的转移设计与计算预算问题。
+
+## 2610.41819 → 2604.09168 · `transfers_idea_from` · 0.85
+
+- 来源：[[Papers/2610.41819|ElTab: Elastically Looped Tabular Transformers]]
+- 目标：[[Papers/2604.09168|ELT: Elastic Looped Transformers for Visual Generation]]
+- 理由：ElTab 将弹性深度训练与早退自蒸馏原则迁移到表格循环 Transformer，其相关工作中明确引用循环 Transformer 与早退网络，而 ELT 正是循环内自蒸馏实现任意时推理的视觉生成工作，构成明确的思想迁移。
+
+## 2611.02333 → 2612.14712 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2611.02333|When Does Adaptive Halting Win? Selection Rules Matter in Looped Language Models]]
+- 目标：[[Papers/2612.14712|Direct Mixture Optimization: Your Looped Language Model is Secretly a Finite Mixture Model]]
+- 理由：两篇论文都研究循环语言模型的“自适应退出/深度分配”问题：前者在冻结 Ouro-1.4B 上比较不同停止信号与操作点选择规则，后者指出带退出头的循环模型在随机退出下等价于深度混合模型，并比较期望交叉熵与混合负对数似然目标。二者研究问题高度一致，均围绕循环深度上的退出分布与训练/选择目标。
+
+## 2611.22426 → 2611.31154 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2611.22426|InfuseLoop: Cross-Trajectory Latent Injection for Scalable Parallel Looped Transformers]]
+- 目标：[[Papers/2611.31154|Attention Latent Feedback]]
+- 理由：两篇论文共享有辨识度的具体机制：用学习到的伪查询/查询对多个候选隐藏状态做注意力加权聚合，再以学习尺度混合进当前流。InfuseLoop 明确受 Attention Residuals 启发，用伪查询 w_r 对源状态做 softmax 加权；ALF 同样以 softmax 权重 β 对前一位置各深度输出做注意力并按学习比例 ρ 混合。
+
+## 2611.26275 → 2611.30844 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2611.26275|dLoop: Looped Diffusion Language Models via Recurrent Latent Refinement]]
+- 目标：[[Papers/2611.30844|DyLoMo-DiT: Dynamic Looped Mixture-of-Experts Diffusion Transformers]]
+- 理由：两文都采用“Prelude–共享中间循环块–Coda”的循环结构，并让循环次数随状态/条件变化：dLoop 在提交前对同一掩码状态额外循环 k 次，DyLoMo-DiT 按噪声水平分配 r=1/3 次循环。共享的是中间层权重共享循环 + 条件化循环深度的具体机制。
+
+## 2611.28971 → 2610.26666 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2611.28971|When Wrong Answers Remain Unsettled: Failure Dynamics in Recurrent Reasoners]]
+- 目标：[[Papers/2610.26666|Nested Shared-Operator Recursion on ARC-AGI-1: An Empirical Study of HRM, TRM and URM]]
+- 理由：两文都研究HRM等递归深度推理模型在ARC/Sudoku类任务上的失败与计算行为：前者测量HRM错误终态在继续递归后是否保持答案，追问计算是完成还是被停止；后者在参数匹配下检验嵌套共享算子递归是否带来预测优势，并指出精确求解率接近零。共同聚焦递归推理模型的计算有效性与失败机制。
+
+## 2611.32067 → 2612.09015 · `uses_same_mechanism` · 0.85
+
+- 来源：[[Papers/2611.32067|LoopDVR: Looped Transformer for Efficient Dense Visual Recognition]]
+- 目标：[[Papers/2612.09015|JELLO: Learning to Loop Diffusion Transformers for Reward Alignment]]
+- 理由：两篇论文都采用跨层权重共享的循环 Transformer 块，并配合轻量适配器为不同深度提供深度特定变换，以在不增加参数的情况下复用预训练骨干。
+
+## 2611.37142 → 2612.04683 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2611.37142|Towards One-Loop Inference for Looped Language Models]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两篇论文都研究循环语言模型推理时如何减少串行循环开销：前者用预测器跳过中间循环，后者把最后一轮循环分支并行化，研究问题高度一致。
+
+## 2612.03418 → 2611.19649 · `alternative_to` · 0.85
+
+- 来源：[[Papers/2612.03418|LoopD: Diffusion Drafting for Looped Language Models]]
+- 目标：[[Papers/2611.19649|LoopFill: Pipelined Multi-Token Speculative Decoding for Looped Transformers]]
+- 理由：两文解决同一问题（循环Transformer解码延迟），但LoopD用LoRA扩散草稿器并行起草token块，LoopFill用后缀树+浅层循环免训练草稿，属于同一问题的替代方案。
+
+## 2612.12433 → 2605.20670 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2612.12433|Expressivity Gains and Frozen-KV Bottlenecks in Looped Transformers]]
+- 目标：[[Papers/2605.20670|LT2: Linear-Time Looped Transformers]]
+- 理由：两篇论文都研究循环 Transformer 中每轮刷新全部上下文 KV 带来的 O(Tn²) 注意力开销与 T 倍 KV 缓存问题，并探讨冻结/复用 KV 或替换注意力以降低循环成本时对表达能力与精度的影响，研究问题高度一致。
+
+## 2612.12433 → 2612.12889 · `addresses_same_problem` · 0.85
+
+- 来源：[[Papers/2612.12433|Expressivity Gains and Frozen-KV Bottlenecks in Looped Transformers]]
+- 目标：[[Papers/2612.12889|Depth Is Not Enough: Compositional Generalization in Looped Transformers]]
+- 理由：两篇论文都研究循环 Transformer 在增加循环深度时的表达能力与泛化边界：2612.12433 分析每轮刷新 KV 与冻结 KV 对表达能力的差异，2612.12889 分析循环模型在需推断操作数位置时增加迭代无法弥补外推失败。二者共同追问循环深度何时真正带来能力扩展。
 
 ## openreview-chaingpt → openreview-modr · `addresses_same_problem` · 0.85
 
@@ -2451,6 +3543,18 @@
 - 目标：[[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
 - 理由：两篇论文都研究深度平衡模型（DEQ）的隐式微分与平衡求解问题。MDEQ提出多尺度平衡求解以扩展隐式深度学习至视觉任务，Response Renormalization则针对DEQ隐式微分中近奇异Jacobian导致的伴随放大问题提出控制方法。二者共享DEQ隐式微分这一核心研究问题，且目标论文明确以DEQ为背景。
 
+## 2111.05297 → 1909.11942 · `extends` · 0.84
+
+- 来源：[[Papers/2111.05297|Sliced Recursive Transformer]]
+- 目标：[[Papers/1909.11942|ALBERT: A Lite BERT for Self-supervised Learning of Language Representations]]
+- 理由：SReT 在视觉 Transformer 中沿深度方向递归共享权重，与 ALBERT 的跨层参数共享思路一致；ALBERT 明确将跨层参数共享作为核心设计并讨论其正则化与泛化收益，SReT 将其迁移到视觉领域并加入切片分组注意力以控制递归计算开销，属于对跨层共享机制的延续与扩展。
+
+## 2204.08442 → 2612.10865 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2204.08442|Deep Equilibrium Optical Flow Estimation]]
+- 目标：[[Papers/2612.10865|Structure-from-Motion by Looping a Feedforward Transformer]]
+- 理由：两篇论文都把循环迭代细化重构为共享层的隐式/循环求解：DEQ Flow 用黑盒求解器求共享更新算子的固定点，LoopMap 则循环复用同一多视图聚合器并重注入输入以增加有效深度。
+
 ## 2310.07096 → 2605.09165 · `addresses_same_problem` · 0.84
 
 - 来源：[[Papers/2310.07096|Sparse Universal Transformer]]
@@ -2469,6 +3573,12 @@
 - 目标：[[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]
 - 理由：2610.11472 在相关工作部分引用循环 Transformer 文献（含 HRM/TRM 等），并明确以循环更新潜在状态作为多步计算的归纳偏置，将 2410.08292 所刻画的循环 Transformer 训练动力学作为其方法动机的前作。
 
+## 2502.05171 → 2202.05826 · `extends` · 0.84
+
+- 来源：[[Papers/2502.05171|Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach]]
+- 目标：[[Papers/2202.05826|End-to-end Algorithm Synthesis with Recurrent Networks: Extrapolation without Overthinking]]
+- 理由：Huginn 明确沿用 Schwarzschild et al. (2021b) 的随机采样迭代次数训练方式，并在核心循环块中通过适配器把输入嵌入 e 与状态 s 拼接、每步注入 e，这与 recall 架构“每轮拼接原始输入以防遗忘”的做法一致，属于对前作循环深度训练与输入保持机制的明确沿用。
+
 ## 2502.05171 → 2602.09080 · `uses_same_mechanism` · 0.84
 
 - 来源：[[Papers/2502.05171|Scaling up Test-Time Compute with Latent Reasoning: A Recurrent Depth Approach]]
@@ -2481,6 +3591,12 @@
 - 目标：[[Papers/2603.08391|Adaptive Loops and Memory in Transformers: Think Harder or Know More?]]
 - 理由：两篇论文都研究循环/层级循环Transformer作为隐式推理架构，关注循环深度带来的推理收益与容量/稳定性限制；HRM提出层级循环与一步梯度近似，2603.08391则系统分析自适应循环与记忆库对推理和常识任务的影响，研究问题高度重叠。
 
+## 2507.02199 → 2611.39477 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2507.02199|Latent Chain-of-Thought? Decoding the Depth-Recurrent Transformer]]
+- 目标：[[Papers/2611.39477|MoTA: Moment-Tilted Attention for Looped Transformers]]
+- 理由：两篇论文都针对循环 Transformer 的“每轮迭代究竟在计算什么、隐藏状态如何引导后续计算”这一核心问题：前者探测 Huginn 的循环隐藏状态是否形成潜在思维链，后者追问标准循环注意力只靠隐藏状态更新引导后续读取、下一轮检索目标隐含的问题。研究问题高度一致，均聚焦循环迭代内部计算的可解释性与状态作用。
+
 ## 2507.07996 → 2603.19714 · `addresses_same_problem` · 0.84
 
 - 来源：[[Papers/2507.07996|Skip a Layer or Loop it? Test-Time Depth Adaptation of Pretrained LLMs]]
@@ -2492,6 +3608,18 @@
 - 来源：[[Papers/2507.07996|Skip a Layer or Loop it? Test-Time Depth Adaptation of Pretrained LLMs]]
 - 目标：[[Papers/2605.26106|Looped Diffusion Language Models]]
 - 理由：两篇论文都采用“将预训练/训练 Transformer 的层视为可重复模块，通过重复（循环）层来动态调整有效深度”的具体机制。CoLa 在测试时通过 MCTS 搜索跳过或重复层；LoopMDM 在训练时选择性循环中早期层并共享权重。共享机制是层重复/循环以扩展有效深度，而非仅宽泛的“循环 Transformer”。
+
+## 2507.10524 → 2612.14712 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2507.10524|Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation]]
+- 目标：[[Papers/2612.14712|Direct Mixture Optimization: Your Looped Language Model is Secretly a Finite Mixture Model]]
+- 理由：两篇论文都研究循环 Transformer 中固定递归深度导致计算分配不灵活的问题，并探索 token 级自适应深度/退出机制；MoR 指出固定深度递归无法实现真正的 token 级自适应计算，DMO 则针对带退出头的循环语言模型的自适应深度训练目标。
+
+## 2510.10089 → 2606.18524 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2510.10089|What Makes Looped Transformers Perform Better Than Non-Recursive Ones]]
+- 目标：[[Papers/2606.18524|On the Residual Scaling of Looped Transformers: Stability and Transferability]]
+- 理由：两篇论文都针对循环 Transformer 的训练动态与优化稳定性：前者从损失景观几何解释循环架构的优化优势，后者分析循环次数增大时的残差缩放与学习率稳定性，研究问题高度一致。
 
 ## 2510.14961 → 2610.23036 · `addresses_same_problem` · 0.84
 
@@ -2511,17 +3639,53 @@
 - 目标：[[Papers/2603.19714|LoopRPT: Reinforcement Pre-Training for Looped Language Models]]
 - 理由：两篇论文都针对循环语言模型中'均匀/固定潜在迭代'的低效与信用分配问题：TaH 发现潜在过度思考并选择性跳过迭代，LoopRPT 指出标准RL与循环架构的隐式推理不匹配并做逐步信用分配。二者研究问题高度一致——如何为循环模型的潜在迭代提供自适应/密集监督以提升推理效率。
 
+## 2511.08577 → 2609.03216 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2511.08577|Think-at-Hard: Selective Latent Iterations to Improve Reasoning Language Models]]
+- 目标：[[Papers/2609.03216|ProgResViT: Progressive Resolution and Width for Adaptive Vision Transformers]]
+- 理由：两篇论文都采用“共享主干 + 按输入难度/置信度路由、仅对困难样本执行额外轮次”的自适应计算机制：TaH 用轻量决策器判断 token 是否继续潜在迭代，ProgResViT 用熵置信度路由决定是否进入更高分辨率/更宽子网的第二轮；二者都通过共享块重复执行并条件化阶段来渐进精化表示。
+
 ## 2602.02156 → universal-speech-transformer · `extends` · 0.84
 
 - 来源：[[Papers/2602.02156|LoopViT: Scaling Visual ARC with Looped Transformers]]
 - 目标：[[Papers/universal-speech-transformer|Universal Speech Transformer]]
 - 理由：Loop-ViT 明确把 Universal Transformer 的权重共享循环作为思想来源，并在视觉 ARC 上引入循环 ViT 与无参数熵退出；Universal Speech Transformer 则把 UT 的 ACT 动态深度迁移到语音识别。两者共享权重共享循环+动态停机机制，但 Loop-ViT 在视觉域做了架构扩展。
 
+## 2602.02156 → 2609.36108 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2602.02156|LoopViT: Scaling Visual ARC with Looped Transformers]]
+- 目标：[[Papers/2609.36108|LoopICL: Looping a single transformer block to solve tabular tasks]]
+- 理由：两文都采用单个权重共享Transformer块循环展开，并配合无参数/轻量早退机制控制循环深度，机制具体且可辨识。
+
+## 2602.11451 → 2611.28575 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2602.11451|LoopFormer: Elastic-Depth Looped Transformers for Latent Reasoning via Shortcut Modulation]]
+- 目标：[[Papers/2611.28575|LoopSight: Looped Vision Transformers with Gated Prediction Memory]]
+- 理由：两篇论文都关注循环Transformer在推理时按需调整循环深度/预算，并处理不同深度下读出或预测稳定性的问题；LoopSight明确将LoopFormer列为支持可变推理预算的相关工作。
+
+## 2602.11451 → 2611.37814 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2602.11451|LoopFormer: Elastic-Depth Looped Transformers for Latent Reasoning via Shortcut Modulation]]
+- 目标：[[Papers/2611.37814|Rectifying Latent Dynamics inside Looped Transformers]]
+- 理由：两篇论文都研究循环 Transformer 在测试时改变循环深度时的性能退化问题：LoopFormer 关注固定循环次数导致无法在可变计算预算下工作、深度偏离训练分布时表示退化；RLD 关注测试时扩展的过度思考（性能随循环次数先升后降）与深度外推失败。
+
+## 2602.17993 → 2611.22426 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2602.17993|Turbo Connection: Reasoning as Information Flow from Higher to Lower Layers]]
+- 目标：[[Papers/2611.22426|InfuseLoop: Cross-Trajectory Latent Injection for Scalable Parallel Looped Transformers]]
+- 理由：两篇论文都研究如何在不显著增加推理成本的前提下扩展 Transformer 的有效深度：TurboConn 通过跨 token 高层到低层回注，InfuseLoop 通过循环间跨轨迹隐藏状态聚合来改善深度扩展。
+
 ## 2603.01914 → 2603.19714 · `addresses_same_problem` · 0.84
 
 - 来源：[[Papers/2603.01914|AdaPonderLM: Gated Pondering Language Models with Token-Wise Adaptive Depth]]
 - 目标：[[Papers/2603.19714|LoopRPT: Reinforcement Pre-Training for Looped Language Models]]
 - 理由：两篇论文都针对循环语言模型中固定迭代次数导致 token 级计算分配次优的问题：AdaPonderLM 用自监督 MLP 门控和单调持久掩码实现 token 级早退，LoopRPT 用强化预训练为潜在迭代步骤提供密集信用分配以改善早退策略。二者研究问题高度一致，且 LoopRPT 明确讨论 Ouro 等循环模型的动态早退不稳定与信用分配问题，与 AdaPonderLM 的动机直接对应。
+
+## 2603.02193 → 2604.18839 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2603.02193|Symbol-Equivariant Recurrent Reasoning Models]]
+- 目标：[[Papers/2604.18839|One Step Forward and K Steps Back: Better Reasoning with Denoising Recursion Models]]
+- 理由：两篇论文都针对HRM/TRM式循环推理模型在ARC-AGI等结构化推理任务上的局限提出改进：SE-RRM通过符号等变架构提升样本效率与泛化，DRM通过扩散式目标损坏与多步递归去噪改进训练轨迹。二者共享“如何改进循环推理模型在ARC-AGI上的表现”这一研究问题，但方法路径不同。
 
 ## 2603.02193 → 2610.10996 · `addresses_same_problem` · 0.84
 
@@ -2547,6 +3711,12 @@
 - 目标：[[Papers/2605.26733|Stabilizing Recurrent Dynamics for Test-Time Scalable Latent Reasoning in Looped Language Models]]
 - 理由：两篇论文都研究循环Transformer在推理时改变循环次数（任意时/测试时深度扩展）时的质量与稳定性问题：ELT关注中间循环表示不可解释、难以在较少循环时保持质量，并提出循环内自蒸馏；STARS关注循环语言模型在测试时增加深度时性能崩溃，并从动力系统角度提出稳定化训练。研究问题高度一致。
 
+## 2604.09168 → 2611.30844 · `shares_bottleneck` · 0.84
+
+- 来源：[[Papers/2604.09168|ELT: Elastic Looped Transformers for Visual Generation]]
+- 目标：[[Papers/2611.30844|DyLoMo-DiT: Dynamic Looped Mixture-of-Experts Diffusion Transformers]]
+- 理由：两篇论文都针对循环扩散 Transformer 的深度分配问题：ELT 指出循环中间表示不可解释、难以在较少循环时保持质量，DyLoMo-DiT 指出循环扩散 Transformer 保留稠密 FFN、参数与计算绑定且各噪声水平深度一致。二者共享“循环深度/参数与计算耦合、需按条件分配循环次数”的具体瓶颈，但方法路线不同（自蒸馏弹性推理 vs 噪声依赖循环+MoE），故不判为 extends 或 addresses_same_problem。
+
 ## 2604.12946 → 2605.23872 · `addresses_same_problem` · 0.84
 
 - 来源：[[Papers/2604.12946|Parcae: Scaling Laws For Stable Looped Language Models]]
@@ -2565,17 +3735,35 @@
 - 目标：[[Papers/2606.03741|When to Re-Plan: Subgoal Persistence in Hierarchical Latent Reasoning]]
 - 理由：两篇论文都研究循环/潜在推理架构中的多步隐藏状态更新与承诺问题：DRM 关注从损坏目标出发的多步递归去噪轨迹，Subgoal-Augmented HRM 关注子目标持久性对层次化潜在推理的影响；核心问题高度一致。
 
+## 2604.21106 → 2611.31513 · `shares_bottleneck` · 0.84
+
+- 来源：[[Papers/2604.21106|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
+- 目标：[[Papers/2611.31513|How to build and train your recurrent-depth model: A fixed-point perspective]]
+- 理由：两篇论文都聚焦循环深度 Transformer 的截断反向传播（TBPTT）这一具体机制：前者把截断反向传播作为案例研究，测量其使循环等价指数 φ 从 0.46 降至 0.38；后者以截断反向传播为何可行、潜状态为何不漂移为核心问题，并证明输入注入等价于 Halpern 迭代从而给出收敛保证。二者共享同一瓶颈/机制。
+
 ## 2605.09165 → 2511.08577 · `addresses_same_problem` · 0.84
 
 - 来源：[[Papers/2605.09165|Sparse Layers are Critical to Scaling Looped Language Models]]
 - 目标：[[Papers/2511.08577|Think-at-Hard: Selective Latent Iterations to Improve Reasoning Language Models]]
 - 理由：两篇论文都研究循环 Transformer 的计算效率与表达能力问题：TaH 关注均匀迭代导致的过度思考与计算浪费，并通过选择性迭代和早退改善；2605.09165 关注稠密循环层的表达瓶颈及循环边界作为早退点。二者共享“循环模型需按 token/深度自适应分配计算”的核心问题，且 2605.09165 在 Related Work 中讨论了 Mixture of Recursions 等 token 级递归深度方法。
 
+## 2605.09165 → 2610.00673 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2605.09165|Sparse Layers are Critical to Scaling Looped Language Models]]
+- 目标：[[Papers/2610.00673|Closing the Loop: Practical Training Recipes for Looped Language Models]]
+- 理由：两篇论文都关注循环语言模型在固定计算下的扩展性与训练配方问题：前者研究稠密循环层表达瓶颈及 MoE 稀疏化，后者研究更便宜的循环训练配方与稠密到循环的转换，并都在受控计算预算下与稠密基线比较。
+
 ## 2605.18797 → 2607.27656 · `addresses_same_problem` · 0.84
 
 - 来源：[[Papers/2605.18797|Simply Stabilizing the Loop via Fully Looped Transformer]]
 - 目标：[[Papers/2607.27656|Looped Transformers with Source-Centered State Evolution]]
 - 理由：两篇论文都针对循环 Transformer 在共享块反复应用时的训练/推理稳定性与一致性问题。FLT 诊断梯度振荡和残差爆炸并做无参数架构修改；SCSE 针对加性注入循环中共享转换在输入条件参考点产生非零更新的“源驱动自由度”问题，提出锚点不变性。两者研究问题高度一致：如何让共享循环块在多次循环下保持稳定、一致的动态。
+
+## 2605.18797 → 2612.12433 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2605.18797|Simply Stabilizing the Loop via Fully Looped Transformer]]
+- 目标：[[Papers/2612.12433|Expressivity Gains and Frozen-KV Bottlenecks in Looped Transformers]]
+- 理由：两篇论文都聚焦循环 Transformer 的循环次数扩展问题：前者诊断高循环次数下的训练不稳定并提出稳定化修改，后者分析循环何时真正扩展表达能力以及冻结 KV 缓存何时成为瓶颈。二者共同研究循环深度增加时的有效性与限制，问题高度一致。
 
 ## 2605.19705 → 2607.11116 · `addresses_same_problem` · 0.84
 
@@ -2588,6 +3776,12 @@
 - 来源：[[Papers/2605.20670|LT2: Linear-Time Looped Transformers]]
 - 目标：[[Papers/2608.03624|LoopMTP: A looped transformer guided by latent multi-token prediction]]
 - 理由：两篇论文都针对循环 Transformer 的循环迭代质量与效率问题：LT2 通过替换注意力降低循环成本并增强循环协同，LOOPMTP 通过 MTP 软对齐缓解循环中的潜在过度思考与未分化计算，均旨在提升循环 Transformer 的有效深度利用。
+
+## 2605.26733 → 2611.29171 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2605.26733|Stabilizing Recurrent Dynamics for Test-Time Scalable Latent Reasoning in Looped Language Models]]
+- 目标：[[Papers/2611.29171|What Makes Recurrence Generalize Across Lengths?]]
+- 理由：两篇论文都研究循环 Transformer 在超出训练深度/长度时的外推能力：STARS 从动力系统视角诊断循环语言模型测试时深度扩展的性能崩溃并加以稳定，2611.29171 在受控状态追踪任务上系统考察循环 Transformer 的长度泛化条件。二者共享“循环计算能否在训练范围之外可靠外推”这一研究问题。
 
 ## 2605.26733 → 2311.12424 · `extends` · 0.84
 
@@ -2607,11 +3801,41 @@
 - 目标：[[Papers/2608.08113|Think Deep, Speak Once: ReLIT, A Recursive Latent Implicit Transformer Framework]]
 - 理由：两篇论文都采用“冻结/固定语义锚 + 轻量可训练递归块迭代精炼潜在状态”的具体机制：BA-T 用单层可复用 Transformer 层在隐式 token 空间迭代更新相机与几何 token；ReLIT 用冻结 TinyLlama 骨干提供语义锚 x，再由轻量递归块迭代精炼潜在思考状态 z。二者共享可辨识的“锚定语义 + 权重共享递归精炼”机制。
 
+## 2606.04438 → 2609.40316 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2606.04438|LoopMoE: Unifying Iterative Computation with Mixture-of-Experts for Language Modeling]]
+- 目标：[[Papers/2609.40316|Scaling Laws for Looped Mixture of Experts]]
+- 理由：两篇论文都研究循环 MoE 架构在匹配参数/计算预算下的有效性与扩展行为：LoopMoE 在严格匹配总参数、每 token FLOPs 与激活子层比例下比较循环 MoE 与 Vanilla MoE；Loop Scaling Laws 则联合建模循环次数与 MoE 稀疏度的缩放律，并比较循环 MoE 与非循环 MoE。二者共享“循环+稀疏如何带来有效容量增益”的核心问题。
+
+## 2606.06245 → 2610.33288 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2606.06245|MPCoT: Reward-Guided Multi-Path Latent Reasoning for Test-Time Scalable Vision-Language-Action]]
+- 目标：[[Papers/2610.33288|Tiny Recursive Policy: Recursive Latent Refinement for Visuomotor Control]]
+- 理由：两篇论文都在 VLA/机器人控制策略中采用“权重共享的循环潜状态精炼”机制：2606.06245 对 M 个潜在假设用共享细化算子 F_theta 做 K 步残差更新；2610.33288 用单个共享 Transformer 块 Uθ 递归精炼高/低层潜状态。二者共享“共享权重循环精炼潜状态”这一具体机制，但前者强调多路径假设与软聚合，后者强调跨控制步持久 carry，故为 uses_same_mechanism。
+
+## 2606.14498 → 2609.02982 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2606.14498|A Fixed-Point Neural Operator for Size- and Functional-Transferable Hamiltonian Prediction]]
+- 目标：[[Papers/2609.02982|Equation Recast for Canonical Operator Learning Across Parametric PDEs]]
+- 理由：两文都把预测建模为学习一个单步更新算子并求其不动点：HamEvo 学习 SCF 单步更新算子并用 Anderson 加速求不动点，equation recast 学习规范逆算子并用不动点迭代求解目标参数。
+
+## 2606.24898 → 2611.28808 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2606.24898|Dense Supervision Is Not Enough: The Readout Blind Spot in Looped Language Models]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两篇论文都追问循环 Transformer 中“逐循环监督/读出接口”如何决定中间循环状态的可读性与可监督性：2606.24898 指出逐循环交叉熵只控制读出暴露的变量（尺度盲点），2611.28808 则测量存储事实在各循环深度的可读性并发现逐循环监督配合深度专用读出可使首轮即可读。二者研究问题高度一致。
+
 ## 2606.26488 → 2605.20613 · `addresses_same_problem` · 0.84
 
 - 来源：[[Papers/2606.26488|What Survives When You Compress a Recursive Reasoner for the Edge?]]
 - 目标：[[Papers/2605.20613|HRM-Text: Efficient Pretraining Beyond Scaling]]
 - 理由：两文都关注递归推理模型（TRM/HRM 家族）的实际部署与效率：前者研究边缘压缩下递归推理的精度保持，后者研究小预算高效预训练，共同问题是递归模型在资源受限条件下的可用性。
+
+## 2606.26488 → 2610.33288 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2606.26488|What Survives When You Compress a Recursive Reasoner for the Edge?]]
+- 目标：[[Papers/2610.33288|Tiny Recursive Policy: Recursive Latent Refinement for Visuomotor Control]]
+- 理由：两文都围绕 TRM 式递归潜状态精炼机制：TRM 用单个共享网络反复精炼潜状态并跨步携带 carry；TRP 明确沿用 TRM 的共享块递归精炼与截断梯度方案，并把 carry 跨控制步持久化。共享的是有辨识度的具体机制而非宽泛的“循环”。
 
 ## 2606.29983 → 2608.09444 · `shares_bottleneck` · 0.84
 
@@ -2624,6 +3848,12 @@
 - 来源：[[Papers/2607.00341|DiscoLoop: Looping Discrete Embeddings and Continuous Hidden States for Multi-hop Reasoning]]
 - 目标：[[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
 - 理由：两篇论文都研究循环/权重共享Transformer架构的泛化与效率问题：DiscoLoop 探究循环Transformer在多跳推理中泛化不完美的原因并提出架构改进；bViT 研究单块循环ViT在匹配FLOPs或参数内存时的精度-参数权衡及外推鲁棒性。两者共享“循环深度与参数共享如何影响泛化/效率”的核心研究问题。
+
+## 2607.00341 → 2612.03418 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2607.00341|DiscoLoop: Looping Discrete Embeddings and Continuous Hidden States for Multi-hop Reasoning]]
+- 目标：[[Papers/2612.03418|LoopD: Diffusion Drafting for Looped Language Models]]
+- 理由：两篇论文都针对循环 Transformer 的固有缺陷提出架构改进：DiscoLoop 指出循环 Transformer 泛化不完美并引入离散嵌入通道，LoopD 指出循环 Transformer 解码延迟高并引入浅层循环扩散草稿器。二者共享“循环 Transformer 的循环机制如何改进”这一研究问题，但具体缺陷与任务不同，故置信度中等。
 
 ## 2607.00774 → 2610.22796 · `uses_same_mechanism` · 0.84
 
@@ -2649,6 +3879,18 @@
 - 目标：[[Papers/2605.16048|Looped SSMs: Depth-Recurrence and Input Reshaping for Time Series Classification]]
 - 理由：两篇论文都研究“深度循环/参数共享”这一具体机制在不同模型族中的训练与效果问题：Looped SSM 首次将深度循环引入 SSM 并分析共享块重复的归纳偏置，DeepLoop 分析循环 Transformer 中共享参数被多次访问导致的残差缩放稳定性问题。二者共享同一核心问题——共享参数跨深度重复使用时的训练行为与稳定性，而非仅同属循环主题。
 
+## 2607.13491 → 2611.30581 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2607.13491|DeepLoop: Depth Scaling for Looped Transformers]]
+- 目标：[[Papers/2611.30581|A Pipeline-Parallel System for Depth-Recurrent Models]]
+- 理由：两篇论文都关注深度循环 Transformer 在共享参数被多次访问时的训练问题：DeepLoop 从残差缩放稳定性角度修正循环访问带来的梯度相关性，Loop-PP 从流水线并行系统角度处理共享块跨阶段重复访问与循环反馈；共同问题是循环模型训练中共享参数多次访问带来的系统/优化挑战。
+
+## 2607.16237 → 2603.02193 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2607.16237|Quantizing Recursive Reasoning Models]]
+- 目标：[[Papers/2603.02193|Symbol-Equivariant Recurrent Reasoning Models]]
+- 理由：两篇论文都研究HRM/TRM式权重共享递归推理模型在Sudoku与ARC-AGI上的行为与改进；前者分析低比特量化下的轨迹漂移，后者通过符号等变架构提升泛化，问题对象和基准高度一致。
+
 ## 2607.18618 → 2608.29376 · `addresses_same_problem` · 0.84
 
 - 来源：[[Papers/2607.18618|LatentMT: Machine Translation with Latent Reasoning]]
@@ -2661,11 +3903,23 @@
 - 目标：[[Papers/2607.27656|Looped Transformers with Source-Centered State Evolution]]
 - 理由：两篇论文都研究循环Transformer在训练与外推深度上的轨迹/状态演化问题：前者从轨迹-读出视角诊断自适应深度，指出共享循环块需管理整个隐藏状态轨迹；后者提出源中心状态演化以控制共享转换在输入条件参考点的响应，改善深度外推。二者共享同一核心问题——共享循环块如何在整个循环深度轨迹上保持一致性。
 
+## 2607.28989 → 2009.06211 · `extends` · 0.84
+
+- 来源：[[Papers/2607.28989|SILVA Networks as Structured Implicit Layers and Vector Attractors via Dynamic Interaction Fields]]
+- 目标：[[Papers/2009.06211|Implicit Graph Neural Networks]]
+- 理由：SILVA 将隐式层的固定点更新显式分解为刺激、局部交互、全局交互、阻尼和读出，直接针对 IGNN 等隐式图模型将更新视为整体的做法进行结构化扩展。
+
 ## 2607.28989 → 2608.23725 · `transfers_idea_from` · 0.84
 
 - 来源：[[Papers/2607.28989|SILVA Networks as Structured Implicit Layers and Vector Attractors via Dynamic Interaction Fields]]
 - 目标：[[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
 - 理由：目标论文明确将 SILVA 的集体矩阵 Γ 特化纳入其响应重整化框架，并讨论其奇异值修改的适用条件，表明目标论文借鉴并扩展了源论文的 SILVA 结构化隐式层思想。源论文提出 SILVA 将固定点更新分解为刺激、局部交互、全局交互和阻尼；目标论文在方法中专门讨论 SILVA 特化，说明存在明确的思想传递与沿用。
+
+## 2608.02870 → 2611.31154 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2608.02870|Maglev: Sliding Recurrent Memory]]
+- 目标：[[Papers/2611.31154|Attention Latent Feedback]]
+- 理由：两篇论文都采用两遍并行训练（prefiller/decoder 或 Jacobi 两遍）来训练跨位置反馈，并在推理时以单遍解码缓存前一位置状态；Maglev 的循环 K/V 注入与 ALF 的跨位置注意力读取共享“前一位置状态经注意力注入当前计算”的具体机制。
 
 ## 2608.04879 → 2608.26973 · `addresses_same_problem` · 0.84
 
@@ -2679,6 +3933,42 @@
 - 目标：[[Papers/2608.29376|Evaluating Tiny Recursive Models Across Training for Code Generation]]
 - 理由：两篇论文都研究递归/循环Transformer在自然语言任务上的实际收益与评估方式：2608.08113将递归块嵌入冻结LLM做潜在推理，2608.29376系统评估递归模型TRM-AR在自然语言到代码生成中相对参数/深度匹配基线的优势是否在自由生成和训练轨迹中保持。二者共同关注递归深度能否替代参数宽度、以及如何可靠评估递归模型。
 
+## 2608.09444 → 2612.14712 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2608.09444|Depth-adaptive Inference of Looped Language Models via Continuous Depth Batching]]
+- 目标：[[Papers/2612.14712|Direct Mixture Optimization: Your Looped Language Model is Secretly a Finite Mixture Model]]
+- 理由：两篇论文都针对循环语言模型中“每个 token 需要不同循环次数”的自适应深度推理问题：2608.09444 解决不同循环次数导致标准批处理失效的推理调度问题，2612.14712 解决带退出头的自适应深度模型训练目标与混合似然不一致的问题。二者研究问题高度一致，均围绕循环 LM 的 token 级自适应深度。
+
+## 2608.09888 → 2611.28575 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2608.09888|BDH-CQ: In-Context Learning with Recurrent Latent Reasoning]]
+- 目标：[[Papers/2611.28575|LoopSight: Looped Vision Transformers with Gated Prediction Memory]]
+- 理由：两篇论文都在 ARC-AGI 上研究循环潜在推理模型如何从演示中学习未见变换并提升准确率：BDH-CQ 将上下文学习与循环潜在推理结合，LoopSight 改进循环视觉 Transformer 的读出稳定性；二者共享“循环潜在计算用于 ARC 抽象推理”的研究问题。
+
+## 2608.11233 → 2610.26030 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2608.11233|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]
+- 目标：[[Papers/2610.26030|Truncate or Not? A Scaling Study of Looped Transformers with Truncated Backpropagation]]
+- 理由：两篇都研究循环深度 Transformer 的循环机制与深度外推/缩放，前者关注将预训练模型改造为循环深度系统并刻画外推边界，后者关注前向与反向循环数的联合缩放律，研究问题高度一致。
+
+## 2608.11233 → 2610.41720 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2608.11233|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]
+- 目标：[[Papers/2610.41720|UpLoop: Training Looped Transformers via Upcycling at No Extra Pretraining Compute]]
+- 理由：两篇论文都聚焦同一核心问题：如何让预训练/稠密 Transformer 通过权重共享的循环块获得额外迭代计算，同时控制参数与训练成本。前者研究将预训练稠密模型改造为循环深度系统并评估参数预算，后者研究在参数、token 与训练 FLOPs 均匹配稠密基线的条件下训练循环模型。研究问题高度一致。
+
+## 2608.18171 → universal-speech-transformer · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2608.18171|Looped Language Models Improve Compositional Tool Calling]]
+- 目标：[[Papers/universal-speech-transformer|Universal Speech Transformer]]
+- 理由：两篇论文都研究循环/共享块 Transformer 的额外迭代计算是否带来收益：前者在组合式工具调用中检验循环深度与自适应推理，后者在语音识别中检验逐时间步动态深度。共同问题是循环深度/迭代计算对任务性能的作用，但应用领域不同，故置信度略低。
+
+## 2608.20524 → 2611.14947 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2608.20524|Frozen CLIP Priors for Robust Self-Supervised Poisson Inverse Problems]]
+- 目标：[[Papers/2611.14947|One Block Is Enough: LoopMR for Accelerated MRI Reconstruction]]
+- 理由：两篇论文都采用展开式迭代重建架构：将优化迭代展开为有限深度网络，并在每次迭代中复用共享模块（LoopMR 复用同一 Restormer 块，本文展开 ADMM 并复用冻结 CLIP 先验解码器），同时把数据一致性步骤与先验/正则化步骤解耦。
+
 ## 2609.03216 → 2610.05109 · `uses_same_mechanism` · 0.84
 
 - 来源：[[Papers/2609.03216|ProgResViT: Progressive Resolution and Width for Adaptive Vision Transformers]]
@@ -2691,11 +3981,41 @@
 - 目标：[[Papers/2610.21323|AdaLoop: Thinking with the Vision Encoder]]
 - 理由：两篇论文研究高度一致的问题：在冻结的预训练骨干上加入权重共享的循环/迭代计算以增加有效深度，并用自适应停机按输入难度分配计算量。RecurTrace 在冻结 Qwen3 中段循环块上做序列级停机；AdaLoop 在冻结视觉编码器上循环复用层并用答案稳定性停止。
 
+## 2609.03379 → 2611.07736 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2609.03379|RecurTrace: Adaptive Latent Reasoning with Loop-Time Memory]]
+- 目标：[[Papers/2611.07736|Extending Reasoning in Typed Decision Models via Looping]]
+- 理由：两篇论文都针对“在冻结或预训练模型的中段权重绑定循环块上增加隐空间循环深度，并按输入自适应选择循环次数”的问题：RecurTrace 用 Loop Memory Attention 与 oracle 蒸馏停机头，RELOAD 用阻尼欧拉循环与请求级控制器。研究问题高度一致，且都强调不增加参数、按难度分配测试时计算。
+
+## 2609.03807 → 2611.29843 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2609.03807|Free Pause Tokens]]
+- 目标：[[Papers/2611.29843|The Temporal Residual: Fast and Effective Retrofitting of Latent Feedback into Pretrained Language Models]]
+- 理由：两篇论文都在标准 Transformer 主残差流之外增加一条共享权重的并行/携带流，并让该流与主状态流交互：free pause 的预测流与状态流共享全部骨干权重、仅对状态流 key/value 形成 query；temporal residual 增加第二条跨 token 携带的残差流 B，每个子层读取两流加权和并写入两流。二者共享“额外残差/并行流 + 权重共享”的具体机制，但目标不同（下一词预测质量 vs 跨 token 潜在反馈），故不判为同一问题。
+
+## 2609.05988 → 2611.12293 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2609.05988|DART: Distributional Adversarial Recurrent Training for Algorithm Learning]]
+- 目标：[[Papers/2611.12293|Depth as a Candidate Source: Portfolio Allocation for Recurrent Test-Time Scaling in Large Language Models]]
+- 理由：两篇论文都关注循环推理模型在测试时迭代中的不稳定性与深度利用问题：DART 从解空间不平衡角度缓解困难输入上的迭代不稳定，2611.12293 指出更深循环可能丢失浅层正确答案、不同深度成功集合非嵌套；二者共享“循环深度迭代的稳定性与有效利用”问题。
+
 ## 2609.09691 → 2610.14456 · `addresses_same_problem` · 0.84
 
 - 来源：[[Papers/2609.09691|Looped GPT-BERT: Trading Parameters for Computation in Small Language Modeling]]
 - 目标：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
 - 理由：两篇论文都关注循环 Transformer 在固定深度训练后继续展开时的行为与收益，一篇在 BabyLM 小模型上实证循环次数的影响，另一篇从理论上刻画训练后冻结块的外推窗口。
+
+## 2609.11516 → 2610.34157 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2609.11516|LoopVAE: Recurrent Depth Across Scales for Visual Tokenization]]
+- 目标：[[Papers/2610.34157|LoopGR: Parameter-Efficient Scaling for Generative Recommendation via Recurrent Depth]]
+- 理由：两篇论文都采用“共享核心块 + 循环深度”的具体机制来解耦计算深度与参数量：LoopVAE 用同一组四块核心在多个空间尺度与循环步上重复执行，LoopGR 用共享解码器与共享轻量上下文更新器做分层循环；二者都明确以循环深度（recurrent depth）作为参数高效扩展手段。
+
+## 2609.16665 → 2609.34218 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2609.16665|Right Direction, Wrong Step: Geometric Analysis of Finite-Step Failure in Looped Transformers]]
+- 目标：[[Papers/2609.34218|Loop Dropout: Regularizing Shared Updates in Looped Language Models]]
+- 理由：两文都针对循环语言模型中额外循环/共享更新在早期与后期循环位置效果不均的问题：2609.16665 分析单次循环更新对参考答案效用的方向与幅度，2609.34218 分析共享 LoRA 更新的后期循环偏置并提出循环级掩码。共同问题是循环深度上共享更新的有效性分布。
 
 ## 2609.16665 → 2610.22796 · `addresses_same_problem` · 0.84
 
@@ -2708,6 +4028,24 @@
 - 来源：[[Papers/2609.19107|How Model Growth, Recursion, and Boundary Operators Influence Scaling Exponents]]
 - 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
 - 理由：两篇论文都聚焦循环语言模型（looped transformer）的循环深度/不动点行为及其计算效率：2609.19107 研究循环深度与模型增长对缩放指数的影响，目标论文研究循环状态接近不动点时如何削减训练、解码、预填充与 RL 的循环成本，研究问题高度一致。
+
+## 2609.19818 → 2610.10625 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2609.19818|CoRELoop: Parameter-Efficient Controlled Recurrent Refinement for Audio Deepfake Detection]]
+- 目标：[[Papers/2610.10625|Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models]]
+- 理由：两篇论文都在冻结的预训练骨干上通过轻量、参数高效的门控/桥接模块实现受控循环精炼：CoReLoop 用 LoopBridge 与 UpdateGate 在冻结 SSL 编码器上做循环精炼，SafeBridge 用选择性门控状态桥与深度特定调制在循环语言模型上跨深度注入状态。二者共享“冻结骨干 + 轻量门控状态桥接/调制”这一有辨识度的具体机制，且双方证据明确。
+
+## 2609.19934 → 2612.15632 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2609.19934|Beyond Depth Truncation: Controlled Evaluation of Depth Utilization in Recursive Language Models]]
+- 目标：[[Papers/2612.15632|When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers]]
+- 理由：两文都针对深度循环/递归Transformer在推理时深度截断或超出训练深度后的行为与评估问题：前者审计深度截断评估指标混淆了哪些因素，后者研究浅层监督下循环Transformer越过训练深度即崩溃的机制与修复，问题高度一致。
+
+## 2609.20623 → 2610.38951 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2609.20623|PhGS: Post-Hoc Pruning and Refinement of Single-View Feed-Forward 3D Gaussian Reconstructions]]
+- 目标：[[Papers/2610.38951|GradSplat: Gradients Inside the Forward Pass for Feed-Forward 3D Gaussian Splatting]]
+- 理由：两篇论文都针对前馈 3DGS 预测的高斯在推理时存在冗余或误差、需要在不重训骨干的情况下进行后处理/循环精修的问题。PhGS 用重要性剪枝加循环精修，GradSplat 用梯度条件循环更新，研究问题高度一致。
 
 ## 2609.21870 → 2111.05297 · `addresses_same_problem` · 0.84
 
@@ -2739,6 +4077,18 @@
 - 目标：[[Papers/2610.10996|Invariant-Measure Reasoners: Stable Representations for Latent Reasoning]]
 - 理由：两篇论文都关注循环潜推理模型在多次更新后潜状态不收敛/继续变化所导致的预测不稳定问题：2609.26487 研究完成计算前后递归状态如何变化、输出正确是否意味着内部稳定；2610.10996 研究潜状态不收敛到不动点时如何保持预测稳定。问题核心一致，双方均有明确证据。
 
+## 2609.27373 → 2611.40037 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2609.27373|Attention Routing Stabilizes Early: Working-Set Inference for Recurrent Language Models]]
+- 目标：[[Papers/2611.40037|Meet the Future Halfway: Foresight-Guided Speculative Decoding for Looped Transformers]]
+- 理由：两篇论文都针对循环深度语言模型推理中每个循环步重复执行完整自注意力的高成本问题：WISE 在后期复用已稳定的注意力路由支撑以降低路由成本，LoopAhead 通过早期 logits 草稿与块波前流水线并行推进多 token 以加速循环解码。研究问题同属循环 Transformer 推理效率瓶颈。
+
+## 2609.29768 → 2610.42030 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2609.29768|Depth through recurrence: Looped transformers for flow-matching TTS]]
+- 目标：[[Papers/2610.42030|There Is No Free Loop: When Does Looping a Trained Model Pay for Its Inference Compute?]]
+- 理由：两文都直接追问“循环/权重复用是否值得其代价”：前者在固定块调用预算下比较复用布局与参数效率，后者在等参数与等 FLOPs 双基线下检验事后加循环是否划算，研究问题高度一致。
+
 ## 2609.30277 → 2006.08591 · `extends` · 0.84
 
 - 来源：[[Papers/2609.30277|Fixed Points Without Fixed Diffusion: Implicit Neural Sheaves for Convergent Test-Time Computation]]
@@ -2751,17 +4101,41 @@
 - 目标：[[Papers/2610.08830|MoR-MLLM: Mixture of Recursions for Efficient Multimodal Large Language Models]]
 - 理由：两篇论文都针对“LLM 对所有输入使用固定深度前向传播、无法按输入难度分配计算”这一问题：2609.31360 复现 PoLar 的逐输入层程序搜索（跳过/重复层块），2610.08830 用逐 token 自适应递归深度替代固定层数。研究问题高度一致：如何在不改变预训练模型架构的前提下，按输入动态路由计算深度。
 
+## 2609.33306 → 2612.09015 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2609.33306|LoopTrack: A Simple Baseline for Parameter-Efficient Transformer Tracking]]
+- 目标：[[Papers/2612.09015|JELLO: Learning to Loop Diffusion Transformers for Reward Alignment]]
+- 理由：两篇论文都针对“预训练 Transformer 的循环复用”这一具体问题：LoopTrack 用共享参数循环块替代逐块独立参数以降低跟踪器参数开销，JELLO 则指出预训练 DiT 权重未必适合重复执行、需联合学习循环调度与权重适配，二者共同关注循环块在预训练模型上的有效部署。
+
 ## 2609.34488 → 2609.36108 · `addresses_same_problem` · 0.84
 
 - 来源：[[Papers/2609.34488|FlexLoop: Depth-Elastic Looped Policies for Adaptive Test-Time Computation in Deep RL]]
 - 目标：[[Papers/2609.36108|LoopICL: Looping a single transformer block to solve tabular tasks]]
 - 理由：两文都针对循环/权重共享模型在固定训练深度下缺乏深度弹性的问题：FlexLoop 发现循环 RL 策略存在深度特化并做后训练弹性化，LoopICL 则用循环 Transformer 在推理时以循环次数换精度并配早退门；研究问题高度一致（循环深度与计算预算的解耦），但领域不同（RL vs 表格 ICL），故置信度略低于 0.85。
 
+## 2609.34585 → 2610.26747 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2609.34585|Compute Time Scaling with Recursive Models for Combinatorial Optimization]]
+- 目标：[[Papers/2610.26747|recAMPLIFY: Large-Scale Pretraining of Recursive Protein Language Models]]
+- 理由：两篇论文都以权重共享的递归 Transformer 核心作为骨干，通过重复应用同一块在潜状态上迭代来扩展测试时计算，并都涉及自适应停机/深度分配。TRM4CO 用 Tiny Recursive Model 的共享块循环更新潜状态与答案状态；recAMPLIFY 将 AMPLIFY 编码器拆为权重共享递归核心并加 Gated Mixture Recurrence 自适应停机。共享机制具体且有辨识度。
+
 ## 2609.35274 → implicitly-defined-neural-networks-for-sequence-labeling · `extends` · 0.84
 
 - 来源：[[Papers/2609.35274|Multi-Attractor GNNs: Set-Valued Expressivity Beyond Unique Equilibria]]
 - 目标：[[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]
 - 理由：INN 用隐式方程组求解序列隐藏状态，本质是追求唯一不动点的隐式定义网络；2609.35274 明确以“唯一平衡点/适定性”路线为对照，证明压缩型唯一平衡点算子无法表示集合值解，并构造多吸引子循环 GNN 突破该限制。这是对隐式平衡点建模范式的明确理论扩展与对比。
+
+## 2609.35748 → 2610.00673 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2609.35748|Improving Test-Time Scaling with Adaptive Looped Transformers]]
+- 目标：[[Papers/2610.00673|Closing the Loop: Practical Training Recipes for Looped Language Models]]
+- 理由：两篇论文都研究循环语言模型在测试时/训练时的有效深度与计算分配问题：TaH2 关注循环模型在测试时缩放中的准确率–算力斜率，LoopLM 配方关注循环模型训练稳定性、退出机制与循环收益的受控评估。
+
+## 2609.35748 → 1603.08983 · `transfers_idea_from` · 0.84
+
+- 来源：[[Papers/2609.35748|Improving Test-Time Scaling with Adaptive Looped Transformers]]
+- 目标：[[Papers/1603.08983|Adaptive Computation Time for Recurrent Neural Networks]]
+- 理由：TaH2 的逐 token 迭代决策器与停止机制明确承接 ACT 的“按输入难度自适应决定计算步数”思想：ACT 用 sigmoid 终止单元与时间惩罚学习可变步数，TaH2 用学习式决策器与前瞻深度监督决定循环深度。二者共享自适应计算/停止这一具体机制脉络。
 
 ## 2609.36636 → 2610.22075 · `addresses_same_problem` · 0.84
 
@@ -2781,11 +4155,47 @@
 - 目标：[[Papers/2610.15106|RELAGRAM: Recursive Latent Graph Model for the Capacitated Vehicle Routing Problem]]
 - 理由：两篇论文都采用“共享同一组 Transformer 块反复执行、在循环间传递潜状态”的循环深度机制，而非堆叠独立层；LoopVL 的 L/H 模块循环与 RELAGRAM 的边 token 递归块在机制层面同属循环 Transformer 潜状态迭代。
 
+## 2609.39892 → 2610.40325 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2609.39892|Shared Weights, Selected Computations: How Looped Transformers Route What Each Loop Does]]
+- 目标：[[Papers/2610.40325|How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference]]
+- 理由：两篇论文都研究循环 Transformer 中“循环是否真的带来可复用计算”这一核心问题：前者追问权重共享是否意味着每个循环执行相同操作，后者系统比较不同循环设计在参数、训练算力与推理效率约束下的收益与饱和/反转。二者共享同一研究问题域，但方法路径不同。
+
+## 2609.40305 → 2611.36567 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2609.40305|Looped Diffusion Transformer]]
+- 目标：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 理由：两篇论文都研究循环 Transformer 在固定参数下以重复共享块增加计算深度的有效训练与缩放问题：Looped-DiT 诊断朴素循环不稳定并引入深监督与自调制注意力，Loo-P 研究循环次数与唯一深度变化时的残差缩放与超参数迁移，问题高度一致。
+
+## 2610.00673 → 2609.36108 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.00673|Closing the Loop: Practical Training Recipes for Looped Language Models]]
+- 目标：[[Papers/2609.36108|LoopICL: Looping a single transformer block to solve tabular tasks]]
+- 理由：两篇论文都针对循环/共享块 Transformer 的训练稳定性与循环深度利用问题：LoopICL 研究循环次数采样、残差缩放与早退门，2610.00673 研究循环语言模型的退出门坍缩、深度固定与平滑退出损失，研究问题高度一致。
+
 ## 2610.00673 → 2610.09013 · `supports` · 0.84
 
 - 来源：[[Papers/2610.00673|Closing the Loop: Practical Training Recipes for Looped Language Models]]
 - 目标：[[Papers/2610.09013|Enabling Dynamic Computation in Looped LMs]]
 - 理由：2610.09013 针对 Ouro 式循环 LM 的早退与 KV 缓存问题，依赖 Ouro 训练出的退出门控；2610.00673 给出更便宜的两阶段训练配方并分析退出门坍缩与恢复条件，为 2610.09013 所依赖的循环骨干提供可复现的训练基础，属于支持关系。
+
+## 2610.01153 → 2610.35544 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.01153|Looping Beyond Twice: A Scalable Recipe for Looped Mixture-of-Experts]]
+- 目标：[[Papers/2610.35544|StateLoop: Persistent State for Looped Transformers]]
+- 理由：两篇论文都针对循环 Transformer 深层循环时隐藏状态不稳定、早期信息难以跨迭代保留的问题：LOOM 用残差缩放、嵌入重注入与 Looping Residual 稳定深层循环，StateLoop 引入跨迭代门控持久状态以显式保留早期信息。研究问题高度一致。
+
+## 2610.04198 → 2610.32246 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.04198|ALoDLM: Adaptively Looped Diffusion Language Models]]
+- 目标：[[Papers/2610.32246|Do Halting Heads Really Save Compute in Looped Language Models?]]
+- 理由：两篇论文都研究循环/递归深度模型中逐token自适应退出与计算分配：ALoDLM在扩散语言模型内用ExitGate学习逐token退出深度，后者系统测量循环语言模型中停止头的实际节省与批处理成本。二者共享“逐token提前退出能否真正节省计算”的核心问题，但前者提出新方法，后者做测量与诊断。
+
+## 2610.05538 → 2611.30844 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.05538|LiFT: Loop Flow Transformers]]
+- 目标：[[Papers/2611.30844|DyLoMo-DiT: Dynamic Looped Mixture-of-Experts Diffusion Transformers]]
+- 理由：两篇论文都研究循环扩散 Transformer 中参数、计算与深度解耦的问题：LiFT 通过共享循环 core 与深度条件化让训练深度之外的循环继续提升生成质量，DyLoMo-DiT 通过权重共享循环与按噪声水平分配循环次数解耦参数、计算与深度，研究问题高度一致。
 
 ## 2610.05538 → 2610.19552 · `uses_same_mechanism` · 0.84
 
@@ -2805,11 +4215,53 @@
 - 目标：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
 - 理由：两篇论文都采用“共享参数循环模块 + 输入条件化动态深度分配”的具体机制：AdaLoop 用权重共享的循环潜变量块并以停机单元自适应决定迭代次数；Edge-RecViT 用共享隐藏层递归 Transformer 并以 EARR 为每个 token 预测递归深度。机制具有可辨识的具体共性（共享权重迭代 + 动态深度），而非宽泛相似。
 
+## 2610.07730 → 2610.10623 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.07730|SanSi: A Looped Typed Decision Model for System 1.5 Thinking]]
+- 目标：[[Papers/2610.10623|Recurrent Self-Improvement: Dynamic Cross-Loop On-Policy Distillation for Looped Language Models]]
+- 理由：两篇论文都研究循环语言模型（Looped LM）的推理能力与后训练：SanSi 研究循环带来的准确率增益、代价与概率变化，LoopOPD 研究如何对 LoopLM 的中间循环进行有效后训练。二者共享“循环计算如何转化为推理能力”的核心问题，且都基于 Ouro 系列循环骨干。
+
+## 2610.07730 → 2610.41825 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.07730|SanSi: A Looped Typed Decision Model for System 1.5 Thinking]]
+- 目标：[[Papers/2610.41825|Where KV-Cache Error Lives in Looped Language Models: A Diagnostic Study of Ouro and Huginn]]
+- 理由：两篇都以循环语言模型（Ouro 系列）为对象，关注循环带来的计算/缓存代价：SanSi 量化循环相对单次通过的准确率增益与 7.7 倍计算代价，2610.41825 研究循环模型 KV 缓存随循环深度线性增长时的量化误差与比特分配。二者共同聚焦循环深度模型的计算与存储成本问题，但一个侧重决策准确率、一个侧重缓存量化。
+
+## 2610.08518 → 2609.21870 · `extends` · 0.84
+
+- 来源：[[Papers/2610.08518|2D Spatial Reasoning with Adaptive Neural Cellular Automata]]
+- 目标：[[Papers/2609.21870|Neural Cellular Automata Learn General Features in their Hidden Channels]]
+- 理由：后作以标准 NCA 为基线，指出其空间与时间不变的固定感知野限制长程依赖，并将更新规则扩展为输入依赖、空间与时间可变的可变形卷积感知；前作正是对 NCA 隐藏通道内部动力学与固定更新规则的分析，后作在此基础上改进感知模块。
+
+## 2610.08830 → 2611.27823 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2610.08830|MoR-MLLM: Mixture of Recursions for Efficient Multimodal Large Language Models]]
+- 目标：[[Papers/2611.27823|Mixture of Latent Recursions for Low-Rank Adaptation]]
+- 理由：两者都采用权重共享的递归块加逐 token 自适应路由/停机来决定递归深度，属于有辨识度的具体机制共享；MoLR 还明确对比了 MoR 的 expert-choice 路由。
+
+## 2610.09013 → 2612.14712 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.09013|Enabling Dynamic Computation in Looped LMs]]
+- 目标：[[Papers/2612.14712|Direct Mixture Optimization: Your Looped Language Model is Secretly a Finite Mixture Model]]
+- 理由：两篇论文都针对循环语言模型中按 token 自适应分配循环深度的问题：前者解决早退无法真正节省计算与 KV 内存、退出分布趋同的问题，后者解决退出头训练目标与混合似然不一致导致退出分布退化的问题，研究问题高度一致。
+
 ## 2610.10625 → universal-speech-transformer · `applies_to` · 0.84
 
 - 来源：[[Papers/2610.10625|Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models]]
 - 目标：[[Papers/universal-speech-transformer|Universal Speech Transformer]]
 - 理由：SafeBridge 的深度特定调制与选择性状态桥接是面向循环/递归深度模型（LoopLM）的通用对齐技术，其相关工作报告 Universal Transformer 为循环深度语言模型的源头架构；Universal Speech Transformer 正是将 Universal Transformer 的逐时间步动态深度应用于语音识别。前者提供跨深度安全对齐方法，后者提供循环深度在语音域的实例，构成方法可应用到的关系，但非直接引用或沿用。
+
+## 2610.12448 → 2610.41819 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.12448|One Block, Multiple Depths: Recurrent Vision Transformers with Depth-Programmed Experts]]
+- 目标：[[Papers/2610.41819|ElTab: Elastically Looped Tabular Transformers]]
+- 理由：两篇论文都研究用单个共享循环块替代多层堆叠，并让同一模型在推理时按计算预算弹性改变循环深度；问题设定高度一致（视觉 ViT 与表格 Transformer 两个领域）。
+
+## 2610.12582 → 2612.06316 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.12582|One Model to Loop Them All: Elastic Latent Recurrence for Language Models]]
+- 目标：[[Papers/2612.06316|LoopDrive: Compact End-to-End Autonomous Driving with Selectively Looped Transformers]]
+- 理由：两文都研究循环/共享块 Transformer 在推理时以循环次数作为计算旋钮、在单循环或较少循环下保持与非循环基线相当性能的问题；ELR 明确以 one-loop tax 为研究问题，LoopDrive 以循环替代深度堆叠且不牺牲性能为目标。
 
 ## 2610.14594 → 2610.23353 · `uses_same_mechanism` · 0.84
 
@@ -2829,11 +4281,359 @@
 - 目标：[[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]
 - 理由：RELAGRAM 与 2610.23036 都采用权重共享的循环核心，并在每次循环更新时把输入表示加回潜状态；RELAGRAM 的 z_t = F_θ(z_{t-1}+y_{t-1}+x) 与 2610.23036 的输入写入算子 D(z_t,v)=α⊙z_t+δ⊙W_in v 属于同一类持续输入注入机制。
 
+## 2610.15218 → 2610.31633 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.15218|Running Fewer Loops Removes Refusal Behaviour in Recurrent-Depth Language Models]]
+- 目标：[[Papers/2610.31633|BeNice! Closing Looping's Inference-Memory Gap via KV-Sharing]]
+- 理由：两文都研究循环深度语言模型在推理时改变循环次数所带来的后果与应对：前者测量降低循环数对安全行为的损害并提出随机循环训练修复，后者研究跨循环共享 KV-cache 时循环深度变化导致的质量退化并提出随机深度预训练加 BeNice! 后训练修复。核心问题高度一致——循环深度可变时如何保持模型行为。
+
+## 2610.18127 → towards-looped-models-done-right-part-ii · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.18127|Monitoring latent reasoning in looped language models]]
+- 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
+- 理由：两文都研究循环语言模型每次迭代的潜在状态行为：前者用机制可解释性透镜检查迭代是否收敛、答案何时确定及噪声稳健性，后者以不动点解释并削减循环深度带来的训练、解码、预填充与 RL 成本，共享“循环状态是否收敛/不动点”这一核心问题。
+
 ## 2610.18649 → openreview-chaingpt · `uses_same_mechanism` · 0.84
 
 - 来源：[[Papers/2610.18649|Tiny Recursive Message Passing]]
 - 目标：[[Papers/openreview-chaingpt|ChainGPT: Dual-Reasoning Model with Recurrent Depth and Multi-Rank State Updates]]
 - 理由：两篇论文都采用“权重共享的循环深度 + 自适应停机”这一具体组合：2610.18649 用三层嵌套循环（内层消息传递、外层 cycle 更新答案状态、深监督步）并配自适应停机；ChainGPT 用层间循环深度（递归推理核心迭代细化潜在状态）并配基于熵的早停。二者共享“重复应用共享块并在满足置信/稳定性条件时停止”的机制，而非仅同属递归 Transformer 主题。
+
+## 2610.19552 → 2611.39477 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.19552|Test-Time Forecasting: Recurrent Depth Enables In-Context Dynamics Prediction]]
+- 目标：[[Papers/2611.39477|MoTA: Moment-Tilted Attention for Looped Transformers]]
+- 理由：两篇论文都研究循环 Transformer 的迭代深度计算：前者从动力系统预测角度分析循环线性注意力与 DMD/Koopman 的等价并设计测试时预测框架，后者研究循环 Transformer 中下一轮注意力检索目标如何显式引导，均聚焦循环深度如何被有效利用。
+
+## 2610.19768 → 2611.28808 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.19768|Learning to Compute Is Not Learning to Retain or Reuse in Looped Transformers]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两篇论文都研究循环 Transformer 中隐藏状态随循环深度如何变得可读/可保持，并都使用逐循环读出（tuned lens/读出探针）与干预来区分“可读”与“可复用/因果使用”。2610.19768 关注答案首次可读后状态尚不可冻结复用，2611.28808 关注存储事实何时可读及中间实体表示的因果作用，问题高度一致。
+
+## 2610.19975 → 2611.19827 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.19975|LatentLoop: Scaling Looped MoE Models with Asymmetric Compute Allocation]]
+- 目标：[[Papers/2611.19827|When Does Reusing Layers Help Multimodal Embeddings?]]
+- 理由：两篇论文都研究循环 Transformer 中“额外循环访问是否真正带来收益”的问题：LatentLoop 在匹配预算下重新分配两次访问的算力并检验循环 MoE 的收益，后者系统检验在通用嵌入模型中额外循环层是否真正提升检索质量并区分“使用额外一遍”与“额外一遍提升模型”。二者共享“循环深度/额外访问的实际收益与公平比较”这一研究问题，双方证据明确。
+
+## 2610.21323 → 2611.40542 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.21323|AdaLoop: Thinking with the Vision Encoder]]
+- 目标：[[Papers/2611.40542|Thinking Deeper, Not Longer: Adaptive Looped Latent Reasoning for Video]]
+- 理由：两篇论文都研究在视觉-语言模型中用循环共享层在已有视觉证据上做多步推理，并都需要决定何时停止循环；AdaLoop 循环视觉编码器层并用答案稳定性停止，VLoop 循环问题 token 与潜槽并用 ALDER 学习停止，研究问题高度一致。
+
+## 2610.24998 → 2610.41720 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.24998|Block Recursive Transformers for Structured Parameter Sharing]]
+- 目标：[[Papers/2610.41720|UpLoop: Training Looped Transformers via Upcycling at No Extra Pretraining Compute]]
+- 理由：两篇论文都研究递归/循环 Transformer 的参数共享与执行深度组织：2610.24998 提出块级复用拓扑，2610.41720 提出中间块循环并在匹配训练 FLOPs 下训练循环模型，核心问题都是如何在共享参数下组织深度复用。
+
+## 2610.26747 → 2611.07736 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2610.26747|recAMPLIFY: Large-Scale Pretraining of Recursive Protein Language Models]]
+- 目标：[[Papers/2611.07736|Extending Reasoning in Typed Decision Models via Looping]]
+- 理由：两文都在预训练Transformer的中间块上做权重共享循环，并用门控/阻尼更新控制每轮状态写入，以在不增加参数的情况下扩展测试时计算；recAMPLIFY的残差门控与RELOAD的阻尼欧拉更新共享“共享块+受控残差更新”的具体机制。
+
+## 2610.27628 → 2610.32246 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.27628|PAR: Progress-Aligned Recurrence for Length Generalization in State Tracking]]
+- 目标：[[Papers/2610.32246|Do Halting Heads Really Save Compute in Looped Language Models?]]
+- 理由：两篇论文都研究循环语言模型在测试时增加迭代深度的问题：PAR 关注额外迭代能否帮助解决更长问题并引入学习式停止，后者系统测量停止头能否真正节省迭代计算，二者共享“循环深度与停止/迭代收益”这一核心问题。
+
+## 2610.30066 → 2610.15218 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.30066|Looped Uniform Diffusion Language Models]]
+- 目标：[[Papers/2610.15218|Running Fewer Loops Removes Refusal Behaviour in Recurrent-Depth Language Models]]
+- 理由：两文都研究循环深度语言模型中循环次数作为推理时可控计算轴的问题：前者研究循环次数对 UDLM 训练/推理质量的影响，后者研究降低循环数对安全行为的影响，问题高度一致。
+
+## 2610.30066 → 2611.26275 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.30066|Looped Uniform Diffusion Language Models]]
+- 目标：[[Papers/2611.26275|dLoop: Looped Diffusion Language Models via Recurrent Latent Refinement]]
+- 理由：两篇论文都研究扩散语言模型中通过循环复用共享 Transformer 块来增加去噪器有效深度、提升预测质量与效率的问题；前者在 UDLM 中循环去噪器，后者在 LLaDA 中于提交前循环共享中间层。
+
+## 2610.31421 → 2610.33517 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.31421|How Depth Growth and Looping Shape In-Context Learning in Language Models]]
+- 目标：[[Papers/2610.33517|One Model, Two Paths: Balancing Single-Pass and Looped Performance in Language Models]]
+- 理由：两文都研究循环Transformer在预训练语言模型中的行为与质量权衡：前者比较循环/深度增长模型的上下文学习获得与保持，后者研究循环路径与单次前向共享权重时的质量保持问题。
+
+## 2610.31943 → 2611.06206 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.31943|Agreement rather than normalisation keeps depth reusable in looped language models]]
+- 目标：[[Papers/2611.06206|Loop Before You Leap: What Recurrent Depth Can and Cannot Buy in Data-Limited Pretraining]]
+- 理由：两文都追问循环深度在训练预算之外是否仍可复用、以及循环与堆叠深度在匹配计算下如何比较：前者直接检验超出训练循环预算的额外循环步是否可用，后者在匹配推理计算下比较循环模型与 48 层标准模型。研究问题高度一致。
+
+## 2610.31943 → 2611.19446 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.31943|Agreement rather than normalisation keeps depth reusable in looped language models]]
+- 目标：[[Papers/2611.19446|Architectures and KV Replay for Depth-Recurrent Language Models]]
+- 理由：两篇论文都研究循环语言模型在推理时重复应用共享块所带来的问题：前者追问训练循环与推理循环拓扑一致性及循环边界归一化，后者追问跨循环迭代的 KV 状态共享与推理内存，均聚焦循环深度在推理阶段的可复用性与代价。
+
+## 2610.33360 → 2611.36567 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.33360|LSTM-Style Looped Transformers with Shared KV Caches]]
+- 目标：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 理由：两文都研究循环 Transformer 在参数共享/权重绑定下的训练与损失代价问题：前者研究共享 KV 缓存与权重绑定的损失代价，后者研究循环 Transformer 在匹配计算下的有效训练与参数—性能权衡，问题高度一致。
+
+## 2610.34436 → 2611.34821 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.34436|Prefix Keys and Values Matter Late: RIPE Caching for Self-Speculative Decoding in Looped Language Models]]
+- 目标：[[Papers/2611.34821|LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?]]
+- 理由：两篇论文都在匹配预算下追问循环/参数重访本身是否带来真实收益，并都指出既有循环模型报告把重访与其他设计因素混在一起；2610.34436 检验最深平面 KV 共享的收益来源，2611.34821 检验参数重访本身的贡献，问题一致。
+
+## 2610.34563 → 2610.40325 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.34563|Recursive CLIP: Vision-Language Distillation with Looped Transformer Blocks]]
+- 目标：[[Papers/2610.40325|How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference]]
+- 理由：两篇论文都研究 Transformer 块在深度方向循环复用（looped/recursive Transformer）的可行性与收益：前者考察 CLIP 编码器块循环复用能否保持可迁移能力，后者系统比较不同循环设计在参数、训练算力与推理效率约束下的收益。核心研究问题一致。
+
+## 2610.38479 → 2612.00301 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.38479|Recurrent Bipartite Graph Neural Networks for QC-MDPC Error Decoding in McEliece Cryptosystems]]
+- 目标：[[Papers/2612.00301|Recurrence Strikes Back: Efficient Neural Decoding Beyond Transformers]]
+- 理由：两篇论文都研究 Tanner 图上的神经消息传递解码，并都强调以循环/迭代状态替代纯前馈展开、在共享参数下跨迭代求解约束；R-BGNN 用节点 GRU 记忆打破极限环，NSF 用稀疏循环约束求解器替代注意力原语。
+
+## 2610.41819 → 2611.29171 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2610.41819|ElTab: Elastically Looped Tabular Transformers]]
+- 目标：[[Papers/2611.29171|What Makes Recurrence Generalize Across Lengths?]]
+- 理由：两篇都研究循环 Transformer 在推理时改变循环次数（早退/截断或超出训练长度）时性能如何退化或泛化：ElTab 训练中间循环可预测以支持弹性深度，本文系统考察循环深度外推的条件，核心问题一致。
+
+## 2611.04137 → 2611.30205 · `shares_bottleneck` · 0.84
+
+- 来源：[[Papers/2611.04137|LoopKV: Loop-Aware KV Cache Compression for Serving Looped Transformers]]
+- 目标：[[Papers/2611.30205|PackLoop: Row-Packed Self-Speculative Decoding for Looped Language Models under Concurrency]]
+- 理由：两文都针对循环语言模型每循环保留独立KV cache导致的KV读取/内存瓶颈：LoopKV通过逐单元量化与跨循环共享减少KV存储与读取字节，PackLoop指出并发解码成本由每循环KV读取行数主导并共享行。共享同一具体瓶颈。
+
+## 2611.07211 → 2612.02451 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.07211|Not All Loops Cost the Same: Phase-Dependent Depth for Serving Looped Transformers]]
+- 目标：[[Papers/2612.02451|Let the Loop Decide: Training-Free Loop-Guided Caching for Looped Diffusion Transformers]]
+- 理由：两篇论文都针对循环 Transformer 推理阶段的计算开销问题，提出免训练的服务/缓存方案：前者按预填充与解码阶段分配循环深度以提升吞吐，后者用循环更新量自适应决定预热并复用速度以加速 Looped-DiT 采样。二者共享“循环模型推理慢、需免训练加速”的问题，但机制不同，故不判为 uses_same_mechanism。
+
+## 2611.08236 → 2611.36567 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.08236|Beyond Quadratic Attention: Separable Gaussian Operators for ODE Vision Transformers]]
+- 目标：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 理由：两篇论文都研究循环 Transformer 在跨深度共享参数时的训练/推理行为与可扩展性：前者系统评估 SSoG 在循环与连续深度 Transformer 中的表现，后者研究循环 Transformer 在匹配计算下的有效训练与缩放，问题高度一致。
+
+## 2611.09458 → 2611.03932 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2611.09458|Left-Right-Consistent Iterative Stereo Matching via Cross-Injection]]
+- 目标：[[Papers/2611.03932|CoReMatch: Recurrent Continuous Coordinate Refinement for Real-Time Robotic Feature Matching]]
+- 理由：两文都采用 RAFT 风格的卷积 GRU 迭代细化器作为核心机制：CoReMatch 用共享参数的循环 Transformer 更新连续坐标，Cross-Injection 在 RAFT 风格 GRU 细化阶段注入左右不一致性，共享可辨识的迭代细化机制。
+
+## 2611.10822 → 2611.25595 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.10822|Learning When to Think: Adaptive Internal Computation for Reinforcement Learning]]
+- 目标：[[Papers/2611.25595|LoopedWAM: Looped World Action Models for Elastic Inference]]
+- 理由：两篇论文都研究迭代/循环计算中的自适应计算分配：AIC 学习每个状态停止细化的深度，LoopedWAM 通过弹性自蒸馏让单一检查点在不同动作深度与采样步数间切换，以在精度与计算成本间折中。
+
+## 2611.12293 → 2611.40542 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.12293|Depth as a Candidate Source: Portfolio Allocation for Recurrent Test-Time Scaling in Large Language Models]]
+- 目标：[[Papers/2611.40542|Thinking Deeper, Not Longer: Adaptive Looped Latent Reasoning for Video]]
+- 理由：两篇论文都研究循环深度模型在测试时如何决定“循环多少步/何时停止”的自适应计算分配问题：2611.12293 质疑单深度停止视角，提出跨深度预算组合分配；2611.40542 用 ALDER 学习何时停止循环。二者共享“循环深度下的自适应停止/计算分配”这一高度一致的研究问题，但方法路径不同（组合分配 vs 强化学习停止头），故为 addresses_same_problem。
+
+## 2611.13378 → 2611.39477 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.13378|Looping Deeper Without Growing the KV Cache: Recurrent Depth for Causal Encoder-Decoders]]
+- 目标：[[Papers/2611.39477|MoTA: Moment-Tilted Attention for Looped Transformers]]
+- 理由：两篇论文都研究循环 Transformer 的循环深度与跨轮状态处理：前者关注跨轮 KV 缓存增长并采用最后一轮 KV 共享，后者关注循环注意力中下一轮检索目标隐式的问题；二者共享“循环迭代间状态如何传递/复用”的核心问题，但具体机制不同。
+
+## 2611.14947 → 2611.05234 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2611.14947|One Block Is Enough: LoopMR for Accelerated MRI Reconstruction]]
+- 目标：[[Papers/2611.05234|ARLoop: Fully-Open Pre-trained Looped Transformers with Attention Residuals]]
+- 理由：两篇论文都采用循环Transformer的核心机制：跨深度重复使用同一个共享Transformer块，而非为每个深度学习独立权重；LoopMR在MRI重建中复用单个Restormer块，ARLoop在全栈循环Transformer中重复共享层栈。
+
+## 2611.19827 → 2612.13385 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.19827|When Does Reusing Layers Help Multimodal Embeddings?]]
+- 目标：[[Papers/2612.13385|Scaling Looped Language Models: Regularization and Efficiency in Depth]]
+- 理由：两篇论文都在追问循环 Transformer 的额外循环是否真正带来收益：前者在视觉-语言嵌入检索中区分“使用额外一遍”与“额外一遍提升模型”，后者在约 700B MoE 上追问应构建哪种循环以及循环在 agentic 任务上是否仍然有效。研究问题高度一致，均为循环深度计算的有效性与设计选择。
+
+## 2611.21921 → 2610.34639 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.21921|Latent Fact Composition under Next-Token Training]]
+- 目标：[[Papers/2610.34639|Cross-Loop Query Handoff: How Later Loops Redirect Two-Hop Retrieval in the Ouro Looped Language Models]]
+- 理由：两篇都研究循环 Transformer 中两跳组合/检索的跨循环机制：前者用 Baton 槽流检验桥实体如何进入第二循环并分析 OOD 泛化，后者用跨循环查询移植检验后轮查询如何重定向两跳检索，研究问题高度一致。
+
+## 2611.25595 → 2612.06316 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2611.25595|LoopedWAM: Looped World Action Models for Elastic Inference]]
+- 目标：[[Papers/2612.06316|LoopDrive: Compact End-to-End Autonomous Driving with Selectively Looped Transformers]]
+- 理由：两篇论文都采用“在预训练/已有 Transformer 块中选取连续块作为共享循环核心、首尾块保留为 prelude/coda”的循环化机制，并配合蒸馏/LoRA 适配。LoopedWAM 明确从 Wan2.1 复制首尾块与连续早中期块作为 core，LoopDrive 也以循环块替代深度堆叠并用蒸馏加 LoRA 训练，机制具有辨识度地相似。
+
+## 2611.26275 → 2611.33468 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2611.26275|dLoop: Looped Diffusion Language Models via Recurrent Latent Refinement]]
+- 目标：[[Papers/2611.33468|Learning from Recurrence: Internalizing Depth-Induced Preferences in Looped Language Models]]
+- 理由：两篇论文都采用 Prelude–共享循环核心–Coda 的循环语言模型结构，并在每次循环中注入固定输入表示；dLoop 的 Prelude 锚定输入注入与偏好写回论文的循环核心输入注入属于同一具体机制。
+
+## 2611.27823 → 2611.34923 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.27823|Mixture of Latent Recursions for Low-Rank Adaptation]]
+- 目标：[[Papers/2611.34923|Mixture-of-Loops Transformer]]
+- 理由：两文都针对循环/递归 Transformer 中跨循环或跨深度传递信息与计算分配的问题：MoLR 在 LoRA 潜在空间内用共享递归变换和逐 token 阈值路由决定递归深度，MoLT 则追问相邻循环之间应传递什么，并以 KV 记忆替代单一残差流。研究问题高度一致，但具体机制不同。
+
+## 2611.27962 → 2410.20672 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.27962|Model Carving: Training Transformers That Optimize Their Own Topology]]
+- 目标：[[Papers/2410.20672|Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA]]
+- 理由：两篇论文都研究如何减少Transformer/循环Transformer的推理计算与参数：2410.20672通过层间参数共享和连续深度批处理降低部署成本，2611.27962通过训练中门控移除子层得到更小、更省计算的循环Transformer。
+
+## 2611.28227 → 2611.28603 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2611.28227|Feedback Shortcut: Speculative Decoding for Latent Feedback Transformers]]
+- 目标：[[Papers/2611.28603|Bridging Teacher-Student Capability Gaps with Recurrent Computation]]
+- 理由：两篇论文都使用跨 token 的潜在反馈/递归机制：Feedback Shortcut 处理潜在反馈 Transformer 中前一位置顶层状态反馈到下一位置输入所造成的投机解码障碍；跨 token 循环蒸馏则把前一 token 的最终层状态反馈到当前 token 的计算中。二者共享“将前一 token 高层状态反馈进当前 token 计算”这一具体机制，但应用目标不同。
+
+## 2611.29180 → 2611.32067 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.29180|loopxDINO: Dense Visual Prediction via Iterative Latent Reasoning]]
+- 目标：[[Papers/2611.32067|LoopDVR: Looped Transformer for Efficient Dense Visual Recognition]]
+- 理由：两篇论文都研究稠密视觉预测中通过权重共享的循环 Transformer 替代深层前馈堆叠，以在保持计算深度的同时减少参数；问题设定高度一致。
+
+## 2611.29180 → 2612.10823 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.29180|loopxDINO: Dense Visual Prediction via Iterative Latent Reasoning]]
+- 目标：[[Papers/2612.10823|TinyLoop: Selective Block Looping Makes Parameter-Efficient DiTs]]
+- 理由：两篇论文都研究用权重共享的循环/重复执行替代物理层堆叠，以在减少参数的同时保持有效计算深度：loopxDINO 用循环交叉注意力解码器替代深层前馈解码器，TinyLoop 则在深度剪枝后通过选择性块循环恢复 DiT 的有效计算深度。
+
+## 2611.29843 → 2002.09402 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2611.29843|The Temporal Residual: Fast and Effective Retrofitting of Latent Feedback into Pretrained Language Models]]
+- 目标：[[Papers/2002.09402|Addressing Some Limitations of Transformers with Feedback Memory]]
+- 理由：两文都通过跨token携带隐藏状态实现潜在反馈：Feedback Transformer将各层表示合并为记忆供后续时间步注意，时间残差则增加跨token携带的第二残差流；机制具体且可辨识。
+
+## 2611.30581 → 2612.04683 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.30581|A Pipeline-Parallel System for Depth-Recurrent Models]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两文都研究深度循环 Transformer 的训练/计算扩展问题：Loop-PP 解决跨阶段循环反馈下的流水线并行训练系统支持，另一文研究循环语言模型中额外计算应继续循环还是分支，均围绕深度循环模型的可扩展训练与计算分配。
+
+## 2611.33468 → 2610.31633 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.33468|Learning from Recurrence: Internalizing Depth-Induced Preferences in Looped Language Models]]
+- 目标：[[Papers/2610.31633|BeNice! Closing Looping's Inference-Memory Gap via KV-Sharing]]
+- 理由：两篇论文都研究循环语言模型中额外循环深度的作用与训练方式：前者分析深度诱导的预测偏好并写回共享循环核心，后者研究如何通过随机深度与后训练使循环模型可靠地共享 KV-cache；共同关注循环深度带来的计算/表示复用问题。
+
+## 2611.33468 → 2611.13378 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.33468|Learning from Recurrence: Internalizing Depth-Induced Preferences in Looped Language Models]]
+- 目标：[[Papers/2611.13378|Looping Deeper Without Growing the KV Cache: Recurrent Depth for Causal Encoder-Decoders]]
+- 理由：两篇论文都聚焦循环深度语言模型中额外循环的作用与训练方式：前者追问额外循环改变了预测分布的什么并据此指导共享循环核心学习，后者研究循环位置、随机深度训练与跨轮 KV 共享，均属循环深度语言模型的核心问题。
+
+## 2611.33722 → 2612.14712 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.33722|Practice Makes Fluent: Learning to Use Earlier Predictions in Looped Models]]
+- 目标：[[Papers/2612.14712|Direct Mixture Optimization: Your Looped Language Model is Secretly a Finite Mixture Model]]
+- 理由：两文都研究循环/共享权重模型中“在哪个深度退出”的自适应深度问题：FLUENT 训练退出门控在预测代价与深度惩罚间权衡，DMO 则分析退出分布诱导的混合似然并让退出深度随输入变化，研究问题高度一致。
+
+## 2611.33948 → 2611.38227 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.33948|Where to Approximate: Understanding and Accelerating Looped Multi-View Reconstruction]]
+- 目标：[[Papers/2611.38227|LoopVGGT: Training-Free Looped Vision Geometry Transformers]]
+- 理由：两文都研究循环式多视图几何 Transformer 的推理计算组织：Déjà Vite 研究循环重建中近似误差传播与按步骤调度，LoopVGGT 研究在冻结前馈几何模型上引入循环推理以提升几何预测，问题高度一致。
+
+## 2611.34199 → 2611.41903 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2611.34199|Loop4D: Embodied World Modeling with 4D VAEs and Looped Diffusion Transformers]]
+- 目标：[[Papers/2611.41903|LoopCA: Joint Embodied 4D World Modeling with Looped Computation and Aligned Camera-Action Control]]
+- 理由：两文都采用双流扩散 Transformer，让 RGB 与几何/点图保持独立隐状态、共享 Transformer 权重，并通过 RGB 到几何的侧向连接耦合；这是有辨识度的具体机制。
+
+## 2611.34276 → 2612.10513 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.34276|Scaling Looped MoE Language Models under Matched Budgets: Information Flow and Parameter Allocation]]
+- 目标：[[Papers/2612.10513|LoopSeer: Budgeted Forest Verification for Looped Mixture-of-Experts Language Models]]
+- 理由：两篇论文都围绕循环 MoE 语言模型展开：前者研究其循环核心与参数分配设计，后者针对同一类循环 MoE 模型的解码效率提出投机解码框架，二者共享循环 MoE 这一具体模型设定。
+
+## 2611.36219 → 2611.10822 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2611.36219|Looped-WAM: Efficient Robotic Manipulation via Looped World Action Modeling]]
+- 目标：[[Papers/2611.10822|Learning When to Think: Adaptive Internal Computation for Reinforcement Learning]]
+- 理由：两篇论文都采用权重共享的循环/迭代计算块，并在推理时通过轻量门控头自适应决定迭代深度（AIC 的停止概率头与 Looped-WAM 的自适应退出门），以在计算成本与性能间动态分配深度；机制具体且可辨识。
+
+## 2611.37142 → 2610.11472 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2611.37142|Towards One-Loop Inference for Looped Language Models]]
+- 目标：[[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]
+- 理由：两篇论文都针对循环语言模型多轮串行循环带来的推理开销，研究如何用更少循环或并行精炼替代逐轮串行计算，同时保持预测质量；研究问题高度一致。
+
+## 2611.39477 → 2612.12494 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2611.39477|MoTA: Moment-Tilted Attention for Looped Transformers]]
+- 目标：[[Papers/2612.12494|Looped Foundation Transformer for Video Geometry]]
+- 理由：两文都采用循环 Transformer 架构：在迭代间复用共享的 Transformer 块，并把上一轮/上一阶段的输出作为反馈信号引导下一轮计算；MoTA 用读出的目标引导下一轮注意力，LoFT 用相机状态反馈精化下一轮特征。
+
+## 2611.41903 → 2612.03196 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2611.41903|LoopCA: Joint Embodied 4D World Modeling with Looped Computation and Aligned Camera-Action Control]]
+- 目标：[[Papers/2612.03196|LoopT^3: Looped Test-Time Training as a Neural Optimizer for Feed-forward 3DGS Reconstruction]]
+- 理由：两篇论文都采用“权重共享的循环 Transformer 核心 + 多出口/迭代精炼”这一具体机制：LoopCA 将骨干拆为固定 pre、共享 core 与 post，core 重复 L 次且每个出口直接监督；LoopT3 用 24 层权重共享循环 TTT 网络迭代修正高斯，并对每个状态 G(0)…G(K) 施加监督。共享核心与多出口监督是具辨识度的具体机制，而非宽泛的“循环”相似。
+
+## 2611.41903 → 2612.06316 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2611.41903|LoopCA: Joint Embodied 4D World Modeling with Looped Computation and Aligned Camera-Action Control]]
+- 目标：[[Papers/2612.06316|LoopDrive: Compact End-to-End Autonomous Driving with Selectively Looped Transformers]]
+- 理由：两文都把预训练 Transformer 骨干拆为固定 pre、共享 core 与 post，并让 core 重复 L 次、每次使用逻辑深度专属条件模块；LoopCA 的循环多出口计算与 LoopDrive 的区间条件循环共享这一具体机制。
+
+## 2612.00301 → 2612.10865 · `uses_same_mechanism` · 0.84
+
+- 来源：[[Papers/2612.00301|Recurrence Strikes Back: Efficient Neural Decoding Beyond Transformers]]
+- 目标：[[Papers/2612.10865|Structure-from-Motion by Looping a Feedforward Transformer]]
+- 理由：两篇论文都把循环/迭代共享参数的计算作为核心机制：NSF 用共享转移参数的循环约束求解器迭代更新 Tanner 图状态，LoopMap 用共享多视图聚合器循环作用于潜状态并每轮重注入输入，均以迭代次数换取有效深度。
+
+## 2612.02451 → 2612.10513 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2612.02451|Let the Loop Decide: Training-Free Loop-Guided Caching for Looped Diffusion Transformers]]
+- 目标：[[Papers/2612.10513|LoopSeer: Budgeted Forest Verification for Looped Mixture-of-Experts Language Models]]
+- 理由：两篇论文都针对循环 Transformer/循环模型在推理时每步需运行完整网络、采样/解码开销高的问题，分别提出免训练的缓存加速与免训练的投机解码加速，研究问题高度一致。
+
+## 2612.04683 → 2611.19649 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 目标：[[Papers/2611.19649|LoopFill: Pipelined Multi-Token Speculative Decoding for Looped Transformers]]
+- 理由：两文都针对循环语言模型自回归解码中串行循环带来的延迟问题：LoopFill 通过流水线投机解码加速，分支混合通过并行运行最后一轮循环减少串行块应用次数，研究问题高度一致。
+
+## 2612.04683 → 2612.12433 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 目标：[[Papers/2612.12433|Expressivity Gains and Frozen-KV Bottlenecks in Looped Transformers]]
+- 理由：两篇论文都研究循环 Transformer 中额外计算应如何分配：前者比较最后一轮循环分支与多加一轮循环，后者分析每轮刷新 KV 与冻结 KV 的循环在表达能力和计算开销上的差异，核心问题都是循环深度与计算分配的有效性。
+
+## 2612.12107 → 2612.13385 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2612.12107|RecScale: Stack Less, Loop More for Parameter-Efficient Scaling in Sequential Recommendation]]
+- 目标：[[Papers/2612.13385|Scaling Looped Language Models: Regularization and Efficiency in Depth]]
+- 理由：两篇论文都研究循环/参数共享Transformer在固定参数预算下增加有效深度的参数-性能权衡：RecScale刻画递归参数共享与逐深度适配的权衡，MiMiMo在700B MoE上比较循环与深度upcycling并分析共享专家带来的正则化收益。
+
+## 2612.12433 → 2612.15632 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2612.12433|Expressivity Gains and Frozen-KV Bottlenecks in Looped Transformers]]
+- 目标：[[Papers/2612.15632|When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers]]
+- 理由：两文都研究循环Transformer在有限循环轮数下的表达能力与长程组合泛化：前者给出冻结KV的轮数下界，后者分析浅层监督下跨循环状态漂移导致的深度墙。
+
+## 2612.15632 → 2611.28808 · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2612.15632|When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两篇都研究循环 Transformer 在浅层监督下跨循环状态如何被保持与复用：前者用等待状态一致性解决长链漂移，后者测量存储事实何时可读及中间表示是否被后续计算因果使用。
+
+## 2612.15928 → recycler-hidden-state-recycling · `addresses_same_problem` · 0.84
+
+- 来源：[[Papers/2612.15928|LoopBit: Low-Bit Looped LLMs Whose Loops Learn to Refine]]
+- 目标：[[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]
+- 理由：两文都针对标准Transformer固定深度/仅靠离散token传递信息导致长链推理受限的问题，探索在不增加参数或解码成本的前提下通过循环/隐藏状态复用扩展测试时计算：LoopBit用低比特循环层恢复长链推理，Recycler用跨token隐藏状态回收提升推理与数学能力。
+
+## 1511.08228 → 2110.07732 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/1511.08228|Neural GPUs Learn Algorithms]]
+- 目标：[[Papers/2110.07732|The Neural Data Router: Adaptive Control Flow in Transformers Improves Systematic Generalization]]
+- 理由：两篇论文都研究神经网络在算法任务上的长度/深度泛化：Neural GPU 用共享卷积门控循环单元学习二进制乘法等算法并外推到未见长度；NDR 用权重共享 Transformer 加 copy gate 与 geometric attention 在组合查表、算术与 ListOps 上实现系统性泛化。共同问题是让模型学到可复用的算法/控制流而非记忆训练长度。
 
 ## 1511.08228 → 2502.17416 · `predecessor_of` · 0.83
 
@@ -2859,11 +4659,35 @@
 - 目标：[[Papers/2603.19714|LoopRPT: Reinforcement Pre-Training for Looped Language Models]]
 - 理由：ACT 是自适应计算时间/暂停机制的奠基工作，LoopRPT 明确在循环语言模型的早退门与信用分配问题背景下工作，其退出策略与逐步奖励设计建立在 ACT 式暂停/早退范式之上；LoopRPT 讨论的早退机制与 ACT 的暂停单元属于同一谱系，且后作对前作范式有明确沿用。
 
+## 1807.05353 → 2611.06206 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/1807.05353|Recurrent Stacking of Layers for Compact Neural Machine Translation Models]]
+- 目标：[[Papers/2611.06206|Loop Before You Leap: What Recurrent Depth Can and Cannot Buy in Data-Limited Pretraining]]
+- 理由：两篇论文都研究跨层共享参数的循环堆叠 Transformer 能否在减少参数或固定预算下保持或提升语言表现：前者比较循环堆叠与独立层 NMT 的质量与参数量，后者在固定词预算下比较循环与加层的语法泛化，问题高度一致。
+
+## 1810.06682 → 2607.20594 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/1810.06682|Trellis Networks for Sequence Modeling]]
+- 目标：[[Papers/2607.20594|When Does Recurrence Become an Algorithm? Convergence Selection in Weight-Tied Looped Transformers]]
+- 理由：两篇论文都研究跨深度权重共享的循环/卷积序列模型，并关注其实际计算机制与序列建模能力之间的关系。
+
+## 2003.12039 → 2611.38227 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2003.12039|RAFT: Recurrent All-Pairs Field Transforms for Optical Flow]]
+- 目标：[[Papers/2611.38227|LoopVGGT: Training-Free Looped Vision Geometry Transformers]]
+- 理由：两文都采用权重共享的循环更新算子对中间表示做迭代精化，RAFT的循环更新算子与LoopVGGT的窗口阻尼迭代在机制上同属权重共享循环精化。
+
 ## 2006.08656 → 2502.07827 · `predecessor_of` · 0.83
 
 - 来源：[[Papers/2006.08656|Multiscale Deep Equilibrium Models]]
 - 目标：[[Papers/2502.07827|Implicit Language Models are RNNs: Balancing Parallelization and Expressivity]]
 - 理由：MDEQ 将 DEQ 扩展到多尺度视觉任务；后作在方法部分明确引用 DEQ 作为其隐式不动点建模的基础，并在此基础上提出隐式 SSM。MDEQ 是 DEQ 家族的前作，后作沿用其不动点/隐式微分思想。
+
+## 2104.06022 → 2607.27656 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2104.06022|Lessons on Parameter Sharing across Layers in Transformers]]
+- 目标：[[Papers/2607.27656|Looped Transformers with Source-Centered State Evolution]]
+- 理由：两篇论文都研究跨层/循环参数共享 Transformer 中共享块如何承担不同深度角色的问题：2104.06022 放松单层共享为 M 层参数构造 N 层，2607.27656 则针对共享循环块在输入条件参考点产生非零更新的问题提出 SCSE，研究问题一致。
 
 ## 2310.10845 → 2603.19714 · `addresses_same_problem` · 0.83
 
@@ -2882,6 +4706,18 @@
 - 来源：[[Papers/2402.04029|Positive concave deep equilibrium models]]
 - 目标：[[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]
 - 理由：两篇论文都研究隐式定义神经网络（通过求解不动点/非线性方程组定义表示）的良定性与数值求解问题。pcDEQ 关注 DEQ 不动点存在唯一性与迭代收敛的形式化保证；INN 关注用隐式方程组替代因果 RNN 并用 Newton-Krylov 求解。共同问题是隐式模型的解的存在性与求解可靠性，但应用领域不同（图像分类 vs 序列标注），故置信度略低于 0.85。
+
+## 2410.01405 → 2611.16265 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2410.01405|On Expressive Power of Looped Transformers: Theoretical Analysis and Enhancement via Timestep Encoding]]
+- 目标：[[Papers/2611.16265|Rectified Looped Transformer]]
+- 理由：两篇论文都研究循环Transformer的循环动力学与深度行为：TMLT用时间步调制缓解循环架构的表达局限，RLT用剩余时间插值控制循环状态推进以抑制尺度增长与扰动放大，均针对循环Transformer随循环加深的行为问题。
+
+## 2502.07827 → 2611.27610 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2502.07827|Implicit Language Models are RNNs: Balancing Parallelization and Expressivity]]
+- 目标：[[Papers/2611.27610|Circular Predictive Coding Unlocks Effective Depth]]
+- 理由：两篇论文都通过迭代至不动点/平衡态来隐式定义深度，并借助隐函数定理或平衡传播获得隐式梯度；前者把不动点迭代引入 SSM 状态转移，后者把环形预测编码网络的零能量平衡态等价于 DEQ 固定点。
 
 ## 2507.10524 → 2604.21999 · `addresses_same_problem` · 0.83
 
@@ -2906,6 +4742,12 @@
 - 来源：[[Papers/2512.14693|Universal Reasoning Model]]
 - 目标：[[Papers/2608.31067|Universal Transformers for Circuit Computations: Perfect Length Generalization in Tiny Transformers]]
 - 理由：两篇论文都研究通用 Transformer 在符号/算法推理任务上的能力与长度泛化：URM 通过短卷积和截断循环反向传播提升 ARC-AGI 等推理任务表现，另一篇通过深度感知位置编码、线性注意力和自主停机实现电路归约与完美长度泛化。二者共享“通用 Transformer 的算法推理与泛化”这一高度一致的研究问题，且双方证据均明确涉及该问题。
+
+## 2602.02156 → 2111.14576 · `extends` · 0.83
+
+- 来源：[[Papers/2602.02156|LoopViT: Scaling Visual ARC with Looped Transformers]]
+- 目标：[[Papers/2111.14576|Recurrent Vision Transformer for Solving Visual Reasoning Problems]]
+- 理由：Loop-ViT 与 RViT 都采用深度维权重共享的循环视觉 Transformer；Loop-ViT 明确将权重共享循环作为迭代算法执行机制，并加入混合卷积-注意力块与熵阈值动态退出，可视为对 RViT 式循环视觉 Transformer 的扩展。
 
 ## 2602.09080 → 2604.09168 · `addresses_same_problem` · 0.83
 
@@ -2943,6 +4785,24 @@
 - 目标：[[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
 - 理由：两篇论文都以循环/权重共享Transformer的内部迭代状态为研究对象：前者探针分析Ouro循环Transformer各循环迭代隐藏状态是否编码人类偏好，后者在固定单块循环ViT上受控比较循环深度与独立参数化深度、ODE求解器阶数和深度监督对外推鲁棒性的影响。二者共同关注“循环迭代状态/循环深度如何影响模型内部表征与下游行为”这一研究问题。
 
+## 2604.21254 → 2611.36567 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2604.21254|Hyperloop Transformers]]
+- 目标：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 理由：两篇论文都研究循环 Transformer 在匹配计算/深度下如何通过改进循环块内的残差结构来提升参数效率：Hyperloop 在循环中块上应用超连接，Loo-P 用模块级与访问级结构化残差系数。二者共享“循环 Transformer 的残差分配/参数效率”这一具体研究问题。
+
+## 2604.21254 → 2101.00234 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2604.21254|Hyperloop Transformers]]
+- 目标：[[Papers/2101.00234|Subformer: Exploring Weight Sharing for Parameter Efficiency in Generative Transformers]]
+- 理由：两文都采用“首尾层独立、仅中间层共享”的 sandwich/middle-cycle 权重共享结构来降低参数：Subformer 只共享 2≤l≤L−1 层，Hyperloop 只循环 middle 块，机制具体对应。
+
+## 2604.21999 → 2609.39967 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2604.21999|Universal Transformers Need Memory: Depth-State Trade-offs in Adaptive Recursive Reasoning]]
+- 目标：[[Papers/2609.39967|What Limits Recursive Reasoning Models: Optimization, Architecture and Test-Time Scaling]]
+- 理由：两篇论文都研究递归Transformer/UT+ACT在算法推理任务上的训练与优化问题：2604.21999研究单块UT+ACT中记忆token的作用及ACT路由器初始化导致的浅层停滞陷阱；2609.39967研究HRM/TRM/URM式递归推理器的优化不稳定与稳定化配方。二者共享“递归推理模型如何被优化与稳定”的核心问题，但具体机制与结论不同，故取addresses_same_problem。
+
 ## 2605.03999 → 2609.03216 · `uses_same_mechanism` · 0.83
 
 - 来源：[[Papers/2605.03999|RD-ViT: Recurrent-Depth Vision Transformer for Semantic Segmentation with Reduced Data Dependence Extending the Recurrent-Depth Transformer Architecture to Dense Prediction]]
@@ -2954,6 +4814,12 @@
 - 来源：[[Papers/2605.06609|Transformers Efficiently Perform In-Context Logistic Regression via Normalized Gradient Descent]]
 - 目标：[[Papers/2607.27656|Looped Transformers with Source-Centered State Evolution]]
 - 理由：两篇论文都研究循环 Transformer 在共享块重复应用下的行为与训练/泛化：前者从理论上刻画 softmax 注意力循环 Transformer 执行归一化梯度下降并给出 OOD 泛化界，后者从架构上控制共享转换在输入条件锚点的响应以改善训练及外推深度上的语言建模。二者共享“循环深度下共享块如何保持稳定有效”的核心问题，但切入点（理论 vs 架构）不同，故不判为 extends。
+
+## 2605.19943 → 2610.33288 · `transfers_idea_from` · 0.83
+
+- 来源：[[Papers/2605.19943|Probabilistic Tiny Recursive Model]]
+- 目标：[[Papers/2610.33288|Tiny Recursive Policy: Recursive Latent Refinement for Visuomotor Control]]
+- 理由：TRP 明确以 TRM 的“单个小网络反复精炼潜状态”作为其递归精炼机制来源，并在 Related Work 中直接引用 TRM 说明其架构简化；PTRM 则是在 TRM 推理时注入噪声并并行采样轨迹。TRP 对 TRM 的沿用与对比有明确引用证据，方向为 TRP 从 TRM 迁移思想。
 
 ## 2605.30757 → 2607.00341 · `addresses_same_problem` · 0.83
 
@@ -2967,6 +4833,12 @@
 - 目标：[[Papers/2607.27656|Looped Transformers with Source-Centered State Evolution]]
 - 理由：两篇论文都关注循环 Transformer 中共享循环块在重复应用时的行为约束。2605.30757 从理论上分析压缩循环状态（持久记忆预算）对推理能力的限制；2607.27656 则从架构上指出加性注入循环中共享转换在输入条件参考点仍产生非零更新，形成源驱动自由度，并引入锚点不变性来约束循环。两者都研究循环状态/共享转换的稳定性与可控性对循环推理有效性的影响，问题高度一致。
 
+## 2605.31215 → 2204.08442 · `extends` · 0.83
+
+- 来源：[[Papers/2605.31215|Fixed-Point Masked Generative Modeling]]
+- 目标：[[Papers/2204.08442|Deep Equilibrium Optical Flow Estimation]]
+- 理由：2605.31215 将 DEQ 式固定点层从连续扩散/自回归模型迁移到掩码生成，并明确引用 DEQ 作为隐式深度方法；2204.08442 是 DEQ 光流估计的固定点求解与解析求导工作，二者构成方法沿用/扩展关系。
+
 ## 2606.03287 → 2608.09888 · `uses_same_mechanism` · 0.83
 
 - 来源：[[Papers/2606.03287|BA-T: An Iterative Transformer for Two-View Bundle Adjustment]]
@@ -2978,6 +4850,12 @@
 - 来源：[[Papers/2606.06245|MPCoT: Reward-Guided Multi-Path Latent Reasoning for Test-Time Scalable Vision-Language-Action]]
 - 目标：[[Papers/2609.01343|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]
 - 理由：两篇论文都使用循环深度架构（recurrent-depth）来增加有效深度，通过重复应用共享块（MPCoT的潜在细化算子和SMELT的循环中间层），并都涉及权重共享和多次迭代。MPCoT在潜在空间进行多步细化，SMELT循环Transformer层，两者共享循环深度机制。
+
+## 2606.29983 → 2612.14712 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2606.29983|Stabilizing Extrapolation in Looped Transformers via Learned Stochastic Stopping]]
+- 目标：[[Papers/2612.14712|Direct Mixture Optimization: Your Looped Language Model is Secretly a Finite Mixture Model]]
+- 理由：两篇论文都关注循环 Transformer 中训练时循环深度/停止调度的选择问题：2606.29983 研究训练时停止调度如何影响长度外推的稳定性与可靠性，2612.14712 研究带退出头的循环语言模型中退出分布与训练目标（期望交叉熵 vs 混合似然）的错配。二者共享“循环深度/退出调度在训练中如何被正确选择”的问题。
 
 ## 2607.06527 → 2609.01117 · `uses_same_mechanism` · 0.83
 
@@ -2997,11 +4875,23 @@
 - 目标：[[Papers/2608.31067|Universal Transformers for Circuit Computations: Perfect Length Generalization in Tiny Transformers]]
 - 理由：两篇论文都研究循环/通用 Transformer 在推理任务上的长度外推与自适应计算：CHASE 研究 Looped Mamba 的自适应退出与长度泛化，后者研究通用 Transformer 通过电路归约实现完美长度泛化；研究问题高度一致。
 
+## 2607.13491 → 2609.34218 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2607.13491|DeepLoop: Depth Scaling for Looped Transformers]]
+- 目标：[[Papers/2609.34218|Loop Dropout: Regularizing Shared Updates in Looped Language Models]]
+- 理由：两篇论文都研究循环 Transformer 中共享参数被多次访问带来的训练问题：DeepLoop 分析共享参数多次访问导致的梯度相关性与残差缩放稳定性，Loop Dropout 发现共享 LoRA 更新在循环中偏向后期位置并设计训练规则；共同问题是循环模型中共享更新跨循环访问的有效性。
+
 ## 2607.16237 → 2610.15106 · `addresses_same_problem` · 0.83
 
 - 来源：[[Papers/2607.16237|Quantizing Recursive Reasoning Models]]
 - 目标：[[Papers/2610.15106|RELAGRAM: Recursive Latent Graph Model for the Capacitated Vehicle Routing Problem]]
 - 理由：两篇论文都研究权重共享递归推理器在反复应用同一转移算子时的状态传递与误差累积问题：前者分析量化扰动在递归轨迹中的收缩与漂移，后者分析 carry-last 状态传递导致潜状态信息丢失与过思考；二者共享“递归转移中状态如何保持/漂移”的核心问题。
+
+## 2608.02870 → 2609.34538 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2608.02870|Maglev: Sliding Recurrent Memory]]
+- 目标：[[Papers/2609.34538|Shallow Queries, Mature Values: Depth-Asynchronous Self-Speculation for Looped Transformers]]
+- 理由：两篇论文都关注循环 Transformer 在推理时的效率问题：Maglev 通过有界 KV 缓存和逐 token 循环记忆降低长上下文成本，DAS 则针对循环 Transformer 自回归解码中每 token 多次串行循环导致的高延迟，提出深度异步自推测解码。
 
 ## 2608.04879 → 2608.14856 · `uses_same_mechanism` · 0.83
 
@@ -3015,6 +4905,12 @@
 - 目标：[[Papers/2609.36108|LoopICL: Looping a single transformer block to solve tabular tasks]]
 - 理由：两文都基于循环/权重共享 Transformer 块并采用自适应计算：bioMoR 使用 Mixture-of-Recursions 的 token 级递归深度路由；LoopICL 使用单共享块循环并配学习式早退门。共享“共享块循环 + 按 token/状态自适应决定计算深度”的具体机制，双方均有原文证据。
 
+## 2608.09444 → 2609.39967 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2608.09444|Depth-adaptive Inference of Looped Language Models via Continuous Depth Batching]]
+- 目标：[[Papers/2609.39967|What Limits Recursive Reasoning Models: Optimization, Architecture and Test-Time Scaling]]
+- 理由：两篇论文都围绕循环/递归共享块模型的有效深度与计算分配展开：前者解决循环语言模型因每 token 循环次数不同导致的批处理与推理效率问题，后者隔离递归推理模型中影响性能的循环优化与稳定因素，共同关注循环深度如何被有效利用。
+
 ## 2608.29376 → 2606.04678 · `addresses_same_problem` · 0.83
 
 - 来源：[[Papers/2608.29376|Evaluating Tiny Recursive Models Across Training for Code Generation]]
@@ -3027,17 +4923,53 @@
 - 目标：[[Papers/2609.19818|CoRELoop: Parameter-Efficient Controlled Recurrent Refinement for Audio Deepfake Detection]]
 - 理由：两篇论文都在冻结或共享的主干上通过多轮循环精炼表示，并用输入相关的不确定性/停止信号决定是否继续额外轮次：ProgResViT 用熵阈值路由轮次，CoReLoop 用停止头决定是否继续循环精炼；循环精炼加自适应停止是二者共享的具体机制。
 
+## 2609.03379 → 2509.23314 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2609.03379|RecurTrace: Adaptive Latent Reasoning with Loop-Time Memory]]
+- 目标：[[Papers/2509.23314|Two-Scale Latent Dynamics for Recurrent-Depth Transformers]]
+- 理由：两文都针对循环深度 Transformer 的测试时计算分配问题，指出固定循环次数或简单早停准则的不足，并设计基于循环迭代状态的停机/早停机制；2609.03379 用 oracle 蒸馏停机头，2509.23314 用加速度准则，研究问题高度一致。
+
 ## 2609.03379 → 2610.23353 · `uses_same_mechanism` · 0.83
 
 - 来源：[[Papers/2609.03379|RecurTrace: Adaptive Latent Reasoning with Loop-Time Memory]]
 - 目标：[[Papers/2610.23353|RTSM: Adapting Recursive Models to Multivariate Time-Series Classification]]
 - 理由：两篇论文都在冻结的预训练骨干上插入权重绑定的循环精化模块，并配合由正确性/损失改进信号监督的自适应停机（RecurTrace 的 oracle 蒸馏停机头；RTSM 沿用 TRM 的基于正确性的停止分数与深度监督）。共享的具体机制是“权重共享循环精化 + 学习式停机/深度监督”。
 
+## 2609.13640 → 2610.35556 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2609.13640|FlowTSFM: Turning Encoder Depth into Quantile Transport]]
+- 目标：[[Papers/2610.35556|LoopFold: Parallelizing Recurrent Depth in Looped Transformers]]
+- 理由：两篇论文都针对循环/权重共享 Transformer 的深度组织问题：FlowTSFM 把编码器深度改写为共享块的循环分位数传输轨迹，LoopFold 则解决循环 Transformer 递归深度导致串行解码延迟的问题。二者都研究如何以共享块循环替代独立层堆叠并处理其计算/深度结构。
+
+## 2609.15160 → 2610.00673 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2609.15160|T-LoopFormer: Token-Level Elastic-Depth Looped Transformers for Latent Reasoning With Dynamic Routing]]
+- 目标：[[Papers/2610.00673|Closing the Loop: Practical Training Recipes for Looped Language Models]]
+- 理由：两文都研究循环（参数共享）语言模型的训练/推理效率与稳定性：T-LoopFormer 关注固定递归深度导致的次优计算分配与解码延迟，本文关注循环模型训练配方昂贵、退出门坍缩与稠密转循环退化。共同问题是循环语言模型如何以可控成本获得有效深度，但方法路径不同。
+
 ## 2609.15498 → 2610.22796 · `addresses_same_problem` · 0.83
 
 - 来源：[[Papers/2609.15498|Same path, different: a mechanistic comparison of looped and stacked transformer encoders on 12-lead ECG]]
 - 目标：[[Papers/2610.22796|Causal Latent Workspaces for Looped Transformers]]
 - 理由：两篇论文都以循环/权重共享 Transformer 为对象，研究共享块在深度上重复应用时的内部表示与信息通路：BVIT 论文刻画循环与堆叠架构的表示与动力学差异，CAUSAL LATENT WORKSPACES 论文研究共享深度细化中轮次之间缺少专门状态的问题并引入因果潜工作区。二者共享“共享块跨深度重复应用时表示如何演化/信息如何在轮次间传递”的研究问题。
+
+## 2609.15498 → 2611.06206 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2609.15498|Same path, different: a mechanistic comparison of looped and stacked transformer encoders on 12-lead ECG]]
+- 目标：[[Papers/2611.06206|Loop Before You Leap: What Recurrent Depth Can and Cannot Buy in Data-Limited Pretraining]]
+- 理由：两篇论文都研究循环/权重共享Transformer与堆叠独立层Transformer在匹配计算或参数下的行为差异：前者在ECG分类上做受控机制比较，后者在BabyLM预训练中比较循环深度与加层。二者共享“循环深度与独立层堆叠如何权衡”的核心问题，但任务域与结论不同。
+
+## 2609.21605 → 2611.24576 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2609.21605|Trading Depth for Time in Recurrent Transformers]]
+- 目标：[[Papers/2611.24576|Late Entry in Looped Language Models]]
+- 理由：两文都研究循环语言模型在测试时如何分配有限计算：前者比较额外时间步（思考 token）与更大物理深度，后者比较把有限轮次花在最初 K 轮还是最后 K 轮，核心问题高度一致。
+
+## 2609.21870 → 2609.29755 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2609.21870|Neural Cellular Automata Learn General Features in their Hidden Channels]]
+- 目标：[[Papers/2609.29755|On Growth and Form, and Function: Reusable Regulatory Handles Control Phenotypic Variation]]
+- 理由：两文都研究参数高效NCA的隐藏/调控表示如何被迁移或调制：前者考察隐藏通道状态的可迁移性，后者考察预训练NCA权重空间中低秩调控方向的可迁移性，问题高度一致。
 
 ## 2609.24042 → 2610.18174 · `addresses_same_problem` · 0.83
 
@@ -3050,6 +4982,36 @@
 - 来源：[[Papers/2609.26487|When Recursive Models Finish Computing]]
 - 目标：[[Papers/2610.09876|Think Before You Paint: Recursive Latent Reasoning for Diffusion Models]]
 - 理由：两篇论文都使用 Tiny Recursive Model（TRM）式递归推理器作为核心机制：2609.26487 直接在 TRM 架构上做延长递归与 Jacobian 分析；2610.09876 的 Thinker 明确沿用 TRM 的深度监督递归结构（N_sup 个监督步、每步内 H 次答案更新、L 次隐状态更新）。这是有辨识度的具体机制共享，而非宽泛的“循环”相似。
+
+## 2609.27373 → 2610.14456 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2609.27373|Attention Routing Stabilizes Early: Working-Set Inference for Recurrent Language Models]]
+- 目标：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
+- 理由：两篇论文都研究循环 Transformer 在测试时增加循环深度后的行为与收益边界：WISE 追问后期循环是否仍需全局注意力路由，2610.14456 刻画训练后冻结块在超过训练深度展开时的有限外推窗口。二者共同关注循环深度扩展的有效性与失效条件。
+
+## 2609.28809 → 2610.33288 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2609.28809|Stream Recursion Model (SRM)]]
+- 目标：[[Papers/2610.33288|Tiny Recursive Policy: Recursive Latent Refinement for Visuomotor Control]]
+- 理由：两篇论文都采用“单个共享 Transformer 块在多个潜状态流/槽上反复精炼并跨步携带状态”的具体递归机制：SRM 用流间注意力连接多个流并硬编码 step-function 调用顺序，TRP 用同一共享块在高层/低层潜状态上做嵌套递归精炼并跨控制步携带 carry。二者共享可辨识的递归精炼+持久潜状态机制，且都明确以 HRM/TRM 为对照。
+
+## 2609.33306 → 2611.36567 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2609.33306|LoopTrack: A Simple Baseline for Parameter-Efficient Transformer Tracking]]
+- 目标：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 理由：两篇论文都以“共享 Transformer 块循环执行”作为核心机制：LoopTrack 用共享循环单元 Tθ 循环 K 次执行模板-搜索交互；Loo-P 采用 P 个 Prelude、L 个共享 Core 块重复 R 次的 sandwich 拓扑。二者共享循环权重共享这一具体机制，但分别面向视觉跟踪与通用缩放/超参迁移，问题不同。
+
+## 2609.34218 → 2612.04683 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2609.34218|Loop Dropout: Regularizing Shared Updates in Looped Language Models]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两文都研究循环语言模型中共享循环计算的有效利用：前者关注共享 LoRA 更新在循环深度上的适配偏置，后者关注额外循环收益递减时应如何分配计算，均围绕循环深度与共享参数的有效性。
+
+## 2609.34538 → recycler-hidden-state-recycling · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2609.34538|Shallow Queries, Mature Values: Depth-Asynchronous Self-Speculation for Looped Transformers]]
+- 目标：[[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]
+- 理由：两文都利用循环/递归 Transformer 中已计算出的隐藏状态作为跨步反馈信号来提升后续预测：DAS 让浅层草稿读取全深度前缀 value 表示，Recycler 把上一 token 顶层隐藏状态经适配器加回当前输入。
 
 ## 2609.35748 → universal-speech-transformer · `uses_same_mechanism` · 0.83
 
@@ -3069,11 +5031,53 @@
 - 目标：[[Papers/2610.08830|MoR-MLLM: Mixture of Recursions for Efficient Multimodal Large Language Models]]
 - 理由：LoopSLM 与 MoR-MLLM 都在多模态大模型中复用共享 Transformer 块做循环深度扩展，以增加有效计算而不复制权重；两者都涉及按输入/ token 分配递归深度的设计，机制可辨识。
 
+## 2609.37905 → 2610.34157 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2609.37905|Beyond Interaction Capacity: Estimator Scaling with Recursive Models for CTR Prediction]]
+- 目标：[[Papers/2610.34157|LoopGR: Parameter-Efficient Scaling for Generative Recommendation via Recurrent Depth]]
+- 理由：两篇论文都采用“共享递归参数 + 低秩适配器路由”的参数高效递归机制：RECAP 在共享交互骨干上按递归步施加低秩残差适配器并聚合多条递归路由，LoopGR 通过共享解码器与轻量上下文更新器实现分层循环深度。二者共享“共享递归骨干 + 低秩/轻量适配实现多路径递归”这一具体机制，双方证据明确。
+
 ## 2609.38426 → 2610.10996 · `uses_same_mechanism` · 0.83
 
 - 来源：[[Papers/2609.38426|LoopVL: Recurrent Visual Intelligence]]
 - 目标：[[Papers/2610.10996|Invariant-Measure Reasoners: Stable Representations for Latent Reasoning]]
 - 理由：两篇论文都基于循环块反复更新潜状态、并在多次循环后读取表示进行预测的循环潜推理机制；ImR 针对循环潜状态不收敛时的预测稳定性，LoopVL 的 L/H 循环同样在多次模块调用后由 H 状态送入语言建模头。
+
+## 2609.39892 → 2611.28808 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2609.39892|Shared Weights, Selected Computations: How Looped Transformers Route What Each Loop Does]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两篇论文都研究循环 Transformer 中“每个循环实际执行什么计算”这一机制问题：前者证明权重共享不意味着每循环重复同一操作，进入状态可选择冻结层的转移；后者追踪存储事实在各循环深度何时可读及中间实体表示的因果作用。二者都超越最终输出、分析循环内部状态与中间监督的作用，问题高度一致。
+
+## 2609.39892 → 2612.04683 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2609.39892|Shared Weights, Selected Computations: How Looped Transformers Route What Each Loop Does]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两篇论文都研究权重绑定的循环 Transformer 中循环边界隐状态的处理：2609.39892 在循环边界加入线性映射 J 改变进入冻结共享块的状态以选择不同转移，2612.04683 在最后一轮循环从原始状态与学习到的偏移状态并行运行并门控混合。二者共享“在循环边界对隐状态施加学习到的变换以改变共享块计算”的具体机制。
+
+## 2610.00673 → 2603.19714 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.00673|Closing the Loop: Practical Training Recipes for Looped Language Models]]
+- 目标：[[Papers/2603.19714|LoopRPT: Reinforcement Pre-Training for Looped Language Models]]
+- 理由：两篇论文都针对循环语言模型的训练与推理效率问题：2610.00673 给出从零训练与稠密转循环的实用配方，2603.19714 提出面向循环语言模型的强化预训练框架，均旨在解决循环架构训练成本高、信用分配与早退不稳定等同一核心问题。
+
+## 2610.01926 → 2610.34563 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2610.01926|LAST: Looped Audio Spectrogram Transformer]]
+- 目标：[[Papers/2610.34563|Recursive CLIP: Vision-Language Distillation with Looped Transformer Blocks]]
+- 理由：两者都采用权重共享的循环 Transformer 块在深度方向复用参数以增加有效深度，且都关注循环执行中表示稳定性/迭代区分问题；机制具体且可辨识。
+
+## 2610.04198 → 2611.40542 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2610.04198|ALoDLM: Adaptively Looped Diffusion Language Models]]
+- 目标：[[Papers/2611.40542|Thinking Deeper, Not Longer: Adaptive Looped Latent Reasoning for Video]]
+- 理由：两文都采用“只对少量 token/潜槽反复应用共享循环核心、其余上下文缓存复用”的循环潜精炼机制，并配以学习到的逐 token/逐问题停机策略：ALoDLM 用 ExitGate 与条件 NELBO 学逐 token 退出，VLoop 用 ALDER 学何时停止。
+
+## 2610.05265 → 2612.07682 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.05265|Loopy: Low-Bit Quantization Framework for Looped Language Models]]
+- 目标：[[Papers/2612.07682|Loop2Vec: Depth-Recurrent LLMs as Reasoning Retrievers]]
+- 理由：两篇论文都围绕深度循环 LLM（Ouro、Huginn 等）的循环通道展开：LOOPY 研究循环核心在目标部署深度上的低比特量化表示选择，Loop2Vec 研究预训练循环能否在转换为稠密检索器后继续承担推理计算。二者共享“循环深度是循环 LLM 的关键变量、需在部署/转换后保留其作用”的研究问题，但方法路径不同。
 
 ## 2610.06949 → universal-speech-transformer · `extends` · 0.83
 
@@ -3081,11 +5085,29 @@
 - 目标：[[Papers/universal-speech-transformer|Universal Speech Transformer]]
 - 理由：AdaLoop 在音频语言模型中引入自适应深度循环精炼，其设计动机直接来自 ACT/Universal Transformer 路线，并在相关工作中引用该路线；Universal Speech Transformer 则是将 Universal Transformer 与 ACT 引入语音识别的早期工作。AdaLoop 将自适应深度从语音识别扩展到通用音频语言模型，属于对前作思路的沿用与扩展。
 
+## 2610.07940 → 2612.04683 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.07940|Hybrid Latent Attention for Looped Language Models]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两篇论文都针对循环语言模型随循环次数增加带来的效率/收益问题：HLA 处理每循环各自缓存 KV 导致缓存随循环数倍增的问题，分支混合论文处理每增加一轮循环收益递减、额外计算应串行加深还是并行加宽的问题。二者共同聚焦循环语言模型深度扩展的成本与收益权衡。
+
+## 2610.10623 → 2612.03418 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.10623|Recurrent Self-Improvement: Dynamic Cross-Loop On-Policy Distillation for Looped Language Models]]
+- 目标：[[Papers/2612.03418|LoopD: Diffusion Drafting for Looped Language Models]]
+- 理由：两篇论文都针对循环语言模型的后训练与推理效率问题：前者用终端循环作为教师对中间循环做蒸馏，后者用浅层循环做扩散草稿以加速解码，研究问题高度一致。
+
 ## 2610.10625 → 2610.22796 · `addresses_same_problem` · 0.83
 
 - 来源：[[Papers/2610.10625|Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models]]
 - 目标：[[Papers/2610.22796|Causal Latent Workspaces for Looped Transformers]]
 - 理由：两篇论文都研究循环 Transformer 在多个循环深度上的行为与利用：SafeBridge 关注跨循环深度的安全一致性并施加深度特定调制/桥接，Causal Latent Workspaces 关注共享深度细化中轮次间的信息交换并引入因果潜工作区。二者共享“循环深度内部状态如何跨轮次组织与调制”这一研究问题，但目标（安全对齐 vs 语言建模困惑度）不同，故为同一问题域而非同一具体问题。
+
+## 2610.10996 → 2610.33288 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2610.10996|Invariant-Measure Reasoners: Stable Representations for Latent Reasoning]]
+- 目标：[[Papers/2610.33288|Tiny Recursive Policy: Recursive Latent Refinement for Visuomotor Control]]
+- 理由：两篇论文都采用“固定共享循环块反复更新潜状态、并在有限深度内对多次迭代结果做聚合/精炼”的具体机制：ImR 用循环块 f_x 迭代潜状态并以经验测度平均预测头输出；TRP 用同一共享 Transformer 块 Uθ 递归精炼高/低层潜状态并跨步携带。二者共享权重共享递归精炼这一有辨识度的机制。
 
 ## 2610.14594 → 2610.22075 · `uses_same_mechanism` · 0.83
 
@@ -3105,11 +5127,281 @@
 - 目标：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
 - 理由：两篇论文都采用“共享隐藏层递归 + 逐 token/逐顶点动态深度分配”的具体机制：2610.18649 用共享消息传递块做嵌套循环，并为每个顶点产生停机 logit 决定计算深度；Edge-RecViT 用 head/shared hidden/tail 三组参数、token 在共享 hidden 中按 EARR 预测深度迭代。二者共享“参数共享的递归块 + 细粒度动态深度”这一辨识度较高的机制组合。
 
+## 2610.21594 → recycler-hidden-state-recycling · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2610.21594|LoopAhead: Speculating Ahead for Faster Decoding in Looped Language Models]]
+- 目标：[[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]
+- 理由：两篇论文都利用循环/递归Transformer的早期或上一隐藏状态作为额外信息源来改进解码：LoopAhead从早期循环状态预测未来token，Recycler把上一token顶层隐藏状态经轻量适配器回收到当前输入。
+
+## 2610.24135 → 2410.01405 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.24135|Inside the Loop: A Mechanistic Study of Weight-Tied Transformers on Depth-Bound Algorithmic Tasks]]
+- 目标：[[Papers/2410.01405|On Expressive Power of Looped Transformers: Theoretical Analysis and Enhancement via Timestep Encoding]]
+- 理由：两篇论文都研究循环 Transformer 的迭代计算本质：2410.01405 从逼近率角度分析循环架构的表达能力与局限，2610.24135 在受控任务上检验循环迭代是否形成可解码的迭代算法而非模拟深堆叠，共同聚焦循环 Transformer 每次迭代在计算什么。
+
+## 2610.25998 → 2610.40325 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.25998|Internalizing Chain-of-thought into Looped Transformers]]
+- 目标：[[Papers/2610.40325|How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference]]
+- 理由：两文都研究循环Transformer中循环深度与计算/上下文开销的权衡：前者分析每迭代独立KV缓存下折叠CoT的复杂度，后者系统比较不同循环设计在不同预算下的收益。
+
+## 2610.31633 → 2612.03907 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.31633|BeNice! Closing Looping's Inference-Memory Gap via KV-Sharing]]
+- 目标：[[Papers/2612.03907|Recurloop Transformer: Superposition Across Depth and Tokens]]
+- 理由：两文都针对循环语言模型推理时的KV缓存开销问题：前者研究跨循环KV共享的机制与训练方法，后者研究垂直深度循环与水平跨token循环统一时的KV缓存与解码效率。
+
+## 2610.31943 → 2609.19521 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.31943|Agreement rather than normalisation keeps depth reusable in looped language models]]
+- 目标：[[Papers/2609.19521|LSTM-UT and Recurrent-Depth Transformers on Cellular Automata]]
+- 理由：两篇都研究循环深度 Transformer 在训练深度之外的外推能力：2609.19521 比较 BUT/CoTFormer 并提出 LSTM-UT 以改善深度外推与延迟回忆；2610.31943 追问循环语言模型深度复用依赖循环边界归一化还是训练-推理拓扑一致。问题高度一致。
+
+## 2610.31943 → 2611.28808 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.31943|Agreement rather than normalisation keeps depth reusable in looped language models]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两篇论文都研究循环语言模型在推理过程中循环深度如何影响状态/读出行为：一篇追问循环边界归一化与训练-推理拓扑一致性对深度复用的作用，另一篇研究存储事实在循环深度上何时变得可读。二者都聚焦循环深度上的中间状态与读出动态，问题高度相关。
+
+## 2610.32492 → 2612.15928 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.32492|Accordion: Elastic-Depth Inference via Fixed-Prefix Layer Looping]]
+- 目标：[[Papers/2612.15928|LoopBit: Low-Bit Looped LLMs Whose Loops Learn to Refine]]
+- 理由：两文都研究循环 Transformer 在固定参数下通过重复层扩展有效深度以提升推理能力，并都关注循环深度与性能/预算之间的权衡，研究问题高度一致。
+
+## 2610.33517 → 2610.34436 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.33517|One Model, Two Paths: Balancing Single-Pass and Looped Performance in Language Models]]
+- 目标：[[Papers/2610.34436|Prefix Keys and Values Matter Late: RIPE Caching for Self-Speculative Decoding in Looped Language Models]]
+- 理由：两篇论文都研究循环语言模型中共享权重/循环平面带来的质量与效率权衡：前者关注单次前向与循环路径共享权重时的质量保持，后者关注循环 KV 平面共享的代价与修复。
+
+## 2610.34157 → 2611.41903 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2610.34157|LoopGR: Parameter-Efficient Scaling for Generative Recommendation via Recurrent Depth]]
+- 目标：[[Papers/2611.41903|LoopCA: Joint Embodied 4D World Modeling with Looped Computation and Aligned Camera-Action Control]]
+- 理由：两篇论文都采用“共享核心块循环 + 多出口/分层循环”的具体机制：LoopGR 用共享解码器与轻量上下文更新器构成分层循环深度，LoopCA 把骨干拆为固定 pre、共享 core 与 post 并重复 core 且对每个出口监督。二者共享可辨识的循环共享核心与多出口计算机制，但应用领域不同。
+
+## 2610.37833 → 2611.25210 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2610.37833|Depth through Recurrence: Towards Ultra-Efficient On-Device ASR]]
+- 目标：[[Papers/2611.25210|Recurrent Vision Language Models Solve the Shell Game]]
+- 理由：两文都采用权重共享的循环块/递归计算来替代固定深度堆叠：Edge-ASR 用少量共享 Conformer 块循环组合近似深层编码器，RecurrentVLM 在注意力层内按帧组递归重算自身输出的 KV。共享“权重共享循环块”这一具体机制，但任务与递归轴不同。
+
+## 2610.40325 → 2605.18797 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.40325|How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference]]
+- 目标：[[Papers/2605.18797|Simply Stabilizing the Loop via Fully Looped Transformer]]
+- 理由：两文都系统研究循环 Transformer 的循环收益与稳定性：FLT 诊断高循环次数下的梯度振荡与残差爆炸并提出稳定化修改，2610.40325 则考察循环收益的饱和、反转与不稳定并改进并行循环设计，问题高度一致。
+
+## 2610.40325 → 2611.06206 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2610.40325|How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference]]
+- 目标：[[Papers/2611.06206|Loop Before You Leap: What Recurrent Depth Can and Cannot Buy in Data-Limited Pretraining]]
+- 理由：两文都在固定预算下比较“循环复用共享权重”与“增加独立权重深度”的取舍：前者系统比较全栈/中段循环与加倍深度在参数与训练 FLOPs 约束下的收益，后者在固定词预算与匹配推理计算下比较循环模型与 24/48 层标准模型。研究问题高度一致。
+
+## 2611.07736 → 2612.09152 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2611.07736|Extending Reasoning in Typed Decision Models via Looping]]
+- 目标：[[Papers/2612.09152|LoopHR: Efficient High-Resolution Image Generation via Detail-Aware Loop Allocation]]
+- 理由：两篇论文都采用“在预训练/冻结主干上对中间块做权重共享循环、并按输入自适应分配循环次数”的具体机制：RELOAD 循环中间块 G 并用请求级控制器选 1–4 次循环；LoopHR 复用 Looped-DiT 的共享中层块循环，并按窗口内容（收敛分数）分配 L_min–L_max 次循环。
+
+## 2611.11275 → 2611.29704 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2611.11275|WiFo-R: Wireless Foundation Model with Recurrent Channel Representation]]
+- 目标：[[Papers/2611.29704|Loop-Count Schedules in Looped Transformers: An Empirical Study]]
+- 理由：两文都采用参数共享的循环 Transformer 骨干，通过重复应用共享块并在不同循环深度提供多个工作点/容量；2611.11275 用循环深度提供多种潜表示容量，2611.29704 用循环次数调度与门控控制共享块的重复应用。共享的具体机制是参数共享的深度方向循环复用。
+
+## 2611.16265 → 2610.24135 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.16265|Rectified Looped Transformer]]
+- 目标：[[Papers/2610.24135|Inside the Loop: A Mechanistic Study of Weight-Tied Transformers on Depth-Bound Algorithmic Tasks]]
+- 理由：两文都聚焦循环Transformer的迭代计算行为：前者研究循环反馈导致的状态尺度增长与扰动放大并改进反馈规则，后者研究循环迭代实际计算什么、是否形成可解码的中间状态；问题高度相关但侧重不同。
+
+## 2611.18113 → 2612.10823 · `shares_bottleneck` · 0.83
+
+- 来源：[[Papers/2611.18113|Folding Language Models into Themselves]]
+- 目标：[[Papers/2612.10823|TinyLoop: Selective Block Looping Makes Parameter-Efficient DiTs]]
+- 理由：两篇论文都处理“共享块循环时如何为不同循环步骤/保留块分配不同行为或执行次数”的问题：Concertina 指出已有权重共享方法用对所有 token 相同的固定更新适配共享块，TinyLoop 指出循环 Transformer 研究关注如何训练共享块重复执行、而非在剪枝后保留块之间分配执行次数。二者共享“循环步骤缺乏差异化适配/分配”的具体瓶颈，但任务域不同（LLM 蒸馏 vs DiT 压缩），故不判为 addresses_same_problem。
+
+## 2611.19827 → 2610.30824 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.19827|When Does Reusing Layers Help Multimodal Embeddings?]]
+- 目标：[[Papers/2610.30824|Loop to Look Better: Learning Adaptive Depth for Question-Guided Perception in Vision-Language Models]]
+- 理由：两文都追问循环/额外视觉计算是否真正带来收益：LoopLook 研究问题条件化视觉循环能否补足证据获取瓶颈，另一文则检验循环层在通用嵌入中是否真正提升检索，问题高度相关。
+
+## 2611.21921 → 2612.04683 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2611.21921|Latent Fact Composition under Next-Token Training]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两文都在循环 Transformer 的最后一轮循环上做并行分支/多起点处理：前者用槽流把第一循环的桥实体 embedding 传入第二循环，后者让最后一轮循环从原始状态与学习偏移状态并行运行并门控混合；共享“循环末段多路径并行+门控/槽传递”的具体机制。
+
+## 2611.25210 → 2606.18023 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.25210|Recurrent Vision Language Models Solve the Shell Game]]
+- 目标：[[Papers/2606.18023|LoopCoder-v2: Only Loop Once for Efficient Test-Time Computation Scaling]]
+- 理由：两篇论文都关注循环/递归 Transformer 中循环次数与计算深度如何影响性能：2606.18023 研究并行循环 Transformer 的最佳循环数及收益-成本权衡；2611.25210 指出固定深度 VLM 每个 token 状态转移次数有限，通过按帧组递归增加时间方向状态转移。二者共享“循环深度/次数是核心设计变量”的研究问题。
+
+## 2611.25369 → 2612.02451 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.25369|Fold the Loop: Decoding-Time KV Memory for Looped Vision-Language Models]]
+- 目标：[[Papers/2612.02451|Let the Loop Decide: Training-Free Loop-Guided Caching for Looped Diffusion Transformers]]
+- 理由：两篇论文都针对循环 Transformer 的推理效率瓶颈提出免训练缓存方法：前者压缩循环轴上的视觉 KV 缓存，后者在 Looped-DiT 上做免训练步级缓存，均以不改变模型、不重新训练为前提。
+
+## 2611.25595 → 2612.12494 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2611.25595|LoopedWAM: Looped World Action Models for Elastic Inference]]
+- 目标：[[Papers/2612.12494|Looped Foundation Transformer for Video Geometry]]
+- 理由：两篇论文都采用“prelude–共享循环 core–coda”的权重共享循环 Transformer 结构，并让同一组共享块在多次迭代中重复执行以增加有效深度而不增加参数。LoopedWAM 明确以 3 块 prelude、6 块共享 core、3 块 coda 循环执行；LoFT 也以两个各自跨迭代共享权重的循环 Transformer 块重复执行。
+
+## 2611.27610 → 2607.11116 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.27610|Circular Predictive Coding Unlocks Effective Depth]]
+- 目标：[[Papers/2607.11116|The Equilibrium Is the Initialization: Lazy Identity Collapse in Physics-Structured Deep Equilibrium Reasoning]]
+- 理由：两文都关注深度均衡/隐式迭代模型是否真正进行有效计算：前者证明环形预测编码网络的零能量平衡态等价于DEQ固定点并可用平衡传播训练；后者通过受控实验揭示带学习初始化的DEQ发生惰性恒等坍缩、求解退化为复制初始状态。二者共同追问隐式迭代计算的有效性与固定点性质。
+
+## 2611.28575 → 2611.32067 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2611.28575|LoopSight: Looped Vision Transformers with Gated Prediction Memory]]
+- 目标：[[Papers/2611.32067|LoopDVR: Looped Transformer for Efficient Dense Visual Recognition]]
+- 理由：两篇论文都采用循环 Transformer 的共享核心/权重复用机制，并引入深度特定的轻量适配或门控来保留层间差异；LoopSight 的共享核心与 LoopDVR 的循环骨干共享属于可辨识的具体机制。
+
+## 2611.29171 → 2612.04683 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.29171|What Makes Recurrence Generalize Across Lengths?]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两篇论文都研究循环 Transformer 在训练范围之外继续增加循环计算时的泛化/收益问题：前者考察循环深度外推在状态追踪任务上的边界，后者考察额外循环收益递减时是否应改为分支更宽，核心问题都是循环计算的可扩展性。
+
+## 2611.29462 → 2611.33722 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2611.29462|MoR4Rec: Mixture-of-Recursion for Sequential Recommendation]]
+- 目标：[[Papers/2611.33722|Practice Makes Fluent: Learning to Use Earlier Predictions in Looped Models]]
+- 理由：两文都在共享 Transformer 块的循环架构上使用学习到的门控/路由器为不同输入分配递归深度，并配合 KV 复用或缓存；机制具体一致（token 级动态递归深度+门控），但任务域不同。
+
+## 2611.29704 → 2611.39477 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.29704|Loop-Count Schedules in Looped Transformers: An Empirical Study]]
+- 目标：[[Papers/2611.39477|MoTA: Moment-Tilted Attention for Looped Transformers]]
+- 理由：两篇都研究循环 Transformer 的循环次数/循环计算如何影响训练与推理表现：2611.29704 研究训练时循环次数采样下界对门控与收敛的影响，MoTA 研究如何让一轮注意力读取显式引导下一轮读取以改善循环计算效果。二者共享“循环 Transformer 中循环计算如何被有效利用”的问题，但一个关注循环次数调度、一个关注跨循环注意力目标。
+
+## 2611.30205 → 2611.25369 · `shares_bottleneck` · 0.83
+
+- 来源：[[Papers/2611.30205|PackLoop: Row-Packed Self-Speculative Decoding for Looped Language Models under Concurrency]]
+- 目标：[[Papers/2611.25369|Fold the Loop: Decoding-Time KV Memory for Looped Vision-Language Models]]
+- 理由：两文都指出循环语言模型解码时每循环重复读取 KV 状态是核心瓶颈：FoldCache 通过折叠循环轴视觉 KV 降低缓存，PackLoop 通过行打包减少每 token 的 KV 读取行数。
+
+## 2611.30844 → 2611.36567 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.30844|DyLoMo-DiT: Dynamic Looped Mixture-of-Experts Diffusion Transformers]]
+- 目标：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 理由：两篇论文都研究循环 Transformer 在匹配参数/计算预算下的有效训练与扩展：DyLoMo-DiT 通过权重共享循环与稀疏专家解耦参数、计算与深度；Loo-P 通过结构化残差与超参数迁移使循环 Transformer 在匹配计算下保持有效学习率。二者共享“循环 Transformer 如何在匹配计算下有效扩展”的问题。
+
+## 2611.31094 → 2611.03526 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.31094|Unlocking the Power of Loops in Pretrained LLMs with Loop Residuals]]
+- 目标：[[Papers/2611.03526|Library of Layers (LoL): Adaptively Ordering Transformer Layers at Runtime]]
+- 理由：两篇论文都针对循环 Transformer 中早期循环输出被压缩进狭窄残差通路、限制后续循环利用信息的问题，分别提出循环感知键/残差窗口与动态层库路由来改善跨循环信息流。
+
+## 2611.32067 → 2612.10823 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2611.32067|LoopDVR: Looped Transformer for Efficient Dense Visual Recognition]]
+- 目标：[[Papers/2612.10823|TinyLoop: Selective Block Looping Makes Parameter-Efficient DiTs]]
+- 理由：两篇论文都采用“分组后组内共享 Transformer 块权重、以轻量深度特定变换/循环索引区分各次执行”的具体机制：LoopDVR 用表示相似度分组、组末层初始化与逐层 Loop Adapter，TinyLoop 用分组深度剪枝、保留块循环与循环索引嵌入，机制具有可辨识的具体共性。
+
+## 2611.33468 → 2202.05826 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2611.33468|Learning from Recurrence: Internalizing Depth-Induced Preferences in Looped Language Models]]
+- 目标：[[Papers/2202.05826|End-to-end Algorithm Synthesis with Recurrent Networks: Extrapolation without Overthinking]]
+- 理由：两篇论文都围绕“权重共享循环网络在测试时增加迭代次数”的机制展开：前者用更深循环执行产生的偏好作为监督写回共享循环核心，后者用 recall 架构与渐进损失使循环网络在测试时可迭代数千次而不退化。双方证据均明确涉及共享循环块与迭代深度扩展。
+
+## 2611.33722 → 2610.30128 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.33722|Practice Makes Fluent: Learning to Use Earlier Predictions in Looped Models]]
+- 目标：[[Papers/2610.30128|Think Harder Where It Matters: Item-Level Adaptive Recursion for Sequential Recommendation]]
+- 理由：两篇论文都研究循环/共享权重模型中的自适应深度与早退问题：LoopRec 用物品级门控决定递归深度，FLUENT 用退出门控学习何时停止循环，问题高度一致。
+
+## 2611.36567 → 2612.02451 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 目标：[[Papers/2612.02451|Let the Loop Decide: Training-Free Loop-Guided Caching for Looped Diffusion Transformers]]
+- 理由：两篇论文都关注循环 Transformer/循环 DiT 在固定参数下通过重复共享块增加计算深度所带来的训练与推理效率问题：Loo-P 研究循环次数与唯一深度变化时的有效学习率与超参数迁移，LoopCache 研究循环 DiT 采样时每步重复运行共享块导致的推理缓慢，并利用循环更新信号自适应缓存。
+
+## 2611.36567 → 2612.11715 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 目标：[[Papers/2612.11715|LoopViM: Looped Visual Memory Transformer]]
+- 理由：两文都采用 sandwich 拓扑（Prelude–共享 Core 重复 R 次–Coda）并在循环核心内做残差/状态分配设计：Loo-P 用模块级与访问级残差系数调节每次访问的残差更新，LoopViM 在共享循环视觉核心内维护持续工作记忆并做 Gather/Broadcast 交换。共享的是具体的 sandwich 循环核心机制。
+
+## 2611.37814 → 2612.15928 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.37814|Rectifying Latent Dynamics inside Looped Transformers]]
+- 目标：[[Papers/2612.15928|LoopBit: Low-Bit Looped LLMs Whose Loops Learn to Refine]]
+- 理由：两篇论文都关注循环Transformer在测试时增加循环深度时的稳定性与深度外推问题：RLD分析过度思考与后期漂移并稳定高循环深度，LoopBit则处理低比特循环模型在深层循环下门控关闭、推理崩溃的问题。
+
+## 2611.38227 → 2612.11435 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.38227|LoopVGGT: Training-Free Looped Vision Geometry Transformers]]
+- 目标：[[Papers/2612.11435|Latent Depth Recursion Reveals Post-Training Dynamics in Multimodal LLMs]]
+- 理由：两篇论文都研究冻结预训练模型上的免训练循环/递归推理是否有效：LoopVGGT 在冻结多视图几何模型上于推理时引入循环并取得提升；2612.11435 则检验免训练循环方法在完整后训练流程后是否仍保留递归预算，并发现其增益可能消失。二者围绕同一问题——免训练循环推理在已训练模型上的有效性与边界——形成直接对话。
+
+## 2611.40542 → 2612.17080 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2611.40542|Thinking Deeper, Not Longer: Adaptive Looped Latent Reasoning for Video]]
+- 目标：[[Papers/2612.17080|LoopExit: Prefill Early Exit with Cache Sharing for Looped Transformers]]
+- 理由：两篇论文都关注循环 Transformer 在推理阶段的计算分配问题：2611.40542 通过只循环问题 token 与潜槽并学习何时停止来降低循环推理成本；2612.17080 通过 prefill 中途退出、仅让末尾 token 进入剩余 Core 轮次来削减 prefill 计算与持久 KV。二者都针对循环深度带来的推理开销并设计选择性/提前退出机制。
+
+## 2612.04683 → 2608.04879 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 目标：[[Papers/2608.04879|Training Crossroads for Recurrent Vision Transformers: Recurrence, Neural ODEs, and Deep Supervision]]
+- 理由：两篇论文都研究循环 Transformer 中“额外计算应如何花费”的问题：2608.04879 在固定单块循环 ViT 上比较循环深度与独立参数化深度在匹配 FLOPs/参数内存下的权衡；2612.04683 在循环语言模型中比较“继续循环更深”与“分支更宽”在等 FLOPs 下的效果。二者共享“循环深度 vs 其他计算扩展方式的权衡”这一核心问题，双方均有明确问题陈述证据。
+
+## 2612.08401 → 2612.12889 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2612.08401|Unleashing the Intuition Potential of Looped Reasoning Models with Memory-Based Steering]]
+- 目标：[[Papers/2612.12889|Depth Is Not Enough: Compositional Generalization in Looped Transformers]]
+- 理由：两篇论文都研究循环推理模型在迭代计算中的失败与改进：push 针对失败尝试停滞在错误答案/不动点的问题，2612.12889 针对循环 Transformer 在需推断操作数位置时无法外推的问题；二者共享“循环迭代计算为何失败、如何诊断与修复”的研究问题。
+
+## 2612.12434 → 2612.17080 · `addresses_same_problem` · 0.83
+
+- 来源：[[Papers/2612.12434|RiboLoop: A parameter-efficient and interpretable RNA foundation Model]]
+- 目标：[[Papers/2612.17080|LoopExit: Prefill Early Exit with Cache Sharing for Looped Transformers]]
+- 理由：两篇论文都研究循环 Transformer 的计算效率与参数共享问题：RiboLoop 通过共享层循环提升计算深度并追踪迭代精化，LoopExit 通过 prefill 中途退出减少循环轮次的计算与 KV 开销。二者共同关注循环 Transformer 中重复计算的组织与效率。
+
+## 2612.14915 → recycler-hidden-state-recycling · `alternative_to` · 0.83
+
+- 来源：[[Papers/2612.14915|Scaling Latent Width: Dynamic-Width Looped Transformers for Non-Monotonic Constraint Satisfaction]]
+- 目标：[[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]
+- 理由：两者都试图在不增加参数的情况下扩展潜空间计算：DWLB 在单次预测内沿宽度轴并行维护多个隔离假设槽，Recycler 则跨解码步回收上一 token 的隐藏状态；二者是扩展潜空间计算的不同替代路线。
+
+## 2612.15632 → 2612.16395 · `uses_same_mechanism` · 0.83
+
+- 来源：[[Papers/2612.15632|When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers]]
+- 目标：[[Papers/2612.16395|Thinking is Talking: Looped Transformers Natively Support Latent Communication]]
+- 理由：两篇论文都利用标准全因果循环 Transformer 的共享循环接口与连续隐状态：Wait-CS 通过保持/收缩等待状态使循环可外推，NLC 则直接复用同一循环接口在实例间传递隐状态。二者共享“循环接口作为可复用状态通道”的具体机制。
+
+## 2106.04279 → 2611.25210 · `uses_same_mechanism` · 0.82
+
+- 来源：[[Papers/2106.04279|Staircase Attention for Recurrent Processing of Sequences]]
+- 目标：[[Papers/2611.25210|Recurrent Vision Language Models Solve the Shell Game]]
+- 理由：两篇论文都采用“在注意力层内对自身输出递归重算键值/隐藏状态”的具体机制：Staircase/Ladder通过共享权重Transformer core对token递归处理N步并缓存隐藏状态；RecurrentVLM明确受Recurrent Transformer启发，在每层用自身输出经同一投影重算键值形成递归KV缓存。二者共享有辨识度的递归KV/状态重算机制，但应用域不同（语言建模 vs 视频状态追踪）。
+
+## 2402.01107 → 2609.39892 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2402.01107|Simulation of Graph Algorithms with Looped Transformers]]
+- 目标：[[Papers/2609.39892|Shared Weights, Selected Computations: How Looped Transformers Route What Each Loop Does]]
+- 理由：两文都研究循环 Transformer 的共享层在多次循环中实际执行何种计算：前者构造性证明固定权重循环 Transformer 可逐步模拟图算法，后者检验每个循环是否重复同一计算及状态如何选择冻结层的转移。
+
 ## 2405.16039 → 2603.04971 · `predecessor_of` · 0.82
 
 - 来源：[[Papers/2405.16039|MoEUT: Mixture-of-Experts Universal Transformers]]
 - 目标：[[Papers/2603.04971|Mixture of Universal Experts: Scaling Virtual Width via Depth-Width Transformation]]
 - 理由：2405.16039 提出 MoEUT，通过 MoE 和层分组实现共享层 Transformer 的高效训练；2603.04971 提出 MOUE，通过跨层复用专家池扩展 MoE 容量。后者引用了前者作为相关工作，并在此基础上进一步探索了跨层专家复用。
+
+## 2409.15647 → 2609.34488 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2409.15647|Looped Transformers for Length Generalization]]
+- 目标：[[Papers/2609.34488|FlexLoop: Depth-Elastic Looped Policies for Adaptive Test-Time Computation in Deep RL]]
+- 理由：两篇论文都研究循环 Transformer 的深度自适应能力：前者通过步数依赖训练与自适应推理实现长度泛化，后者发现循环 RL 策略存在深度特化并提出深度弹性后训练，核心问题都是循环深度能否按需变化并保持可靠性能。
 
 ## 2502.07827 → 2511.07384 · `uses_same_mechanism` · 0.82
 
@@ -3128,6 +5420,18 @@
 - 来源：[[Papers/2507.10524|Mixture-of-Recursions: Learning Dynamic Recursive Depths for Adaptive Token-Level Computation]]
 - 目标：[[Papers/2606.18208|Looped World Models]]
 - 理由：两篇论文都采用“共享层栈递归 + 轻量路由器/退出门实现token级或转移级自适应深度”的具体机制：MoR用轻量路由器为每个token分配递归深度，LoopWM用轻量退出门按转移复杂度决定循环深度。机制具体且一致。
+
+## 2511.07384 → towards-looped-models-done-right-part-ii · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2511.07384|Teaching Pretrained Language Models to Think Deeper with Retrofitted Recurrence]]
+- 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
+- 理由：两篇论文都研究深度循环语言模型的训练与推理成本问题：前者通过循环改造、循环次数课程与数据课程降低训练成本并利用测试时计算，后者研究不动点假设下截断反传、终端KV共享等削减随循环深度增长的成本，问题高度相关。
+
+## 2602.10520 → 2609.34218 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2602.10520|Prioritize the Process, Not Just the Outcome: Rewarding Latent Thought Trajectories Improves Reasoning in Looped Language Models]]
+- 目标：[[Papers/2609.34218|Loop Dropout: Regularizing Shared Updates in Looped Language Models]]
+- 理由：两篇论文都针对循环语言模型（Ouro 等）中“共享更新/奖励在循环深度上分配不均”的问题：2602.10520 指出标准 GRPO 只奖励最终潜在状态，与多步循环计算不匹配，提出轨迹级信用分配；2609.34218 发现标准 LoRA 更新偏向后期循环位置，提出循环级掩码与重缩放。二者都研究循环深度上的信用/适配分配失衡。
 
 ## 2603.01914 → 2605.11011 · `addresses_same_problem` · 0.82
 
@@ -3182,6 +5486,12 @@
 - 来源：[[Papers/2605.16343|LoopQ: Quantization for Recursive Transformers]]
 - 目标：[[Papers/2610.22796|Causal Latent Workspaces for Looped Transformers]]
 - 理由：两篇论文都研究循环 Transformer 的共享块复用机制：前者研究循环语言模型在低比特量化下的退化与恢复，后者研究循环 Transformer 中共享深度细化之间的信息通路设计。二者均以“共享块循环复用”为研究对象，但具体问题（量化 vs 架构）不同，属于同一问题域下的不同侧面。
+
+## 2605.16343 → 2610.24135 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2605.16343|LoopQ: Quantization for Recursive Transformers]]
+- 目标：[[Papers/2610.24135|Inside the Loop: A Mechanistic Study of Weight-Tied Transformers on Depth-Bound Algorithmic Tasks]]
+- 理由：两篇论文都研究循环 Transformer 中“共享块被反复迭代时内部状态/计算如何演化”的问题：LoopQ 研究递归块复用下循环间激活分布变化与状态复用导致的量化误差累积，后者研究每次迭代实际计算什么、是否形成可解码的逐迭代中间状态。二者都聚焦循环迭代内部状态轨迹这一具体问题。
 
 ## 2605.17811 → 2606.00605 · `uses_same_mechanism` · 0.82
 
@@ -3297,6 +5607,12 @@
 - 目标：[[Papers/polymorphic-universal-transformer|Polymorphic Universal Transformer]]
 - 理由：两篇论文都在冻结或共享的 Transformer 骨干上通过循环/递归精炼状态，并引入门控或路由控制每步更新：CoReLoop 用 UpdateGate 混合端点、循环专用 LoRA 精炼；PUT 用条件稀疏子空间与深度稀疏调度在共享参数下逐步改变功能，共享“循环精炼 + 门控/路由”的具体机制。
 
+## 2609.21870 → 2611.14947 · `uses_same_mechanism` · 0.82
+
+- 来源：[[Papers/2609.21870|Neural Cellular Automata Learn General Features in their Hidden Channels]]
+- 目标：[[Papers/2611.14947|One Block Is Enough: LoopMR for Accelerated MRI Reconstruction]]
+- 理由：两篇论文都采用跨迭代/跨发育步的隐藏状态注入或潜变量传递来复用共享计算：NCA 注入教师隐藏通道，LoopMR 在共享 Restormer 块间传递潜变量图像。
+
 ## 2609.24042 → 2609.35274 · `addresses_same_problem` · 0.82
 
 - 来源：[[Papers/2609.24042|Q-DEQ: Discrete Solving and Quantization for Deep Equilibrium Models in Time Series Forecasting under Edge Deployment Coding Constraints]]
@@ -3314,6 +5630,18 @@
 - 来源：[[Papers/2609.27032|LexLattice: Multilingual Extractive Summarization via Neural Cellular Automata on Document Hierarchies]]
 - 目标：[[Papers/2610.22075|Retrofitting Recurrent Vision-Language Models from Pretrained Backbones]]
 - 理由：两篇论文都采用“共享权重的小型循环/递归模块反复精炼隐状态”这一具体机制：LexLattice 用 8 步共享局部更新的二维 NCA 整合器；RR-VLM 用共享递归块加线性适配器循环执行。两者都强调以极少参数通过迭代获得额外计算深度，机制辨识度足够。
+
+## 2609.28809 → 2609.34585 · `uses_same_mechanism` · 0.82
+
+- 来源：[[Papers/2609.28809|Stream Recursion Model (SRM)]]
+- 目标：[[Papers/2609.34585|Compute Time Scaling with Recursive Models for Combinatorial Optimization]]
+- 理由：SRM 与 TRM4CO 都基于 HRM/TRM 的多流/递归潜状态架构：SRM 用流间注意力替代简单相加，TRM4CO 用 TRM 的权重共享递归块迭代潜状态。二者共享“多流/递归潜状态迭代”的具体机制。
+
+## 2609.34218 → 2609.25778 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2609.34218|Loop Dropout: Regularizing Shared Updates in Looped Language Models]]
+- 目标：[[Papers/2609.25778|Statistical Gains from Looped Estimation under Parameter Budgets]]
+- 理由：两篇都围绕循环/共享参数结构的有效性问题：2609.25778 在共同参数预算下比较循环共享与非共享表示的统计风险，2609.34218 发现循环语言模型中共享 LoRA 更新存在后期循环偏置并提出训练规则使共享更新在整个循环中有效；同属循环共享结构的适配/有效性问题。
 
 ## 2609.35748 → edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion · `uses_same_mechanism` · 0.82
 
@@ -3333,6 +5661,12 @@
 - 目标：[[Papers/2610.22075|Retrofitting Recurrent Vision-Language Models from Pretrained Backbones]]
 - 理由：两篇论文都研究视觉-语言模型中的迭代/循环计算：MEQ 用耦合不动点迭代反复精炼两模态表示，RR-VLM 用循环层块增加 VLM 的有效深度；二者都关注“单次前馈融合/固定深度不足、需要迭代计算”这一核心问题。
 
+## 2610.02741 → 2611.28808 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2610.02741|On the Chain-of-Thought Monitorability of Looped Language Models]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两篇论文都研究循环 Transformer 中随循环深度变化的中间表示可读性/可监控性，并都通过改变循环深度来考察额外隐式计算对可读信息的影响。
+
 ## 2610.10625 → 2610.19975 · `addresses_same_problem` · 0.82
 
 - 来源：[[Papers/2610.10625|Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models]]
@@ -3344,6 +5678,18 @@
 - 来源：[[Papers/2610.10625|Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models]]
 - 目标：[[Papers/2610.22075|Retrofitting Recurrent Vision-Language Models from Pretrained Backbones]]
 - 理由：两篇论文都围绕循环 Transformer 的循环深度展开：SafeBridge 研究跨循环深度的安全对齐，RR-VLM 研究对预训练 VLM 剪枝后安装循环深度以复用权重。二者共享“循环深度模型如何改造/对齐”的问题域，但具体问题（安全 vs 参数效率）不同，属同一主题下的相关问题而非同一具体问题。
+
+## 2610.14252 → 2610.31633 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2610.14252|Adaptive-Depth Is a Finishing Stage]]
+- 目标：[[Papers/2610.31633|BeNice! Closing Looping's Inference-Memory Gap via KV-Sharing]]
+- 理由：两篇论文都研究循环语言模型（middle-looped架构）的训练与推理效率问题：2610.14252关注跨深度训练代价高、如何用固定优先训练压缩自适应深度训练；2610.31633关注循环推理时KV-cache随循环次数线性增长、如何通过随机深度预训练与BeNice!后训练实现KV-shareability。二者同属循环语言模型效率优化问题，但具体目标不同（训练算力 vs 推理内存），故取addresses_same_problem。
+
+## 2610.14594 → 2611.19827 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2610.14594|SpikCTU: A Compact Spiking Network with Adaptive Recurrent Computation for Speech Command Recognition]]
+- 目标：[[Papers/2611.19827|When Does Reusing Layers Help Multimodal Embeddings?]]
+- 理由：两篇论文都研究循环/迭代计算是否真正带来收益以及如何控制循环深度：SpikCTU 用置信度早退自适应调整循环步数，LoopVL 论文则系统检验额外循环遍数是否提升检索嵌入；共同关注循环计算的有效性与自适应控制。
 
 ## 2610.14982 → edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion · `shares_bottleneck` · 0.82
 
@@ -3369,11 +5715,125 @@
 - 目标：[[Papers/2610.19552|Test-Time Forecasting: Recurrent Depth Enables In-Context Dynamics Prediction]]
 - 理由：两篇论文都采用共享块循环加无参数输入再注入的循环深度架构，并在训练时从 Poisson 分布采样循环次数、使用截断反向传播；Tab-Loop 的输入再注入与 TTF 的拼接式输入注入对应。共享机制具体且有辨识度。
 
+## 2610.16368 → 2611.07211 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2610.16368|LoopQuant: Accurate and Efficient Post-Training Quantization for Looped Transformers]]
+- 目标：[[Papers/2611.07211|Not All Loops Cost the Same: Phase-Dependent Depth for Serving Looped Transformers]]
+- 理由：两篇都针对循环语言模型部署效率：LoopQuant 处理循环共享模块在低比特量化下的跨循环分布漂移与误差传播，LoopDuet 处理循环 Transformer 服务时预填充/解码循环预算耦合；同属循环模型高效部署问题。
+
 ## 2610.17877 → 2610.23036 · `uses_same_mechanism` · 0.82
 
 - 来源：[[Papers/2610.17877|LoopREG: Representation Supervision Enables Test-Time Recurrent Depth in Diffusion Transformers]]
 - 目标：[[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]
 - 理由：LoopREG 与 Part II 都采用“把表示监督/输入写入共置于共享循环块、并在推理时增加循环次数以换取精度”的具体机制：LoopREG 把循环块放在受表示监督的深度并在推理时扩展 K_infer；Part II 则系统研究 prelude–loop–coda 包络与持续输入注入对循环深度收益的影响。二者共享可辨识的“受监督共享循环 + 推理期深度扩展”机制组合。
+
+## 2610.34639 → 2612.15632 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2610.34639|Cross-Loop Query Handoff: How Later Loops Redirect Two-Hop Retrieval in the Ouro Looped Language Models]]
+- 目标：[[Papers/2612.15632|When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers]]
+- 理由：两篇论文都研究循环语言模型/循环 Transformer 中跨循环的表示传递与两跳组合检索：前者分析 Ouro 中后轮循环的查询如何重定向两跳检索、能否移植到早轮；后者研究浅层监督下循环 Transformer 的等待状态漂移如何导致深度组合失败，并用 Wait-CS 保持等待状态。共同问题是跨循环状态/查询接口是否可复用，属于同一研究问题。
+
+## 2610.40325 → 2610.14456 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2610.40325|How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference]]
+- 目标：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
+- 理由：两篇论文都研究循环 Transformer 的循环次数/深度选择问题：前者系统比较不同循环设计与循环数对质量的影响，后者理论刻画训练后循环块可安全外推的深度窗口，问题高度一致。
+
+## 2610.40325 → 2611.19446 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2610.40325|How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference]]
+- 目标：[[Papers/2611.19446|Architectures and KV Replay for Depth-Recurrent Language Models]]
+- 理由：两篇论文都研究循环 Transformer 在参数/算力/推理内存约束下的设计选择：前者系统比较全栈循环、中段循环、循环专属适配器与并行循环等设计，并指出循环收益随约束变化；后者研究深度循环模型推理时 KV 内存随循环深度增长的问题，比较循环混合、专用工作区与跨迭代 KV 重放等设计。二者共同关注循环深度带来的资源约束与设计权衡。
+
+## 2611.02333 → edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2611.02333|When Does Adaptive Halting Win? Selection Rules Matter in Looped Language Models]]
+- 目标：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
+- 理由：两篇论文都研究循环/递归 Transformer 在推理时按输入动态决定停止或递归深度（自适应早退），以在精度预算内节省计算；问题设定一致，分别面向语言模型与视觉 Transformer。
+
+## 2611.05304 → 2611.40037 · `shares_bottleneck` · 0.82
+
+- 来源：[[Papers/2611.05304|LoopVQ: Sub 1-bit KV Cache Quantization for Looped Transformers]]
+- 目标：[[Papers/2611.40037|Meet the Future Halfway: Foresight-Guided Speculative Decoding for Looped Transformers]]
+- 理由：两篇论文都指出循环 Transformer 的同一瓶颈：每个循环步各自存储/遍历 KV，导致 KV cache 随循环步数线性增长、顺序递归使解码代价高。LoopVQ 直接以该 KV 增长为动机，LoopAhead 则以顺序递归与重复验证开销为动机。
+
+## 2611.06206 → 2611.37142 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2611.06206|Loop Before You Leap: What Recurrent Depth Can and Cannot Buy in Data-Limited Pretraining]]
+- 目标：[[Papers/2611.37142|Towards One-Loop Inference for Looped Language Models]]
+- 理由：两文都研究循环Transformer在固定预算下用重复共享块替代更多独立层，并评估循环深度对语言建模/语法泛化的影响；前者比较循环与48层标准模型，后者用晚状态预测减少循环次数。
+
+## 2611.08236 → 2611.14947 · `uses_same_mechanism` · 0.82
+
+- 来源：[[Papers/2611.08236|Beyond Quadratic Attention: Separable Gaussian Operators for ODE Vision Transformers]]
+- 目标：[[Papers/2611.14947|One Block Is Enough: LoopMR for Accelerated MRI Reconstruction]]
+- 理由：两文都采用跨深度共享同一 Transformer 块的循环权重共享机制：SSoG 论文将其实例化于循环 Transformer，LoopMR 在每次迭代复用同一个 Restormer 块。
+
+## 2611.16265 → 2611.27962 · `shares_bottleneck` · 0.82
+
+- 来源：[[Papers/2611.16265|Rectified Looped Transformer]]
+- 目标：[[Papers/2611.27962|Model Carving: Training Transformers That Optimize Their Own Topology]]
+- 理由：两篇论文都指出循环 Transformer 的循环深度/计算分配是固定或均匀的：RLT 批评直接反馈使隐状态尺度增长、扰动放大且对循环次数敏感，Model Carving 批评 Transformer 每层以固定顺序执行同构子层、架构在训练前固定。二者共享“循环/深度结构固定、缺乏按需分配”的具体瓶颈，但方法路线不同（流启发插值反馈 vs 训练中门控移除子层），故不判为 addresses_same_problem。
+
+## 2611.19446 → 2611.30581 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2611.19446|Architectures and KV Replay for Depth-Recurrent Language Models]]
+- 目标：[[Papers/2611.30581|A Pipeline-Parallel System for Depth-Recurrent Models]]
+- 理由：两文都针对深度循环Transformer的实际部署瓶颈：前者研究跨迭代KV缓存共享以降低推理内存，后者研究循环感知流水线并行以降低训练显存并提升吞吐。
+
+## 2611.19446 → 2612.04683 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2611.19446|Architectures and KV Replay for Depth-Recurrent Language Models]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两文都针对深度循环语言模型中循环深度带来的推理成本问题：前者研究跨循环 KV 状态共享以降低内存，后者研究以并行分支替代额外串行循环以降低延迟，问题域一致。
+
+## 2611.19827 → 2611.32175 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2611.19827|When Does Reusing Layers Help Multimodal Embeddings?]]
+- 目标：[[Papers/2611.32175|LoopFit: Retrofitting Pretrained Diffusion Transformers with Recurrent Refinement]]
+- 理由：两文都追问“给预训练模型加装循环层是否真能带来收益”，并都通过受控对照区分额外计算被使用与额外计算真正提升性能；研究问题高度一致。
+
+## 2611.19896 → 2611.05234 · `uses_same_mechanism` · 0.82
+
+- 来源：[[Papers/2611.19896|LoopSkim: Lossless Multi-Depth Speculative Decoding for Looped Language Models]]
+- 目标：[[Papers/2611.05234|ARLoop: Fully-Open Pre-trained Looped Transformers with Attention Residuals]]
+- 理由：两篇论文都基于循环Transformer的共享块重复执行机制：LoopSkim利用循环语言模型每个中间深度的读出头做投机验证，ARLoop则在全栈循环Transformer中重复共享层栈并改进跨深度残差聚合。
+
+## 2611.22737 → 2611.28808 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2611.22737|Proximal Targets: Training Looped Refiners on Problems with Many Correct Answers]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两篇论文都研究循环精炼器/循环 Transformer 的深度监督与中间状态行为：前者指出单一存储答案的深度监督导致混合损失下界，后者研究逐循环监督与中间状态可读性。二者共同关注循环模型在深度监督下的中间状态与目标选择问题。
+
+## 2611.31513 → 2611.34821 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2611.31513|How to build and train your recurrent-depth model: A fixed-point perspective]]
+- 目标：[[Papers/2611.34821|LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?]]
+- 理由：两篇论文都追问循环/权重共享架构中“重复访问参数”本身的价值与理论依据：2611.31513 从不动点与 Halpern 迭代视角分析循环深度模型的输入注入与截断反向传播，2611.34821 在匹配预算下分离参数重访本身的贡献并发现其几乎为零。二者共享“循环/参数重访是否以及为何有效”这一核心问题。
+
+## 2611.33722 → edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion · `uses_same_mechanism` · 0.82
+
+- 来源：[[Papers/2611.33722|Practice Makes Fluent: Learning to Use Earlier Predictions in Looped Models]]
+- 目标：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
+- 理由：两文都在权重共享的循环/递归 Transformer 上使用学习到的门控或排序器为不同输入/token 分配递归深度并提前退出，机制具体一致（动态递归深度+学习门控），但分别用于语言/机器人任务与视觉分类。
+
+## 2612.08401 → 2612.14712 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2612.08401|Unleashing the Intuition Potential of Looped Reasoning Models with Memory-Based Steering]]
+- 目标：[[Papers/2612.14712|Direct Mixture Optimization: Your Looped Language Model is Secretly a Finite Mixture Model]]
+- 理由：两篇论文都研究循环语言/推理模型在迭代深度上的行为与改进：push 通过推理时引导帮助被困轨迹逃逸，DMO 通过混合似然目标改善自适应退出深度；二者共享“循环深度迭代中的训练/推理信号与深度利用”问题。
+
+## 2612.10513 → 2611.34821 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2612.10513|LoopSeer: Budgeted Forest Verification for Looped Mixture-of-Experts Language Models]]
+- 目标：[[Papers/2611.34821|LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?]]
+- 理由：两篇论文都针对循环 MoE 模型：前者研究其解码时的专家内存带宽瓶颈并提出投机解码，后者研究循环 MoE 中参数重访本身的收益，均聚焦循环 MoE 的实际效率与收益问题。
+
+## 2612.13385 → 2611.27962 · `addresses_same_problem` · 0.82
+
+- 来源：[[Papers/2612.13385|Scaling Looped Language Models: Regularization and Efficiency in Depth]]
+- 目标：[[Papers/2611.27962|Model Carving: Training Transformers That Optimize Their Own Topology]]
+- 理由：两文都研究循环 Transformer 中权重共享/重复执行带来的正则化与泛化收益：Model Carving 在循环族上验证计算最优优势，MiMiMo 在 700B MoE 上验证循环的自正则化与 token 效率。
 
 ## 2310.10845 → 2605.30757 · `addresses_same_problem` · 0.80
 
@@ -3446,6 +5906,12 @@
 - 来源：[[Papers/2604.07822|Loop, Think, & Generalize: Implicit Reasoning in Recurrent-Depth Transformers]]
 - 目标：[[Papers/2608.17981|Recirculation]]
 - 理由：两篇论文都关注Transformer在隐式推理或状态追踪上的局限性，并探索通过循环机制（recurrent-depth或recirculation）来增强模型在单次前向传播中的组合或状态更新能力。
+
+## 2604.07822 → 2609.33144 · `addresses_same_problem` · 0.80
+
+- 来源：[[Papers/2604.07822|Loop, Think, & Generalize: Implicit Reasoning in Recurrent-Depth Transformers]]
+- 目标：[[Papers/2609.33144|Beyond the Training Horizon: Mechanisms and Limits of Length Generalization in Looped Transformers]]
+- 理由：两文都研究循环深度 Transformer 的深度外推/长度泛化及其失效（过度思考、超出训练视野后崩溃），问题高度一致；但双方未明确互相引用，证据为各自问题陈述，故置信度略低于 0.82。
 
 ## 2604.11791 → 2605.11011 · `addresses_same_problem` · 0.80
 
@@ -3669,6 +6135,12 @@
 - 目标：[[Papers/2502.17416|Reasoning with Latent Thoughts: On the Power of Looped Transformers]]
 - 理由：两文都研究“用循环/参数共享 Transformer 以更少参数获得深度推理能力”这一核心问题：2410.20672 将预训练 LLM 转为递归 Transformer 并保持性能；2502.17416 论证循环模型以少参数模拟深网络并展现推理归纳偏置。研究问题高度一致，但双方卡片未提供互相引用或直接对比证据，故置信度低于 0.82。
 
+## 2604.15259 → 2612.12889 · `addresses_same_problem` · 0.78
+
+- 来源：[[Papers/2604.15259|Stability and Generalization in Looped Transformers]]
+- 目标：[[Papers/2612.12889|Depth Is Not Enough: Compositional Generalization in Looped Transformers]]
+- 理由：两文都追问循环 Transformer 在测试时增加迭代能否外推到更难问题，以及哪些架构/机制决定这种外推；前者从不动点稳定性理论分析 recall 与外层归一化，后者从语法推断与操作数访问角度归因外推失败。问题高度一致但切入角度不同，证据未达到 0.82。
+
 ## 2604.21254 → 2608.15062 · `addresses_same_problem` · 0.78
 
 - 来源：[[Papers/2604.21254|Hyperloop Transformers]]
@@ -3681,11 +6153,35 @@
 - 目标：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
 - 理由：两篇论文都采用循环深度/权重共享 Transformer 块重复应用，并结合 token 级自适应计算（ACT halting 或 EARR 动态深度分配）来按需分配计算。共享机制具体且可辨识：共享块循环 + token 级动态深度。但双方未互相引用或对比，且任务不同（医学分割 vs ImageNet 分类），因此置信度略低于 0.82。
 
+## 2606.31779 → 2610.11472 · `addresses_same_problem` · 0.78
+
+- 来源：[[Papers/2606.31779|Bridging the Gap Between Latent and Explicit Reasoning with Looped Transformers]]
+- 目标：[[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]
+- 理由：两文都针对潜在推理中自回归潜在 token 生成造成的串行延迟瓶颈，提出用循环 Transformer 对并行潜在块/工作区进行迭代精炼，研究问题高度一致；但双方未互相引用，故未达0.82。
+
 ## 2608.06727 → edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion · `uses_same_mechanism` · 0.78
 
 - 来源：[[Papers/2608.06727|bioMoR: Biology-Guided Mixture-of-Recursions for Effective Genomic Learning]]
 - 目标：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
 - 理由：两文都基于 Mixture-of-Recursions 式的 token 级动态递归深度分配：bioMoR 用 MoR 路由决定每个基因/通路 token 的递归步数，Edge-RecViT 用 EARR 为每个视觉 token 分配递归深度。共享'MoR 式 token 级动态递归深度'这一有辨识度的具体机制，但未显示直接引用或沿用，置信度较高但未达 0.82。
+
+## 2608.18222 → 2610.14456 · `addresses_same_problem` · 0.78
+
+- 来源：[[Papers/2608.18222|Think Shallow, Solve Deep: Controlling Recurrent Dynamics for Reliable Test-Time Depth]]
+- 目标：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
+- 理由：两文都研究循环深度模型在测试时增加迭代/深度时的外推行为与失效边界：前者测量有限时间动力学状态并给出深度安全条件，后者理论刻画训练深度 K 后冻结块可安全外推的测试深度窗口。问题高度一致，但双方未明确互相引用，故未达 0.82。
+
+## 2610.35556 → 2611.19649 · `addresses_same_problem` · 0.78
+
+- 来源：[[Papers/2610.35556|LoopFold: Parallelizing Recurrent Depth in Looped Transformers]]
+- 目标：[[Papers/2611.19649|LoopFill: Pipelined Multi-Token Speculative Decoding for Looped Transformers]]
+- 理由：两文都针对循环 Transformer 因循环间串行依赖导致解码延迟高的问题，并都通过并行化不同循环深度的计算来缓解；但 LoopFold 侧重训练期预测-校正折叠深度，LoopFill 侧重免训练投机解码，问题高度一致但方法路径不同。
+
+## 2612.15632 → 2612.12889 · `addresses_same_problem` · 0.78
+
+- 来源：[[Papers/2612.15632|When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers]]
+- 目标：[[Papers/2612.12889|Depth Is Not Enough: Compositional Generalization in Looped Transformers]]
+- 理由：两文都研究循环 Transformer 在训练深度之外的外推失败，但 2612.12889 聚焦操作数位置推断，2612.15632 聚焦等待状态漂移与一致性训练，问题相关但侧重点不同。
 
 ## 2507.02199 → 2604.07822 · `addresses_same_problem` · 0.75
 
@@ -3837,6 +6333,12 @@
 - 目标：[[Papers/2610.05109|LoopMoEVR: Loop-Based Degradation-Aware Mixture-of-Experts for Unified UHD Video Restoration]]
 - 理由：两篇论文都使用循环 Transformer（共享块重复迭代）并结合 MoE 与自适应/动态深度分配：RD-ViT 用共享 ViT 块循环 + ACT + 可选 MoE；LoopMoEVR 用循环 MoE + 动态深度预测器。共享机制具体（循环共享块 + MoE + 动态深度），但应用领域（医学分割 vs 4K 视频复原）和具体设计差异较大，且双方未互相引用或对比，置信度低于 0.82。
 
+## 2605.06510 → 2609.13640 · `uses_same_mechanism` · 0.72
+
+- 来源：[[Papers/2605.06510|Is One Layer Enough? Understanding Inference Dynamics in Tabular Foundation Models]]
+- 目标：[[Papers/2609.13640|FlowTSFM: Turning Encoder Depth into Quantile Transport]]
+- 理由：两文都采用权重共享的单层/单块循环Transformer替代多层独立堆叠：前者在表格基础模型上构建nanoTabPFN_looped重复单层六次，后者在时间序列基础模型上用单个共享块做ODE式循环更新。共享“权重绑定循环块”这一具体机制，但应用领域与训练目标不同，且双方未互相引用，置信度低于0.82。
+
 ## 2605.12578 → 2606.18208 · `uses_same_mechanism` · 0.72
 
 - 来源：[[Papers/2605.12578|Recurrent Transformer-Based Near- and Far-Field THz Wideband Channel Estimation for UM-MIMO]]
@@ -3872,6 +6374,24 @@
 - 来源：[[Papers/2609.39892|Shared Weights, Selected Computations: How Looped Transformers Route What Each Loop Does]]
 - 目标：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
 - 理由：两篇都研究循环 Transformer 在训练深度之外继续展开时的行为：前者用图游走任务分析每循环计算是否相同及状态路由，后者理论刻画深度外推窗口。研究问题有实质重叠但侧重不同（机制 vs 理论保证），未达到高度一致，故低于 0.82。
+
+## 2610.07730 → 2610.31943 · `addresses_same_problem` · 0.72
+
+- 来源：[[Papers/2610.07730|SanSi: A Looped Typed Decision Model for System 1.5 Thinking]]
+- 目标：[[Papers/2610.31943|Agreement rather than normalisation keeps depth reusable in looped language models]]
+- 理由：两文都研究循环语言模型在推理时复用循环深度的问题，但 SanSi 关注类型化决策准确率与预算，2610.31943 关注循环边界归一化与训练-推理拓扑一致性，问题不完全一致。
+
+## 2611.05150 → 2611.05304 · `addresses_same_problem` · 0.72
+
+- 来源：[[Papers/2611.05150|What Sets the Serving Speed of Looped Language Models? Measurements and Optimizations Graded by Exactness]]
+- 目标：[[Papers/2611.05304|LoopVQ: Sub 1-bit KV Cache Quantization for Looped Transformers]]
+- 理由：两文都针对循环语言模型服务中 KV cache 随循环深度线性增长带来的内存/吞吐瓶颈：前者通过平面打包、内核融合与位置键噪声优化引擎，后者通过沿循环轴的向量量化压缩 KV。问题一致但方法路径不同，证据未达 0.82。
+
+## 2611.28227 → 2611.31154 · `addresses_same_problem` · 0.72
+
+- 来源：[[Papers/2611.28227|Feedback Shortcut: Speculative Decoding for Latent Feedback Transformers]]
+- 目标：[[Papers/2611.31154|Attention Latent Feedback]]
+- 理由：两文都针对跨位置潜在反馈 Transformer 的顺序依赖问题：前者用状态对齐替身与流水线修正恢复投机解码，后者用注意力读取前一位置更深层输出并两遍并行训练，问题高度相关但方法路径不同。
 
 ## 2107.05407 → 2610.20951 · `addresses_same_problem` · 0.70
 
@@ -3987,11 +6507,23 @@
 - 目标：[[Papers/2609.01117|Latent Recurrent Thoughts: Recurrent Refinement of Proposed Latents for Reasoning with Frozen LLMs]]
 - 理由：两篇论文都涉及循环精炼和潜在推理，但MixerLoop关注块内算子选择，LRT关注冻结LLM的潜在精炼。机制有相似但具体实现不同。
 
+## 2610.05265 → 2611.05304 · `addresses_same_problem` · 0.70
+
+- 来源：[[Papers/2610.05265|Loopy: Low-Bit Quantization Framework for Looped Language Models]]
+- 目标：[[Papers/2611.05304|LoopVQ: Sub 1-bit KV Cache Quantization for Looped Transformers]]
+- 理由：LOOPY 与 LoopVQ 都针对循环语言模型（Ouro 等）的量化部署问题，但前者是共享核心权重的后训练量化配置选择，后者是 KV cache 沿循环轴的向量量化；同属循环模型量化主题但具体问题不同，置信度中等。
+
 ## 2107.05407 → 2610.09013 · `addresses_same_problem` · 0.68
 
 - 来源：[[Papers/2107.05407|PonderNet: Learning to Ponder]]
 - 目标：[[Papers/2610.09013|Enabling Dynamic Computation in Looped LMs]]
 - 理由：两者都涉及“按 token/输入难度早退以节省计算”，但 PonderNet 是通用可微停机模型，2610.09013 聚焦循环语言模型的 KV 缓存与全局先验约束，问题与机制差异较大，仅弱相关。
+
+## 2611.19827 → 2611.31094 · `addresses_same_problem` · 0.68
+
+- 来源：[[Papers/2611.19827|When Does Reusing Layers Help Multimodal Embeddings?]]
+- 目标：[[Papers/2611.31094|Unlocking the Power of Loops in Pretrained LLMs with Loop Residuals]]
+- 理由：两文都追问循环 Transformer 的额外循环是否真正带来收益：前者在视觉-语言嵌入模型中区分查询敏感性与有用性，后者指出既有循环设计把早期循环输出压缩进狭窄通路导致增益边际化，问题相近但任务与结论方向不同。
 
 ## 2511.07384 → 2605.26106 · `addresses_same_problem` · 0.65
 
@@ -4017,6 +6549,12 @@
 - 目标：[[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]
 - 理由：两文都研究用隐式/不动点方程定义循环网络状态并借助隐函数定理求梯度，以规避逐步展开的代价；但前者聚焦收敛RNN的梯度近似与内存，后者聚焦序列标注的非因果耦合，问题不完全一致，故置信度中等。
 
+## 2103.12803 → 2106.14342 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2103.12803|JFB: Jacobian-Free Backpropagation for Implicit Networks]]
+- 目标：[[Papers/2106.14342|Stabilizing Equilibrium Models by Jacobian Regularization]]
+- 理由：两文都研究隐式/不动点网络训练中的稳定性与计算开销问题，但JFB聚焦避免Jacobian线性求解，后者聚焦Jacobian谱半径正则化以稳定不动点求解，问题相关但不完全一致。
+
 ## 2106.04537 → 2610.17877 · `addresses_same_problem` · 0.60
 
 - 来源：[[Papers/2106.04537|Can You Learn an Algorithm? Generalizing from Easy to Hard Problems with Recurrent Networks]]
@@ -4028,6 +6566,12 @@
 - 来源：[[Papers/2106.14342|Stabilizing Equilibrium Models by Jacobian Regularization]]
 - 目标：[[Papers/2609.30277|Fixed Points Without Fixed Diffusion: Implicit Neural Sheaves for Convergent Test-Time Computation]]
 - 理由：两文都关注隐式模型不动点良定性与收敛稳定性，但前者用 Jacobian 正则化稳定 DEQ 训练，后者用 sheaf 正性/次齐次性构造唯一全局吸引均衡，方法路线不同，属同一大主题下的不同问题。
+
+## 2107.05407 → 2611.02333 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2107.05407|PonderNet: Learning to Ponder]]
+- 目标：[[Papers/2611.02333|When Does Adaptive Halting Win? Selection Rules Matter in Looped Language Models]]
+- 理由：两文都研究循环/递归模型的自适应停止（halting）问题，但 PonderNet 提出可微停止分布的训练方法，而 2611.02333 在冻结循环语言模型上比较停止信号与操作点选择规则，问题侧重不同，属同一主题的弱相关。
 
 ## 2110.07732 → 2610.14456 · `addresses_same_problem` · 0.60
 
@@ -4071,6 +6615,12 @@
 - 目标：[[Papers/2609.30277|Fixed Points Without Fixed Diffusion: Implicit Neural Sheaves for Convergent Test-Time Computation]]
 - 理由：两文都把 GNN 表示定义为不动点并用隐式求解，但 DEAR 用 DEQ 式根求解器与 Anderson 加速，SheafDEQ 用正次齐次更新与 Thompson 度量收缩保证唯一均衡；共享“不动点/隐式求解”框架，但具体机制不同，不足以构成有辨识度的同一机制。
 
+## 2410.20672 → 2610.24135 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2410.20672|Relaxed Recursive Transformers: Effective Parameter Sharing with Layer-wise LoRA]]
+- 目标：[[Papers/2610.24135|Inside the Loop: A Mechanistic Study of Weight-Tied Transformers on Depth-Bound Algorithmic Tasks]]
+- 理由：两文都研究循环/权重共享Transformer的迭代计算，但前者关注预训练LLM的参数共享与部署效率，后者关注循环迭代是否形成可解码的迭代算法，研究问题并不高度一致，证据不足以达到高置信度。
+
 ## 2507.02199 → 2511.07384 · `addresses_same_problem` · 0.60
 
 - 来源：[[Papers/2507.02199|Latent Chain-of-Thought? Decoding the Depth-Recurrent Transformer]]
@@ -4089,11 +6639,23 @@
 - 目标：[[Papers/2607.12945|RecRec: Latent Interests Recursive Reasoning for Sequential Recommendation]]
 - 理由：两篇论文都采用权重共享的循环块在潜在空间进行迭代精炼，并支持测试时计算扩展。但 RD-VLA 面向机器人动作头，RecRec 面向序列推荐的双状态推理，具体机制（动作头分解 vs 双状态解耦）差异较大，共享机制不够有辨识度，置信度低于 0.82。
 
+## 2602.07845 → 2609.21108 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2602.07845|Recurrent-Depth VLA: Implicit Test-Time Compute Scaling of Vision-Language-Action Models via Latent Iterative Reasoning]]
+- 目标：[[Papers/2609.21108|REFINEPPO: Learning Continuous Control Policies by Iterative Action Refinement]]
+- 理由：两文都用权重共享的残差网络对动作提案做有限步迭代精化，但 RD-VLA 在潜在空间用 TBPTT 与自适应停止，REFINEPPO 在策略前向内以终态提案作高斯均值并固定 K 步，具体机制与训练方式不同，仅属宽泛的迭代动作精化相似。
+
 ## 2602.09080 → 2605.26733 · `addresses_same_problem` · 0.60
 
 - 来源：[[Papers/2602.09080|Looping Back to Move Forward: Recursive Transformers for Efficient and Flexible Large Multimodal Models]]
 - 目标：[[Papers/2605.26733|Stabilizing Recurrent Dynamics for Test-Time Scalable Latent Reasoning in Looped Language Models]]
 - 理由：两篇论文都研究递归/循环 Transformer 在推理时增加循环步数时的性能稳定性与逐步可预测性：RecursiveVLM 用单调递归损失保证每步质量，STARS 用谱半径正则化防止深度扩展崩溃。但二者模态（多模态 LMM vs 语言模型）和具体问题表述不同，证据未显示直接引用或同一问题定义，置信度低于 0.82。
+
+## 2602.09080 → 2609.19107 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2602.09080|Looping Back to Move Forward: Recursive Transformers for Efficient and Flexible Large Multimodal Models]]
+- 目标：[[Papers/2609.19107|How Model Growth, Recursion, and Boundary Operators Influence Scaling Exponents]]
+- 理由：两文都研究循环/递归 Transformer 的深度复用与计算效率，但 RecursiveVLM 聚焦多模态 LMM 的跨步特征错位与逐步可预测性，2609.19107 聚焦预训练缩放指数与 compute-optimal 配方，研究问题并不高度一致，仅属同一主题，故置信度低于 0.82。
 
 ## 2602.11451 → 2604.09168 · `uses_same_mechanism` · 0.60
 
@@ -4119,6 +6681,18 @@
 - 目标：[[Papers/2604.21999|Universal Transformers Need Memory: Depth-State Trade-offs in Adaptive Recursive Reasoning]]
 - 理由：两文都研究循环Transformer中记忆机制对推理/知识存储的作用，但Frey等聚焦语言建模规模下的自适应循环+门控记忆库，UTM聚焦单块UT+记忆token在Sudoku上的必要性，问题相近但不完全一致，置信度低于0.82。
 
+## 2604.09870 → 2610.34639 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2604.09870|Relational Preference Encoding in Looped Transformer Internal States]]
+- 目标：[[Papers/2610.34639|Cross-Loop Query Handoff: How Later Loops Redirect Two-Hop Retrieval in the Ouro Looped Language Models]]
+- 理由：两篇都分析 Ouro 循环语言模型的内部循环状态，但前者研究偏好信息的关系性编码，后者研究跨循环查询移植对两跳检索的修复，研究问题不同，仅共享模型与主题。
+
+## 2604.09870 → 2611.28808 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2604.09870|Relational Preference Encoding in Looped Transformer Internal States]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两文都用探针分析冻结循环 Transformer 的逐循环内部状态，但前者研究偏好信息的关系性编码，后者研究事实可读性与多跳推理的因果作用，问题不完全一致。
+
 ## 2604.11791 → 2604.21106 · `addresses_same_problem` · 0.60
 
 - 来源：[[Papers/2604.11791|A Mechanistic Analysis of Looped Reasoning Language Models]]
@@ -4137,6 +6711,18 @@
 - 目标：[[Papers/2605.20784|Interaction Locality in Hierarchical Recursive Reasoning]]
 - 理由：两文都研究HRM/TRM等紧凑递归架构的内部机制，但2604.14442关注共享权重循环中层级结构对语言建模质量的影响，2605.20784关注交互局部性作为机制测量框架，问题相关但不等同，且无直接引用证据。
 
+## 2604.14442 → 2610.33288 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2604.14442|Hierarchical vs. Flat Iteration in Shared-Weight Transformers]]
+- 目标：[[Papers/2610.33288|Tiny Recursive Policy: Recursive Latent Refinement for Visuomotor Control]]
+- 理由：两者都采用共享权重Transformer块的递归迭代与截断梯度训练，但前者是语言建模中的快慢双速层级循环，后者是机器人控制中的持久潜状态递归精炼，机制共享但任务与结构不同。
+
+## 2604.21254 → 2610.41720 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2604.21254|Hyperloop Transformers]]
+- 目标：[[Papers/2610.41720|UpLoop: Training Looped Transformers via Upcycling at No Extra Pretraining Compute]]
+- 理由：两篇都研究循环 Transformer 在参数/计算效率上的改进，但 Hyperloop 关注参数效率与超连接，UpLoop 关注训练 FLOPs 匹配下的深度增长与循环，问题不完全一致，证据不足以达到高置信度。
+
 ## 2604.21254 → 2402.13572 · `uses_same_mechanism` · 0.60
 
 - 来源：[[Papers/2604.21254|Hyperloop Transformers]]
@@ -4148,6 +6734,12 @@
 - 来源：[[Papers/2604.21999|Universal Transformers Need Memory: Depth-State Trade-offs in Adaptive Recursive Reasoning]]
 - 目标：[[Papers/2606.29983|Stabilizing Extrapolation in Looped Transformers via Learned Stochastic Stopping]]
 - 理由：两文都研究循环Transformer中训练时停止/深度调度对稳定性和外推的影响，但前者聚焦单块UT+ACT的记忆token与初始化陷阱，后者聚焦随机停止调度与RL-Halting。问题有交集但不完全一致，置信度低于0.82。
+
+## 2604.21999 → 2609.15160 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2604.21999|Universal Transformers Need Memory: Depth-State Trade-offs in Adaptive Recursive Reasoning]]
+- 目标：[[Papers/2609.15160|T-LoopFormer: Token-Level Elastic-Depth Looped Transformers for Latent Reasoning With Dynamic Routing]]
+- 理由：两文都关注循环 Transformer 中自适应/弹性计算深度，但前者研究单块 UT+ACT 的记忆 token 与路由器初始化陷阱，后者研究 token 级弹性深度与递归 KV cache 加速，问题相关但并非高度一致。
 
 ## 2604.25551 → 2606.22462 · `addresses_same_problem` · 0.60
 
@@ -4166,6 +6758,12 @@
 - 来源：[[Papers/2605.09165|Sparse Layers are Critical to Scaling Looped Language Models]]
 - 目标：[[Papers/2607.10110|Looped State-Space Language Models with Adaptive Exit-State Selection]]
 - 理由：两篇论文都研究循环语言模型的早退/自适应计算效率：前者发现循环边界是天然早退点并评估计算-质量权衡，后者提出 CHASE 使循环 Mamba 可执行跳过退出。但前者关注 MoE 稀疏层与循环扩展性，后者关注状态空间骨干的缓存孔问题，研究问题并不高度一致，因此置信度低于 0.82。
+
+## 2605.09226 → 2609.02982 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2605.09226|Quantum Injection Pathways for Implicit Graph Neural Networks]]
+- 目标：[[Papers/2609.02982|Equation Recast for Canonical Operator Learning Across Parametric PDEs]]
+- 理由：两文都使用不动点迭代求解隐式算子，但具体机制不同：前者是图DEQ中量子模块注入不动点算子并做收缩性分析，后者是PDE算子重铸后用学习到的规范逆算子做不动点迭代。共享“不动点迭代”这一较宽泛机制，缺乏有辨识度的具体共享机制，置信度低于0.82。
 
 ## 2605.11011 → 2607.10110 · `addresses_same_problem` · 0.60
 
@@ -4215,6 +6813,18 @@
 - 目标：[[Papers/2607.18618|LatentMT: Machine Translation with Latent Reasoning]]
 - 理由：两文都将HRM式层级循环推理核心嵌入语言模型：CosmicFish-HRM用输入/输出Transformer栈加HRM核心和自适应暂停，LatentMT用Ouro循环语言模型骨干加LoRA。共享'循环语言模型+潜在推理'机制，但具体实现（自适应暂停 vs 固定循环步数）不同，证据中等。
 
+## 2605.31215 → 2609.02982 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2605.31215|Fixed-Point Masked Generative Modeling]]
+- 目标：[[Papers/2609.02982|Equation Recast for Canonical Operator Learning Across Parametric PDEs]]
+- 理由：两文都使用共享权重的固定点迭代求解器替代部分显式层，但应用域与具体机制差异较大（掩码生成去噪器 vs PDE 算子重铸），共享的只是“固定点迭代”这一较宽泛机制，证据不足以达到高置信度。
+
+## 2605.31215 → 2609.16485 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2605.31215|Fixed-Point Masked Generative Modeling]]
+- 目标：[[Papers/2609.16485|Certified Inference and Training for Deep Equilibrium Networks: A Continuation Framework with Polynomial Complexity Guarantees]]
+- 理由：FP-MGM 用共享权重的固定点块替换部分去噪器并以 SJFB 训练，DEQ 证书框架同样以平衡方程/固定点求解器定义隐状态并讨论隐式微分；两者共享“固定点/平衡求解器替代固定深度堆叠”的具体机制，但应用域与训练方式差异较大，置信度中等偏低。
+
 ## 2606.01495 → 2609.01343 · `addresses_same_problem` · 0.60
 
 - 来源：[[Papers/2606.01495|CART: Context-Anchored Recurrent Transformer -- A Parameter-Efficient Architecture with Learned Stability]]
@@ -4262,6 +6872,12 @@
 - 来源：[[Papers/2606.18524|On the Residual Scaling of Looped Transformers: Stability and Transferability]]
 - 目标：[[Papers/2606.29983|Stabilizing Extrapolation in Looped Transformers via Learned Stochastic Stopping]]
 - 理由：两篇论文都关注循环Transformer的训练稳定性问题，但具体问题不同：前者关注残差缩放和学习率迁移，后者关注长度外推的跨运行方差和推理时循环深度敏感性。虽然都涉及稳定性，但研究问题并不高度一致，因此置信度较低。
+
+## 2606.24898 → 2612.04683 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2606.24898|Dense Supervision Is Not Enough: The Readout Blind Spot in Looped Language Models]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两文都研究循环语言模型的循环深度与监督/读出设计，但前者关注读出盲点与隐藏状态尺度控制，后者关注最后一轮分支混合以替代增加循环，问题侧重不同。
 
 ## 2606.26488 → 2607.16051 · `uses_same_mechanism` · 0.60
 
@@ -4371,11 +6987,35 @@
 - 目标：[[Papers/2608.26973|Squeezing More from Limited Data with Recursive Transformers]]
 - 理由：两篇论文都涉及循环/递归Transformer架构，但研究问题不同：前者研究将预训练稠密模型改造为循环深度系统并安装迭代机制，后者研究在有限数据预训练下通过递归权重共享和分解嵌入解耦参数量与计算量。同属递归Transformer主题，但问题设定和评估场景差异较大，证据不足以支持高置信度关系。
 
+## 2608.13141 → 2611.14947 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2608.13141|MergeOver: Post-Training Token Merging for Recursive Vision Transformers]]
+- 目标：[[Papers/2611.14947|One Block Is Enough: LoopMR for Accelerated MRI Reconstruction]]
+- 理由：两文都采用“跨迭代/跨深度复用同一 Transformer 块”的权重共享递归机制，但 MergeOver 的共享对象是 SReT 的切片递归块，LoopMR 的共享对象是 MRI 展开网络中的 Restormer 块，且两文未互相引用或对比，机制相似但应用域与具体实现差异较大，证据不足以达到高置信度。
+
+## 2608.17981 → 2609.03379 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2608.17981|Recirculation]]
+- 目标：[[Papers/2609.03379|RecurTrace: Adaptive Latent Reasoning with Loop-Time Memory]]
+- 理由：两文都关注在冻结/现成 Transformer 上通过推理期循环增强有效深度，但 RoFB 类再循环针对状态追踪与困惑度，RecurTrace 针对潜空间循环的记忆与自适应停机，研究问题并不高度一致，仅属同一主题，故置信度低于 0.82。
+
 ## 2608.18171 → 2608.29376 · `addresses_same_problem` · 0.60
 
 - 来源：[[Papers/2608.18171|Looped Language Models Improve Compositional Tool Calling]]
 - 目标：[[Papers/2608.29376|Evaluating Tiny Recursive Models Across Training for Code Generation]]
 - 理由：两文都研究循环/递归模型相对非循环基线的收益，但任务不同（组合式工具调用 vs 自然语言到代码生成），且后者强调训练轨迹评估。研究问题有共同核心（循环深度是否带来收益），但并非高度一致，置信度低于0.82。
+
+## 2608.18171 → 2610.21323 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2608.18171|Looped Language Models Improve Compositional Tool Calling]]
+- 目标：[[Papers/2610.21323|AdaLoop: Thinking with the Vision Encoder]]
+- 理由：两文都追问“在固定参数量下，循环/权重共享的迭代计算能否带来额外收益”，但任务域不同（组合式工具调用 vs 视觉编码器迭代视觉推理），研究问题只是同属循环计算有效性这一主题，未达到高度一致，故置信度低于0.82。
+
+## 2608.18222 → 2611.28808 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2608.18222|Think Shallow, Solve Deep: Controlling Recurrent Dynamics for Reliable Test-Time Depth]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两篇论文都关注循环 Transformer 中“中间状态在迭代过程中何时变得可用/可读”这一问题：前者用动力学状态与深度安全条件刻画迭代是否稳定并保持答案，后者用 tuned lens 测量存储事实随循环深度的可读性。但前者聚焦推理任务的深度外推与固定点目标，后者聚焦记忆检索时机与多跳因果，问题重合度中等，故置信度低于 0.82。
 
 ## 2609.01343 → 2610.23036 · `addresses_same_problem` · 0.60
 
@@ -4394,6 +7034,12 @@
 - 来源：[[Papers/2609.03358|Time Without Timesteps: Simulating Coupled Dynamical Systems via Self-Consistency]]
 - 目标：[[Papers/2609.35274|Multi-Attractor GNNs: Set-Valued Expressivity Beyond Unique Equilibria]]
 - 理由：两文都把求解过程表述为学习算子的不动点问题：TWT 把耦合仿真写成 X=F(X) 并用 Newton–Krylov 求解，2609.35274 把循环 GNN 的吸引子集合作为解集表示。但 TWT 关注物理仿真轨迹与隐式微分，后者关注集合值等变映射与多吸引子表达力，且无互相引用，机制相似性不足以给出高置信关系。
+
+## 2609.03358 → 2611.25607 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2609.03358|Time Without Timesteps: Simulating Coupled Dynamical Systems via Self-Consistency]]
+- 目标：[[Papers/2611.25607|PSTO: A PDE-structured transport operator with shared implicit updates for multiscale CDR systems]]
+- 理由：两文都把耦合系统写成不动点并用迭代求解，但 TWT 用无 Jacobian 的 Newton–Krylov 求解学习轨迹算子，PSTO 用有限次松弛不动点迭代近似隐式输运更新，具体机制并不相同，仅共享不动点迭代这一较宽泛框架。
 
 ## 2609.05988 → towards-looped-models-done-right-part-ii · `addresses_same_problem` · 0.60
 
@@ -4485,6 +7131,12 @@
 - 目标：[[Papers/2610.19975|LatentLoop: Scaling Looped MoE Models with Asymmetric Compute Allocation]]
 - 理由：两篇论文都在匹配参数与计算的预算下研究循环 MoE 的改进；但一篇研究专家在循环块中的布局与注意力解绑，另一篇研究非对称算力分配与序列压缩，研究问题相关但不完全一致，置信度较低。
 
+## 2609.35751 → 2611.27962 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2609.35751|How to Loop MoE: Flatten the Experts, Untie the Attention]]
+- 目标：[[Papers/2611.27962|Model Carving: Training Transformers That Optimize Their Own Topology]]
+- 理由：两者都研究循环 Transformer 中重复块的结构设计（专家/子层如何跨循环分布与共享），但前者聚焦稀疏 MoE 布局，后者聚焦训练中自动移除子层，问题仅部分重叠。
+
 ## 2609.36653 → towards-looped-models-done-right-part-ii · `addresses_same_problem` · 0.60
 
 - 来源：[[Papers/2609.36653|Scheduling Recursive Reasoning in Looped Transformers]]
@@ -4521,11 +7173,29 @@
 - 目标：[[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]
 - 理由：两篇都使用权重共享的循环 Transformer 对潜在状态反复精炼，但前者是冻结骨干上的状态转向与注意力路由分析，后者是固定工作区槽位的并行迭代精炼用于代码推理，具体机制不同，仅共享宽泛的循环精炼框架，故低于 0.82。
 
+## 2609.39967 → 2508.16745 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2609.39967|What Limits Recursive Reasoning Models: Optimization, Architecture and Test-Time Scaling]]
+- 目标：[[Papers/2508.16745|Beyond Memorization: Extending Reasoning Depth with Recurrence, Memory and Test-Time Compute Scaling]]
+- 理由：两文都研究递归/循环模型的多步推理能力与训练稳定性，但前者聚焦 HRM/TRM/URM 的优化配方，后者聚焦 1dCA 中有效推理深度与监督方式，问题不完全一致。
+
+## 2609.40305 → 1511.04491 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2609.40305|Looped Diffusion Transformer]]
+- 目标：[[Papers/1511.04491|Deeply-Recursive Convolutional Network for Image Super-Resolution]]
+- 理由：Looped-DiT 的 Deep Supervision 与 DRCN 的递归监督在机制上高度相似（对共享递归块的每个中间深度施加同一目标监督），但 Looped-DiT 未明确引用 DRCN，且两者任务域不同，故置信度中等。
+
 ## 2609.40316 → polymorphic-universal-transformer · `addresses_same_problem` · 0.60
 
 - 来源：[[Papers/2609.40316|Scaling Laws for Looped Mixture of Experts]]
 - 目标：[[Papers/polymorphic-universal-transformer|Polymorphic Universal Transformer]]
 - 理由：两者都研究循环 Transformer 的深度扩展与效率，但 2609.40316 关注循环与 MoE 稀疏度的联合缩放律，PUT 关注共享参数递归中的表示秩坍缩与深度稀疏调度；问题层面仅共享“循环 Transformer 扩展”这一宽泛主题，不构成高度一致的研究问题，置信度低于 0.82。
+
+## 2610.00368 → 2610.30128 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2610.00368|DeepJEPA: Scaling World Models from Within]]
+- 目标：[[Papers/2610.30128|Think Harder Where It Matters: Item-Level Adaptive Recursion for Sequential Recommendation]]
+- 理由：两文都在权重共享的循环单元上加入学习到的停止/继续门控，按输入或位置自适应决定递归深度；但 DeepJEPA 的 halting 作用于规划器单次转移内部，LoopRec 的门控作用于序列中每个历史物品，具体机制与任务不同，仅属较宽泛的自适应深度相似。
 
 ## 2610.00368 → universal-speech-transformer · `uses_same_mechanism` · 0.60
 
@@ -4611,6 +7281,12 @@
 - 目标：[[Papers/2610.11570|Scaling to Tens of Thousands of Test-Time Iterations with Loop-Native Attention Residuals]]
 - 理由：两篇都针对循环推理器在多次迭代后预测/状态不稳定的问题（ImR 称预测随循环深度不稳定，InfiLoop 称 latent overthinking），但提出的机制不同（不变测度期望 vs 注意力残差），问题层面有重叠但非完全一致。
 
+## 2610.11472 → 2610.35556 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]
+- 目标：[[Papers/2610.35556|LoopFold: Parallelizing Recurrent Depth in Looped Transformers]]
+- 理由：两文都针对循环 Transformer 的串行循环依赖导致延迟的问题，但前者用并行工作区迭代精炼替代自回归潜在思维，后者用预测器-校正器折叠递归深度，问题表述与目标不同，证据不足以达到高置信度。
+
 ## 2610.11472 → universal-speech-transformer · `uses_same_mechanism` · 0.60
 
 - 来源：[[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]
@@ -4688,6 +7364,12 @@
 - 来源：[[Papers/2610.16368|LoopQuant: Accurate and Efficient Post-Training Quantization for Looped Transformers]]
 - 目标：[[Papers/2610.21594|LoopAhead: Speculating Ahead for Faster Decoding in Looped Language Models]]
 - 理由：两文都针对循环语言模型推理成本高的问题，但 LoopQuant 从量化角度降低内存与加速解码，LoopAhead 从推测解码角度提升解码吞吐，问题层面相关但不高度一致，置信度低于 0.82。
+
+## 2610.16368 → 2611.05304 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2610.16368|LoopQuant: Accurate and Efficient Post-Training Quantization for Looped Transformers]]
+- 目标：[[Papers/2611.05304|LoopVQ: Sub 1-bit KV Cache Quantization for Looped Transformers]]
+- 理由：两文都针对循环语言模型在低比特量化下的精度退化问题，但前者是权重/激活的循环感知训练后量化，后者是KV cache的循环轴向量量化；问题相近但对象不同，未达到高度一致，置信度低于0.82。
 
 ## 2610.18547 → towards-looped-models-done-right-part-ii · `addresses_same_problem` · 0.60
 
@@ -4767,6 +7449,132 @@
 - 目标：[[Papers/2610.23302|Look, Reason, Draw a Region: Recursive Refinement for Spatial Context Prediction]]
 - 理由：两文都基于 TRM 式权重共享递归精化、深度监督与学习式停机，但 RTSM 明确改造为单状态并面向时间序列分类，Spatial-TRM 保留双状态并面向空间上下文预测；两文均引用 TRM 但未相互引用或对比，共享机制具体但缺乏直接关联证据，置信度低于 0.82。
 
+## 2610.24135 → 2610.37903 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2610.24135|Inside the Loop: A Mechanistic Study of Weight-Tied Transformers on Depth-Bound Algorithmic Tasks]]
+- 目标：[[Papers/2610.37903|Think Twice: The Metis-1.6 Technical Report]]
+- 理由：两者都采用权重共享的循环/重复栈架构，但前者是受控合成任务上的循环Transformer机制研究，后者是Mamba-2/注意力混合MoE的大规模预训练模型，共享机制过于宽泛（“权重共享循环”），缺乏有辨识度的具体机制重合，故置信度低。
+
+## 2610.24998 → 2611.34276 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2610.24998|Block Recursive Transformers for Structured Parameter Sharing]]
+- 目标：[[Papers/2611.34276|Scaling Looped MoE Language Models under Matched Budgets: Information Flow and Parameter Allocation]]
+- 理由：两文都在等参数/等计算预算下研究循环 Transformer 的共享结构配置，但 BRT 关注块级复用拓扑（Sequence/Cycle 之间），2611.34276 关注内循环状态更新、跨阶段残差与 MoE 参数再分配，问题侧重不同，未达高度一致。
+
+## 2610.28489 → 2611.07211 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2610.28489|Asymmetric Looped Transformers: Fixed Global Representations for an Iterative Decoder]]
+- 目标：[[Papers/2611.07211|Not All Loops Cost the Same: Phase-Dependent Depth for Serving Looped Transformers]]
+- 理由：两文都研究循环Transformer中循环深度/循环预算的分配问题，但前者是训练架构层面的非对称编码器-解码器与Global/Local KV设计，后者是免训练的服务阶段（预填充/解码）深度分配，问题层面相关但不等同。
+
+## 2610.31421 → 2610.23036 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2610.31421|How Depth Growth and Looping Shape In-Context Learning in Language Models]]
+- 目标：[[Papers/2610.23036|Towards Looped Models Done Right, Part I: Topology, Input Injection, Recurrent-State Design]]
+- 理由：两文都研究循环 Transformer 语言模型，但 2610.31421 关注 ICL 的获得、保持与归纳头机制，2610.23036 关注包络/注入/状态设计的受控归因，研究问题并不高度一致，仅属同一主题，故置信度低于阈值。
+
+## 2610.31943 → 2610.14456 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2610.31943|Agreement rather than normalisation keeps depth reusable in looped language models]]
+- 目标：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
+- 理由：两文都追问循环模型在训练循环预算之外继续展开是否仍有效，但前者是语言模型上的归一化/拓扑一致性实证，后者是线性注意力图连通性的理论外推窗口，问题相近但对象与结论不同，证据不足以高置信。
+
+## 2610.31943 → 2612.04683 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2610.31943|Agreement rather than normalisation keeps depth reusable in looped language models]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两文都研究循环语言模型在训练循环预算之外复用深度的行为，但前者关注循环边界归一化与训练/推理拓扑一致性，后者关注额外计算应继续循环还是分支加宽，问题焦点不同，仅属同一主题。
+
+## 2610.32246 → 2611.10822 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2610.32246|Do Halting Heads Really Save Compute in Looped Language Models?]]
+- 目标：[[Papers/2611.10822|Learning When to Think: Adaptive Internal Computation for Reinforcement Learning]]
+- 理由：两文都关注迭代计算中何时停止/分配深度的问题，但前者是循环语言模型停止头的算力节省测量，后者是强化学习策略中由环境回报学习停止深度；问题设定与机制不同，仅主题相近，置信度低于0.82。
+
+## 2611.03526 → 2612.10513 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2611.03526|Library of Layers (LoL): Adaptively Ordering Transformer Layers at Runtime]]
+- 目标：[[Papers/2612.10513|LoopSeer: Budgeted Forest Verification for Looped Mixture-of-Experts Language Models]]
+- 理由：两者都涉及循环/共享块架构的效率问题，但前者关注动态层选择与参数复用，后者关注循环 MoE 的投机解码加速，研究问题并不高度一致，证据不足以给出高置信关系。
+
+## 2611.07736 → 2611.40542 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2611.07736|Extending Reasoning in Typed Decision Models via Looping]]
+- 目标：[[Papers/2611.40542|Thinking Deeper, Not Longer: Adaptive Looped Latent Reasoning for Video]]
+- 理由：两文都在预训练模型中间块上做权重共享的循环迭代以增加推理深度，但 RELOAD 用阻尼欧拉更新并配请求级控制器，VLoop 只循环问题 token 与潜槽并用 ALDER 学习停止，具体机制与任务不同，仅属宽泛的循环推理相似。
+
+## 2611.19896 → 2612.04683 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2611.19896|LoopSkim: Lossless Multi-Depth Speculative Decoding for Looped Language Models]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两文都针对循环语言模型（Ouro/Raven等）的推理效率与循环计算利用问题，但前者解决自回归解码延迟（多深度投机解码），后者解决额外循环收益递减（末轮分支混合）。同属循环语言模型推理主题，但研究问题并不高度一致，置信度低于0.82。
+
+## 2611.27962 → 2612.12107 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2611.27962|Model Carving: Training Transformers That Optimize Their Own Topology]]
+- 目标：[[Papers/2612.12107|RecScale: Stack Less, Loop More for Parameter-Efficient Scaling in Sequential Recommendation]]
+- 理由：两者都关注 Transformer 中计算深度与参数/计算量的解耦，但前者研究训练中自动移除子层以得到更小静态模型，后者研究固定有效深度下递归参数共享的参数–性能权衡，问题相近但目标不同，证据不足以达到高置信。
+
+## 2611.28227 → 2611.29843 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2611.28227|Feedback Shortcut: Speculative Decoding for Latent Feedback Transformers]]
+- 目标：[[Papers/2611.29843|The Temporal Residual: Fast and Effective Retrofitting of Latent Feedback into Pretrained Language Models]]
+- 理由：两文都研究潜在反馈 Transformer 中跨 token 反馈隐藏状态的设计，但前者关注投机解码下的反馈替身与流水线修正，后者关注把跨 token 第二残差流改装进预训练模型，问题侧重不同。
+
+## 2611.28774 → 2610.00541 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2611.28774|R2WM: Recursive Reasoning Wireless Model for Long-Horizon mmWave Beam Prediction]]
+- 目标：[[Papers/2610.00541|Random Recursive Models]]
+- 理由：R2WM 使用共享两层因果注意力骨干反复更新隐状态，与 RRM 的随机层复用递归有相似参数共享递归机制，但 R2WM 未引用 RRM，且机制细节不同，证据不足以达到高置信。
+
+## 2611.30205 → 2610.41825 · `shares_bottleneck` · 0.60
+
+- 来源：[[Papers/2611.30205|PackLoop: Row-Packed Self-Speculative Decoding for Looped Language Models under Concurrency]]
+- 目标：[[Papers/2610.41825|Where KV-Cache Error Lives in Looped Language Models: A Diagnostic Study of Ouro and Huginn]]
+- 理由：两文都针对循环语言模型每循环保留KV平面带来的缓存/读取开销，但前者是并发解码调度（行共享），后者是KV量化比特分配，瓶颈相关但机制不同，证据不足以高置信。
+
+## 2611.31094 → 2611.36567 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2611.31094|Unlocking the Power of Loops in Pretrained LLMs with Loop Residuals]]
+- 目标：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 理由：两文都研究循环 Transformer 在匹配计算下的有效训练与扩展，但 LoopRes 聚焦把预训练 LLM 微调为循环模型时的残差通路瓶颈，Loo-P 聚焦循环次数与唯一深度变化下的超参数迁移与残差缩放，问题侧重不同，证据不足以达到高置信。
+
+## 2611.31513 → 2611.34276 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2611.31513|How to build and train your recurrent-depth model: A fixed-point perspective]]
+- 目标：[[Papers/2611.34276|Scaling Looped MoE Language Models under Matched Budgets: Information Flow and Parameter Allocation]]
+- 理由：两文都研究循环深度/循环 MoE 模型在固定预算下的训练与设计，但前者聚焦 Halpern 迭代与截断反向传播的理论收敛及 Sparrow 优化器，后者聚焦等参数等 FLOP 下的循环结构配置与参数再分配，问题交集有限。
+
+## 2611.31977 → 2612.06316 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2611.31977|Distill to Loop: Turning Pretrained Diffusion Transformers into Looped Models with Adjustable Depth]]
+- 目标：[[Papers/2612.06316|LoopDrive: Compact End-to-End Autonomous Driving with Selectively Looped Transformers]]
+- 理由：两文都把预训练非循环Transformer蒸馏为循环学生并采用共享块循环，但Dooop的固定点蒸馏与深度ODE机制和LoopDrive的区间条件循环加LoRA两阶段训练并不共享有辨识度的具体机制，证据不足以给出高置信关系。
+
+## 2611.36219 → 2611.40542 · `uses_same_mechanism` · 0.60
+
+- 来源：[[Papers/2611.36219|Looped-WAM: Efficient Robotic Manipulation via Looped World Action Modeling]]
+- 目标：[[Papers/2611.40542|Thinking Deeper, Not Longer: Adaptive Looped Latent Reasoning for Video]]
+- 理由：两文都采用循环共享 Transformer 块并配合自适应停止/退出机制，但前者是视频-动作世界模型中的权重共享循环与退出门，后者是视频语言模型中只循环问题 token 与潜槽的循环潜推理，具体机制差异较大，不足以达到高置信度。
+
+## 2612.13385 → 2612.17080 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2612.13385|Scaling Looped Language Models: Regularization and Efficiency in Depth]]
+- 目标：[[Papers/2612.17080|LoopExit: Prefill Early Exit with Cache Sharing for Looped Transformers]]
+- 理由：两文都研究循环Transformer在推理时的计算/状态开销问题，但前者关注大模型上循环结构选择与agentic任务收益，后者关注prefill早退与KV缓存削减，研究问题并不高度一致，仅属同一主题下的弱相关。
+
+## 2612.15005 → 2612.10513 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2612.15005|LoopDAS: Delta-Guided Activation Sparsity for Efficient Inference in Looped Language Models]]
+- 目标：[[Papers/2612.10513|LoopSeer: Budgeted Forest Verification for Looped Mixture-of-Experts Language Models]]
+- 理由：两篇都针对循环语言模型推理延迟问题，但 LoopSeer 用无损投机解码加速循环 MoE，LoopDAS 用免训练激活稀疏减少重复投影计算，机制与问题侧重不同，仅属同一部署效率主题，证据不足以给出高置信度。
+
+## 2612.16395 → 2611.35712 · `addresses_same_problem` · 0.60
+
+- 来源：[[Papers/2612.16395|Thinking is Talking: Looped Transformers Natively Support Latent Communication]]
+- 目标：[[Papers/2611.35712|Looped Transformers: When Does Recurrence Pay Off?]]
+- 理由：两文都研究循环 Transformer 的循环计算接口，但问题不同：前者关注实例间潜空间通信，后者关注循环计算何时提升质量或效率，仅属同一主题，不构成高度一致的研究问题。
+
 ## edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion → polymorphic-universal-transformer · `addresses_same_problem` · 0.60
 
 - 来源：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
@@ -4815,6 +7623,12 @@
 - 目标：[[Papers/2609.35274|Multi-Attractor GNNs: Set-Valued Expressivity Beyond Unique Equilibria]]
 - 理由：两文都涉及循环/隐式模型的不动点与收敛性分析，但前者关注梯度近似与内存，后者关注多吸引子集合值表达力，研究问题差异较大，仅弱相关。
 
+## 1807.05353 → 2612.04683 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/1807.05353|Recurrent Stacking of Layers for Compact Neural Machine Translation Models]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两文都研究循环堆叠/重复同一块以扩展有效深度，但前者关注跨层参数共享压缩 NMT 模型规模，后者关注循环语言模型中额外计算应继续循环还是分支，研究问题并不高度一致，证据不足以给出高置信关系。
+
 ## 1810.06682 → 2610.22796 · `shares_bottleneck` · 0.55
 
 - 来源：[[Papers/1810.06682|Trellis Networks for Sequence Modeling]]
@@ -4845,6 +7659,12 @@
 - 目标：[[Papers/2610.19220|Riding the Fixed-Point Curve: Image Classification in the Continuous Thought Machine]]
 - 理由：两文都关注循环网络在推理时增加迭代/tick 能否带来有用计算，但研究对象与问题层次不同：前者研究简单训练后外推到更难问题（逻辑外推），后者分析已训练 CTM 的 tick 轨迹动力学。仅属同一主题下的弱相关，证据不足以达到高置信。
 
+## 2106.04537 → 2610.31421 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2106.04537|Can You Learn an Algorithm? Generalizing from Easy to Hard Problems with Recurrent Networks]]
+- 目标：[[Papers/2610.31421|How Depth Growth and Looping Shape In-Context Learning in Language Models]]
+- 理由：两文都涉及循环网络在测试时增加迭代以扩展计算，但前者研究从简单到困难问题的逻辑外推，后者研究预训练语言模型中上下文学习的获得、保持与机制，研究问题并不高度一致，证据不足以给出高置信关系。
+
 ## 2106.14342 → 2609.35274 · `addresses_same_problem` · 0.55
 
 - 来源：[[Papers/2106.14342|Stabilizing Equilibrium Models by Jacobian Regularization]]
@@ -4868,6 +7688,12 @@
 - 来源：[[Papers/2207.00787|Object Representations as Fixed Points: Training Iterative Refinement Algorithms with Implicit Differentiation]]
 - 目标：[[Papers/2604.11279|A Deep Equilibrium Network for Hyperspectral Unmixing]]
 - 理由：两篇论文都把迭代求解器视为不动点并用隐式微分替代展开反向传播，机制高度相似；但目标论文卡片未提供任何引用或沿用来源论文的原文证据，仅凭机制相似不足以确认方向性转移，故置信度低于0.82。
+
+## 2211.09961 → 2608.23725 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2211.09961|Path Independent Equilibrium Models Can Better Exploit Test-Time Computation]]
+- 目标：[[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
+- 理由：两文都研究深度平衡模型（DEQ）的隐式微分/不动点求解行为，但问题焦点不同：前者关注路径无关性与向上泛化，后者关注近奇异Jacobian导致的伴随放大与梯度控制，仅属同一主题下的不同问题，证据不足以达到高置信。
 
 ## 2310.07096 → edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion · `uses_same_mechanism` · 0.55
 
@@ -4923,6 +7749,12 @@
 - 目标：[[Papers/2609.03358|Time Without Timesteps: Simulating Coupled Dynamical Systems via Self-Consistency]]
 - 理由：两文都把问题写成不动点并用隐式微分，但 DEAR 的不动点是 GNN 节点嵌入，TWT 的不动点是整条子系统轨迹；共享“不动点+隐式微分”抽象框架，但具体机制与对象差异大，不足以构成有辨识度的同一机制。
 
+## 2502.07827 → implicitly-defined-neural-networks-for-sequence-labeling · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2502.07827|Implicit Language Models are RNNs: Balancing Parallelization and Expressivity]]
+- 目标：[[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]
+- 理由：两文都用不动点方程隐式定义序列隐藏状态并用迭代求解，但前者是隐式 SSM 的固定点迭代与并行训练，后者是整条序列的耦合非线性方程组加 Newton–Krylov/BiCG-STAB，具体机制不同，仅共享隐式不动点框架。
+
 ## 2509.23314 → 2606.29983 · `addresses_same_problem` · 0.55
 
 - 来源：[[Papers/2509.23314|Two-Scale Latent Dynamics for Recurrent-Depth Transformers]]
@@ -4971,6 +7803,12 @@
 - 目标：[[Papers/2608.29376|Evaluating Tiny Recursive Models Across Training for Code Generation]]
 - 理由：两篇都研究递归/循环 Transformer 在特定任务上的有效性，但任务域不同（多模态 LMM vs 代码生成），且核心问题分别是跨步特征错位与逐步可预测性 vs 教师强制拟合能否延续到自由生成及训练轨迹。仅同属递归 Transformer 主题，研究问题并不高度一致，故置信度低于 0.82。
 
+## 2602.09080 → 2610.34563 · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2602.09080|Looping Back to Move Forward: Recursive Transformers for Efficient and Flexible Large Multimodal Models]]
+- 目标：[[Papers/2610.34563|Recursive CLIP: Vision-Language Distillation with Looped Transformer Blocks]]
+- 理由：两文都采用共享 Transformer 块跨递归步复用的循环机制，但 RecursiveVLM 的核心是模态独立递归连接器与单调递归损失，2610.34563 的核心是 CLIP 块复用与蒸馏，具体机制差异较大，仅共享宽泛的循环 Transformer 思路，不足以达到 0.82。
+
 ## 2602.10520 → 2606.18206 · `addresses_same_problem` · 0.55
 
 - 来源：[[Papers/2602.10520|Prioritize the Process, Not Just the Outcome: Rewarding Latent Thought Trajectories Improves Reasoning in Looped Language Models]]
@@ -4994,6 +7832,12 @@
 - 来源：[[Papers/2603.08391|Adaptive Loops and Memory in Transformers: Think Harder or Know More?]]
 - 目标：[[Papers/2608.18171|Looped Language Models Improve Compositional Tool Calling]]
 - 理由：两文都研究循环Transformer/循环语言模型能否通过额外潜在迭代计算提升推理能力，但具体任务不同（数学/常识基准 vs 组合式工具调用），且无相互引用证据，只能算同一主题下的相近问题，不足以达到高置信度。
+
+## 2603.08391 → 2611.27823 · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2603.08391|Adaptive Loops and Memory in Transformers: Think Harder or Know More?]]
+- 目标：[[Papers/2611.27823|Mixture of Latent Recursions for Low-Rank Adaptation]]
+- 理由：两者都使用自适应/条件递归与停止机制，但前者在Transformer块层面循环并加记忆库，后者在LoRA潜在空间内递归精炼，具体机制差异较大，仅属弱相似。
 
 ## 2603.19714 → 2606.18208 · `addresses_same_problem` · 0.55
 
@@ -5109,6 +7953,12 @@
 - 目标：[[Papers/2610.10625|Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models]]
 - 理由：两篇论文都研究循环语言模型（LoopLM）在共享块递归复用下的行为，但一篇关注低比特量化退化，另一篇关注跨循环深度的越狱安全，研究问题并不高度一致，仅共享同一模型族背景，因此置信度低于0.82。
 
+## 2605.18464 → 2609.03181 · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2605.18464|PERL: Parameter Efficient Reasoning in CLIP Latent Space]]
+- 目标：[[Papers/2609.03181|Jina-OCR-v1: Efficient Document Parsing with Speculative Decoding and Dense Verifiable Rewards]]
+- 理由：两文都采用“单个轻量模块跨迭代/跨深度共享参数”的递归计算机制（PERL 的共享 thought projector 与 Jina-OCR 的共享 FastMTP 草稿块），但任务域（冻结 CLIP 少样本适应 vs 文档解析投机解码）与模块功能差异明显，且无互相引用，仅属机制层面的弱相似。
+
 ## 2605.19705 → 2608.23725 · `addresses_same_problem` · 0.55
 
 - 来源：[[Papers/2605.19705|i-DEQ: A stable inertial deep equilibrium model for image restoration]]
@@ -5145,6 +7995,12 @@
 - 目标：[[Papers/2607.28751|ReLoop-UME: Recurrent Depth with Learnable Retrieval Registers for Universal Multimodal Embedding]]
 - 理由：两篇论文都关注循环/递归架构中“计算如何在深度方向展开”这一问题，但具体研究问题差异较大：前者是机制可解释性测量（交互局部性），后者是多模态嵌入的检索精度-效率权衡。仅属同一主题下的弱相关，不足以给出高置信度关系。
 
+## 2605.20784 → 2609.38426 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2605.20784|Interaction Locality in Hierarchical Recursive Reasoning]]
+- 目标：[[Papers/2609.38426|LoopVL: Recurrent Visual Intelligence]]
+- 理由：两文都关注循环/层级递归架构中H/L状态的实际作用，但前者是机制测量框架，后者是视觉-语言扩展与性能验证，研究问题并不高度一致，证据不足以达到高置信度。
+
 ## 2605.23872 → 2608.11233 · `addresses_same_problem` · 0.55
 
 - 来源：[[Papers/2605.23872|Training-Free Looped Transformers]]
@@ -5174,6 +8030,12 @@
 - 来源：[[Papers/2606.01495|CART: Context-Anchored Recurrent Transformer -- A Parameter-Efficient Architecture with Learned Stability]]
 - 目标：[[Papers/2607.28751|ReLoop-UME: Recurrent Depth with Learnable Retrieval Registers for Universal Multimodal Embedding]]
 - 理由：两篇论文都采用“prelude/前缀 + 共享权重循环核心 + coda/后缀”的深度循环拓扑，并只循环中间一段层。但 CART 的核心机制是冻结 KV 锚点与 LTI 门，ReLoop-UME 的核心是检索寄存器与终端对比训练，二者共享的只是较宽泛的循环拓扑，缺乏可辨识的具体机制共享，因此置信度低于 0.82。
+
+## 2606.03287 → 2611.09458 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2606.03287|BA-T: An Iterative Transformer for Two-View Bundle Adjustment]]
+- 目标：[[Papers/2611.09458|Left-Right-Consistent Iterative Stereo Matching via Cross-Injection]]
+- 理由：两文都关注迭代式细化中跨视图/左右视图一致性不足的问题，但任务域不同（两视图三维重建 vs 立体匹配），且无相互引用证据，仅属弱相关。
 
 ## 2606.03287 → 2608.11352 · `uses_same_mechanism` · 0.55
 
@@ -5325,6 +8187,18 @@
 - 目标：[[Papers/2608.03624|LoopMTP: A looped transformer guided by latent multi-token prediction]]
 - 理由：两篇论文都研究循环权重共享 Transformer 的推理/训练问题，但具体问题不同：LLA 关注跨循环 KV 缓存的内存瓶颈，LOOPMTP 关注循环间表示缺乏引导导致的潜在过度思考与未分化计算。同属循环 Transformer 主题，但研究问题并不高度一致，因此置信度低于 0.82。
 
+## 2607.15456 → 2609.34218 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2607.15456|Looped Latent Attention: Cross-Loop KV Compression for Looped Transformers]]
+- 目标：[[Papers/2609.34218|Loop Dropout: Regularizing Shared Updates in Looped Language Models]]
+- 理由：两文都研究循环权重共享 Transformer 的推理/训练效率问题，但具体问题不同：前者压缩跨循环 KV 缓存，后者缓解 LoRA 微调的后期循环偏置，仅属同一主题，不构成高度一致的研究问题。
+
+## 2607.16051 → 2612.10513 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2607.16051|Loop the Loopies!]]
+- 目标：[[Papers/2612.10513|LoopSeer: Budgeted Forest Verification for Looped Mixture-of-Experts Language Models]]
+- 理由：两文都研究循环MoE语言模型，但Loopie关注预训练计算匹配与缩放，LoopSeer关注解码阶段的专家带宽瓶颈与投机解码，研究问题并不高度一致，仅属同一主题。
+
 ## 2607.16237 → 2610.10996 · `addresses_same_problem` · 0.55
 
 - 来源：[[Papers/2607.16237|Quantizing Recursive Reasoning Models]]
@@ -5384,6 +8258,12 @@
 - 来源：[[Papers/2608.03624|LoopMTP: A looped transformer guided by latent multi-token prediction]]
 - 目标：[[Papers/2608.29376|Evaluating Tiny Recursive Models Across Training for Code Generation]]
 - 理由：两篇论文都关注循环/递归 Transformer 在参数效率下的推理能力，但 LOOPMTP 聚焦于用多 token 预测软对齐缓解潜在过度思考，而 TRM-AR 研究小规模代码生成中递归模型相对参数/深度匹配基线的训练轨迹与自由生成表现，研究问题并不高度一致，仅属同一主题下的弱相关。
+
+## 2608.03624 → 2611.30581 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2608.03624|LoopMTP: A looped transformer guided by latent multi-token prediction]]
+- 目标：[[Papers/2611.30581|A Pipeline-Parallel System for Depth-Recurrent Models]]
+- 理由：两文都围绕深度循环Transformer，但前者解决循环模型的潜在过度思考与未分化计算（算法/训练目标），后者解决循环模型跨阶段反馈下的流水线并行训练系统支持，研究问题并不高度一致，仅同属循环Transformer主题，故置信度低。
 
 ## 2608.06727 → universal-speech-transformer · `uses_same_mechanism` · 0.55
 
@@ -5468,6 +8348,12 @@
 - 来源：[[Papers/2608.29376|Evaluating Tiny Recursive Models Across Training for Code Generation]]
 - 目标：[[Papers/openreview-chaingpt|ChainGPT: Dual-Reasoning Model with Recurrent Depth and Multi-Rank State Updates]]
 - 理由：两篇论文都关注固定深度/堆叠层 Transformer 的表达能力受限问题，并探索用递归/循环深度替代堆叠深度。但 2608.29376 聚焦小规模自然语言到 Python 代码生成中的评估方法（教师强制拟合 vs 自由生成、训练轨迹），而 ChainGPT 聚焦通用架构设计（层内多子步 + 层间循环）以提升推理能力与近线性复杂度。研究问题在“递归深度是否有效”这一主题上重叠，但具体问题、任务和评估目标差异较大，属于同主题而非高度一致的研究问题，故置信度低于 0.82。
+
+## 2608.31067 → 2609.39967 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2608.31067|Universal Transformers for Circuit Computations: Perfect Length Generalization in Tiny Transformers]]
+- 目标：[[Papers/2609.39967|What Limits Recursive Reasoning Models: Optimization, Architecture and Test-Time Scaling]]
+- 理由：两文都研究权重共享循环 Transformer 在算法/符号任务上的长度泛化与精确计算，但前者给出可证明正确的电路归约构造，后者在统一流水线中隔离 HRM/TRM/URM 的优化与稳定化因素，研究问题侧重不同，证据不足以给出高置信。
 
 ## 2609.01343 → 2610.22075 · `uses_same_mechanism` · 0.55
 
@@ -5619,6 +8505,12 @@
 - 目标：[[Papers/2006.08591|Monotone operator equilibrium networks]]
 - 理由：两者都处理 DEQ 前向定点求解的效率/稳定性问题，但 monDEQ 用单调算子分裂保证唯一解与线性收敛，Q-DEQ 则把 Anderson 求解器的方向系数搜索改写为局部 QUBO 离散优化并叠加 W8A8 量化，目标偏向边缘部署压缩而非收敛性保证；问题层面仅部分重叠，证据不足以给出高置信关系。
 
+## 2609.24042 → 2610.39701 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2609.24042|Q-DEQ: Discrete Solving and Quantization for Deep Equilibrium Models in Time Series Forecasting under Edge Deployment Coding Constraints]]
+- 目标：[[Papers/2610.39701|DEQ-Stereo: Deep Euilibrium Video Stereo Matching via Adaptive Convergence]]
+- 理由：两文都针对 DEQ 前向定点求解的计算/收敛问题，但 Q-DEQ 关注求解器方向系数的离散化与低位部署，DEQ-Stereo 关注立体匹配中固定迭代的精度—时延权衡与收敛稳定性，研究问题并不高度一致，仅属同一主题下的弱相关。
+
 ## 2609.25778 → 2610.22796 · `addresses_same_problem` · 0.55
 
 - 来源：[[Papers/2609.25778|Statistical Gains from Looped Estimation under Parameter Budgets]]
@@ -5739,6 +8631,12 @@
 - 目标：[[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]
 - 理由：两篇论文都涉及对循环/隐式状态序列进行迭代求解以改善序列级预测，但 TAPS 关注循环 Transformer 推理时的步长调度与测试时计算，INN 关注用隐式方程组替代因果 RNN 以获得双向耦合；研究问题并不高度一致，仅属弱相关，故置信度低于 0.82。
 
+## 2609.37432 → 2609.36108 · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2609.37432|Looped Actor: Depth-Recurrent Reasoning Models for Reinforcement Learning]]
+- 目标：[[Papers/2609.36108|LoopICL: Looping a single transformer block to solve tabular tasks]]
+- 理由：两文都采用共享Transformer块循环展开并配合自适应停机/早退，但应用域（RL策略 vs 表格ICL）与具体机制（KL稳定停机 vs 学习式退出门）不同，共享机制较宽泛，不足以高置信。
+
 ## 2609.37432 → edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion · `uses_same_mechanism` · 0.55
 
 - 来源：[[Papers/2609.37432|Looped Actor: Depth-Recurrent Reasoning Models for Reinforcement Learning]]
@@ -5774,6 +8672,12 @@
 - 来源：[[Papers/2609.39456|Mutual Equilibrium: Multimodal Representation Learning through Reciprocal Feedback]]
 - 目标：[[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]
 - 理由：MEQ 与 INN 都采用不动点/隐式方程定义表示并用迭代求解，但 MEQ 卡片未明确引用 INN，仅共享隐式定义与不动点求解的思想谱系；证据不足以确认后作对前作的明确沿用，故置信度低于 0.82。
+
+## 2609.39967 → 2310.10845 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2609.39967|What Limits Recursive Reasoning Models: Optimization, Architecture and Test-Time Scaling]]
+- 目标：[[Papers/2310.10845|CoTFormer: A Chain-of-Thought Driven Architecture with Budget-Adaptive Computation Cost at Inference]]
+- 理由：两篇都研究共享块循环 Transformer 的递归计算与优化，但 CoTFormer 关注 token 级 CoT 模拟与自适应计算分配，后者关注递归推理器的梯度视野、批量与稳定化配方，问题不完全一致。
 
 ## 2609.39967 → universal-speech-transformer · `uses_same_mechanism` · 0.55
 
@@ -5895,6 +8799,12 @@
 - 目标：[[Papers/2610.15106|RELAGRAM: Recursive Latent Graph Model for the Capacitated Vehicle Routing Problem]]
 - 理由：两篇论文都明确以 TRM 式递归推理器（共享权重深度、答案状态 y 与潜状态 z 交替精炼、深度监督）为核心机制，但方向相反：PaTh 把 TRM 迁移到像素扩散，RELAGRAM 把 TRM 迁移到图组合优化。二者共享同一来源机制，但卡片中没有证据表明一方引用或沿用另一方，因此只能给出较弱的机制共享判断，不足以构成 transfers_idea_from 的高置信度。
 
+## 2610.10381 → 2610.40325 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2610.10381|ResidualQuant: KV Cache Quantization for Looped Transformers with 2-Bit Residuals]]
+- 目标：[[Papers/2610.40325|How to Loop Your Transformer: Loop Scaling, Specialization, and Parallel Inference]]
+- 理由：两文都研究循环 Transformer 的循环深度问题，但前者聚焦 KV cache 随循环深度增长的内存瓶颈，后者聚焦循环设计在参数/算力/推理约束下的收益与饱和，研究问题并不高度一致，仅属同一主题。
+
 ## 2610.10623 → 2610.11472 · `uses_same_mechanism` · 0.55
 
 - 来源：[[Papers/2610.10623|Recurrent Self-Improvement: Dynamic Cross-Loop On-Policy Distillation for Looped Language Models]]
@@ -5955,6 +8865,12 @@
 - 目标：[[Papers/2610.18547|Input-Conditioned Search for Efficient Test-Time Scaling of Recursive Reasoners]]
 - 理由：两文都关注 TRM 在 ARC 类推理任务上的失败与测试时算力分配，但研究问题并不高度一致：前者是受控预算网格下 VARC 与 TRM 的协议比较，后者是在冻结递归器上通过输入条件搜索跳出错误吸引子。仅共享 TRM 与测试时计算主题，不足以构成同一研究问题。
 
+## 2610.14252 → 2610.30066 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2610.14252|Adaptive-Depth Is a Finishing Stage]]
+- 目标：[[Papers/2610.30066|Looped Uniform Diffusion Language Models]]
+- 理由：两文都研究循环Transformer训练时如何采样循环深度以降低训练算力，但前者关注固定优先+末段均匀收尾的训练调度，后者关注均匀扩散语言模型中循环次数分布与推理自适应循环，研究问题并不高度一致，仅属同一主题下的弱相关。
+
 ## 2610.14252 → 2610.14998 · `uses_same_mechanism` · 0.55
 
 - 来源：[[Papers/2610.14252|Adaptive-Depth Is a Finishing Stage]]
@@ -5966,6 +8882,12 @@
 - 来源：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
 - 目标：[[Papers/1909.11942|ALBERT: A Lite BERT for Self-supervised Learning of Language Representations]]
 - 理由：两文都关注参数共享/循环深度模型，但研究问题不同：ALBERT 关注预训练语言表示的参数效率，2610.14456 关注训练后循环块在更深测试深度上的外推理论。仅共享“跨层参数共享”这一宽泛主题，不构成高度一致的研究问题，故置信度低。
+
+## 2610.14456 → 2508.16745 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
+- 目标：[[Papers/2508.16745|Beyond Memorization: Extending Reasoning Depth with Recurrence, Memory and Test-Time Compute Scaling]]
+- 理由：两文都关注循环 Transformer 在训练深度之外继续展开时的行为，但前者是图连通性上的理论外推窗口，后者是 1dCA 上的有效推理深度与监督策略，问题仅部分重叠。
 
 ## 2610.14456 → 2610.14982 · `addresses_same_problem` · 0.55
 
@@ -5997,11 +8919,23 @@
 - 目标：[[Papers/2610.22075|Retrofitting Recurrent Vision-Language Models from Pretrained Backbones]]
 - 理由：两篇论文都研究循环/共享深度在训练视界之外的可用性：LoopREG 发现朴素循环超出训练深度会退化，需靠表示监督位置来维持外推收益；RR-VLM 发现固定循环次数模型只在训练深度有效、采样循环模型在训练深度后饱和，未实现测试时扩展。二者共享“循环深度外推/测试时深度稳定性”这一瓶颈，但任务域（扩散生成 vs 视觉语言模型）与机制不同，且双方卡片未互相引用，证据为各自局限陈述的间接对应，故置信度低于 0.82。
 
+## 2610.18127 → 2610.31943 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2610.18127|Monitoring latent reasoning in looped language models]]
+- 目标：[[Papers/2610.31943|Agreement rather than normalisation keeps depth reusable in looped language models]]
+- 理由：两文都研究循环语言模型在训练循环预算之外的迭代行为，但前者是机制可解释性审计（收敛、承诺、注意力头角色、噪声稳健性），后者聚焦循环边界归一化与训练-推理拓扑一致性，问题不完全一致，仅弱相关。
+
 ## 2610.18127 → implicitly-defined-neural-networks-for-sequence-labeling · `addresses_same_problem` · 0.55
 
 - 来源：[[Papers/2610.18127|Monitoring latent reasoning in looped language models]]
 - 目标：[[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]
 - 理由：两文都关注序列模型中的迭代/隐式状态计算，但前者分析循环语言模型的迭代动态与鲁棒性，后者提出用隐式方程组替代因果 RNN 以建模双向依赖，研究问题并不高度一致，仅属弱相关。
+
+## 2610.18649 → 2611.28971 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2610.18649|Tiny Recursive Message Passing]]
+- 目标：[[Papers/2611.28971|When Wrong Answers Remain Unsettled: Failure Dynamics in Recurrent Reasoners]]
+- 理由：两文都研究递归推理模型在 Sudoku-Extreme 上的失败/计算终止问题，但前者关注如何用截断递归与自适应停机提升准确率，后者关注 HRM 错误终态是否“未结算”，研究问题并不高度一致，证据不足以给出高置信关系。
 
 ## 2610.19220 → towards-looped-models-done-right-part-ii · `shares_bottleneck` · 0.55
 
@@ -6014,6 +8948,12 @@
 - 来源：[[Papers/2610.19552|Test-Time Forecasting: Recurrent Depth Enables In-Context Dynamics Prediction]]
 - 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
 - 理由：两篇论文都研究循环深度模型（looped/recurrent-depth transformer）的循环次数与计算成本问题，但一篇聚焦动力系统预测中的上下文学习与DMD等价，另一篇聚焦循环语言模型的不动点与推理/训练成本削减，研究问题并不高度一致，仅属同一主题下的弱相关。
+
+## 2610.19552 → 2612.06822 · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2610.19552|Test-Time Forecasting: Recurrent Depth Enables In-Context Dynamics Prediction]]
+- 目标：[[Papers/2612.06822|LoopMOF: Looped Diffusion for All-Atom Generation of Metal-Organic Frameworks]]
+- 理由：两文都采用权重共享的循环 transformer 块作为核心计算机制，但任务域（动力系统预测 vs MOF 扩散生成）与循环目的差异很大，仅共享宽泛的循环深度机制，不足以构成高置信度的具体机制共享。
 
 ## 2610.19768 → universal-speech-transformer · `addresses_same_problem` · 0.55
 
@@ -6110,6 +9050,204 @@
 - 来源：[[Papers/2610.23353|RTSM: Adapting Recursive Models to Multivariate Time-Series Classification]]
 - 目标：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
 - 理由：两文都采用权重共享的递归精化（同一模块反复应用以增加计算深度而不增加参数），但 RTSM 是单状态、固定预算、面向时间序列；Edge-RecViT 是 token 级动态深度、面向视觉。共享机制较宽泛（权重共享递归），且双方均未引用对方，证据不足以给出高置信度。
+
+## 2610.24998 → 2610.26030 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2610.24998|Block Recursive Transformers for Structured Parameter Sharing]]
+- 目标：[[Papers/2610.26030|Truncate or Not? A Scaling Study of Looped Transformers with Truncated Backpropagation]]
+- 理由：两文都研究循环Transformer的参数共享与循环次数设计，但前者关注共享粒度/复用拓扑，后者关注前向与反向循环数的缩放律与算力分配，研究问题并不高度一致，证据不足以达到高置信度。
+
+## 2610.28489 → 2612.10513 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2610.28489|Asymmetric Looped Transformers: Fixed Global Representations for an Iterative Decoder]]
+- 目标：[[Papers/2612.10513|LoopSeer: Budgeted Forest Verification for Looped Mixture-of-Experts Language Models]]
+- 理由：两文都研究循环 Transformer 的循环计算组织与效率，但 AsymLoop 关注按角色分离上下文构建与状态精炼以提升质量，LoopSeer 关注循环 MoE 的投机解码加速，研究问题并不高度一致，证据不足以给出高置信关系。
+
+## 2610.32246 → 2611.07736 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2610.32246|Do Halting Heads Really Save Compute in Looped Language Models?]]
+- 目标：[[Papers/2611.07736|Extending Reasoning in Typed Decision Models via Looping]]
+- 理由：两文都研究循环/权重共享模型中的自适应计算分配，但问题设定不同：前者测量循环语言模型停止头在批处理下的实际算力节省，后者为决策模型设计请求级循环次数控制器；仅属同一主题，未达到高度一致的研究问题，故置信度低于0.82。
+
+## 2610.33517 → 2611.07211 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2610.33517|One Model, Two Paths: Balancing Single-Pass and Looped Performance in Language Models]]
+- 目标：[[Papers/2611.07211|Not All Loops Cost the Same: Phase-Dependent Depth for Serving Looped Transformers]]
+- 理由：两文都研究循环 Transformer 中共享权重/循环深度带来的质量与计算权衡，但前者关注训练时保持单次前向质量，后者关注推理服务阶段分配预填充与解码深度，问题并不高度一致，证据不足以达到高置信度。
+
+## 2610.34427 → 2611.19649 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2610.34427|ScaleRLT: Exact Log-Probabilities and Fast Deferred Rollouts for Reinforcement Learning on Looped Transformers]]
+- 目标：[[Papers/2611.19649|LoopFill: Pipelined Multi-Token Speculative Decoding for Looped Transformers]]
+- 理由：两文都针对循环 Transformer（Ouro 类）的推理/训练效率问题，但前者解决 RL 训练中 rollout 与学习器 log-probability 的浮点不一致，后者解决自回归解码延迟的免训练投机解码，问题不同，仅共享循环 Transformer 模型族。
+
+## 2610.42030 → 2611.34923 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2610.42030|There Is No Free Loop: When Does Looping a Trained Model Pay for Its Inference Compute?]]
+- 目标：[[Papers/2611.34923|Mixture-of-Loops Transformer]]
+- 理由：两文都研究循环Transformer的推理代价与收益，但问题焦点不同：前者检验事后加循环在等参数/等FLOPs下是否划算，后者设计MoLA/loop KV以降低循环解码延迟。仅同属循环模型效率主题，证据不足以达到高置信度。
+
+## 2611.06206 → 2611.19446 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2611.06206|Loop Before You Leap: What Recurrent Depth Can and Cannot Buy in Data-Limited Pretraining]]
+- 目标：[[Papers/2611.19446|Architectures and KV Replay for Depth-Recurrent Language Models]]
+- 理由：两文都研究循环/深度循环Transformer，但问题焦点不同：前者关注固定词预算下循环深度能否缩小多模态与纯文本的语言表现差距，后者关注循环迭代间KV状态不共享导致的推理内存增长。仅共享“循环Transformer”这一宽泛主题，不构成高度一致的研究问题，故置信度低于0.82。
+
+## 2611.07226 → 2611.22757 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2611.07226|Loopback Transformer: Towards a Unified View of Residual Looped Transformers]]
+- 目标：[[Papers/2611.22757|LoopPrune: Recurrent Pruning for Looped Diffusion Transformers]]
+- 理由：两文都研究循环 Transformer 的共享块复用，但问题不同：Loopback 关注残差聚合/深度记忆接口以提升参数效率，LoopPrune 关注循环扩散 Transformer 的剪枝与推理开销。仅同属循环 Transformer 主题，证据不足以给出高置信关系。
+
+## 2611.23446 → 2612.09015 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2611.23446|Where Global Context and Weight Sharing Work in Compact Vision Backbones]]
+- 目标：[[Papers/2612.09015|JELLO: Learning to Loop Diffusion Transformers for Reward Alignment]]
+- 理由：两者都涉及重复块/循环结构的权重共享与参数效率，但前者是 EfficientNet 卷积骨干的权重绑定，后者是扩散 Transformer 的循环调度与奖励对齐，研究问题并不高度一致，仅弱相关。
+
+## 2611.23677 → 2611.28808 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2611.23677|Simpler Tiny Recursive Models]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两者都涉及循环/递归Transformer的中间状态与训练稳定性，但前者聚焦谜题任务上的单状态多时间尺度递归架构，后者聚焦循环Transformer中存储事实的可读性与多跳推理因果性，研究问题并不高度一致，证据不足以达到高置信度。
+
+## 2611.30581 → 2611.19649 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2611.30581|A Pipeline-Parallel System for Depth-Recurrent Models]]
+- 目标：[[Papers/2611.19649|LoopFill: Pipelined Multi-Token Speculative Decoding for Looped Transformers]]
+- 理由：两篇都针对循环 Transformer 的共享块重复执行带来的系统/效率瓶颈，但一篇是训练期流水线并行调度，另一篇是推理期投机解码，研究问题并不高度一致，仅属同一主题下的弱相关。
+
+## 2611.31094 → 2611.32175 · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2611.31094|Unlocking the Power of Loops in Pretrained LLMs with Loop Residuals]]
+- 目标：[[Papers/2611.32175|LoopFit: Retrofitting Pretrained Diffusion Transformers with Recurrent Refinement]]
+- 理由：两文都采用 prelude–core–coda 的循环共享块架构并对中间循环做深监督，但 LoopRes 的循环感知键/残差窗口与 LoopFit 的按 patch 残差注意力调制、残差接力损失并非同一具体机制，证据不足以给出高置信度。
+
+## 2611.32067 → 2611.35978 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2611.32067|LoopDVR: Looped Transformer for Efficient Dense Visual Recognition]]
+- 目标：[[Papers/2611.35978|NibbleFlow: Sign-Exponent-Mantissa Refinement for 4-Bit Optical Flow]]
+- 理由：两文都关注边缘设备上参数/显存受限时的模型压缩与部署，但具体问题不同：前者是稠密视觉识别的循环参数共享，后者是4-bit量化下迭代光流的步长表示误差，仅属同一大主题，不足以构成高度一致的研究问题。
+
+## 2611.34199 → 2611.28774 · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2611.34199|Loop4D: Embodied World Modeling with 4D VAEs and Looped Diffusion Transformers]]
+- 目标：[[Papers/2611.28774|R2WM: Recursive Reasoning Wireless Model for Long-Horizon mmWave Beam Prediction]]
+- 理由：两篇都在固定参数下用共享权重循环骨干反复精炼隐状态以提升预测，但应用领域（具身 4D 生成 vs 毫米波波束预测）与具体机制（双流循环扩散 vs 因果注意力递归）差异较大，仅共享宽泛的循环精炼思想，不足以达到高置信度。
+
+## 2611.34821 → 2612.02451 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2611.34821|LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?]]
+- 目标：[[Papers/2612.02451|Let the Loop Decide: Training-Free Loop-Guided Caching for Looped Diffusion Transformers]]
+- 理由：两文都研究循环/共享块架构的额外计算是否真正带来收益，但前者关注循环 MoE 的参数重访与预算匹配，后者关注 Looped-DiT 的免训练缓存加速，研究问题并不高度一致，仅属同一主题下的弱相关。
+
+## 2611.34923 → 2611.33952 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2611.34923|Mixture-of-Loops Transformer]]
+- 目标：[[Papers/2611.33952|DuoMI: Dual Mutual Information Regularization for Expert Reuse in Looped Transformers]]
+- 理由：两篇都研究循环 Transformer 中跨循环信息传递/复用的设计，但具体问题不同：MoLT 关注相邻循环应传递什么（残差 vs KV 记忆）以提升表达力与解码效率，DuoMI 关注共享专家池的跨轮路由正则。仅同属循环 Transformer 主题，证据不足以达到高置信度。
+
+## 2611.39477 → towards-looped-models-done-right-part-ii · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2611.39477|MoTA: Moment-Tilted Attention for Looped Transformers]]
+- 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
+- 理由：两篇都研究循环 Transformer 的循环状态如何引导后续计算，但 MoTA 关注注意力读取目标的显式化，后者关注不动点与成本削减，问题并不高度一致，证据不足以给出高置信关系。
+
+## 2612.03418 → 2612.12385 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2612.03418|LoopD: Diffusion Drafting for Looped Language Models]]
+- 目标：[[Papers/2612.12385|LoopDistill: Student-Aware Knowledge Distillation for Looped Language Models]]
+- 理由：两文都研究循环语言模型（LoopLM）的推理/解码效率与能力，但LoopD聚焦无损解码加速，LoopDistill聚焦蒸馏监督，研究问题并不高度一致，仅同属循环模型主题，故置信度低。
+
+## 2612.03907 → towards-looped-models-done-right-part-ii · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2612.03907|Recurloop Transformer: Superposition Across Depth and Tokens]]
+- 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
+- 理由：两文都研究循环语言模型在固定参数/计算下的效率与训练-推理对齐问题，但Recurloop聚焦统一垂直与水平循环的架构设计，后者聚焦不动点性质带来的截断反传、终端KV共享与RL复用，研究问题并不高度一致，证据不足以给出高置信关系。
+
+## 2612.03907 → 2612.06822 · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2612.03907|Recurloop Transformer: Superposition Across Depth and Tokens]]
+- 目标：[[Papers/2612.06822|LoopMOF: Looped Diffusion for All-Atom Generation of Metal-Organic Frameworks]]
+- 理由：两文都采用权重共享的循环 Transformer 块并在每次循环后把中间状态反馈给下一次循环，但 Recurloop 的循环用于跨 token 与深度统一，LoopMOF 的循环用于扩散采样步内协调键图，具体机制与任务差异较大，仅属宽泛的循环深度相似，不足以给出高置信关系。
+
+## 2612.04683 → 2612.05572 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 目标：[[Papers/2612.05572|LOON: Efficient Self-Speculative Decoding for Looped Language Models on Mobile NPUs]]
+- 理由：两文都针对循环语言模型每token需多轮串行计算带来的解码开销，但前者提出训练时的分支混合架构改进，后者提出免训练的移动NPU推理系统优化，问题层面相关但方法层面不同，证据不足以判定为高度一致的研究问题。
+
+## 2612.04683 → 2612.12385 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 目标：[[Papers/2612.12385|LoopDistill: Student-Aware Knowledge Distillation for Looped Language Models]]
+- 理由：两文都研究循环语言模型在固定计算预算下如何分配额外计算/监督以提升推理表现，但前者关注最后一轮分支混合的架构设计，后者关注深度特定蒸馏监督，研究问题并不高度一致，证据不足以给出高置信关系。
+
+## 2612.06822 → towards-looped-models-done-right-part-ii · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2612.06822|LoopMOF: Looped Diffusion for All-Atom Generation of Metal-Organic Frameworks]]
+- 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
+- 理由：两文都采用权重共享的循环 transformer 块在单次前向/采样步内多次迭代，但 LoopMOF 的循环用于扩散去噪中原子与键图的相互修正，后者用于语言模型不动点与终端 KV 共享，具体机制与目标不同，仅属宽泛的循环深度相似，证据不足以给出高置信关系。
+
+## 2612.07682 → 2612.08874 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2612.07682|Loop2Vec: Depth-Recurrent LLMs as Reasoning Retrievers]]
+- 目标：[[Papers/2612.08874|LoopTransX: Lossless Acceleration of Looped Transformer Decoding on Mobile NPUs]]
+- 理由：两文都研究深度循环/循环 Transformer 的推理计算，但问题不同：前者把循环用于稠密检索嵌入，后者用于移动 NPU 上的无损解码加速，仅共享“循环模型”这一宽泛主题，不足以判定为同一研究问题。
+
+## 2612.07682 → 2612.10513 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2612.07682|Loop2Vec: Depth-Recurrent LLMs as Reasoning Retrievers]]
+- 目标：[[Papers/2612.10513|LoopSeer: Budgeted Forest Verification for Looped Mixture-of-Experts Language Models]]
+- 理由：两文都研究循环（looped）LLM 的推理/服务效率，但问题不同：前者关注循环能否作为检索嵌入的推理计算，后者关注循环 MoE 的解码内存带宽瓶颈与投机解码；仅共享“循环 LLM”这一宽泛主题，不足以构成同一研究问题。
+
+## 2612.09015 → 2610.30007 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2612.09015|JELLO: Learning to Loop Diffusion Transformers for Reward Alignment]]
+- 目标：[[Papers/2610.30007|Multiclass Boundary Refinement with Neural Cellular Automata for Remote Sensing Land Cover Segmentation]]
+- 理由：两文都涉及循环/迭代式计算，但任务域分别为扩散 Transformer 奖励对齐与遥感边界细化，研究问题并不高度一致，证据不足以支持高置信关系。
+
+## 2612.09152 → 2612.17080 · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2612.09152|LoopHR: Efficient High-Resolution Image Generation via Detail-Aware Loop Allocation]]
+- 目标：[[Papers/2612.17080|LoopExit: Prefill Early Exit with Cache Sharing for Looped Transformers]]
+- 理由：两文都利用循环/共享权重 Transformer 的中间循环状态做按内容或按位置的提前退出，但 LoopHR 是图像生成中的窗口级循环深度分配，LoopExit 是语言模型 prefill 的 token 级早退与 KV 共享，具体机制与任务差异较大，仅属弱相似。
+
+## 2612.10105 → 2612.12434 · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/2612.10105|GALA: Global Amortized Latent Attention for KV Cache Compression]]
+- 目标：[[Papers/2612.12434|RiboLoop: A parameter-efficient and interpretable RNA foundation Model]]
+- 理由：两文都基于循环 Transformer 的共享块重复执行，但 GALA 的具体机制是跨访问全局潜在基加 FP8 残差因子分解，RiboLoop 是单块循环加循环位置门控与 SAE 追踪；共享的只是“循环/权重共享”这一宽泛框架，未达到有辨识度的具体机制共享，故低置信度。
+
+## 2612.12433 → 2612.16395 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2612.12433|Expressivity Gains and Frozen-KV Bottlenecks in Looped Transformers]]
+- 目标：[[Papers/2612.16395|Thinking is Talking: Looped Transformers Natively Support Latent Communication]]
+- 理由：两者都研究循环 Transformer 的循环机制，但前者关注冻结 KV 的表达能力与通信复杂度下界，后者关注循环接口用于实例间潜空间通信，问题并不高度一致。
+
+## 2612.13385 → 2612.15467 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2612.13385|Scaling Looped Language Models: Regularization and Efficiency in Depth]]
+- 目标：[[Papers/2612.15467|MixLoop: Mixed-Depth Serving of Looped Language Models via Model-System Co-Design]]
+- 理由：两文都涉及循环语言模型的循环深度与部署效率，但前者研究大规模 MoE 上应循环什么以及 agentic 任务收益，后者研究混合深度服务系统与深度特定 LoRA，问题侧重不同。
+
+## 2612.15467 → 2612.16395 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2612.15467|MixLoop: Mixed-Depth Serving of Looped Language Models via Model-System Co-Design]]
+- 目标：[[Papers/2612.16395|Thinking is Talking: Looped Transformers Natively Support Latent Communication]]
+- 理由：两篇都研究循环 Transformer 的循环深度/循环接口，但问题不同：MixLoop 关注多深度请求的服务调度与深度特定适配，NLC 关注无需训练的实例间隐状态通信；仅共享循环模型这一主题，不足以构成高度一致的研究问题。
+
+## 2612.15928 → 2612.17080 · `addresses_same_problem` · 0.55
+
+- 来源：[[Papers/2612.15928|LoopBit: Low-Bit Looped LLMs Whose Loops Learn to Refine]]
+- 目标：[[Papers/2612.17080|LoopExit: Prefill Early Exit with Cache Sharing for Looped Transformers]]
+- 理由：两文都涉及循环 Transformer 的部署效率，但前者关注低比特循环模型的蒸馏与 RL 后训练，后者关注 prefill 早退与 KV 共享，问题并不一致。
+
+## implicitly-defined-neural-networks-for-sequence-labeling → recycler-hidden-state-recycling · `uses_same_mechanism` · 0.55
+
+- 来源：[[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]
+- 目标：[[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]
+- 理由：两者都让隐藏状态跨计算步/位置复用并反馈到后续计算，但INN通过求解整条序列的耦合不动点方程实现非因果双向耦合，Recycler则把上一token顶层隐藏状态经轻量适配器加到当前token嵌入上，具体机制差异较大，仅属弱相似，不足以给出高置信度。
 
 ## implicitly-defined-neural-networks-for-sequence-labeling → towards-looped-models-done-right-part-ii · `uses_same_mechanism` · 0.55
 
@@ -6237,6 +9375,12 @@
 - 目标：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
 - 理由：两篇论文都使用循环/递归 Transformer（looped/recursive Transformer）作为核心架构：2402.01107 将多层堆叠后反复前向传播形成循环，Edge-RecViT 在共享 hidden 层中迭代。但 2402.01107 的循环用于图算法模拟并额外引入图注意力头，Edge-RecViT 的递归用于视觉 token 的动态深度分配，两者共享的“循环 Transformer”机制过于宽泛，缺乏有辨识度的具体机制重合，置信度低于 0.82。
 
+## 2405.16039 → 2611.33952 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2405.16039|MoEUT: Mixture-of-Experts Universal Transformers]]
+- 目标：[[Papers/2611.33952|DuoMI: Dual Mutual Information Regularization for Expert Reuse in Looped Transformers]]
+- 理由：两文都涉及共享层/循环 Transformer 的参数效率与专家使用，但前者关注 MoEUT 架构设计以解决参数-计算比，后者关注循环 MoE 中跨轮路由正则，问题不一致。
+
 ## 2410.01405 → 2410.20672 · `addresses_same_problem` · 0.50
 
 - 来源：[[Papers/2410.01405|On Expressive Power of Looped Transformers: Theoretical Analysis and Enhancement via Timestep Encoding]]
@@ -6279,11 +9423,23 @@
 - 目标：[[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]
 - 理由：两篇论文都使用权重共享的循环 Transformer 块反复更新潜在状态这一具体机制，但前者用于解释损失景观归纳偏置并提出分阶段训练，后者用于潜在推理工作区的并行迭代精炼。共享机制较具体（同一共享块重复应用），但双方卡片未互相引用或对比，故置信度低于 0.82。
 
+## 2510.14961 → 2610.30066 · `uses_same_mechanism` · 0.50
+
+- 来源：[[Papers/2510.14961|Efficient Parallel Samplers for Recurrent-Depth Models]]
+- 目标：[[Papers/2610.30066|Looped Uniform Diffusion Language Models]]
+- 理由：两文都涉及循环/共享权重 transformer 的迭代计算，但前者是循环深度语言模型的扩散式并行采样，后者是均匀扩散语言模型中循环去噪器并采样循环次数，具体机制不同，仅属宽泛的循环与扩散结合，证据不足。
+
 ## 2601.10679 → 2610.18649 · `addresses_same_problem` · 0.50
 
 - 来源：[[Papers/2601.10679|Are Your Reasoning Models Reasoning or Guessing? A Mechanistic Analysis of Hierarchical Reasoning Models]]
 - 目标：[[Papers/2610.18649|Tiny Recursive Message Passing]]
 - 理由：两篇论文都关注递归推理模型（HRM/TRM 类）在结构化谜题上的机制与改进：前者分析 HRM 的固定点违反与错误固定点并提出扰动策略，后者把 TRM 的深监督、截断递归、自适应停机与演绎格移植到消息传递网络。研究问题有重叠（递归推理的失败模式与改进），但对象与任务不同，且双方卡片未互相引用，故置信度低于 0.82。
+
+## 2602.11698 → 2609.38426 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2602.11698|SpiralFormer: Looped Transformers Can Learn Hierarchical Dependencies via Multi-Resolution Recursion]]
+- 目标：[[Papers/2609.38426|LoopVL: Recurrent Visual Intelligence]]
+- 理由：两文都研究循环Transformer如何通过循环调度提升效率与层级依赖，但SpiralFormer聚焦多分辨率递归，LoopVL聚焦视觉-语言扩展，问题不完全一致。
 
 ## 2603.04971 → 2605.06510 · `addresses_same_problem` · 0.50
 
@@ -6327,6 +9483,12 @@
 - 目标：[[Papers/2607.13491|DeepLoop: Depth Scaling for Looped Transformers]]
 - 理由：两文都关注循环 Transformer 的循环动态，但 2604.11791 是机制分析（不动点、推理阶段），2607.13491 是残差缩放稳定性规则，研究问题并不高度一致，仅属同一主题下的弱相关。
 
+## 2604.12946 → 2610.19552 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2604.12946|Parcae: Scaling Laws For Stable Looped Language Models]]
+- 目标：[[Papers/2610.19552|Test-Time Forecasting: Recurrent Depth Enables In-Context Dynamics Prediction]]
+- 理由：两文都研究循环深度 Transformer 的测试时计算扩展，但 Parcae 关注训练稳定性与缩放定律，TTF 关注动力系统上下文预测的理论等价，研究问题并不高度一致。
+
 ## 2604.17224 → 2604.18839 · `addresses_same_problem` · 0.50
 
 - 来源：[[Papers/2604.17224|LASER: Low-Rank Activation SVD for Efficient Recursion]]
@@ -6338,6 +9500,18 @@
 - 来源：[[Papers/2604.21106|How Much Is One Recurrence Worth? Iso-Depth Scaling Laws for Looped Language Models]]
 - 目标：[[Papers/2608.11233|Retrofitting Recurrent Depth into a Pretrained Language Model: Installation, Extrapolation, Transfer, and Retention at Two Parameter Budgets]]
 - 理由：两文都研究循环深度/权重共享架构的参数效率与深度解耦，但前者是等深度缩放定律测量循环等价指数，后者是将预训练稠密模型改造为循环深度系统，研究问题与目标不同，仅属同一主题，不足以判定为高度一致。
+
+## 2604.27981 → 2608.21207 · `uses_same_mechanism` · 0.50
+
+- 来源：[[Papers/2604.27981|ITS-Mina: A Harris Hawks Optimization-Based All-MLP Framework with Iterative Refinement and External Attention for Multivariate Time Series Forecasting]]
+- 目标：[[Papers/2608.21207|Curriculum-Aware Interpolate-then-Refine: Learned Physiological Time-Series Imputation under Realistic Missingness]]
+- 理由：两文都采用共享权重迭代细化（前者重复应用残差混合器堆栈，后者用共享权重Transformer细化器多遍细化），但应用领域与具体机制差异较大，且无相互引用证据，仅属弱相似。
+
+## 2605.01220 → 2608.23725 · `uses_same_mechanism` · 0.50
+
+- 来源：[[Papers/2605.01220|Visual Implicit Autoregressive Modeling]]
+- 目标：[[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
+- 理由：两文都涉及深度平衡模型（DEQ）的隐式不动点层与隐式微分训练，但 VIAR 用 Jacobian-free 反传把 DEQ 引入视觉自回归，Response Renormalization 则针对 DEQ 伴随系统的近奇异放大做选择性重整化，机制层面仅共享 DEQ 框架，具体技术不同。
 
 ## 2605.06609 → 2605.20670 · `addresses_same_problem` · 0.50
 
@@ -6368,6 +9542,12 @@
 - 来源：[[Papers/2605.17811|One Model, Two Roles: Emergent Specialization in a Shared Recurrent Transformer]]
 - 目标：[[Papers/2606.26488|What Survives When You Compress a Recursive Reasoner for the Edge?]]
 - 理由：AIR 研究共享权重循环 Transformer 中两个潜在状态能否涌现功能特化，压缩研究则研究递归推理模型在量化/剪枝下的局部-全局推理退化。二者都涉及递归潜在状态的计算角色与鲁棒性，但研究问题差异较大，仅属弱相关。
+
+## 2605.18797 → 2610.02383 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2605.18797|Simply Stabilizing the Loop via Fully Looped Transformer]]
+- 目标：[[Papers/2610.02383|The Surprising Effectiveness of Shared Memory in Looped Transformers]]
+- 理由：两文都关注循环 Transformer 在高循环次数下的训练/推理问题，但前者诊断梯度振荡与残差爆炸并提出无参数架构修改，后者研究共享 KV 记忆作为归纳偏置，问题并不高度一致。
 
 ## 2605.19376 → 2605.20613 · `addresses_same_problem` · 0.50
 
@@ -6531,6 +9711,12 @@
 - 目标：[[Papers/2606.31779|Bridging the Gap Between Latent and Explicit Reasoning with Looped Transformers]]
 - 理由：两文都涉及循环 Transformer 的推理效率问题，但 LLA 聚焦跨循环 KV 缓存压缩，LOTUS 聚焦潜在推理与 CoT 对齐及延迟，研究问题并不高度一致。
 
+## 2607.16237 → 2611.22737 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2607.16237|Quantizing Recursive Reasoning Models]]
+- 目标：[[Papers/2611.22737|Proximal Targets: Training Looped Refiners on Problems with Many Correct Answers]]
+- 理由：两文都研究权重共享循环推理器（HRM/TRM 类）的失效机制，但前者关注低比特量化导致的轨迹漂移，后者关注多答案问题下深度监督目标导致的混合损失下界，问题不同，仅共享模型族。
+
 ## 2607.20519 → 2608.04879 · `addresses_same_problem` · 0.50
 
 - 来源：[[Papers/2607.20519|Adaptive Depth in Looped Transformers: Diagnosing Learned Halting Gates and Trajectory Readouts]]
@@ -6548,6 +9734,12 @@
 - 来源：[[Papers/2608.03624|LoopMTP: A looped transformer guided by latent multi-token prediction]]
 - 目标：[[Papers/2608.18230|Allocating Recurrent Compute in Looped Language Models]]
 - 理由：两篇论文都研究循环Transformer的架构改进，但具体问题不同：前者关注通过MTP引导缓解潜在过度思考和未分化计算，后者关注块内算子选择（循环混合器而非FFN）。虽然都涉及循环模型的设计，但研究问题并不高度一致。
+
+## 2608.03624 → 2611.19649 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2608.03624|LoopMTP: A looped transformer guided by latent multi-token prediction]]
+- 目标：[[Papers/2611.19649|LoopFill: Pipelined Multi-Token Speculative Decoding for Looped Transformers]]
+- 理由：两文都针对循环Transformer的循环计算问题，但LOOPMTP关注训练时的潜在过度思考与未分化计算，LoopFill关注解码延迟与投机解码，问题不一致，仅主题相关。
 
 ## 2608.04879 → 2608.26556 · `addresses_same_problem` · 0.50
 
@@ -6591,6 +9783,18 @@
 - 目标：[[Papers/2608.26973|Squeezing More from Limited Data with Recursive Transformers]]
 - 理由：两篇论文都采用权重共享的迭代/递归结构：BRAID 用权重共享 GRU 迭代图神经网络求解均衡，RecursiveGPT 用共享 Transformer 块递归应用。但二者共享的只是“权重共享迭代”这一宽泛机制，具体算子、任务和训练方式完全不同，缺乏可辨识的具体机制共享，因此置信度低于 0.82。
 
+## 2608.17981 → 2611.22426 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2608.17981|Recirculation]]
+- 目标：[[Papers/2611.22426|InfuseLoop: Cross-Trajectory Latent Injection for Scalable Parallel Looped Transformers]]
+- 理由：两文都涉及在 Transformer 中引入跨层/跨循环的激活复用，但再循环是免训练推理期跨深度泄漏，InfuseLoop 是训练期跨轨迹聚合以稳定并行循环，研究问题不同，仅主题相近。
+
+## 2608.23725 → 2612.14418 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2608.23725|Response Renormalization for Critical Deep Equilibrium Models]]
+- 目标：[[Papers/2612.14418|RAM-i-DEQ: Physics-Informed Warm-Starting of Deep Equilibrium Models for Accelerated MRI Reconstruction]]
+- 理由：两文都涉及 DEQ 的隐式微分/不动点求解，但前者关注近奇异 Jacobian 导致的伴随放大与梯度控制，后者关注用预训练 RAM 热启动加速 MRI 重建的不动点求解，问题不同，仅共享 DEQ 框架。
+
 ## 2609.01924 → 2610.22075 · `applies_to` · 0.50
 
 - 来源：[[Papers/2609.01924|Looped Transformers under the Jacobian Lens: Does the Global Workspace Survive Recurrence?]]
@@ -6608,6 +9812,12 @@
 - 来源：[[Papers/2609.03181|Jina-OCR-v1: Efficient Document Parsing with Speculative Decoding and Dense Verifiable Rewards]]
 - 目标：[[Papers/2609.27032|LexLattice: Multilingual Extractive Summarization via Neural Cellular Automata on Document Hierarchies]]
 - 理由：两文都使用“共享局部更新反复迭代”的循环计算结构：Jina-OCR-v1 的 FastMTP 草稿块递归应用，LexLattice 的二维 NCA 用同一局部更新执行 T=8 步。但一个是投机解码草稿头，一个是文档摘要证据整合器，任务、目标与机制细节差异显著，且无互相引用，只能算弱机制相似。
+
+## 2609.03807 → 2611.22426 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2609.03807|Free Pause Tokens]]
+- 目标：[[Papers/2611.22426|InfuseLoop: Cross-Trajectory Latent Injection for Scalable Parallel Looped Transformers]]
+- 理由：两文都涉及在共享权重下增加每位置额外计算以提升预测质量，但前者是并行预测流/免费暂停token，后者是并行循环Transformer的跨轨迹状态聚合，问题与机制均不同，仅弱相关。
 
 ## 2609.03807 → 2609.23033 · `shares_bottleneck` · 0.50
 
@@ -6680,6 +9890,12 @@
 - 来源：[[Papers/2609.16665|Right Direction, Wrong Step: Geometric Analysis of Finite-Step Failure in Looped Transformers]]
 - 目标：[[Papers/2610.21594|LoopAhead: Speculating Ahead for Faster Decoding in Looped Language Models]]
 - 理由：两篇论文都针对循环 Transformer 的推理效率/效用问题：前者分析额外循环更新为何可能降低参考答案支持，后者指出循环模型生成每个 token 仍需完成全部循环并反复访问权重导致解码延迟高。二者共享“循环深度带来额外计算但收益不确定”这一瓶颈，但前者关注效用诊断与步长缩放，后者关注推测解码加速，机制不同且无相互引用证据。
+
+## 2609.19521 → 2611.19446 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2609.19521|LSTM-UT and Recurrent-Depth Transformers on Cellular Automata]]
+- 目标：[[Papers/2611.19446|Architectures and KV Replay for Depth-Recurrent Language Models]]
+- 理由：两文都涉及循环深度 Transformer 的状态/缓存管理，但前者关注历史可用性与记忆使用、深度外推，后者关注跨循环迭代的 KV 缓存共享与推理内存，研究问题不同。
 
 ## 2609.19521 → 2610.14982 · `shares_bottleneck` · 0.50
 
@@ -6933,6 +10149,12 @@
 - 目标：[[Papers/2610.22796|Causal Latent Workspaces for Looped Transformers]]
 - 理由：两篇都关注循环 Transformer 中跨迭代状态的组织与利用：LoopCD 把早期迭代状态作为弱参考引导最终预测；2610.22796 引入因果潜工作区在共享深度细化中传递前缀摘要。二者都涉及“迭代间状态如何被读取/利用”，但一个用于解码引导、一个用于架构内信息通路，问题并不高度一致，且无相互引用证据，置信度低于 0.82。
 
+## 2610.02383 → 2611.28808 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2610.02383|The Surprising Effectiveness of Shared Memory in Looped Transformers]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两文都研究循环 Transformer 的记忆/检索行为，但前者关注 KV 缓存共享与内存效率，后者关注存储事实在循环深度上的可读性与因果作用，问题并不高度一致。
+
 ## 2610.04198 → towards-looped-models-done-right-part-ii · `addresses_same_problem` · 0.50
 
 - 来源：[[Papers/2610.04198|ALoDLM: Adaptively Looped Diffusion Language Models]]
@@ -7065,6 +10287,12 @@
 - 目标：[[Papers/2610.19552|Test-Time Forecasting: Recurrent Depth Enables In-Context Dynamics Prediction]]
 - 理由：两文都使用循环/重复应用共享 Transformer 块这一宽泛机制，但 ELR 的具体机制是自适应 delta 更新、混合深度训练与循环条件化，TTF 的具体机制是线性注意力隐式求解 DMD/EDMD 与显式快速权重内循环。共享机制不够有辨识度，故置信度低于 0.82。
 
+## 2610.13041 → 2610.41720 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2610.13041|RAMP: Recurrent Adaptive Mixed Precision for Efficient Prefill in Recurrent-Depth Language Models]]
+- 目标：[[Papers/2610.41720|UpLoop: Training Looped Transformers via Upcycling at No Extra Pretraining Compute]]
+- 理由：两文都涉及循环深度语言模型，但 RAMP 关注循环深度 prefill 的量化精度分配与推理加速，UpLoop 关注等 FLOP 预算下训练循环 Transformer。研究问题并不高度一致，仅共享循环模型背景。
+
 ## 2610.13041 → 2610.23036 · `applies_to` · 0.50
 
 - 来源：[[Papers/2610.13041|RAMP: Recurrent Adaptive Mixed Precision for Efficient Prefill in Recurrent-Depth Language Models]]
@@ -7112,6 +10340,12 @@
 - 来源：[[Papers/2610.18127|Monitoring latent reasoning in looped language models]]
 - 目标：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
 - 理由：两文都涉及循环复用同一 Transformer 块，但前者是分析循环 LM 的机制可解释性，后者是视觉 Transformer 的 token 级动态递归深度分配，具体机制差异大，共享的只是宽泛的循环复用概念，不足以构成有辨识度的共享机制。
+
+## 2610.18649 → 2610.26666 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2610.18649|Tiny Recursive Message Passing]]
+- 目标：[[Papers/2610.26666|Nested Shared-Operator Recursion on ARC-AGI-1: An Empirical Study of HRM, TRM and URM]]
+- 理由：两文都研究权重共享递归模型的训练与推理组织（截断递归、深监督、自适应停机等），但前者聚焦消息传递网络在结构化推理上的参数效率与长度泛化，后者聚焦 HRM/TRM/URM 中嵌套共享算子是否带来预测优势，研究问题并不高度一致，证据不足以达到高置信。
 
 ## 2610.19220 → 2609.40305 · `uses_same_mechanism` · 0.50
 
@@ -7197,6 +10431,96 @@
 - 目标：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
 - 理由：两文都研究循环/递归模型的深度与推理预算，并涉及学习式停机或深度先验，但 RTSM 的停机来自 TRM 配方，Looped Models 的学习深度先验与不动点塑造是独立设计；无相互引用或对比证据，共享机制较宽泛，置信度低于 0.82。
 
+## 2610.35544 → 2612.03418 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2610.35544|StateLoop: Persistent State for Looped Transformers]]
+- 目标：[[Papers/2612.03418|LoopD: Diffusion Drafting for Looped Language Models]]
+- 理由：两文都涉及循环 Transformer 的迭代状态与循环深度利用，但 StateLoop 关注跨迭代持久状态以提升困惑度，LoopD 关注循环模型解码延迟与无损自推测解码，研究问题不同，仅属同一主题。
+
+## 2610.41825 → 2612.04683 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2610.41825|Where KV-Cache Error Lives in Looped Language Models: A Diagnostic Study of Ouro and Huginn]]
+- 目标：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 理由：两文都研究循环语言模型（Ouro/Huginn）的循环深度与KV缓存问题，但前者关注KV量化误差与比特分配，后者关注最后一轮循环分支以替代增加循环，研究问题不同，仅同属循环语言模型主题。
+
+## 2611.05234 → 2609.11801 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2611.05234|ARLoop: Fully-Open Pre-trained Looped Transformers with Attention Residuals]]
+- 目标：[[Papers/2609.11801|Thinking with Looped Flows]]
+- 理由：两篇都研究循环 Transformer 的循环深度利用与推理期计算扩展，但 ARLoop 关注残差聚合设计，looped flows 关注局部去噪训练与概率流耦合，问题并不高度一致，证据不足以支持高置信度关系。
+
+## 2611.16265 → 2605.16343 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2611.16265|Rectified Looped Transformer]]
+- 目标：[[Papers/2605.16343|LoopQ: Quantization for Recursive Transformers]]
+- 理由：两文都研究循环语言模型的循环深度行为，但RLT关注状态反馈稳定性，LoopQ关注后训练量化，问题不一致。
+
+## 2611.25369 → 2612.07682 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2611.25369|Fold the Loop: Decoding-Time KV Memory for Looped Vision-Language Models]]
+- 目标：[[Papers/2612.07682|Loop2Vec: Depth-Recurrent LLMs as Reasoning Retrievers]]
+- 理由：两文都涉及深度循环LLM，但前者研究循环视觉语言模型的KV缓存压缩，后者研究将循环LLM转换为稠密检索器，研究问题不同，仅共享“循环LLM”这一宽泛主题，不足以构成同一问题。
+
+## 2611.28774 → 2610.10996 · `uses_same_mechanism` · 0.50
+
+- 来源：[[Papers/2611.28774|R2WM: Recursive Reasoning Wireless Model for Long-Horizon mmWave Beam Prediction]]
+- 目标：[[Papers/2610.10996|Invariant-Measure Reasoners: Stable Representations for Latent Reasoning]]
+- 理由：两文都使用共享循环块反复更新隐状态，但R2WM是因果注意力骨干的波束预测，ImR是不变测度下的预测头期望，具体机制不同，不足以判定共享有辨识度的机制。
+
+## 2611.31154 → 2611.34923 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2611.31154|Attention Latent Feedback]]
+- 目标：[[Papers/2611.34923|Mixture-of-Loops Transformer]]
+- 理由：ALF 关注跨位置读取前一 token 更深层表示以改善自回归解码，MoLT 关注循环 Transformer 中相邻循环间传递什么（残差 vs KV）并实现单次遍历解码；两者都涉及跨深度/跨位置信息复用，但研究问题并不高度一致，故低置信度。
+
+## 2611.34276 → 2612.10105 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2611.34276|Scaling Looped MoE Language Models under Matched Budgets: Information Flow and Parameter Allocation]]
+- 目标：[[Papers/2612.10105|GALA: Global Amortized Latent Attention for KV Cache Compression]]
+- 理由：两文都研究循环 MoE 语言模型，但前者关注等参数等 FLOP 下循环结构配置与专家池再分配，后者关注循环 MoE 的 KV 缓存压缩与冻结专家改造。研究问题不同，仅共享循环 MoE 骨干背景。
+
+## 2611.34923 → 2612.09015 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2611.34923|Mixture-of-Loops Transformer]]
+- 目标：[[Papers/2612.09015|JELLO: Learning to Loop Diffusion Transformers for Reward Alignment]]
+- 理由：两文都涉及循环Transformer/循环块的计算分配与效率，但前者研究跨循环KV记忆与单次遍历解码，后者研究预训练扩散Transformer的循环调度与奖励对齐，问题并不高度一致。
+
+## 2611.36567 → 2106.04537 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 目标：[[Papers/2106.04537|Can You Learn an Algorithm? Generalizing from Easy to Hard Problems with Recurrent Networks]]
+- 理由：两文都涉及循环网络在测试时改变迭代次数以换取计算，但前者关注循环Transformer的超参数迁移与残差缩放，后者关注简单到困难问题的逻辑外推，问题并不高度一致。
+
+## 2611.37142 → 1909.11942 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2611.37142|Towards One-Loop Inference for Looped Language Models]]
+- 目标：[[Papers/1909.11942|ALBERT: A Lite BERT for Self-supervised Learning of Language Representations]]
+- 理由：两篇都涉及循环/共享参数 Transformer 的深度与计算效率，但 ALBERT 关注预训练参数压缩与通信开销，后者关注循环语言模型晚状态预测与串行循环加速，研究问题并不高度一致，证据不足。
+
+## 2611.39471 → 2612.15632 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2611.39471|Intelligence per Iteration: Auditing the Cost of Looped Models on Edge Devices]]
+- 目标：[[Papers/2612.15632|When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers]]
+- 理由：两文都涉及循环模型，但前者审计边缘设备上的迭代能量与静默故障，后者研究浅层监督下循环Transformer的深度组合泛化，问题不一致。
+
+## 2612.04683 → 2612.15632 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2612.04683|Loop Deeper or Branch Wider? Final-Loop Mixtures for Looped Language Models]]
+- 目标：[[Papers/2612.15632|When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers]]
+- 理由：两文都研究循环 Transformer 的额外计算分配问题，但前者在语言建模中比较“最后一轮分支”与“多加一轮循环”，后者研究浅层监督下等待状态漂移导致的长程组合泛化崩溃，问题并不高度一致。
+
+## 2612.10865 → 2612.12889 · `addresses_same_problem` · 0.50
+
+- 来源：[[Papers/2612.10865|Structure-from-Motion by Looping a Feedforward Transformer]]
+- 目标：[[Papers/2612.12889|Depth Is Not Enough: Compositional Generalization in Looped Transformers]]
+- 理由：两篇都研究循环 Transformer 的迭代深度与泛化/外推，但前者是 3D 重建中的测试时迭代精化，后者是组合泛化中的语法推断，研究问题并不高度一致。
+
+## 2612.12494 → recycler-hidden-state-recycling · `uses_same_mechanism` · 0.50
+
+- 来源：[[Papers/2612.12494|Looped Foundation Transformer for Video Geometry]]
+- 目标：[[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]
+- 理由：两者都使用权重共享的循环 Transformer 块，但 LoFT 是在视频几何重建中迭代精化特征与相机状态，Recycler 是把上一 token 顶层隐藏状态经轻量适配器回收到下一 token 嵌入；具体机制与用途差异较大，仅“循环/权重共享”不足以构成有辨识度的共享机制。
+
 ## edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion → towards-looped-models-done-right-part-ii · `shares_bottleneck` · 0.50
 
 - 来源：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
@@ -7281,6 +10605,12 @@
 - 目标：[[Papers/2606.26488|What Survives When You Compress a Recursive Reasoner for the Edge?]]
 - 理由：DRM研究如何通过去噪递归训练提升循环Transformer在ARC-AGI上的推理性能，CDB研究递归推理模型在边缘设备压缩下的行为。两者都涉及递归推理模型（TRM家族），但前者关注训练方法和推理性能提升，后者关注压缩部署和量化误差累积。研究问题不同，不构成高度一致的研究问题。
 
+## 2605.06609 → 2611.06206 · `addresses_same_problem` · 0.45
+
+- 来源：[[Papers/2605.06609|Transformers Efficiently Perform In-Context Logistic Regression via Normalized Gradient Descent]]
+- 目标：[[Papers/2611.06206|Loop Before You Leap: What Recurrent Depth Can and Cannot Buy in Data-Limited Pretraining]]
+- 理由：两文都研究循环Transformer，但前者是上下文逻辑回归的理论构造与训练保证，后者是BabyLM多模态预训练下循环深度对语法泛化的实证检验，研究问题差异较大。
+
 ## 2606.09357 → 2609.03181 · `uses_same_mechanism` · 0.45
 
 - 来源：[[Papers/2606.09357|Rethinking Depth: A study of the Recursive-Transformer for Speech Recognition]]
@@ -7316,6 +10646,12 @@
 - 来源：[[Papers/2607.20594|When Does Recurrence Become an Algorithm? Convergence Selection in Weight-Tied Looped Transformers]]
 - 目标：[[Papers/2610.14982|Fitting Every Hint Is Not Enough: Premature Floods in Recurrent Algorithmic Reasoners]]
 - 理由：两文都涉及循环推理器在训练分布之外（更深/更大图）的失败或机制偏移：前者发现循环Transformer的机制由训练契约决定且尾部仪器无法预测泛化，后者发现神经算法推理器在深且稠密图上过早宣布可达。共享“训练分布外循环深度行为不可靠”这一瓶颈，但任务与模型族不同，证据间接，置信度低。
+
+## 2608.09888 → 2611.29180 · `uses_same_mechanism` · 0.45
+
+- 来源：[[Papers/2608.09888|BDH-CQ: In-Context Learning with Recurrent Latent Reasoning]]
+- 目标：[[Papers/2611.29180|loopxDINO: Dense Visual Prediction via Iterative Latent Reasoning]]
+- 理由：两者都采用权重共享的循环潜在迭代计算，但 BDH-CQ 是演示驱动的循环记忆与潜在工作空间推理，loopxDINO 是冻结 DINOv2 特征上的循环交叉注意力解码器；共享机制过于宽泛，不足以给出高置信关系。
 
 ## 2608.17981 → 2608.24136 · `uses_same_mechanism` · 0.45
 
@@ -7467,6 +10803,12 @@
 - 目标：[[Papers/2610.14982|Fitting Every Hint Is Not Enough: Premature Floods in Recurrent Algorithmic Reasoners]]
 - 理由：两篇论文都涉及循环/迭代推理器在训练深度之外继续运行时的退化：LoopOPD 讨论中间循环缺少直接监督、终端循环独占信用；premature flood 论文讨论 BPTT 携带的隐藏状态在深图上漂移导致过早宣布可达。二者共享“循环状态在超出训练步数后不可靠”这一瓶颈，但任务、模型与失败机制差异很大，且卡片无相互引用，故置信度较低。
 
+## 2610.10625 → 2410.01405 · `addresses_same_problem` · 0.45
+
+- 来源：[[Papers/2610.10625|Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models]]
+- 目标：[[Papers/2410.01405|On Expressive Power of Looped Transformers: Theoretical Analysis and Enhancement via Timestep Encoding]]
+- 理由：两文都研究循环Transformer/循环语言模型，但前者关注跨循环深度的越狱安全，后者关注函数逼近率，问题不一致，仅属同一主题。
+
 ## 2610.12448 → 2610.19768 · `addresses_same_problem` · 0.45
 
 - 来源：[[Papers/2610.12448|One Block, Multiple Depths: Recurrent Vision Transformers with Depth-Programmed Experts]]
@@ -7545,6 +10887,36 @@
 - 目标：[[Papers/universal-speech-transformer|Universal Speech Transformer]]
 - 理由：两文都使用权重共享的循环精化与学习式停机，但 RTSM 的停机来自 TRM 配方，Universal Speech Transformer 的停机来自 ACT 逐时间步动态深度；机制相似但具体实现与任务差异大，且无相互引用或对比证据，置信度低于 0.82。
 
+## 2610.28498 → 2611.30205 · `addresses_same_problem` · 0.45
+
+- 来源：[[Papers/2610.28498|Present but Hard to Read: Probing Latent Reasoning with Minimal Pairs]]
+- 目标：[[Papers/2611.30205|PackLoop: Row-Packed Self-Speculative Decoding for Looped Language Models under Concurrency]]
+- 理由：两文都研究循环语言模型（Ouro 系列），但前者追问中间值是否被计算/使用，后者追问并发解码下投机工作的成本布局；同属循环模型主题但研究问题不同，低置信度。
+
+## 2610.41825 → 2611.28808 · `addresses_same_problem` · 0.45
+
+- 来源：[[Papers/2610.41825|Where KV-Cache Error Lives in Looped Language Models: A Diagnostic Study of Ouro and Huginn]]
+- 目标：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 理由：两文都研究循环语言模型，但前者关注多平面KV缓存的量化误差与比特分配，后者关注存储事实在循环深度上的可读性与多跳推理因果作用，研究问题不同，仅共享循环模型背景。
+
+## 2611.28808 → 2611.30205 · `addresses_same_problem` · 0.45
+
+- 来源：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 目标：[[Papers/2611.30205|PackLoop: Row-Packed Self-Speculative Decoding for Looped Language Models under Concurrency]]
+- 理由：两文都研究循环语言模型，但前者研究存储事实在循环深度中的可读性与多跳推理因果作用，后者研究并发解码下循环模型的 KV 读取行成本与投机调度。问题差异大，仅主题相关。
+
+## 2611.28808 → 2612.12433 · `addresses_same_problem` · 0.45
+
+- 来源：[[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 目标：[[Papers/2612.12433|Expressivity Gains and Frozen-KV Bottlenecks in Looped Transformers]]
+- 理由：两文都研究循环 Transformer 中信息随循环深度的可读性/表达能力，但前者用探针测量存储事实何时可读，后者用通信复杂度刻画冻结 KV 的表达瓶颈，问题表述不同，证据不足以判定高度一致。
+
+## edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion → recycler-hidden-state-recycling · `uses_same_mechanism` · 0.45
+
+- 来源：[[Papers/edge-recvit-efficient-vision-transformer-via-semantic-refined-dynamic-recursion|Edge-RecViT: Efficient Vision Transformer via Semantic-Refined Dynamic Recursion]]
+- 目标：[[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]
+- 理由：两者都涉及参数共享/递归复用，但Edge-RecViT是token内递归深度分配，Recycler是跨解码步回收上一token隐藏状态，具体机制不同，不构成有辨识度的共享机制。
+
 ## implicitly-defined-neural-networks-for-sequence-labeling → universal-speech-transformer · `addresses_same_problem` · 0.45
 
 - 来源：[[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]
@@ -7556,6 +10928,12 @@
 - 来源：[[Papers/towards-looped-models-done-right-part-ii|Towards Looped Models Done Right Part II: Rethinking at Fixed Points]]
 - 目标：[[Papers/universal-speech-transformer|Universal Speech Transformer]]
 - 理由：两文都涉及循环/递归 Transformer 的深度与计算成本问题，但前者研究循环语言模型的不动点与 KV 缓存/RL 成本，后者研究语音识别中逐时间步动态深度，研究问题差异较大，仅弱相关。
+
+## 2507.02199 → 2610.19552 · `addresses_same_problem` · 0.40
+
+- 来源：[[Papers/2507.02199|Latent Chain-of-Thought? Decoding the Depth-Recurrent Transformer]]
+- 目标：[[Papers/2610.19552|Test-Time Forecasting: Recurrent Depth Enables In-Context Dynamics Prediction]]
+- 理由：两文都研究循环深度Transformer的内部计算，但前者探测语言模型是否存在潜在思维链，后者为动力系统预测建立循环线性注意力与DMD的等价；问题域不同，仅共享循环架构主题，不构成有效关系。
 
 ## 2606.00605 → 2607.27656 · `addresses_same_problem` · 0.40
 
@@ -7665,6 +11043,12 @@
 - 目标：[[Papers/implicitly-defined-neural-networks-for-sequence-labeling|Implicitly-Defined Neural Networks for Sequence Labeling]]
 - 理由：两篇论文都涉及循环/隐式状态在序列建模中的组织方式，但具体问题差异很大：前者研究循环语言模型的架构设计轴归因，后者研究用隐式方程组替代因果 RNN 以建模双向依赖。同属序列建模中循环状态设计主题但研究问题不一致，置信度低于 0.82。
 
+## 2612.14418 → 2612.15005 · `addresses_same_problem` · 0.40
+
+- 来源：[[Papers/2612.14418|RAM-i-DEQ: Physics-Informed Warm-Starting of Deep Equilibrium Models for Accelerated MRI Reconstruction]]
+- 目标：[[Papers/2612.15005|LoopDAS: Delta-Guided Activation Sparsity for Efficient Inference in Looped Language Models]]
+- 理由：两篇论文都涉及迭代/循环计算的高成本问题，但一篇是MRI重建中的深度平衡模型求解加速，另一篇是循环语言模型的激活稀疏推理加速，研究问题与领域差异较大，仅属弱相关，不构成高度一致的研究问题。
+
 ## 2512.14693 → 2608.09444 · `addresses_same_problem` · 0.35
 
 - 来源：[[Papers/2512.14693|Universal Reasoning Model]]
@@ -7683,17 +11067,53 @@
 - 目标：[[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]]
 - 理由：两文都涉及循环 Transformer，但 HLA 研究 KV 缓存压缩与解码效率，深度外推论文研究训练后冻结块在更深测试深度展开的理论窗口。研究问题不同，仅共享循环 Transformer 这一宽泛背景，不足以构成高度一致的问题。
 
+## 2610.10625 → 2610.24135 · `addresses_same_problem` · 0.35
+
+- 来源：[[Papers/2610.10625|Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models]]
+- 目标：[[Papers/2610.24135|Inside the Loop: A Mechanistic Study of Weight-Tied Transformers on Depth-Bound Algorithmic Tasks]]
+- 理由：两文都涉及循环语言模型/循环Transformer，但前者研究跨循环深度的越狱安全与对齐，后者研究循环Transformer在置换遍历任务上的迭代算法与中间状态；研究问题不同，仅共享架构主题，不构成有效关系。
+
+## 2610.10625 → 2611.16265 · `addresses_same_problem` · 0.35
+
+- 来源：[[Papers/2610.10625|Safe at One Loop, Risky at Another: Aligning Safety Across Recurrent Depths in Looped Language Models]]
+- 目标：[[Papers/2611.16265|Rectified Looped Transformer]]
+- 理由：两文都研究循环 Transformer 的循环深度行为，但前者关注跨深度越狱安全与对齐，后者关注状态反馈的稳定性与推理深度外推；仅共享“循环深度”主题，研究问题不同。
+
 ## 2610.11472 → 2610.14982 · `addresses_same_problem` · 0.35
 
 - 来源：[[Papers/2610.11472|From Chain-of-Thought to Loops: Non-Autoregressive Latent Reasoning via Looped Transformers]]
 - 目标：[[Papers/2610.14982|Fitting Every Hint Is Not Enough: Premature Floods in Recurrent Algorithmic Reasoners]]
 - 理由：两篇都涉及循环推理器在深度/步数增加时的失败模式，但 LLoCoT 研究潜在工作区精炼替代自回归潜在思维，SALSA-CLRS 研究 BFS 上的 premature flood，问题领域与任务差异很大，仅弱相关。
 
+## 2611.36567 → 2612.10513 · `addresses_same_problem` · 0.35
+
+- 来源：[[Papers/2611.36567|Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals]]
+- 目标：[[Papers/2612.10513|LoopSeer: Budgeted Forest Verification for Looped Mixture-of-Experts Language Models]]
+- 理由：两文都涉及循环 Transformer，但前者研究残差结构与超参数迁移以改善训练/缩放，后者研究循环 MoE 的投机解码加速，研究问题差异明显，仅属宽泛主题相关。
+
+## 2612.09152 → 2612.10513 · `addresses_same_problem` · 0.35
+
+- 来源：[[Papers/2612.09152|LoopHR: Efficient High-Resolution Image Generation via Detail-Aware Loop Allocation]]
+- 目标：[[Papers/2612.10513|LoopSeer: Budgeted Forest Verification for Looped Mixture-of-Experts Language Models]]
+- 理由：两文都使用循环模型（Looped-DiT 与 Looped MoE），但前者是免训练高分辨率图像生成，后者是循环 MoE 语言模型的投机解码加速，研究问题不同，仅共享循环架构背景。
+
 ## 1603.08983 → 2606.22462 · `transfers_idea_from` · 0.30
 
 - 来源：[[Papers/1603.08983|Adaptive Computation Time for Recurrent Neural Networks]]
 - 目标：[[Papers/2606.22462|Adaptive Recurrent Message Passing for Test Time Computing on Graphs]]
 - 理由：两篇论文都涉及自适应计算时间，但目标论文未明确引用源论文，且具体机制不同：源论文在RNN上使用sigmoid终止单元，目标论文在循环图模型中使用步信息。没有明确引用或沿用证据，不能仅凭概念相似推断。
+
+## 2209.11142 → 2610.26747 · `uses_same_mechanism` · 0.30
+
+- 来源：[[Papers/2209.11142|A Generalist Neural Algorithmic Learner]]
+- 目标：[[Papers/2610.26747|recAMPLIFY: Large-Scale Pretraining of Recursive Protein Language Models]]
+- 理由：前者是图神经网络多任务算法推理，后者是权重共享递归 Transformer 蛋白语言模型；两者都涉及共享参数迭代计算，但具体机制（MPNN 消息传递 vs 递归 Transformer 核心）不同，不构成有辨识度的共享机制。
+
+## 2605.11011 → 2612.09152 · `addresses_same_problem` · 0.30
+
+- 来源：[[Papers/2605.11011|LoopUS: Recasting Pretrained LLMs into Looped Latent Refinement Models]]
+- 目标：[[Papers/2612.09152|LoopHR: Efficient High-Resolution Image Generation via Detail-Aware Loop Allocation]]
+- 理由：LoopUS研究将预训练LLM改造为循环架构以提升推理，LoopHR研究循环DiT的高分辨率图像生成，二者仅共享循环架构主题，研究问题不同。
 
 ## 2606.31796 → 2608.08888 · `uses_same_mechanism` · 0.30
 
@@ -7749,6 +11169,12 @@
 - 目标：[[Papers/2610.19220|Riding the Fixed-Point Curve: Image Classification in the Continuous Thought Machine]]
 - 理由：两篇都研究循环/迭代计算模型的内部行为，但 RAMP 关注循环深度语言模型 prefill 的量化精度调度与加速，CTM 分析关注 ImageNet 连续思维机器的固定点动力学与注意力调度；研究问题、任务与目标均不同，仅共享“循环计算”这一宽泛背景，证据不足以构成有用关系。
 
+## 2611.09458 → 2611.33948 · `addresses_same_problem` · 0.30
+
+- 来源：[[Papers/2611.09458|Left-Right-Consistent Iterative Stereo Matching via Cross-Injection]]
+- 目标：[[Papers/2611.33948|Where to Approximate: Understanding and Accelerating Looped Multi-View Reconstruction]]
+- 理由：前者研究立体匹配中左右视差一致性，后者研究循环多视图重建中的误差传播与加速，二者仅同属视觉几何任务，研究问题不同，证据不足以支持关系。
+
 ## 2607.02491 → 2608.08113 · `uses_same_mechanism` · 0.25
 
 - 来源：[[Papers/2607.02491|G-RRM: Guiding Symbolic Solvers with Recurrent Reasoning Models]]
@@ -7766,6 +11192,12 @@
 - 来源：[[Papers/2606.22462|Adaptive Recurrent Message Passing for Test Time Computing on Graphs]]
 - 目标：[[Papers/2607.06527|RSF-GLLM: Bridging the Semantic Gap in Multi-Hop Knowledge Graph QA via Recurrent Soft-Flow and Decoupled LLM Generation]]
 - 理由：两篇论文都涉及循环图模型，但具体机制不同：前者使用步信息和表示-目标关系实现自适应推理，后者使用GRU引导的循环软流模块进行知识图谱问答。没有共享有辨识度的具体机制，且研究问题不同。
+
+## 2608.08113 → 2609.03181 · `addresses_same_problem` · 0.20
+
+- 来源：[[Papers/2608.08113|Think Deep, Speak Once: ReLIT, A Recursive Latent Implicit Transformer Framework]]
+- 目标：[[Papers/2609.03181|Jina-OCR-v1: Efficient Document Parsing with Speculative Decoding and Dense Verifiable Rewards]]
+- 理由：前者是潜在递归推理框架，后者是文档解析 VLM 的投机解码与后训练，研究问题几乎无关，不构成有用关系。
 
 ## 2608.20083 → 2608.29376 · `addresses_same_problem` · 0.20
 

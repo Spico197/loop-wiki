@@ -1,0 +1,256 @@
+{
+  "institutions": [
+    "College of Artificial Intelligence, Zhejiang University",
+    "College of Computer Science and Technology, Zhejiang University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Muhan Xiao",
+      "institutions": [
+        "College of Artificial Intelligence, Zhejiang University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shijian Li",
+      "institutions": [
+        "College of Computer Science and Technology, Zhejiang University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopSeer 为循环 MoE 语言模型提出无损、免训练的投机解码框架，通过跨循环深度的阶段对齐、固定预算的全局森林分配与路径式 ShortConv 同步验证，在单请求与批量场景分别取得最高 2.37× 与 2.22× 加速。",
+  "research_problem": {
+    "text": "循环 MoE 模型通过反复迭代共享稀疏核心来扩展测试时推理深度，但解码受专家内存带宽瓶颈限制：每个 pass 都要加载候选 token 激活的全部专家；跨 pass 流水线会扩大活跃专家集合；而目标模型中的因果短卷积层在扁平验证缓冲区中会混入兄弟节点激活，破坏预测。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "experts (R=4) 60 tok/s Peak T=8 27.0 29.0 30 240 24.2 25.1 U(T) 40 20 220 8 8 20 10 Experts U(T) 200 Experts / layer Throughput (tok/s) 0 0 Inkling (R=3) 1 8 16 24 32 Verification budget T TML (R=4) Model family AR (W=1) Same-Pass (W=8) Cross-Pass (W=8) Looped Mixture-of-Experts (Looped MoE) models scale test-time reasoning by iterating a shared sparse core, yet decoding remains bot- tlenecked by expert memory bandwidth as each pass loads every expert activated across candi- date tokens."
+    }
+  },
+  "related_work": [
+    {
+      "work": "跨 pass 流水线自投机解码（如 LoopSpec、WaveFront）",
+      "approach": "对稠密循环模型采用跨 pass 流水线、波前调度等自投机方式摊销权重。",
+      "limitation": "在循环 MoE 上，跨 pass 流水线混合不同 pass 的路由，扩大活跃专家集合并复杂化缓存更新。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.17184",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Since tokens switch experts across passes, cross-pass pipelining (Cho et al., 2026; Ha and Kim, 2026) enlarges active expert sets (Figure 1b) and complicates cache updates."
+      }
+    },
+    {
+      "work": "非循环 MoE 的投机解码方法（Cascade、EVICT、EcoSpec、AcceptMoE）",
+      "approach": "按验证效用调整草稿长度、偏好专家复用或近似调整验证专家集合。",
+      "limitation": "这些单 pass 方法依赖图分桶、效用启发式或近似专家剪枝，而非跨 pass 变化核心与批量森林的统一固定预算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 Speculative Decoding for MoE",
+        "quote": "Those single-pass methods rely on graph bucketing, utility heuristics, or approximate expert pruning rather than one fixed budget across pass- varying cores and batch forests."
+      }
+    },
+    {
+      "work": "2DSD",
+      "approach": "结合外部草稿器与深度重叠投机及早期循环筛选。",
+      "limitation": "其公开 B=1 版本重叠循环 pass 并做早期筛选，而 LoopSeer 同步全深度 pass 以支持批量服务与零权重 MTP 草稿。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Single-Request Acceleration",
+        "quote": "2DSD overlaps loop passes with early-loop screening in its public B=1 release, whereas LoopSeer synchronizes full- depth passes to support batched serving at B ≥1 and built-in zero-weight MTP drafting across loop counts."
+      }
+    },
+    {
+      "work": "近似自适应深度、早退与 pass 跳过",
+      "approach": "通过自适应深度、早退或跳过 pass 减少计算。",
+      "limitation": "这些方法近似输出，而 LoopSeer 运行每个 pass 与完整 coda 以获得精确输出。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Looped Language Models",
+        "quote": "Unlike approximate adaptive depth (Bae et al., 2025), early exit (Schuster et al., 2022; Bae et al., 2023), or pass skipping (Zhao and Tang, 2026), LoopSeer runs every pass and the full coda for exact outputs."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "跨循环深度的阶段对齐特征提取：将草稿器读取的目标隐藏层位置映射到 prelude、core、coda 三个阶段，保持阶段内偏移 δj，核心内部 pass 按 pj(R)=min(R−1, ⌊(pref+1/2)·Rref/R⌋) 映射，无需重训练。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Depth Alignment Across Loop Counts",
+        "quote": "Prelude and coda offsets stay fixed, while core positions calibrated at pass pref preserve δj, keep core-exit positions with pref=Rref−1 at pexit(R)=R−1, and map interior passes via pj(R) = min(R−1, ⌊pref+1/2 B X s.t."
+      }
+    },
+    {
+      "point": "固定验证预算 T 与全局最佳优先森林分配：将预算定尺与槽位分配解耦，按累积生存分数全局选取前缀闭合子树，支持 B=1 与并发请求，并可用公平下限 m 约束。",
+      "evidence": {
+        "page": 2,
+        "section": "3.2 Lazy Global Best-First Forest",
+        "quote": "LoopSeer decouples verifica- tion budget sizing from slot allocation, bounding expert bandwidth once with a hardware-matched budget and allocating candidate slots globally by survival score across single or concurrent requests."
+      }
+    },
+    {
+      "point": "同步因果验证：所有 T 个森林 token 逐 pass 同步通过 prelude、R 次核心循环与 coda；每个节点沿根到节点路径收集宽度 Lc 的 ShortConv 窗口，跳过兄弟节点，注意力使用路径掩码与逻辑深度。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Synchronized Causal Verification",
+        "quote": "each node v gathers its width-Lc window along its root-to-node predecessor chain"
+      }
+    },
+    {
+      "point": "精确等价与采样：在精确算术与确定性逐 token top-k MoE 路由下，同步验证给出与自回归解码完全一致的序列分布；随机解码采用 target-draw 遍历，零总变差距离。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Exact Equivalence and Sampling",
+        "quote": "Under exact arithmetic and deterministic token-wise top-k MoE routing without capacity dropping, synchronized verification of any prefix-determined, prefix-closed forest with path-only attention masks, logical depths, and path-only ShortConv lags yields exact Pass-Synchronized Path Verification."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无损且免训练：运行每个 pass 与完整 coda，输出与自回归解码精确一致。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Abstract",
+        "quote": "We introduce LoopSeer (Figure 2), a lossless, training-free speculative decoding framework for Looped MoE models."
+      }
+    },
+    {
+      "point": "单请求加速：在 9 个配置上最高 2.37× 加速，原生 MTP 零外部权重下超过 2×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across two Inkling 2 Mini family checkpoints on 4 reasoning and coding benchmarks, LoopSeer delivers up to 2.37× single-request speedup with an external drafter, over twofold native speedup with zero external weights, and 1.47× to 2.22× batched speedup up to 1,837 tok/s with top dynamic throughput."
+      }
+    },
+    {
+      "point": "批量加速：在 14 个静态与 2 个动态并发场景中最高 2.22× 批量加速，吞吐达 1,837 tok/s。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across two Inkling 2 Mini family checkpoints on 4 reasoning and coding benchmarks, LoopSeer delivers up to 2.37× single-request speedup with an external drafter, over twofold native speedup with zero external weights, and 1.47× to 2.22× batched speedup up to 1,837 tok/s with top dynamic throughput."
+      }
+    },
+    {
+      "point": "路径式 ShortConv 消除兄弟污染：相比扁平缓冲区，logit L1 误差降低 4.7×–6.5×，BF16 top-1 一致率从 88.5% 提升至 97.7%–98.9%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 Ablation Study",
+        "quote": "Path-only gathers cut logit L1 error by 4.7× to 6.5× and raise BF16 match to 97.7% to 98.9%, leaving standard BF16 rounding while FP32 confirms 100% exact match."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Inkling 2 Mini（R=3）与 TML-varloop（2–5 循环）两个 Looped MoE 检查点，搭配内置 MTP 头与外部 DFlash-2 草稿器，在 GSM8K、MATH-500、HumanEval、SpecBench 上单请求评测。",
+      "result": "9 个配置全部优于 AR、对齐线性链与过宽树；原生 MTP 加速 1.78×–2.11×，外部 DFlash-2 从 2 循环 2.02× 升至 5 循环 2.37×。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Single-Request Acceleration",
+        "quote": "Native MTP ac- celerates AR by 1.78× to 2.11× with zero exter- nal memory, while external DFlash-2 scales from 2.02× at 2 loops up to 2.37× at 5 loops."
+      }
+    },
+    {
+      "setting": "CUDA 图批量服务，14 个静态设置与 2 个动态并发轨迹（B=1..8），48 个混合提示。",
+      "result": "Global Forest 在 14 个静态设置中 13 个优于 Uniform Linear（10 个显著），最高 +10.3%；动态轨迹上分别 +7.1% 与 +6.0%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Multi-Request Batched Speculation",
+        "quote": "Higher committed tokens thus lift throughput di- rectly, accelerating batched AR by 1.47× to 2.22× up to 1,837 tok/s and beating Uniform Linear in 13 of 14 settings with 10 significant gains (Table 3)."
+      }
+    },
+    {
+      "setting": "长程生成：32 个 MATH-500 问题至 2,048 token，4 循环。",
+      "result": "MTP 2.45×、DFlash-2 3.15× 加速，步延迟漂移低于 3%。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 13",
+        "quote": "On 32 MATH-500 problems up to 2,048 tokens at 4 loops, LoopSeer sustains 2.45× MTP and 3.15× DFlash-2 speedups with under 3% latency drift."
+      }
+    },
+    {
+      "setting": "下游精度：564 道 GSM8K/MATH-500/HumanEval 题，27 个配置单元。",
+      "result": "宏平均差异 +0.19 分，26/27 配对区间跨零；FP32 因果审计 140 个节点 top-1 全部精确匹配。",
+      "evidence": {
+        "page": 17,
+        "section": "C.2 Long-Horizon, Stochastic, and Exactness",
+        "quote": "Across all 27 cells, the unweighted macro difference is +0.19 points and 26 of 27 paired 95% intervals span zero."
+      }
+    },
+    {
+      "setting": "随机采样：48 个提示，τ=0.6 与 1.0，W=8。",
+      "result": "target-draw 比线性拒绝高 9.4%–16.8%，比树拒绝高 11.3%–21.2%。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 14",
+        "quote": "At τ=0.6 and τ=1.0, target-draw beats linear rejec- tion (Leviathan et al., 2023) by 9.4% to 16.8% and tree rejection (Chen et al., 2024) by 11.3% to 21.2%, avoiding full-vocabulary resampling."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "评测仅覆盖 Inkling 2 Mini 与 TML-varloop 两个公开可变深度复合 Looped MoE 检查点，单 GPU H200、最多 8 并发请求。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Our evaluation covers Inkling 2 Mini and TML- varloop on single-GPU H200 decode workloads up to 8 concurrent requests, reflecting the only publicly released variable-depth composite Looped MoE family available today."
+      }
+    },
+    {
+      "point": "在紧预算多请求服务中，无约束全局分配优先总吞吐而非不确定请求的尾延迟，需靠最小下限 m=2 缓解。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "In multi-request serving under tight token bud- gets, unconstrained global allocation prioritizes aggregate throughput over tail latency on uncer- tain requests, a trade-off that our minimum floor of m=2 addresses directly."
+      }
+    },
+    {
+      "point": "随着活跃专家接近全库饱和，吞吐增益最终会衰减；低精度生产内核在近并列 logit 上仍受浮点舍入影响。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Karl Cobbe, Vineet Kosaraju, Mohammad Bavarian, Finally, as in any MoE speculative verifier, throughput gains eventually taper as active experts approach full-bank saturation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 NVIDIA H200 单 GPU 上完成，未验证其他硬件或连续 prefill-decode 服务引擎（如 vLLM、SGLang）中的表现。",
+    "Wiki 推断：评测仅覆盖两个公开 Looped MoE 检查点，对纯核心循环架构、线性循环混合模型及更小专家池的泛化性尚未验证。",
+    "Wiki 推断：批量实验最多 8 并发请求，更高并发下的槽位分配与尾延迟行为未给出证据。"
+  ],
+  "concepts": [
+    "Looped Mixture-of-Experts",
+    "speculative decoding",
+    "stage-aligned feature extraction",
+    "global best-first forest allocation",
+    "path-only ShortConv verification",
+    "target-draw sampling"
+  ],
+  "research_questions": [
+    "如何在循环 MoE 模型上实现无损且带宽感知的投机解码？",
+    "固定验证预算下如何跨请求全局分配草稿槽位以最大化吞吐？",
+    "如何在扁平验证缓冲区中保持因果短卷积的路径隔离？"
+  ],
+  "study_questions": [
+    "为什么循环 MoE 解码的瓶颈是专家内存带宽而非计算量？",
+    "阶段对齐规则如何保证草稿器特征提取在不同循环深度下仍落在正确阶段？",
+    "路径式 ShortConv 窗口与扁平缓冲区在因果性上有何本质区别，为何前者能保证精确等价？"
+  ],
+  "audit_notes": [
+    "experiments[0].evidence 的 quote 在 page 6 未验证通过；该句实际位于 page 5 的 4.2 Single-Request Acceleration 节，已将 page 改为 5 并保留原 quote。",
+    "experiments[1].evidence 的 quote 在 page 7 未验证通过；该句实际位于 page 6 的 4.3 Multi-Request Batched Speculation 节，已将 page 改为 6 并保留原 quote。",
+    "作者单位映射经核对与原文一致（Muhan Xiao→College of Artificial Intelligence；Shijian Li→College of Computer Science and Technology），无需修改。",
+    "其余事实性内容均可在原文对应页与章节找到支持，未作增删。"
+  ],
+  "audit_issues": []
+}

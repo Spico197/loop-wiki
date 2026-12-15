@@ -1,0 +1,276 @@
+{
+  "institutions": [
+    "School of Information and Electronics, Beijing Institute of Technology, Beijing, China",
+    "Department of Electrical and Computer Engineering, The University of Hong Kong, Pokfulam Road, Hong Kong",
+    "Yangtze Delta Region Academy, Beijing Institute of Technology (Jiaxing), Jiaxing, China",
+    "Project Center for Next Generation Wireless and IoT, Skolkovo Institute of Science and Technology (Skoltech), Moscow, Russia",
+    "Beijing Institute of Technology (BIT), Zhuhai, China",
+    "State Key Laboratory of CNS/ATM, Beijing, China",
+    "MIIT Key Laboratory of Complex-Field Intelligent Sensing, Beijing, China",
+    "Advanced Technology Research Institute, BIT, Jinan, China",
+    "Zhengzhou Research Institute, BIT, Zhengzhou, China",
+    "Chongqing Innovation Center, BIT, Chongqing, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yunxiao Tian",
+      "institutions": [
+        "School of Information and Electronics, Beijing Institute of Technology, Beijing, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Li Qiao",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, The University of Hong Kong, Pokfulam Road, Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziwei Wan",
+      "institutions": [
+        "Yangtze Delta Region Academy, Beijing Institute of Technology (Jiaxing), Jiaxing, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Andrey Ivanov",
+      "institutions": [
+        "Project Center for Next Generation Wireless and IoT, Skolkovo Institute of Science and Technology (Skoltech), Moscow, Russia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhen Gao",
+      "institutions": [
+        "Beijing Institute of Technology (BIT), Zhuhai, China",
+        "State Key Laboratory of CNS/ATM, Beijing, China",
+        "MIIT Key Laboratory of Complex-Field Intelligent Sensing, Beijing, China",
+        "Advanced Technology Research Institute, BIT, Jinan, China",
+        "Yangtze Delta Region Academy, BIT, Jiaxing, China",
+        "Zhengzhou Research Institute, BIT, Zhengzhou, China",
+        "Chongqing Innovation Center, BIT, Chongqing, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "R2WM 用共享的两层因果注意力骨干反复更新耦合的隐状态与预测状态，在固定参数下提升长时域毫米波波束预测精度，并以远小于 PaP-LLM 的参数量取得更高归一化波束成形增益。",
+  "research_problem": {
+    "text": "长时域波束预测需从历史观测推断未来波束索引以延长波束训练间隔；预训练大模型虽提升精度但存储与计算开销大，而紧凑循环基线性能与鲁棒性有限。本文追问：能否在不扩大模型的前提下，通过反复精炼未来序列表示来改进预测。",
+    "evidence": {
+      "page": 1,
+      "section": "I. INTRODUCTION",
+      "quote": "For long-horizon beam prediction, this raises the question of whether repeatedly refining representations of the future sequence can improve prediction from a fixed observation history without enlarging the model."
+    }
+  },
+  "related_work": [
+    {
+      "work": "CascadedLSTM / ODE-LSTM 等紧凑循环基线",
+      "approach": "用级联 LSTM 或 ODE-LSTM 从历史信息预测离散或连续时刻的波束。",
+      "limitation": "架构紧凑，但评估显示波束选择性能与失配设置下的鲁棒性有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "I. INTRODUCTION",
+        "quote": "These recurrent models have compact archi- tectures, but evaluations in [7] indicate limited beam-selection performance and robustness under mismatched settings."
+      }
+    },
+    {
+      "work": "PaP-LLM（prompt-as-prefix LLM）",
+      "approach": "冻结 GPT-2 骨干，用历史波束索引与 AoD 适配波束预测。",
+      "limitation": "在评估设置中优于循环基线，但大骨干带来显著的推理存储负担。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "I. INTRODUCTION",
+        "quote": "Although PaP-LLM outperforms recurrent baselines in the evaluated settings, its large backbone imposes substantial model-storage requirements at inference."
+      }
+    },
+    {
+      "work": "Universal Transformer / HRM / TRM",
+      "approach": "跨深度复用注意力变换；HRM 以不同频率循环两个网络；TRM 简化为一个共享两层网络。",
+      "limitation": "原文未明确说明其在波束预测任务上的不足，仅作为参数高效递归设计的来源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 1,
+        "section": "I. INTRODUCTION",
+        "quote": "The tiny recursive model (TRM) then simplified HRM’s two- network design to one shared two-layer network, reporting higher test accuracy with fewer parameters on the evaluated benchmarks [15]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将长时域波束预测建模为长度 U+H 序列的掩码补全：前 U 位为观测波束索引与 AoD，后 H 位为待预测占位符。",
+      "evidence": {
+        "page": 2,
+        "section": "II-B. Sequence Prediction Formulation",
+        "quote": ", M −1, [fq]m = 1 √ M We formulate long-horizon beam prediction as masked completion of a sequence of length U + H."
+      }
+    },
+    {
+      "point": "AoD 感知输入嵌入：波束索引嵌入与归一化 AoD 经两层 MLP 投影后以系数 β=0.1 相加，未来位置 AoD 置零并掩码。",
+      "evidence": {
+        "page": 3,
+        "section": "III. PROPOSED R2WM ARCHITECTURE",
+        "quote": "(13) x = Eq + βEϕ, (9) where β = 0.1 is the injection coefficient and x ∈R(U+H)×d."
+      }
+    },
+    {
+      "point": "共享因果注意力骨干由 2 个因果注意力块组成（8 头，d=512），每次调用都评估这两个块，并施加因果掩码限制未来位置只能关注历史与当前/更早未来状态。",
+      "evidence": {
+        "page": 3,
+        "section": "III. PROPOSED R2WM ARCHITECTURE",
+        "quote": "The shared causal- attention backbone comprises Nblk = 2 stacked causal- attention blocks, each with Nhead = 8 attention heads."
+      }
+    },
+    {
+      "point": "递归推理：每轮先用共享骨干更新隐状态 z，再用最终隐状态更新预测状态 y；采用嵌套 TRM 调度，评估时 P=16 遍，默认 (Nout,Nin)=(3,4) 共 240 次骨干调用。",
+      "evidence": {
+        "page": 4,
+        "section": "III. PROPOSED R2WM ARCHITECTURE",
+        "quote": "The default (Nout, Nin) = (3, 4) therefore requires 16×3×(4+1) = 240 backbone calls."
+      }
+    },
+    {
+      "point": "未来槽位预测头为线性层，仅保留最后 H 行，训练用未来 H 位平均交叉熵，推理时一次性联合解码全部 H 个波束索引，不使用自回归反馈。",
+      "evidence": {
+        "page": 4,
+        "section": "III. PROPOSED R2WM ARCHITECTURE",
+        "quote": "The input window remains fixed throughout the horizon, without new observations or autoregressive beam-index feedback."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在标准 10 步 DeepMIMO 设置下平均归一化增益 0.9597，高于 PaP-LLM 的 0.8629，同时参数量少 99.1%、计数 FLOPs 少 59.1%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "IV-B. Long-Horizon Beam Prediction Results",
+        "quote": "R2WM uses 99.1% fewer parameters and 59.1% fewer counted FLOPs than PaP-LLM."
+      }
+    },
+    {
+      "point": "在测试的载频变化（28→60 GHz）与天线数变化（M=64→32）下保持归一化增益；仅波束索引变体在 BS 变化下保持增益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "IV-B. Long-Horizon Beam Prediction Results",
+        "quote": "R2WM achieves average normalized gains of 0.9597 in the matched setting and 0.9783 in the antenna-mismatch setting."
+      }
+    },
+    {
+      "point": "消融支持历史 AoD 条件化与因果注意力：去掉 AoD 嵌入平均增益降至 0.9413，改为非因果注意力降至 0.9473。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "IV-C. Ablation and Recursion Analysis",
+        "quote": "Removing AoD embedding reduces the average gain from 0.9597 to 0.9413 and the step-10 gain from 0.9306 to 0.8968, supporting historical AoD conditioning."
+      }
+    },
+    {
+      "point": "与参数量相近的非递归 Transformer-7M 相比，R2WM-(3,4) 平均增益 0.9597 对 0.8319，但计数 FLOPs 与批摊销时间更高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "IV-C. Ablation and Recursion Analysis",
+        "quote": "R2WM-(3, 4) achieves average and step-10 normalized gains of 0.9597 and 0.9306, compared with 0.8319 and 0.7496 for Transformer-7M."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "DeepMIMO O1 28 GHz、BS1、M=Q=64、U=40、H=10、混合速度（5–20 m/s），82,944 训练样本与 9,216 测试样本；基线 PaP-LLM、ODE-LSTM、CascadedLSTM。",
+      "result": "R2WM 平均归一化增益 0.9597，PaP-LLM 0.8629，ODE-LSTM 0.8490，CascadedLSTM 0.8313；第 10 步 R2WM 0.9306。",
+      "evidence": {
+        "page": 5,
+        "section": "TABLE II",
+        "quote": "gain R2WM R2WM-fc60 PaP-LLM PaP-LLM-fc60 ODE-LSTM ODE-LSTM-fc60 CascadedLSTM CascadedLSTM-fc60 0.6 1 2 3 4 5 6 7 8 9 10 Prediction Step CascadedLSTM 0.791 0.092 0.8313 ODE-LSTM 0.922 0.449 0.8490 PaP-LLM 749.632 528.352 0.8629 R2WM 7.016 216.204 0.9597 Fig."
+      }
+    },
+    {
+      "setting": "28 GHz 到 60 GHz 直接迁移，不重训练，M=Q=64。",
+      "result": "R2WM 平均增益 0.9597→0.9608，PaP-LLM 0.8629→0.8621。",
+      "evidence": {
+        "page": 5,
+        "section": "IV-B. Long-Horizon Beam Prediction Results",
+        "quote": "Ablation and Recursion Analysis of 0.9597 at 28 GHz and 0.9608 after transfer, while PaP- LLM attains 0.8629 and 0.8621, respectively."
+      }
+    },
+    {
+      "setting": "BS1→BS2 迁移，使用仅波束索引变体 R2WM-ID。",
+      "result": "10 步平均增益 0.9413（BS1）与 0.9445（BS2），第 10 步 0.8968 与 0.9054。",
+      "evidence": {
+        "page": 5,
+        "section": "IV-B. Long-Horizon Beam Prediction Results",
+        "quote": "Its 10-step average gain is 0.9413 at BS1 and 0.9445 after transfer to BS2, with corresponding step-10 gains of 0.8968 and 0.9054."
+      }
+    },
+    {
+      "setting": "递归配置 (3,4)、(3,1)、(1,4)、(1,1) 与非递归 Transformer-7M 的增益-计算对比，P=16。",
+      "result": "(3,4) 增益最高 0.9597、216.204 GFLOPs；(3,1) 时间降 58.1%、FLOPs 降 59.9%，增益仅降 0.0049；(1,1) 降至 0.8933；Transformer-7M 0.8319 但仅 0.209 GFLOPs。",
+      "evidence": {
+        "page": 6,
+        "section": "TABLE III",
+        "quote": "gain R2WM-(3,4) 7.016 2.228 216.204 0.9597 R2WM-(3,1) 7.016 0.933 86.651 0.9548 R2WM-(1,4) 7.016 0.789 72.256 0.9345 R2WM-(1,1) 7.016 0.349 29.071 0.8933 Transformer-7M 7.081 0.017 0.209 0.8319 tion based on large language models,” IEEE Wireless Communications Letters, vol."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "计时为批摊销结果，单用户与基站端到端推理时延尚未评估。",
+      "evidence": {
+        "page": 6,
+        "section": "IV-C. Ablation and Recursion Analysis",
+        "quote": "These timings are batch- amortized; single-user and end-to-end BS-side latency remain to be evaluated."
+      }
+    },
+    {
+      "point": "与 Transformer-7M 的比较在架构与训练目标上均不同，评估的是完整预测器而非隔离递归本身。",
+      "evidence": {
+        "page": 6,
+        "section": "IV-C. Ablation and Recursion Analysis",
+        "quote": "Alkhateeb, “DeepMIMO: A generic deep learning dataset for mil- R2WM and Transformer-7M differ in architecture and train- ing objective; their comparison evaluates complete predictors of similar parameter count rather than isolating recursion."
+      }
+    },
+    {
+      "point": "未来工作将研究基站硬件上的端到端推理时延以及多用户、多基站场景扩展。",
+      "evidence": {
+        "page": 6,
+        "section": "V. CONCLUSION",
+        "quote": "Future work will investigate end-to-end inference latency on BS hardware and extensions to multi-user and multi-BS scenarios."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖单基站单用户、单条 LOS 主径的 DeepMIMO O1 场景，未验证多径、遮挡或非 LOS 条件下的表现。",
+    "Wiki 推断：默认配置需 240 次骨干调用，计数 FLOPs 与批摊销时间显著高于同参数量 Transformer，实际部署的计算预算需权衡。",
+    "Wiki 推断：BS 变化迁移仅由去掉 AoD 的 R2WM-ID 验证，完整模型在该迁移下的表现原文未报告。"
+  ],
+  "concepts": [
+    "mmWave beam prediction",
+    "recursive reasoning",
+    "shared causal-attention backbone",
+    "latent state refinement",
+    "normalized beamforming gain",
+    "DeepMIMO"
+  ],
+  "research_questions": [
+    "在固定观测历史下，反复精炼未来序列表示能否在不扩大模型的情况下提升长时域波束预测？",
+    "共享因果注意力骨干的递归深度与计算量之间如何权衡？",
+    "历史 AoD 条件化与因果注意力对预测增益各贡献多少？"
+  ],
+  "study_questions": [
+    "R2WM 的隐状态 z 与预测状态 y 分别如何更新，为什么先更新 z 再更新 y？",
+    "为什么因果掩码对未来位置是必要的，非因果注意力会带来什么损失？",
+    "在参数固定时，递归配置 (Nout,Nin) 如何影响增益与计算量的权衡？"
+  ],
+  "audit_notes": [
+    "经核对原文，作者单位映射与原文一致，未发现需要修正的映射错误。",
+    "未发现无法由原文支持的事实性内容，卡片保留原样。"
+  ],
+  "audit_issues": []
+}

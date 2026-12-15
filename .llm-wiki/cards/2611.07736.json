@@ -1,0 +1,311 @@
+{
+  "institutions": [
+    "Lamarr Institute for Machine Learning and Artificial Intelligence, Bonn, Germany",
+    "Fraunhofer IAIS, Sankt Augustin, Germany",
+    "EPFL, Lausanne, Switzerland",
+    "University of Bonn, Bonn, Germany"
+  ],
+  "author_affiliations": [
+    {
+      "author": "David Berghaus",
+      "institutions": [
+        "Lamarr Institute for Machine Learning and Artificial Intelligence, Bonn, Germany",
+        "Fraunhofer IAIS, Sankt Augustin, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arber Zela",
+      "institutions": [
+        "EPFL, Lausanne, Switzerland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Behzad Shomali",
+      "institutions": [
+        "Lamarr Institute for Machine Learning and Artificial Intelligence, Bonn, Germany",
+        "University of Bonn, Bonn, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Markus Frey",
+      "institutions": [
+        "Lamarr Institute for Machine Learning and Artificial Intelligence, Bonn, Germany",
+        "Fraunhofer IAIS, Sankt Augustin, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mehdi Ali",
+      "institutions": [
+        "Lamarr Institute for Machine Learning and Artificial Intelligence, Bonn, Germany",
+        "Fraunhofer IAIS, Sankt Augustin, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Rafet Sifa",
+      "institutions": [
+        "Lamarr Institute for Machine Learning and Artificial Intelligence, Bonn, Germany",
+        "Fraunhofer IAIS, Sankt Augustin, Germany",
+        "University of Bonn, Bonn, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Volkan Cevher",
+      "institutions": [
+        "EPFL, Lausanne, Switzerland"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RELOAD 通过在预训练决策模型的中间层块上训练带阻尼的权重共享循环，并配合按请求选择 1–4 次循环的轻量控制器，在不增加参数的情况下提升长链推理准确率与校准度。",
+  "research_problem": {
+    "text": "类型化决策模型在单次前向中从固定选项里选答案，无法像生成式语言模型那样通过多写中间步骤在困难输入上花费更多测试时计算；已有工作把循环改造进常规预训练模型时报告没有收益。本文研究：当循环与决策模型一起训练时，能否在隐空间中以不增加参数的方式扩展推理深度，并让每个请求自适应地选择循环次数。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Our contributions are: Typed decision models choose among a fixed set of answer options in a single forward pass, so unlike generative language models they cannot spend more test-time compute on hard inputs by generating more tokens."
+    }
+  },
+  "related_work": [
+    {
+      "work": "SanSi / LEV（基于预训练为循环的语言模型构建循环决策模型）",
+      "approach": "在已预训练为循环的语言模型（如 Ouro）上构建循环决策模型，并尝试把循环改造进常规预训练模型。",
+      "limitation": "报告从常规预训练模型改造循环没有收益；且主要模型循环整个层栈，四步耗时约为一步的四倍。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.07730",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "Their main models loop the whole layer stack, so four steps take about four times as long as one (Song et al., 2026); four of our middle-block passes take less than twice as long (Appendix Table 12)."
+      }
+    },
+    {
+      "work": "LEV（Song et al., 2026）",
+      "approach": "用 LoRA 在冻结网络上加门控循环，并在每步后判断答案是否已与最深答案一致。",
+      "limitation": "门控更新即使全量微调也无收益；停止器在每步之后决策，需要顺序运行各预算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.20951",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "Song et al. (2026) also find no gain from gated loops added with LoRA to a conventionally pretrained Qwen3.5-0.8B."
+      }
+    },
+    {
+      "work": "Training-Free Looped Transformers（Chen et al., 2026）",
+      "approach": "对冻结解码器的中间块应用同样的阻尼更新，不做循环训练。",
+      "limitation": "在本文配置下，循环只有在循环训练之后才有帮助。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.23872",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "Training-Free Looped Transformers (Chen et al., 2026) apply the same damped update to a middle block of frozen decoders; in our configuration the loop helps only after loop training."
+      }
+    },
+    {
+      "work": "深度上扩展（Kim et al., 2024；Wu et al., 2024）",
+      "approach": "通过复制层为每次循环提供独立训练的参数。",
+      "limitation": "参数开销大，需要近两倍参数才能接近循环效果。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "Other work continues pretraining de- coders with random recurrence depth (McLeish et al., 2025), compresses them into recursive models (Bae et al., 2025), or grows them by duplicating layers (Kim et al., 2024; Wu et al., 2024), our parameter-heavy baseline."
+      }
+    },
+    {
+      "work": "自适应计算（ACT、PonderNet、早期退出、固定点推理器）",
+      "approach": "在每步或每个 token 之后决定是否停止，或迭代到学习到的固定点。",
+      "limitation": "本文控制器在循环开始前按请求一次性决策，特征来自循环前共享的前缀输出，不增加网络参数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related work",
+        "quote": "Our controller decides once per request, from features computed before the loop."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将网络分为前缀 P、中间块 G（约中间三分之一层）和后缀 S，以阻尼更新 h_{k+1}=h_k+(1/K)(G(h_k)-h_k) 循环 G 共 K 次，所有循环共享 G 的权重，不增加参数。",
+      "evidence": {
+        "page": 3,
+        "section": "3. Method",
+        "quote": "All passes share the weights of G, so looping adds no parameters, and budget K costs N + (K − 1)B layer applications rather than K full forward passes."
+      }
+    },
+    {
+      "point": "把循环视为 ODE 的显式欧拉离散：预算 K 决定步长 1/K 而非轨迹长度，所有预算逼近同一终点 h(1)。",
+      "evidence": {
+        "page": 3,
+        "section": "3. Method",
+        "quote": "The budget sets the step size, not the length of the trajectory; fixed-point reason- ers instead iterate until the state stops changing (Zela et al., 2026; Movahedi et al., 2026)."
+      }
+    },
+    {
+      "point": "训练时对 K∈{1,2,3,4} 四个预算的交叉熵加 0.5×Brier 分数取平均，每个预算一次反向传播，使一个模型可在任意预算运行。",
+      "evidence": {
+        "page": 3,
+        "section": "3. Method",
+        "quote": "with one backward pass per budget, so that one model can run at any budget."
+      }
+    },
+    {
+      "point": "请求级控制器在循环前从共享前缀输出 h0 提取特征（问题/上下文均值、选项标记均值、log 输入长度、选项数），经 PCA 降维后用每个预算一个逻辑回归预测正确概率，按 P̂_K−λ(K−1) 选 K。",
+      "evidence": {
+        "page": 3,
+        "section": "3. Method",
+        "quote": "The controller picks the budget once per request, before the loop runs, from the prefix output h0, which all budgets share, so its features cost nothing extra."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在六个 0.4B–4B 模型上，循环提升所有测试组的准确率并降低 Brier 分数，长于训练中任何链的推理上编码器提升 17–23 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.2. RQ1",
+        "quote": "Looping improves mean accuracy in every group for every model, most on longer reasoning: the encoders gain 10 to 15 points and the Qwen3 models 2.5 to 10, and on chains longer than any in training the encoders gain 17 to 23 points (Figure 1c for Von)."
+      }
+    },
+    {
+      "point": "增益来自训练过的循环：匹配训练计算量、更多数据或仅在推理时循环都不能弥合差距；深度上扩展需近两倍参数才接近。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. RQ2",
+        "quote": "Extra layers can replace the shared loop, but only at nearly twice the parameters."
+      }
+    },
+    {
+      "point": "控制器在约四分之三计算量下保持四次循环的大部分增益，主要按输入长度分配循环次数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. RQ3",
+        "quote": "The controller stays within one point of four passes at about three quarters of their compute, mainly by giving longer inputs more passes."
+      }
+    },
+    {
+      "point": "四次中间块循环耗时不到单次的两倍，且不增加推理内存。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "3. Method",
+        "quote": "In practice four passes take less than twice as long as one and need no extra inference memory (Appendix Table 12)."
+      }
+    },
+    {
+      "point": "由于各预算离散同一 ODE，测试时可用更高阶积分器替代额外循环：Von 上四步中点法达到八次欧拉循环的准确率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.5. RQ4",
+        "quote": "For Von, the midpoint method is more accurate on longer reasoning than four Euler passes, with a lower Brier score, and as accurate as eight (Figure 4)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "三个双向编码器（Von 395M、Ettin-400M、Ettin-1B）与三个因果解码器（Qwen3-0.6B/1.7B/4B，Kev 式编码），与同配方单次模型对比；测试组为分布内（ProofWriter、StepGame 1–5 句、Kev decision）、更长推理（StepGame 6–10 句）和分布外（Kev transfer 及八个零样本推理基准）。",
+      "result": "循环提升每组准确率并降低 Brier 分数；更长推理上编码器提升 10–15 点、Qwen3 提升 2.5–10 点；分布外增益较小且因基准而异，个别集合可能变差。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2. RQ1",
+        "quote": "Looping improves mean accuracy in every group for every model, most on longer reasoning: the encoders gain 10 to 15 points and the Qwen3 models 2.5 to 10, and on chains longer than any in training the encoders gain 17 to 23 points (Figure 1c for Von)."
+      }
+    },
+    {
+      "setting": "Von 上的控制实验：匹配训练计算量（12 epoch 单次）、仅在推理时循环、深度上扩展（726M）、一半数据。",
+      "result": "12 epoch 单次在更长推理上仍落后 10 点以上且分布外过度自信；仅推理循环无增益；深度上扩展在分布内持平、更长推理差约 1.5 点、Kev transfer 更好。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. RQ2",
+        "quote": "Twelve single-pass epochs match this compute and reach RELOAD’s in-distribution accuracy, but the final checkpoint stays more than 10 points behind on longer reasoning and becomes overconfident out of distribution (Appendix B)."
+      }
+    },
+    {
+      "setting": "控制器（λ=0.005）与固定预算、同均值计算的混合预算、仅看长度和选项数的控制器、停止规则对比。",
+      "result": "控制器在各组距四次循环不超过 1 点、计算量约四分之三；忽略输入的混合预算在更长推理上低 2.5 点；停止规则需多约 55% 计算量。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. RQ3",
+        "quote": "Rules that stop once the answer stops changing or becomes confident need about 55% more com- pute for the same accuracy (Appendix Table 13)."
+      }
+    },
+    {
+      "setting": "生成 StepGame 故事（链长 1–16）测推理视界；合成物体追踪（6/8 次交换）；干扰句实验；Von 上的循环结构消融。",
+      "result": "四次循环使编码器视界延长 2–3.5 句（Von 6.4→9.6）；物体追踪 8 次交换 Von 从 44% 升至 75%；逐层原地循环几乎消除增益，块循环最优。",
+      "evidence": {
+        "page": 9,
+        "section": "4.5. RQ4",
+        "quote": "Looping each layer in place before the next, as in per-layer loops (Frey et al., 2026), removes most of the gain at the same compute, for every step size we tested and whether 9 or all 28 layers loop; splitting the block into units inter- polates between the two."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "循环主要帮助多步推理，对知识密集型选择题帮助很小，因此是补充而非替代模型规模；对因果解码器的帮助远小于双向编码器，原因尚未查明。",
+      "evidence": {
+        "page": 9,
+        "section": "5. Limitations and future work",
+        "quote": "It also helps causal decoders much less than bidirectional encoders, for reasons we have not isolated."
+      }
+    },
+    {
+      "point": "研究限于 4B 参数以内、最多四次循环训练的模型；多数控制和全部干预只在 Von 上进行，干预仅用单种子。",
+      "evidence": {
+        "page": 9,
+        "section": "5. Limitations and future work",
+        "quote": "We study models up to 4B parameters trained with up to four passes, and run most controls and all interventions on Von, the interventions with one seed."
+      }
+    },
+    {
+      "point": "控制器更多跟随输入长度而非所需推理深度；更长推理仅在模板化故事和合成任务上测试。",
+      "evidence": {
+        "page": 9,
+        "section": "5. Limitations and future work",
+        "quote": "The controller follows the length of the input more than the depth of reasoning it requires; features that expose the structure of a problem, or exits along a shared trajectory, could allocate passes more precisely."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有实验均为英文决策任务与合成/模板化推理数据，未涉及多语言或开放生成场景。",
+    "Wiki 推断：控制器需在开发集上为每个预算拟合逻辑回归并依赖正确标签，部署时需额外标注数据。",
+    "Wiki 推断：更高阶积分器（中点法）的显著收益仅在 Von 上得到验证，其他五个模型上不显著或略损 Brier 分数。"
+  ],
+  "concepts": [
+    "RELOAD",
+    "looped decision model",
+    "weight-tied middle-block loop",
+    "damped Euler update",
+    "request-level adaptive controller",
+    "reasoning horizon"
+  ],
+  "research_questions": [
+    "循环训练能否提升类型化决策模型的准确率与校准度，主要提升在哪些问题上？",
+    "增益是否来自训练过的循环，而非额外计算、数据或参数？",
+    "能否按请求自适应选择循环次数以节省计算？",
+    "训练后的循环如何工作，哪些设计选择重要？"
+  ],
+  "study_questions": [
+    "RELOAD 的阻尼循环更新公式是什么，为什么说不同预算离散的是同一条 ODE 轨迹？",
+    "控制器使用哪些特征、如何训练，为什么它主要按输入长度分配循环次数？",
+    "为什么逐层原地循环几乎消除增益，而块循环有效？这与 ODE 视角有何联系？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页脚注一致，未发现错误，保持不变。",
+    "其余事实性内容（方法、实验、优势、局限）均可在原文找到对应证据，未发现需要删除或改写的无支持陈述。",
+    "wiki_limitations 为跨论文推断，已保留并标注为 Wiki 推断，未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

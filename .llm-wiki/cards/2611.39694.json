@@ -1,0 +1,353 @@
+{
+  "institutions": [
+    "Fudan University",
+    "Shanghai AI Laboratory",
+    "Shanghai Jiao Tong University",
+    "University of Science and Technology of China",
+    "The Chinese University of Hong Kong",
+    "Nanyang Technological University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Dehong Zheng",
+      "institutions": [
+        "Fudan University",
+        "Shanghai AI Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tong Zhu",
+      "institutions": [
+        "Shanghai AI Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yunkai Chai",
+      "institutions": [
+        "Shanghai AI Laboratory",
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiaoyang Chen",
+      "institutions": [
+        "Shanghai AI Laboratory",
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zefeng He",
+      "institutions": [
+        "Shanghai AI Laboratory",
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhe Xu",
+      "institutions": [
+        "Shanghai AI Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xuyang Hu",
+      "institutions": [
+        "Shanghai AI Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinyu Zhang",
+      "institutions": [
+        "Shanghai AI Laboratory",
+        "Fudan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zongliang Wu",
+      "institutions": [
+        "Shanghai AI Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhongzhi Zhang",
+      "institutions": [
+        "Fudan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yun Luo",
+      "institutions": [
+        "Shanghai AI Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yafu Li",
+      "institutions": [
+        "Shanghai AI Laboratory",
+        "The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu Cheng",
+      "institutions": [
+        "Nanyang Technological University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "TALA 通过在所有层与递归间共享一个由 token 嵌入导出的基础潜变量、并为每次层执行保留紧凑阶段潜变量，在约 12 倍 KV 缓存压缩下同时降低验证损失与训练 FLOPs。",
+  "research_problem": {
+    "text": "循环 Transformer 以固定参数量增加计算深度，但标准注意力为每次层执行维护独立 KV 缓存，使 KV 存储随递归深度线性增长，削弱其内存优势；本文研究如何在 KV 表示层面共享可复用信息，同时保留各计算阶段的特定信息。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "Consequently, KV storage grows linearly with recursion depth, diminishing the memory advantage of looped architectures, particularly at long context lengths and large decoding batch sizes."
+    }
+  },
+  "related_work": [
+    {
+      "work": "PLT / LPT / GLM-5.4 的全局–局部记忆共享",
+      "approach": "全局共享第一次递归的 KV 历史，后续递归仅在局部窗口内保留递归特定 KV。",
+      "limitation": "后续递归通过计算获得、在局部窗口之外仍有价值的信息可能被丢弃；本文据此提出在表示层面共享可复用成分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.02383",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Meanwhile, later recursions may acquire additional information through computation that remains valuable beyond local windows."
+      }
+    },
+    {
+      "work": "MLA（DeepSeek-AI, 2024）",
+      "approach": "将多头键值压缩为共享低维潜变量以减小 KV 缓存。",
+      "limitation": "在循环 Transformer 中每次层执行仍产生并缓存各自的潜变量，未跨递归或跨层共享。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Multi-head Latent Attention",
+        "quote": "In a conventional looped Transformer, each layer execution still produces and caches its own latent."
+      }
+    },
+    {
+      "work": "CLA / CLLA / YOCO 等跨层共享与 KV 压缩方法",
+      "approach": "在相邻层间共享 KV 或潜变量，或将 KV 构造与复用分离。",
+      "limitation": "本文指出 TALA 进一步在上下文计算之前构造全局潜变量，并在每次层执行补充独立紧凑潜变量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 13,
+        "section": "5 Related Work",
+        "quote": "TALA builds on latent compression and cross-layer sharing by constructing a global latent before contextual computation and complementing it with a compact, independent latent at each layer execution."
+      }
+    },
+    {
+      "work": "MemAtten / MHA+KV tables 等 token 索引记忆",
+      "approach": "引入学习到的 token 索引表或记忆来提供 token 相关特征。",
+      "limitation": "需要额外学习 token 表与约八倍 KV 容量；TALA 直接从现有 token 嵌入导出共享潜变量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 13,
+        "section": "5 Related Work",
+        "quote": "TALA derives a shared latent directly from existing token embeddings, without introducing additional token memory tables, and uses it to construct both keys and values across layers and recursions."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在预训练中联合学习跨递归 KV 混合策略，并加入可微存储惩罚模拟存储压力，发现后续递归更依赖第一次递归 KV 但仍使用中间递归。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Discovering Causal Memory Reuse",
+        "quote": "Later recursions assign greater weight to first-recursion KV, while intermediate banks retain substantial mixture weights (Figure 2c)."
+      }
+    },
+    {
+      "point": "将基础潜变量的共享范围从单层扩展到整个网络，最佳配置直接从初始 token 表示导出单一全局基础潜变量。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Token-Anchored Latent Attention",
+        "quote": "Remarkably, the best- performing configuration derives its shared base directly from token embeddings, before any contextual attention."
+      }
+    },
+    {
+      "point": "每次层执行由当前隐藏状态导出紧凑阶段潜变量，各物理层用自身投影将基础与阶段解码为键值贡献并相加，投影参数跨递归共享。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Token-Anchored Latent Attention",
+        "quote": "Its down-projection is global, while each physical layer has its own base up-projections and stage down/up- projections."
+      }
+    },
+    {
+      "point": "默认保留每次层执行的阶段潜变量，读者在每个历史位置合并共享基础与自身阶段后做一次因果 softmax，不累积先前阶段。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Token-Anchored Latent Attention",
+        "quote": "Each reader combines the shared base with its own stage at each historical position before a single causal softmax, without accumulating previous stages."
+      }
+    },
+    {
+      "point": "TALA 可与全局–局部记忆共享结合：保留第一次递归的全局阶段历史，后续递归仅访问局部窗口。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Token-Anchored Latent Attention",
+        "quote": "TALA is also compatible with global–local memory sharing."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在约 450M 参数、20B token 设置下，相对 vanilla-LT 实现约 12 倍 KV 缓存压缩并减少 28.4% 训练 FLOPs，同时验证 NLL 与下游平均分更优。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Main Results",
+        "quote": "Among the full- history architectures, TALA achieves the lowest validation NLL and the highest commonsense and NIAH averages, while using approximately one twelfth of the KV cache and 28.4% fewer training FLOPs than vanilla-LT."
+      }
+    },
+    {
+      "point": "在四个计算预算的 compute-optimal 拟合前沿上均低于三个基线，在验证 NLL 2.65 处估计相对 vanilla-LT、LT-MLA、LPT-MLA 分别节省 59.3%、23.7%、32.2% 计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Main Results",
+        "quote": "At a validation NLL of 2.65, the fitted frontiers estimate compute savings of 59.3%, 23.7%, and 32.2% relative to vanilla-LT, LT-MLA, and LPT-MLA, respectively."
+      }
+    },
+    {
+      "point": "在 1.2B 参数、100B token 预训练中，以匹配 KV 预算达到相同训练损失所需 FLOPs 比 LT-MLA 少 46.7%，最终验证 NLL 更低且 RULER 平均分更高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Main Results",
+        "quote": "TALA first reaches a smoothed training NLL of 2.41 after approximately 40.6B tokens, compared with 82.0B tokens for LT- MLA, requiring 46.7% fewer FLOPs to reach this training-loss target."
+      }
+    },
+    {
+      "point": "在更紧的 KV 预算下优势扩大：36 倍压缩的 TALA 验证 NLL 略低于 6 倍压缩的 LT-MLA。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Scaling Recursion and KV Compression",
+        "quote": "TALA at 36× compression achieves slightly lower validation NLL than LT-MLA at 6×, showing that comparable language modeling quality can be achieved with approximately one sixth of its KV cache."
+      }
+    },
+    {
+      "point": "优势可推广到非循环 Transformer，在相同 KV 容量下优于 MLA、CLLA-2 等八个标准注意力基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.4 KV Compression in Non-Loop Transformers",
+        "quote": "TALA achieves lower validation NLL and higher downstream averages than all eight standard baselines."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "FineWeb-Edu 预训练，GPT-2 分词器，序列长度 4096；四个计算预算（3×10^18 至 10^20 FLOPs）的 compute-optimal 缩放，基线为 vanilla-LT、LT-MLA、LPT-MLA。",
+      "result": "TALA 在全部四个预算上取得最低观测验证 NLL，并在 23 个匹配计算与物理深度的配置中全部优于基线；四个预算上常识平均分最高，三个预算上 NIAH 最高。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Main Results",
+        "quote": "TALA achieves the lowest observed validation NLL at all four compute budgets and outperforms each baseline in all 23 configurations with matched compute budgets and physical depths."
+      }
+    },
+    {
+      "setting": "约 450M 参数、18 层 4 递归、20B token 预训练，比较全历史架构与 64 token 局部窗口变体。",
+      "result": "TALA 验证 NLL 2.511，低于 vanilla-LT 的 2.538 与 LT-MLA 的 2.552；TALA+SWA 的 NIAH 平均分 78.01%，高于 LPT-MLA+SWA 的 54.25%。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Main Results",
+        "quote": "Under the same global–local memory-access policy, TALA+SWA achieves lower validation NLL and higher downstream averages than LPT-MLA+SWA."
+      }
+    },
+    {
+      "setting": "约 1.2B 参数、26 层 4 递归、100B token 预训练，与 LT-MLA 在近乎相同 KV 容量下比较；RULER 在相同指令微调后评估。",
+      "result": "验证 NLL 从 2.245 降至 2.218；零样本常识相当，一/五样本平均分分别提升 1.50 与 1.58 个百分点；RULER 平均分提升 5.71 个百分点。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Main Results",
+        "quote": "TALA improves the overall RULER score by 5.71 percentage points, with higher scores in all four task categories and the largest gain of 14.23 points in aggregation."
+      }
+    },
+    {
+      "setting": "递归深度 2/4/8 与名义压缩比 6×–36× 的扫描，约 150M 参数、3B token。",
+      "result": "TALA 在各深度均优于 LT-MLA；两递归 TALA 的 NLL 2.985 低于八递归 LT-MLA 的 3.012，且训练计算少约 71%、KV 缓存为其四分之一。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Scaling Recursion and KV Compression",
+        "quote": "When trained on the same number of tokens, TALA with two recursions achieves lower NLL than LT-MLA with eight (2.985 vs."
+      }
+    },
+    {
+      "setting": "非循环 Transformer，约 450M 参数、10B token，对比 MHA、GQA、MLA、CLA-2、CLLA-2、YOCO-SWA 及 token 表基线。",
+      "result": "TALA 验证 NLL 2.654，低于全部八个标准基线；相同 KV 容量下常识平均分比 MLA 高 1.66 个百分点、NIAH 高 14.76 个百分点。",
+      "evidence": {
+        "page": 10,
+        "section": "4.4 KV Compression in Non-Loop Transformers",
+        "quote": "At identical KV capacity, it improves average commonsense scores over MLA and CLLA-2 by 1.66 and 1.40 percentage points, with NIAH gains of 14.76 and 12.90 points, respectively."
+      }
+    },
+    {
+      "setting": "注意力匹配分析：用 token 原型预测注意力分数，比较 LT-MLA 键与 TALA 阶段键/完整键。",
+      "result": "TALA 阶段键的 token 原型 R² 在四次递归中均低于 LT-MLA 键（如第一次 0.280 对 0.758），支持基础承担可复用匹配、阶段专注上下文细化的解释。",
+      "evidence": {
+        "page": 11,
+        "section": "4.5 Functional Specialization in Attention Matching",
+        "quote": "TALA’s stage keys are less predictable from token identity across all four recursions (Figure 7a)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "原文未明确说明作者承认的局限；结论部分仅提出未来方向（自适应记忆分配、循环计算的内存高效缩放、多模态共享潜变量记忆）。",
+      "evidence": {
+        "page": 13,
+        "section": "6 Conclusion",
+        "quote": "More broadly, exploiting the distinction between reusable and computation-specific information within KV representations opens up opportunities for adaptive memory allocation across computational depth, memory-efficient scaling of recurrent computation, and shared latent memory in multimodal architectures."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要实验规模为约 450M 与 1.2B 参数、最长 100B token，未给出更大模型或更长上下文的验证。",
+    "Wiki 推断：RULER 评估在 4096 上下文长度下进行，且 1.2B 模型需先做 100M token 指令微调，长上下文结论受此设置限制。",
+    "Wiki 推断：与 token 表基线相比，TALA 的验证 NLL 更高，其优势主要体现在下游平均分与 NIAH，而非所有指标。",
+    "Wiki 推断：在批量解码吞吐上，LT-MLA 的峰值吞吐高于 TALA，TALA 的优势主要体现在 KV 存储与可支持批大小。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "KV cache compression",
+    "Multi-head Latent Attention",
+    "Token-Anchored Latent Attention",
+    "shared token latent",
+    "functional specialization"
+  ],
+  "research_questions": [
+    "循环 Transformer 中哪些 KV 信息可以跨递归与跨层共享，哪些需要保留为阶段特定信息？",
+    "共享 token 基础潜变量能否在压缩 KV 缓存的同时不损失甚至提升语言建模质量？",
+    "TALA 的优势是否随递归深度、KV 压缩比和模型规模保持？"
+  ],
+  "study_questions": [
+    "TALA 中基础潜变量与阶段潜变量分别由什么输入构造，它们在键值计算中如何组合？",
+    "为什么作者认为从 token 嵌入直接导出全局基础潜变量是合理的？其注意力匹配分析如何支持这一解释？",
+    "在 KV 缓存、训练 FLOPs、验证 NLL 与下游任务分数之间，TALA 相对 LT-MLA 和 vanilla-LT 的权衡分别是什么？"
+  ],
+  "audit_notes": [
+    "experiments[2].evidence 的 quote 在 page 9 未逐字出现（该句位于 page 8），已改为 page 8 的原文短句。",
+    "experiments[4].evidence 的 quote 在 page 11 未逐字出现（该句位于 page 10），已改为 page 10 的原文短句。",
+    "作者单位映射经核对与 page 1 的编号标注一致，未作改动。"
+  ],
+  "audit_issues": []
+}

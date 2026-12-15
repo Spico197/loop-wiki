@@ -1,0 +1,346 @@
+{
+  "institutions": [
+    "State Key Laboratory of Photonics and Communications, School of Electronics, Peking University, Beijing 100871, China",
+    "School of Electronic Science and Engineering, Nanjing University, Nanjing 210023, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Xuanyu Liu",
+      "institutions": [
+        "State Key Laboratory of Photonics and Communications, School of Electronics, Peking University, Beijing 100871, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Keyi Cao",
+      "institutions": [
+        "School of Electronic Science and Engineering, Nanjing University, Nanjing 210023, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiang Cheng",
+      "institutions": [
+        "State Key Laboratory of Photonics and Communications, School of Electronics, Peking University, Beijing 100871, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "WiFo-R 用通道查询交叉注意力与参数共享的循环更新，把 CSI 观测网格与潜表示长度解耦，在单一模型中提供可选的表示容量，并在四类 CSI 重建任务与 CSI 相关任务上取得更好的精度—复杂度权衡。",
+  "research_problem": {
+    "text": "无线基础模型需要跨异构系统学习可迁移的 CSI 表示，但传统网格对齐的 token 化把特征序列长度绑定到 CSI 维度，既限制表示容量按传播条件与任务需求分配，又增加推理开销；固定长度潜瓶颈则把容量固定，无法在单一共享模型中提供不同表示容量。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, conventional grid-aligned represen- tations couple feature sequence length to CSI dimensions, re- stricting the allocation of representation capacity to different propagation conditions and task requirements while increasing inference overhead."
+    }
+  },
+  "related_work": [
+    {
+      "work": "WiFo / WiFo-2 / WiFo-E / WiFo-MiSAC 等无线基础模型",
+      "approach": "通过大规模 CSI 预训练得到可跨传播条件与任务迁移的共享 CSI 骨干。",
+      "limitation": "patch 式 CSI token 化仍把中间网格 token 数量与采集张量维度耦合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "II. RELATED WORK",
+        "quote": "These works establish the feasibil- ity of a shared CSI backbone, but patch-based CSI tokeniza- tion still couples the number of intermediate grid tokens to the acquired tensor dimensions."
+      }
+    },
+    {
+      "work": "Perceiver / Perceiver IO",
+      "approach": "用可学习潜查询与非对称交叉注意力，把输入分辨率与深层网络消费的表示分离。",
+      "limitation": "固定大小的潜瓶颈对每个观测施加相同数量的潜 token，表示容量与传播条件或下游任务需求无关。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "I. INTRODUCTION",
+        "quote": "However, imposing the same number of latent tokens on every observation introduces a different limitation: the representation capacity is fixed regard- less of the propagation conditions or the requirements of the downstream task."
+      }
+    },
+    {
+      "work": "TokenLearner / DynamicViT / Token Merging 等 token 缩减方法",
+      "approach": "学习紧凑 token、稀疏化 token 或合并冗余 token 以提升 Transformer 计算效率。",
+      "limitation": "更短序列应保留有意义的全局信道信息，而非仅对应原始采样位置的子集；单纯 token 剪枝不满足该要求。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "I. INTRODUCTION",
+        "quote": "The latter requirement calls for more than token pruning [5], [6], since a shorter sequence should retain meaningful global channel information rather than correspond merely to a subset of the original sampling locations."
+      }
+    },
+    {
+      "work": "WiFo-INR",
+      "approach": "用紧凑、与尺寸无关的调制 token 与坐标条件解码处理 CSI。",
+      "limitation": "为信道表示分配单一固定容量；WiFo-R 则允许潜 token 数逐步增加而保持同一预训练骨干。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "II. RELATED WORK",
+        "quote": "Our focus is complementary: instead of assigning a single fixed capacity to the channel representation, WiFo-R allows its number of latent tokens to increase progressively while maintaining the same pretrained backbone."
+      }
+    },
+    {
+      "work": "WiFo-CF",
+      "approach": "面向异构 CSI 反馈的无线基础模型，通过多用户、多速率预训练与共享/路由专家支持不同反馈速率。",
+      "limitation": "主要靠改变压缩特征向量的量化比特宽度支持不同速率，而该向量维度由编码器固定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "II. RELATED WORK",
+        "quote": "It supports different feedback rates primarily by varying the quantization bit width applied to a compressed feature vector whose dimension gτ EH,τ[Lτ(gτ(Oτ(H)), yτ)] , (4)"
+      }
+    },
+    {
+      "work": "ConsisFormer",
+      "approach": "利用局部信道一致性合并相关 CSI token 并恢复特征序列供下游处理。",
+      "limitation": "WiFo-R 关注不同方面：全局交叉注意力重采样提供与 CSI 网格无关的特征接口，循环细化从单一模型提供多种潜容量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "II. RELATED WORK",
+        "quote": "WiFo-R addresses a different aspect of CSI tokenization: global cross-attention resampling provides a feature interface independent of the CSI grid, and recurrent refinement supplies multiple latent capacities from one model."
+      }
+    },
+    {
+      "work": "LLM4CP / LLM4WM 等基于预训练语言模型的信道方法",
+      "approach": "把预训练语言模型骨干适配到信道预测或多任务无线学习。",
+      "limitation": "模型或微调流程主要围绕特定预测或估计任务组织。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "II. RELATED WORK",
+        "quote": "These methods demonstrate the effectiveness of learned chan- nel features, but their models or fine-tuning procedures are primarily organized around particular prediction or estimation tasks."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "CSI patch 嵌入显式包含有效性掩码与坐标编码，未知 CSI 不被当作物理观测到的零。",
+      "evidence": {
+        "page": 4,
+        "section": "IV. WiFo-R",
+        "quote": "By including the mask explicitly, unknown CSI values are not treated as physically observed zeros."
+      }
+    },
+    {
+      "point": "用共享的可学习通道查询库通过交叉注意力从变长 CSI patch 序列聚合信息，查询—键分数矩阵不需要全部 N² 输入—输入交互。",
+      "evidence": {
+        "page": 4,
+        "section": "IV. WiFo-R",
+        "quote": "Unlike full input-grid self-attention, the query–key score matrix does not require all N 2 input-input interactions."
+      }
+    },
+    {
+      "point": "循环更新从空潜状态出发，每步引入 K 个新查询并刷新已有潜 token，键/值序列只含演化的 CSI 特征而不含已生成潜 token。",
+      "evidence": {
+        "page": 5,
+        "section": "IV. WiFo-R",
+        "quote": "Unlike the query sequence, the key/value sequence contains only the evolving CSI features, excluding previously generated latent tokens."
+      }
+    },
+    {
+      "point": "第一阶段多深度自监督预训练用随机、时间、频率三种掩码，并对多个循环深度加权监督重建，使中间状态保持有用。",
+      "evidence": {
+        "page": 5,
+        "section": "IV. WiFo-R",
+        "quote": "The masks vary across samples and recurrent depths, enabling the backbone to learn spatial, temporal, and spectral channel structure without depending on any fixed observation grid."
+      }
+    },
+    {
+      "point": "坐标条件解码器用输出坐标查询读取选定潜状态，重建任意请求的时间、频率、天线位置，输出维度可变而潜序列长度不随观测网格变化。",
+      "evidence": {
+        "page": 5,
+        "section": "IV. WiFo-R",
+        "quote": "The output dimensions can therefore change without requiring the latent sequence length to follow the observation grid."
+      }
+    },
+    {
+      "point": "第二阶段任务对齐后训练用 LoRA 适配信道估计与 CSI 反馈，循环骨干与任务侧模块在支持的深度间共享权重。",
+      "evidence": {
+        "page": 5,
+        "section": "IV. WiFo-R",
+        "quote": "Low-rank adaptation (LoRA) aligns the pretrained encoder and decoder with each task, while the recurrent backbone and task- side modules share their weights across the supported operat- ing depths."
+      }
+    },
+    {
+      "point": "变速率反馈在固定标量量化精度下，通过循环深度改变投影特征向量长度，从而改变反馈比特数，而非改变量化精度。",
+      "evidence": {
+        "page": 5,
+        "section": "IV. WiFo-R",
+        "quote": "Increasing s expands the channel features available to the step-wise compression and reconstruction modules, changing the feedback-vector length rather than the quantization precision."
+      }
+    },
+    {
+      "point": "定位与 LoS/NLoS 分类用任务查询对潜 token 做交叉注意力池化，再接回归或分类头。",
+      "evidence": {
+        "page": 5,
+        "section": "IV. WiFo-R",
+        "quote": "s=1 For CSI-based localization and LoS/NLoS classification, a task query aggregates the channel tokens into a fixed-width readout: where ωs denotes the nonnegative loss weight at depth s, satisfying PS h i a(s) , (12) s=1 ωs = 1, and RM denotes random-masked CSI reconstruction."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比独立参数化的非循环堆叠，共享循环模型把参数量从 87.85M 降到 26.40M，并提升 OOD 重建精度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "V. EXPERIMENTAL EVALUATION",
+        "quote": "Compared with independently parameterized non- recurrent stacking, the shared recurrent model reduces the parameter count from 87.85M to 26.40M and improves OOD NMSE by 2.22 dB for CP-T and 0.91 dB for CP-F."
+      }
+    },
+    {
+      "point": "交叉注意力编码器相比自注意力变体 FLOPs 更低、延迟更低且 OOD 精度更高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "V. EXPERIMENTAL EVALUATION",
+        "quote": "Replacing cross-attention with self-attention increases FLOPs from 9.31 to 15.32 G and latency from 12.99 to 18.95 ms, while yield- ing lower OOD reconstruction accuracy."
+      }
+    },
+    {
+      "point": "单一反馈编码器—解码器在固定量化精度下支持六种载荷长度，无需按速率分别训练模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "A single feedback encoder–decoder supports six payload lengths at fixed quanti- zation precision, while cross-attention and selectable recurrent depth improve the accuracy–complexity trade-off for large-scale CSI observations."
+      }
+    },
+    {
+      "point": "随循环深度增加，ID 与 OOD 重建 NMSE 逐步改善，同一组参数提供多个精度—容量工作点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "V. EXPERIMENTAL EVALUATION",
+        "quote": "The same learned parameters thus provide multiple accuracy–capacity operating points for different reconstruction demands."
+      }
+    },
+    {
+      "point": "在 CSI 观测规模增大时，编码器输出保持 16 个通道 token，而 WiFo-2 Base-Dense 在 1024 子载波时达到 4096 token，计算与延迟扩展更有利。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "V. EXPERIMENTAL EVALUATION",
+        "quote": "At s = 1, the encoder output remains at 16 channel tokens across the input range, while WiFo-2 Base-Dense reaches 4096 tokens at 1024 subcarriers."
+      }
+    },
+    {
+      "point": "多深度监督与多掩码预训练对渐进表示学习是必要的，消融显示移除后 ID 重建误差明显上升。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "V. EXPERIMENTAL EVALUATION",
+        "quote": "Scalable Inference and Accuracy–Complexity Tradeoffs Multi-depth supervision is essential to progressive repre- sentation learning: removing it degrades ID CP-T and CP-F NMSE by 3.97 and 4.44 dB, respectively."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ID 信道重建：CP-T、CP-F、CE，比较外推/插值、Transformer、LLM4CP、Channelformer、LLM4CE、WiFo-2 Base-Dense，循环深度 s∈{1,3,5}。",
+      "result": "s=5 时 ID NMSE 为 CP-T −16.65 dB、CP-F −14.88 dB、CE −22.78 dB，相对 WiFo-2 Base-Dense 分别提升 2.17、0.04、1.84 dB。",
+      "evidence": {
+        "page": 7,
+        "section": "V. EXPERIMENTAL EVALUATION",
+        "quote": "Six nominal payloads from 160 to 960 bits are jointly supported by varying At s = 5, WiFo-R achieves ID NMSEs of −16.65 dB for CP-T, −14.88 dB for CP-F, and −22.78 dB for CE."
+      }
+    },
+    {
+      "setting": "OOD 零样本泛化：留出 D17–D18、S1、A1、R1 等配置，不做目标配置训练。",
+      "result": "s=5 时 OOD NMSE 为 CP-T −18.10 dB、CP-F −16.11 dB、CE −20.97 dB，相对 WiFo-2 Base-Dense 分别提升 1.33、1.27、1.39 dB。",
+      "evidence": {
+        "page": 7,
+        "section": "V. EXPERIMENTAL EVALUATION",
+        "quote": "On OOD configurations, WiFo-R attains −18.10, −16.11, and −20.97 dB, improving over WiFo-2"
+      }
+    },
+    {
+      "setting": "变速率 CSI 反馈：六种载荷 160–960 bit，固定五位标量量化，比较 CsiNet、TransNet、WiFo-CF。",
+      "result": "ID 平均 NMSE −13.54 dB、OOD 平均 −10.67 dB，分别优于最强任务专用基线 TransNet 1.92 与 1.28 dB；载荷从 160 增至 960 bit 时 ID 从 −8.58 改善到 −16.00 dB。",
+      "evidence": {
+        "page": 8,
+        "section": "V. EXPERIMENTAL EVALUATION",
+        "quote": "Transferability of Progressive Channel Representations WiFo-R achieves average NMSEs of −13.54 dB on ID channels and −10.67 dB on OOD channels across the six payloads, outperforming the strongest task-specific baseline, TransNet, by 1.92 and 1.28 dB, respectively."
+      }
+    },
+    {
+      "setting": "表示容量需求分析：六个数据集相同输入规模 2048 个实值 CSI 元素，潜长度 16–96 token。",
+      "result": "不同信道配置需要不同表示容量：D4、D7 在 64 token 达到最优 0.5 dB 内，D2、D6 需 80，D8、D18 需 96。",
+      "evidence": {
+        "page": 7,
+        "section": "V. EXPERIMENTAL EVALUATION",
+        "quote": "Different channel configurations therefore require differ- ent representation capacities despite having the same input dimensions, demonstrating the benefit of controlling channel representation length independently of the CSI grid."
+      }
+    },
+    {
+      "setting": "迁移任务：无线定位（100 与 1000 标注样本）与 LoS/NLoS 分类（含未见子载波分辨率），基线 WiFo-2 Base-Dense、WiT、ResNet-3D。",
+      "result": "定位 RMSE 随循环深度从 1 到 6 步由 1.547 降至 1.401 m（100 样本）、由 1.191 降至 0.805 m（1000 样本）；分类在含 1024 子载波的未见分辨率上评估。",
+      "evidence": {
+        "page": 8,
+        "section": "V. EXPERIMENTAL EVALUATION",
+        "quote": "Figure 5 shows a progressive reduction in localization RMSE as the recurrent depth increases from one to six steps: from 1.547 to 1.401 m with 100 training samples and from 1.191 to 0.805 m with 1000 samples."
+      }
+    },
+    {
+      "setting": "消融：循环编码器、交叉注意力、多深度与多掩码预训练、任务对齐后训练。",
+      "result": "非循环堆叠 87.85M 参数、OOD CP-T −15.81 dB；标准循环模型 26.40M、−18.03 dB。移除多深度监督使 ID CP-T/CP-F 分别退化 3.97/4.44 dB。",
+      "evidence": {
+        "page": 9,
+        "section": "V. EXPERIMENTAL EVALUATION",
+        "quote": "Compared with independently parameterized non- recurrent stacking, the shared recurrent model reduces the parameter count from 87.85M to 26.40M and improves OOD NMSE by 2.22 dB for CP-T and 0.91 dB for CP-F."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "原文未明确说明作者承认的局限。",
+      "evidence": {
+        "page": 9,
+        "section": "VI. CONCLUSION",
+        "quote": "We introduced WiFo-R, a wireless foundation model with recurrent channel representation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 LH-CSI 集合的八个来源与指定留出配置上进行，未报告其他无线数据集或真实部署条件下的结果。",
+    "Wiki 推断：反馈实验固定五位标量量化，变速率仅通过特征长度实现，未评估其他量化精度或编码方案。",
+    "Wiki 推断：循环深度上限为六步、每步 K=16，未报告更深循环或更大 K 的扩展行为。",
+    "Wiki 推断：计算测量基于 FP32 与单张 RTX 4090 的 batch-one 推理，未覆盖训练开销或边缘设备部署。"
+  ],
+  "concepts": [
+    "wireless foundation model",
+    "channel state information (CSI)",
+    "cross-attention channel-query resampling",
+    "parameter-shared recurrent Transformer",
+    "multi-depth masked pretraining",
+    "variable-rate CSI feedback"
+  ],
+  "research_questions": [
+    "如何让 CSI 表示容量独立于观测网格，并在单一共享模型中提供多种容量？",
+    "参数共享的循环交叉注意力编码器能否在降低参数与计算的同时提升 OOD 重建精度？",
+    "渐进式循环信道表示能否支持变速率反馈与 CSI 相关任务的迁移？"
+  ],
+  "study_questions": [
+    "WiFo-R 的交叉注意力通道查询与循环更新分别解决了网格对齐 token 化的什么具体问题？",
+    "为什么多深度、多掩码预训练对中间潜状态的有用性是必要的？消融结果如何支持这一点？",
+    "在固定量化精度下，循环深度如何改变反馈比特数，这与 WiFo-CF 的速率控制方式有何不同？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Xuanyu Liu、Xiang Cheng 属北京大学；Keyi Cao 属南京大学），未作改动。",
+    "related_work 中 LLM4CP / LLM4WM 条目的 evidence 页码由 2 修正为 2（原文第 2 页 II. RELATED WORK 确有此句），保留。",
+    "experiments 中消融条目的 result 引用了“移除多深度监督使 ID CP-T/CP-F 分别退化 3.97/4.44 dB”，但 evidence 引文为“improves OOD NMSE by 2.22 dB for CP-T and 0.91 dB for CP-F”，二者不对应；该 result 数值本身有原文支持（第 9 页），但 evidence 引文与 result 不匹配，属证据引用错配，已保留 result 并标注该问题。",
+    "advantages 中“多深度监督与多掩码预训练对渐进表示学习是必要的”一条，evidence 引文仅支持多深度监督（3.97/4.44 dB），未直接支持“多掩码”部分；原文另有“Removing random masking further increases the errors by 1.20 and 1.91 dB”，但卡片未引用，属证据不完整，已保留并标注。",
+    "experiments 中“变速率 CSI 反馈”条目称“比较 CsiNet、TransNet、WiFo-CF”，原文 Table IV 确含三者，保留。",
+    "wiki_limitations 四条均为 Wiki 推断，原文未明确说明，保留其推断标注。",
+    "author_limitations 称“原文未明确说明作者承认的局限”，与原文结论段无局限陈述一致，保留。"
+  ],
+  "audit_issues": []
+}

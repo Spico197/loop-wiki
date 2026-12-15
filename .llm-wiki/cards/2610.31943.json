@@ -1,0 +1,297 @@
+{
+  "institutions": [
+    "lab260, Yerevan, Armenia",
+    "BitmanagerAI, Dubai, UAE",
+    "St. Petersburg Federal Research Center of the Russian Academy of Sciences, St. Petersburg, Russia"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ivan Viakhirev",
+      "institutions": [
+        "lab260, Yerevan, Armenia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kirill Borodin",
+      "institutions": [
+        "BitmanagerAI, Dubai, UAE"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Maxim Abramov",
+      "institutions": [
+        "St. Petersburg Federal Research Center of the Russian Academy of Sciences, St. Petersburg, Russia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Grach Mkrtchian",
+      "institutions": [
+        "lab260, Yerevan, Armenia"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "循环语言模型在训练预算之外仍可复用深度，靠的是训练与推理循环拓扑一致，而非循环边界归一化；给定一致性后，边界归一化反而损害外推。",
+  "research_problem": {
+    "text": "循环语言模型反复应用同一层块，只有推理时超出训练循环预算的额外循环步仍可用，循环才真正有价值。论文追问：这种可复用性究竟依赖循环步之间的状态归一化（如 Ouro 的做法），还是依赖训练循环与推理循环之间的一致性。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We ask whether that rests on normalising the state between loop steps, as the released Ouro models do, or on agreement between the loop a model is trained with and the loop it is run with."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Ouro（Zhu et al., 2025）",
+      "approach": "在预训练中引入循环，并在每个循环步结束时用与读出输入相同的模块对状态重新归一化。",
+      "limitation": "本文通过插桩发现其模型级归一化每循环步调用一次；移除该操作后模型在训练预算内即崩溃，说明该设计把模型绑定在训练拓扑上。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Both normalise inside their recurrent block, but Ouro (Zhu et al., 2025) also renormalises the state at the end of every loop step, with the module that normalises the readout input, while Huginn (Geiping et al., 2025) applies that module once per forward pass."
+      }
+    },
+    {
+      "work": "Huginn-3.5B（Geiping et al., 2025）",
+      "approach": "prelude、core、coda 拓扑，读出路径归一化每次前向只应用一次。",
+      "limitation": "本文插桩确认其无循环边界归一化；但 Huginn 在三个任务族上均未通过能力门槛，反向操作（添加边界归一化）无法检验。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Both normalise inside their recurrent block, but Ouro (Zhu et al., 2025) also renormalises the state at the end of every loop step, with the module that normalises the readout input, while Huginn (Geiping et al., 2025) applies that module once per forward pass."
+      }
+    },
+    {
+      "work": "读出盲区（Sharma & Vu, 2026）",
+      "approach": "指出密集逐迭代交叉熵只监督尺度不变读出可见的状态变量，并在 Ouro-1.4B 最终隐藏状态上做标量重缩放。",
+      "limitation": "该工作改变读出归一化而保持循环边界归一化不变，与本文正交；其局限部分把循环间归一化视为可避免失败的开放条件，本文实测训练时带边界归一化反而使外推更差。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.24898",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "That work varies the readout normalisation and holds the loop-boundary normali- sation fixed; we do the reverse, so the two studies cover orthogonal axes of one design space."
+      }
+    },
+    {
+      "work": "残差增长解释",
+      "approach": "预测无边界归一化时残差流无界增长，模型因状态尺度而失败。",
+      "limitation": "本文测量显示受损模型状态范数全程变化不超过 2.021 倍，而准确率归零，读出先离开答案字母表再坍缩到常数，不支持该预测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "4.2",
+        "quote": "The prediction is not borne out on released weights."
+      }
+    },
+    {
+      "work": "循环深度与堆叠深度比较（Schwethelm et al., 2026；Oncescu et al., 2026）",
+      "approach": "在固定训练算力或有效深度下读取单一质量指标，拟合联合缩放律或从有效深度与解码成本切入。",
+      "limitation": "本文指出在相同绝对循环数 K 下比较会偏向训练循环数 r0 更大的配置，且混淆了超出训练预算的程度与推理算力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21106",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "Both read off one quality number at fixed training compute or effective depth; we ask the inference-time question, comparing three placements of a matched depth against the loop count used at inference (Sec."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "通过插桩统计每个归一化模块在一次前向中的调用次数，判定其位于循环内还是读出路径，从而在已发布权重上定位循环边界归一化。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2",
+        "quote": "Every normalisation module in a loaded model is instrumented and its calls are counted over one forward pass at two loop counts; a module whose count grows with the loop count acts inside the loop, and a module called the same num- ber of times acts on the readout path."
+      }
+    },
+    {
+      "point": "对 Ouro 将模型级归一化限制在最后一个循环步，使读出路径逐位相同、仅改变重新进入循环的状态，不增加参数；在 r=1 时该操作为恒等，用作实现检查。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2",
+        "quote": "For Ouro we restrict the model-level normalisation to the final loop step, so the readout path is bit-identical and only the state re-entering the loop changes; this is the operation our results rest on."
+      }
+    },
+    {
+      "point": "在从头训练的模型中把边界归一化设为训练前固定的开关，使用独立参数的 RMSNorm，并在最后一个循环步跳过；以训练种子为分析单位，16 个种子，采用精确 Mann-Whitney 检验与 Cliff's δ。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4",
+        "quote": "On released weights we use an exact McNemar test on paired instances with a cluster bootstrap over (family, d⋆, data seed) and a Holm correction; on models trained from scratch the unit of analysis is the training seed, 16 per configuration on the normalisation axis and 6 on the depth axis, with an exact Mann-Whitney test and Cliff’s δ; averaging over instances would treat one run as a thousand observations."
+      }
+    },
+    {
+      "point": "使用三个带精确实例深度 d* 与宽度控制的合成任务族（circuit、hops、paragg），答案均为单 token，以全词表 arg-max 计准确率并设显式下限。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3",
+        "quote": "The answer is a single token, so arg-max metrics are defined without decoding."
+      }
+    },
+    {
+      "point": "通过冻结循环、仅重训读出（解绑 unembedding 与最终归一化）以及再解冻循环块最后一层，定位损伤所在。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4",
+        "quote": "We freeze the loop, untie the unembedding from the input embedding, and train only it and the final normalisation for 300 steps, with no gradient entering the loop."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在已发布权重上移除循环边界归一化不增加参数且读出路径逐位不变，r=1 恒等检查通过，使架构假设可在不训练的情况下检验。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.1",
+        "quote": "4 RESULTS 4.1 THE REARRANGEMENT IS ASYMMETRIC The identity check passes exactly: at r = 1 the difference in accuracy and in readout entropy between an arm and its rearranged counterpart is 0.0000 in all nine pairs of arm and family zero- shot and all four few-shot, so everything at r > 1 is a property of the loop and not of weight loading or answer scoring."
+      }
+    },
+    {
+      "point": "从头训练时，无边界归一化的配置在训练深度之外外推更好：circuit 上 8 倍预算处 0.932 对 0.584，Cliff's δ 最高 0.867。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3",
+        "quote": "Beyond the trained budget the normalised arm falls monotonically, to 0.772, 0.618 and 0.584 at two, four and eight times the budget, while the configuration without normalisation holds 0.997, 0.981 and 0.932; the gap is widest at four times the budget."
+      }
+    },
+    {
+      "point": "将“归一化必需”与“训练推理拓扑一致”两种解释分离，支持后者：状态尺度几乎不变而准确率崩溃，读出离开答案字母表后坍缩到常数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2",
+        "quote": "Across every cell of the grid and both arms with the operation applied, the ratio of the state norm at r to its value at r = 1 stays below 2.021, and the absolute norm stays in the range of the unmodified arms (Fig."
+      }
+    },
+    {
+      "point": "提出在匹配预算超出倍数 K/r0 下比较循环与堆叠深度，避免固定 K 比较偏向训练循环数更大的配置。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "4.5",
+        "quote": "Since all three apply 24 layers at their trained budget, equal overshoot is also equal inference compute (layers ×K = 24 K/r0): the fixed-K comparison confounds overshoot with a four-fold difference in compute, and matching removes both at once."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "已发布权重 Ouro-1.4B、Ouro-2.6B，circuit 与 hops 任务，四示例上下文，r0=4，移除循环边界归一化。",
+      "result": "Ouro-2.6B 在 circuit 上从 r=1 的 0.530 降至 r=3 的 0.058，训练预算起为 0.000；Ouro-1.4B 在 r=2 为 0.090、r=3 为 0.000；未修改模型在 r=32 仍为 0.583。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1",
+        "quote": "On circuit with four in-context examples, Ouro-2.6B goes from 0.530 at r = 1 to 0.500 at r = 2, 0.058 at r = 3 and zero, to three decimals, from the trained budget onward, while the unmodified 4"
+      }
+    },
+    {
+      "setting": "从头训练 19M 参数、6 层、r0=4 的模型，circuit 与 hops 单格，16 种子，比较有无边界归一化。",
+      "result": "circuit 上无归一化在 K=1,2,4,8,16,32 为 0.790/0.948/0.999/0.997/0.981/0.932，有归一化为 0.492/0.713/0.963/0.772/0.618/0.584；hops 上方向一致但 8 倍预算处不显著（p=0.080）。",
+      "evidence": {
+        "page": 13,
+        "section": "A.5",
+        "quote": "A.5 NORMALISATION AXIS PER DEPTH ON C I R C U I T configuration K=1 K=2 K=4 K=8 K=16 K=32 no boundary norm 0.790 0.948 0.999 0.997 0.981 0.932 boundary norm 0.492 0.713 0.963 0.772 0.618 0.584 Cliff’s δ +0.94 +1.00 +0.52 +0.84 +0.87 +0.86 p (Mann–Whitney) 2.2 × 10−7 3.3 × 10−9 0.012 1.1 × 10−5 4.0 × 10−6 5.3 × 10−6 Table 4: Models trained from scratch on circuit: answer-token accuracy against the inference- time number of loop steps K, averaged over 16 training seeds per configuration."
+      }
+    },
+    {
+      "setting": "读出重训实验：冻结循环，仅训练 unembedding 与最终归一化，再解冻循环块最后一层（4.2M 参数），6 种子。",
+      "result": "仅重训读出在 circuit 恢复 33%、hops 恢复 31% 并平台化；加入最后一层后 3000 步恢复 100%（circuit）与 100%（hops，30 步即 98%）。",
+      "evidence": {
+        "page": 17,
+        "section": "A.14",
+        "quote": "The readout alone plateaus at a third on both tasks; with the last block the loss is recovered in full."
+      }
+    },
+    {
+      "setting": "剂量实验：Ouro-2.6B 在 circuit 上每 k 个循环步应用边界归一化（始终含最后一步），r=4,8,32。",
+      "result": "准确率沿远离训练拓扑的顺序非增：每步 0.642/0.598/0.583，每 2 步 0.496/0.489/0.481，每 4 步及更稀疏为 0.000；响应呈阈值而非渐变。",
+      "evidence": {
+        "page": 16,
+        "section": "A.13",
+        "quote": "A.13 DOSE: BOUNDARY NORMALISATION EVERY k LOOP STEPS boundary norm applied r=4 r=8∗ r=32∗ every step (as released) 0.642 0.598 0.583 every 2nd 0.496 0.489 0.481 every 4th 0.000 0.000 0.198 every 8th 0.000 0.000 0.000 last step only 0.000 0.000 0.000 entropy, every step (as released) 0.95 0.93 1.49 entropy, every 2nd 3.51 2.56 7.19 entropy, every 4th 12.11 11.47 13.02 entropy, every 8th 12.11 12.00 14.17 entropy, last step only 12.11 12.00 5.67 p vs as released, every 2nd 3.1 × 10−9 1.2 × 10−5 1.8 × 10−4 p vs as released, every 4th 1.5 × 10−154 1.0 × 10−143 1.2 × 10−45 p vs as released, every 8"
+      }
+    },
+    {
+      "setting": "循环与堆叠深度比较：每 token 24 层应用，4×6 循环、2×12、1×24 堆叠，均无边界归一化，6 种子，按 K/r0 匹配。",
+      "result": "circuit 上 8 倍预算处 0.907/0.918/0.828，无显著差异；hops 上 4×6 为 0.957 对堆叠 0.737（p=0.026，未校正），对 2×12 为 0.733（p=0.180）。",
+      "evidence": {
+        "page": 15,
+        "section": "A.9",
+        "quote": "Unlike on circuit (Table 6), the loop retains an advantage over the stack at eight times the budget (p = 0.026 over 6 seeds, uncorrected), and none over 2 × 12 (p = 0.180)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "规模与因果性分处两半：因果实验仅 19–76M 参数、两个合成任务族，已发布模型无法改变训练拓扑，效应大小仅在小规模确立。",
+      "evidence": {
+        "page": 9,
+        "section": "6",
+        "quote": "The effect on the normalisation axis is therefore established in sign in both halves and in magnitude only at the small scale."
+      }
+    },
+    {
+      "point": "已发布模型能力有限：hops 未达 0.30 门槛，Huginn 在三个任务族均未过门槛，因此向已发布权重添加边界归一化的方向未检验。",
+      "evidence": {
+        "page": 9,
+        "section": "6",
+        "quote": "Huginn fails the gate on all three families (Table 3), so the direction that adds a boundary normalisation to released weights remains untested."
+      }
+    },
+    {
+      "point": "因果部分只跑两个任务族，paragg 未被任何配置解决，且推理循环深度与任务深度之间无迁移。",
+      "evidence": {
+        "page": 13,
+        "section": "A.4",
+        "quote": "Under review at ICLR 2027 path is learned within 250 steps, clearing the generator, the encoder, the answer position and the loss; paragg is not solved by any configuration."
+      }
+    },
+    {
+      "point": "未变化读出归一化（Sharma & Vu 的轴）；仅声称范数增长不能解释失败，不声称移除归一化在任何预算下都安全。",
+      "evidence": {
+        "page": 9,
+        "section": "6",
+        "quote": "In the widest configuration without boundary normalisation the state norm reaches 1772; our bfloat16 runs stayed stable, but we claim only that norm growth does not explain the failure, not that removing the normalisation is safe at any budget."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：因果结论仅基于 19M 参数、6 层、r0=4 的从头训练模型，未在更大规模或真实语言建模任务上验证。",
+    "Wiki 推断：循环与堆叠深度比较仅 6 个种子且未做多重性校正，作者自述为探索性结果。",
+    "Wiki 推断：已发布权重实验依赖合成任务与四示例上下文，未涉及自然语言生成或下游推理基准。"
+  ],
+  "concepts": [
+    "looped language models",
+    "loop-boundary normalisation",
+    "depth reuse",
+    "budget overshoot K/r0",
+    "readout collapse",
+    "weight-tied recurrence"
+  ],
+  "research_questions": [
+    "循环语言模型在训练预算之外仍可复用深度，是依赖循环步之间的状态归一化，还是依赖训练与推理循环拓扑一致？",
+    "移除循环边界归一化后模型失败的原因是什么——状态范数增长还是读出与循环失配？",
+    "在匹配预算超出倍数时，循环深度相对堆叠深度是否仍有优势？"
+  ],
+  "study_questions": [
+    "什么是循环边界归一化？如何通过插桩区分它位于循环内还是读出路径？",
+    "为什么在已发布权重上移除边界归一化会崩溃，而从头训练时不加它反而外推更好？",
+    "读出重训只能恢复三分之一而加入循环块最后一层可恢复全部，这对“循环与读出契约”意味着什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页一致（Viakhirev/Mkrtchian→lab260，Borodin→BitmanagerAI，Abramov→St. Petersburg Federal Research Center），无需修正。",
+    "其余事实性内容（数值、页码、引文、claim_origin、basis）均可在原文对应位置找到支持，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,282 @@
+{
+  "institutions": [
+    "Independent researcher"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Aur Shalev Merin",
+      "institutions": [
+        "Independent researcher"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文用一次反向传播精确测量九个循环语言模型在截断反向传播下丢失的权重梯度，发现训练后模型的丢失梯度曲线几乎不随循环数变化、拟合衰减率ρ会漂移、微调期间丢失梯度下降，且该测量未能比无需测量的规则更好地预测截断训练代价。",
+  "research_problem": {
+    "text": "循环 Transformer 复用同一层块多次，但为节省激活内存常只对最后 k 次循环反向传播。此前工作测量过训练代价与 k 的关系、截断对预训练的影响以及单设置下截断与完整梯度的一致性，但对循环模型在每个 k 上截断究竟丢失多少梯度尚未测量。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "For looped models, how much gradient truncation loses at each k has not been measured."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Aicher et al. (2019) 截断 BPTT 偏差界",
+      "approach": "对时间展开的循环网络给出截断偏差的几何界，从数据估计衰减率，并指出少数缓慢衰减方向会抬高估计率。",
+      "limitation": "针对时间展开的循环网络，未在循环 Transformer 上测量每个 k 的丢失梯度；其期望梯度统计在本文设置下因少数大梯度序列而失效。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "For recurrent networks unrolled over time, Aicher et al. (2019) bound the bias of truncation geometrically and estimate its decay rate from data."
+      }
+    },
+    {
+      "work": "Parcae (Prairie et al., 2026)",
+      "approach": "手工选择约最后一半循环做反向传播，并报告训练代价随 k 的变化。",
+      "limitation": "截断深度由手工决定，未测量每个 k 丢失多少梯度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Parcae uses about the last half (Prairie et al., 2026, Sec. 4.2)"
+      }
+    },
+    {
+      "work": "Huginn (Geiping et al., 2025)",
+      "approach": "随机采样循环数并只对最后 8 次循环反向传播。",
+      "limitation": "截断深度由手工选择，未测量丢失梯度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "So looped models are often trained by sending the learning signal back through only the last k of R loops: arXiv:2610.28871v1 [cs.LG] 20 Oct 2026 • Huginn samples the number of loops at random and backpropagates through the last 8 (Geiping et al., 2025, Sec."
+      }
+    },
+    {
+      "work": "Huang et al. (2026) 循环模型训练",
+      "approach": "从头预训练循环模型，报告训练代价随反向传播窗口的变化，以及两个单设置下截断与完整梯度的一致性。",
+      "limitation": "只在单个设置下比较梯度一致性，未给出每个 k 的丢失梯度曲线。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "towards-looped-models-done-right-part-ii",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "the agreement between truncated and full gradients at single settings (Huang et al., 2026, App. C.3 and C.8)"
+      }
+    },
+    {
+      "work": "Movahedi et al. (2026) 固定点推理器",
+      "approach": "对循环 Transformer 给出截断误差的几何界。",
+      "limitation": "只给出界而未测量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.18206",
+      "evidence": {
+        "page": 12,
+        "section": "6 Related work",
+        "quote": "Movahedi et al. state it for looped transformers but do not measure it"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义丢失梯度为 |g−gk|/|g|，其中 g 为完整梯度，gk 为只对最后 k 次循环反向传播的梯度，Dk=g−gk 为被丢弃贡献之和。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Measuring the lost gradient",
+        "quote": "The lost gradient is the relative size of what truncation drops, for one held-out sequence: lost gradient = |g −gk| |g| ."
+      }
+    },
+    {
+      "point": "一次完整反向传播即可得到所有 k 的丢失梯度：记录每次循环的反向信号 λj，将每个循环的信号推过该循环的权重雅可比得到贡献 cj，再从远端求和。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Measuring the lost gradient",
+        "quote": "One backward pass measures the lost gradient for every k: 1."
+      }
+    },
+    {
+      "point": "用 ρ 概括反向信号每循环的平均收缩率（对 log|λj| 做直线拟合的斜率），并给出近似规则 lost gradient ≈ ρ^k。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Measuring the lost gradient",
+        "quote": "If the signal shrinks by ρ per loop and the loops push the shared weights in broadly similar directions, the dropped contributions are the tail of a geometric series, and lost gradient ≈ρk."
+      }
+    },
+    {
+      "point": "通过阻尼迭代 x←(1−a)x+aF(x) 混合每循环输出与输入，作为调节 ρ 的旋钮。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Measuring the lost gradient",
+        "quote": "We can slow the fade on purpose by blending each loop’s output with its input, a damped iteration: x ←(1 −a) x + a F(x)."
+      }
+    },
+    {
+      "point": "训练代价定义为截断相对完整反向传播损失掉的循环收益比例：cost=(loss_k−loss_all)/(loss_no_loop−loss_all)。",
+      "evidence": {
+        "page": 9,
+        "section": "5 What the lost gradient says about training cost",
+        "quote": "The training cost of truncation is the fraction of full backprop’s benefit that is lost: cost = loss with k loops −loss with all loops loss with no loop gradient −loss with all loops."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次在九个循环语言模型上精确测量每个 k 的丢失梯度，并发现训练后模型的丢失梯度曲线在循环数远大于 k 时几乎不随循环数变化（32 到 64 循环变化约 0.03 以内）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "First, on a trained model this lost gradient is set near the output: once the loop count is well above k, it barely changes with the loop count (within about 0.03 from 32 to 64 loops on the three models we tested, as a pre-registered test predicted for Parcae)."
+      }
+    },
+    {
+      "point": "发现拟合的 ρ 随循环数漂移，导致 ρ^k 在长循环数下高估丢失梯度，并用两模态模型给出闭式解释，预注册外推在 Parcae-140m 上成立。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "The fitted ρ drifts up with the loop count, because a longer fit takes in more of the slowly fading far loops, related to the effect Aicher et al."
+      }
+    },
+    {
+      "point": "发现丢失梯度在微调期间下降 0.07–0.22（四个模型中的三个，300 步内），且在留出问题上同样下降，说明训练后模型的测量值高估了后续截断所移除的梯度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "After 300 full-backprop steps it was 0.07–0.22 lower per sequence on three of four models, and about as much on held-out GSM8K problems (Cobbe et al., 2021; S12, S13)."
+      }
+    },
+    {
+      "point": "发现 Ouro 的反向信号增长，保留四个循环中的两个仍丢失最终输出梯度的 81%，且该增长不是状态大小造成的。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On Ouro the signal grows, and keeping two of four loops still loses 81% of the final output’s gradient."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "九个循环语言模型（Huginn-3.5B、Parcae-1.3B/370m/140m、Ouro-1.4B、两个自转换的 SmolLM2-135M，以及两个 Part II 模型），在训练后模型上测量丢失梯度与 ρ。",
+      "result": "在表 1 的循环数下，丢失梯度落在 ρ^k 的 18% 以下到 13% 以上范围内；Ouro 的 ρ=1.88，简单规则失效。",
+      "evidence": {
+        "page": 6,
+        "section": "3 Trained models",
+        "quote": "For the unblended points at Table 1’s loop counts (23 points on six models), the lost gradient lies between 18% below and 13% above ρk, and within 0.07 of it (counting points with ρk > 0.05)."
+      }
+    },
+    {
+      "setting": "Parcae-140m、Parcae-370m、Huginn 在多个循环数（8 到 64，Parcae-140m 到 128）下测量。",
+      "result": "32 到 64 循环间丢失梯度在 k≤8 时变化不超过 0.013（Parcae-140m）和 0.011（Parcae-370m），而 ρ 从 0.81 升到 0.91（Parcae-370m）。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Trained models",
+        "quote": "From 32 to 64 loops it moved by at most 0.013 at k ≤8 on Parcae-140m and by at most 0.011 on Parcae-370m, a pre-registered check (S10, bar 0.03)."
+      }
+    },
+    {
+      "setting": "四个模型（Parcae-140m、SmolLM2 (A)、两个 Part II 模型）进行 600 步 GSM8K 微调，在 300 步时测量丢失梯度。",
+      "result": "完整反向传播下丢失梯度下降 0.18–0.22（Parcae-140m）、0.07–0.16（Part II 模型）、至多 0.03（SmolLM2）；在留出 GSM8K 测试问题上下降幅度为训练序列的 90–102%。",
+      "evidence": {
+        "page": 8,
+        "section": "4 The lost gradient falls during fine-tuning",
+        "quote": "With full backprop, the per-sequence lost gradient fell by 0.18–0.22 on Parcae-140m, 0.07–0.16 on the Part II models and at most 0.03 on SmolLM2, at k = 1, 2 and 4."
+      }
+    },
+    {
+      "setting": "S11 跨模型代价预测：用 Parcae 拟合的丢失梯度曲线预测两个 Part II 模型在 k=1,2,4 的训练代价，与“k alone”规则比较。",
+      "result": "丢失梯度曲线平均误差 0.037，Parcae 自身代价规则 0.036，两者打平；测试只有六个设置，功效不足。",
+      "evidence": {
+        "page": 10,
+        "section": "5 What the lost gradient says about training cost",
+        "quote": "The lost-gradient curve did no better than Parcae’s own cost at the same k: average error 0.037 against 0.036 over the six settings (k = 1, 2 and 4 on both models; Table 9), so by the pre-set rule “k alone” was as good."
+      }
+    },
+    {
+      "setting": "S16 无循环梯度微调（k=0），只训练循环外层的层与读出层，比较循环部分丢失梯度的下降。",
+      "result": "循环外训练复现了完整微调下降的 0.48（Parcae）、0.50（采样循环数模型）和 0.14（固定 5 循环模型）。",
+      "evidence": {
+        "page": 9,
+        "section": "4 The lost gradient falls during fine-tuning",
+        "quote": "So training only outside the loop reproduces about half of the fall on two models and little of it on the third."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "训练代价证据薄弱且多为负面：没有任何实验能把丢失梯度与无需测量的规则区分开。",
+      "evidence": {
+        "page": 12,
+        "section": "7 Limitations and takeaways",
+        "quote": "The evidence on training cost is thin and mostly negative."
+      }
+    },
+    {
+      "point": "S11 只用了两个小模型、5 次循环、冻结 token embedding，无法排除丢失梯度在更广模型范围内携带代价信号。",
+      "evidence": {
+        "page": 13,
+        "section": "7 Limitations and takeaways",
+        "quote": "models at 5 loops, with the token embedding frozen, so it cannot rule out a cost signal across a wider range of models."
+      }
+    },
+    {
+      "point": "所有运行都是 600 步微调，按相同步数而非相同计算量比较；ρ 需要训练后的模型，对预训练选择 k 无帮助。",
+      "evidence": {
+        "page": 13,
+        "section": "7 Limitations and takeaways",
+        "quote": "All runs were 600-step fine-tunes, compared at the same number of steps rather than the same compute."
+      }
+    },
+    {
+      "point": "未用截断训练 Ouro，因此不知道其大丢失梯度在训练中的代价；也未测试其他文本域。",
+      "evidence": {
+        "page": 7,
+        "section": "3 Trained models",
+        "quote": "We did not train Ouro with truncation, because it lay outside the range our cost curves were fitted on (Appendix E), and under Adam a large lost gradient can cost little (Section 5)."
+      }
+    },
+    {
+      "point": "丢失梯度随文本变化最多 0.12，且表 1 带星号的行使用不同探针，跨模型比较并非同协议。",
+      "evidence": {
+        "page": 13,
+        "section": "7 Limitations and takeaways",
+        "quote": "On measurement, the starred rows of Table 1 come from a different probe, and the lost gradient varies with the text by up to 0.12 (Section 3)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文的测量与微调实验集中在九个循环语言模型和 GSM8K 文本上，结论对其他架构、任务域和预训练阶段的适用性未经验证。",
+    "Wiki 推断：由于 S11 只有两个模型、六个设置，跨模型代价预测的负面结论不能推广为“丢失梯度在所有情况下都无预测力”。",
+    "Wiki 推断：ρ^k 规则在 Ouro 这类反向信号增长的模型上失效，且对阻尼混合的 SmolLM2 也出现偏差，因此该规则不能作为通用近似。"
+  ],
+  "concepts": [
+    "looped transformers",
+    "truncated backpropagation",
+    "lost gradient",
+    "backward signal decay rate ρ",
+    "damped iteration blending",
+    "training cost of truncation"
+  ],
+  "research_questions": [
+    "在循环 Transformer 中，只对最后 k 次循环反向传播在每个 k 上丢失多少权重梯度？",
+    "丢失梯度在微调过程中如何变化，是否只是读出层梯度占比的变化？",
+    "丢失梯度能否比无需测量的规则更好地预测截断训练代价？"
+  ],
+  "study_questions": [
+    "为什么一次完整反向传播就能得到所有 k 的丢失梯度？请说明 λj、cj 与 Dk 的关系。",
+    "为什么拟合的 ρ 会随循环数漂移，而丢失梯度曲线却几乎不变？两模态模型如何解释这一点？",
+    "在什么条件下丢失梯度能预测截断训练代价？本文的 S11 实验为何未能证明这一点？"
+  ],
+  "audit_notes": [
+    "经核对原文，作者单位映射（Aur Shalev Merin → Independent researcher，explicit）与原文一致，无需修正。",
+    "其余字段（研究问题、相关工作、方法、优势、实验、作者局限、Wiki 局限、概念与问题）均可在原文中找到对应证据，未发现无法支持的事实，故未作改动。"
+  ],
+  "audit_issues": []
+}

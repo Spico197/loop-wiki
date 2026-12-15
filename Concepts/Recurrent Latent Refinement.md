@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Recurrent Latent Refinement"
+concept: "recurrent latent refinement"
 ---
 
-# Recurrent Latent Refinement
+# recurrent latent refinement
 
-- [[Papers/2603.29057|LA-Sign: Looped Transformers with Geometry-aware Alignment for Skeleton-based Sign Language Recognition]]
+- [[Papers/2611.26275|dLoop: Looped Diffusion Language Models via Recurrent Latent Refinement]]

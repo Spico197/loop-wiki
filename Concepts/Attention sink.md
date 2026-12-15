@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Attention sink"
+concept: "attention sink"
 ---
 
-# Attention sink
+# attention sink
 
-- [[Papers/2609.01343|SMELT: Scaling Laws for Compute-Matched MoE Looped Transformers]]
+- [[Papers/2611.08236|Beyond Quadratic Attention: Separable Gaussian Operators for ODE Vision Transformers]]

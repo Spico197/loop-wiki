@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Multi-View 3D Reconstruction"
+concept: "multi-view 3D reconstruction"
 ---
 
-# Multi-View 3D Reconstruction
+# multi-view 3D reconstruction
 
-- [[Papers/2605.30215|Déjà View: Looping Transformers for Multi-View 3D Reconstruction]]
+- [[Papers/2611.02857|Solv3R: 3D Looped Transformer as a Multi-view Solver]]

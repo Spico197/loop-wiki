@@ -1,0 +1,284 @@
+{
+  "institutions": [
+    "VISLab",
+    "AMLab",
+    "TNO, Intelligent Imaging",
+    "University of Amsterdam"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Pedro M. P. Curvo",
+      "institutions": [
+        "VISLab",
+        "University of Amsterdam"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mohammad Mahdi Derakhshani",
+      "institutions": [
+        "VISLab",
+        "University of Amsterdam"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Gertjan J. Burghouts",
+      "institutions": [
+        "TNO, Intelligent Imaging"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jan-Willem van de Meent",
+      "institutions": [
+        "AMLab",
+        "University of Amsterdam"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Cees G. M. Snoek",
+      "institutions": [
+        "VISLab",
+        "University of Amsterdam"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "MoLo 让图像与文本各自拥有独立的循环核心与循环次数，在推理时按模态分配深度，用 188M 可训练参数同时完成文生图与图像描述，并在五个提示遵循基准上平均超过 15 个已发表文生图模型中的 13 个。",
+  "research_problem": {
+    "text": "多模态 Transformer 通常让所有模态的 token 经过相同模块相同次数，MoT 虽解耦了参数但深度仍共享，循环 Transformer 虽可调深度但多模态核心仍让各模态同步推进；本文研究如何让每个模态拥有独立的循环次数，并在推理时按模态分配深度。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Combining the two, we introduce Mixture of Looped Modalities (MoLo), a generative transformer that unties depth across modalities by reusing each modality’s core weights on its own depth grid, while joint attention lets an advancing modality read the others’ latest state."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Mixture-of-Transformers (MoT)",
+      "approach": "为每个模态分配独立权重，但注意力保持联合，所有模态共享同一深度。",
+      "limitation": "每个 MoT 块都更新所有模态，条件模态与生成模态经过相同数量的块。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Depth, however, is still shared. A MoT block updates every modality at every layer"
+      }
+    },
+    {
+      "work": "Looped-DiT",
+      "approach": "在每次积分步内循环一个共享 MMDiT 核心，用自调制注意力调节重复更新。",
+      "limitation": "单一循环次数同时支配图像与文本，每增加一次循环两者深度一起增加。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.40305",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Hence, in Looped-DiT a single loop count governs both modalities, so every additional pass increases image and text depth together."
+      }
+    },
+    {
+      "work": "LiFT (Loop Flow Transformer)",
+      "approach": "为每次循环设置从初始预测到流匹配目标的深度依赖监督，使推理时更多循环仍可提升。",
+      "limitation": "只生成单一模态，因此只需要一个深度坐标。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Background",
+        "quote": "LiFT, however, generates a single modality and therefore needs only one depth coordinate."
+      }
+    },
+    {
+      "work": "Mixture-of-Depths / Mixture-of-Recursions",
+      "approach": "用训练时学习到的路由器决定每个 token 走多深，在预设容量或递归次数内。",
+      "limitation": "路由器在训练时固定分配，且按 token 而非按模态分配深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 18,
+        "section": "5 Related Work",
+        "quote": "In each case, a router learned in training decides how deep each token goes, within a capacity or recursion count fixed before training, and in Mixture-of-Depths a token that skips a block also drops out of its attention."
+      }
+    },
+    {
+      "work": "RecursiveVLM",
+      "approach": "在视觉-语言解码器的递归之间使用模态特定投影。",
+      "limitation": "图像与文本状态仍在共同调度下推进。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.09080",
+      "evidence": {
+        "page": 18,
+        "section": "5 Related Work",
+        "quote": "RecursiveVLM comes closer to a per-modality design, with modality-specific projections between the recursions of a vision-language decoder [60], yet its image and text states still advance on a common schedule."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将 MoT 块堆叠为循环核心，每个模态拥有自己的权重与深度网格，循环次数构成推理时可选的分配 (K_I, K_T)。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Mixture of Looped Modalities",
+        "quote": "Unlike MoT, each modality also has its own depth grid, which sets how many passes it takes through its core."
+      }
+    },
+    {
+      "point": "各模态按深度坐标排序执行事件，等待中的模态仍通过联合注意力提供最新状态的键和值。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Recurrence on Independent Depth Coordinates",
+        "quote": "Event j applies one pass of R to the active modality streams Aj = {m ∈M : σj ∈Sm}, \u0001 \u0000 , (6) (Norm(hm) + h0 m)m∈Aj (hm)m∈Aj ←R (hm)m/∈Aj in which only the active streams form queries, while every stream supplies keys and values."
+      }
+    },
+    {
+      "point": "训练时每个模态独立采样深度网格，使一个检查点可在推理时运行任意分配而无需重训。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Supervision Across Independent Depths",
+        "quote": "For each training batch, every stream m therefore draws Km −1 depths uniformly from (0, 1), sorts them and appends s = 1."
+      }
+    },
+    {
+      "point": "仅生成模态接受直接监督，每次循环的预测被监督到从分离的初始估计到干净端点的路径上。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Supervision Across Independent Depths",
+        "quote": "Following LiFT, its estimate yk after the kth pass is trained toward a point on the path from the detached initial estimate b = sg(y0) to the clean endpoint."
+      }
+    },
+    {
+      "point": "推理时各流均匀布置循环，条件流单次循环放在 s = 1/(2K_g)，使每次生成循环都读到精炼后的条件。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Inference with a Chosen Allocation",
+        "quote": "It goes at s = 1/(2Kg), halfway to the first generated pass, so the condition is refined once after fusion and every generated pass reads the refined state."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "一个检查点可在推理时运行任意循环分配，无需重训。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Because training samples the grids independently and supervises every pass of the generated modality toward its own target, one checkpoint runs any number of loops per modality without retraining."
+      }
+    },
+    {
+      "point": "生成模态的循环深度在训练深度之外仍持续提升：图像 FID 从 1 次循环的 31.55 降至 8 次循环的 13.56。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Image loops take CC12M FID from 31.55 to 13.56, past the four used in training, and one text loop more than doubles text rendering over tied depth."
+      }
+    },
+    {
+      "point": "条件模态至多需要一次循环：图像描述无需图像循环，成本从 151 降至 52 TFLOPs。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Q1 and Q2",
+        "quote": "A.1), this flat direction is also the costly one: dropping all image loops cuts the cost of a caption to about a third, from 151 to 52 TFLOPs, with no measurable change in Long-CLIP."
+      }
+    },
+    {
+      "point": "188M 可训练参数在五个提示遵循基准上平均 66.1，高于 15 个已发表文生图模型中的 13 个，包括全部四个超过 6B 的模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "4.4 Q4",
+        "quote": "With 188M trainable parameters and one fixed allocation, MoLo has a higher five- benchmark average than 13 of 15 published generators, including all four above 6B parameters, with under 3% of their parameters, and the same checkpoint also captions images."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "文生图，CC12M-10k，100 步无引导，扫描图像与文本循环数。",
+      "result": "图像循环从 1 增至 8 时 FID 从 31.55 降至 13.56、CMMD 从 1.760 降至 0.774；每个图像深度上 1 次文本循环得分最佳。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Q1 and Q2",
+        "quote": "For images, the best scores at every image depth lie on the row with one text loop."
+      }
+    },
+    {
+      "setting": "图像描述，5,000 张 COCO 照片，32 步、引导尺度 2，扫描文本与图像循环数。",
+      "result": "Long-CLIP 从 1 次文本循环的 0.6460 升至 4 次的 0.6585，之后变化很小；图像循环几乎无影响。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Q1 and Q2",
+        "quote": "With the photograph read only through fusion, Long-CLIP rises from 0.6460 at one text loop to 0.6585 at four and changes little beyond."
+      }
+    },
+    {
+      "setting": "固定计算预算下权衡循环、引导与积分步数。",
+      "result": "图像预算应优先花在循环上，8 次循环 25 步达 FID 13.23；描述在 4 次文本循环、8 步、引导 6 时达 Long-CLIP 0.6781，约 4.9 TFLOPs。",
+      "evidence": {
+        "page": 13,
+        "section": "4.3.3 Budget",
+        "quote": "There, four text loops at eight steps and guidance scale 6 reach a Long-CLIP of 0.6781, above every 32-step setting, and costlier settings on the envelope add at most 0.0006, inside the 95% interval."
+      }
+    },
+    {
+      "setting": "与 15 个已发表文生图模型在 GenEval、DPG-Bench、PRISM、T2I-CoReBench、SpatialGenEval 上比较。",
+      "result": "固定分配 (8, 1) 平均 66.1，高于 13/15；训练分配 (4, 4) 平均 64.2，按基准选分配可达 66.3。",
+      "evidence": {
+        "page": 14,
+        "section": "4.4 Q4",
+        "quote": "Because the two models also differ in backbone and supervision, untying is measured within MoLo: the training allocation (4, 4), which ties depth, averages 64.2, so (8, 1) gains 1.9 points without retraining, and choosing the allocation per benchmark, as in the last row, raises the average to 66.3 (Tabs."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "多于一次文本循环时文本循环按深度分散，将多次文本循环放在首次图像循环之前的调度尚未测试。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Q1 and Q2",
+        "quote": "3.4), so a schedule that places several text passes before the first image pass remains untested."
+      }
+    },
+    {
+      "point": "按提示或按积分步选择分配是未来方向，本文未实现。",
+      "evidence": {
+        "page": 19,
+        "section": "6 Conclusion",
+        "quote": "Choosing the allocation per prompt or per integration step is a further direction."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖图像与文本两个模态，更多模态或同时生成多个模态时深度需求是否分化尚未验证。",
+    "Wiki 推断：与 Looped-DiT 等外部模型的比较受骨干、监督与训练数据差异影响，解耦深度的收益主要在 MoLo 内部比较中体现。",
+    "Wiki 推断：图像循环的收益在强引导下减弱，FID 与 CMMD 对引导和深度的偏好不一致，最优分配依赖所选指标。"
+  ],
+  "concepts": [
+    "Mixture of Looped Modalities",
+    "Mixture-of-Transformers",
+    "Looped Transformers",
+    "Flow Matching",
+    "Classifier-Free Guidance",
+    "Depth Allocation"
+  ],
+  "research_questions": [
+    "生成模态在超过训练深度的循环数下是否继续提升？",
+    "条件模态需要多少次循环？",
+    "固定计算预算下循环、引导与积分步数应如何权衡？"
+  ],
+  "study_questions": [
+    "MoLo 如何让一个检查点在推理时支持任意图像与文本循环数组合？",
+    "为什么条件模态只需一次循环，而生成模态需要多次循环？",
+    "在固定计算预算下，为什么把预算花在循环上比花在积分步数上更有效？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Curvo/Derakhshani/Snoek 为 VISLab+University of Amsterdam，Burghouts 为 TNO, Intelligent Imaging，van de Meent 为 AMLab+University of Amsterdam），未作改动。",
+    "所有事实性陈述、数字与引文均可在原文对应页找到支持，未发现需要删除或改写的内容。"
+  ],
+  "audit_issues": []
+}

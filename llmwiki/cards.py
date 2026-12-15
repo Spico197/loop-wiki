@@ -37,8 +37,11 @@ CONCEPT_ALIASES = {
     "depth recurrence": "Depth-Recurrence",
     "fixed-point iteration": "Fixed-Point Iteration",
     "fixed point iteration": "Fixed-Point Iteration",
+    "kv-cache quantization": "KV Cache Quantization",
     "kv-cache sharing": "KV cache sharing",
+    "kv-sharing": "KV Sharing",
     "looped mixture-of-experts": "Looped Mixture of Experts",
+    "mixture of experts": "Mixture-of-Experts",
     "recursive-transformer": "Recursive Transformer",
     "sparse mixture-of-experts": "Sparse Mixture of Experts",
 }

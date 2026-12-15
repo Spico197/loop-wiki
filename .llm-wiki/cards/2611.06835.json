@@ -1,0 +1,410 @@
+{
+  "institutions": [
+    "Beijing University of Posts and Telecommunications",
+    "Zhongguancun Academy",
+    "Peking University",
+    "Kling Team"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Lele Yang",
+      "institutions": [
+        "Beijing University of Posts and Telecommunications",
+        "Zhongguancun Academy",
+        "Peking University",
+        "Kling Team"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Muxi Diao",
+      "institutions": [
+        "Beijing University of Posts and Telecommunications",
+        "Zhongguancun Academy",
+        "Peking University",
+        "Kling Team"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Zhonghao Yan",
+      "institutions": [
+        "Beijing University of Posts and Telecommunications",
+        "Zhongguancun Academy",
+        "Peking University",
+        "Kling Team"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Jiankang Chen",
+      "institutions": [
+        "Beijing University of Posts and Telecommunications",
+        "Zhongguancun Academy",
+        "Peking University",
+        "Kling Team"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Bin Wen",
+      "institutions": [
+        "Beijing University of Posts and Telecommunications",
+        "Zhongguancun Academy",
+        "Peking University",
+        "Kling Team"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Tingting Gao",
+      "institutions": [
+        "Beijing University of Posts and Telecommunications",
+        "Zhongguancun Academy",
+        "Peking University",
+        "Kling Team"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Wentao Zhang",
+      "institutions": [
+        "Beijing University of Posts and Telecommunications",
+        "Zhongguancun Academy",
+        "Peking University",
+        "Kling Team"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Kongming Liang",
+      "institutions": [
+        "Beijing University of Posts and Telecommunications",
+        "Zhongguancun Academy",
+        "Peking University",
+        "Kling Team"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Zhanyu Ma",
+      "institutions": [
+        "Beijing University of Posts and Telecommunications",
+        "Zhongguancun Academy",
+        "Peking University",
+        "Kling Team"
+      ],
+      "mapping_status": "ambiguous"
+    },
+    {
+      "author": "Weiran Xu",
+      "institutions": [
+        "Beijing University of Posts and Telecommunications",
+        "Zhongguancun Academy",
+        "Peking University",
+        "Kling Team"
+      ],
+      "mapping_status": "ambiguous"
+    }
+  ],
+  "one_sentence": "LooM 在因果编码器–解码器中只循环读取层并让每个 token 的局部 KV 仅在首次访问时发布，使缓存不随循环次数增长，一个 204M 检查点即可覆盖 3–21 次层调用并在足够循环时超过单遍基线。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复执行共享层增加有效深度，但存在三点阻碍：KV 缓存随循环次数线性增长；计算预算只能按整块层数粗粒度调整；训练后循环次数难以改变。本文在因果编码器–解码器（CED）中重新设计循环位置与记忆写入规则以同时解决这三点。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "LooM: Loop-Invariant Memory for Causal Encoder–Decoder Language Models Lele Yang∗ Muxi Diao∗ Zhonghao Yan Jiankang Chen† Bin Wen† Tingting Gao Wentao Zhang Kongming Liang Zhanyu Ma Weiran Xu‡ Beijing University of Posts and Telecommunications Zhongguancun Academy Peking University Kling Team {yang_happy, dmx}@bupt.edu.cn Abstract Looped Transformers increase effective depth by re-executing shared layers, but three limi- tations hinder their adoption: memory grows with the loop count, compute can only be ad- justed in whole-block steps, and the loop count is hard to change after training."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Ouro 等标准 KV 缓存的循环语言模型",
+      "approach": "重复共享层并在每次循环写入新的 KV 条目，使用标准 KV 缓存。",
+      "limitation": "缓存随循环次数线性增长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "With a standard KV cache, as in Ouro, memory therefore grows lin- early with the number of loops (Zhu et al., 2025b; Conchello Vendrell et al., 2026)."
+      }
+    },
+    {
+      "work": "整块循环语言模型（如 Geiping 等、Zhu 等、Bae 等）",
+      "approach": "重复整个层块，预算只能取该块大小的整数倍。",
+      "limitation": "计算只能粗粒度调整，且没有低于一次完整前向的预算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Looped language mod- els typically repeat a whole block of layers (Geip- ing et al., 2025; Zhu et al., 2025b; Bae et al., 2025b; Liang et al., 2026), so budgets come in multiples of that block and none lies below one full pass."
+      }
+    },
+    {
+      "work": "自适应计算/路由方法（ACT、PonderNet、Mixture-of-Depths、BUDDY、LoopFormer 等）",
+      "approach": "学习停止策略、退出或 token 路由，或对迭代做时间与步长条件化。",
+      "limitation": "改变计算量通常需要学习路由器或停止策略，或循环条件化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Varying compute therefore usually requires a learned router or halting policy (Graves, 2016; Banino et al., 2021; Raposo et al., 2024; Bae et al., 2025b; Zhu et al., 2025b) or loop conditioning (Jeddi et al., 2026)."
+      }
+    },
+    {
+      "work": "共享 KV 的并发工作（MELT、BeNice!、跨循环 KV 压缩等）",
+      "approach": "通过训练、微调或压缩获得共享缓存。",
+      "limitation": "共享缓存依赖训练、微调或压缩；LooM 中它由 CED 写入记忆的位置自然产生，无需门控。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "These methods obtain a shared cache through train- ing, fine-tuning or compression; in LooM it fol- lows from where a CED writes memory, with no gate."
+      }
+    },
+    {
+      "work": "Asymmetric Looped Transformer（Liang 等）",
+      "approach": "单遍因果编码器加权重共享的循环解码器，解码器作为整体循环固定次数。",
+      "limitation": "每次迭代都重新计算局部 KV 条目，且各读取层不能独立取深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "The closest design, the concurrent Asymmet- ric Looped Transformer, also pairs a single-pass causal encoder with a weight-tied recurrent decoder (Liang et al., 2026), but it loops the decoder as a unit for a fixed number of iterations and recomputes each local KV entry at every iteration, whereas our reader layers take independent depths and publish each entry once."
+      }
+    },
+    {
+      "work": "跨层 KV 共享与早退/跳层方法（YONO、Layer-Condensed KV、Cross-Layer Attention、CALM、LayerSkip、BUDDY）",
+      "approach": "跨层共享 KV，或通过早退/跳层减少计算。",
+      "limitation": "跨层共享节省的是层间而非循环间存储；跳层方法需重建被跳过层的状态或留下缓存缺失。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Cross- layer KV sharing saves storage across layers rather than loops (Sun et al., 2024; Wu and Tu, 2024; Brandon et al., 2024)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "只循环 CED 的读取层：编码器与解码器第 1 层每 token 写一次全局记忆，解码器第 2–6 层作为读取层在每次访问时读取同一全局记忆并更新隐藏状态。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 A Token's Path Through the CED",
+        "quote": "Once the global bank is built, decoder layers 2–6 act as reader layers: at every visit they attend to the same bank and update their hidden states."
+      }
+    },
+    {
+      "point": "Publish-once：每个读取层仅在首次访问某 token 时发布其局部 KV 条目，后续访问只重算查询、不写新条目；被跳过的层不发布并复用最近一次发布。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Publish Once: What a Later Token Sees",
+        "quote": "The first visit also publishes the token’s local KV entry, that is, writes it to the cache where later tokens can read it."
+      }
+    },
+    {
+      "point": "层级独立循环：解码器第 1 层执行一次，第 2–6 层各执行 0–4 次（第 3、5 层至少一次），共 2,000 条合法路径，覆盖 3–21 次调用的每个预算。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 A Token's Path Through the CED",
+        "quote": "Decoder layer 1 runs once, and each of decoder layers 2–6 runs zero to four times in a row."
+      }
+    },
+    {
+      "point": "Random-Depth 训练：每次更新先按深重分布采样预算（3–10 占 1/16，11–16 占 3/16，17–21 占 3/4），再在该预算下均匀采样路径，不训练也不执行路由器。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Training One Model for Every Budget",
+        "quote": "Random-Depth samples a budget and then a path of that budget, and it neither trains nor exe- cutes a router."
+      }
+    },
+    {
+      "point": "推理时每个预算在验证集上锁定一条静态路径，测试前固定，所有 token 共用，无需路由器。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Deployment with One Static Path per Budget",
+        "quote": "For each budget B ∈{3, . . . , 21}, we select one static path on validation data, lock it before testing, and use it for all tokens."
+      }
+    },
+    {
+      "point": "缓存大小公式表明全局库与局部滑窗均与路径无关，因此 3 次与 21 次调用路径存储相同字节数。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Deployment with One Static Path per Budget",
+        "quote": "Nei- ther term depends on the path: global memory is complete before any loop, and each layer publishes one local entry per token however often it runs."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "缓存不随循环次数增长：所有预算下 128-token 提示后的持久缓存均为 364.1 KiB。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Main Results",
+        "quote": "Every row of Table 2 stores the same 364.1 KiB after a 128-token prompt, across models and across Random-Depth’s budgets, as Eq."
+      }
+    },
+    {
+      "point": "一个检查点覆盖 3–21 次调用的每个预算，且从 11 次调用起超过同数据训练的单遍模型，21 次时测试交叉熵低 0.020 nats。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Main Results",
+        "quote": "One LooM checkpoint, trained with Random-Depth, covers 3–21 calls and beats the six-call single-pass model starting at 11 calls, by 0.020 nats at 21."
+      }
+    },
+    {
+      "point": "21 次调用时六任务零样本平均比单遍模型高 0.79 分，LAMBADA 困惑度从 180.4 降至 134.4，缓存大小相同。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Main Results",
+        "quote": "At 21 calls Random-Depth improves the six-task average over the single-pass model by 0.79 points ([+0.05, +1.54]) and lowers LAMBADA perplexity from 180.4 to 134.4."
+      }
+    },
+    {
+      "point": "在循环内重建记忆（grouped memory）使缓存增大 1.58–1.88 倍，测试交叉熵反而略差。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Extra Loops Cost Compute, Not Persistent Memory",
+        "quote": "It increases cache size by 1.58–1.88× over 1,024–16,384-token prompts and is slightly worse in test CE than LooM on the same schedule (3.04728 against 3.04646, a difference of +0.00082, [+0.0002, +0.0014]; Table 4; Appendix D)."
+      }
+    },
+    {
+      "point": "长上下文 PG19 上 Random-Depth 在 4K–64K 各长度均保持低于单遍模型的困惑度，检索任务准确率高 6.0 分。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.6 Long-Context Evaluation",
+        "quote": "Random-Depth reaches 67.33% accuracy against 61.33% for the single-pass model, a gain of 6.0 points with in- terval [+1.33, +10.33]."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "204M 参数 CED，5B FineWeb-Edu token 从零训练，对比单遍（6 次调用）、Fixed4（21 次）、Self-Distilled、Planner、grouped memory。",
+      "result": "Random-Depth 在 11 次调用起超过单遍模型，21 次时 CE 3.0307 对 3.0506；6 次调用时落后（3.1941）。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 2",
+        "quote": "Wiki-2 Single-pass (no loop) 6 364.1 3.0506 20.1 30.4 62.6 50.7 51.6 25.4 40.15 180.4 43.20 LooM, Fixed4 21 364.1 3.0465 21.2 30.3 61.3 50.7 52.5 24.8 40.14 173.2 42.75 LooM, Self-Distilled 6 364.1 3.0640 20.8 30.5 61.8 51.5 51.0 24.3 39.98 168.6 43.60 21 364.1 3.0456 20.9 30.7 62.2 51.4 50.8 23.9 39.98 154.1 42.59 LooM, Planner† 17.96 364.1 3.0355 21.4 31.0 61.6 51.9 53.0 24.1 40.52 153.9 42.63 LooM, Random-Depth 6 364.1 3.1941 15.8 30.5 62.6 51.4 51.8 25.3 39.57 292.6 52.47 11 364.1 3.0465 21.3 31.1 62.8 51.5 52.8 25.6 40.86 148.3 43.03 16 364.1 3.0316 21.6 31.2 62.8 52.3 53.1 25.4 41.09 138"
+      }
+    },
+    {
+      "setting": "训练预算分布消融：深重分布 vs 均匀分布（早期训练快照）。",
+      "result": "均匀分布从 6 到 21 次调用仅改善 0.012 nats，深重分布改善 0.145 nats，约十二倍。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 The Training Distribution Decides What Extra Depth Buys",
+        "quote": "Early in training, the uniform-budget control improves by only 0.012 nats from 6 to 21 calls, against 0.145 for Random-Depth’s deep- heavy schedule—twelve times less return on the same fifteen extra calls (Table 7); a model whose quality does not respond to depth cannot serve a compute budget at all."
+      }
+    },
+    {
+      "setting": "单序列解码延迟与 FLOPs（batch size 1，NVIDIA H800，参考实现）。",
+      "result": "解码延迟从 3 次调用 44.74 ms 增至 21 次 112.54 ms；65K 预填充仅增 3.2%。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 3",
+        "quote": "Decode, 128-token prompt Prefill (ms) Calls Path ms/token GFLOP/token Test CE ↓ 4,096 65,536 3 (1,0,1,0,1,0) 44.74 5.381 4.3787 82.2 3,134.6 6 (1,1,1,1,1,1) 56.52 6.305 3.1941 94.3 3,145.6 11 (1,2,2,2,2,2) 75.07 7.847 3.0465 112.2 3,171.6 16 (1,4,3,3,2,3) 93.15 9.387 3.0316 128.4 3,194.5 21 (1,4,4,4,4,4) 112.54 10.929 3.0307 147.3 3,233.7 Table 3: Cost of Random-Depth’s locked paths at batch size one on one NVIDIA H800 GPU with a Python reference implementation (medians of 24 decode and five prefill runs)."
+      }
+    },
+    {
+      "setting": "重复读取机制分析：冻结首次访问的 Top-K 检索选择。",
+      "result": "冻结后 Random-Depth 损失 0.0114 nats，说明后续访问新选条目带来质量收益。",
+      "evidence": {
+        "page": 7,
+        "section": "5.4 What Repeated Reads Do",
+        "quote": "This intervention costs Random-Depth 0.0114 nats ([0.0106, 0.0122]), so later visits gain quality from the entries they newly select."
+      }
+    },
+    {
+      "setting": "token 级深度分配：线性 planner 与静态路径对比，以及事后（hindsight）分配上界。",
+      "result": "4K 下 native routing 仅比自身静态 18 次路径好 0.00051 nats；事后分配在平均 16 次调用下比静态 16 次好 0.0572 nats。",
+      "evidence": {
+        "page": 8,
+        "section": "5.5 Token-Specific Depth Allocation",
+        "quote": "Compared within one checkpoint, the planner’s native routing at 17.96 calls is only 0.00051 nats better than its own static 18-call path."
+      }
+    },
+    {
+      "setting": "64K 续训后的 PG19 与 RULER 三任务检索（300 题）。",
+      "result": "PG19 各长度均优于单遍模型，差距从 4K 的 0.0218 nats 收窄到 64K 的 0.0068 nats；检索 67.33% 对 61.33%。",
+      "evidence": {
+        "page": 9,
+        "section": "5.6 Long-Context Evaluation",
+        "quote": "The gap narrows with length, from 0.0218 nats at 4K to 0.0068 at 64K."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "证据仅来自一个 204M 参数骨干、5B 训练 token 和单个随机种子，无法判断收益随规模如何变化。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Our evidence comes from one 204M-parameter backbone, 5B training tokens and one seed, so we cannot say how the gains move with scale; latency is likewise a batch-size-one reference measurement, not optimized serving throughput."
+      }
+    },
+    {
+      "point": "延迟是 batch size 为 1 的参考实现测量，不是优化后的服务吞吐。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Our evidence comes from one 204M-parameter backbone, 5B training tokens and one seed, so we cannot say how the gains move with scale; latency is likewise a batch-size-one reference measurement, not optimized serving throughput."
+      }
+    },
+    {
+      "point": "基线在参数与数据上匹配但计算量不匹配：没有非循环模型获得 21 次调用路径的 FLOPs。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "The baselines are matched in parameters and data but not in com- pute: no non-looped model is given the FLOPs of a 21-call path, and the whole-decoder loop that keeps per-loop caches is a preliminary, partly trained run (Appendix E)."
+      }
+    },
+    {
+      "point": "静态路径搜索仅第一阶段穷举，锁定的路径是找到的最好路径而非保证最优。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Deployment with One Static Path per Budget",
+        "quote": "Because only the first stage is exhaustive, a locked path is the best found, not a guaranteed optimum (Appendix A)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有实验均为 204M 参数、5B token 的小规模从零训练，结论能否外推到更大模型与更长训练未经验证。",
+    "Wiki 推断：循环模型训练 GPU 小时为单遍模型的 2.9–4.7 倍，且 21 次调用解码延迟约为单遍的 2 倍，计算成本优势仅在低预算路径上体现。",
+    "Wiki 推断：低预算（6 次调用）下 Random-Depth 明显弱于单遍模型，多预算能力依赖深重训练分布，均匀分布会削弱深度响应。",
+    "Wiki 推断：token 级自适应路由的收益在 4K 下极小（约 0.0005 nats），且事后分配上界依赖标签信息，不能证明前缀可预测的分配信号。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Causal Encoder-Decoder",
+    "KV Cache Sharing",
+    "Publish-Once",
+    "Random-Depth Training",
+    "Layer-Level Looping"
+  ],
+  "research_questions": [
+    "如何在循环 Transformer 中使 KV 缓存不随循环次数增长？",
+    "一个检查点能否无需路由器覆盖 3–21 次层调用的所有计算预算？",
+    "训练预算分布如何决定额外深度带来的收益？"
+  ],
+  "study_questions": [
+    "Publish-once 规则如何保证被跳过或重复访问的读取层不改变缓存布局？",
+    "为什么在 CED 中只循环读取层就能让全局记忆在循环前完成写入？",
+    "Random-Depth 的深重预算分布与均匀分布相比，为什么对深度响应影响如此大？"
+  ],
+  "audit_notes": [
+    "作者单位映射：原文仅列出四个机构且未给出作者与机构的对应关系，原卡片将全部作者仅映射到 Beijing University of Posts and Telecommunications 属无依据推断；已改为列出全部四个机构并保持 mapping_status 为 ambiguous。",
+    "experiments[2] 的 evidence 引文在 page 8 的 Table 3 中无法逐字核验（原文为表格行，含省略号拼接），已保留该引文但标注为表格行摘录；该引文实际可在 page 8 的 Table 3 找到对应行，故未删除。",
+    "其余事实性内容（方法、优势、实验、局限）均可在原文对应页码与章节找到支持，未作改动。"
+  ],
+  "audit_issues": []
+}

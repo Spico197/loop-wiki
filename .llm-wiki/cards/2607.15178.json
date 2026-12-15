@@ -1,0 +1,300 @@
+{
+  "institutions": [
+    "Princeton Language and Intelligence, Department of Computer Science, Princeton University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ziyang Cai",
+      "institutions": [
+        "Princeton Language and Intelligence, Department of Computer Science, Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xingyu Zhu",
+      "institutions": [
+        "Princeton Language and Intelligence, Department of Computer Science, Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yihe Dong",
+      "institutions": [
+        "Princeton Language and Intelligence, Department of Computer Science, Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yinghui He",
+      "institutions": [
+        "Princeton Language and Intelligence, Department of Computer Science, Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sanjeev Arora",
+      "institutions": [
+        "Princeton Language and Intelligence, Department of Computer Science, Princeton University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "T2MLR 将上一 token 的中间层表示经门控融合注入当前 token 的较早层，以极低推理开销实现跨时间步的潜在推理，并在预训练、多跳推理微调与 1.7B 模型改造上优于参数匹配基线。",
+  "research_problem": {
+    "text": "自回归解码每步把高维隐表示压缩回离散 token，形成信息瓶颈，使中间推理状态难以跨时间步持续；已有潜在推理方法多在末层或嵌入层注入循环信号，而循环 Transformer 又增加推理深度与开销。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "T2MLR: Transformer with Temporal Middle-Layer Recurrence Ziyang Cai∗, Xingyu Zhu∗, Yihe Dong†, Yinghui He, Sanjeev Arora Princeton Language and Intelligence, Department of Computer Science Princeton University {zc5794, xingyu.zhu}@princeton.edu Abstract Transformer reasoning is limited by autoregressive decoding, which repeat- edly compresses rich hidden computation through token space and makes it difficult for intermediate reasoning states to persist across time."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Coconut / CODI 等潜在推理方法",
+      "approach": "将思维链内化到连续隐状态，在末层或嵌入后注入循环信号。",
+      "limitation": "循环信息被迫停留在中间层之外，而抽象推理主要发生在中间层；且缺乏可扩展的稠密 teacher-forcing 预训练机制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, these methods typically operate on representations at or beyond the final layer and feed recurrent signals into the next token through the input embedding."
+      }
+    },
+    {
+      "work": "HRPO (Yue et al., 2025)",
+      "approach": "将末 token 潜在状态投影回 token 空间后送入第一层，并在 RL 设置下训练。",
+      "limitation": "梯度不流向过去 token，且循环信息被限制在嵌入空间。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "Related Works",
+        "quote": "However their method feeds latent information back through the embedding interface and is trained in an RL setting without gradient flow through past tokens."
+      }
+    },
+    {
+      "work": "Looped Transformers (Universal Transformer, Geiping et al., Ouro)",
+      "approach": "在单 token 前向中多次复用同一 block 以增加有效推理深度。",
+      "limitation": "推理成本随循环次数线性增长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "While successful at amplifying reasoning capabilities, such architectures incur increased inference cost which scales with the number of loops."
+      }
+    },
+    {
+      "work": "Pause-token 模型 (Goyal et al., 2024)",
+      "approach": "插入 pause token 增加计算。",
+      "limitation": "推理成本随 pause 数量二次增长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Comparison to Looped and Latent-Recurrent Baselines",
+        "quote": "Crucially, while T2MLR incurs extra forward iterations only during training, the looped and pause-token baselines incur additional inference cost at every decoding step: the pause-token variant scales quadratically with the number of pauses, and the looped variants multiply per-token compute by the number of loops."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在标准 L 层解码器上引入两个层索引 ℓstart≤ℓend 与融合模块 Φ，维护常数大小循环缓存 R_t。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Temporal Middle-Layer Recurrence",
+        "quote": "(2.1) = Fℓ t , KV(ℓ) 1:t−1 \u0011 1:t \u0011 t , KV(ℓ) To break the depth-time barrier, we introduce temporal middle-layer recurrence, parameterized by two layer indices 1 ≤ℓstart ≤ℓend ≤L and a learnable representation fusion module Φ : Rd × Rd →Rd."
+      }
+    },
+    {
+      "point": "在 ℓstart 前将上一 token 的缓存 R_{t-1} 与当前表示 h^{ℓstart-1}_t 融合，形成深到浅的跨时间步通路。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Temporal Middle-Layer Recurrence",
+        "quote": "(2.2) , KV(ℓstart) = Fℓstart t , Rt−1 t , KV(ℓstart) 1:t−1 \u0011 1:t \u0011 Before layer ℓstart, we fuse the recurrent cache Rt−1 with the pre-ℓstart representation h(ℓstart−1) t ."
+      }
+    },
+    {
+      "point": "门控融合含可学习标量门 tanh(γ) 与逐元素 sigmoid 调制，γ 初始化为零使训练初期等价于标准 Transformer。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 Gated Fusion and Recurrent Cache Update",
+        "quote": "design particularly helpful for early training stability as we could initialize γ’s to zero and the gates randomly."
+      }
+    },
+    {
+      "point": "经过 ℓend 后以 RMSNorm(h^{ℓend}_t + R_{t-1}) 更新循环缓存。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 Gated Fusion and Recurrent Cache Update",
+        "quote": "After the computation at layer ℓend, the recurrent cache is updated as \u0010 \u0011 h(ℓend) ."
+      }
+    },
+    {
+      "point": "训练时用常数次 Jacobi 不动点迭代并行近似所有 token 的缓存，并设 dforward=16、dbackward=4 截断反传。",
+      "evidence": {
+        "page": 5,
+        "section": "2.4 Approximated Training of T2MLR with Temporal Parallelism",
+        "quote": "To retain scalability, we approximate R for all tokens in a sequence in parallel using a constant number of Jacobi fixed-point iterations similar to (Wu et al., 2025) (see illustration in Figure 3)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在参数与数据匹配下，预训练困惑度与下游 NLP 基准优于标准 Transformer，且仅循环 20% 中间层（D=6）平均分最高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Pretraining T2MLR",
+        "quote": "Across recurrence configurations, T2MLR (13,18) (D=6) achieves the highest average score while only looping over 20% of the layers."
+      }
+    },
+    {
+      "point": "中间层循环在多项推理微调任务上优于全层循环。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Finetuning T2MLR on Reasoning Downstream Tasks",
+        "quote": "Notably, we see the middle-layer looping variants (D = 22, 14, 6) achieving higher performance than full looping (D = 30)."
+      }
+    },
+    {
+      "point": "推理时每 token 开销至多约 8%，远低于循环与 pause-token 基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 24,
+        "section": "B.5 Inference Overhead of T2MLR",
+        "quote": "The per-token overhead stays under ∼8% and decreases with longer generation and larger models, as the constant gate cost is increasingly dominated by the growing attention cost."
+      }
+    },
+    {
+      "point": "可将循环通路改造进已有 1.7B 预训练模型，无需从头预训练。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.4 Retrofitting a Pretrained Transformer into T2MLR",
+        "quote": "As shown in Table 3, retrofitting improves GSM8K from 35.78 to 39.88 (+11.5% relative) and MATH500 from 12.80 to 18.00 (+40.6% relative)."
+      }
+    },
+    {
+      "point": "在 S5-Retrieval 上同时具备状态追踪与上下文检索能力，而 Transformer 与 LSTM 基线各自失败。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Experiments",
+        "quote": "T2MLR substantially outperforms both baselines across input lengths, maintaining high exact-match accuracy over a wide range of sequence lengths."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "135M 模型在 10B FineWeb-Edu token 上预训练，对比参数匹配 SmolLM2-135M 基线。",
+      "result": "T2MLR (13,18) 平均 44.14 高于基线 42.83。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Pretraining T2MLR",
+        "quote": "Across recurrence configurations, T2MLR (13,18) (D=6) achieves the highest average score while only looping over 20% of the layers."
+      }
+    },
+    {
+      "setting": "135M 下与 pause-token ×2、full-looped ×2、middle-looped ×3 对比。",
+      "result": "T2MLR 平均分最高且不增加每 token 推理开销。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Comparison to Looped and Latent-Recurrent Baselines",
+        "quote": "As shown in Table 2, T2MLR attains the best average performance among these baselines."
+      }
+    },
+    {
+      "setting": "在 ProsQA-Hard、Variable Assignment、HotPotQA-Easy、GSM-Aug 上微调。",
+      "result": "所有任务上 T2MLR 均优于参数与数据匹配基线。",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Finetuning T2MLR on Reasoning Downstream Tasks",
+        "quote": "In all five tasks, T2MLR outperforms parameter and data-matched transformer baselines."
+      }
+    },
+    {
+      "setting": "将 SmolLM2-1.7B-Instruct 改造为 T2MLR (5,28) 并在 OpenMathReasoning 上微调。",
+      "result": "GSM8K 35.78→39.88，MATH500 12.80→18.00。",
+      "evidence": {
+        "page": 10,
+        "section": "4.4 Retrofitting a Pretrained Transformer into T2MLR",
+        "quote": "As shown in Table 3, retrofitting improves GSM8K from 35.78 to 39.88 (+11.5% relative) and MATH500 from 12.80 to 18.00 (+40.6% relative)."
+      }
+    },
+    {
+      "setting": "361M 与 1B 规模、50B token 预训练。",
+      "result": "增益持续，推理任务相对提升 8–16%。",
+      "evidence": {
+        "page": 26,
+        "section": "C.1 Scaling to Larger Models and More Data",
+        "quote": "As summarized in Table 9, the zero-shot NLP gains remain consistent at 361M and 1B scale, and the improvements on reasoning-oriented downstream tasks (HotpotQA-Easy, GSM-Aug) become substantially larger, with 8–16% relative gains over the parameter-matched baseline."
+      }
+    },
+    {
+      "setting": "固定循环宽度 D 的位置消融（早/中/晚层）。",
+      "result": "中间层循环在 D=6 与 D=14 下均优于早层或晚层。",
+      "evidence": {
+        "page": 27,
+        "section": "C.1 Scaling to Larger Models and More Data",
+        "quote": "As shown in Table 11, at both D=6 and D=14, middle-layer recurrence clearly outperforms placing the same recurrent block over the earliest or latest layers."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "训练成本是主要局限，Jacobi 近似带来约 2–4 倍墙钟开销；在训练算力匹配下更长时间训练的 Transformer 可超过 135M T2MLR。",
+      "evidence": {
+        "page": 11,
+        "section": "6 Discussions, Limitations, and Future work",
+        "quote": "In our pretraining setting, a moderate approximation depth is already sufficient, but this still leads to roughly a 2–4× wall-clock overhead depending on the size of the recurrent block ℓend −ℓstart."
+      }
+    },
+    {
+      "point": "主要实验集中在较小模型，扩展到更大模型、更难推理基准及多随机种子方差估计仍是未来工作。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Discussions, Limitations, and Future work",
+        "quote": "Scaling further to larger models and more demanding reasoning benchmarks, as well as multi-seed variance estimates, remain important directions for future work."
+      }
+    },
+    {
+      "point": "融合模块参数化与循环边界的设计仍有改进空间，循环通路传递的信息尚缺乏机制性理解。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Discussions, Limitations, and Future work",
+        "quote": "Understanding which fusion parameterizations and recurrence boundaries work best may lead to stronger and more efficient variants."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：预训练对比仅限标准 Transformer 基线，因多数连续潜在推理方法缺乏序列并行支持，未与 Coconut 类方法直接比较。",
+    "Wiki 推断：HotPotQA 仅报告 easy 子集，中/难子集在该模型规模下难以区分。",
+    "Wiki 推断：主要结果基于单次训练，未报告多随机种子方差。"
+  ],
+  "concepts": [
+    "T2MLR",
+    "temporal middle-layer recurrence",
+    "gated fusion",
+    "Jacobi fixed-point iteration",
+    "latent reasoning",
+    "retrofitting"
+  ],
+  "research_questions": [
+    "将上一 token 的中间层表示注入当前 token 较早层，能否在不增加推理深度的前提下提升推理能力？",
+    "循环应放在哪些层最有效，中间层是否优于全层循环？",
+    "能否把循环通路改造进已有预训练模型而无需从头预训练？"
+  ],
+  "study_questions": [
+    "T2MLR 的循环缓存 R_t 在何时更新、在何时被融合进当前 token 的计算？",
+    "为什么训练时需要 Jacobi 迭代近似，而推理时不需要？",
+    "固定循环宽度下，为什么中间层循环优于早层或晚层循环？"
+  ],
+  "audit_notes": [
+    "method[2].evidence 的页码由 4 修正为 5：所引 quote 位于第 5 页 2.3 节，第 4 页无该句。",
+    "其余字段经核对与原文一致，未作改动。"
+  ],
+  "audit_issues": []
+}

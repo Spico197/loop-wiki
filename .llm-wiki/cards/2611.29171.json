@@ -1,0 +1,262 @@
+{
+  "institutions": [
+    "Yonsei University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yoonsung Jung",
+      "institutions": [
+        "Yonsei University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sunghun Jung",
+      "institutions": [
+        "Yonsei University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Louise Nayeong Koh",
+      "institutions": [
+        "Yonsei University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yongjun Choi",
+      "institutions": [
+        "Yonsei University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在基于成对交换的状态追踪任务上，循环 Transformer 的长度泛化强烈依赖操作表示与位置结构：原子操作表示配合 NoPE 在浅层循环下外推最强，扩大循环算子容量可把 OOD 20–40 精确匹配提升到 35.1%，但 40–80 步仍接近随机。",
+  "research_problem": {
+    "text": "多步推理要求模型在计算展开时保持并更新中间状态；标准 Transformer 的计算深度随序列长度固定，可能限制需要大量状态更新的任务。循环 Transformer 通过重复应用共享块让计算深度随问题长度增长，但作者追问：在何种操作表示与位置结构条件下，这种循环计算才能真正泛化到训练长度之外。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We study when such recurrent computation generalizes beyond the training range in a controlled state-tracking task, varying operation representation, positional encoding, and recurrent capacity."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers / 循环深度 Transformer",
+      "approach": "重复应用共享 Transformer 块，使计算深度增长而不按比例增加参数量。",
+      "limitation": "本文指出仅靠循环并不保证学到的计算在训练范围外仍可复用，需要考察表示与位置条件。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Yet recurrence alone does not ensure that learned computation remains reusable beyond the training range."
+      }
+    },
+    {
+      "work": "Looped Transformers for Length Generalization",
+      "approach": "已有工作表明循环深度 Transformer 可改善长度或推理深度外推。",
+      "limitation": "本文认为其未系统区分操作表示、位置编码与循环容量各自的作用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2409.15647",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Prior work has shown that such recurrent-depth Transformers can improve length or reasoning-depth extrapolation [Fan et al., 2025, Kohli et al., 2026]."
+      }
+    },
+    {
+      "work": "位置编码对长度泛化的影响研究",
+      "approach": "此前工作显示位置编码会强烈影响 Transformer 的长度泛化。",
+      "limitation": "本文进一步发现绝对位置编码会严重限制循环模型的外推，而周期性位置编码的效果随循环深度变化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "In particular, prior work has shown that positional encoding can strongly affect Transformer length generalization [Kazemnejad et al., 2023, Ruoss et al., 2023]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "构造受控状态追踪任务：5 个实体与 5 个唯一状态，先随机一一分配，再施加成对交换序列，模型只预测最终完整分配；训练 2–10 次交换，评测 ID 2–10、OOD 11–19、20–40、40–80。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Task, Data, and Representations",
+        "quote": "The model predicts the complete assignment after all swaps have been applied."
+      }
+    },
+    {
+      "point": "对比两种输入表示：Template 用多 token 模板序列化初始分配与交换事件；Atomic 用单个操作 token（如 [INITi,c]、[SWAPa,b]）表示每次操作，两者都追加 5 个输出槽 token 并用共享两层 MLP 分类。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Task, Data, and Representations",
+        "quote": "In the Atomic condition, each initial assignment and swap is represented by a single operation token, such as [INITi,c] or [SWAPa,b]."
+      }
+    },
+    {
+      "point": "循环 Transformer 反复应用共享算子 Fθ：H0=0，Hk=Fθ(Hk−1+E(x))，训练时令 K=N（N 为交换次数），使计算预算随问题长度增长；并与独立参数化的固定深度 Basic Transformer 对比。",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 Model Architectures",
+        "quote": "During training, we set K = N, where N is the number of swaps, so recurrent computation increases with problem length."
+      }
+    },
+    {
+      "point": "位置结构分三种：NoPE、标准正弦绝对位置编码、以及把交换 token 的逻辑位置按固定周期 P 回绕后再施加正弦编码的周期性位置编码。",
+      "evidence": {
+        "page": 2,
+        "section": "2.2 Model Architectures",
+        "quote": "NoPE uses no explicit positional encoding; absolute PE uses standard sinusoidal positional encoding [Vaswani et al., 2017]; and periodic PE reuses sinusoidal positional patterns by wrapping the logical positions of swap operations with a fixed period."
+      }
+    },
+    {
+      "point": "训练细节：从零训练 100k 步，长度课程从 2 逐步增至 10，仅对最终状态施加交叉熵监督，无中间状态监督或 teacher forcing，主结果取 3 个种子均值。",
+      "evidence": {
+        "page": 2,
+        "section": "2.3 Training and Evaluation",
+        "quote": "Models receive final-state supervision only: cross-entropy loss is applied to the five final entity- state predictions, with no intermediate-state supervision or teacher forcing."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 Atomic+NoPE 下，循环 d128 L1（K=N）在 OOD 11–19 达到 90.6% 精确匹配，而训练分布前向计算量匹配的固定深度 d128 L7 仅 28.1%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Recurrence improves length extrapolation",
+        "quote": "On OOD 11–19, the recurrent model retains 90.6% exact match and 97.5% slot accuracy, whereas the fixed-depth model reaches 28.1% and 53.9%, respectively."
+      }
+    },
+    {
+      "point": "扩大循环算子容量可延伸外推范围：循环 d256 L4 在 OOD 20–40 达到 35.1% 精确匹配，而更大的固定深度 d256 L12 仍为 0%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Scaling Recurrent Capacity Further Extends the Extrapolation Horizon",
+        "quote": "The recurrent d256 L4 model increases OOD 20–40 exact-match accuracy from 4.6% to 35.1%, while the substantially larger fixed-depth d256 L12 model remains at zero exact match on the same split."
+      }
+    },
+    {
+      "point": "作者声称周期性位置编码是一种简单的长度可复用位置偏置，在较深循环深度（L6）下 P=2 取得最强平均外推表现。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "These results motivate periodic positional encoding as a simple length-reusable positional bias and suggest that successful recurrent length generalization depends not merely on additional computation, but on whether that computation can be reused across lengths."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Atomic+NoPE，循环 d128 L1（K=N）对比计算量匹配的固定深度 Basic d128 L7，训练 2–10 次交换。",
+      "result": "两者 ID 均 100%；OOD 11–19 循环 90.6%/97.5% 对固定深度 28.1%/53.9%；OOD 20–40 循环 4.6%/36.1% 对 0.0%/20.2%；OOD 40–80 两者均接近随机。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Recurrence improves length extrapolation",
+        "quote": "On OOD 20–40, the recurrent model still preserves 4.6% exact match and 36.1% slot accuracy, while the fixed-depth model obtains 0.0% exact match and 20.2% slot accuracy."
+      }
+    },
+    {
+      "setting": "2×2 表示×位置编码对比（Template/Atomic × NoPE/绝对正弦），d128 L1 循环模型，K=N。",
+      "result": "Template+NoPE 无法学会 ID；Template+绝对 PE 学会 ID 但 OOD 11–19 仅 0.3%；Atomic+NoPE 最强（90.6%）；Atomic+绝对 PE 降至 18.0%。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Input representation and positional encoding jointly determine extrapolation",
+        "quote": "Atomic + NoPE produces the strongest OOD 11–19 and OOD 20–40 results; adding absolute sinusoidal PE to the same Atomic 3"
+      }
+    },
+    {
+      "setting": "循环容量缩放（d128 L1/L2/L4/L6、d256 L1/L2/L4、d512 L1）与固定深度缩放（d128 L6/L7/L10、d256 L12），NoPE，K=N。",
+      "result": "循环 d256 L4 在 OOD 20–40 达 35.1%/66.1%；固定深度 d256 L12 为 0.0%/20.7%；所有模型在 OOD 40–80 接近随机。",
+      "evidence": {
+        "page": 10,
+        "section": "C.2 Fixed-Depth Scaling",
+        "quote": "A substantially larger Basic d256 L12 model improves OOD 11–19 exact match to 38.1%, yet likewise remains at 0.0% exact match on OOD 20–40."
+      }
+    },
+    {
+      "setting": "位置编码与循环深度交互：Atomic d128 L1 与 L6 下比较 NoPE、绝对 PE、周期 PE（P=1,2,5）。",
+      "result": "L1 时 NoPE 最强；L6 时 Periodic P=2 在 OOD 11–19 与 20–40 取得最强均值（99.0%、27.3%），而 P=5 显著退化（49.5%、2.9%）。",
+      "evidence": {
+        "page": 9,
+        "section": "B.3 Interaction with Recurrent Depth",
+        "quote": "At L6, however, Periodic P = 2 produces the strongest mean OOD 11–19 and OOD 20–40 performance among the compared positional conditions."
+      }
+    },
+    {
+      "setting": "测试时长度比例循环诊断：循环 d256 L2 Atomic+NoPE（seed 0），K=⌈αN⌉，α∈{1,1.25,1.5,2,3}。",
+      "result": "OOD 20–40 精确匹配从 α=1 的 20.0% 升至 α=1.25 的 29.4%，随后下降；OOD 40–80 在所有 α 下仍接近随机。",
+      "evidence": {
+        "page": 11,
+        "section": "D Diagnostic Test-Time Recurrence Analysis",
+        "quote": "On OOD 20–40, exact-match accuracy increases from 20.0% at α = 1 to 29.4% at α = 1.25, while slot accuracy reaches 61.2% at α = 1.5."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "循环并不提供无限外推：优势随长度递减，在 40–80 次交换上消失。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Recurrence improves length extrapolation",
+        "quote": "However, recurrence does not provide unlimited extrapolation: its advantage decreases with length and vanishes on 40–80 swaps."
+      }
+    },
+    {
+      "point": "即使最强的循环模型在 OOD 40–80 上仍接近随机，循环缩放只是延伸而非消除外推边界。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Scaling Recurrent Capacity Further Extends the Extrapolation Horizon",
+        "quote": "Even the strongest recurrent models remain near chance on OOD 40–80, indicating that recurrent scaling extends rather than eliminates the extrapolation horizon."
+      }
+    },
+    {
+      "point": "位置偏置与循环容量交互的机制尚未解决。",
+      "evidence": {
+        "page": 9,
+        "section": "B.3 Interaction with Recurrent Depth",
+        "quote": "Because increasing operator depth also changes the computation performed at each recurrent iteration, the mechanism underlying this interaction remains unresolved."
+      }
+    },
+    {
+      "point": "最强结果依赖原子表示，可复用循环计算的极限仍是开放问题。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Conclusion",
+        "quote": "However, the benefit remains finite: performance approaches chance on much longer sequences, and our strongest results rely on atomic representations, leaving the limits of reusable recurrent computation an open question."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅基于 5 实体、5 状态的合成成对交换任务，结论能否迁移到真实语言或更复杂状态空间未在本文验证。",
+    "Wiki 推断：主结果仅使用 3 个随机种子，且测试时循环诊断仅用单个种子（seed 0），统计稳健性有限。",
+    "Wiki 推断：训练仅使用最终状态监督，未考察中间状态监督或 teacher forcing 对长度泛化的影响。"
+  ],
+  "concepts": [
+    "length generalization",
+    "state tracking",
+    "recurrent-depth Transformer",
+    "weight tying",
+    "positional encoding",
+    "atomic operation tokens"
+  ],
+  "research_questions": [
+    "循环 Transformer 在什么操作表示与位置编码条件下能泛化到训练长度之外？",
+    "扩大循环算子容量与扩大固定深度容量对外推的影响有何不同？",
+    "测试时增加循环计算能否进一步延伸泛化范围？"
+  ],
+  "study_questions": [
+    "为什么 Template 表示与绝对位置编码会削弱循环模型的外推能力？",
+    "K=N 的训练规则与“一次循环对应一次交换”的假设有何区别，为什么作者强调这一点？",
+    "周期性位置编码在浅层与深层循环模型上表现不同，这对位置归纳偏置与循环容量的交互说明了什么？"
+  ],
+  "audit_notes": [
+    "核对原文后，作者单位映射（四位作者均标注 Yonsei University）与原文一致，未作改动。",
+    "其余事实性内容（任务设置、模型公式、训练细节、各实验数值、作者局限）均可在原文对应页码与章节找到支持，未发现需要删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,297 @@
+{
+  "institutions": [
+    "Tsinghua University",
+    "The Hong Kong University of Science and Technology",
+    "Zhejiang University",
+    "University of Southern California"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Boshi Zhang",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "SiYuan Ma",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yudong Gao",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yutian Zhang",
+      "institutions": [
+        "Zhejiang University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fenghua Zhang",
+      "institutions": [
+        "University of Southern California"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiaojin Huang",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Runhan Huang",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在匹配训练 GPU 时间的条件下，用浅层循环 rollout 做奖励微调、再在部署时以完整深度复用共享块，在多数图像与语言主比较中优于全深度训练，且增益可跨部署深度与奖励泛化。",
+  "research_problem": {
+    "text": "循环模型通过重复应用共享权重来扩展测试时计算，但奖励微调通常要为部署时使用的每一次循环付费。本文追问：改进深层计算是否必须从同样深的 rollout 中学习，以及浅层更新能否通过共享权重迁移到更深的部署深度。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We investigate whether improving a deep computation requires learning from equally deep rollouts."
+    }
+  },
+  "related_work": [
+    {
+      "work": "RLTT / LSRL / Loopie 等循环模型奖励训练方法",
+      "approach": "在循环模型内部改进奖励分配：RLTT 从 Ouro 的终端循环采样并把信用分配到潜在轨迹，LSRL 解码并评分 Huginn 的中间状态，Loopie 使用基于验证器的结果奖励。",
+      "limitation": "这些方法沿潜在轨迹或中间状态分配信用，而本文关注的是改变收集奖励 rollout 的循环深度，并在匹配训练计算下测量向共同更深部署策略的迁移。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.10520",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related work",
+        "quote": "We instead vary the depth at which reward rollouts are collected and measure transfer to a common, deeper deployment policy under matched training compute."
+      }
+    },
+    {
+      "work": "Flow-GRPO / MixGRPO / TempFlow-GRPO / BranchGRPO / DRaFT 等扩散奖励微调方法",
+      "approach": "沿去噪轨迹做干预：减少训练去噪步数、限制或重加权时间信用、支持截断反传等。",
+      "limitation": "这些干预作用于去噪轨迹，而不是减少每次网络调用内部的循环深度；本文的缩减作用于循环深度，每次浅层 rollout 仍完成完整去噪日程并接收图像级奖励。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related work",
+        "quote": "These interventions act along the denoising trajectory rather than reducing recurrent depth within each network call."
+      }
+    },
+    {
+      "work": "Universal Transformers / ALBERT 及 Huginn、Ouro、Looped-DiT 等循环模型",
+      "approach": "跨深度共享权重，并通过可变深度训练或深度监督暴露中间出口；相关工作还研究监督式深度课程、弹性深度、深度缩放与循环 MoE。",
+      "limitation": "原文未明确说明这些工作存在何种不足；本文将其作为循环模型与深度共享的背景，并指出自身在奖励训练中改变 rollout 深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related work",
+        "quote": "Weight sharing across depth goes back to Universal Transformers [5] and ALBERT [17]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "问题形式化：循环模型每次网络调用将共享映射 F_φ 应用 d 次，部署深度记为 D，浅层训练深度记为 d_s < D；Full 在 d=D 训练，Shallow 在 d=d_s 训练，二者都在 D 部署。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Problem Formulation",
+        "quote": "(2) Full trains at d = D and Shallow at d = ds; both deploy at D."
+      }
+    },
+    {
+      "point": "奖励目标：在训练输入分布与深度 d 的完整输出分布下最大化期望奖励 J_d(θ)=E[r(x,y)]，两种方法均使用同一奖励与同一检查点协议。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Problem Formulation",
+        "quote": "(4) Jd(θ) = Ex∼D, y∼p(d) θ (·|x)[r(x, y)]."
+      }
+    },
+    {
+      "point": "训练算法：Looped-DiT 使用 DiffusionNFT 目标，语言与多模态模型使用 GRPO，均不添加跨深度损失；浅层 rollout 更便宜，因此在固定预算内可做更多更新。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3 Reward Fine-Tuning and Experimental Design",
+        "quote": "SenseNova-9B VLM 1, 2 2 LoopVL-1B† VLM H2L2, H2L3 H2L3 3.3 Reward Fine-Tuning and Experimental De- sign Ouro-1.4B LLM 1, 2, 4 4 Dory-4B LLM 1, 2 2 Huginn-3.5B LLM 4, 8, 16, 32 32 We use DiffusionNFT [34] for Looped-DiT and group relative policy optimization (GRPO) [28] for language and multimodal models, without an added cross-depth loss."
+      }
+    },
+    {
+      "point": "权重替换诊断：在部署深度 D 的若干 pass 位置 P 插入训练后的共享块 φ_ds、其余位置使用基座块 φ_0，用保留增益比 ρ(P)=G_P/G(d_s→D) 隔离“重复复用”本身的贡献。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 From Shallow Rewards to Deep Computation",
+        "quote": "weight substitution inserts the trained block ϕds at passes P ⊆{1, . . . , D} and uses the base block ϕ0 elsewhere."
+      }
+    },
+    {
+      "point": "浅层能力度量：用 κ(d)=S_d(θ_0)/S_D(θ_0) 衡量基座模型在深度 d 相对于部署深度的得分比例，用以解释何时浅层训练有效。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 From Shallow Rewards to Deep Computation",
+        "quote": "We quantify shallow competence at depth d by the ratio of its base score to the base score at deployment depth D: Let θ0 denote the pretrained base, θd the checkpoint trained at depth d, and Sk(θ) its held-out, higher-is-better score at evaluation depth k."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在匹配训练 GPU 时间下，浅层奖励微调在几乎所有主要图像与语言比较中超过全深度训练，且无需架构改动或额外训练目标。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Under matched training-time budgets, shallow training outperforms full-depth training in almost all primary image and language comparisons and remains competitive across additional seeds and rewards."
+      }
+    },
+    {
+      "point": "增益可跨部署深度扩展：在固定部署深度下，全 pass 复用训练后的核心优于任何单位置替换，说明收益来自重复复用而非仅改善第一 pass。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "At fixed deployment depth, all-pass reuse exceeds every single- position substitution on both image backbones and Ouro, isolating the benefit of repeated reuse."
+      }
+    },
+    {
+      "point": "增益可泛化到训练奖励之外的独立评测器与基准。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "These gains extend across deployment depths and generalize beyond the training reward."
+      }
+    },
+    {
+      "point": "浅层训练在部分语言模型上还能减少输出 token 数，同时满足精度匹配标准。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2.2 Training Budgets and Rewards",
+        "quote": "Even when allowed longer answers, the shallow-trained Ouro and Dory use fewer tokens than Full while meeting the ac- curacy matching criterion."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Looped-DiT B/16 与 B/32 图像生成，GenEval 训练奖励，d_s=1、D=4，匹配训练 GPU 时间。",
+      "result": "B/16 上 Shallow 比 Full 高 2.6 个 GenEval 点（83.6 vs 81.0）；两个训练种子下 Shallow 均高于 Full，但第二个种子的配对区间包含零。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2.1 Performance at Deployment Depth",
+        "quote": "With the same training time, Shallow leads Full by 2.6 GenEval points on B/16 (Table 3)."
+      }
+    },
+    {
+      "setting": "语言模型 Ouro-1.4B（d_s=2, D=4）、Dory-4B（d_s=1, D=2）、Huginn-3.5B（d_s=16, D=32），GRPO 奖励微调。",
+      "result": "三者浅层训练均取得更高平均准确率：Ouro 七任务均值 76.8 vs 75.6（MATH-500 87.8 vs 84.8），Dory 91.7 vs 90.4，Huginn 五任务均值 35.3 vs 31.7。",
+      "evidence": {
+        "page": 4,
+        "section": "Table 3",
+        "quote": "Depth Base Fine-tuned models at D Model Task ds D at ds at D Full Shallow Image generation Looped-DiT B/16 GenEval 1 4 76.0 80.1 81.0 83.6 DPG-Bench 1 4 75.5 77.1 79.0 81.4 T2I-CoReBench 1 4 38.4 41.9 43.5 45.8 PickScore 1 4 22.5 23.1 23.0 23.2 HPSv2.1 1 4 27.8 29.7 29.3 30.1 VQAScore 1 4 87.1 89.0 89.3 89.6 Qwen3-VL 1 4 89.8 92.4 92.8 94.5 Language Ouro-1.4B Seven-task mean 2 4 59.6 69.5 75.6 76.8 MATH-500 2 4 68.2 75.6 84.8 87.8 IFEval 2 4 22.2 31.8 37.0 42.6 Dory-4B Seven-task mean 1 2 78.1 81.5 90.4 91.7 MATH-500 1 2 80.4 84.4 92.8 94.0 MBPP 1 2 74.2 77.4 83.4 87.8 IFEval 1 2 62.4 61.4 83."
+      }
+    },
+    {
+      "setting": "视觉语言模型 SenseNova-9B（d_s=1, D=2）与 LoopVL-1B（H2L2→H2L3）。",
+      "result": "LoopVL 在 ChartQA 与 AI2D 上浅层均更高；SenseNova 在 ChartQA 与 AI2D 上浅层更高，但联合 ChartQA–Geometry3K 均值上 Full 领先（77.9 vs 76.3），因几何任务浅层落后。",
+      "evidence": {
+        "page": 4,
+        "section": "Table 3",
+        "quote": "Depth Base Fine-tuned models at D Model Task ds D at ds at D Full Shallow Image generation Looped-DiT B/16 GenEval 1 4 76.0 80.1 81.0 83.6 DPG-Bench 1 4 75.5 77.1 79.0 81.4 T2I-CoReBench 1 4 38.4 41.9 43.5 45.8 PickScore 1 4 22.5 23.1 23.0 23.2 HPSv2.1 1 4 27.8 29.7 29.3 30.1 VQAScore 1 4 87.1 89.0 89.3 89.6 Qwen3-VL 1 4 89.8 92.4 92.8 94.5 Language Ouro-1.4B Seven-task mean 2 4 59.6 69.5 75.6 76.8 MATH-500 2 4 68.2 75.6 84.8 87.8 IFEval 2 4 22.2 31.8 37.0 42.6 Dory-4B Seven-task mean 1 2 78.1 81.5 90.4 91.7 MATH-500 1 2 80.4 84.4 92.8 94.0 MBPP 1 2 74.2 77.4 83.4 87.8 IFEval 1 2 62.4 61.4 83."
+      }
+    },
+    {
+      "setting": "权重替换诊断：在 D=4 下比较单位置、前缀与全 pass 复用训练后的共享块。",
+      "result": "全 pass 复用得分高于任何单位置替换；前缀替换的端点增益显著，相邻增益未解析。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 The Trained Block Improves Later Passes",
+        "quote": "Each model scores higher with the trained weights at every pass than at its best single position (Table 7(b))."
+      }
+    },
+    {
+      "setting": "浅层训练深度扫描：Ouro d_s∈{1,2}、Huginn d_s∈{4,8,16}，报告 κ(d_s)。",
+      "result": "Ouro 在 d_s=2（κ=85.7%）优于 d_s=1（κ=21.6%）；Huginn 在 d_s=4（κ=11.8%）训练后反而低于 Base，d_s=16（κ=98.6%）最强。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 8",
+        "quote": "Later Ablation (two passes each) Model Base First two Last two All Huginn-3.5B, D = 32 B/16 80.1 81.3 82.2 83.6 B/32 75.6 79.5 78.6 81.1 Ouro-1.4B 69.7 72.9 74.2 75.1 4 11.8% 21.1 31.7 13.7 8 38.4% 21.1 31.7 30.2 16 98.6% 21.1 31.7 35.3 (b) Pluggability (c) Depth scalability Pass B/16 B/32 Ouro Passes B/16 B/32 Ouro Base 80.1 76.1 69.7 1 81.1 78.8 72.0 2 81.2 77.1 71.3 3 81.0 77.0 71.6 4 81.7 77.7 73.1 Base 80.1 76.1 69.7 1 81.1 78.8 72.0 1–2 81.3 79.3 72.9 1–3 82.3 80.4 73.4 1–4 83.6 81.4 75.1 4.3 The Trained Block Improves Later Passes We next give the trained block a single position of its "
+      }
+    },
+    {
+      "setting": "更换奖励（PickScore、HPSv2.1、Aesthetic、VQAScore、CLIPScore、BLIP-VQA）与等更新数消融。",
+      "result": "Shallow 在两种骨干上对每个奖励都超过 Base，且通常高于 Full；等更新数控制下 Shallow 仍与 Full 匹配，B/16 上略高。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2.2 Training Budgets and Rewards",
+        "quote": "Shallow improves on the pretrained model with every reward on both backbones, and it usually scores Shorter training rollouts might also change how long a lan- guage model spends answering a question."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "浅层训练并非总是有效：当浅层输出缺少可被奖励区分的正确响应时（如 Huginn 在 4 pass 训练），效果可能低于基座；有效训练深度取决于浅层输出是否提供有信息量的奖励信号。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 When Does Shallow Training Work?",
+        "quote": "Training there leaves Huginn less accurate than Base even after we restore its full inference depth."
+      }
+    },
+    {
+      "point": "在 SenseNova 联合 ChartQA–Geometry3K 检查点上，浅层在几何任务上落后较多，导致联合均值上 Full 领先。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2.2 Training Budgets and Rewards",
+        "quote": "That checkpoint does better than Full on chart reading but falls far enough behind on geometry that Full leads on their mean."
+      }
+    },
+    {
+      "point": "统计区间只量化评测项不确定性，不反映训练种子变异性；语言与多模态配置各只用一个训练种子。",
+      "evidence": {
+        "page": 12,
+        "section": "A Experimental Details",
+        "quote": "They quantify evaluation-item uncertainty, not training-seed variability."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主比较以训练 GPU 时间匹配，但不同架构之间的预算并不匹配，且图像预算由 400 次单 pass 更新设定，跨模型的可比性受限。",
+    "Wiki 推断：多数语言与多模态配置仅使用单一训练种子，结论的种子稳健性证据有限。",
+    "Wiki 推断：浅层训练的有效性依赖浅层 rollout 已能产生可被奖励区分的响应，在二值奖励且浅层成功率极低的任务上可能失效。"
+  ],
+  "concepts": [
+    "Looped Models",
+    "Reward Fine-Tuning",
+    "Shared-Weight Reuse",
+    "Shallow Rollout Training",
+    "GRPO",
+    "DiffusionNFT"
+  ],
+  "research_questions": [
+    "改进深层计算是否必须从同样深的 rollout 中学习？",
+    "浅层奖励微调的更新能否通过共享权重迁移到更深的部署深度？",
+    "在什么条件下浅层训练有效，何时会失效？"
+  ],
+  "study_questions": [
+    "循环模型中“训练深度”与“部署深度”的区别是什么，为什么浅层 rollout 更便宜？",
+    "权重替换诊断（单位置、前缀、全 pass 复用）如何区分“改善第一 pass”与“重复复用带来的收益”？",
+    "κ(d) 指标如何帮助预测浅层训练是否有效？请结合 Ouro 与 Huginn 的结果说明。"
+  ],
+  "audit_notes": [
+    "experiments[5].evidence 的 quote 在原文第 5 页未出现，实际位于第 6 页 4.2.2 节，已将 page 由 5 改为 6。",
+    "author_limitations[1].evidence 的 quote 在原文第 4 页未出现，实际位于第 5 页 4.2.2 节，已将 page 由 4 改为 5。",
+    "作者单位映射经核对与原文第 1 页一致，未作改动。"
+  ],
+  "audit_issues": []
+}

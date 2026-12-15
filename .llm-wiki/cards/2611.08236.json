@@ -1,0 +1,401 @@
+{
+  "institutions": [
+    "Universitat Autònoma de Barcelona",
+    "Centre de Recerca Matemàtica (CRM)",
+    "Centre de Visió per Computador (CVC)"
+  ],
+  "author_affiliations": [
+    {
+      "author": "David Romero Sanchez",
+      "institutions": [
+        "Universitat Autònoma de Barcelona",
+        "Centre de Recerca Matemàtica (CRM)"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Carlos Boned Riera",
+      "institutions": [
+        "Universitat Autònoma de Barcelona",
+        "Centre de Visió per Computador (CVC)"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Oriol Ramos Terrades",
+      "institutions": [
+        "Universitat Autònoma de Barcelona",
+        "Centre de Visió per Computador (CVC)"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文把可分离高斯和算子 SSoG 作为离散、循环权重共享与连续深度（Neural ODE）视觉 Transformer 的 token 混合器，证明固定核版本全局 Lipschitz，并在 CIFAR-100 与 ImageNet-1k 上以更少参数取得与稠密注意力相当或更好的精度，同时在高分辨率下显著提升吞吐并降低峰值显存。",
+  "research_problem": {
+    "text": "自注意力的代价随 token 数二次增长，限制了 ViT 随输入分辨率扩展；同时点积注意力的 Lipschitz 常数在紧致输入域外无界，使循环与连续深度模型缺乏全局适定性保证。作者希望用同一个算子同时降低复杂度并满足 Lipschitz 连续性，并在离散、循环、连续深度三种 Transformer 中系统评估其行为。",
+    "evidence": {
+      "page": 2,
+      "section": "1 INTRODUCTION",
+      "quote": "In this paper, we show that re- ducing the complexity of self-attention and satisfying the theoretical property required for Lipschitz continuity can be achieved by the same operator, and we study the behaviour of this operator when instantiated across discrete, looped, and continuous-depth Transformers."
+    }
+  },
+  "related_work": [
+    {
+      "work": "上下文压缩方法（如 activation beacon 等）",
+      "approach": "压缩存储注意力矩阵所需的内存，缩短有效序列长度。",
+      "limitation": "操作本身仍是二次的。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "(2026) reduces the memory needed to store the matrix, reducing the effective sequence length, but the operation is still quadratic."
+      }
+    },
+    {
+      "work": "状态空间模型（Mamba、Vision Mamba）",
+      "approach": "放弃成对交互，复杂度对 N 线性。",
+      "limitation": "较难训练，且意味着整体架构的彻底改变。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "(2024) drop pairwise interaction altogether and are linear in N; however, they tend to be harder to train and imply a complete change of architecture."
+      }
+    },
+    {
+      "work": "循环 Transformer 与 Neural ODE（bViT、ODE-ViT 等）",
+      "approach": "跨深度共享参数以减小模型规模。",
+      "limitation": "不降低单次评估代价，且对超参数敏感；ODE-ViT 的 JaSMin 正则需物化注意力矩阵，无法使用融合核，开销随 NFE 增长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "4 RELATED WORK & DISCUSSION",
+        "quote": "Regularizing the spectrum of the attention map requires materializing that matrix during training, which rules out a fused kernel and keeps the full N × N map in the computational graph at every function evaluation, so the memory and latency overhead grows with the NFE."
+      }
+    },
+    {
+      "work": "点积自注意力（SDPA）",
+      "approach": "通过 query-key 内积计算注意力分数。",
+      "limitation": "非全局 Lipschitz 连续，导致对超参数、初始化与学习率敏感；在循环与连续深度模型中缺乏全局解保证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "Since the query-key interaction is an inner product between unconstrained vectors, SDPA is not globally Lipschitz continuous Kim et al."
+      }
+    },
+    {
+      "work": "子二次注意力近似（Linformer、Performer、线性注意力等）",
+      "approach": "用低秩投影、随机特征或核特征映射近似 softmax 核。",
+      "limitation": "仍是在近似 softmax 核而非放弃它；SSoG 则预先固定核形式、只学习几何，节省来自结构而非近似。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "4 RELATED WORK & DISCUSSION",
+        "quote": "Most work on subquadratic attention approximates the softmax kernel instead of abandoning it, using low-rank projections, random features or kernel feature maps Wang et al."
+      }
+    },
+    {
+      "work": "可分离大核卷积（VAN、LSKA）",
+      "approach": "把二维深度卷积核拆成级联的一维核。",
+      "limitation": "每个 tap 学习自由权重；SSoG 将每个轴核约束为 R 个高斯的混合，且精度在少量原子处即饱和。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "4 RELATED WORK & DISCUSSION",
+        "quote": "What we do differently is constrain each axis kernel to a mixture of R Gaussians instead of learning a free weight at every tap, and that constraint turns out to cost little, since accuracy can be saturated at few atoms per head: for instance, the continuous model with eight atoms uses an effective number of only 3.381."
+      }
+    },
+    {
+      "work": "高斯作为注意力偏置（Locality-Attending ViT 等）",
+      "approach": "在注意力 logits 上加入学习的高斯项。",
+      "limitation": "仍保留 N×N 矩阵，高斯只是注意力之上的偏置而非算子本身。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "4 RELATED WORK & DISCUSSION",
+        "quote": "(2026), which keeps the N × N matrix and makes the Gaussian a bias on top of attention rather than the operator itself."
+      }
+    },
+    {
+      "work": "SSoG（Pisoni, 2026）",
+      "approach": "提出可分离高斯和算子替换标准 ViT 中的点积注意力，并报告图像分类初步结果。",
+      "limitation": "此前未在循环与连续深度 Transformer 中设计或分析；本文首次研究其作为权重共享、连续深度 token 混合器的理论与实证行为。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "We study it in a regime for which it was neither designed nor analyzed: as the token mixer of looped and continuous-depth Transformers."
+      }
+    },
+    {
+      "work": "Lipschitz 约束注意力（LipsFormer、Lipschitz normalization 等）",
+      "approach": "事后约束算子，替换不稳定组件或归一化层并限制谱范数。",
+      "limitation": "需要额外约束；固定 SSoG 的全局 Lipschitz 性由参数化本身给出，无需向损失添加任何项。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "4 RELATED WORK & DISCUSSION",
+        "quote": "In fixed SSoG it comes out of the parameterization itself, be- cause the mixing weights depend only on bounded geometric parameters and not on inner products between unconstrained token vectors, so nothing has to be added to the loss to obtain it (Proposi- tion 1); the content-steered variant retains this property only on bounded sets (Proposition 2)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "SSoG 不构造 query-key 相似度或 N×N 注意力矩阵，每个头用 R 个各向异性高斯原子沿 x、y 轴分解的核混合 value 特征，二维混合化为两次一维收缩。",
+      "evidence": {
+        "page": 3,
+        "section": "2 METHOD",
+        "quote": "These kernels factorize along the x and y axes, so two-dimensional mixing reduces to successive one-dimensional contractions."
+      }
+    },
+    {
+      "point": "每个高斯原子由中心 μ、各向异性展宽 σ 与混合 logit ℓ 参数化；σ 与温度 τ 经 softplus 加下界重参数化，λ 由 softmax 得到，保证核非退化。",
+      "evidence": {
+        "page": 3,
+        "section": "2 METHOD",
+        "quote": "Atom r is parameterized by a center µr = (µr,x, µr,y), an anisotropic spread σr = (σr,x, σr,y), and a mixture logit ℓr, from which the mixture weights λ are obtained by softmax over atoms."
+      }
+    },
+    {
+      "point": "固定 SSoG 的几何参数与混合权重跨图像和查询位置共享；对 n×n token 网格与固定原子数 R，空间混合代价为 O(RN^{3/2}D)，低于稠密注意力的 O(N²D)。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1 FIXED SSOG",
+        "quote": "(8) r=1 This separable formulation reduces the asymptotic cost of spatial mixing from quadratic to sub- quadratic in the number of tokens: for a square n×n token grid with N −1 = n2 and a small, fixed number of atoms R, applying R separable Gaussian atoms through successive horizontal and vertical contractions costs O(RN 3/2D), compared with O(N 2D) for dense self-attention; Appendix A.1 gives the full derivation, including storage costs and the effect of query-dependent steering."
+      }
+    },
+    {
+      "point": "内容引导变体 LookAt 用三个线性预测器经 tanh 有界扰动中心、展宽与混合权重，保持可分离结构；引导参数初始化为接近零，使模型从固定几何开始逐步激活内容依赖。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 CONTENT-STEERED SSOG",
+        "quote": "The model therefore starts close to the fixed SSoG geometry and pro- gressively activates content-dependent modulation during training."
+      }
+    },
+    {
+      "point": "SSoG 作为 MHA 的直接替换，实例化于离散 ViT、跨深度共享单块的循环 Transformer 与以 SSoG 定义向量场的 Neural ODE（ODE-SSoG）三种设置；类 token 不参与高斯空间滤波，改为对 patch value 做全局平均。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 INSTANTIATING SSOG ACROSS ARCHITECTURES",
+        "quote": "2.3 INSTANTIATING SSOG ACROSS ARCHITECTURES SSoG is designed as a drop-in replacement for MHA: in every architecture we study, the only change relative to the corresponding baseline is replacing its attention block with SSoG, while the surround- ing architecture is left unchanged."
+      }
+    },
+    {
+      "point": "固定 SSoG 是 token 矩阵上的线性映射，其 Lipschitz 常数仅依赖参数而不依赖输入；结合 Picard–Lindelöf 定理，ODE-SSoG 在 [0,1] 上对任意初值有唯一解。",
+      "evidence": {
+        "page": 24,
+        "section": "A.6 LIPSCHITZ CONTINUITY OF SSOG",
+        "quote": "The bound depends only on the parameters and not on the input."
+      }
+    },
+    {
+      "point": "内容引导 SSoG 仅在半径 ρ 的有界球上 Lipschitz，其界随 ρ 线性增长，相比点积注意力在球上 ρ² 的界降低了指数。",
+      "evidence": {
+        "page": 28,
+        "section": "A.6 LIPSCHITZ CONTINUITY OF SSOG",
+        "quote": "Relative to dot-product attention, steering thus lowers the exponent of this bound from two to one, and the fixed variant removes the dependence on ρ altogether."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "固定 SSoG 由构造即全局 Lipschitz，使连续深度模型在整个积分区间上适定，而稠密注意力对应模型一般缺乏此全局保证。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "Unlike dot-product self-attention, whose Lip- schitz constant is unbounded outside a compact input domain, SSoG with fixed kernels is globally Lipschitz continuous, which, via the Picard–Lindel¨of theorem, guarantees that the continuous-depth variant has a unique solution on the whole integration interval, a global guarantee that dense-attention counterparts lack in general."
+      }
+    },
+    {
+      "point": "在 CIFAR-100 上，匹配的离散与连续设置中 SSoG 在三种宽度下 Top-1 提升 2.2–4.1 点，同时参数少 8.8–16.6%；循环设置提升 5.4–8.1 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "On CIFAR-100 at 224 × 224, in a matched discrete-Transformer setting and in the continuous setting, SSoG improves Top-1 accuracy by 2.2–4.1 points across three model widths while using 8.8–16.6% fewer parameters, with depth and training recipe held fixed."
+      }
+    },
+    {
+      "point": "在连续深度（Neural ODE）架构中，SSoG 在 1024×1024 分辨率下吞吐最高提升 154%，峰值显存降低超过 60%，且差距随分辨率增大。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "ABSTRACT",
+        "quote": "We further probe inference-time scaling by evaluating on inputs up to 1024 × 1024 at matched batch size: in the continuous- depth (Neural ODE) architecture, SSoG reaches up to 154% higher throughput and over 60% lower peak memory than dense attention, with the gap widening as resolution grows, consistent with the difference in asymptotic cost."
+      }
+    },
+    {
+      "point": "固定 SSoG 的 patch-to-patch 权重只依赖相对偏移，不存在注意力汇（attention sink）形成机制；实测稠密注意力在 ImageNet 上形成持续 sink，而 SSoG 没有。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 INTRODUCTION",
+        "quote": "We confirm this empirically on the trained models: dense attention develops a persistent sink on ImageNet, whereas SSoG does not (Appendix A.2)."
+      }
+    },
+    {
+      "point": "SSoG 可直接替换现有模型中的注意力块，无需改变其余架构或训练配方，而状态空间模型需要整体架构改变。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "4 RELATED WORK & DISCUSSION",
+        "quote": "SSoG is also O(N 3/2) rather than linear (Appendix A.1), so a state space model keeps an asymptotic advantage, whereas SSoG drops into an existing model without changing the rest of the architecture or the training recipe."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "CIFAR-100，224×224，patch 16，500 轮 DeiT 配方；离散 ViT、循环 bViT、连续 ODE-ViT 三种设置，宽度 D=384/576/768，与稠密注意力对比。",
+      "result": "所有模型族与容量下 SSoG 至少提升 2.22 个 Top-1 点；D=768 时连续 74.22 vs 70.47、离散 78.63 vs 74.67、循环 79.80 vs 72.30，且参数更少。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 IS SSOG SENSITIVE TO DIFFERENT HYPERPARAMETERS?",
+        "quote": "In all cases the addition of the SSoG improves the results in all the families of models and in the capacity of each model within the family by at least 2.22 Top-1 points (full results in Table 10)."
+      }
+    },
+    {
+      "setting": "CIFAR-100 超参数消融：头数 6/12/24、原子数 1/2/4/8、深度/NFE 6/8/12/16。",
+      "result": "原子数迅速饱和：1→2 原子从 73.42% 升至 74.13%，8 原子仅 73.99%；8 原子模型的有效原子数仅 3.381，2–4 原子即足够。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 IS SSOG SENSITIVE TO DIFFERENT HYPERPARAMETERS?",
+        "quote": "The atom-count sweep saturates rapidly: moving from one to two atoms improves top-1 accuracy from 73.42% to 74.13%, whereas eight atoms reach only 73.99%."
+      }
+    },
+    {
+      "setting": "内容引导组件归因（CIFAR-100，NFE 12，R=4，冷初始化），分别引导中心 μ、展宽 σ、混合权重 λ。",
+      "result": "仅引导展宽（74.01%）与仅引导混合权重（73.87%）接近固定模型（74.22%）；同时引导中心与展宽降至 71.21%，全引导 70.89%。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 STEERING: WHAT SHOULD BE STEERED?",
+        "quote": "Variant µ σ λ Acc@1 Acc@3 Acc@5 Loss Time (h) Fixed - - - 74.22 88.59 92.38 1.12 47.77 Full, cold ✓ ✓ ✓ 70.89 86.89 91.30 1.20 59.48 Center only ✓ - - 73.33 87.79 91.61 1.15 58.37 Width only - ✓ - 74.01 88.39 92.16 1.11 57.42 Mixture only - - ✓ 73.87 88.20 91.73 1.13 57.08 Center + width ✓ ✓ - 71.21 86.83 91.13 1.19 58.61 steering matches the fixed model in accuracy (74.01% versus 74.22%)."
+      }
+    },
+    {
+      "setting": "效率基准：NVIDIA A40，FP16，随机初始化，分辨率 224–1024，batch 8–512，10 次预热 50 次测量。",
+      "result": "连续设置吞吐从 +11.0%（224）增至 +154.5%（1024）；离散设置 224 时落后 22.6%，约 512–640 追平，1024 时 +30.1%；循环设置全程为正（+2.9% 至 +33.1%）。显存方面 SSoG 比 ODE-ViT 省 27%–60%，比标准 ViT 省约 6%–10%，但循环设置中反而更耗显存。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 DOES SSOG OUTPERFORM OPTIMIZED SDPA KERNELS AS BATCH SIZE AND RESOLUTION GROW?",
+        "quote": "On the one hand, in the continuous-depth setting, the throughput of SSoG already exceeds ODE- ViT at every measured resolution, growing from +11.0% at 224 × 224 to +154.5% at 1024 × 1024."
+      }
+    },
+    {
+      "setting": "ImageNet-1k，D=768，三种设置与稠密注意力对比。",
+      "result": "连续设置 +0.30 点（64.02 vs 63.04），离散设置 +1.42 点（77.89 vs 76.47），循环设置稠密略高 0.35 点（73.72 vs 73.37）。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4 DOES SSOG GENERALIZE BEYOND SCALING?",
+        "quote": "SSoG matches or exceeds its dense counterpart in the continuous-depth and discrete settings, by a narrow +0.30-point margin for continuous-depth and a clearer +1.42-point margin for discrete; the looped setting is the only exception, where dense leads SSoG by 0.35 points on top-1 accuracy."
+      }
+    },
+    {
+      "setting": "注意力汇诊断：512 张验证图像，测量最受关注 key 相对均匀的倍数、跨图像同一 key 比例与残差注意力 rollout。",
+      "result": "ImageNet 稠密模型最差层达 40.6×、91% 图像同一 key、rollout 41.4×；固定 SSoG 各设置均 ≤3.3×、rollout 1.1–1.5×。但 SSoG 在 ImageNet 上 29% 最终 patch token 范数超过中位数 3 倍（稠密为 3.5%），集中在图像边界。",
+      "evidence": {
+        "page": 16,
+        "section": "A.2 ATTENTION SINKS",
+        "quote": "Fixed SSoG stays at or below 3.3× in every layer and 1.1-1.5× under rollout in every setting."
+      }
+    },
+    {
+      "setting": "patch 尺寸鲁棒性：在 patch 16 训练，直接评估 patch 14 与 8（不重训）。",
+      "result": "patch 8 时 SSoG 重缩放 μ、σ 后离散设置 72.09%（稠密 56.92%），循环设置 73.59%（稠密 52.24%）；连续设置重缩放后 64.39%（稠密 58.05%）。",
+      "evidence": {
+        "page": 21,
+        "section": "A.3.6 RESOLUTION ROBUSTNESS",
+        "quote": "Patch 16 Patch 14 Patch 8 Setting Operator (14 × 14) (16 × 16) (28 × 28) Continuous MHA 70.47 70.23 (+0.80) 58.05 (−11.38) SSoG 74.20 74.85 (+0.65) 57.44 (−16.76) SSoG (rescaled µ, σ) 74.20 74.30 (+0.10) 64.39 ( −9.81) Discrete MHA 74.67 74.91 (−0.18) 56.92 (−18.17) SSoG 78.63 79.34 (+0.71) 63.49 (−15.53) SSoG (rescaled µ, σ) 78.63 79.48 (+0.85) 72.09 ( −6.93) Looped MHA 72.30 72.21 (−0.09) 52.24 (−20.06) SSoG 79.80 80.98 (+1.18) 73.56 ( −6.74) SSoG (rescaled µ, σ) 79.80 80.12 (+0.42) 73.59 ( −6.71) Table 14: ImageNet width sweep, fixed SSoG, R = 4, NFE 12."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "ImageNet 上优势收窄，SSoG 仅与对应模型持平；作者认为固定空间先验是归纳偏置，数据充足时价值下降，这也限制了 Lipschitz 论证能主张的范围。",
+      "evidence": {
+        "page": 9,
+        "section": "4 RELATED WORK & DISCUSSION",
+        "quote": "The margins narrow on ImageNet, where SSoG is on par with its counterparts while requiring less compute and achieving higher throughput."
+      }
+    },
+    {
+      "point": "仅与稠密注意力对比，未与同样子二次的线性注意力变体和状态空间模型比较。",
+      "evidence": {
+        "page": 9,
+        "section": "4 RELATED WORK & DISCUSSION",
+        "quote": "We compare only against dense attention, while linear-attention variants and state space models Gu & Dao (2024); Zhu et al."
+      }
+    },
+    {
+      "point": "SSoG 复杂度为 O(N^{3/2}) 而非线性，状态空间模型在渐近上仍有优势。",
+      "evidence": {
+        "page": 9,
+        "section": "4 RELATED WORK & DISCUSSION",
+        "quote": "SSoG is also O(N 3/2) rather than linear (Appendix A.1), so a state space model keeps an asymptotic advantage, whereas SSoG drops into an existing model without changing the rest of the architecture or the training recipe."
+      }
+    },
+    {
+      "point": "仅评估分类任务，其他可能受益的任务留待未来工作。",
+      "evidence": {
+        "page": 9,
+        "section": "4 RELATED WORK & DISCUSSION",
+        "quote": "Finally, we evaluate classification only, leaving open other tasks that could benefit from this operator."
+      }
+    },
+    {
+      "point": "循环设置中 SSoG 显存高于稠密注意力，作者归因于稠密基线使用高度优化的融合注意力核而 SSoG 依赖标准 PyTorch 算子。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 DOES SSOG OUTPERFORM OPTIMIZED SDPA KERNELS AS BATCH SIZE AND RESOLUTION GROW?",
+        "quote": "On the other hand, on memory, SSoG uses less memory than ODE-ViT, saving between 27% and over 60%, and less memory than the standard ViT, saving between approximately 6% and 10%, whereas the looped setting is the only one where SSoG costs more than dense attention."
+      }
+    },
+    {
+      "point": "SSoG 并未完全避免特征范数伪影：ImageNet 上 29% 最终 patch token 范数超过中位数 3 倍，集中在图像边界；作者只主张不存在注意力汇而非不存在范数伪影。",
+      "evidence": {
+        "page": 16,
+        "section": "A.2 ATTENTION SINKS",
+        "quote": "We therefore claim the absence of attention sinks, not of norm artifacts."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：效率基准使用随机初始化权重且每个配置仅单次运行，未报告重复种子或重复测量的不确定性，因此吞吐与显存数字的方差未知。",
+    "Wiki 推断：连续深度设置采用显式 Euler 积分且 NFE 固定为 12，未与自适应步长求解器比较，结论可能依赖该积分方案。",
+    "Wiki 推断：内容引导在连续深度模型中反而降低精度（全引导 70.89% vs 固定 74.22%），作者建议该设置使用固定算子或受限引导，说明引导变体的适用性受架构限制。"
+  ],
+  "concepts": [
+    "SSoG",
+    "separable Gaussian operator",
+    "Neural ODE Vision Transformer",
+    "looped Transformer",
+    "global Lipschitz continuity",
+    "attention sink"
+  ],
+  "research_questions": [
+    "可分离高斯和算子能否在离散、循环与连续深度视觉 Transformer 中替代稠密自注意力，同时降低复杂度并保持或提升精度？",
+    "固定 SSoG 的全局 Lipschitz 连续性是否能为连续深度模型提供整个积分区间上的唯一解保证？",
+    "SSoG 相对稠密注意力的吞吐与显存优势如何随输入分辨率和模型宽度变化？"
+  ],
+  "study_questions": [
+    "SSoG 为什么能把二维空间混合的代价从 O(N²) 降到 O(N^{3/2})？其可分离分解的关键步骤是什么？",
+    "固定 SSoG 与内容引导 SSoG 的 Lipschitz 性质有何区别？为什么这一区别对 Neural ODE 模型尤为重要？",
+    "在 CIFAR-100 与 ImageNet-1k 上，SSoG 相对稠密注意力的精度优势为何在循环设置中最大、在 ImageNet 上收窄？作者如何解释？"
+  ],
+  "audit_notes": [
+    "作者单位映射错误：原文第 1 页显示 David Romero Sánchez 隶属 Universitat Autònoma de Barcelona 与 Centre de Recerca Matemàtica (CRM)，Carlos Boned Riera 隶属 Universitat Autònoma de Barcelona 与 Centre de Visió per Computador (CVC)；已按原文修正并调整作者顺序。",
+    "作者姓名拼写按原文修正为 David Romero Sánchez（原文为 David Romero S´anchez）。",
+    "其余事实性内容（方法、实验数字、局限与证据引用）均可在原文对应页找到支持，未作改动。"
+  ],
+  "audit_issues": []
+}

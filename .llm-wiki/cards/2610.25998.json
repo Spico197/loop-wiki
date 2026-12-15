@@ -1,0 +1,226 @@
+{
+  "institutions": [
+    "Institute for Theoretical Computer Science, Shanghai University of Finance and Economics"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Kehang Zhou",
+      "institutions": [
+        "Institute for Theoretical Computer Science, Shanghai University of Finance and Economics"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pinyan Lu",
+      "institutions": [
+        "Institute for Theoretical Computer Science, Shanghai University of Finance and Economics"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文构造了一族常数比特规模的循环 Transformer，通过每次生成 token 时重复执行同一共享解码块 L 次，把链式思维折叠进隐式迭代，从而在保持图灵完备的同时将上下文窗口与生成 token 数各缩减 L 倍。",
+  "research_problem": {
+    "text": "链式思维（CoT）使常数比特规模的 Transformer 具备通用计算能力，但每一步计算都要作为生成 token 输出；循环 Transformer 可在每个 token 内多次复用共享块。核心问题是：能否在不引入哑 token、保持常数比特规模与通用计算的前提下，把 CoT 内化为隐状态迭代，并量化显式 CoT 与可见上下文的缩减幅度及计入循环开销后的计算复杂度。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "raises a basic theoretical question: can a looped transformer internalize CoT into hidden-state iterations without dummy tokens while preserving universal computation and constant bit-size?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Saunshi et al. [2025] 的循环 Transformer 模拟 CoT",
+      "approach": "证明循环 Transformer 可通过在输入后追加 m 个哑 token，用 m 次循环迭代模拟任意 m 步 CoT Transformer。",
+      "limitation": "依赖哑 token，且未针对图灵机模拟给出常数比特规模下的资源界。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Saunshi et al. [2025] show how a looped transformer can simulate an arbitrary 𝑚-step CoT transformer by appending 𝑚dummy tokens"
+      }
+    },
+    {
+      "work": "Li and Wang [2025b] 的高效图灵机模拟",
+      "approach": "用 O(s) 滑动窗口与 O(s^{1/k}) 摊销 CoT token 每步模拟图灵机，通过增大头-层乘积实现。",
+      "limitation": "每步仍需生成显式 CoT token，窗口为 s+1，未利用深度方向的循环折叠。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "In particular, Li and Wang [2025a] prove constant-bit-size Turing completeness with an 𝑂(𝑠) sliding window and 𝑂(𝑠) CoT steps per TM step, and Li and Wang [2025b] reduce the amortized CoT cost to 𝑂(𝑠1/𝑘) tokens per TM step, for any fixed integer 𝑘≥1, by increasing the head–layer product."
+      }
+    },
+    {
+      "work": "Xu and Sato [2026] 的 CoT 与隐式思维比较",
+      "approach": "建立模拟结果与条件性分离，比较确定性隐式思维与随机 CoT。",
+      "limitation": "允许嵌入维度随输入长度增长，未保持常数比特规模。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 14,
+        "section": "6 Related work",
+        "quote": "Xu and Sato [2026] establish simulation results and conditional separations—favoring deterministic latent thought for parallel computation and stochastic CoT for approximate counting and sampling—while allowing the embedding dimension to grow with input length."
+      }
+    },
+    {
+      "work": "Brösamle and Eckstein [2026] 的低精度 softmax 模拟",
+      "approach": "用低精度 softmax 与摘要 CoT 模拟图灵机，深度、宽度与精度随空间界 s 增长。",
+      "limitation": "资源随 s 增长，且其 softmax 结果不能推广到精确实数 softmax。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 14,
+        "section": "5 Softmax simulates hardmax at constant bit-size",
+        "quote": "For comparison, Brösamle and Eckstein [2026] simulate Turing machines with low-precision softmax and summarized CoT, using depth, width, and precision that grow with the space bound 𝑠(Table 1), and nothing in Proposition 5.1 generalizes to exact-real softmax."
+      }
+    },
+    {
+      "work": "全历史 CoT 的图灵完备构造（Pérez et al. 2021 等）",
+      "approach": "记录每一步到 CoT 并让注意力窗口随运行时间 t 增长。",
+      "limitation": "全历史 CoT 有可证明上限：多项式时间下一 token 映射与多项式上下文只能判定 P 类语言。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Full-history CoT has a provable ceiling: with a polynomial-time next-token map and polynomial context, it decides only languages in P, hence not all of PSPACE unless P = PSPACE [Yang et al., 2025]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用每迭代独立 KV 缓存的循环 Transformer：一个共享解码块在每个 token 位置执行 L 次，第 l 次迭代只读取第 l 次迭代的缓存条目，窗口为 O(s/L)。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 Looped transformers",
+        "quote": "At position 𝑖, iteration 𝑙computes the current key and value from ℎ(𝑙) 𝑖 (freezing them once written) and attends only to C(𝑙) 𝑖 together with this current-position entry; a fixed iteration never reads another iteration’s cache."
+      }
+    },
+    {
+      "point": "将 L 个连续队列机转移折叠进一个 token 的 L 次迭代；通过令队列长度 ℓ_r ≡ 1 (mod L)，使队列前端恰好落在同一迭代的缓存中（层对齐）。",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "By choosing each queue length ℓ𝑟≡1 (mod 𝐿), the front of queue 𝑟accessed at global step 𝜈was written at step 𝜈−ℓ𝑟+ 1 ≡𝜈(mod 𝐿), so it automatically resides in the same iteration’s cache at fixed position offset 𝑤𝑟−1 = (ℓ𝑟−1)/𝐿."
+      }
+    },
+    {
+      "point": "用相对位置编码使每个头在距离 w_r−1 处取得唯一最大值，从而在硬注意力下精确读取对应队列前端；提示词通过因果预填充建立初始缓存，无需生成初始化 token。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Positional encoding and the attention heads",
+        "quote": "At any position 𝑖≥𝑤𝑟−1, the offset position 𝑗∗= 𝑖−𝑤𝑟+ 1 lies in the causal window and is the unique maximizer with gap Δ, so hardmax selects queue 𝑟’s designated position; in particular, this holds at every simulation position 𝑖≥𝑠max −1, where 𝑖−𝑤𝑟+ 1 ≥𝑁≥0."
+      }
+    },
+    {
+      "point": "在指定的 max-first binary32 有限精度 softmax 核下，通过减去行最大值使失败者下溢为 0，从而以常数比特规模精确复现硬选择。",
+      "evidence": {
+        "page": 13,
+        "section": "5 Softmax simulates hardmax at constant bit-size",
+        "quote": "For the one-hot value vectors of Section 4.2, the max-first kernel returns the maximizer’s value vector exactly, independently of the row length."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在保持常数比特规模（参数量、精度、嵌入维度均为 O(1)）的同时，将上下文窗口与生成 token 数各缩减 L 倍，且不使用哑 token。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "[2025] show how a looped transformer can simulate an arbitrary 𝑚-step CoT transformer by appending 𝑚dummy tokens, we focus on Turing-machine simulation and fold 𝐿consecutive simulated transitions into each generated token without dummy tokens while preserving constant bit-size."
+      }
+    },
+    {
+      "point": "在标准稠密缓存注意力下，生成阶段的 Bit-FLOPs 降低 L 倍；取 L=Θ(s^{1/k}) 时达到 O(ts)，与生成 t 个 CoT token、窗口 s 的常数比特规模稠密注意力 Transformer 持平。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "The complexity improvement appears in dense cached-generation Bit-FLOPs under standard dense cached attention (rather than sparse or linear attention; Corollary 4.5): because each iteration scans only its own 𝑂(𝑠/𝐿) cache while preserving constant bit-size, dense generation Bit-FLOPs fall by a factor of 𝐿to 𝑂(𝑡𝑠1+1/𝑘/𝐿)."
+      }
+    },
+    {
+      "point": "L=1 时渐近界退化为 Li and Wang [2025b] 的已知结果，说明该构造是显式 CoT 与隐式思维之间的连续插值。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "At 𝐿= 1, these asymptotics recover those of Li and Wang [2025b, Thm. 1]"
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "本文为理论构造，未报告任何实验、数据集或基线对比；所有定量结论均为渐近界。",
+      "result": "原文明确声明不做实验、加速或部署声明。",
+      "evidence": {
+        "page": 15,
+        "section": "7 Discussion",
+        "quote": "All quantitative statements are asymptotic bounds of the construction; no experiment, speedup, or deployment claim is made."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "总 KV 缓存空间仍为 Θ(s) 比特，串行块执行次数仍为 O(ts^{1/k})，循环开销未被消除；稠密提示预填充成本为 O(s²) Bit-FLOPs。",
+      "evidence": {
+        "page": 15,
+        "section": "7 Discussion",
+        "quote": "Under standard dense cached attention (rather than sparse or linear attention), Corollary 4.5 reduces dense cached generation to 𝑂(𝑡𝑠1+1/𝑘/𝐿) Bit-FLOPs while leaving total KV-cache space at Θ(𝑠) bits and serial block executions at 𝑂(𝑡𝑠1/𝑘)."
+      }
+    },
+    {
+      "point": "softmax 结果仅在 max-first binary32 核契约下成立，不适用于精确实数 softmax、带正下限或 logit soft-capping 的核。",
+      "evidence": {
+        "page": 15,
+        "section": "7 Discussion",
+        "quote": "The softmax result holds only under the max-first binary32 contract of Section 5, for values representable in the accumulation and output formats; it does not extend to exact-real softmax, to kernels with positive floors or logit soft-capping, or to production kernels beyond that contract."
+      }
+    },
+    {
+      "point": "生成的可见 token 是步长为 L 的内部机器状态符号，而非自然语言链式思维。",
+      "evidence": {
+        "page": 15,
+        "section": "7 Discussion",
+        "quote": "The visible trace is a sequence of internal machine-state symbols at stride 𝐿, not a natural-language chain of thought; all CoT-length bounds concern this state trace."
+      }
+    },
+    {
+      "point": "未证明此类计算能被预训练或强化学习学到；跨步轨迹的监督问题仍开放。",
+      "evidence": {
+        "page": 15,
+        "section": "7 Discussion",
+        "quote": "Nothing here shows that such computations are learned by pretraining, reinforcement learning, or any other training signal; the practical takeaways in Section 1 are conjectural, and the supervision question for strided traces is open."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：由于论文未提供任何实验，其 Bit-FLOPs 降低与窗口缩减仅为渐近理论界，不能直接推断实际推理速度或显存收益。",
+    "Wiki 推断：构造依赖针对固定图灵机定制的权重与位置编码，不能据此推断该架构在通用语言任务上的可训练性或泛化能力。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Chain-of-Thought",
+    "Latent Thought",
+    "Turing Machine Simulation",
+    "Per-Iteration KV Cache",
+    "Bit-FLOPs"
+  ],
+  "research_questions": [
+    "循环 Transformer 能否在不使用哑 token 且保持常数比特规模的前提下，把 CoT 内化为隐状态迭代并保持图灵完备？",
+    "将 L 步 CoT 折叠进每个生成 token 后，可见上下文窗口、生成 token 数与稠密生成 Bit-FLOPs 分别能缩减多少？",
+    "在常数比特规模的有限精度 softmax 核下，上述构造是否仍然成立？"
+  ],
+  "study_questions": [
+    "为什么每迭代独立 KV 缓存能让窗口从 O(s) 降到 O(s/L) 而不丢失机器状态？",
+    "队列长度满足 ℓ_r ≡ 1 (mod L) 这一条件在层对齐中起什么作用？若去掉会怎样？",
+    "在 L=Θ(s^{1/k}) 时，为什么总 KV 缓存与串行执行次数没有减少，而 Bit-FLOPs 却降低了 L 倍？"
+  ],
+  "audit_notes": [
+    "经核对，作者单位映射、研究问题、相关工作、方法、优势、实验与局限等事实性内容均能由原文支持，未发现需要删除或改写的事实性错误；卡片保持原样。"
+  ],
+  "audit_issues": []
+}

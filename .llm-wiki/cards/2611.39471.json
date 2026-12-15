@@ -1,0 +1,343 @@
+{
+  "institutions": [
+    "Carnegie Mellon University",
+    "ML Collective"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Steven Kolawole",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pearse Jim",
+      "institutions": [
+        "ML Collective"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Opegbemi M. Busoye",
+      "institutions": [
+        "ML Collective"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Virginia Smith",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在47台设备上审计7个循环模型后，作者发现单次迭代的能量即可预测任意迭代次数的运行成本（中位误差≤8%），而两次迭代后的隐藏状态可在无标签条件下检出所有静默错误的构建。",
+  "research_problem": {
+    "text": "循环模型通过反复应用同一权重块来提升能力，但现有度量无法回答部署时的三个问题：一次迭代在设备上耗多少能量、每个输入需要多少次迭代、设备是否正确地计算了这些迭代。参数量忽略迭代次数，FLOPs忽略设备差异，而编译成功且能运行的构建被默认视为正确。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, existing measures cannot tell how such a model performs in practice: parameter count ignores how many iterations it runs, FLOPs ignore the device, and a compiled model that runs is assumed to be correct."
+    }
+  },
+  "related_work": [
+    {
+      "work": "FLOP 计数与参数量等效率度量",
+      "approach": "用参数量或 FLOPs 估计模型效率",
+      "limitation": "参数量在1次或64次迭代时相同，FLOPs 在所有设备上相同，无法反映迭代次数与设备差异",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Parameter count is the same at 1 iteration or 64, although 64 iterations cost 64× the energy of one."
+      }
+    },
+    {
+      "work": "Intelligence per Watt",
+      "approach": "在设备上测量准确率除以功率",
+      "limitation": "每个模型和设备只给一个点，而循环模型的准确率与能量随每次迭代变化",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Modern benchmarks like intelligence per watt avoid these proxies by measuring accu- racy per unit of power on the device [51], but they give one point per model and device, while a looped model’s accuracy and energy change with every iteration."
+      }
+    },
+    {
+      "work": "nn-Meter / InstMeter 等成本预测器",
+      "approach": "从内核或编译指令预测单次前向的延迟或能量",
+      "limitation": "只对单次前向定价，不覆盖循环模型随迭代变化的准确率",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Background and related work",
+        "quote": "These works price one forward pass of a model on a device, compare models at one setting, or follow a cost that grows with every token."
+      }
+    },
+    {
+      "work": "ML-EXray、DiFR、Ekka 等构建检查",
+      "approach": "将边缘部署的逐层输出与参考比较，或验证云服务与推理引擎",
+      "limitation": "量化构建按设计就偏离参考，因此这类检查无法区分保持准确率与丢失准确率的构建",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "2 Background and related work",
+        "quote": "A quantized build, however, departs from its reference by design, so such a check cannot tell a build that keeps its accuracy from one that has lost it."
+      }
+    },
+    {
+      "work": "TRM、HRM、Ouro 等循环模型工作",
+      "approach": "训练循环模型并报告准确率",
+      "limitation": "没有在边缘设备上测量迭代的成本、每个输入所需迭代数或设备计算是否正确",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 3,
+        "section": "2 Background and related work",
+        "quote": "None of them measures, on edge devices, what a looped model’s iterations cost, how many each input needs, or whether the device computes them correctly."
+      }
+    },
+    {
+      "work": "Jim et al. 与 Kolawole et al. 的压缩损伤检查",
+      "approach": "在仿真中用最终隐藏状态的余弦相似度作为压缩损伤的无标签信号",
+      "limitation": "仅在主机仿真中测量，会漏掉设备上出现的故障",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.26488",
+      "evidence": {
+        "page": 5,
+        "section": "2 Background and related work",
+        "quote": "use the cosine between the final hidden states of a compressed model and an fp32 one as a label-free signal of compression damage, in simulation [28]; we read it after two iterations of a deployed build on the device, and catch faults that host simulation misses (§5.1)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将每个模型导出为单次迭代的计算图，使每次迭代后的隐藏状态可被读取；在47台设备、13种类型上编译出280个构建。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Methodology",
+        "quote": "We export each model as a graph of one iteration, so that the hidden state can be read after every iteration."
+      }
+    },
+    {
+      "point": "定义每次正确答案的能量 E_d(n)=n·e_d/acc(n)，用单次迭代能量 e_d 预测任意迭代次数的运行成本。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 A constant energy per iteration",
+        "quote": "The energy of a single iteration is enough to price every run on a device."
+      }
+    },
+    {
+      "point": "用单次迭代的时长结合主机准确率曲线，读出设备在任意延迟预算内的准确率。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Accuracy within a latency budget",
+        "quote": "The host’s curve and the time of a single iteration are enough to give a device’s accuracy within any budget."
+      }
+    },
+    {
+      "point": "在设备上运行两次迭代，将隐藏状态与主机 fp32 运行比较余弦相似度，低于按工具链设定的阈值即判为损坏构建。",
+      "evidence": {
+        "page": 10,
+        "section": "5.3 A check in two iterations",
+        "quote": "The hidden state after two iterations is enough to sep- arate every broken build from every correct one."
+      }
+    },
+    {
+      "point": "对未通过检查的构建，在其运行结束后追加少量更高精度迭代以恢复准确率。",
+      "evidence": {
+        "page": 11,
+        "section": "5.4 Repair on the device",
+        "quote": "Running a few more iterations at higher precision then restores a broken build."
+      }
+    },
+    {
+      "point": "提出 FirstLight 流程：主机上运行一次 fp32 模型，每台设备运行两次迭代完成检查与计时，失败构建用高精度迭代修复。",
+      "evidence": {
+        "page": 11,
+        "section": "6 FirstLight: measure once, check every device",
+        "quote": "Intelligence per Iteration: Auditing the Inference Cost of Looped Models on Edge Devices host, once per model accuracy after every iteration 71% state after iteration 2 º fp32 24 iterations in 100 ms 2 each device, each build cost per correct answer 7time p cosine 0.44: repair º º W energy hidden state ✓cosine 0.99: deploy threshold 0.82 Figure 9: FirstLight runs the model once on the host and two iterations on each device, and reads the rest off the host’s run."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "单次迭代能量预测运行成本的中位误差至多8%，而 FLOP 估计最多低估97倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "(2) Next, we show that the energy of a single iteration is enough to price a looped model on a device, with a median error of at most 8%, where FLOP estimates miss by up to 97×."
+      }
+    },
+    {
+      "point": "两次迭代后的隐藏状态检查在留出构建上无漏报、无误报，且不需要标签。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "(4) We then show that the hidden state after two itera- tions is enough to reveal these faults without labels, with no miss and no false alarm on 72 held-out phone builds and on a held-out GPU (§5.3)."
+      }
+    },
+    {
+      "point": "停机（halting）相对以测试标签选出的最佳固定迭代数，可将每次正确答案的能量最多降低2.3倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Halting cuts the energy per correct answer by up to 2.3× against the best fixed iteration count, chosen with the test labels (§3, §4)."
+      }
+    },
+    {
+      "point": "修复可将损坏构建从0%恢复到主机88%的准确率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "(5) Finally, we propose FirstLight, which checks a build on each device in two iterations per input, under 1 s even on a Raspberry Pi 4, prices it from the energy of a single iteration, and restores a broken build from 0% to the host’s 88% (§5.4, §6)."
+      }
+    },
+    {
+      "point": "FirstLight 在每台设备上仅需两次迭代即可完成检查，即使在 Raspberry Pi 4 上也低于1秒。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "(5) Finally, we propose FirstLight, which checks a build on each device in two iterations per input, under 1 s even on a Raspberry Pi 4, prices it from the energy of a single iteration, and restores a broken build from 0% to the host’s 88% (§5.4, §6)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "7个循环模型（TRM 系列、HRM、DeepThinking、MDEQ-Small、Ouro-1.4B）在47台设备、13种类型上编译出280个构建。",
+      "result": "同一权重在不同设备上表现差异显著，单次 Sudoku-MLP 迭代耗时0.5至378毫秒。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 2",
+        "quote": "Busoye, and Virginia Smith Table 2: The same weights run on 47 devices of 13 types, where one Sudoku-MLP iteration takes 0.5 to 378 ms."
+      }
+    },
+    {
+      "setting": "用单次迭代能量预测 Jetson AGX、Jetson Nano、L40S 上3至96次迭代的运行成本。",
+      "result": "Jetson AGX 中位误差0.5%，任意设备至多8%；FLOP 估计最多低估97倍。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 A constant energy per iteration",
+        "quote": "The median prediction error is 0.5% on the Jetson AGX and at most 8% on any device."
+      }
+    },
+    {
+      "setting": "在 Qualcomm 设备上记录每次迭代后的准确率，验证延迟预算内的准确率预测。",
+      "result": "正确的量化构建与主机 fp32 的准确率平均相差3.1个百分点。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Accuracy within a latency budget",
+        "quote": "Quantized builds that are correct against the host fp32 run differ from its accuracy by 3.1 percentage points on average over iterations."
+      }
+    },
+    {
+      "setting": "在 Jetson AGX 等设备上比较停机与以测试标签选出的最佳固定迭代数。",
+      "result": "Sudoku-MLP 在 Jetson AGX 上节省2.1倍，跨设备约2倍；HRM 在 Jetson Nano 上无节省，在 L40S 上节省1.6倍。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Savings from halting",
+        "quote": "On the Jetson AGX, Sudoku-MLP halts after about half as many iterations, on average, as the fixed count needs, and its saving, 2.1×, equals the ratio of the two counts, as Equation 2 predicts at equal accuracy."
+      }
+    },
+    {
+      "setting": "检查 QNN、TensorRT、ONNX Runtime 编译的280个构建。",
+      "result": "94个构建运行无错误但计算错误答案；标准 w8a8 Maze 构建在13台 Snapdragon 设备中的10台上损坏。",
+      "evidence": {
+        "page": 9,
+        "section": "5.1 Builds that fail without an error",
+        "quote": "5.2 Why the error shows within two iterations 5.1 Builds that fail without an error 94 of the 280 builds run without error yet compute wrong answers."
+      }
+    },
+    {
+      "setting": "在72个留出手机构建和 A100 的16个构建上测试两次迭代隐藏状态检查。",
+      "result": "检出全部63个损坏构建，未误报任何正确构建；输出一致性检查漏掉13个。",
+      "evidence": {
+        "page": 10,
+        "section": "Table 3",
+        "quote": "Busoye, and Virginia Smith Jetson AGX Galaxy S25 w8a8, 16-bit RoPE INT8 100 host, 88% Table 3: On builds it never saw, the hidden state after two iterations misses none of 63 broken builds, while output agreement misses 13."
+      }
+    },
+    {
+      "setting": "在 Galaxy S25 和 Jetson AGX 上对损坏构建追加高精度迭代进行修复。",
+      "result": "S25 上 w8a8 Maze 构建追加5次 fp32 迭代达到主机88%；Jetson AGX 上 INT8 Maze 构建修复后达92%，高于 fp16 构建的88%。",
+      "evidence": {
+        "page": 11,
+        "section": "5.4 Repair on the device",
+        "quote": "On the Jetson AGX, repair takes an INT8 Maze build that solves no mazes to 92%, above the 88% that the fp16 build reaches at any iteration count we ran, and to 84% after only 6 fp16 iterations."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "当状态随步骤增长（如语言模型的搜索与智能体循环）时，公式需要以每步成本替代 e_d；若每个输入有固定成本（如编码提示），还需加入该项。",
+      "evidence": {
+        "page": 12,
+        "section": "7 Discussion and conclusion",
+        "quote": "Where the state grows, as in the search and agent loops that language models run on devices [23, 61], the equation needs a cost per step in place of 𝑒𝑑."
+      }
+    },
+    {
+      "point": "两次迭代检查是否能揭示损坏的扩散模型构建仍属未解问题。",
+      "evidence": {
+        "page": 12,
+        "section": "7 Discussion and conclusion",
+        "quote": "For the check, whether two steps reveal broken diffusion builds remains open."
+      }
+    },
+    {
+      "point": "修复仅在低精度构建更快且能自行停机时才在能量上划算，否则应部署更高精度构建。",
+      "evidence": {
+        "page": 11,
+        "section": "6 FirstLight: measure once, check every device",
+        "quote": "Repair therefore pays off in energy where the low-precision build is faster and halts on its own."
+      }
+    },
+    {
+      "point": "能量测量仅在 Jetson Nano、Jetson AGX 和 L40S 上进行，且测量结果仅适用于其功率模式与负载。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Methodology",
+        "quote": "We measure energy on the Jetson Nano, the Jetson AGX and the L40S, from their power sensors and, on the L40S, NVIDIA’s management library, with clocks fixed in the power mode under test."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：能量预测与检查结论主要基于7个模型和47台设备，未覆盖更大规模或更多架构的循环模型。",
+    "Wiki 推断：检查阈值需按工具链在已知准确率的构建上设定，新工具链或新精度可能需要重新标定。",
+    "Wiki 推断：对循环语言模型仅验证了单次循环能量恒定（Ouro-1.4B 在 Jetson AGX 上），完整答案的定价与构建检查尚未验证。"
+  ],
+  "concepts": [
+    "looped models",
+    "energy per correct answer",
+    "intelligence per iteration",
+    "silent faults",
+    "hidden-state check",
+    "FirstLight"
+  ],
+  "research_questions": [
+    "循环模型在边缘设备上每次迭代的成本、所需迭代次数和计算正确性如何被测量？",
+    "单次迭代的能量与时长能否预测任意迭代次数的运行成本和延迟预算内的准确率？",
+    "能否在无标签条件下检测并修复设备上静默计算错误的构建？"
+  ],
+  "study_questions": [
+    "为什么参数量和 FLOPs 无法刻画循环模型的推理成本？",
+    "单次迭代能量预测运行成本的公式 E_d(n)=n·e_d/acc(n) 依赖哪些假设？",
+    "两次迭代后的隐藏状态为何能区分损坏构建与正确构建，而输出一致性检查不能？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致，无需修正。",
+    "其余事实性内容均可在原文中找到对应证据，未发现需要删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

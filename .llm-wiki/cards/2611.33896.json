@@ -1,0 +1,269 @@
+{
+  "institutions": [
+    "EPFL",
+    "University of Maryland",
+    "KAIST"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ayhan Suleymanzade",
+      "institutions": [
+        "EPFL"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sean McLeish",
+      "institutions": [
+        "EPFL",
+        "University of Maryland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sehoon Kim",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jinwoo Kim",
+      "institutions": [
+        "KAIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Antoine Bosselut",
+      "institutions": [
+        "EPFL"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Floodgates 通过 LoRA 让循环语言模型的一次浅层循环并行起草多个掩码 token，并读取验证阶段产生的最终循环前缀缓存，在七个循环模型上实现最高 7.5 倍的无损自推测解码加速。",
+  "research_problem": {
+    "text": "自回归解码逐 token 串行生成存在速度瓶颈；现有推测解码的起草器通常只使用模型部分参数，难以利用全部知识，而循环模型已有的自推测方法要么每次循环只起草一个 token，要么需要大量循环才能获得可接受率，且依赖深度流水线导致多请求服务时需维护多份前缀缓存。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Yet, existing methods either draft a single token per loop (Cho et al., 2026; Ha and Kim, 2026) or attain good acceptance rate only when the model runs many loops (Li et al., 2026)."
+    }
+  },
+  "related_work": [
+    {
+      "work": "LoopSpec / WaveFront",
+      "approach": "利用循环模型早期循环的预测作为下一 token 的草稿，并采用流水线式推测执行。",
+      "limitation": "模型只被训练预测紧邻的下一 token，因此每次循环最多起草一个 token；且后一 token 在前一 token 完成全部循环前就开始，需要为每个循环深度保存独立的 KV 缓存。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.17184",
+      "evidence": {
+        "page": 12,
+        "section": "5 Related work",
+        "quote": "Because the model has only been trained to predict the immediate next token, this yields at most one draft token per loop, and because later tokens start their loops before earlier tokens finish, it requires storing a separate key-value cache for every loop depth."
+      }
+    },
+    {
+      "work": "DAS / DAS-Wave",
+      "approach": "让浅层循环读取最终循环前缀缓存；DAS 逐 token 起草，DAS-Wave 在多轮浅层循环中细化一个草稿窗口。",
+      "limitation": "循环未被训练做前瞻预测，DAS 一次只起草一个 token，DAS-Wave 需要多轮细化，只在循环数很多的模型上才有收益。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.34538",
+      "evidence": {
+        "page": 12,
+        "section": "5 Related work",
+        "quote": "DAS and DAS-Wave instead let shallow passes attend to the final-loop prefix cache (Li et al., 2026), but because the loop is not trained to look ahead, DAS drafts one token at a time and DAS-Wave refines a window of drafts over many shallow passes, which pays off only on models with many loops."
+      }
+    },
+    {
+      "work": "独立小模型起草器（EAGLE、DFlash）与层跳过自推测（LayerSkip）",
+      "approach": "在稠密模型中使用单独的小网络或目标模型的前若干层作为起草器。",
+      "limitation": "起草器只使用目标模型的一部分参数，限制了验证接受率；在稠密模型上掩码 token 需经过全部层，起草代价接近验证代价。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "5 Related work",
+        "quote": "In both cases, the drafter uses only a fraction of the parameters of the target model, which limits its verification rate."
+      }
+    },
+    {
+      "work": "并行采样器（Geiping et al., 2026）",
+      "approach": "并行更新一个窗口内 token 的隐藏状态，当变化小于阈值时输出 token，无需验证步骤。",
+      "limitation": "不进行验证，会改变模型输出分布，因此不是无损的。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.14961",
+      "evidence": {
+        "page": 12,
+        "section": "5 Related work",
+        "quote": "(2026) decodes multiple tokens in parallel without a verification step, which changes the outputs of the model and thus is not lossless."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在最新 token 后追加 k 个可学习的掩码向量作为槽位，让共享块 fθ 只运行一次循环，并行处理所有槽位并读取最终循环前缀缓存 c<t_R，再用输出头读出各槽位的草稿分布。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Floodgates",
+        "quote": "To draft k tokens in a single loop iteration, we append k mask tokens after xt by repeating m, forming k + 1 positions that we call slots, and run the shared block fθ once over all slots in parallel while attending to the deep prefix cache c<t R ."
+      }
+    },
+    {
+      "point": "仅训练低秩适配器 ϕ 和掩码向量 m，基础模型权重 θ 与输出头 g 冻结，因此验证器不变、解码保持无损；训练目标是对 j 步之后的 token 施加交叉熵，权重按位置指数衰减。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Floodgates",
+        "quote": "We parameterize the drafter with low-rank adapters ϕ (Hu et al., 2022) that are active only at the slots (Samragh et al., 2025), keeping the base model weights θ and output head g frozen."
+      }
+    },
+    {
+      "point": "弹性起草：在循环数多的模型上，用预训练循环对草稿窗口做 E 次额外细化，无需额外训练，以在起草代价与接受率之间权衡。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Floodgates",
+        "quote": "These passes do not use the adapters ϕ and therefore require no extra training."
+      }
+    },
+    {
+      "point": "并发服务时不做深度流水线，所有草稿槽位只读取一次最终循环前缀缓存；并根据草稿置信度自适应选择验证预算 M*，以最大化期望吞吐。",
+      "evidence": {
+        "page": 5,
+        "section": "3 Floodgates",
+        "quote": "All drafted slots of a sequence attend only to the deep prefix cache c<t R , reading the keys and values of past tokens once per step for the entire draft block."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在贪心解码下，Floodgates 在全部七个模型和五个基准上都是最快的无损解码方法，最高达 7.5 倍加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Table 1 Floodgates is the fastest lossless method on every model and task under greedy decoding, and in 16 of 24 settings under sampling."
+      }
+    },
+    {
+      "point": "单次循环起草比独立小网络（EAGLE、DFlash）或非循环模型前若干层起草获得更大加速，说明使用模型全部参数起草的价值。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2",
+        "quote": "Depth GSM8K MATH-500 Separate, 1 layer 56M 1% 2.55 (2.9) 2.85 (2.9) Separate, 4 layers 210M 4% 3.70 (4.5) 4.09 (4.4) Separate, DFlash 278M 5% 4.32 (5.1) 4.05 (4.6) Floodgates 61M 25% 5.48 (7.6) 5.54 (7.0) First, on Ouro 1.4B (Table 3), a single loop of Flood- gates runs 25% of the layers of a decoding step, yet its higher acceptance (7.0–7.6 tokens per step) yields a 5.5× speedup on both GSM8K and MATH- 500."
+      }
+    },
+    {
+      "point": "读取最终循环前缀缓存相比读取第一循环缓存可带来最高 1.3 倍的额外加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "We also show that deep prefix cache accelerates decoding up to 1.3× (Section 4.2), and that elastic drafting maximizes acceleration by optimizing the cost-acceptance tradeoff across verifiers of varying depths (Section 4.3)."
+      }
+    },
+    {
+      "point": "在最大批量的高吞吐服务中，系统吞吐最高达到最强基线的 1.9 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "At the largest batch size that fits in memory, it reaches up to 1.9× the throughput of the strongest baseline method (Section 4.4)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "七个循环模型（Ouro 1.4B/2.6B 及其 Thinking 变体、Recurrent Llama 3.2、Recurrent TinyLlama、Huginn 3.5B），五个基准（GSM8K、MATH-500、HumanEval+、MBPP+、BBH），A100 单卡、批大小 1，对比 LoopSpec、WaveFront、DAS、DAS-Wave、Jacobi 解码、PLD。",
+      "result": "贪心解码下全部模型与任务最快；采样解码下 24 个设置中 16 个最快；4 循环 Ouro 模型单次循环即可接受 4.6–9.0 个 token/步，32 循环模型用 24 次弹性细化接受 19–29 个 token/步。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1",
+        "quote": "Under greedy decoding, Floodgates is the fastest lossless method on every model and task, with the largest margin on the shallow, 4-loop Ouro models (Ouro 1.4B and Ouro 2.6B)."
+      }
+    },
+    {
+      "setting": "受控对比：Ouro 1.4B 上对比独立起草器（1 层、4 层 EAGLE 式、DFlash）；Recurrent Llama 3.2 对比 Llama 3.2 1B 与 LayerSkip Llama 3.2 1B 的前 1–16 层起草。",
+      "result": "Floodgates 单次循环在 GSM8K/MATH-500 上达 5.5 倍，优于 DFlash 的 4.3/4.1 倍；非循环模型起草器最高 3.5–4.3 倍，而 Recurrent Llama 3.2 单次循环达 4.9/5.8 倍。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2",
+        "quote": "Even so, the non-looped drafters peak at 3.5–4.3× with half or all 16 layers, whereas a single loop of Recurrent Llama 3.2 reaches 4.9× and 5.8× while running just 7% of the layers of a decoding step."
+      }
+    },
+    {
+      "setting": "验证器深度从 4 到 64 循环变化，比较不同弹性预算 E 与基线。",
+      "result": "4–16 循环时单次起草（E=0）最快；32 和 64 循环时 16–24 次弹性细化最优，Recurrent Llama 3.2 加速达 5.2 倍和 7.4 倍，Huginn 3.5B 达 4.6 倍和 6.9 倍。",
+      "evidence": {
+        "page": 10,
+        "section": "4.3",
+        "quote": "At 32 and 64 loops, adding elastic passes raises the speedup to 5.2× and 7.4× on Recurrent Llama 3.2 and to 4.6× and 6.9× on Huginn 3.5B."
+      }
+    },
+    {
+      "setting": "连续批处理服务，批大小至显存上限，覆盖 Ouro 1.4B/2.6B、Recurrent Llama 3.2 与 Ouro 1.4B Thinking。",
+      "result": "Ouro 模型在所有批大小下系统吞吐最高，最大批量时分别为纯解码的 2.1 倍和 2.7 倍；Recurrent Llama 3.2 在批大小 64 以内领先，最大批量时 DAS 略优（1.75 倍 vs 1.65 倍）。",
+      "evidence": {
+        "page": 11,
+        "section": "4.4",
+        "quote": "On Recurrent Llama 3.2, Floodgates leads up to batch size 64, while DAS slightly leads at the two largest batch sizes (1.75× vs. 1.65× at batch size 128)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "采样解码下并非所有设置都最快：在 Recurrent TinyLlama 和 Recurrent Llama 3.2 的四个任务上 LoopSpec 更快。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1",
+        "quote": "Nevertheless, in Table 1, Floodgates remains the fastest lossless method across all five benchmarks on Ouro 1.4B (2.8–4.5×), Ouro 2.6B (3.2–4.9×), and Huginn 3.5B (3.2–4.7×), as well as on BBH for Recurrent Llama 3.2 (5.1×), while LoopSpec is faster under sampling on Recurrent TinyLlama and four tasks of Recurrent Llama 3.2."
+      }
+    },
+    {
+      "point": "在 Recurrent Llama 3.2 的最大批量服务中，DAS 在最大两个批大小上略优于 Floodgates。",
+      "evidence": {
+        "page": 11,
+        "section": "4.4",
+        "quote": "while DAS slightly leads at the two largest batch sizes (1.75× vs. 1.65× at batch size 128)."
+      }
+    },
+    {
+      "point": "弹性起草预算 E 是唯一的推理超参数，需在留出问题上按模型选择；在 Huginn 3.5B 的 GSM8K 和 MATH-500 上 E=0 反而更快。",
+      "evidence": {
+        "page": 20,
+        "section": "B.1",
+        "quote": "elastic drafting The elastic drafting budget E is the only inference hyperparameter of Floodgates."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在单张 A100-80GB 上以 bfloat16 进行，未报告其他硬件或量化设置下的加速表现。",
+    "Wiki 推断：评估基准限于数学、代码与通用推理五类任务，未覆盖长文本生成或开放域对话等场景。",
+    "Wiki 推断：每个模型需单独训练 31M–121M 参数的 LoRA 起草器（4–15 小时），并非完全免训练。"
+  ],
+  "concepts": [
+    "looped language models",
+    "self-speculative decoding",
+    "multi-token prediction",
+    "deep prefix cache",
+    "LoRA",
+    "elastic drafting"
+  ],
+  "research_questions": [
+    "Floodgates 能否在不同循环模型与解码模式下加速循环解码？",
+    "全深度监督与深前缀缓存条件如何促成多 token 起草？",
+    "弹性起草能否随验证器深度自适应以最大化性能？",
+    "解码收益能否在高吞吐批量服务中保持？"
+  ],
+  "study_questions": [
+    "为什么循环模型的一次浅层循环可以作为多 token 起草器，而稠密模型的浅层不行？",
+    "深前缀缓存 c<t_R 与第一循环缓存 c<t_1 在训练前后分别对起草准确率有何影响？",
+    "弹性起草预算 E 与验证器深度 R 之间的代价-接受率权衡如何决定最优设置？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Ayhan Suleymanzade 与 Antoine Bosselut 为 EPFL；Sean McLeish 为 EPFL 与 University of Maryland；Sehoon Kim 与 Jinwoo Kim 为 KAIST），无需修改。",
+    "其余事实性内容（方法、实验设置与结果、作者局限、wiki 推断）均可在原文中找到对应证据，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

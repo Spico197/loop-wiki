@@ -1,0 +1,298 @@
+{
+  "institutions": [
+    "University of Wisconsin-Madison",
+    "Microsoft"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Hui Chen",
+      "institutions": [
+        "University of Wisconsin-Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Joshua Elsdon",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Can Goksen",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出偏好写回（preference write-back）：用冻结的循环语言模型在更深循环深度下生成的贪心续写作为监督，仅通过一次循环前向更新共享循环核心，从而把深度诱导的预测偏好内化到可复用的循环算子中，并在六个数学推理基准上超过数据匹配的非循环对照。",
+  "research_problem": {
+    "text": "循环语言模型通过重复应用同一共享块增加每 token 计算量，但权重共享本身并不保证模型学会利用额外深度；已有工作多关注循环架构与深度训练策略，尚未回答额外循环究竟改变了预测分布的什么，以及这些深度诱导的行为能否反过来指导共享循环算子的进一步学习。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "arXiv:2611.33468v1 [cs.CL] 24 Nov 2026 These gains, however, do not follow from weight sharing alone."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers / ALBERT 等跨深度权重共享模型",
+      "approach": "通过跨层共享参数实现深度复用，并在此基础上发展循环 Transformer 与循环深度语言模型。",
+      "limitation": "原文指出这些工作主要解决如何获得额外深度，但额外深度带来的收益并非仅由权重共享自动产生，模型仍需学会跨多次循环使用深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Although reapplying a shared block makes additional depth available, the model must learn to use it across repeated passes."
+      }
+    },
+    {
+      "work": "循环深度语言模型的预训练与改造（Geiping et al., 2025; McLeish et al., 2026; Koishekenov et al., 2025）",
+      "approach": "大规模预训练循环深度模型，或将预训练模型改造为循环形式，并通过循环中期训练与深度课程适配不同执行深度。",
+      "limitation": "原文认为这些结果不能确定额外循环在改造后的预训练语言模型中扮演的角色：深度带来的提升可能来自新的中间计算、对已形成预测状态的细化，或二者兼有。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "But these results do not determine the role of additional passes in pretrained language models retrofitted with recurrence (Bae et al., 2025a; McLeish et al., 2026; Koishekenov et al., 2025): improvements with depth may reflect new intermediate computation, refinement of an already-formed predictive state, or a combination of the two."
+      }
+    },
+    {
+      "work": "序列级知识蒸馏与自蒸馏（Kim and Rush, 2016; Zhang et al., 2026）",
+      "approach": "使用模型自身预测或生成序列作为监督信号，部分方法对生成结果做正确性或一致性过滤。",
+      "limitation": "原文指出这些方法通常需要过滤或额外正确性信号；本文则利用更深循环执行本身产生的偏好变化作为无需参考答案与过滤的监督。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "Here, deeper recurrent execution itself produces these preference changes, suggesting that the resulting behavior could guide further learning of the shared recurrent operator without an additional correctness signal."
+      }
+    },
+    {
+      "work": "隐式模型与截断反向传播（Bai et al., 2019; Geiping et al., 2025）",
+      "approach": "通过隐式/近似梯度或截断反向传播，在部分循环计算上训练权重共享的迭代模型。",
+      "limitation": "原文指出这些方法通常把学习所用的前向深度与生成监督、推理所用的深度混在一起；本文显式分离教师深度、训练深度与推理深度，并显示单次循环学习优于全深度学习。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 10,
+        "section": "Related Work",
+        "quote": "Preference write-back separates the forward depth used for learning from the depths used to generate supervision and to run inference."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将 OLMo-2-1B 改造为 prelude（前 7 块）、共享循环核心 Fθ（中间 4 块）与 coda（后 5 块），并在每次循环中注入输入表示 e，通过循环中期训练与深度课程得到平均深度 4/8/32 的循环模型。",
+      "evidence": {
+        "page": 2,
+        "section": "2.1 Looped language models and repeated computation across depth",
+        "quote": "We assign the first seven Transformer blocks to P, the middle four to Fθ, and the final five to C, following the partition used for this model family (Koishekenov et al., 2025)."
+      }
+    },
+    {
+      "point": "分析发现额外循环主要在首轮已排名靠前的候选 token 之间重新分配概率：平均深度 4 模型中 95.6% 的生成位置 top-1 不变，发生变化时 99.4% 的最终选择已在首轮 top-5 内。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Recurrence-induced preferences as supervision",
+        "quote": "In the mean-depth-4 model, the top-ranked token remains unchanged across four passes at 95.6% of generated positions, even as probability shifts toward the leading token while total top-10 mass changes little."
+      }
+    },
+    {
+      "point": "偏好写回：冻结更新前模型，在教师深度 rT 下对每个提示贪心生成一条完整续写作为目标，不使用参考答案也不做正确性过滤。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Recurrence-induced preferences as supervision",
+        "quote": "Reference answers to the target questions are neither provided during generation nor used to filter trajectories."
+      }
+    },
+    {
+      "point": "仅更新共享循环核心 Fθ，通过训练深度 rL（默认 1 次循环）的 completion-only 下一 token 交叉熵优化，其余参数（含注入投影 Aψ）冻结；更新后的核心在所有推理循环中被复用。",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Writing preferences back into the shared recurrent core",
+        "quote": "Only the shared recurrent core is updated. All remaining model parameters stay fixed."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在平均深度 4 模型上，四遍 GSM8K 准确率从 56.18% 提升到 62.70%，一遍从 40.86% 提升到 48.52%，且更新后模型仍从额外循环中获益（一遍到四遍提升 14.18 点）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Learning from deeper recurrence improves recurrent inference",
+        "quote": "Learning from its own four-pass continuations raises one-pass accuracy to 48.52% and four-pass accuracy to 62.70%."
+      }
+    },
+    {
+      "point": "在目标深度上，更新后的模型在全部六个数学推理基准上超过数据与 token 预算匹配的非循环对照，平均每任务相对增益最高达 46.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "At their target depths, the updated models outperform a non-recurrent control matched for mid-training data and token budget on all six mathematical reasoning benchmarks, with a mean relative gain in accuracy of up to 46.2% across tasks."
+      }
+    },
+    {
+      "point": "在相同学习预算下，偏好写回在 GSM8K 与 GSM1K 四遍推理上取得所测更新中最高的准确率（60.50% 与 51.54%），GSM8K 增益 4.32 点超过最强 KD 替代 DistiLLM-2 的 2.12 点两倍以上。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Learning from deeper recurrence improves recurrent inference",
+        "quote": "Write-back achieves the highest four-pass accuracy on both tasks among the tested updates, at 60.50% and 51.54%."
+      }
+    },
+    {
+      "point": "单遍学习优于全深度学习：在平均深度 4 模型上，用一遍学习四遍目标在四遍推理达到 62.70%，而四遍学习仅 56.86%；且单遍训练更省算力（0.72 对 1.14 GPU 小时，峰值显存少 14%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Learning depth shapes the update to the shared operator",
+        "quote": "On the mean-depth-4 model, learning four-pass targets through one pass reaches 62.70% GSM8K accuracy at four-pass inference, compared with 56.86% after four-pass learning."
+      }
+    },
+    {
+      "point": "一遍学到的更新在后续循环中仍有效：仅在第二至四遍使用更新块可恢复四遍 GSM8K 增益的 97%（62.47% 对 62.70%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Shallow-learned updates remain useful in later recurrence",
+        "quote": "Keeping the original block on pass 1 and using the updated block on passes 2–4 reaches 62.47%, compared with 62.70% when the update is used throughout."
+      }
+    },
+    {
+      "point": "写回后非数学能力整体保持稳定：17 项 OLMES 任务平均分变化小于 0.2 个百分点，最终模型相对非循环对照的平均每任务相对增益为 5.6–7.1%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "3.6 Retention of non-mathematical capabilities",
+        "quote": "After learning from mathematical continuations, this average changes by less than 0.2 percentage points for each model."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "OLMo-2-1B 改造的平均深度 4/8/32 循环模型，与非循环对照（相同数据与 50B 中期训练 token）在六个数学推理基准上比较，贪心解码，深度 1 与平均深度。",
+      "result": "写回前循环模型在平均深度上已超过对照（平均每任务相对增益 26.5–39.9%）；写回后在 18 个模型-基准比较中 15 个提升，最终平均相对增益 34.9–46.2%。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Learning from deeper recurrence improves recurrent inference",
+        "quote": "Across the three models, write-back increases accuracy in 15 of the 18 model–benchmark comparisons at their mean depths, including all six for the mean-depth-4 model."
+      }
+    },
+    {
+      "setting": "在 1,024 道 GSM8K 训练题上，以约 1.575×10^16 FLOPs 的共同预算比较 gold-answer SFT、SSD 自训练、序列 KD、DistiLLM-2、GKD、EOPD 与偏好写回。",
+      "result": "偏好写回在循环检查点上取得最高的四遍 GSM8K（60.50%）与 GSM1K（51.54%）准确率。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Learning from deeper recurrence improves recurrent inference",
+        "quote": "Write-back achieves the highest four-pass accuracy on both tasks among the tested updates, at 60.50% and 51.54%."
+      }
+    },
+    {
+      "setting": "固定教师轨迹与目标，仅改变训练深度（1 对平均深度，以及仅最后一遍反传的 4† 设置）。",
+      "result": "单遍学习在三个平均深度上均优于全深度学习；平均深度 32 模型一遍仅 4.09%，经一遍学习后 32 遍从 57.01% 升至 62.09%。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Learning depth shapes the update to the shared operator",
+        "quote": "The mean-depth-32 checkpoint scores only 4.09% on GSM8K after one pass, yet learning through that pass raises its 32-pass accuracy from 57.01% to 62.09%."
+      }
+    },
+    {
+      "setting": "在四遍推理中逐遍选择使用原始或自蒸馏共享块（共四种模式），其余参数固定。",
+      "result": "仅第一遍使用更新块为 56.25%（几乎无变化），仅第二至四遍使用为 62.47%，全用为 62.70%。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Shallow-learned updates remain useful in later recurrence",
+        "quote": "Using the updated block only on the first pass gives 56.25% GSM8K accuracy, close to the original model’s 56.18%."
+      }
+    },
+    {
+      "setting": "比较有/无输入注入的匹配平均深度 4 模型，在各自或注入模型的四遍轨迹上做一遍或四遍学习。",
+      "result": "有注入时一遍学习优于四遍学习（GSM8K 高 5.84 点）；无注入时四遍学习在 GSM8K 相当（54.81% 对 54.74%）且在 GSM1K、SVAMP 更高，说明优势依赖循环配方。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4 Recurrent recipes shape subsequent learning",
+        "quote": "Without injection, four-pass learning gives comparable GSM8K accuracy (54.81% versus 54.74%) and higher accuracy on GSM1K (47.63% versus 46.39%) and SVAMP (59.60% versus 56.80%)."
+      }
+    },
+    {
+      "setting": "在五个公开循环检查点（Retro-OLMo、Retro-LLaMA、Huginn 3.5B、LoopUS、Ouro）上用 1,024 道 GSM8K 题做一遍写回。",
+      "result": "四个带固定输入注入的模型在更深推理设置下两项任务均提升；Ouro 在四遍推理上略有下降（GSM8K −3.1%）。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4 Recurrent recipes shape subsequent learning",
+        "quote": "Together with our model and the 3.5B Huginn (Geiping et al., 2025), all four tested models with fixed input injection improve on both tasks at their deeper inference settings."
+      }
+    },
+    {
+      "setting": "17 项 OLMES 非数学任务（知识、考试、常识、科学 QA、阅读、开放 QA），在平均深度评估。",
+      "result": "三个循环检查点写回前 17 项平均 56.58–56.90%，对照 53.94%；写回后变化小于 0.2 点，最终相对增益 5.6–7.1%。",
+      "evidence": {
+        "page": 10,
+        "section": "3.6 Retention of non-mathematical capabilities",
+        "quote": "At their mean depths, the three looped checkpoints score 56.58–56.90% on the 17-task average, compared with 53.94% for the non-looped control."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "单遍学习相对全深度学习的优势依赖循环配方：在无输入注入的匹配模型中该优势消失，四遍学习在 GSM1K 与 SVAMP 上反而更高。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "This advantage disappears in the matched model without injection."
+      }
+    },
+    {
+      "point": "写回并非对所有模型都提升更深推理：Ouro 在四遍推理上 GSM8K 下降 3.1%、GSM1K 下降 3.5%。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4 Recurrent recipes shape subsequent learning",
+        "quote": "Ouro (Zhu et al., 2025), which does not repeatedly inject a fixed input representation, gains 12.51 and 11.04 points at one pass on GSM8K and GSM1K, respectively, with lower four-pass accuracy on both tasks."
+      }
+    },
+    {
+      "point": "写回后部分任务在平均深度上出现小幅下降（如平均深度 8 的 SVAMP −1.2%、平均深度 32 的 SVAMP −3.0%），并非所有基准一致提升。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 4",
+        "quote": "Teacher Training Depth 1 Depth m Depth 1 Depth m Depth 1 Depth m gain Mean depth 4 – – 40.86 56.18 36.93 51.12 52.40 63.30 – + Self-distillation 4 1 48.52 62.70 (+11.6%) 44.65 54.36 (+6.3%) 56.40 64.70 (+2.2%) +6.7% 4 4 37.83 56.86 (+1.2%) 37.18 51.04 (−0.2%) 52.00 62.20 (−1.7%) −0.2% 4 4† 37.53 56.63 (+0.8%) 35.44 49.96 (−2.3%) 51.50 61.30 (−3.2%) −1.5% Mean depth 8 – – 22.59 56.33 20.50 52.53 39.90 66.00 – + Self-distillation 8 1 37.38 62.85 (+11.6%) 32.37 56.02 (+6.6%) 43.60 65.20 (−1.2%) +5.7% 8 8 22.59 58.68 (+4.2%) 19.67 51.87 (−1.3%) 39.90 65.70 (−0.5%) +0.8% Mean depth 32 – – 4.09 57.0"
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅基于 OLMo-2-1B 规模的模型与数学推理基准，未在更大规模模型或其他推理领域验证写回效果。",
+    "Wiki 推断：教师轨迹由贪心解码生成且不做正确性过滤，写回效果可能依赖模型自身深度执行已具备一定质量；原文未明确说明在更弱基线上是否仍有效。",
+    "Wiki 推断：写回仅更新共享循环核心（约 18% 参数），其余参数冻结，因此其收益上限受限于固定 prelude/coda 与注入投影。"
+  ],
+  "concepts": [
+    "looped language model",
+    "recurrent depth",
+    "preference write-back",
+    "self-distillation",
+    "input injection",
+    "weight sharing"
+  ],
+  "research_questions": [
+    "额外循环深度在改造后的预训练语言模型中究竟改变了下一 token 分布的什么？",
+    "模型能否利用自身更深循环执行产生的偏好变化作为监督，而无需参考答案或正确性过滤？",
+    "通过浅层执行学到的共享循环核心更新，能否在后续循环应用中继续发挥作用？"
+  ],
+  "study_questions": [
+    "什么是循环语言模型中的“循环深度”，它与层数有何区别？",
+    "偏好写回中教师深度、训练深度与推理深度分别扮演什么角色，为什么要将它们分离？",
+    "为什么仅在第一遍使用更新后的共享块几乎不带来增益，而仅在第二至四遍使用却能恢复几乎全部增益？"
+  ],
+  "audit_notes": [
+    "card.method[2].evidence 的页码由 3 改为 4：该引文出现在第 4 页 2.2 节末尾，第 3 页无此句。",
+    "card.author_limitations[2].evidence 的页码由 6 改为 7、section 由 Table 1 改为 Table 4：引文“43.60 65.20 (−1.2%)”位于第 7 页 Table 4（平均深度 8 的 SVAMP 行），第 6 页 Table 1 中无此数值。",
+    "作者单位映射经核对与原文第 1 页一致（Hui Chen→University of Wisconsin-Madison，Joshua Elsdon、Can Goksen→Microsoft），未作改动。"
+  ],
+  "audit_issues": []
+}

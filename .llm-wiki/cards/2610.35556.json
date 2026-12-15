@@ -1,0 +1,329 @@
+{
+  "institutions": [
+    "Shanghai Jiao Tong University",
+    "Sun Yat-sen University",
+    "Shanghai Innovation Institute"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Feichen Song",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Boyi Zeng",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yiqin Hao",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shixiang Song",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "He Li",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yizhou Yang",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zitong Wang",
+      "institutions": [
+        "Sun Yat-sen University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yifan Liu",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziwei He",
+      "institutions": [
+        "Shanghai Innovation Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhouhan Lin",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopFold 用轻量预测器提前启动后续循环、再用校正器融合新到的前序循环结果，把循环 Transformer 的递归深度折叠为并行批次，在 1.4B 模型上以更少串行阶段获得更高零样本准确率并降低 46% 解码延迟。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复应用共享骨干增加每 token 计算量，但每个循环依赖前一个循环的输出，因此增加递归深度会线性增加解码延迟；已有并行方案在更大深度下边际收益迅速递减。本文要解决的是：如何在后续循环输入尚未就绪时提前启动它们，同时仍能纳入前序循环的结果。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, each loop depends on the preceding loop, so increasing recurrent depth also increases decoding latency."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Parallel Loop Transformers (PLT)",
+      "approach": "在循环之间将隐藏状态按 token 位置平移，使不同循环深度可并发运行。",
+      "limitation": "位置错配在每个循环持续存在，更大深度下边际精度增益迅速递减。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.24824",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Adding loops initially improves accuracy, but the positional mismatch persists at every loop and the marginal gains quickly diminish at larger depths (Yang et al., 2026)."
+      }
+    },
+    {
+      "work": "Recurrent-depth parallel samplers",
+      "approach": "并行细化多个 token 草稿以加速预训练检查点的解码。",
+      "limitation": "减少草稿更新之间的递归细化步数会以精度换取速度；且依赖本文骨干未使用的逐循环输入注入。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.14961",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Recurrent-depth parallel samplers refine several token drafts in parallel, but reducing the number of recurrent refinement steps between draft updates trades accuracy for faster decoding (Geiping et al., 2025b)."
+      }
+    },
+    {
+      "work": "Classical Parareal 与神经并行校正方法",
+      "approach": "用精细传播器做并行局部求解、用较粗传播器做串行校正，迭代逼近精细传播器的串行解。",
+      "limitation": "目标是恢复串行精细解；LoopFold 改为学习固定阶段的并行计算并直接优化下一 token 预测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Unlike classical Parareal, which iteratively seeks to recover the sequential fine solution, LoopFold learns a fixed-stage parallel computation optimized directly for next-token prediction."
+      }
+    },
+    {
+      "work": "Hidden Decoding",
+      "approach": "将每个 token 扩展为多个嵌入流由骨干一起处理，并保留中间 KV 状态作为上下文。",
+      "limitation": "在本文匹配训练计算与匹配延迟的比较中平均准确率低于 LoopFold。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Hidden Decoding takes a different route, expanding each token into multiple embedding streams that the backbone processes together, while retaining their intermediate KV states as context (Liu et al., 2026)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "调度形式为 1+n+…+n，共 S 个串行阶段、宽度 n，目标深度索引 D=n+S−1；每个阶段把 n 个递归状态沿 batch 维拼接后并行评估。",
+      "evidence": {
+        "page": 3,
+        "section": "3. Method",
+        "quote": "For parallel width 𝑛and total stage count 𝑆, a schedule 1 + 𝑛+ · · · + 𝑛uses one initial backbone evaluation followed by 𝑆−1 stages of 𝑛parallel evaluations."
+      }
+    },
+    {
+      "point": "预测器：用首个循环的状态变化 V1=H1−H0 经共享逐 token 线性映射 Jpred 反复变换并累加，一次性初始化后续 n−1 个更深状态；恒等初始化时退化为线性外推。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Predicting Inputs for Later Loops",
+        "quote": "Predicting Inputs for Later Loops After computing 𝐻1 = F (𝐻0), we use its state change 𝑉1 = 𝐻1 −𝐻0 as an initial increment along recurrent depth."
+      }
+    },
+    {
+      "point": "校正器：并行评估后，按深度顺序用输入估计的变化量经共享线性映射 Jcorr 修正过时的骨干输出，使新到的前序循环信息沿并行输出顺序传播。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Parallel Evaluation and Correction",
+        "quote": "We therefore correct the output according to how much that input estimate has changed."
+      }
+    },
+    {
+      "point": "训练目标：所有组件仅用最终下一 token 预测损失联合训练；预测器与校正器各为 J=I+ΔJ，ΔJ 零初始化，共享于深度与 token 位置，校正器还跨阶段共享。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Training Objective and Computational Cost",
+        "quote": "(4) 𝑡=1 𝐿−1 ∑︁ ℓ𝑡= 𝑊LM RMSNorm( b𝐻𝐷)𝑡, LLM = − All components are trained jointly using only this loss, learning intermediate states for next-token prediction."
+      }
+    },
+    {
+      "point": "计算成本：每 token 共 1+n(S−1) 次骨干评估、S 个串行阶段；两个映射增加 2d² 参数（1.4B 模型为 8.39M）。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Training Objective and Computational Cost",
+        "quote": "The two maps add 2𝑑2 parameters (8.39M at 1.4B) and 𝑆(𝑛−1) token-wise linear-map applications per schedule."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在目标深度 D=9 时仅需 5 个串行阶段而非 9 个，解码延迟比九循环 vanilla 模型低 46%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "At target depth index 𝐷= 9, LoopFold requires only five sequential stages rather than nine, reducing latency by 46%."
+      }
+    },
+    {
+      "point": "1.4B 模型上平均零样本准确率随目标深度从 53.41% 升至 56.38%，D=9 时比 vanilla 高 2.20 个百分点且 PPL 更低。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.4. Quality Across Target Depth Indices",
+        "quote": "At 𝐷= 9, the evaluated LoopFold configuration achieves 2.20 percentage points higher Avg-8 accuracy, lower PPL, and 46% lower decoding latency than the vanilla looped model, while using additional parallel backbone computation."
+      }
+    },
+    {
+      "point": "在匹配训练骨干计算（1.68、2.16 ZFLOPs）与可比解码延迟两种设定下均取得更低 PPL 与更高平均准确率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "At matched training backbone-compute budgets of 1.68 and 2.16 ZFLOPs, and separately at comparable decoding latency, LoopFold achieves lower PPL and higher mean zero-shot accuracy than vanilla looped models."
+      }
+    },
+    {
+      "point": "作者声称递归深度与串行解码深度不必重合：在暂态状态被校正的前提下，额外递归计算可转移到并行维度。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 11,
+        "section": "5. Conclusion",
+        "quote": "These results suggest that recurrent depth and sequential decoding depth need not coincide: additional recurrent computation can be shifted onto the parallel dimension when provisional states are subsequently corrected."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "1.4B LLaMA 风格模型，Pile 30B token，固定串行阶段 S=3/4/5 变化并行宽度 n，测 Pile PPL。",
+      "result": "固定阶段数下增大并行宽度持续改善 PPL，但每增加一条并行通道的收益递减。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Parallel Width at Fixed Stage Count",
+        "quote": "Increasing parallel width at a fixed stage count consistently improves PPL, showing that additional recurrent computation can improve model quality without extending the sequential path."
+      }
+    },
+    {
+      "setting": "匹配训练骨干计算 1.20/1.68/2.16 ZFLOPs，对比 vanilla looped、PLT、Hidden Decoding。",
+      "result": "1.20 ZFLOPs 时 vanilla 领先；1.68 与 2.16 ZFLOPs 时 LoopFold 的 PPL 更低、Avg-8 更高（54.71、55.13 对 54.20、54.18），并在三个预算下均超过 PLT 与 Hidden Decoding。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Quality versus Training Compute and Decoding Latency",
+        "quote": "The vanilla looped model leads at 1.20 ZFLOPs, whereas LoopFold achieves lower PPL and higher mean zero-shot accuracy at 1.68 and 2.16 ZFLOPs."
+      }
+    },
+    {
+      "setting": "可比解码延迟：LoopFold D=5/7/9（1+3+3、1+4+4+4、1+5+5+5+5）对比 3/4/5 循环 vanilla，batch 1，1024 token 提示与续写。",
+      "result": "三组配对均取得更低 PPL 与更高平均准确率，两个更深调度在全部八项任务上均有提升；PLT 与 Hidden Decoding 解码更快但平均准确率更低。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Quality versus Training Compute and Decoding Latency",
+        "quote": "This yields lower PPL and higher mean accuracy in all three pairs, with gains on all eight tasks for the two deeper schedules."
+      }
+    },
+    {
+      "setting": "解码吞吐：batch 1–16，LoopFold 1+3+3（D=5）对比五循环 vanilla。",
+      "result": "batch 1 时吞吐为 vanilla 的 1.65 倍，各 batch 下速度比稳定在约 1.61–1.65 倍。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5. Throughput with Larger Decoding Batches",
+        "quote": "Model 𝐵= 1 𝐵= 2 𝐵= 4 𝐵= 8 𝐵= 16 Vanilla Looped 𝐷= 5 8.14 16.15 31.67 65.31 130.18 LoopFold 𝐷= 5 13.44 26.24 52.26 105.35 209.12 Speed ratio to vanilla looped model 1.65× 1.62× 1.65× 1.61× 1.61× At 𝐵= 1, LoopFold achieves 1.65× the throughput of the five-loop vanilla looped model."
+      }
+    },
+    {
+      "setting": "KV 共享：1.4B 1+2+2+2（D=5），对比无共享、First-KV reuse、Hard overwrite-64。",
+      "result": "First-KV reuse 将 KV 存储从 7× 降至 5×，PPL 略升（7.62→7.68）、延迟略增；Hard overwrite-64 保持 5× 存储并恢复大部分 PPL（7.63）。",
+      "evidence": {
+        "page": 9,
+        "section": "4.6. KV Sharing Across Recurrent Stages",
+        "quote": "Variant Later-stage KV policy KV storage Latency (ms/token) Pile PPL ↓ No KV sharing independent cache 7× 99.89 7.62 First-KV reuse reuse all positions 5× 103.21 7.68 Hard overwrite-64 overwrite most recent 64 5× 104.94 7.63 First-KV reuse reduces KV storage from 7× to 5×, with slightly higher PPL and decoding latency."
+      }
+    },
+    {
+      "setting": "组件消融：410M 模型、25B Pile token、1+4+4+4（D=7），移除预测/校正或固定为恒等映射。",
+      "result": "完整模型 PPL 9.13；无预测 9.29、无校正 9.47；恒等预测 9.21、恒等校正 9.20，说明两个组件及学习映射均有价值，校正贡献更大。",
+      "evidence": {
+        "page": 9,
+        "section": "4.7.1. Component Removal",
+        "quote": "Removing correction has the larger penalty, highlighting the value of incorporating new earlier-loop results into the parallel states."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "LoopFold 以额外骨干计算（更高 FLOPs）换取更少串行深度。",
+      "evidence": {
+        "page": 11,
+        "section": "5. Conclusion",
+        "quote": "LoopFold reduces sequential depth at the cost of additional backbone computation and thus higher FLOPs."
+      }
+    },
+    {
+      "point": "KV 缓存需求增加；KV 共享可缓解但带来质量与/或延迟的适度折衷。",
+      "evidence": {
+        "page": 11,
+        "section": "5. Conclusion",
+        "quote": "It also increases KV-cache requirements; although KV sharing mitigates this overhead, our experiments show a modest trade-off in quality and/or latency."
+      }
+    },
+    {
+      "point": "固定阶段数下并行宽度收益递减。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Parallel Width at Fixed Stage Count",
+        "quote": "However, the gain per added parallel lane decreases as width grows, indicating progressively lower returns from additional parallel computation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 1.4B（30B token）与 410M（25B token）两种规模，更大模型与更长训练下的表现未在原文中给出。",
+    "Wiki 推断：质量评估限于 Pile PPL 与八项零样本任务，未涉及生成式推理或长上下文任务。",
+    "Wiki 推断：延迟与吞吐测量在单 GPU、BF16、关闭张量并行、batch≤16 条件下完成，多卡或更大 batch 的扩展性未验证。",
+    "Wiki 推断：因依赖逐循环输入注入，未与 recurrent-depth parallel samplers 直接比较。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "recurrent depth",
+    "Parallel Loop Transformer",
+    "predictor-corrector",
+    "KV cache sharing",
+    "zero-shot accuracy"
+  ],
+  "research_questions": [
+    "能否在后续循环输入尚未就绪时提前并行启动它们，同时仍纳入前序循环的结果？",
+    "把递归深度折叠为并行批次后，模型质量能否随目标深度继续提升？",
+    "在匹配训练计算或匹配解码延迟的条件下，LoopFold 是否优于 vanilla 循环模型与 PLT？"
+  ],
+  "study_questions": [
+    "LoopFold 的调度 1+n+…+n 中，目标深度 D、串行阶段 S 与并行宽度 n 之间是什么关系？",
+    "预测器与校正器分别解决什么问题？为什么消融中移除校正的损失更大？",
+    "在匹配训练计算、匹配解码延迟、匹配目标深度三种比较设定下，LoopFold 的优势分别体现在哪里？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致，未发现需要修正的映射。",
+    "未发现无法由原文支持的事实性内容，卡片保持原样。"
+  ],
+  "audit_issues": []
+}

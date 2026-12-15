@@ -1,0 +1,312 @@
+{
+  "institutions": [
+    "Purdue University",
+    "Meta AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yucheng Zhang",
+      "institutions": [
+        "Purdue University",
+        "Meta AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuhang Zhou",
+      "institutions": [
+        "Meta AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bo Peng",
+      "institutions": [
+        "Meta AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yifan Wu",
+      "institutions": [
+        "Meta AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhuokai Zhao",
+      "institutions": [
+        "Meta AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Serena Li",
+      "institutions": [
+        "Meta AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bruno Ribeiro",
+      "institutions": [
+        "Purdue University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lizhu Zhang",
+      "institutions": [
+        "Meta AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mingyi Wang",
+      "institutions": [
+        "Meta AI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopDistill 通过为循环语言模型的不同循环深度构造学生感知的改写监督目标，并用最终循环梯度锚定对齐中间循环梯度，在数学推理与代码生成上取得优于七种蒸馏基线的平均成绩。",
+  "research_problem": {
+    "text": "循环语言模型（LoopLM）通过重复应用共享 Transformer 块提升有效深度，但常规蒸馏未显式考虑其循环计算：不同循环深度的读出会产生长度与结构不同的推理轨迹，单一教师轨迹在各循环间监督不均，而只训练最终读出又使中间循环缺乏直接推理监督。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "While knowledge distillation provides a promising way for further enhancing their reasoning capabilities, conventional distillation does not explicitly account for their recurrent computation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "KD（序列级/推理蒸馏）",
+      "approach": "用教师生成的完整推理轨迹对学生做教师强制交叉熵训练。",
+      "limitation": "教师轨迹来自教师分布，与学生自身生成行为不匹配；本文实验显示直接 KD 在 gpt-oss-20B 教师下使五个基准全部低于未蒸馏学生。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Main Results",
+        "quote": "With gpt-oss-20B, KD falls below the unadapted student on all five benchmarks, reducing the average performance from 42.3% to 30.6%."
+      }
+    },
+    {
+      "work": "TRD（Trajectory-Refined Distillation）",
+      "approach": "让教师改写学生 rollout，再沿改写轨迹做 token 级蒸馏。",
+      "limitation": "虽也改写学生 rollout，但不构造循环特定目标，未把轨迹精炼扩展到深度特定监督。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Main Results",
+        "quote": "TRD is the closest baseline: it also refines student rollouts, but it does not construct loop-specific targets."
+      }
+    },
+    {
+      "work": "OPD / FiRe-OPD（在线策略蒸馏）",
+      "approach": "采样学生轨迹并在学生前缀上获取教师反馈，FiRe-OPD 进一步过滤低质量轨迹并重加权 token。",
+      "limitation": "学生 rollout 可能进入错误推理路径，限制后续 token 级教师监督效果；且需在训练中反复生成学生 rollout 与教师反馈，计算开销高。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Knowledge Distillation for LLM Reasoning",
+        "quote": "However, student rollouts may enter erroneous reasoning paths, limiting the effectiveness of subsequent 3"
+      }
+    },
+    {
+      "work": "RELAY / LOTUS / RLTT / Loopie（循环模型推理监督）",
+      "approach": "将显式 CoT 步骤与循环迭代对齐并做逐迭代监督、用 CoT 步骤监督潜在表示，或对循环模型施加强化学习奖励。",
+      "limitation": "这些工作主要关注循环计算下的监督策略，但基本忽略了将更强教师 LLM 蒸馏到预训练 LoopLM 时，教师与学生推理分布的不匹配会随学生循环深度而变化这一关键挑战。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "While recent studies have investigated supervision strategies that account for recurrent computation (Bae et al., 2025; Yu et al., 2026; Fan et al., 2026; Williams & Tureci, 2026), they largely overlook a key challenge in distilling a stronger teacher LLM into a pretrained LoopLM: the mismatch between teacher and student reasoning distributions can vary across the student’s recurrent loops."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "深度特定学生 rollout：对每个训练问题和选定循环深度 r，固定学生读出深度 r 生成原始轨迹，以刻画学生在不同循环深度下的推理行为差异。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Depth-Specific Student-Aware Trajectory Rewriting",
+        "quote": "For each problem x and selected recurrent depth r ∈R, we generate a raw student rollout ˆy(r) by fixing the exit depth to r for every generated token: ˆy(r) ∼P (r) θ (· | x), r ∈R, (3) where P (r) θ is the autoregressive distribution over complete trajectories induced by the depth-r next-token distribution p(r) θ defined in Equation (2)."
+      }
+    },
+    {
+      "point": "前缀续写式轨迹改写：保留学生 rollout 的前 ρ 比例前缀，由教师结合原解与问题续写并纠正错误，得到学生兼容的候选轨迹。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Depth-Specific Student-Aware Trajectory Rewriting",
+        "quote": "To construct supervision targets compatible with the student’s reasoning behavior, we adopt a prefix-continuation strategy."
+      }
+    },
+    {
+      "point": "轨迹验证：用任务验证器检查答案正确性与完整性，并用 LCoT2Tree 提取推理画像，约束候选轨迹的长度比与分支比以匹配学生行为；不通过则退回教师轨迹。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 Trajectory Verification",
+        "quote": "3.4 Trajectory Verification We verify each candidate trajectory based on both solution quality and compatibility with the student’s reasoning behavior at the corresponding recurrent depth."
+      }
+    },
+    {
+      "point": "多循环监督：对每个选定深度 r 用其对应的改写轨迹做教师强制下一 token 损失，直接监督中间与最终循环读出。",
+      "evidence": {
+        "page": 6,
+        "section": "3.5 Multi-Loop Supervision",
+        "quote": "In LoopDistill, we supervise selected recurrent depths R ⊆{1, ."
+      }
+    },
+    {
+      "point": "最终循环锚定梯度对齐：以最终循环梯度为锚，当中间循环梯度与锚的余弦相似度低于阈值 τr 时按闭式系数 αr 调整，再按权重聚合各深度梯度后更新共享参数。",
+      "evidence": {
+        "page": 6,
+        "section": "3.5 Multi-Loop Supervision",
+        "quote": "We therefore introduce final-loop-anchored gradient alignment, which selectively adjusts intermediate-loop gradients with respect to the final-loop gradient."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在两个教师下均取得最高平均分：Qwen3-30B-A3B 教师下平均 63.0%，比最强基线 TRD（50.3%）高 12.7 个百分点，并在五个基准上全部第一；gpt-oss-20B 教师下平均 46.0%，比最强基线 AdaKD（42.5%）高 3.5 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Main Results",
+        "quote": "With Qwen3-30B-A3B, its average of 63.0% exceeds the strongest baseline, TRD (50.3%), by 12.7 percentage points, and it ranks first on all five benchmarks, with the largest margin of 14.4 points on AIME26."
+      }
+    },
+    {
+      "point": "逆转直接 KD 的负迁移：gpt-oss-20B 教师下直接 KD 平均仅 30.6%，LoopDistill 提升到 46.0%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Main Results",
+        "quote": "In particular, with gpt-oss-20B, LoopDistill reverses the negative transfer observed with direct KD, improving the average performance from 30.6% to 46.0%."
+      }
+    },
+    {
+      "point": "离线构造目标，相比 OPD 少用 47.6% GPU 小时（82.7 vs. 157.8）且性能更强；相比三倍生成预算的 KD 少用 9.1% 生成 token 而平均 AIME 准确率高 20.0 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Computational Cost and Efficiency",
+        "quote": "Compared with OPD, LoopDistill achieves stronger performance while using 47.6% fewer GPU hours (82.7 vs."
+      }
+    },
+    {
+      "point": "深度特定目标分配优于共享或交换目标：Qwen3-30B-A3B 教师下平均 AIME 58.9%，Shared 为 50.0%，Swap 为 50.4%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 17,
+        "section": "D.1 Additional Ablations on Depth-Specific Supervision",
+        "quote": "With Qwen3-30B-A3B, LoopDistill achieves 58.9%, compared with 50.0% for Shared and 50.4% for Swap."
+      }
+    },
+    {
+      "point": "中间循环也受益：Qwen3-30B-A3B 教师下 loop-3 平均 AIME 准确率从常规 KD 的 35.9% 提升到 44.1%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.4 Ablation Study",
+        "quote": "As shown in Table 13 in Appendix D.1, with Qwen3-30B-A3B as the teacher, LoopDistill improves loop-3 average AIME accuracy from 35.9% to 44.1% over conventional KD, with improvements across all four benchmarks."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "学生 Ouro-2.6B-Base，教师 Qwen3-30B-A3B 或 gpt-oss-20B；数学训练集 DAPO-Math-8k-Stratified，代码训练集 KoDCode-Light-RL-10k；评测 AIME24/25/26、OlympiadBench、LiveCodeBench v5；对比 KD、RSR、TRD、SE-KD、AdaKD、OPD、FiRe-OPD 七个基线。",
+      "result": "LoopDistill 在两个教师下平均分均最高：63.0%（Qwen3-30B-A3B，领先 TRD 12.7 点）与 46.0%（gpt-oss-20B，领先 AdaKD 3.5 点）；未蒸馏学生平均 42.3%。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 1",
+        "quote": "Method AIME24 AIME25 AIME26 OlympiadBench LiveCodeBench v5 Average Student: Ouro-2.6B-Base No Distillation 40.0 33.3 38.9 59.2 40.0 42.3 Teacher: Qwen3-30B-A3B KD 36.7 34.4 38.9 61.1 68.5 47.9 RSR 36.7 36.7 36.7 57.6 69.2 47.4 TRD∗ 46.7 36.7 40.0 59.7 68.3 50.3 SE-KD∗ 32.2 33.3 28.9 57.4 68.6 44.1 AdaKD∗ 33.3 33.3 35.6 57.1 68.3 45.5 OPD∗ 48.9 41.1 32.2 56.4 19.4 39.6 FiRe-OPD∗ 51.1 43.3 45.6 64.7 14.0 43.7 LoopDistill (Ours) 60.0 56.7 60.0 67.0 71.5 63.0 Teacher: gpt-oss-20B KD 20.0 23.3 25.6 48.9 35.3 30.6 RSR 34.4 27.8 34.4 55.0 49.2 40.2 TRD∗ 32.2 35.6 35.6 57.6 47.5 41.7 SE-KD∗ 20.0 21.1 "
+      }
+    },
+    {
+      "setting": "消融：固定最终循环监督，比较原始教师轨迹与验证后的学生感知改写，以及单循环与双循环监督。",
+      "result": "改写目标在两个教师下均提升四个数学基准；gpt-oss-20B 下 AIME24 从 20.0% 升至 42.2%；改写+双循环监督在 Qwen3-30B-A3B 下四个基准全部提升。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 2",
+        "quote": "The improvement is particularly pronounced for gpt-oss-20B, with AIME24 accuracy increasing from 20.0% to 42.2%."
+      }
+    },
+    {
+      "setting": "监督循环深度组合消融（Qwen3-30B-A3B 教师）。",
+      "result": "监督 loop 3+4 在四个数学基准上最高；监督全部四个循环使平均 AIME 从 58.9% 降至 46.3%。",
+      "evidence": {
+        "page": 10,
+        "section": "4.4 Ablation Study",
+        "quote": "As shown in Table 14 in Appendix D.2, supervising loops 3 and 4 achieves the highest accuracy across all four benchmarks, while supervising all four loops reduces average AIME accuracy from 58.9% to 46.3%."
+      }
+    },
+    {
+      "setting": "计算成本对比（Qwen3-30B-A3B 教师，3 个 epoch）。",
+      "result": "LoopDistill 总 GPU 小时 82.7，OPD 为 157.8；三倍生成预算 KD 用 214.2M 生成 token 平均 AIME 仅 38.9%，LoopDistill 用 194.8M 达 58.9%。",
+      "evidence": {
+        "page": 15,
+        "section": "B.1 Token Consumption and GPU Hours",
+        "quote": "LoopDistill requires 47.6% fewer GPU hours than OPD (82.7 vs. 157.8)"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "LoopDistill 的计算开销高于常规 KD 与 TRD，主要来自深度特定轨迹构造。",
+      "evidence": {
+        "page": 15,
+        "section": "B.1 Token Consumption and GPU Hours",
+        "quote": "As shown in Tables 3 and 4, LoopDistill incurs higher computational costs than KD and TRD, primarily due to depth-specific trajectory construction."
+      }
+    },
+    {
+      "point": "监督循环深度目前是人工选择的（默认 loop 3 与 4），监督更多循环反而降低性能；作者将自适应选择监督深度列为未来工作。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Conclusion",
+        "quote": "Future work could explore adaptive selection of supervised recurrent depths and extend student-aware distillation to a broader range of recurrent architectures and reasoning tasks."
+      }
+    },
+    {
+      "point": "LoopDistill 保留的训练问题数少于基线（4,676 vs. KD 4,920、OPD 5,700），因其额外按正确性、长度比与分支比过滤轨迹。",
+      "evidence": {
+        "page": 17,
+        "section": "C.3 Training-Data Coverage",
+        "quote": "LoopDistill uses fewer distinct training problems than the baselines, while its larger number of training sequences results from supervising both loops 3 and 4 rather than introducing additional problems."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主实验仅使用单一循环学生 Ouro-2.6B-Base 与两个非循环教师，方法在其他循环架构、其他规模学生上的泛化性未在本文验证。",
+    "Wiki 推断：评测仅覆盖数学推理与代码生成两类任务，且数学评测使用 16,384 token 生成预算，结论对其他推理任务与更长生成预算的适用性未知。",
+    "Wiki 推断：轨迹改写与验证依赖任务特定验证器（答案检查或可执行输出检查），对缺乏自动验证器的任务难以直接套用。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Knowledge Distillation",
+    "Student-Aware Trajectory Rewriting",
+    "Multi-Loop Supervision",
+    "Gradient Alignment",
+    "Ouro-2.6B-Base"
+  ],
+  "research_questions": [
+    "LoopDistill 能否提升循环语言学生在数学推理与代码生成上的能力？",
+    "学生感知、深度特定的轨迹改写是否比直接蒸馏教师轨迹提供更有效的监督？",
+    "如何协调多个循环深度的学习目标以避免共享参数下的梯度冲突？"
+  ],
+  "study_questions": [
+    "为什么常规知识蒸馏在循环语言模型上会出现“负迁移”？不同循环深度的读出差异如何导致单一教师轨迹监督不均？",
+    "LoopDistill 的前缀续写改写与长度比/分支比验证分别解决了什么问题？若去掉验证环节可能发生什么？",
+    "最终循环锚定梯度对齐的余弦相似度阈值 τr 与系数 αr 起什么作用？为什么监督全部四个循环反而降低性能？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Yucheng Zhang 标注 1,† 且脚注说明实习期间完成，故同时映射 Purdue University 与 Meta AI；其余作者映射正确），未作改动。",
+    "其余事实性内容（方法、实验数字、消融、成本、局限）均可在原文对应页码与章节找到证据，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

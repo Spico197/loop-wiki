@@ -1,0 +1,270 @@
+{
+  "institutions": [
+    "PengCheng Laboratory",
+    "Harbin Institute of Technology, Shenzhen",
+    "University of Chinese Academy of Sciences"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jizhihui Liu",
+      "institutions": [
+        "PengCheng Laboratory",
+        "Harbin Institute of Technology, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mingyue Guo",
+      "institutions": [
+        "PengCheng Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jinpeng Wang",
+      "institutions": [
+        "Harbin Institute of Technology, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lu Wang",
+      "institutions": [
+        "University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yaowei Wang",
+      "institutions": [
+        "PengCheng Laboratory",
+        "Harbin Institute of Technology, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文把循环 Transformer 的过度思考归因于首轮更新过大与后期持续漂移，并提出仅含不到 5M 可训练参数的 RLD（深度调制器、残差整流器、更新裁剪）来稳定高循环深度下的性能。",
+  "research_problem": {
+    "text": "循环 Transformer 在隐空间迭代精炼 token 表示，但测试时扩展受过度思考限制：性能随循环次数先升后降，且最优循环设置因任务而异，难以找到统一值。作者进一步分析隐动态，识别出两条致错路径：首轮更新过大直接把 token 送入错误区域（wrong→wrong），以及后期持续随机漂移把正确 token 推离（correct→wrong）。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, the test-time scaling of looped transformers is limited by the overthinking issue: the per- formance first peaks and then drops with the growth of loop iterations."
+    }
+  },
+  "related_work": [
+    {
+      "work": "STARS",
+      "approach": "在微调时加入 Jacobian 谱半径正则化，迫使模型收敛到稳定不动点。",
+      "limitation": "该方法会修改模型已学到的知识，在未见或困难任务上出现性能下降。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.26733",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "However, this method modifies the already-learned knowledge in the model and faces performance degradation under unseen or challeng- ing tasks."
+      }
+    },
+    {
+      "work": "RL-Halting 与 TaH",
+      "approach": "关注动态深度，决定何时为某个 token 停止循环。",
+      "limitation": "虽提升对不同计算预算的鲁棒性，但不一定保证外推到未见循环深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.29983",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "These methods improve robustness to different computation budgets, while they do not necessarily ensure extrapolability to unseen recur- rence depths."
+      }
+    },
+    {
+      "work": "InfiLoop 及 [52]",
+      "approach": "保留中间状态以供更深层参考，实现深度外推。",
+      "limitation": "需要从头训练模型，且在十亿级循环模型上的有效性基本未被探索。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.11570",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Nevertheless, they require training a model from scratch, and their efficacy on billion-scale looped models remains largely unexplored."
+      }
+    },
+    {
+      "work": "DeepSupervision",
+      "approach": "对最终与内部隐状态的输出同时施加监督。",
+      "limitation": "在超出训练深度的设置下仍出现约 75% 的 GSM8k 性能骤降。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Main Results",
+        "quote": "However, when the test-time depth exceeds the training depth, both SFT and DeepSupervision face a sharp decrease of ∼75% on GSM8k, while RLD barely loses any performance."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "Recurrent Depth Modulator（RDM）：与循环块并行，维护深度状态 St，融合 token 状态与深度状态后输出逐 token 的更新幅度 ηt∈(0,2)，使更新大小可随循环深度与 token 难度动态调整。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Recurrent Depth Modulator",
+        "quote": "This design ensures the update magnitude can be adjusted larger or smaller accord- ing to the depth, and considers token difficulty for dynamic scheduling."
+      }
+    },
+    {
+      "point": "Latent Residual Rectifier（LRR）：在循环块之后以残差路径接入三层 MLP，对更新方向进行整流，使轨迹更平滑连贯。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Latent Residual Rectifier",
+        "quote": "LRR is a three-layer MLP RLRR applied between two loop iterations in the form of a residual path [14], which ensures the training gradient can directly flow through the vanilla path."
+      }
+    },
+    {
+      "point": "Update Clipping：借鉴优化器梯度裁剪，沿隐维度对整流后的残差做范数裁剪，约束过大的隐更新，迫使模型“慢下来”逐步推理。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Update Clipping",
+        "quote": "(8) update clipping to force the model to think “more slowly ” and underscore the potential of multi-step reasoning."
+      }
+    },
+    {
+      "point": "训练策略：基座模型始终冻结，仅训练 ERDM、层归一化缩放参数、DRDM 与 RLRR；采用标准 SFT 损失，并对 ERDM 与 RLRR 最后一层零初始化以保持原始信息流。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Training Strategy",
+        "quote": "We always keep the model frozen during training, and the only trainable parameters in RLD are ERDM, layer normalization scaling parameters, DRDM, and RLRR."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "参数与训练开销小：在 LoopVL 上相比标准 SFT 减少 45.2% 墙钟训练时间、仅用 29.7% 可训练参数，推理额外预填充延迟低于 3%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. Ablation Studies",
+        "quote": "On the LoopVL model, RLD reduces 45.2% wall-clock time with only 29.7% trainable parameters compared with standard SFT, while maintaining the additional prefill latency lower than 3%."
+      }
+    },
+    {
+      "point": "深度外推稳定：在未见深度上，标准 SFT 在 GSM8k 上下降 77.2%，而 RLD 仅损失最高分的 0.8%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "For looped language models, standard SFT faces a 77.2% drop on GSM8k when the depth exceeds the training depth, while RLD only loses 0.8% of the highest score under this setting."
+      }
+    },
+    {
+      "point": "多模态高深度保持：LoopVL 在 ChartQA 上推理深度为默认 2 倍时，原始模型性能下降 80.7%，RLD 保留默认深度得分的 95.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Specifically, the vanilla LoopVL model suffers an 80.7% per- formance degradation on ChartQA when the inference depth is 2× the default depth, while RLD preserves 95.2% of the vanilla model score at default depth."
+      }
+    },
+    {
+      "point": "作者声称 RLD 模型无关，不局限于 Ouro 与 LoopVL 等特定架构。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Works",
+        "quote": "Notably, our method is model-agnostic and is not restricted to these specific architectures."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "LoopVL-1B 在 AI2D、POPE、MME、SQAIMG、InfoVQA、TextVQA、RWQA、VMCB、ChartQA 上，对比 SFT 与 DeepSupervision，循环设置 H2L3/H3L3/H4L3。",
+      "result": "H4L3 下 RLD 在 ChartQA 得 72.6（默认深度 76.3 的 95%），而原始 LoopVL 仅 14.7；在 MME 上 RLD 随循环从 1272 升至 1322。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 2",
+        "quote": "Method AI2D POPE MMEP SQAIMG InfoVQA TextVQA RWQA VMCB ChartQA Recurrence Depth = H2L3 (Equivalent Depth = 8) LoopVL 75.3 91.7 1292 73.9 60.7 53.1 70.8 70.7 76.3 +SFT 71.2 95% 90.7 99% 1278 99% 53.5 72% 55.7 92% 54.0 102% 66.0 93% 68.5 97% 74.7 98% +DS 67.1 89% 89.1 97% 1256 97% 63.3 86% 50.4 83% 50.2 95% 61.3 86% 66.2 94% 61.2 80% +RLD 71.4 95% 91.4 100% 1272 98% 72.2 98% 59.5 98% 52.0 98% 67.2 95% 69.7 99% 74.4 98% Recurrence Depth = H3L3 (Equivalent Depth = 12) LoopVL 69.8 90.6 1162 70.3 32.0 23.3 61.4 67.8 56.8 +SFT 71.6 95% 89.8 98% 1218 94% 51.8 70% 53.8 89% 52.3 98% 66.3 94% 67.0 95% 73"
+      }
+    },
+    {
+      "setting": "Ouro-1.4B 与 Ouro-2.6B 在 CoQA、WinoGrande、MMLU、TriviaQA、XQuAD-en 上，循环次数 4/8/16。",
+      "result": "RLD 在循环从 4 增至 16 时各任务性能下降均不超过 0.6 分；XQuAD 上甚至超过原始模型最佳结果 2.1 与 1.6 分。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Main Results",
+        "quote": "As recurrent depth grows from 4 to 16, the performance drop of RLD is consistently ≤0.6 points across all the tasks."
+      }
+    },
+    {
+      "setting": "深度外推：LoopVL 在 H6L3、Ouro 在 24/32 等未见深度上评估。",
+      "result": "RLD 在 ChartQA H6L3 得 68.5，比 SFT 高 54.6%；Ouro 上 SFT 与 DeepSupervision 在超出训练深度时 GSM8k 骤降约 75%，RLD 几乎不损失。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Main Results",
+        "quote": "5, RLD success- fully extrapolates to unseen depths and achieves 68.5 on ChartQA with H6L3 loops, which is 54.6% higher than SFT."
+      }
+    },
+    {
+      "setting": "消融：RDM 与 LRR 组合（关闭 Update Clipping），以及不同裁剪阈值 c 的对比。",
+      "result": "RDM 单独提供跨深度稳定性但精度较低，LRR 单独在浅深度得分高但随深度退化，二者结合最佳；裁剪在高推理深度带来显著收益，MATH-500 相对提升 27.6%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation Studies",
+        "quote": "We find that restricting the up- date magnitude brings significant benefit when the reasoning depth is high, e.g., a 27.6% relative boost on MATH-500."
+      }
+    },
+    {
+      "setting": "与 STARS 在 Ouro-1.4B 上对比（复现 STARS）。",
+      "result": "RLD 在五个基准与三个深度上均优于 STARS；STARS 训练需 23.5 小时，约为 RLD 的 2.9 倍。",
+      "evidence": {
+        "page": 13,
+        "section": "8.1. Comparison with STARS",
+        "quote": "STARS requires 23.5 hours of training, approximately 2.9× that of RLD."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "作者指出 LoopVL 的最优深度设置仍偏好 L=3，因为基座模型在该设置下已充分训练；但深度从 9 增至 20 时各设置差异始终低于 3%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4. Discussions",
+        "quote": "The optimal depth setting still prefers L to be 3, since the base model is sufficiently trained under this setting."
+      }
+    },
+    {
+      "point": "作者承认 STARS 的官方微调检查点不可得且发布实现不完整，因此 STARS 对比为自行复现。",
+      "evidence": {
+        "page": 13,
+        "section": "8.1. Comparison with STARS",
+        "quote": "As official fine-tuned checkpoints are unavailable and the released implementation is incomplete, we reproduce STARS on Ouro-1.4B ourselves."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Ouro-1.4B/2.6B 与 LoopVL-1B 两类基座，未验证更大规模或其它循环架构上的表现。",
+    "Wiki 推断：训练数据限于 MetaMathQA 与 DocVQA 采样，跨领域泛化结论仅由所测 18 个基准支持。",
+    "Wiki 推断：更新裁剪阈值 c 需按模型手动设定（Ouro-1.4B 为 20、Ouro-2.6B 为 24、LoopVL 为 80），原文未给出自动选择方法。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Overthinking",
+    "Recurrent Depth Modulator",
+    "Latent Residual Rectifier",
+    "Update Clipping",
+    "Depth Extrapolation"
+  ],
+  "research_questions": [
+    "循环 Transformer 的过度思考在隐动态层面由什么机制导致？",
+    "如何在不修改基座模型已学知识的前提下稳定高循环深度下的性能？",
+    "RLD 能否外推到训练时未见过的循环深度与任务？"
+  ],
+  "study_questions": [
+    "为什么循环 Transformer 在首轮更新过大时会进入难以纠正的错误区域？",
+    "RDM 的深度状态与 token 状态分别承担什么作用，二者缺一会怎样？",
+    "更新裁剪为何能提升高推理深度下的数学推理表现？"
+  ],
+  "audit_notes": [
+    "experiments[3].evidence 的 quote 未能在第 7 页原文中逐字核验（原文为“restricting the update magnitude brings significant benefit when the reasoning depth is high, e.g., a 27.6% relative boost on MATH-500”，卡片中引文与原文存在细微差异），已按原文逐字改写为可核验引文。",
+    "其余字段（作者单位映射、方法、优势、实验设置与结果、作者局限）均可在原文对应页码与章节中找到支持，未作改动。"
+  ],
+  "audit_issues": []
+}

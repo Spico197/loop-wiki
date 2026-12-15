@@ -1,0 +1,296 @@
+{
+  "institutions": [
+    "Department of Electrical and Computer Engineering, The University of British Columbia",
+    "Faculty of Science, The University of British Columbia"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zehua Wang",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, The University of British Columbia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziyu Mu",
+      "institutions": [
+        "Faculty of Science, The University of British Columbia"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在 Ouro-1.4B 与 Ouro-2.6B 中，把第 3 轮循环在答案位置的查询按层/头坐标移植到第 1 轮，可挽救 90% 与 97% 的合成两跳失败样本（打乱供体仅 24%/21%），且交叉交换更支持经由桥接实体的检索而非复制答案，但该效应在自然问题上更小且仅在 Ouro-2.6B 复现。",
+  "research_problem": {
+    "text": "预训练循环语言模型（looped LM）的后几轮循环如何修复两跳检索？作者关注：在权重跨循环共享的 Ouro 中，能否把后轮循环在答案位置计算的注意力查询移植到早轮循环，并检验这种移植诱导的是经由桥接实体的检索还是答案复制。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Cross-Loop Query Handoff: How Later Loops Redirect Two-Hop Retrieval in the Ouro Looped Language Models Zehua Wang Department of Electrical and Computer Engineering Ziyu Mu Faculty of Science The University of British Columbia The University of British Columbia yuzzzi06@student.ubc.ca zwang@ece.ubc.ca October 23, 2026 Abstract How do later loops in a pretrained looped language model repair two-hop retrieval?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Biran et al. (2024) 后层状态回补（back-patching）",
+      "approach": "把后层状态补丁回较早层以修复两跳失败。",
+      "limitation": "只有当为每个样本挑选最佳层对时才有效。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Patching a later-layer state back into an earlier layer repairs some of these failures, but only if the best layer pair is chosen for each item [Biran et al., 2024]."
+      }
+    },
+    {
+      "work": "Guo et al. (2025) 三层玩具模型中的顺序查询机制",
+      "approach": "在小规模两跳任务训练模型中识别出由复制桥接构建的后层查询。",
+      "limitation": "本文将其作为先例，但本文的贡献是在预训练循环模型中以匹配坐标检验跨循环移植。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "9 Related work",
+        "quote": "Our contribution is to test transfer across loops at matching coordinates in pretrained models and to distinguish bridge-consistent retrieval from answer copying."
+      }
+    },
+    {
+      "work": "既有循环 LM 可解释性工作（按轮答案、同轮补丁、整轮干预）",
+      "approach": "通过每轮答案、同轮运行间补丁或整轮干预分析预训练循环模型。",
+      "limitation": "没有把后轮的查询移入早轮，也没有在固定坐标比较查询/键/值冻结或检验两跳挽救。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "9 Related work",
+        "quote": "None of these moves a later loop’s query into an earlier loop, compares query, key and value freezes at fixed coordinates, or tests two-hop rescue."
+      }
+    },
+    {
+      "work": "跨循环 KV 缓存压缩/共享方法",
+      "approach": "通过训练或适配模型实现跨循环的 KV 共享与压缩。",
+      "limitation": "大多需要为共享而训练或适配模型，而非直接分析预训练模型的跨循环查询移植。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "9 Related work",
+        "quote": "Methods that compress or share the KV cache across loops [O’Neill and Reid, 2026, Yang and Liu, 2026, Kim et al., 2026a, Monea et al., 2026, Conchello Vendrell et al., 2026, Ladhak et al., 2026, Mishra et al., 2026, Huang et al., 2026] or layers [Wu et al., 2025, Lin et al., 2026] mostly train or adapt the model for sharing."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "跨循环查询移植：在答案位置 q、每个层与头，把第 s 轮循环的查询（RoPE 后）替换进第 r 轮循环，其余前序位置的键值保持第 r 轮原生值。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Setup",
+        "quote": "The rescue (sufficiency under query transplantation) replaces the query at q, in loop r and in every layer and head, with the same example’s query from a later loop s (the late query): Q(r) ℓh,q ←Q(s) ℓh,q for every (ℓ, h)."
+      }
+    },
+    {
+      "point": "主设定预先固定为 r=1、s=3、最终位置 q、全部层与头；目标集为第 1 轮答错而第 3 轮答对的样本，挽救率与打乱供体（另一目标的第 3 轮查询）对比。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Setup",
+        "quote": "The primary setting (r = 1, s = 3, the final position q, all layers and heads) was fixed before the first rescue round and never changed; other loops and layer ranges serve as robustness checks."
+      }
+    },
+    {
+      "point": "交叉交换（crossed swap）：把供体提示的第 3 轮查询补丁进接收者，比较预测是否等于接收者自身答案、接收者对供体桥接盒的颜色、供体答案、供体答案所在行位置四种互异颜色。",
+      "evidence": {
+        "page": 6,
+        "section": "5 Crossed query swaps favor bridge-conditioned retrieval",
+        "quote": "[2026] apply to the residual stream of non-looped models, donor and recipient ask about the same person, who holds a different box in each, so these three predictions and the recipient’s own answer are four different colors on every item."
+      }
+    },
+    {
+      "point": "冻结实验：在第 2–4 轮把答案位置查询或所用事实行的键/值固定在各自第 1 轮值，用保留增益 ρ 与选择性因果损伤 SCD 衡量，并设匹配规模对照。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Setup",
+        "quote": "Freezes (dependence on native updates) hold one component at its own loop-1 value 3"
+      }
+    },
+    {
+      "point": "合成任务：每场景 4 人、4 盒、4 色，8 条事实行，两跳问题经桥接盒从人问到颜色，并配两个匹配的一跳问题；按下一 token 对数概率对四个候选打分。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Setup",
+        "quote": "Each scene has four people, four boxes (A–D) and four colors, linked by random bijections and written as eight fact lines (“Box D contains blue.”, “Bob has box D.”)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需为每个样本搜索层对：一个预先固定的干预规格即可修复大多数目标。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4 Late queries rescue early-loop errors",
+        "quote": "Unlike back-patching [Biran et al., 2024], where the layer pair is chosen for each item, one intervention specification fixed in advance repairs most targets here."
+      }
+    },
+    {
+      "point": "查询移植的挽救率远高于键值移植：合成场景中晚查询挽救 86.7%/98.2%，而所用事实行的晚键值仅 26.2%/33.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Late keys and values recover far less than the late query",
+        "quote": "Late keys and values of F rescue 26.2% and 33.2%, against 86.7% and 98.2% for the late query; this pre-specified primary contrast is 60.5 and 65.0 points."
+      }
+    },
+    {
+      "point": "交叉交换显示预测最常落在接收者对供体桥接盒的颜色上（45.0%/48.0%），高于供体答案（13.3%/8.2%），支持桥接条件检索而非答案复制。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5 Crossed query swaps favor bridge-conditioned retrieval",
+        "quote": "Line 1.4B, none 1 56.3 10.5 15.3 17.8 1.4B, swap 1 15.5 45.0 [41.0, 49.0] 13.3 26.2 1.4B, swap 3 14.7 49.2 [45.2, 53.2] 9.0 27.2 2.6B, none 1 68.0 10.3 11.5 10.2 2.6B, swap 1 9.0 48.0 [44.0, 52.0] 8.2 34.8 2.6B, swap 3 10.8 45.8 [41.8, 49.8] 7.2 36.2 Patched into loop 1, the donor’s late query most often makes the model return the recipient’s color for the donor’s bridge box (Table 3): 45.0% and 48.0%, against 13.3% and 8.2% for the donor’s answer."
+      }
+    },
+    {
+      "point": "冻结答案位置查询对两跳的损伤大于对匹配的“已给出桥接”问题的损伤，说明查询状态对组合具有选择性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "6 Freezing queries and fact values disrupts the loop gain",
+        "quote": "Holding the query at q at its loop-1 value costs T 38.2 and 35.0 points and G 21.2 and 4.8 points, so M = 17.0 [11.5, 22.8] and 30.3 [25.0, 35.5] (Bonferroni 2): the query state is composition-selective in both models, although in Ouro-1.4B 7"
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "合成两跳场景，600 场景/模型，主设定 r=1、s=3，全部层与头，目标为第 1 轮错第 3 轮对。",
+      "result": "同例晚查询挽救 89.8%（1.4B，n=245）与 96.9%（2.6B，n=223），打乱供体 23.7%/20.6%，Δrescue 66.1/76.2 点；移植到第 2 轮时挽救 100%。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Late queries rescue early-loop errors",
+        "quote": "Model s →r n Same Shuffled ∆rescue (pts) 1.4B 3 →1 245 89.8% 23.7% 66.1 [60.0, 72.2] 1.4B 3 →2 91 100% 19.8% 80.2 [71.4, 87.9] 2.6B 3 →1 223 96.9% 20.6% 76.2 [70.4, 81.6] 2.6B 3 →2 12 100% 25.0% 75.0 [50.0, 100.0] Replacing only the final-position query of loop 1 with the same example’s loop-3 query, while queries, keys and values at all earlier prompt positions keep their loop-1 values, rescues 89.8% (Ouro-1.4B) and 96.9% (Ouro-2.6B) of the targets (Table 2; Figure 1)."
+      }
+    },
+    {
+      "setting": "贪心生成复现（600 新场景）。",
+      "result": "Ouro-2.6B 挽救成立（89.6% 对 20.3%，+69.3 点）；Ouro-1.4B 第 1 轮无论是否补丁都不生成颜色，挽救仅体现为四候选排序变化。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Late queries rescue early-loop errors",
+        "quote": "Ouro-1.4B’s loop 1 generates no color at all, with or without the patch, so in this model the rescue changes which of the four candidates ranks first, not what loop 1 says."
+      }
+    },
+    {
+      "setting": "稠密模型对照：LayerSkip-Llama3-8B 与 Qwen3-1.7B-Base。",
+      "result": "深层晚查询几乎不挽救：1.7 点（LayerSkip）与至多 8.9 点（Qwen3）；但深度偏移至多 16 层，无法隔离循环本身。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Late queries rescue early-loop errors",
+        "quote": "In two dense controls, a late query from deeper layers barely rescues: 1.7 points [−2.5, 5.9] in LayerSkip-Llama3-8B [Elhoushi et al., 2024], which is trained to answer at intermediate layers (a query from 16 layers deeper, patched into every layer below exit 16), and at most 8.9 [3.9, 15.1] in Qwen3-1.7B-Base [Yang et al., 2025] (patched at one layer; the interval extends above the 10-point bound we set in advance)."
+      }
+    },
+    {
+      "setting": "反向测试：把第 3 轮键/值补丁进第 1 轮（600 新场景/模型）。",
+      "result": "所用事实行的晚键值挽救 26.2%/33.2%，远低于晚查询的 86.7%/98.2%（主对比 60.5/65.0 点）；补丁所有 q 之前位置仅 13.7%/11.2%。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Late keys and values recover far less than the late query",
+        "quote": "Late keys and values of F rescue 26.2% and 33.2%, against 86.7% and 98.2% for the late query; this pre-specified primary contrast is 60.5 and 65.0 points."
+      }
+    },
+    {
+      "setting": "冻结实验（400 场景/模型）与匹配控制。",
+      "result": "冻结答案位置查询使保留增益 ρ 为 −0.12/−0.14，SCD 27.5/36.0 点；匹配规模对照 ρ 0.96–1.04、SCD 在 1.2 点内。",
+      "evidence": {
+        "page": 7,
+        "section": "6 Freezing queries and fact values disrupts the loop gain",
+        "quote": "Holding the query at q at its loop-1 value removes the whole gain and pushes two-hop accuracy below its own loop-1 level (ρQ = −0.12 and −0.14)."
+      }
+    },
+    {
+      "setting": "自然两跳问题：2WikiMultiHopQA 与 MuSiQue（初始 1,105 项；复现 646 项 2WikiMultiHopQA）。",
+      "result": "Ouro-2.6B 挽救 33.6% 对 19.4%（+14.2 点），复现 +8.2 点；仅补丁最后四分之一层时 +29.9/+25.5 点；Ouro-1.4B 无挽救（+1.1 点）。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Natural two-hop questions",
+        "quote": "On 1,105 items, the late query rescues 33.6% of 134 targets, and a shuffled donor’s 19.4% (∆rescue = 14.2 points [7.5, 20.9])."
+      }
+    },
+    {
+      "setting": "模板变体与更大场景（8/16 实体）。",
+      "result": "Ouro-2.6B 在变体上挽救 44.0–76.5%（基准 96.9%）；Ouro-1.4B 在 V2/V3 未通过行为门（Gcomp = −6.0/−8.8）；16 实体时 Ouro-1.4B 未通过门。",
+      "evidence": {
+        "page": 9,
+        "section": "8 The rescue weakens beyond the base template",
+        "quote": "On three template variants (V1 shuffles the facts and adds distractor lines; V2 rewords the names, containers, attribute, relation and question; V3 does both), Ouro-2.6B passes the gate and the rescue still works, though more weakly (rescue 44.0–76.5% of targets against 96.9%); Ouro-1.4B fails the gate on V2 and V3 (Gcomp = −6.0 and −8.8)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "未定位组合计算发生的位置；第 1 轮已能绑定人到盒（97.5%/99.5%）却仍在 42%/35% 的两跳问题上失败。",
+      "evidence": {
+        "page": 10,
+        "section": "10 Limitations",
+        "quote": "10 Limitations We do not show where the composition is computed: loop 1 binds each person to a box (97.5% and 99.5% on person→box) yet fails on 42% and 35% of two-hop questions."
+      }
+    },
+    {
+      "point": "两个模型均来自 Ouro 家族且 2.6B 由 24 层模型增长而来，不对循环模型整体作结论；稠密对照仅两个模型且深度偏移至多 16 层。",
+      "evidence": {
+        "page": 10,
+        "section": "10 Limitations",
+        "quote": "Both models come from the Ouro family, and Ouro-2.6B was grown from the 24-layer model; we make no claim about looped models in general."
+      }
+    },
+    {
+      "point": "机制结果来自合成场景，冻结、交换与反向测试未在其他模板上重跑；自然问题上 Ouro-1.4B 无挽救且未证明重定向。",
+      "evidence": {
+        "page": 10,
+        "section": "10 Limitations",
+        "quote": "The mechanism results come from synthetic scenes, and the freezes, swaps and converse test were not rerun on other templates."
+      }
+    },
+    {
+      "point": "查询移植在每个层与头分别提供晚轮信息，不能证明单个查询向量足够，也不能证明接收者独立重算桥接；交叉交换未完全分离位置路由与实体身份。",
+      "evidence": {
+        "page": 10,
+        "section": "10 Limitations",
+        "quote": "Query transplantation supplies late-loop information separately at every layer and head; it does not show that a single query vector suffices, or that the recipient independently recomputes the bridge."
+      }
+    },
+    {
+      "point": "挽救率只在“第 1 轮错、第 3 轮对”的筛选目标上测量，不能说明对所有问题打补丁的净收益；Ouro-1.4B 的挽救只是把样本推过四候选排序的决策边界。",
+      "evidence": {
+        "page": 10,
+        "section": "10 Limitations",
+        "quote": "Rescue is measured on questions selected for a loop-1 error and a loop-3 success; it does not establish the net benefit of patching all questions."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有机制性结论（交换、冻结、反向测试）仅基于 Ouro 家族两个模型与合成场景，跨架构与跨任务的泛化性未被检验。",
+    "Wiki 推断：自然问题上的挽救效应较小且仅在 Ouro-2.6B 复现，Ouro-1.4B 无挽救，因此该方法的适用边界依赖模型规模与输入格式。",
+    "Wiki 推断：交叉交换中 Ouro-2.6B 仍有 34.8%/36.2% 的预测跟随供体答案的行位置，实体路由与位置路由未被完全分离。"
+  ],
+  "concepts": [
+    "looped language model",
+    "cross-loop query handoff",
+    "two-hop retrieval",
+    "bridge-conditioned retrieval",
+    "attention query transplantation",
+    "Ouro"
+  ],
+  "research_questions": [
+    "在预训练循环语言模型中，后轮循环的注意力查询能否移植到早轮循环并挽救两跳检索失败？",
+    "这种跨循环查询移植诱导的是经由桥接实体的检索，还是对供体答案的复制？",
+    "该效应在自然两跳问题、不同模板与更大场景下是否成立？"
+  ],
+  "study_questions": [
+    "为什么在循环模型中跨循环移植查询不需要搜索层对，而在稠密模型中需要？",
+    "交叉交换实验如何区分“桥接条件检索”“答案复制”与“位置路由”三种假设？",
+    "冻结答案位置查询与冻结事实行键值分别揭示了循环增益对查询更新与记忆更新的何种依赖？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文第 1 页显示 Zehua Wang 属于 Department of Electrical and Computer Engineering，Ziyu Mu 属于 Faculty of Science；原卡片将两人单位对调，已按原文改正。",
+    "其余事实性内容（机构列表、一句话总结、研究问题、相关工作、方法、优势、实验、作者局限、Wiki 推断、概念与研究问题）均可在所给原文中找到对应证据，未作增删。"
+  ],
+  "audit_issues": []
+}

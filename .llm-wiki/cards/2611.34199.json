@@ -1,0 +1,323 @@
+{
+  "institutions": [
+    "Zhejiang University",
+    "Tsinghua University",
+    "University of Wisconsin - Madison",
+    "Shanghai Jiao Tong University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Gen Li",
+      "institutions": [
+        "Zhejiang University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fan Luo",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mengjun Lin",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shu Han",
+      "institutions": [
+        "University of Wisconsin - Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bohan Li",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Zhao",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Loop4D 用面向具身动力学的 4D VAE 与双流循环扩散 Transformer，在固定骨干参数下通过共享权重循环提升 RGB–几何联合预测质量，并在仿真抓取中取得更高成功率。",
+  "research_problem": {
+    "text": "机器人操作结果预测需要同时建模视觉外观与演化中的 3D 几何：视频压缩可能模糊细粒度机器人运动，而联合预测 RGB 与几何又需要足够生成容量。论文提出两个问题：如何把预训练视频表示适配到具身 4D 动力学，以及如何在固定参数预算内提升预测质量。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "This poses two challenges: video compression can obscure fine-grained robot motion, while jointly predict- ing RGB and geometry demands sufficient generative ca- pacity."
+    }
+  },
+  "related_work": [
+    {
+      "work": "通用视频 VAE",
+      "approach": "预训练表示提供紧凑压缩与可复用视觉先验。",
+      "limitation": "压缩会在机械臂周围引入伪影，且 RGB 重建目标不显式监督度量几何。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Generative Latent Representations",
+        "quote": "However, compression can introduce artifacts around robotic arms, and RGB reconstruction objectives do not explicitly supervise metric geometry."
+      }
+    },
+    {
+      "work": "现有 4D 生成模型",
+      "approach": "依赖大型骨干网络进行 4D 生成。",
+      "limitation": "往往依赖大骨干，促使本文用更少参数提升生成质量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Generative Latent Representations",
+        "quote": "Existing 4D generation mod- els [8, 14, 38, 43, 47, 48, 52, 67] often rely on large back- bones, motivating us to improve generation quality with fewer parameters."
+      }
+    },
+    {
+      "work": "Robot4DGen",
+      "approach": "为操作任务生成几何一致的 RGB-D 未来帧。",
+      "limitation": "本文实验显示其在 gFID 与深度 AbsRel 上弱于 Loop4D，且仿真抓取平均成功率更低。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Embodied 4D World Modeling",
+        "quote": "Robot4DGen [37] gener- ates geometrically consistent RGB-D futures for manipu- lation, whereas PointWorld [21] models action-conditioned 2"
+      }
+    },
+    {
+      "work": "Looped-DiT",
+      "approach": "在每次去噪调用内重复 Transformer 块，并用中间监督支持迭代精化。",
+      "limitation": "直接套用现有循环策略到 4D 生成不能可靠提升质量，额外循环可能降低机器人区域预测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.40305",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Embodied 4D World Modeling",
+        "quote": "However, directly applying ex- isting looping strategies [10, 33, 44] to our 4D generation setting does not reliably improve prediction quality."
+      }
+    },
+    {
+      "work": "共享层循环 / Universal Transformers 类方法",
+      "approach": "复用参数以增加有效深度。",
+      "limitation": "本文指出外观与几何可能需要不同的更新幅度，需要额外机制协调。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Embodied 4D World Modeling",
+        "quote": "Addi- tional loops can degrade robot-region predictions, while ap- pearance and geometry may require different update mag- Dynamic scene methods reconstruct observed motion with factorized fields or deformable Gaussians [4, 15, 58, 65], while generative approaches synthesize content across time and viewpoints [8, 60, 74]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "4D VAE 用 RGB 与几何（EG、DG）编解码器产生对齐的时空潜变量 zI 与 zG；先训练 RGB VAE，再初始化并适配几何 VAE 同时保留 RGB 先验。",
+      "evidence": {
+        "page": 3,
+        "section": "3. Method",
+        "quote": "We first train the RGB VAE, then initialize and adapt the geometry VAE while preserving its RGB priors."
+      }
+    },
+    {
+      "point": "RGB VAE 结合预测式重建（零填充未来潜变量位置）与几何引导监督，在机器人区域用已知相机标定做跨视角 warp 监督，减少运动伪影。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Loop4D: RGB VAE",
+        "quote": "(1) GT XYZ + Camera Calibration Geometry VAE Zero padding replaces withheld latent positions, enabling the same decoder to predict future frames without exposing them to the encoder."
+      }
+    },
+    {
+      "point": "几何 VAE 冻结继承的 RGB 编解码器，用零初始化残差适配器学习几何修正，并以 Lprior 约束潜变量变化，配合 Huber、法向与辅助深度损失。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Loop4D: Geometry VAE",
+        "quote": "A lightweight residual adapter produces (8) hr = Cθ(hr−1; c), r = 1, ."
+      }
+    },
+    {
+      "point": "双流循环扩散 Transformer 保持 RGB 与 XYZ 独立隐状态、共享 Transformer 权重，并通过线性连接把 RGB 特征注入几何流；将预训练块划分为前缀、循环中段与后缀，在单次去噪调用内重复中段 R 次。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Dual-Stream Looped Diffusion Transformer",
+        "quote": "Each round reuses the same middle blocks and RGB-to-XYZ connections, passing its hidden states directly to the next round."
+      }
+    },
+    {
+      "point": "循环精化约束惩罚相邻循环间机器人区域误差上升；自适应模态更新用共享门控为 RGB 与 XYZ 分别预测标量更新幅度。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Dual-Stream Looped Diffusion Transformer",
+        "quote": "For each sample and modality m ∈{I, G}, we penalize increases in robot- region error between consecutive loops: \u0001 \u0000 ℓr,m , (9) r−1) 0, Em r −sg(Em robot = max where Em Here, Lxyz combines squared error and Huber loss on nor- malized XYZ."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "4D VAE 在仿真与真实任务上取得最佳 SSIM、PSNR 与深度 AbsRel，相对 Wan2.2 的 AbsRel 分别降低 9.9%/34.4%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Loop4D VAE Reconstruction Quality",
+        "quote": "1 shows that Loop4D achieves the best SSIM, PSNR, and depth AbsRel in both domains, reducing AbsRel over Wan2.2 by 9.9%/34.4% in simulation/real-world tasks."
+      }
+    },
+    {
+      "point": "1.3B 模型在仿真 gFVD/gFID 上优于 14B Wan2.1 与 22B LTX-2.3。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Future 4D Video Generation",
+        "quote": "Our 1.3B model achieves simulation gFVD/gFID of 449.33/49.37, outperforming 14B Wan2.1 [53] and 22B LTX-2.3 [35]."
+      }
+    },
+    {
+      "point": "循环使 5B 模型 gFVD 从 618.032 降至 511.161，δ1 从 92.74 升至 95.61。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Table 6",
+        "quote": "Variant gFVD↓ δ1 (%)↑ TFLOPs↓ Time↓ (a) Model size and computation 1.3B, non-looped 631.435 93.88 182.64 36.92 1.3B, looped 606.496 92.44 304.38 49.93 5B, non-looped 618.032 92.74 111.59 21.84 5B, looped 511.161 95.61 184.96 29.40 Figure 7."
+      }
+    },
+    {
+      "point": "仿真抓取平均成功率 33.3%，高于 Diffusion Policy 的 10.0% 与 Robot4DGen 的 16.7%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "Table 3",
+        "quote": "w/o Predictive Reconstruction 19.01 0.9696 37.86 w/o Geometric Supervision 24.61 0.9664 37.36 Loop4D VAE 22.77 0.9669 37.38 (b) Downstream video generation FVD↓ FID↓ PSNR↑ Diffusion Policy [9] 0.1 0.0 0.2 10.0 Robot4DGen [36] 0.3 0.1 0.1 16.7 Loop4D (ours) 0.5 0.2 0.3 33.3 w/o Predictive Reconstruction 697.5 75.03 19.88 w/o Geometric Supervision 659.4 74.57 20.23 Loop4D VAE 588.7 62.78 20.50 tion using matched generators as shown in Tab."
+      }
+    },
+    {
+      "point": "作者声称循环设计可在不复制骨干参数的情况下提升有效深度与生成质量。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "The model repeatedly applies shared middle lay- ers within each denoising call, increasing effective depth without replicating backbone parameters."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Robot4DGen 数据集（3 个仿真、4 个真实操作任务，640×480）上的 VAE 重建，对比 MotionCrafter、HunyuanVideo、CogVideoX、LTX-2.3、Wan2.1/2.2、Robot4DGen VAE。",
+      "result": "Loop4D VAE 在仿真/真实任务取得最佳 SSIM（0.9669/0.9773）、PSNR（37.38/39.38）与 AbsRel（0.0109/0.0080），真实 δ1 达 99.99%。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Simulation tasks Real-world tasks RGB Geometry RGB Geometry Method rFVD↓ SSIM↑ PSNR↑ AbsRel↓ δ1 ↑ rFVD↓ SSIM↑ PSNR↑ AbsRel↓ δ1 ↑ MotionCrafter VAE [82] 81.93 0.9024 32.14 0.0143 99.36 56.56 0.9498 33.59 0.0142 99.40 HunyuanVideo VAE [26] 15.45 0.9563 36.60 0.0112 99.33 11.06 0.9700 38.89 0.0121 99.02 CogVideoX VAE [66] 18.28 0.9610 37.16 0.0232 99.05 21.39 0.9736 38.17 0.0256 98.55 LTX-2.3 VAE [35] 22.67 0.9437 34.78 0.0169 98.67 27.31 0.9669 37.03 0.0189 97.91 Wan2.1 VAE [53] 21.47 0.9545 36.31 0.0238 99.11 15.33 0.9711 38.24 0.0261 98.61 Wan2.2 VAE [56] 15.71 0.9649 37.34 0.0121 99.34 14.48 "
+      }
+    },
+    {
+      "setting": "未来 4D 视频生成，对比 LTX-2.3 22B、Wan2.1-14B、Wan2.2-5B、4DNeX、Robot4DGen，均在本数据集微调。",
+      "result": "Loop4D-5B 仿真 gFVD/gFID 421.04/41.96、AbsRel 0.0483；真实 721.24/41.63、AbsRel 0.0831，为报告最佳 gFID 与 AbsRel。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "Simulation tasks Real-world tasks Method Params (M) gFVD↓ gFID↓ AbsRel↓ δ1 ↑ gFVD↓ gFID↓ AbsRel↓ δ1 ↑ LTX-2.3 22B [35] 22,000 502.82 60.46 N/A N/A 699.17 62.72 N/A N/A Wan2.1-14B [53] 14,000 574.92 55.36 N/A N/A 668.84 47.65 N/A N/A Wan2.2-5B [56] 5,000 669.06 64.29 N/A N/A 785.91 61.04 N/A N/A 4D Gaussian† [57] N/A 1838.1 185.8 1.1266 10.93 2543.3 201.3 0.6973 7.430 4DNeX [8] 14,000 831.26 64.47 0.2352 68.07 927.87 61.20 0.1676 75.58 Robot4DGen [36] 2,400 682.44 91.70 0.1131 89.55 918.23 134.2 0.1473 83.52 Loop4D-1.3B (ours) 1,300 449.33 49.37 0.0588 93.67 738.77 53.89 0.0964 92.73 Loop4D-5B "
+      }
+    },
+    {
+      "setting": "仿真抓取，三个任务各 10 次试验，对比 Diffusion Policy 与 Robot4DGen。",
+      "result": "Loop4D 平均成功率 33.3%，高于 DP 10.0% 与 Robot4DGen 16.7%。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 3",
+        "quote": "w/o Predictive Reconstruction 19.01 0.9696 37.86 w/o Geometric Supervision 24.61 0.9664 37.36 Loop4D VAE 22.77 0.9669 37.38 (b) Downstream video generation FVD↓ FID↓ PSNR↑ Diffusion Policy [9] 0.1 0.0 0.2 10.0 Robot4DGen [36] 0.3 0.1 0.1 16.7 Loop4D (ours) 0.5 0.2 0.3 33.3 w/o Predictive Reconstruction 697.5 75.03 19.88 w/o Geometric Supervision 659.4 74.57 20.23 Loop4D VAE 588.7 62.78 20.50 tion using matched generators as shown in Tab."
+      }
+    },
+    {
+      "setting": "RGB VAE 消融：去掉预测式重建或几何监督。",
+      "result": "去掉预测式重建重建指标更好但下游生成更差；完整 VAE 下游 FVD 588.7、FID 62.78、PSNR 20.50 最佳。",
+      "evidence": {
+        "page": 6,
+        "section": "4.5. Ablation Studies",
+        "quote": "Although removing prediction improves reconstruction, it does not improve downstream generation, highlighting that reconstruction fi- delity alone does not determine generative quality [69]."
+      }
+    },
+    {
+      "setting": "VAE 微调策略对比：预训练、仅解码器、全量微调与本文适配。",
+      "result": "本文策略生成 gFVD 最低（588.7）、δ1 最高（94.25%），但重建 PSNR/SSIM 低于全量微调。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 5",
+        "quote": "Despite its lower reconstruction PSNR and SSIM, Loop4D achieves better generation gFVD and δ1."
+      }
+    },
+    {
+      "setting": "循环 Transformer 消融：1.3B/5B 循环与非循环、朴素循环、去约束、去自适应门控。",
+      "result": "5B 循环优于非循环（gFVD 511.161 vs 618.032）；完整模型优于朴素循环（581.693）与各消融变体。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 6",
+        "quote": "(b) Refinement mechanisms (5B) Naive loop 581.693 95.08 148.27 28.99 w/o Refinement Constraints 545.781 94.66 184.96 29.38 w/o Adaptive Modality Updates 531.066 95.05 184.96 29.27 Full Loop4D 511.161 95.61 184.96 29.40 Table 5."
+      }
+    },
+    {
+      "setting": "循环次数、循环层位置与去噪步数分析。",
+      "result": "Loop4D 在 2 次循环最佳，之后无一致增益；中段层循环优于全骨干循环；同等计算预算下循环优于增加去噪步数。",
+      "evidence": {
+        "page": 8,
+        "section": "4.6. Analysis of Dual-Stream LoopDiT",
+        "quote": "Loop4D performs best at two loops, with no consistent gains there- after, while naive looping generally degrades."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "视频驱动的抓取成功率偏低，作者认为部分反映共享执行管线中的轨迹恢复与控制误差。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4. Downstream Robot Manipulation",
+        "quote": "Low video-based success may partly reflect trajectory-recovery and control errors in the shared execu- tion pipeline."
+      }
+    },
+    {
+      "point": "增加有效深度本身不保证更好生成质量，超过两次循环无一致增益。",
+      "evidence": {
+        "page": 8,
+        "section": "4.6. Analysis of Dual-Stream LoopDiT",
+        "quote": "Increasing ef- fective depth alone therefore does not guarantee better gen- eration quality."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 Robot4DGen 数据集（3 个仿真、4 个真实任务）上进行，未报告其他机器人数据集或真实硬件部署结果。",
+    "Wiki 推断：抓取评估仅三个任务各 10 次试验，样本量较小，成功率差异的统计显著性未报告。",
+    "Wiki 推断：循环带来额外计算开销（5B 循环 TFLOPs 184.96 vs 非循环 111.59，推理时间 29.40s vs 21.84s），参数节省与计算成本之间存在权衡。"
+  ],
+  "concepts": [
+    "4D VAE",
+    "Dual-Stream Looped Diffusion Transformer",
+    "pointmap generation",
+    "shared-weight recurrence",
+    "embodied world modeling",
+    "robot-region refinement constraint"
+  ],
+  "research_questions": [
+    "如何把预训练视频表示适配到具身 4D 动力学并保留机器人运动细节与几何结构？",
+    "如何在固定骨干参数预算下通过循环计算提升 RGB–几何联合预测质量？",
+    "循环精化约束与自适应模态更新如何协调外观与几何两个流？"
+  ],
+  "study_questions": [
+    "Loop4D 的 4D VAE 为什么先训练 RGB VAE 再冻结并适配几何 VAE？",
+    "双流循环扩散 Transformer 中共享权重、跨模态连接与自适应门控各自解决什么问题？",
+    "为什么循环次数并非越多越好，且中段层循环优于全骨干循环？"
+  ],
+  "audit_notes": [
+    "experiments[3]（RGB VAE 消融）的 evidence 原标注 page 7、section Table 4，但该引文实际位于第 6 页 4.5. Ablation Studies 正文，已修正为 page 6、section 4.5. Ablation Studies。",
+    "其余字段经核对与原文一致：作者单位映射（Gen Li→Zhejiang、Fan Luo/Mengjun Lin/Hao Zhao→Tsinghua、Shu Han→Wisconsin-Madison、Bohan Li→SJTU）与第 1 页署名一致；各 evidence 引文均可在对应页找到。"
+  ],
+  "audit_issues": []
+}

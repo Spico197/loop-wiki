@@ -1,0 +1,329 @@
+{
+  "institutions": [
+    "MMLab, The University of Hong Kong",
+    "Yale University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Xuyuan Xiong",
+      "institutions": [
+        "MMLab, The University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Siyu Chen",
+      "institutions": [
+        "Yale University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zihan Shao",
+      "institutions": [
+        "Yale University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yue Su",
+      "institutions": [
+        "MMLab, The University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Weiyang Jin",
+      "institutions": [
+        "MMLab, The University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ping Luo",
+      "institutions": [
+        "MMLab, The University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhuoran Yang",
+      "institutions": [
+        "Yale University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xihui Liu",
+      "institutions": [
+        "MMLab, The University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在近600次循环Transformer训练上拟合以有效参数为核心、同时建模前向与反向循环数的统一缩放律，发现前向循环数固定时截断BPTT可省算力，但两者可联合选择时全BPTT更优，且两个全训练循环以约27%更少参数、8%更多算力超过算力最优非循环模型。",
+  "research_problem": {
+    "text": "循环Transformer通过重复使用共享层增加计算深度而不增加可训练参数，训练时常用截断BPTT以节省反向计算与激活内存，但截断带来有偏梯度、可能削弱循环收益。已有缩放研究只比较预设的反向传播配方，未联合建模前向与反向循环数，因此无法回答在固定训练算力下应如何在模型规模、训练token、前向循环与反向循环之间分配算力。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "Existing scaling studies examine prescribed backpropagation recipes rather than jointly modeling forward and backward loop counts."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Iso-Depth (Schwethelm et al., 2026)",
+      "approach": "分别对全BPTT与半长反向传播拟合各自的缩放律，比较两种配方。",
+      "limitation": "只刻画特定配方，未提供同时选择前向与反向循环数的统一缩放律；其循环增益为幂律 T^φ，随T无界增长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21106",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Schwethelm et al. (2026) compare full BPTT with truncation to half the loops, fitting a separate scaling law to each recipe."
+      }
+    },
+    {
+      "work": "Parcae (Prairie et al., 2026)",
+      "approach": "在小模型实验中变化反向循环数，但在缩放研究中把反向循环数固定为前向循环数的一半，并分析固定模型规模下的循环与token分配。",
+      "limitation": "把反向循环数绑定为前向循环数的一半，将二者的联合优化留作未来工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Parcae (Prairie et al., 2026) varies backward-loop counts in small-model experiments but fixes them to half the forward-loop count in its scaling study, leaving their joint optimization to future work."
+      }
+    },
+    {
+      "work": "截断BPTT的既有测量研究（Fein-Ashley and Rashidinejad, 2026; Huang et al., 2026a; Ren and Liu, 2026; Salvatori et al., 2026）",
+      "approach": "在固定前向深度下比较不同训练配方，测量截断的代价。",
+      "limitation": "在固定前向深度下比较配方，无法把截断节省的算力与其损失的循环增益分开衡量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.12466",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related work",
+        "quote": "The few studies that measure what truncation costs compare training recipes at a fixed forward depth (Fein-Ashley and Rashidinejad, 2026; Huang et al., 2026a; Ren and Liu, 2026; Salvatori et al., 2026)."
+      }
+    },
+    {
+      "work": "循环模型的缩放律（Chen et al., 2026b; Zhu et al., 2025 等）",
+      "approach": "通过加性损失项或有效参数（线性、幂律或有界增益）显式建模循环数。",
+      "limitation": "多数只建模单一循环数T，反向循环数B固定或与T绑定；本文以有界有效参数增益同时建模T与B。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "Earlier laws either fit a separate curve per architecture or model looping through a single loop count T, with backward loops B fixed or tied to T; ours models T and B independently with a bounded effective-parameter gain."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用prelude–recurrent–coda架构：prelude与coda各运行一次，共享循环块R与输入注入Winj在T个前向循环中重复使用；循环设置(T,B)表示前向T次、仅对最后B次反向传播，B=T为全BPTT。",
+      "evidence": {
+        "page": 6,
+        "section": "3 Preliminaries",
+        "quote": " Truncated BPTTA loop setting (T, B) with 1 ≤B ≤T runs T loops forward and backpropagates through only the last B: the state sT−B is detached (Figure 3a), so the first T −B loops carry no gradient and store no activations."
+      }
+    },
+    {
+      "point": "提出有效参数缩放律：把耦合规模–数据缩放律中的参数数替换为Neff = Nonce + g(T,B)·Nrec，其中g(T,B)=exp[c(1−T^−p·B^−q)]，满足零反向极限、归一化g(1,1)=1、单调性与饱和性四项建模要求。",
+      "evidence": {
+        "page": 7,
+        "section": "4 A scaling law for forward and backward loops",
+        "quote": "Neff = Nonce + g(T, B) · Nrec, g(T, B) = exp \u0002c · (1 −T −p · B−q) Here g(T, B) is the looping coefficient: it multiplies the recurrent block’s parameter count, while the prelude and coda count once."
+      }
+    },
+    {
+      "point": "在230个配置上联合拟合9个系数（E,A,H,α,β,κ,c,p,q），其余117个配置作为独立测试；采用留一配置、留一模型规模、留一token预算、留一(T,B)设置等留出验证。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Fitting and validating the scaling law",
+        "quote": "We fit the law on 230 configurations and reserve 117 for separate tests."
+      }
+    },
+    {
+      "point": "用算力等价规模Ncomp = Nonce + (T+2B)/3·Nrec刻画训练算力（前向每参数每token 2 FLOPs、反向4 FLOPs），并以χ=Ncomp/Neff衡量每个有效参数付出的算力，从而在固定前向循环数时选择最优反向循环数B*。",
+      "evidence": {
+        "page": 11,
+        "section": "5.1 Fixed forward loops: truncation can be optimal",
+        "quote": "Truncation lowers the effective size Neff = Nonce + g(T, B) · Nrec, but it also lowers the training cost, which we express through the compute-equivalent size Ncomp: C ≃6D · Ncomp, Ncomp = Nonce + T + 2B 3 · Nrec."
+      }
+    },
+    {
+      "point": "在固定循环算力T+2B=S下最大化g(T,B)，证明当q>2p时连续最优解为T=B=S/3即全BPTT；拟合值p≈0.237、q≈1.022满足该条件。",
+      "evidence": {
+        "page": 12,
+        "section": "5.2 Free forward-loop count: full BPTT is optimal",
+        "quote": "This is a standard convex optimization problem: whenever q > 2p, its unique solution is T = B = S/3 for every S ≥3, giving full BPTT (Lemma D.2 in §D.4.2)."
+      }
+    },
+    {
+      "point": "由缩放律推导算力分配规则：固定模型规模时最优循环数与token数分别按C^0.24与C^0.76增长；模型规模自由时，因g(T,T)<T，无循环模型在同等算力下有效规模更大，两个全训练循环是最佳循环设置。",
+      "evidence": {
+        "page": 15,
+        "section": "6.1 Fixed model size: loops versus data",
+        "quote": "Loops grow slowlymost added compute goes to dataSubstituting the fitted p + q ≃1.259 and β ≃0.393 into (6.3) gives, with rounded exponents, T ∗∝C0.24, D∗∝C0.76."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "统一缩放律同时建模模型规模、训练token与前向/反向循环数，在留出模型规模、token预算与循环设置上均能预测验证损失（留一设置RMSE 8.67×10^-3 nats）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Table 3",
+        "quote": "Evaluation Fits RMSE MAE Size d Layers N Nrec/N 60M 768 2/4/2 57.8M 0.510 120M 1024 2/5/2 115.4M 0.564 240M 1280 3/6/3 239.2M 0.507 480M 1664 3/7/4 470.8M 0.506 1B 2176 4/8/4 918.7M 0.505 In-sample 1 6.14 4.91 One configuration out 230 6.40 5.11 One model size N out 7 7.48 5.89 One token budget D out 11 6.42 5.12 One (T, B) setting out 15 8.67 6.74 d: width; layers: ℓp/ℓr/ℓc; N: non-embedding parameters (§B.3)."
+      }
+    },
+    {
+      "point": "在匹配算力实验中，全BPTT通过更少循环（4,4）在相同算力下比截断设置（8,2）损失更低，且各模型规模一致。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "Table 6",
+        "quote": "Within each row, (T, B) = (8, 2) and (4, 4) 1B have identical model size, tokens, and train- ing compute C, including optimizer updates."
+      }
+    },
+    {
+      "point": "两个全训练循环的模型以约27%更少的非嵌入参数、仅8%更多的训练算力取得比算力最优非循环模型更低的验证损失。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Experimentally, this setting achieves lower validation loss than the compute-optimal non-looped model with about 27% fewer non-embedding parameters and only 8% more training compute."
+      }
+    },
+    {
+      "point": "有界循环增益形式比既有幂律增益更准确地预测留出的前向循环数。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Illustrating the scaling law with effective parameters",
+        "quote": "Our runs support the bounded form over the power law, predicting held-out forward-loop counts more accurately (§C.4)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "缩放套件：5个模型规模（58M–919M非嵌入参数）、1.1–1,291 tokens/参数、15种(T,B)设置（T∈{1,2,4,8,16}），共347个配置、397次运行，在FineWeb-Edu 100B token样本上训练。",
+      "result": "缩放律在拟合配置上RMSE为0.0031–0.0093 nats，在其余配置上为0.0200 nats。",
+      "evidence": {
+        "page": 47,
+        "section": "G The law across the five-size grid",
+        "quote": "Per loop setting, the law’s RMSE on the fitted configurations is 0.0031 to 0.0093 nats; on the rest it is 0.0200, as most lie below 5 or above 125 tokens per parameter (§7)."
+      }
+    },
+    {
+      "setting": "固定前向循环数T时，用缩放律选择最优反向循环数B*，并比较χ(T,B*)与χ(T,T)。",
+      "result": "T≥4时选择B*=2；T=8时预测同等优化损失下节省34%算力，单独拟合的缩放律预测节省33–35%。",
+      "evidence": {
+        "page": 11,
+        "section": "5.1 Fixed forward loops: truncation can be optimal",
+        "quote": "At T = 8, the law selects B∗= 2 and predicts a 34% compute saving at equal optimized loss (Table 5)."
+      }
+    },
+    {
+      "setting": "匹配算力运行：(8,2)与(4,4)在相同模型规模、token数与训练算力下比较，D=16D0（17.2B tokens），规模60M–1B。",
+      "result": "(4,4)在所有规模上损失更低，ΔL为0.87×10^-2至2.78×10^-2 nats。",
+      "evidence": {
+        "page": 14,
+        "section": "Table 6",
+        "quote": "300M model size N Size C L8,2 L4,4 ∆L (1019) (10−2) 100M 30M 1017 1018 1019 1020 training compute C (FLOPs) 60M 2.41 2.5211 2.4933 2.78 120M 4.59 2.3843 2.3696 1.47 240M 8.28 2.2778 2.2642 1.36 480M 15.29 2.1845 2.1738 1.07 1B 28.38 2.1144 2.1057 0.87 Figure  Fewer fully trained loops improve the compute-optimal frontier."
+      }
+    },
+    {
+      "setting": "固定模型规模（240M）下随训练算力变化的最优循环数与token数。",
+      "result": "最优循环数随算力增长（渐近C^0.24），token数增长更快（C^0.76）；运行结果与预测趋势一致。",
+      "evidence": {
+        "page": 15,
+        "section": "6.1 Fixed model size: loops versus data",
+        "quote": "(6.4) A tenfold increase in compute therefore raises the optimal loop count by about 1.7 times and the token count by about 5.8 times."
+      }
+    },
+    {
+      "setting": "算力最优配对：(2,2)与(1,1)在匹配算力下比较，以及(2,2)在+8%算力下与2.1×10^19 FLOPs的(1,1)参考比较。",
+      "result": "匹配算力下(2,2)略差（差距1.4×10^-3至7.9×10^-3 nats）；+8%算力下344M的(2,2)损失2.3590，低于471M的(1,1)的2.3663。",
+      "evidence": {
+        "page": 43,
+        "section": "Table 11",
+        "quote": "(1, 1) (2, 2) Compute (FLOPs) Parameters Loss Parameters Loss Gap 1.6 × 1018 115M 2.7098 79M 2.7177 (7.9 ± 1.9) × 10−3 6.0 × 1018 239M 2.5215 162M 2.5253 (3.8 ± 1.8) × 10−3 2.1 × 1019 471M 2.3663 344M 2.3677 (1.4 ± 1.7) × 10−3 2.2 × 1019 (+8%) 471M 2.3663 344M 2.3590 (−7.3 ± 1.8) × 10−3 EThe untied model The untied model of a looped model is the same network in which each loop has its own copy of the recurrent block, input injection and normalization."
+      }
+    },
+    {
+      "setting": "与未绑定（untied）模型比较：每个循环使用独立副本，参数约为循环模型的1.5倍。",
+      "result": "同宽度下循环模型损失高9×10^-3–1.7×10^-2 nats；加宽至未绑定模型约80%参数后，循环模型在全部12个种子对上损失更低。",
+      "evidence": {
+        "page": 43,
+        "section": "E.2 The untied model",
+        "quote": "At the untied model’s width the looped model trails by 9 × 10−3–1.7 × 10−2 nats (1.3 × 10−2 averaged over the four sizes), against (3–4) × 10−3 by the law, whose error at these (2, 2) runs is at most 4 × 10−3 nats."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "只研究稠密模型，未研究混合专家（MoE）架构，结论是否适用于循环MoE模型仍未知。",
+      "evidence": {
+        "page": 18,
+        "section": "7 Conclusion",
+        "quote": "LimitationsOur main limitation is the focus on dense models: we do not study mixture-of-experts (MoE) architectures, so whether our conclusions on truncation and compute allocation extend to looped MoE models remains open."
+      }
+    },
+    {
+      "point": "只测量验证损失，未验证增益是否转化为下游任务性能或推理能力。",
+      "evidence": {
+        "page": 18,
+        "section": "7 Conclusion",
+        "quote": "Second, we measure validation loss only and do not establish whether the observed gains translate to downstream task performance or reasoning ability."
+      }
+    },
+    {
+      "point": "实验上限为T≤16，增益上限与后续切换到更多循环均为外推。",
+      "evidence": {
+        "page": 18,
+        "section": "7 Conclusion",
+        "quote": "Third, our experiments are capped at T ≤16, so the gain ceiling and later switches to more loops remain extrapolations."
+      }
+    },
+    {
+      "point": "固定了prelude+coda与循环块的非嵌入参数比例，未研究该比例对循环增益与最优循环数的影响。",
+      "evidence": {
+        "page": 18,
+        "section": "7 Conclusion",
+        "quote": "Finally, we fix the ratio of non-embedding parameters in the combined prelude and coda to those in the recurrent block for each model size."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有实验基于FineWeb-Edu 100B token样本与单一参考训练配方（MuonH+AdamW、特定学习率与批大小规则），结论在其他语料或优化器下的稳健性未在本文中检验。",
+    "Wiki 推断：缩放律的饱和上限e^c≈3.04是外推值而非观测到的渐近极限，且T=16的配置仅覆盖三个规模与较短预算，高循环数区域的拟合证据有限。",
+    "Wiki 推断：算力核算省略了注意力乘积与输出投影（仅作次要项处理），且优化器更新成本未纳入缩放律分析，可能影响精确的算力最优边界。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Truncated BPTT",
+    "Effective-parameter scaling law",
+    "Prelude–recurrent–coda architecture",
+    "Compute-optimal allocation",
+    "Bounded loop gain"
+  ],
+  "research_questions": [
+    "模型规模、训练token与前向/反向循环数如何共同影响循环Transformer的损失？",
+    "在固定训练算力预算下，是否应该截断反向传播？",
+    "在固定或自由的模型规模下，训练算力应如何在循环数、token数与模型规模之间分配？"
+  ],
+  "study_questions": [
+    "有效参数缩放律中的循环系数g(T,B)为何要满足零反向极限、归一化、单调性与饱和性四项要求？",
+    "为什么在前向循环数固定时截断BPTT可能最优，而当两个循环数都可选时全BPTT最优？条件q>2p在其中起什么作用？",
+    "固定模型规模下最优循环数按C^0.24增长而token数按C^0.76增长，这一结论如何从缩放律的渐近展开推导出来？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页一致（Xuyuan Xiong、Yue Su、Weiyang Jin、Ping Luo、Xihui Liu 属 MMLab, The University of Hong Kong；Siyu Chen、Zihan Shao、Zhuoran Yang 属 Yale University），无需修改。",
+    "其余事实性内容（缩放律形式、拟合/测试配置数、算力核算、q>2p 条件、C^0.24/C^0.76 分配、匹配算力与未绑定模型实验、作者局限）均可在原文对应页与章节找到支持，未发现需删除或改写之处。"
+  ],
+  "audit_issues": []
+}

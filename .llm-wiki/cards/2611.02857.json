@@ -1,0 +1,290 @@
+{
+  "institutions": [
+    "University of British Columbia",
+    "Wayve Labs",
+    "Simon Fraser University",
+    "University of Toronto",
+    "Sony Semiconductor Solutions Corporation",
+    "Sony Corporation"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jeong-gi Kwak",
+      "institutions": [
+        "University of British Columbia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Andrea Tagliasacchi",
+      "institutions": [
+        "Wayve Labs",
+        "Simon Fraser University",
+        "University of Toronto"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sho Kagami",
+      "institutions": [
+        "Sony Semiconductor Solutions Corporation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuki Ono",
+      "institutions": [
+        "Sony Corporation"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kwang Moo Yi",
+      "institutions": [
+        "University of British Columbia"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Solv3R 将多视图重建改写为可继续求解的过程：用一个与迭代次数无关的共享 Transformer 块反复更新多视图几何状态，使同一模型支持离线重建、增量加入新视图、重定位与流式重建，并在 117M 参数下将 DTU AUC@3 从 83.3 提升到 85.5。",
+  "research_problem": {
+    "text": "现有几何基础模型多为单次前向预测或按帧更新循环状态，难以在已有重建上继续细化或整合新视图；经典 SfM 则通过迭代优化持续修正估计。论文希望让学习到的重建模型具备“从当前状态继续求解”的能力，即稳定保持已解状态、纠正扰动状态、并在加入新视图后继续联合求解。",
+    "evidence": {
+      "page": 2,
+      "section": "1. Introduction",
+      "quote": "Hence, a learned reconstruction model should likewise be able to continue solving from its current state, refining exist- ing estimates and integrating new views as they arrive."
+    }
+  },
+  "related_work": [
+    {
+      "work": "VGGT 等前馈几何基础模型",
+      "approach": "用逐层不同参数的 Transformer 块逐步构建几何表示并预测相机位姿、深度与点图。",
+      "limitation": "中间状态与层深度绑定，加入新视图通常需要重新处理合并后的图像集合，难以从当前状态继续求解。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "tokens) are con- sequently tied to particular stages of computation (i.e."
+      }
+    },
+    {
+      "work": "DéjàView",
+      "approach": "重复应用共享 Transformer 块迭代细化多视图潜状态，但每次更新以计划步数 τk 为条件。",
+      "limitation": "状态与迭代索引绑定，超出训练步数后精度下降，且无法联合更新处于不同迭代次数的视图。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.30215",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Looped transformers for 3D reconstruction",
+        "quote": "More fundamentally, each state is tied to the iteration index at which it was computed."
+      }
+    },
+    {
+      "work": "CUT3R、TTT3R 等流式/循环记忆模型",
+      "approach": "随帧到达更新持久场景记忆或进行测试时适应。",
+      "limitation": "局限于按顺序到达的视图，难以处理任意顺序或批量加入的新观测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Streaming models [21, 45, 86, 90, 117] avoid this by updating a state frame by frame, but they are limited to views that arrive sequentially."
+      }
+    },
+    {
+      "work": "经典 SfM 与 Jacobi 等迭代求解器",
+      "approach": "通过对应匹配与迭代几何优化，从当前估计持续细化相机位姿与场景几何。",
+      "limitation": "依赖对应匹配与迭代优化，而非学习式前馈预测；论文将其作为期望性质（稳定性、纠正性、延续性）的参照。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Unlike classical Structure-from- Motion (SfM), which relies on correspondence matching and iterative geometric optimization [69], these models es- timate geometry in a feed-forward manner."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将共享 Transformer 块作为求解器的一次迭代：状态更新 z_{k+1}=Tθ(z_k; z0)，算子与迭代次数无关，并在每次调用注入初始编码 z0 以保留图像约束。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. A stationary geometric solver",
+        "quote": "the operator is stationary (i.e. iteration-independent)."
+      }
+    },
+    {
+      "point": "用学习到的常数门控替换步数条件门控 τk，并对更新后的状态做固定 RMS 范数重缩放，防止状态幅度随调用次数漂移。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. A stationary geometric solver",
+        "quote": "To make the update independent of the iteration index, we re- place them with learned constant gates, which apply the same scaling at every solver call."
+      }
+    },
+    {
+      "point": "训练时在异构状态上监督：先做随机次数的无梯度调用，再在若干可微调用后施加几何监督，并蒸馏预训练 DéjàView 在 16 次调用后的预测。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Learning solver dynamics",
+        "quote": "(5) ∥zk∥2 In the main training stage, starting from z0, we apply a random number of solver calls without gradients, followed by several differentiable calls with supervision at the final call."
+      }
+    },
+    {
+      "point": "训练中随机对状态加高斯噪声或将部分视图重置为 z0，以学习纠正扰动状态并模拟新旧视图混合求解。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Learning solver dynamics",
+        "quote": "We either add Gaussian noise to the whole state or reset a subset of views to z0."
+      }
+    },
+    {
+      "point": "以相邻调用间相对状态更新 r_k=‖z_{k+1}−z_k‖/‖z_k‖ 作为自适应停止准则（γ=0.02，最多 64 次调用）。",
+      "evidence": {
+        "page": 5,
+        "section": "4. Solver analysis",
+        "quote": "stopping refinement when rk < γ. We empirically select γ=0.02"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在继续计算下保持精度：Solv3R 随相对状态更新减小而维持重建精度，DéjàView 在超出训练步数后精度下降。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4. Solver analysis",
+        "quote": "As shown in Figure 5 (left), our solver maintains re- construction accuracy as its relative state updates diminish, whereas D´ej`aView loses accuracy under continued compu- tation."
+      }
+    },
+    {
+      "point": "可从扰动状态恢复：加噪或重置视图后，Solv3R 能恢复准确相机位姿，DéjàView 不能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4. Solver analysis",
+        "quote": "As shown in Figure 5 (right), our solver recovers accurate camera poses from every perturbation, whereas D´ej`aView does not."
+      }
+    },
+    {
+      "point": "新视图可纠正已有重建：加入桥接视图后，Solv3R 通过继续求解达到与从头重解相近的精度，DéjàView 无法恢复。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4. Solver analysis",
+        "quote": "However, only our method corrects the original estimates through continued solving, reach- ing nearly the same accuracy as re-solving from scratch."
+      }
+    },
+    {
+      "point": "单一 KV 缓存可跨求解调用复用，相比 DéjàView 的逐阶段缓存减少 16× 存储。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Offline reconstruction",
+        "quote": "This extends reuse beyond model parameters to the results of geometric computation, reducing KV cache storage by 16× compared with stage-specific caching in D´ej`aView."
+      }
+    },
+    {
+      "point": "块式求解在 128 视图下峰值 GPU 内存为 1.38 GiB，比 VGGT 少 10×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Offline reconstruction",
+        "quote": "requiring 10× less than VGGT for 128 views (1.38 vs. 13.98 GiB)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "离线多视图重建，DTU、ETH3D、7-Scenes、ScanNet++、nuScenes 五个基准，与 MASt3R、VGGT、VGGT-Ω、π3、MapAnything、DA3、DéjàView 比较。",
+      "result": "117M 参数的 Solv3R 在 DTU 相机位姿 AUC@3 达 85.5（DéjàView 为 83.3），自适应停止平均仅需 3–4 次额外调用。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1. Offline reconstruction",
+        "quote": "With adaptive stopping, we can further improve most re- construction metrics over our 16-call inference with only 3–4 additional solver calls on average."
+      }
+    },
+    {
+      "setting": "增量重建：DL3DV 与 ScanNet++ 窗口，先解 4 视图 8 次调用，再加入 12 个新视图继续联合细化。",
+      "result": "Solv3R 在重建新视图的同时改善原有视图相机估计，DéjàView 无法维持一致重建。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Incremental reconstruction",
+        "quote": "Our method incorporates new views while improving existing camera estimates, whereas D´ej`aView fails to maintain a consistent reconstruction."
+      }
+    },
+    {
+      "setting": "基于地图的重定位：7-Scenes 与 Cambridge，冻结已解地图表示，仅细化查询视图。",
+      "result": "Solv3R 以 2.86 MB/视图的缓存取得最高定位召回（7-Scenes 5cm/5° 为 51%，Cambridge 25cm/2° 为 72.8%）。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3. Map-based relocalization",
+        "quote": "As shown in Table 2, our method achieves the highest localization recall on both benchmarks with lower cache storage than layer-wise or stage-specific caching alternatives."
+      }
+    },
+    {
+      "setting": "流式重建：Sintel、TUM-dyn.、ScanNet、Bonn、KITTI、7-Scenes、NRGBD，与 CUT3R、TTT3R、Spann3R、Point3R、LingBot-Map 等比较，无流式专用训练。",
+      "result": "Solv3R 在相机轨迹 ATE、视频深度与 3D 重建指标上具竞争力，每帧 95 ms、峰值显存 5.0 GB。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4. Streaming reconstruction",
+        "quote": "These results demonstrate that the same learned solver can achieve competitive stream- ing reconstruction by continuing and revising existing solu- tions, without streaming-specific training or a separate op- timization backend."
+      }
+    },
+    {
+      "setting": "消融：从同一 DéjàView 检查点微调 3k 步，比较 16/128/1024 次调用精度、扰动恢复、新视图加入与缓存上下文推理。",
+      "result": "移除输入注入、状态归一化或随机深度预调用后，1024 次调用精度崩溃；移除扰动训练则损害加入与缓存推理。",
+      "evidence": {
+        "page": 10,
+        "section": "5.5. Ablation studies",
+        "quote": "Remov- ing input injection, state normalization, or random-depth pre-calls causes accuracy to collapse at 1024 calls."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "额外求解调用不引入新几何约束，可能无法解决欠约束重建中的歧义；需要桥接视图等新观测才能纠正。",
+      "evidence": {
+        "page": 24,
+        "section": "C.7. Failure case",
+        "quote": "Further solver calls do not correct the relative pose of the two groups, as the available constraints remain unchanged."
+      }
+    },
+    {
+      "point": "在 144 个达到停止准则的窗口中，有一个窗口旋转误差超过 5°，原因是两组视图重叠极少。",
+      "evidence": {
+        "page": 24,
+        "section": "C.7. Failure case",
+        "quote": "22), the only one among the 144 stopped win- dows whose rotation error exceeds 5◦."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文的流式与增量实验均在给定基准窗口上进行，未报告在极端长序列或大规模场景下的完整扩展性数据。",
+    "Wiki 推断：自适应停止阈值 γ=0.02 为经验选择，论文未给出跨数据集的理论保证。",
+    "Wiki 推断：模型从预训练 DéjàView 初始化，其能力可能部分继承自该预训练模型，论文未单独评估从零训练的情形。"
+  ],
+  "concepts": [
+    "looped transformer",
+    "stationary update operator",
+    "multi-view 3D reconstruction",
+    "adaptive stopping",
+    "KV cache reuse",
+    "incremental reconstruction"
+  ],
+  "research_questions": [
+    "如何让学习到的多视图重建模型像经典迭代求解器一样从当前状态继续求解，而非每次从头预测？",
+    "共享 Transformer 块需要哪些架构与训练设计才能同时具备稳定性、纠正性与延续性？",
+    "单一求解器能否在不做任务专用训练的情况下统一支持离线、增量、重定位与流式重建？"
+  ],
+  "study_questions": [
+    "Solv3R 的更新算子为什么必须与迭代次数无关？步数条件门控 τk 会带来什么问题？",
+    "训练中的随机深度预调用、状态扰动与输入注入分别对应求解器的哪条性质（P1–P3）？",
+    "相对状态更新 r_k 作为停止准则为何能近似反映几何误差的稳定？其局限是什么？"
+  ],
+  "audit_notes": [
+    "experiments[3].evidence 的 quote 在 page 11 未通过校验：该句实际位于 page 9 的 5.4. Streaming reconstruction 段落，已修正 evidence.page 为 9。",
+    "其余字段（作者单位映射、方法、优势、实验设置与结果、作者局限）均可在原文对应页面找到支持，未作改动。"
+  ],
+  "audit_issues": []
+}

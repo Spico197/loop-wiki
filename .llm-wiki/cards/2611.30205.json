@@ -1,0 +1,312 @@
+{
+  "institutions": [
+    "University of Illinois Urbana-Champaign",
+    "University of Tübingen"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Runguo Li",
+      "institutions": [
+        "University of Illinois Urbana-Champaign"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dezhen Lu",
+      "institutions": [
+        "University of Tübingen"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "PackLoop 指出并发解码下循环语言模型的真实成本单位是每循环 KV 读取行而非顺序 pass，通过把投机位置打包进本来就要读取的行并配合 EOQ 准入规则，在保持精确输出的同时于 164 个负载点中的 161 个超过逐点最优现有调度（中位 1.25×，最高 1.76×）。",
+  "research_problem": {
+    "text": "循环（深度递归）语言模型对每个 token 复用同一权重块 T 次，自回归解码需 T 次顺序 pass；自投机解码在单请求下可获 2–10× 加速，但并发请求共享 GPU 时增益消失，现有做法是随负载增大减少投机。本文认为失效的是投机工作的布局而非投机本身，并发下解码 pass 的成本由 KV 读取行数决定。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "We show that what fails under load is the layout of speculative work, not speculation."
+    }
+  },
+  "related_work": [
+    {
+      "work": "WaveFront / LoopSpec / LoopAhead / CopyLoop 等单请求自投机解码器",
+      "approach": "用浅层循环或上下文作为草稿器，把不同深度的位置流水线式地放进同一前向 pass，成本模型按顺序 pass 计数。",
+      "limitation": "流水线让每个投机位置落在不同循环上、各占一行，每个 token 的缓存仍被读 T 次，并发下增益衰减（screened wavefront 从 16 请求的 1.44× 降到 64 请求的 0.98×）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.23033",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Pipelined self-speculation cannot exploit this asymmetry."
+      }
+    },
+    {
+      "work": "LoopFill",
+      "approach": "并发解码器，把后缀草稿与浅层循环候选组成草稿树，每个节点在每个循环占一行。",
+      "limitation": "未对 pass 成本建模，每个草稿位置在每个循环都占一行；本文重实现其布局后 PackLoop 中位快 1.78×。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2611.19649",
+      "evidence": {
+        "page": 8,
+        "section": "6. Related Work",
+        "quote": "LoopFill (Zhu et al., 2026) combines suffix drafts (Oliaro et al., 2025) and shallow-loop candidates in a draft tree in which every node occupies a row at every loop."
+      }
+    },
+    {
+      "work": "LoopSkim",
+      "approach": "流水线式检查复制的草稿，并按 batch size 调整草稿长度。",
+      "limitation": "同样未建模 pass 成本；本文重实现后 PackLoop 中位快 1.07×，在读主导点达 1.10–1.39×。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2611.19896",
+      "evidence": {
+        "page": 8,
+        "section": "6. Related Work",
+        "quote": "tunes the draft length per batch size. Neither models the cost of a pass"
+      }
+    },
+    {
+      "work": "vllm-rlt 的块模式与 Lu et al. (2026)",
+      "approach": "草稿 K 个 token 后一轮验证，每个验证 token 占一行；固定深度自投机在 32 请求时变为 0.75× 减速。",
+      "limitation": "把损失归因于 GPU 被目标计算饱和；本文定位成本在 KV 读取行，并证明共享行后高负载下投机仍有利。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2611.05150",
+      "evidence": {
+        "page": 8,
+        "section": "6. Related Work",
+        "quote": "We locate the cost in rows of KV reads and show that speculation stays profitable at high load once rows are shared."
+      }
+    },
+    {
+      "work": "Continuous Depth Batching (CDB)",
+      "approach": "让 token 在各自深度退出，不做投机；vllm-rlt 的投机路径要求固定深度。",
+      "limitation": "不支持投机与自适应早退同时工作；PackLoop 在相同退出规则下快 1.89–3.59×。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2608.09444",
+      "evidence": {
+        "page": 8,
+        "section": "6. Related Work",
+        "quote": "Continuous depth batch- ing (Schwethelm et al., 2026) lets tokens exit at their own depth, without speculation, and vllm-rlt’s speculative path requires fixed depth; PACKLOOP supports both, exactly."
+      }
+    },
+    {
+      "work": "TurboSpec / Nightjar / AdaSpec / FASER 等负载感知投机",
+      "approach": "按负载调整投机长度，通常高负载时减少投机。",
+      "limitation": "这些系统配给验证计算，但循环模型中稀缺资源是 KV 读取行，因此 PackLoop 在所有负载下都继续投机、只改变工作放置位置。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "6. Related Work",
+        "quote": "These systems ration verification compute; in a looped model the scarce resource is rows of KV reads, so PACKLOOP keeps speculating at every load and changes where the work is placed."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "成本模型：一次 pass 的时间近似为 τ ≈ c0 + β·Pact + γ·g(C)，其中 Pact 为推进的循环数（每循环每请求一行），C 为计算的单元数；行项在并发下主导。",
+      "evidence": {
+        "page": 3,
+        "section": "3. What Concurrent Decoding Costs",
+        "quote": "The time of a pass is well described by τ ≈c0 + β · Pact + γ · g(C), (1) i predicts token i+1, and the token is committed from loop T."
+      }
+    },
+    {
+      "point": "行打包块：循环 1 每 pass 推进并草稿一个 token；更深循环积累就绪单元，准入后在一行内一次推进最多 Q=8 个单元，块错开一个 pass 向下游流动，使每 token 读取约 1+(T−1)/Q 次。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Row-packed blocks",
+        "quote": "Each deeper loop t > 1 accumulates a backlog of ready cells and, once admitted (Section 4.3), advances up to Q = 8 of them in one row."
+      }
+    },
+    {
+      "point": "行内提议：从上下文复制最近出现的后缀后续最多 m=8 个 token，放入循环 1 本来就要读的行中筛选，被拒尾部只耗单元不耗行。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2. In-row proposals",
+        "quote": "Loop 1’s readouts screen the proposal within that row, and the accepted prefix flows into the deep-loop blocks, so a rejected tail costs cells but never a row (Figure 1)."
+      }
+    },
+    {
+      "point": "EOQ 准入：把等待视为库存问题，最优积压阈值 B⋆=√(2aρ/κ)；只对第一个深循环 t0 施加阈值，B⋆_t0=√(2aF/(κτ̄))，F 每引擎校准一次，其余量在线估计。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3. EOQ admission",
+        "quote": "the economic order quantity of inventory theory, with a row read as the ordering cost and the risk of wasted work as the holding cost (derivation in Section C)."
+      }
+    },
+    {
+      "point": "流水线/块切换：当 Fn/τ̄ < f⋆=0.4 时流水线推进，否则积累成块；一个配置即可从轻载流水线过渡到重载大块。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3. EOQ admission",
+        "quote": "EOQ admission deep loops’ attention time in a pipelined pass, comparing the cost per token of the two layouts yields a simple test (Section C): PACKLOOP pipelines while Fn/¯τ < f ⋆= 0.4 and accumulates under Equation (3) otherwise."
+      }
+    },
+    {
+      "point": "精确性：调度只决定何时计算有效单元，不改变其内容，因此贪心、采样（固定 Gumbel 噪声）与自适应早退下提交 token 与 AR 一致。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4. Exactness",
+        "quote": "Scheduling therefore decides only when valid cells are computed, never what they contain, so ad- mission, proposal length, and row width cannot change a committed token (proof in Section B)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 164 个负载点上，单一配置的 PackLoop 在 161 个点快于逐点最优现有调度，中位 1.25×、最高 1.76×，且从不显著更慢。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across 164 load points spanning three GPUs, four Ouro models, six benchmarks, and contexts up to 32K tokens, one PACKLOOP configuration is faster than the best existing schedule, chosen per point, at 161 points (median 1.25×, up to 1.76×) and never significantly slower."
+      }
+    },
+    {
+      "point": "布局消融证明行共享是主因：同一调度拆成每位置一行后，16/64 请求的 1.82×/1.50× 变为 0.83×/0.49×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3. What Concurrent Decoding Costs",
+        "quote": "Splitting the rows more than triples the reads per token and turns the 1.82× and 1.50× speedups at 16 and 64 requests into 0.83× and 0.49×, slower than AR."
+      }
+    },
+    {
+      "point": "FP32 下所有配置与 AR 逐 token 相同，包括采样与早退；BF16 下任务准确率保持（GSM8K 66.3/68.4/67.2%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.4. Exactness",
+        "quote": "In FP32, every PACKLOOP configuration in this paper reproduces AR decoding token for token (Sec- tion E)."
+      }
+    },
+    {
+      "point": "在外部系统自身协议下也更快：比 CopyLoop 快 1.15–1.20×、比 LoopSpec 最佳模式快 1.47–2.29×，端到端比 vllm-rlt 最快模式快 1.74–3.42×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Table 2",
+        "quote": "System Setting PACKLOOP (ours) is faster by Released decoders, one request CopyLoop RTX 3090 1.15× / 1.20× LoopSpec, best mode RTX 3090 1.47× / 2.29× WaveFront, acceptance 1 contexts 256–4096 2.1–4.2× LOOP is faster than every existing schedule under load (Q1) and across models, hardware, workloads, and decod- ing modes (Q2; Section 5.2); whether the lead holds against external systems on their own protocols (Q3; Section 5.3); and whether the gain arises where the cost model of Sec- tion 3 predicts (Q4; Section 5.4)."
+      }
+    },
+    {
+      "point": "作者声称是首个让精确投机与自适应早退同时工作的循环模型解码器。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 7,
+        "section": "5.3. External methods on their own protocols",
+        "quote": "To our knowl- edge, PACKLOOP is the first looped-model decoder in which exact speculation and adaptive early exit operate together (Schwethelm et al., 2026; InferMatrixLab, 2026)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B/2.6B 及 Thinking 版本（T=4），RTX 3090、H100 NVL、RTX 4090，1–192 并发请求，上下文 256–32K，GSM8K 等六个基准，贪心与采样；基线为同引擎 AR、wavefront（含/不含筛选）、块 Q=2/4。",
+      "result": "主网格 RTX 3090 全部 11 点显著领先（1.16–1.60×），H100 19 点中 18 点领先；扩展 134 点中 132 点更快，合计 161/164。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Main results",
+        "quote": "PACKLOOP is faster than the best existing schedule at 132 of them, significantly at 102, and never significantly slower."
+      }
+    },
+    {
+      "setting": "外部系统：vllm-rlt 最快模式、CDB 早退、CopyLoop、WaveFront、LoopSpec 的发布代码；LoopSkim/LoopFill 无代码，在本文引擎重实现。",
+      "result": "端到端比 vllm-rlt 快 1.74–3.42×；相同退出规则下比 CDB 快 1.89–3.59×；比 LoopSkim 风格中位 1.07×、比 LoopFill 布局中位 1.78×。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "End to end, PACKLOOP is 1.74–3.42× faster than the fastest vllm-rlt mode at each point; this ratio combines engine and schedule, whereas the lead over the best existing schedule isolates the schedule."
+      }
+    },
+    {
+      "setting": "消融（Ouro-1.4B，RTX 3090，11 点）：改变布局、去掉行内提议、固定节奏、去掉流水线测试、去掉负载集宽度。",
+      "result": "布局影响最大（每位置一行仅保留 0.18–0.66×）；无提议保留 0.72–0.88×；oracle 固定节奏最多快 2%。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 3",
+        "quote": "Layout matters most: the same speculative work with one row per position, one row per proposal position, or round-by-round verification retains only 0.18–0.79× of PACKLOOP’s throughput."
+      }
+    },
+    {
+      "setting": "更深递归：Ouro-1.4B 实测 T=8（H100）；Huginn-0125（T=32）用经校验的回放模型预测。",
+      "result": "T=8 时比 AR 快 1.4–4.5×，比最优现有调度快 1.21–1.91×；Huginn 预测中位领先 1.19×、最高 1.35×。",
+      "evidence": {
+        "page": 8,
+        "section": "5.5. Deeper recurrence",
+        "quote": "Running Ouro-1.4B with eight iterations on the H100, PACKLOOP is 1.4–4.5× faster than AR at every point and 1.21–1.91× faster than the best existing schedule at the five read-heavy points."
+      }
+    },
+    {
+      "setting": "开环泊松到达延迟实验（混合 GSM8K/MBPP/HumanEval）。",
+      "result": "所有到达率下中位每 token 时间与端到端延迟最低；最高到达率下 RTX 3090 平均端到端 3.3 s，对比 screened wavefront 6.1 s、AR 35.5 s。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Main results",
+        "quote": "At the highest rate, its mean end- to-end latency is 3.3 s on the RTX 3090, against 6.1 s for the screened wavefront and 35.5 s for AR, and 1.8 s on the H100, against 4.0 s and 43.7 s."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "EOQ 推导假设拒绝在单元间独立、估计窗口内速率平稳，并忽略 B 的整数性及阈值对 τ̄ 本身的影响。",
+      "evidence": {
+        "page": 12,
+        "section": "C. EOQ Admission",
+        "quote": "The derivation treats rejections as independent across cells and the rates as stationary over the estimation window, and it ignores the integrality of B: the backlog is compared with the real-valued threshold each pass."
+      }
+    },
+    {
+      "point": "BF16 下批形状改变会改变 AR 自身输出，因此精确性只在 FP32 下逐 token 成立，BF16 仅报告任务准确率。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4. Exactness",
+        "quote": "In BF16, AR decoding itself changes its output when the batch shape changes, so we follow the exactness grades of Lu et al."
+      }
+    },
+    {
+      "point": "Huginn（T=32）的结果是回放预测而非实测；LoopAhead 无公开代码，未直接对比。",
+      "evidence": {
+        "page": 8,
+        "section": "5.5. Deeper recurrence",
+        "quote": "We predict PACKLOOP on it with the replay validated above, from per-iteration trajec- tories of 120 requests and the measured cost of the recurrent block (Section D)."
+      }
+    },
+    {
+      "point": "实验使用稠密 KV 缓存；分页缓存下“行”的定义需重新解释。",
+      "evidence": {
+        "page": 8,
+        "section": "7. Discussion and Conclusion",
+        "quote": "With a paged cache, a row is one pass over a request’s pages."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有对比均在作者自建引擎内完成（外部系统仅部分用其发布代码），绝对吞吐可能受引擎实现影响。",
+    "Wiki 推断：实测仅覆盖 Ouro 系列 T=4/8，T=32 的 Huginn 结论依赖回放模型，未经真实 GPU 运行验证。",
+    "Wiki 推断：行内提议依赖上下文复制，在 UltraChat 等可复制内容少的任务上领先最小（1.03–1.19×）。",
+    "Wiki 推断：负载集宽度阈值 wn 是唯一硬件相关常数，需每 GPU 短扫描设定，跨新硬件需重新标定。"
+  ],
+  "concepts": [
+    "looped language models",
+    "self-speculative decoding",
+    "KV cache row sharing",
+    "economic order quantity admission",
+    "in-row proposals",
+    "exact decoding"
+  ],
+  "research_questions": [
+    "并发解码下循环语言模型的真实成本单位是什么，为何流水线自投机在高负载下失效？",
+    "如何在不牺牲精确性的前提下让投机位置共享 KV 读取行并自适应负载？",
+    "PackLoop 相对现有调度在模型、硬件、负载与解码模式上的领先是否稳健？"
+  ],
+  "study_questions": [
+    "为什么在并发场景下，一个 pass 的成本主要由“行”而非“单元”决定？请结合 τ ≈ c0 + β·Pact + γ·g(C) 解释。",
+    "EOQ 准入规则中的 B⋆=√(2aρ/κ) 各项分别对应什么物理量？为何只对第一个深循环施加阈值？",
+    "如果去掉行共享布局而保留 PackLoop 的调度与准入规则，性能会如何变化？这说明了什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Runguo Li 为 University of Illinois Urbana-Champaign，Dezhen Lu 为 University of Tübingen），未作改动。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在原文对应页/节找到，故仅返回原卡片。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,363 @@
+{
+  "institutions": [
+    "Meta Reality Labs",
+    "Carnegie Mellon University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Linfei Pan",
+      "institutions": [
+        "Meta Reality Labs"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Samuel Rota Bulò",
+      "institutions": [
+        "Meta Reality Labs"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Nikhil Keetha",
+      "institutions": [
+        "Meta Reality Labs",
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Duncan Zauss",
+      "institutions": [
+        "Meta Reality Labs"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuchen Zhang",
+      "institutions": [
+        "Carnegie Mellon University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Manuel Lopez-Antequera",
+      "institutions": [
+        "Meta Reality Labs"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Peter Hedman",
+      "institutions": [
+        "Meta Reality Labs"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Peter Kontschieder",
+      "institutions": [
+        "Meta Reality Labs"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Johannes Schönberger",
+      "institutions": [
+        "Meta Reality Labs"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "将预训练前馈多视图重建模型的多视图聚合器循环作用于自身潜场景状态并每轮重注入图像编码，可在测试时按需增加有效深度，使 LoopMap 在 23 个数据集上平均超越所有前馈与优化式 SfM 基线。",
+  "research_problem": {
+    "text": "前馈 3D 重建模型单次前向即输出相机与几何，无法像经典 SfM 那样迭代精化，在困难视图图上精度显著下降；作者将这一退化归因于固定深度：受训 transformer 每层仅沿重叠视图图传播约一跳位姿信息，所需深度随视图图半径线性增长。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Feedforward 3D reconstruction models predict cameras and geometry in a single pass: unlike classical Structure- from-Motion, they cannot refine their estimates, and their accuracy drops on more difficult problems."
+    }
+  },
+  "related_work": [
+    {
+      "work": "经典优化式 SfM（COLMAP、GLOMAP 等）",
+      "approach": "组合特征匹配、视图选择、全局位姿估计与 bundle adjustment，多阶段迭代优化。",
+      "limitation": "多阶段相互依赖需专家调参，非凸目标在轨迹不足或不可靠时可能陷入较差局部极小。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "However, their many interdependent stages require expert knowledge for tuning, and their non-convex objectives can settle in poor local minima when tracks are insufficient or unreliable [63, 64]."
+      }
+    },
+    {
+      "work": "前馈重建模型（VGGT、DUSt3R、π 系列等）",
+      "approach": "用单一网络直接从图像集合预测相机与稠密几何，简单快速。",
+      "limitation": "在严格位姿阈值和长序列上仍明显落后于优化式流程，位姿精度随视图图半径增大而急剧下降。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Yet optimization-based pipelines equipped with modern learned components for matching [53] and calibration [92] still clearly outperform state-of-the-art feedforward models at strict pose thresholds and on long sequences (Sec."
+      }
+    },
+    {
+      "work": "Déjà View",
+      "approach": "将 looped transformer 用于多视图重建，加入时间嵌入并在训练范围内随迭代提升。",
+      "limitation": "仅重放潜状态而不重注入图像特征，超出训练迭代范围后精度急剧退化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "D´ej`a View [13] applies looped transformers [31, 109] to multi-view reconstruction and improves with more iterations within its trained range, but it adds a time embedding and replays only its latent state without re-injecting the image features, and its accuracy degrades sharply beyond that range."
+      }
+    },
+    {
+      "work": "Solv3R",
+      "approach": "与本文同期，微调 Déjà View 以在持续迭代下保持重建并纠正受扰状态。",
+      "limitation": "未能把额外计算转化为实质精度提升；且未针对增量/分层/多会话范式取得优势。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2611.02857",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Concurrent with our work, Solv3R [48] fine-tunes D´ej`a View to preserve accu- rate reconstructions under continued iteration and to correct perturbed states, but it does not convert additional computa- tion into substantial accuracy gains."
+      }
+    },
+    {
+      "work": "深度均衡模型与路径无关均衡模型",
+      "approach": "直接求解共享层的固定点，路径无关均衡模型可从任意初始化收敛到同一解以利用额外测试时计算。",
+      "limitation": "原文未明确说明其在前馈多视图重建上的具体不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Deep equilibrium models di- rectly solve for a fixed point of a shared layer [4], and path- independent equilibrium models converge to the same so- lution from any initialization, which lets them exploit ad- ditional test-time computation [2]."
+      }
+    },
+    {
+      "work": "Universal Transformers / ALBERT 等权重共享模型",
+      "approach": "跨深度共享参数以在不增加参数的情况下提高有效深度。",
+      "limitation": "原文未明确说明其不足，仅作为权重共享思路的背景。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Weight sharing instead in- creases the effective depth without adding parameters: Uni- versal Transformers and ALBERT share parameters across depth [20, 49], recurrent and looped networks learn iterative algorithms that extrapolate to harder problems [6, 80, 109], and recurrent-depth language models and COCONUT rea- son in latent space [31, 36]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "保留固定输入：图像只编码一次，编码表示 X 在整个迭代轨迹中保持不变。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Architecture-Agnostic Recipe",
+        "quote": "Encode the images once and retain X for the complete trajectory."
+      }
+    },
+    {
+      "point": "融合与重放：首轮直接对 X 运行原聚合器，之后每轮将上一轮潜状态与 X 融合后送入同一共享聚合器；融合初始化为忽略潜状态，使初始迭代复现预训练模型。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Architecture-Agnostic Recipe",
+        "quote": "Run the original aggregator directly on X in the first pass; in every later pass, combine the previous latent state with X and feed the result through the same shared multi-view aggregator."
+      }
+    },
+    {
+      "point": "默认融合为逐 token 线性映射 A(k)=WX X + WZ Z(k−1)+b，初始化 WX=Id、WZ=0、b=0。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Recurrent Latent Update",
+        "quote": "token-wise linear projection, initialized with WX = Id, WZ = 0, and b = 0 to ignore the latent: A(k) := WXX + WZZ(k−1) + b, (3) decoded geometry nor the final latent representation is re- turned to the aggregator for further refinement."
+      }
+    },
+    {
+      "point": "随机深度分离式后训练（RDD）：每样本采样迭代数 k~U{1..Ktrain}，前 k−1 轮停止梯度，仅监督最后一轮，使激活内存等于单次前向。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4. Random-Depth Detached Post-Training",
+        "quote": "sample the number of iterations for every training sample, k ∼U{1, . . . , Ktrain}, detach the gradient of the first k −1 iterations"
+      }
+    },
+    {
+      "point": "自适应停止：以相机 token 与图像 token 的潜状态变化 δk 为判据，δk<γ 或达到 Kmax 时停止，无需额外监督或解码中间预测。",
+      "evidence": {
+        "page": 5,
+        "section": "3.5. Adaptive Stopping",
+        "quote": "The criterion reads only consecutive latent states, which every iteration com- putes anyway: neither the camera nor the dense head needs to run before the selected endpoint, and the rule requires neither GT nor an additional supervised signal."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 23 个数据集平均上超越所有前馈与优化式基线，自适应停止达 43.1 AUC@1，高于最佳前馈 22.8 与最佳优化式 38.3。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1. Main Results",
+        "quote": "Even a single pass (K=1) already surpasses every feedforward baseline across TDX (31.3/69.0/91.0 AUC) and all long-context bands, while looping lifts it decisively past optimization-based SfM: with adaptive stopping, it reaches 43.1 AUC@1, compared with 22.8 for the best feedforward baseline and 38.3 for the best optimization-based pipeline—to our knowledge, the first feedforward model that, on average, surpasses optimization-based SfM in the high-accuracy regime."
+      }
+    },
+    {
+      "point": "增益来自迭代而非容量：同等计算下 4 次迭代达 67.6 AUC@5，优于 4 倍更深网络的至多 62.1，且聚合器参数仅为其四分之一。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Ablation",
+        "quote": "At matched compute and runtime, four iterations reach 67.6 AUC@5, compared with at most 62.1 for a single pass through a 4× deeper network, regardless of how its additional blocks are arranged or shared, and with a quarter of its aggregator parameters."
+      }
+    },
+    {
+      "point": "重注入图像编码使模型在 32 次迭代（训练范围的 8 倍）仍保持精度，而替换输入 token 的变体在 32 次迭代后崩塌至 20–43 AUC@5。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Ablation",
+        "quote": "With linear fusion, accuracy is retained at 32 iterations, eight times the training horizon (Tab."
+      }
+    },
+    {
+      "point": "无需 SLAM 专门训练即在 9 个 SLAM 基准上均列前二，平均排名 1.56，优于 Xtream 的 3.56 与 AMB3R-SLAM/VidMap 的 3.67。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.1. Main Results",
+        "quote": "LoopMap ranks in the top two on all nine benchmarks—best on four and second on five (Tab. 2)—achieving the best mean rank of all methods (1.56 vs. 3.56 for Xtream [58] and 3.67 for AMB3R-SLAM and VidMap [66])"
+      }
+    },
+    {
+      "point": "同一模型无需重训即可支持全局、增量、分层与多会话 SfM，并在所有条目上优于专为此训练的 Solv3R。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.4. One Solver for Every SfM Paradigm",
+        "quote": "We compare against the concurrent looped solver Solv3R [48] in its best configura- LoopMap is more accurate than Solv3R in all entries, although Solv3R is trained for these paradigms and on Ox- ford Spires."
+      }
+    },
+    {
+      "point": "受控实验表明循环 4 层模型每轮约扩展 2.4 跳半径，可正确位姿化两倍于训练半径的整环。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.1. Controlled Study",
+        "quote": "Looping the 4-layer model with our recipe (fully unrolled, Tab. 4) extends the radius linearly, by about 2.4 hops per loop, posing whole rings of twice the training radius."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "TDX 基准（23 个数据集、2–128 视图）与长上下文（2–512、513–1,024、1,025–2,048 帧），对比 COLMAP、GLOMAP、GLUEMAP 及多种前馈基线。",
+      "result": "自适应停止在 TDX 达 43.1/78.3/94.5 AUC@1/5/30，深度与点图内点率 66.8/64.9；在 1,025–2,048 帧上仍稳定，点图内点率 81.1。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "release) [100] 16.1 50.8 82.5 5.70 1.98 49.1 38.9 8.1 39.0 72.9 39.4 4.1 27.4 58.4 27.8 – – – – VGGT-Ω[100] 22.8 57.3 84.0 5.49 1.70 43.9 37.5 11.8 44.2 74.4 37.8 6.6 30.7 59.7 27.8 5.3 25.9 54.4 29.0 VGGT-Ω+ BA 28.7 61.1 83.8 5.43 2.45 – – 20.5 52.8 76.7 – 11.6 38.5 62.5 – 10.5 34.7 57.9 – LoopMap (K=1) 31.3 69.0 91.0 2.76 0.64 61.5 58.0 26.5 65.9 87.9 56.8 23.3 57.4 80.7 56.9 22.4 55.8 78.2 56.5 LoopMap (K=4) 42.6 77.8 94.2 1.85 0.51 66.3 64.3 46.2 80.8 93.9 67.0 41.0 75.3 89.9 73.8 41.5 75.3 89.0 77.2 LoopMap (K=32) 42.9 78.0 94.4 1.78 0.54 66.7 64.4 47.3 82.1 94.7 68.0 42.1 77.1 91.3 75.7 "
+      }
+    },
+    {
+      "setting": "SLAM 基准（9 个数据集，遵循 AMB3R-SLAM 协议，序列最长约 18K 帧）。",
+      "result": "平均排名 1.56 为所有方法最佳；KITTI 轨迹误差 3.85 m，不到最佳基线 9.98 m 的一半。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1. Main Results",
+        "quote": "On KITTI, it cuts the trajectory error of the best baseline by more than half (3.85 vs. 9.98 m)."
+      }
+    },
+    {
+      "setting": "新视角合成：以各方法相机与几何初始化 3DGS-MCMC，在 Mip-NeRF 360 与 SMERF 上评估。",
+      "result": "带位姿优化时在 Mip-NeRF 360 上比 VGGT-Ω 高 2.0 dB 以上、在 SMERF 上高 7.4 dB，距 COLMAP 分别差 0.3 dB 与 0.6 dB PSNR。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1. Main Results",
+        "quote": "With pose refinement and no extra bundle adjustment, LoopMap beats VGGT-Ω by over 2.0 dB on Mip-NeRF 360 and by 7.4 dB on SMERF (where VGGT-Ωdrops to 18.8 dB), coming within 0.3 dB and 0.6 dB PSNR of COLMAP respectively and matching or exceeding COLMAP in SSIM on Mip-NeRF 360."
+      }
+    },
+    {
+      "setting": "消融：训练调度、状态融合方式、重放起点、固定深度网络对比。",
+      "result": "分离式训练仅比全展开低约 1 AUC@1，但 GPU 内存仅增 0.9%、训练时间增 5.7%（全展开为 56.8% 与 34.7%）；从第 12 层重放以 54% 计算接近全重放（67.5 vs 68.0）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Ablation",
+        "quote": "Detached training, which does not backpropagate through every iteration, comes within one AUC@1 point of full unrolling while adding only 0.9% GPU memory and 5.7% training time, compared with 56.8% and 34.7% for full unrolling."
+      }
+    },
+    {
+      "setting": "迁移到其他骨干：Déjà View 与 DA3。",
+      "result": "外循环使 Déjà View 提升 3.8 AUC@5（52.2→56.0），DA3 提升 5.8 AUC@5（59.0→64.8）。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Application to other models",
+        "quote": "The outer loop improves D´ej`a View by 3.8 AUC@5 over its first iterate at the released kinner=16 (52.2 to 56.0); for DA3, it improves on the single-pass model by 5.8 AUC@5 (59.0 to 64.8); its depth error rises from 29.0 to 35.5, entirely attributed to a single outlier (Sintel), while its depth inlier ratio improves (52.7 to 54.1)."
+      }
+    },
+    {
+      "setting": "真实场景难度分析：21 个基准数据集上按视图图半径与密度分组。",
+      "result": "所需迭代数随半径从 2.2 增至 3.7；单次迭代 AUC@5 从 75.5 降至 63.0，自适应停止仅从 83.9 降至 81.2。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2. Real Scenes",
+        "quote": "With adaptive stopping, it drops only from 83.9 to 81.2 and, at ra- dius 7 and above, exceeds the best baseline, full-resolution COLMAP, by 12.1 points; the gain from iterating thus 9"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "仅预测尺度不确定的几何，且将每个图像集合整体处理，内存随视图数增长，SLAM 序列为离线处理。",
+      "evidence": {
+        "page": 9,
+        "section": "6. Conclusion",
+        "quote": "LoopMap predicts ge- ometry up to scale and processes each image set as a whole, so its memory still grows with the number of views and SLAM sequences are handled offline."
+      }
+    },
+    {
+      "point": "停止规则是启发式的；受控研究刻画的是训练模型学到的行为而非理论界。",
+      "evidence": {
+        "page": 9,
+        "section": "6. Conclusion",
+        "quote": "Our stopping rule is a heuristic, and the controlled study characterizes what trained models learn rather than a theoretical bound."
+      }
+    },
+    {
+      "point": "仅从已有骨干以有限训练预算后训练，作者预期扩大数据、模型规模与训练/测试时计算可带来进一步提升。",
+      "evidence": {
+        "page": 9,
+        "section": "6. Conclusion",
+        "quote": "LoopMap is post-trained from an existing backbone with a limited training budget, and we expect further gains from scaling the training data, the model size, and the training and test-time compute."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：在 TDX 上对 LoopMap 再加 bundle adjustment 反而降低精度（41.3 vs 43.1 AUC@1），说明其与显式几何优化并非总是互补。",
+    "Wiki 推断：在 7-Scenes 等以 SfM 伪真值评估的数据集上，COLMAP 仍优于 LoopMap（82.1 vs 76.9 AUC@5），优势并非在所有数据分布上成立。",
+    "Wiki 推断：单步推理成本较高（100 视图时每步 4.2 s、峰值内存 18.4 GB），且平均需 7.5 次迭代，实际部署开销显著。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Structure-from-Motion",
+    "Feedforward 3D Reconstruction",
+    "Latent State Refinement",
+    "Adaptive Stopping",
+    "VGGT-Omega"
+  ],
+  "research_questions": [
+    "前馈重建模型为何在困难视图图上精度下降，所需深度与视图图半径有何关系？",
+    "如何将预训练前馈模型改造为可在测试时自适应增加有效深度的循环潜优化器？",
+    "循环迭代带来的增益是否来自迭代本身而非模型容量？"
+  ],
+  "study_questions": [
+    "为什么在每轮迭代中重注入固定的图像编码 X 能防止潜状态漂移，而仅重放潜状态会崩塌？",
+    "随机深度分离式训练（RDD）如何在保持精度的同时把激活内存限制在单次前向的水平？",
+    "自适应停止判据 δk 为何只需读取相邻潜状态，而无需解码相机或稠密几何？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Linfei Pan、Samuel Rota Bulò、Duncan Zauss、Manuel Lopez-Antequera、Peter Hedman、Peter Kontschieder、Johannes Schönberger 为 Meta Reality Labs；Nikhil Keetha 为 Meta Reality Labs 与 Carnegie Mellon University；Yuchen Zhang 为 Carnegie Mellon University），未作改动。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限、Wiki 推断）均可在原文中找到对应证据，未发现需删除或改写的无支持事实，故卡片内容保持不变。"
+  ],
+  "audit_issues": []
+}

@@ -15,11 +15,13 @@ topic: analysis
 - 2019 · [[Papers/1909.01377|Deep Equilibrium Models]]
 - 2020 · [[Papers/1909.11942|ALBERT: A Lite BERT for Self-supervised Learning of Language Representations]]
 - 2020 · [[Papers/1910.10593|Neural Execution of Graph Algorithms]]
+- 2020 · [[Papers/2002.09402|Addressing Some Limitations of Transformers with Feedback Memory]]
 - 2020 · [[Papers/2006.08591|Monotone operator equilibrium networks]]
 - 2020 · [[Papers/2006.08656|Multiscale Deep Equilibrium Models]]
 - 2020 · [[Papers/2009.06211|Implicit Graph Neural Networks]]
 - 2021 · [[Papers/1908.06315|Implicit Deep Learning]]
 - 2021 · [[Papers/2101.00234|Subformer: Exploring Weight Sharing for Parameter Efficiency in Generative Transformers]]
+- 2021 · [[Papers/2106.04279|Staircase Attention for Recurrent Processing of Sequences]]
 - 2021 · [[Papers/2106.04537|Can You Learn an Algorithm? Generalizing from Easy to Hard Problems with Recurrent Networks]]
 - 2021 · [[Papers/2107.05407|PonderNet: Learning to Ponder]]
 - 2022 · [[Papers/2110.07732|The Neural Data Router: Adaptive Control Flow in Transformers Improves Systematic Generalization]]
@@ -43,6 +45,7 @@ topic: analysis
 - 2026 · [[Papers/2508.16745|Beyond Memorization: Extending Reasoning Depth with Recurrence, Memory and Test-Time Compute Scaling]]
 - 2026 · [[Papers/2601.10679|Are Your Reasoning Models Reasoning or Guessing? A Mechanistic Analysis of Hierarchical Reasoning Models]]
 - 2026 · [[Papers/2602.08864|Understanding Dynamic Compute Allocation in Recurrent Transformers]]
+- 2026 · [[Papers/2602.17993|Turbo Connection: Reasoning as Information Flow from Higher to Lower Layers]]
 - 2026 · [[Papers/2603.02193|Symbol-Equivariant Recurrent Reasoning Models]]
 - 2026 · [[Papers/2603.08082|Tiny Autoregressive Recursive Models]]
 - 2026 · [[Papers/2603.21676|Thinking Deeper, Not Longer: Depth-Recurrent Transformers for Compositional Generalization]]
@@ -56,12 +59,16 @@ topic: analysis
 - 2026 · [[Papers/2605.17811|One Model, Two Roles: Emergent Specialization in a Shared Recurrent Transformer]]
 - 2026 · [[Papers/2605.20613|HRM-Text: Efficient Pretraining Beyond Scaling]]
 - 2026 · [[Papers/2605.20784|Interaction Locality in Hierarchical Recursive Reasoning]]
+- 2026 · [[Papers/2605.26797|Latent Recurrent Transformer: Architecture Exploration, Training Strategies, and Scaling Behavior]]
 - 2026 · [[Papers/2605.30757|Chain-of-Thought and Compressed Looped Transformers: A Memory-Budget Separation]]
 - 2026 · [[Papers/2606.00605|Looped Transformers with Layer Normalization Provably Learn the Power Method]]
 - 2026 · [[Papers/2606.24898|Dense Supervision Is Not Enough: The Readout Blind Spot in Looped Language Models]]
 - 2026 · [[Papers/2607.11116|The Equilibrium Is the Initialization: Lazy Identity Collapse in Physics-Structured Deep Equilibrium Reasoning]]
+- 2026 · [[Papers/2607.15178|T^2MLR: Transformer with Temporal Middle-Layer Recurrence]]
 - 2026 · [[Papers/2607.20519|Adaptive Depth in Looped Transformers: Diagnosing Learned Halting Gates and Trajectory Readouts]]
+- 2026 · [[Papers/2608.02870|Maglev: Sliding Recurrent Memory]]
 - 2026 · [[Papers/2608.03263|The Ignition Is Real, and It Lives at the Readout: Latent composition, difficulty-clocked ignition, and the interface-constituted commit in a recurrent-depth reasoner]]
+- 2026 · [[Papers/2608.08888|Full-bandwidth transformer]]
 - 2026 · [[Papers/2608.16085|Behaviour Is an Incomplete Measure of Reasoning Development: Cross-surface pre-arrival accessibility and the limits of developmental inference in a recurrent-depth reasoner]]
 - 2026 · [[Papers/2608.18222|Think Shallow, Solve Deep: Controlling Recurrent Dynamics for Reliable Test-Time Depth]]
 - 2026 · [[Papers/2608.26973|Squeezing More from Limited Data with Recursive Transformers]]
@@ -96,15 +103,79 @@ topic: analysis
 - 2026 · [[Papers/2610.19220|Riding the Fixed-Point Curve: Image Classification in the Continuous Thought Machine]]
 - 2026 · [[Papers/2610.19552|Test-Time Forecasting: Recurrent Depth Enables In-Context Dynamics Prediction]]
 - 2026 · [[Papers/2610.19768|Learning to Compute Is Not Learning to Retain or Reuse in Looped Transformers]]
+- 2026 · [[Papers/2610.24112|Looped GNNs Beyond Fixed Depth: Graph Size Generalization and Parameter-Efficient Adaptation]]
+- 2026 · [[Papers/2610.24135|Inside the Loop: A Mechanistic Study of Weight-Tied Transformers on Depth-Bound Algorithmic Tasks]]
+- 2026 · [[Papers/2610.25076|P2N: Reusing Deep Representations for Greater Effective Depth]]
+- 2026 · [[Papers/2610.25998|Internalizing Chain-of-thought into Looped Transformers]]
+- 2026 · [[Papers/2610.26666|Nested Shared-Operator Recursion on ARC-AGI-1: An Empirical Study of HRM, TRM and URM]]
+- 2026 · [[Papers/2610.27628|PAR: Progress-Aligned Recurrence for Length Generalization in State Tracking]]
+- 2026 · [[Papers/2610.28498|Present but Hard to Read: Probing Latent Reasoning with Minimal Pairs]]
+- 2026 · [[Papers/2610.30066|Looped Uniform Diffusion Language Models]]
+- 2026 · [[Papers/2610.31421|How Depth Growth and Looping Shape In-Context Learning in Language Models]]
+- 2026 · [[Papers/2610.31943|Agreement rather than normalisation keeps depth reusable in looped language models]]
+- 2026 · [[Papers/2610.34639|Cross-Loop Query Handoff: How Later Loops Redirect Two-Hop Retrieval in the Ouro Looped Language Models]]
+- 2026 · [[Papers/2610.42030|There Is No Free Loop: When Does Looping a Trained Model Pay for Its Inference Compute?]]
+- 2026 · [[Papers/2611.06206|Loop Before You Leap: What Recurrent Depth Can and Cannot Buy in Data-Limited Pretraining]]
+- 2026 · [[Papers/2611.11937|Attention Is Only as Good as Its Witnesses: When Higher-Order Layers Help, and When They Do Not]]
+- 2026 · [[Papers/2611.20404|Latent Feedback Is a Compute and Data Amplifier]]
+- 2026 · [[Papers/2611.21921|Latent Fact Composition under Next-Token Training]]
+- 2026 · [[Papers/2611.26275|dLoop: Looped Diffusion Language Models via Recurrent Latent Refinement]]
+- 2026 · [[Papers/2611.28227|Feedback Shortcut: Speculative Decoding for Latent Feedback Transformers]]
+- 2026 · [[Papers/2611.28808|When do stored facts become available in looped transformers?]]
+- 2026 · [[Papers/2611.28971|When Wrong Answers Remain Unsettled: Failure Dynamics in Recurrent Reasoners]]
+- 2026 · [[Papers/2611.29171|What Makes Recurrence Generalize Across Lengths?]]
+- 2026 · [[Papers/2611.29843|The Temporal Residual: Fast and Effective Retrofitting of Latent Feedback into Pretrained Language Models]]
+- 2026 · [[Papers/2611.31154|Attention Latent Feedback]]
+- 2026 · [[Papers/2611.33948|Where to Approximate: Understanding and Accelerating Looped Multi-View Reconstruction]]
+- 2026 · [[Papers/2611.34821|LoopTitan: What Does Parameter Revisit Buy a Mixture-of-Experts?]]
+- 2026 · [[Papers/2611.35712|Looped Transformers: When Does Recurrence Pay Off?]]
+- 2026 · [[Papers/2611.38273|Language Models Can Manufacture and Scale Looped Transformers via Weight Rewriting]]
+- 2026 · [[Papers/2612.02451|Let the Loop Decide: Training-Free Loop-Guided Caching for Looped Diffusion Transformers]]
+- 2026 · [[Papers/2612.03907|Recurloop Transformer: Superposition Across Depth and Tokens]]
+- 2026 · [[Papers/2612.11435|Latent Depth Recursion Reveals Post-Training Dynamics in Multimodal LLMs]]
+- 2026 · [[Papers/2612.12433|Expressivity Gains and Frozen-KV Bottlenecks in Looped Transformers]]
+- 2026 · [[Papers/2612.12889|Depth Is Not Enough: Compositional Generalization in Looped Transformers]]
+- 2026 · [[Papers/2612.15632|When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers]]
+- 2026 · [[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]
 
 ## 已验证的论文关系
 
 - [[Papers/1807.03819|Universal Transformers]] — `predecessor_of` → [[Papers/2603.08082|Tiny Autoregressive Recursive Models]]：2603.08082明确引用Universal Transformer作为相关工作，并指出其未解决在固定自回归解码器块下迭代应放置何处的问题。Universal Transformer是循环Transformer的早期工作，2603.08082在此基础上进行受控计算放置研究。
+- [[Papers/2106.04279|Staircase Attention for Recurrent Processing of Sequences]] — `extends` → [[Papers/2002.09402|Addressing Some Limitations of Transformers with Feedback Memory]]：Staircase/Ladder 论文明确引用 Feedback Transformer 作为前作，指出其以步长为 1 的逐步递归配合固定缓存记忆引入时间递归，但架构未充分利用并行性导致计算成本高、训练慢；Staircase 通过分块并行处理 C 个 forward token 与 backward token 来改进这一设计，属于明确沿用并改进前作。
+- [[Papers/2410.11268|Bypassing the Exponential Dependency: Looped Transformers Efficiently Learn In-context by Multi-step Gradient Descent]] — `addresses_same_problem` → [[Papers/2301.13196|Looped Transformers as Programmable Computers]]：两篇论文都研究循环 Transformer 的表达能力与迭代计算：前者证明线性循环 Transformer 可通过多步梯度下降实现上下文学习并给出收敛率，后者构造循环 Transformer 作为通用计算机模拟迭代算法；二者共同关注循环结构如何支持可复用的迭代计算。
+- [[Papers/2410.21698|On the Role of Depth and Looping for In-Context Learning with Task Diversity]] — `addresses_same_problem` → [[Papers/2502.17416|Reasoning with Latent Thoughts: On the Power of Looped Transformers]]：两篇论文都研究循环 Transformer 以少量参数获得深度计算的能力：前者在任务多样化线性回归中证明循环模型可匹配深度下界并具有鲁棒性，后者主张许多推理问题需要深度而非参数，并研究循环模型的推理归纳偏置。核心问题一致。
 - [[Papers/2510.04871|Less is More: Recursive Reasoning with Tiny Networks]] — `predecessor_of` → [[Papers/2605.20613|HRM-Text: Efficient Pretraining Beyond Scaling]]：HRM-Text 在相关工作部分明确引用并讨论 TRM，指出 TRM 探索更小的递归模型、层级与时间分离可带来有用的串行计算，但将其应用于语言仍具挑战；这是后作对前作的明确引用与对比，构成 predecessor_of 关系。
 - [[Papers/2510.04871|Less is More: Recursive Reasoning with Tiny Networks]] — `uses_same_mechanism` → [[Papers/2605.20784|Interaction Locality in Hierarchical Recursive Reasoning]]：两篇论文都研究HRM和TRM这两种紧凑递归推理模型，并都关注其内部机制。TRM 提出简化HRM的递归推理模型；2605.20784 则对HRM和TRM进行机制分析，提出交互局部性框架。两者共享'HRM/TRM递归推理'这一具体模型机制。
 - [[Papers/2602.08864|Understanding Dynamic Compute Allocation in Recurrent Transformers]] — `extends` → [[Papers/1603.08983|Adaptive Computation Time for Recurrent Neural Networks]]：ANIRA 论文明确将 ACT 列为相关方法，并指出 ACT 等模型未应用于 token 级文本生成自适应；ANIRA 在循环 Transformer 中实现每 token 可变深度，可视为对 ACT 自适应计算思想在 token 级生成上的扩展。
+- [[Papers/2602.17993|Turbo Connection: Reasoning as Information Flow from Higher to Lower Layers]] — `addresses_same_problem` → [[Papers/2610.25076|P2N: Reusing Deep Representations for Greater Effective Depth]]：两篇论文都针对标准 Transformer 有效计算深度受固定层数限制的问题，并都提出跨 token 复用上一 token 高层隐藏状态来增加有效深度、同时避免重复运行整栈带来的推理开销。
+- [[Papers/2603.21676|Thinking Deeper, Not Longer: Depth-Recurrent Transformers for Compositional Generalization]] — `addresses_same_problem` → [[Papers/2611.29171|What Makes Recurrence Generalize Across Lengths?]]：两篇论文都研究循环深度Transformer在训练长度/深度之外的外推能力：前者提出深度循环Transformer并展示对更长推理深度的OOD泛化，后者系统考察循环Transformer在状态追踪任务上的长度泛化条件。研究问题高度一致，且双方卡片均给出明确证据。
+- [[Papers/2604.07822|Loop, Think, & Generalize: Implicit Reasoning in Recurrent-Depth Transformers]] — `addresses_same_problem` → [[Papers/2608.18222|Think Shallow, Solve Deep: Controlling Recurrent Dynamics for Reliable Test-Time Depth]]：两篇论文都研究循环深度 Transformer 在测试时增加迭代能否可靠提升更难实例上的推理表现，并都关注过度思考/额外迭代可能不改善甚至损害答案的问题。
 - [[Papers/2605.17811|One Model, Two Roles: Emergent Specialization in a Shared Recurrent Transformer]] — `addresses_same_problem` → [[Papers/2605.20784|Interaction Locality in Hierarchical Recursive Reasoning]]：两篇论文都研究HRM和TRM等循环推理模型中高层(H)和低层(L)状态的功能角色，并质疑将H视为全局、L视为局部的假设。2605.17811通过不对称输入注入研究共享权重模型中是否涌现不同角色，2605.20784通过交互局部性测量框架检验H和L更新的空间范围。两者都关注H/L状态的实际计算角色，而非仅凭标签假设。
+- [[Papers/2605.26797|Latent Recurrent Transformer: Architecture Exploration, Training Strategies, and Scaling Behavior]] — `addresses_same_problem` → [[Papers/2607.15178|T^2MLR: Transformer with Temporal Middle-Layer Recurrence]]：两篇论文都针对自回归 Transformer 每步将高维隐状态压缩回离散 token、导致中间推理状态难以跨时间步延续的问题，并都提出把上一 token 的中间层表示作为循环记忆注入当前 token，以在不增加解码步数的情况下实现跨时间步潜在推理。
+- [[Papers/2607.11116|The Equilibrium Is the Initialization: Lazy Identity Collapse in Physics-Structured Deep Equilibrium Reasoning]] — `compares_with` → [[Papers/2211.09961|Path Independent Equilibrium Models Can Better Exploit Test-Time Computation]]：2607.11116明确引用并对比Anil et al. (2022)的路径无关平衡模型工作，指出其模型是“因计算而忽略初始化”的理想极端，而本文模型是“因复制初始化而忽略计算”的退化失败，构成明确对比关系。
+- [[Papers/2607.15178|T^2MLR: Transformer with Temporal Middle-Layer Recurrence]] — `compares_with` → [[Papers/2611.29843|The Temporal Residual: Fast and Effective Retrofitting of Latent Feedback into Pretrained Language Models]]：T2MLR与时间残差（TR）都通过跨token携带隐状态实现潜在反馈，且TR论文明确将T2MLR作为对比基线，报告其在相同改装设置下只恢复不到40%的增益，属于直接对比关系。
+- [[Papers/2607.15178|T^2MLR: Transformer with Temporal Middle-Layer Recurrence]] — `uses_same_mechanism` → [[Papers/2610.25076|P2N: Reusing Deep Representations for Greater Effective Depth]]：两文都采用跨token的隐状态反馈机制，并用Jacobi不动点迭代实现并行训练：T2MLR将上一token中间层缓存融合进当前token较早层，P2N将上一token输出加到当前token输入，二者训练时均以常数次Jacobi迭代近似串行依赖。
+- [[Papers/2607.15178|T^2MLR: Transformer with Temporal Middle-Layer Recurrence]] — `uses_same_mechanism` → [[Papers/2611.31154|Attention Latent Feedback]]：两篇都采用跨时间步的中间层潜在反馈：将前一 token 的中间/深层表示经门控或注意力融合注入当前 token 的较早层，属于有辨识度的具体机制共享。
 - [[Papers/2607.20519|Adaptive Depth in Looped Transformers: Diagnosing Learned Halting Gates and Trajectory Readouts]] — `addresses_same_problem` → [[Papers/2509.23314|Two-Scale Latent Dynamics for Recurrent-Depth Transformers]]：两文都研究循环深度 Transformer 中测试时自适应计算/早停的读出与轨迹问题：前者诊断退出选择与轨迹形成的耦合，后者提出基于循环几何的早停准则，研究问题高度一致。
+- [[Papers/2608.08888|Full-bandwidth transformer]] — `predecessor_of` → [[Papers/2611.29843|The Temporal Residual: Fast and Effective Retrofitting of Latent Feedback into Pretrained Language Models]]：2611.29843 明确将 Full-Bandwidth Transformer（2608.08888）列为前作，并在同一改装设置下尝试复现其门控反馈注入，发现无法成功改装；这是后作对前作的明确引用与对比证据。
+- [[Papers/2608.16085|Behaviour Is an Incomplete Measure of Reasoning Development: Cross-surface pre-arrival accessibility and the limits of developmental inference in a recurrent-depth reasoner]] — `addresses_same_problem` → [[Papers/2609.21383|Prediction Dynamics in Depth-Recurrent Language Models]]：两文都关注循环深度语言模型中中间深度预测与最终答案的关系，并质疑仅用最终输出或单一深度测量来刻画模型实际计算；2608.16085分离行为获取、内部可访问性与训练时间发展，2609.21383分析中间答案与端点答案一致时分数仍变化及最早合格深度，研究问题高度一致。
+- [[Papers/2608.18222|Think Shallow, Solve Deep: Controlling Recurrent Dynamics for Reliable Test-Time Depth]] — `addresses_same_problem` → [[Papers/2609.33144|Beyond the Training Horizon: Mechanisms and Limits of Length Generalization in Looped Transformers]]：两篇论文都研究循环深度推理器在超出训练深度后额外迭代为何失效、以及如何刻画其机制：前者用有限时间动力学状态（settling/marginal/drifting）预测测试时深度行为，后者在任务层面分析 MR-Loop/DR-Loop 的长度泛化机制与崩溃原因。研究问题高度一致，均为“循环计算在训练视野之外是否可靠、为何失效”。
+- [[Papers/2609.09691|Looped GPT-BERT: Trading Parameters for Computation in Small Language Modeling]] — `addresses_same_problem` → [[Papers/2611.06206|Loop Before You Leap: What Recurrent Depth Can and Cannot Buy in Data-Limited Pretraining]]：两篇论文都在 BabyLM 数据受限预训练设定下研究循环/共享参数 Transformer 能否以更少参数或更少独立层获得有效深度，并都以 BLiMP 等语法基准评估循环计算对语言能力的补偿作用，研究问题高度一致。
+- [[Papers/2609.33144|Beyond the Training Horizon: Mechanisms and Limits of Length Generalization in Looped Transformers]] — `addresses_same_problem` → [[Papers/2611.29171|What Makes Recurrence Generalize Across Lengths?]]：两篇论文研究同一问题：循环 Transformer 的长度泛化机制与边界——在何种条件下循环计算能外推到训练长度之外、以及为何最终失效。前者机制性比较 MR-Loop/DR-Loop 并指出长度泛化不等于忠实逐步推理，后者在受控状态追踪任务上系统变化操作表示、位置编码与循环容量来刻画外推边界。
+- [[Papers/2609.35274|Multi-Attractor GNNs: Set-Valued Expressivity Beyond Unique Equilibria]] — `extends` → [[Papers/2605.07277|Bifurcation Models: Learning Set-Valued Solution Maps with Weight-Tied Dynamics]]：后作明确表示在 Jore and Liu 的集合值动力学视角基础上，进一步研究置换等变表示与循环 GNN 的消息传递实现，属于对前作理论框架的明确沿用与扩展。
+- [[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]] — `extends` → [[Papers/2402.01107|Simulation of Graph Algorithms with Looped Transformers]]：2610.14456 明确引用 2402.01107 的循环 Transformer 图算法模拟表达性结果，并指出其只说明能表示什么，而本文进一步刻画固定深度训练后冻结块继续展开的行为，属于对前作的理论延伸。
+- [[Papers/2610.14456|Learning to Extrapolate in Depth with Looped Transformers]] — `extends` → [[Papers/2606.00605|Looped Transformers with Layer Normalization Provably Learn the Power Method]]：2610.14456 在相关工作与理论定位中明确引用 2606.00605 的带层归一化循环线性 Transformer 学习幂法的训练动力学，并说明自身不同之处在于研究训练后冻结块在超过训练深度展开时的行为，构成对前作理论框架的沿用与扩展。
+- [[Papers/2610.25076|P2N: Reusing Deep Representations for Greater Effective Depth]] — `addresses_same_problem` → [[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]：两篇论文都针对标准自回归解码仅通过离散 token 传递信息、丢弃上一 token 隐藏状态的问题，提出把上一 token 的顶层隐藏状态反馈到当前 token 输入，以零/近零解码开销获得额外有效计算深度。研究问题高度一致。
+- [[Papers/2610.25076|P2N: Reusing Deep Representations for Greater Effective Depth]] — `uses_same_mechanism` → [[Papers/2611.20404|Latent Feedback Is a Compute and Data Amplifier]]：两篇论文都采用跨 token 的潜在反馈机制：把上一 token 的深层/顶层隐藏状态加到当前 token 输入上，并用多遍前向的 Jacobi 式迭代进行并行训练，机制具体且一致。
+- [[Papers/2610.25076|P2N: Reusing Deep Representations for Greater Effective Depth]] — `uses_same_mechanism` → [[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]：两者共享有辨识度的具体机制：把上一 token 的顶层隐藏状态加到当前 token 嵌入上形成跨 token 递归反馈（P2N 的 h_t=F(x_t+h_{t-1})；Recycler 的 Emb(x)+A(h)），并采用多遍并行近似训练。
+- [[Papers/2610.31943|Agreement rather than normalisation keeps depth reusable in looped language models]] — `compares_with` → [[Papers/2606.24898|Dense Supervision Is Not Enough: The Readout Blind Spot in Looped Language Models]]：两文都研究循环语言模型中循环间/读出归一化对状态尺度与深度外推的作用，且 2610.31943 明确把 2606.24898 的读出盲区工作列为正交对照：前者改变循环边界归一化而保持读出归一化，后者改变读出归一化而保持循环边界归一化。
+- [[Papers/2611.06206|Loop Before You Leap: What Recurrent Depth Can and Cannot Buy in Data-Limited Pretraining]] — `uses_same_mechanism` → [[Papers/2611.28808|When do stored facts become available in looped transformers?]]：两篇论文都采用权重绑定的循环 Transformer 作为核心机制：共享同一组 Transformer 块并重复应用以增加有效深度。2611.06206 明确使用12层共享核心循环4次，2611.28808 使用11层共享块循环4或8次，机制具体且可辨识。
+- [[Papers/2611.28808|When do stored facts become available in looped transformers?]] — `extends` → [[Papers/2604.07822|Loop, Think, & Generalize: Implicit Reasoning in Recurrent-Depth Transformers]]：2611.28808 明确引用并补充 2604.07822（Kohli et al.）的循环深度多跳推理端点准确率阶梯，进一步追踪中间桥接实体的有序可解码性及其因果作用，构成后作对前作的明确沿用与扩展。
+- [[Papers/2611.29171|What Makes Recurrence Generalize Across Lengths?]] — `addresses_same_problem` → [[Papers/2612.12889|Depth Is Not Enough: Compositional Generalization in Looped Transformers]]：两篇论文都研究循环 Transformer 在训练长度/深度之外的长度泛化问题，并都追问循环计算为何不能自动外推、需要何种条件才能复用。前者在成对交换状态追踪任务上系统考察操作表示、位置编码与循环容量；后者在扫描与树任务上区分语法推断与语法执行，指出操作数位置推断失败是外推瓶颈。研究问题高度一致，但任务与结论不同，故不判为 extends 或 supports。
+- [[Papers/2611.29171|What Makes Recurrence Generalize Across Lengths?]] — `addresses_same_problem` → [[Papers/2612.15632|When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers]]：两文都研究权重共享循环 Transformer 在训练深度之外的长度/深度泛化问题，并追问循环计算何时可被复用；前者在状态追踪任务上系统考察表示与位置结构，后者在浅层监督下定位等待状态漂移。
+- [[Papers/2611.29171|What Makes Recurrence Generalize Across Lengths?]] — `uses_same_mechanism` → [[Papers/2311.12424|Looped Transformers are Better at Learning Learning Algorithms]]：两文都采用带输入注入的循环 Transformer 机制：反复应用共享块并在每步注入输入表示（H_{k}=F(H_{k-1}+E(x)) 与 Y_{t+1}=M(Y_t+P)），以固定参数增加有效计算深度。
+- [[Papers/2611.29843|The Temporal Residual: Fast and Effective Retrofitting of Latent Feedback into Pretrained Language Models]] — `addresses_same_problem` → [[Papers/2106.04279|Staircase Attention for Recurrent Processing of Sequences]]：两文都关注Transformer中跨token/跨时间携带隐状态以突破固定深度串行计算的问题：Staircase/Ladder通过时间与深度递归共享权重实现状态跟踪，temporal residual通过跨token第二残差流把潜在反馈改装进预训练模型，问题高度一致。
+- [[Papers/2611.29843|The Temporal Residual: Fast and Effective Retrofitting of Latent Feedback into Pretrained Language Models]] — `alternative_to` → [[Papers/recycler-hidden-state-recycling|Recycler: Cost-Free Latent Reasoning via Hidden State Recycling]]：两文都针对“把上一 token 的隐藏状态反馈到下一 token 以形成跨 token 潜在计算”的同一问题，但机制不同：TR 用第二条跨 token 残差流并仅新增 2,752 参数，Recycler 用线性适配器把顶层状态加到下一 token 嵌入。TR 原文明确把 Recycler 作为同类潜在反馈设计进行对比，并报告在相同改装设置下 Recycler 只恢复 TR 验证损失增益的 20%。
 
 ## 研究问题
 

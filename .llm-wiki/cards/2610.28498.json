@@ -1,0 +1,271 @@
+{
+  "institutions": [
+    "Independent researcher"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Aur Shalev Merin",
+      "institutions": [
+        "Independent researcher"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文用最小对探针与一套经正对照校准的协议表明：被复制的数字在循环模型状态中确实存在但标准探针读不出，而 Ouro-1.4B 中未写出的中间量 a+b 虽可被读出却未被用于生成答案。",
+  "research_problem": {
+    "text": "探针研究常在答案起始位置读取模型状态，并把探针成功当作“中间值被计算”的证据、把失败当作“未被计算”的证据；但作者指出，即使是从问题中复制的数字，标准探针也读不出，而任何被改动的输入都会留下痕迹，因此成功探针可能只是在读输入。本文要回答：如何区分“存在”“被计算”“被使用”，并据此检验循环模型与标准模型是否在写出思维链之前就计算了子答案。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "Introduction arXiv:2610.28498v3 [cs.LG] 11 Nov 2026 Probing studies of latent reasoning read a model’s state where the answer begins, and take a success- ful probe as evidence that an intermediate value was computed and a failed one as evidence that it was not."
+    }
+  },
+  "related_work": [
+    {
+      "work": "标准探针研究（Lu et al., 2025; Yu, 2024; Kudo et al., 2026）",
+      "approach": "在答案起始位置（summary position）读取状态，以探针成功/失败判断中间值是否被计算。",
+      "limitation": "失败探针不能证明值不存在（连复制的数字都读不出），成功探针也不能证明值被计算或使用，因为任何被改动的输入都会留下痕迹。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "The second fails even for the simplest value there is, a digit copied from the question, and the first is ambiguous for the same reason."
+      }
+    },
+    {
+      "work": "Kudo et al. (2026) 关于子答案只在写思维链时计算的主张",
+      "approach": "用标准探针在各位置与各层读取子答案与答案，并配合激活替换（patching）。",
+      "limitation": "其探针在最后一个提示 token 读到 0.58 的子答案，但该位置的状态并不被答案使用，因此无法说明哪些位置被使用；带思维链时本文协议也无法判断。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Their probe, which reads the sub-answer at 0.58 at the last prompt token, where the answer uses nothing, could not show which positions are used."
+      }
+    },
+    {
+      "work": "循环/深度递归模型（Geiping et al., 2025; Zhu et al., 2025）",
+      "approach": "重复应用同一层块，希望额外循环充当隐藏的思维链。",
+      "limitation": "仅凭准确率无法判断中间值是否被计算；Ouro-1.4B 的 GSM8K 增益几乎都出现在第 2 次循环，且在不涉及算术的基准上同样提升。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Accuracy alone cannot settle either."
+      }
+    },
+    {
+      "work": "子空间激活替换（Makelov et al., 2024）",
+      "approach": "用子空间替换检验变量是否被使用。",
+      "limitation": "子空间替换可能通过休眠方向起作用，因此需要把复制方向投影掉并配合同距离、同信号水平的正对照。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "11. Related work",
+        "quote": "Interchange interventions (Geiger et al., 2021; 2024) and causal mediation with counterfactual inputs (Vig et al., 2020; Stolfo et al., 2023; Hanna et al., 2023) test whether a variable is used; subspace patches can mislead by acting through dormant directions (Makelov et al., 2024), and the copy projection guards against a related risk."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "最小对探针：对同一问题构造仅一个数字不同的十个变体，减去族均值后训练探针，用于检验某值是否“存在”，而非作为新提示的解码器。",
+      "evidence": {
+        "page": 3,
+        "section": "3. Why a probe at the summary position is ambiguous",
+        "quote": "The minimal-pair probe needs all ten variants of a question, so it tests presence; it is not a decoder for a new prompt."
+      }
+    },
+    {
+      "point": "协议第一步“超越复制”：以输入 one-hot 编码上的探针准确率作为复制上限，报告超出量，只说明操作数被组合。",
+      "evidence": {
+        "page": 3,
+        "section": "4. A protocol for computed values",
+        "quote": "We call that probe’s accuracy the copy ceiling, a conditional probe with the inputs as its baseline (Hewitt et al., 2021), and score every label as its excess over its own ceiling."
+      }
+    },
+    {
+      "point": "操作交换（share swap）：在仅操作不同的孪生族上，比较 a+b 与 a−b 类均值解释的剩余方差份额，阈值由合成混合世界校准。",
+      "evidence": {
+        "page": 3,
+        "section": "4. A protocol for computed values",
+        "quote": "After regressing the copies (and, where it confounds, the answer) out of the family-centred states, we take the share of the remaining variance that each label’s class means explain on held-out families."
+      }
+    },
+    {
+      "point": "复制受控的 clamp：替换候选值子空间并读取输出，子空间需投影掉复制（及答案）方向，并以随机子空间为负对照。",
+      "evidence": {
+        "page": 4,
+        "section": "4. A protocol for computed values",
+        "quote": "The subspace is projected off the copy’s (and, before an answer, the answer’s), since otherwise a clamp can act through the copied digit."
+      }
+    },
+    {
+      "point": "协议在答案已知处逐项验证：两跳召回、从头训练的小 Transformer、以及 Kudo 任务的正对照。",
+      "evidence": {
+        "page": 5,
+        "section": "5. Validating the protocol",
+        "quote": "Validating the protocol A protocol that never says yes would tell us little, so pre- registered studies tested it where a computed value is cer- tainly used."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "最小对探针能在标准探针失败处读出被复制的数字（Ouro-1.4B 0.92–0.97 对 0.15–0.23），说明失败探针不能作为“值不存在”的证据。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 15,
+        "section": "Table 1",
+        "quote": "Ouro-1.4B (looped) Qwen2.5-1.5B (standard) minimal-pair probe 0.92–0.97 0.75–0.98 (mean 0.88) standard probe 0.15–0.23 0.12–0.14 structured decoder 0.17–0.21 0.12–0.14 MLP probe 0.11–0.17 0.10–0.11 gain, half to all templates +0.015 +0.004 Gaussian ceiling of the decoder 0.75–0.92 0.53–0.73 while the standard probe stayed at or below 0.30, a structured decoder at or below 0.40, and the gain from half to all training templates at or below 0.05."
+      }
+    },
+    {
+      "point": "复制受控的 clamp 在两跳召回中能检出未写出但被使用的桥接实体，并在该实体可读却未被使用的位置保持沉默。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5. Validating the protocol",
+        "quote": "On 1,038 cities the model knows (pre-registered), it moves the answer to the other country’s capital in 79% of pairs at the city’s token (USED, +0.789 [0.732, 0.841] over the random subspace; whole state 0.85; the copy’s subspace 0.00), and in none at the last token (NOT-USED)."
+      }
+    },
+    {
+      "point": "基于方差份额的操作交换通过了两个新正对照，并在 420 个新零世界中无误报。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5. Validating the protocol",
+        "quote": "We therefore froze the share swap (Section 4), set its bar from 420 synthetic mixing worlds, and judged it only on controls it had never seen: on new problems in Qwen2.5-7B where a = k ± b, and on b in Mistral-7B, it gives FOLLOWS one token before the value is written, and in 420 fresh null worlds it never does."
+      }
+    },
+    {
+      "point": "协议每一步都拒绝了一个更弱检验会接受的东西（如未校准的准确率交换让通用混合达到 I=+0.14，接近 Ouro 的 +0.157）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "Table 2",
+        "quote": "calibrated bar uncalibrated accuracy swap: generic mixing alone reaches I = +0.14, against Ouro’s +0.157 7 5."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "四个模型（Ouro-1.4B/2.6B、Qwen2.5-1.5B/7B）在 GSM8K 风格提示的最后一个提示 token 上读取被复制的数字。",
+      "result": "最小对探针 0.79–0.88（三模型均值）与 Ouro-1.4B 0.92–0.97，标准探针仅 0.12–0.27；即使训练到 45,249 个问题，单提示探针最高 0.52。",
+      "evidence": {
+        "page": 3,
+        "section": "3. Why a probe at the summary position is ambiguous",
+        "quote": "At 5,249 training questions the best single-prompt probe reads 0.19 in Qwen2.5-1.5B and 0.36 in Ouro-1.4B; at 45,249 it reads 0.31 in Ouro-2.6B and 0.52 at Qwen2.5-7B’s last layer (at most 0.29 at its other layers), against 0.79–0.96 for minimal pairs on the same test questions."
+      }
+    },
+    {
+      "setting": "Ouro-1.4B 两步应用题（答案 a+b−c，中间量 a+b 从不写出），Study 3 用仅操作不同的孪生族。",
+      "result": "P1 处 a+b 超出复制上限 +0.21/+0.22，share swap 给出 FOLLOWS（I/N=0.63，回归进位借位后 0.57），但仅占剩余方差不到 1%，且无法与“答案加回 c”区分。",
+      "evidence": {
+        "page": 6,
+        "section": "6. Application: an unwritten intermediate in a looped model",
+        "quote": "The effect is small: under 1% of the remaining variance, against 11–15% where a value is about to be written (Section 5)."
+      }
+    },
+    {
+      "setting": "Ouro-1.4B 中对 a+b 子空间做 clamp 与整状态替换，检验其是否被使用。",
+      "result": "答案子空间替换使写出数字变为伙伴的 90%，a+b 仅 1.7%（低于 a−b 的 3.2%），标签 NOT-USED；clamp 仅移动 4%（随机 0.3%），使用性未定。",
+      "evidence": {
+        "page": 6,
+        "section": "6. Application: an unwritten intermediate in a looped model",
+        "quote": "Patching the answer’s subspace after loop 3 moves it to x′’s digit in 90% of pairs; patching a + b’s does so in 1.7%, less often even than a −b’s (3.2%), so the label is NOT-USED (Table 4)."
+      }
+    },
+    {
+      "setting": "复现 Kudo et al. (2026) 任务于 Qwen2.5-7B（a=k±b，b=d1±d2），含带链与不带链两种格式。",
+      "result": "标准探针在链前读 b 0.64（原文 50.5%）；操作数在各位置被组合（+0.12 至 +0.38），但 share swap 处处 UNCLEAR；不带链时五位置整状态替换仅 0.2–0.3% 传递子答案（操作数自身 token 88–90%），答案不同的对中为 8%（UNCLEAR）。",
+      "evidence": {
+        "page": 7,
+        "section": "7. Application: are sub-answers derived before the chain of thought?",
+        "quote": "The relay gives it in 0.3% and 0.2% of 1,000 pairs per type (NOT- HELD), the operand’s own token in 90% and 88% (Table 6)."
+      }
+    },
+    {
+      "setting": "从头训练的 6 层 Transformer（5 个种子）在“x ◦z ; [6 fillers] w =”任务上，中间量 s 从不写出。",
+      "result": "clamp 在“;”处 5/5 模型 USED（+0.60 至 +0.98），负对照中无；share swap 5/5 FOLLOWS 但非特异（270 个零世界中 1 个通过）。",
+      "evidence": {
+        "page": 6,
+        "section": "5. Validating the protocol",
+        "quote": "In the pre-registered test the clamp is USED there in all five models (+0.60 to +0.98 over a random subspace; also with no fillers), and excess of a + b +0.207 +0.078 excess of a −b +0.082 +0.267 accuracy swap I +0.157 [0.141, 0.172] mixing null, largest I +0.14 share swap I/N 0.63 (bar 0.30): FOLLOWS with carry, borrow 0.57 (bar 0.25): FOLLOWS patch, loop 3 clamp, loops 1–3 not in any negative control or where s is absent."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "探针结果仅基于四个模型，计算研究仅基于 Ouro-1.4B 与 Qwen2.5-7B，且各只有一种两步算术、只在答案起始处读取。",
+      "evidence": {
+        "page": 9,
+        "section": "10. Limitations",
+        "quote": "The probing results rest on four models, and the computa- tion studies on Ouro-1.4B and Qwen2.5-7B, each with one kind of two-step arithmetic read where answers begin."
+      }
+    },
+    {
+      "point": "Ouro 中 a+b 的信号无法与“答案加回 c”区分，且 Study 2 的阈值是在 Study 1 未达标后设定的。",
+      "evidence": {
+        "page": 9,
+        "section": "10. Limitations",
+        "quote": "In Ouro, Study 2’s bar was set after Study 1’s near-miss, sev- eral comparisons were run afterwards on saved states, and the signal cannot be told apart from the answer with c added back (Appendix G)."
+      }
+    },
+    {
+      "point": "share swap 的阈值基于五类合成混合，真实状态可能以不同方式混合；在小模型中该检验不特异。",
+      "evidence": {
+        "page": 9,
+        "section": "10. Limitations",
+        "quote": "The swap’s bar rests on five kinds of synthetic mixing; real states may mix differently."
+      }
+    },
+    {
+      "point": "clamp 的效力仅在 Qwen2.5-7B 的强信号（写出的值、强桥接实体）上展示；在 Ouro 信号水平仅在小模型中通过降质拟合数据验证，且 Kudo 形式仅在投影保留 ≥55% 时有效。",
+      "evidence": {
+        "page": 9,
+        "section": "10. Limitations",
+        "quote": "In a pretrained model the clamp’s power is shown for written val- ues read at most six tokens later and for a strong unwritten bridge entity (0.99 of it kept by the projection), in Qwen2.5- 7B; at Ouro’s signal level only in small models trained from scratch, by degrading the clamp’s fitting data, and for the form used for Kudo et al."
+      }
+    },
+    {
+      "point": "对 Kudo et al. 的直接回答结论依赖单一模型的整状态替换、受限题目集（单位数、d2≤d1、d1+d2≤7）与答对的题目；答案不同的对中结果为 UNCLEAR，协议无法判断 b 是否作为独立步骤形成。",
+      "evidence": {
+        "page": 9,
+        "section": "10. Limitations",
+        "quote": "With dif- ferent answers the relay test is UNCLEAR, so a weakly carried answer (or b with k) before the answer position is not ruled out; the map placing it at “ =” is post hoc and times it only for the five positions together; the relay design followed its own pilot; and the protocol cannot say whether b is formed as a separate step."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：最小对探针需要同一问题的全部十个变体，因此只能检验“存在”，不能作为新提示的解码器。",
+    "Wiki 推断：share swap 的 FOLLOWS 只标记“存在”，不标记“被使用”；在小模型中它在值存在但未被使用的位置也会触发。",
+    "Wiki 推断：clamp 的零结果只有在同距离、同信号水平、同保留比例的正对照成立时才有意义，否则可能只是效力不足。",
+    "Wiki 推断：带思维链时协议无法判断子答案是否在链之前被保持，因此对 Kudo et al. 主张的检验主要依赖不带链的整状态替换。"
+  ],
+  "concepts": [
+    "minimal-pair probing",
+    "copy ceiling",
+    "operation swap (share swap)",
+    "copy-controlled clamp",
+    "looped transformer",
+    "latent intermediate value"
+  ],
+  "research_questions": [
+    "标准探针在答案起始位置读不出被复制的数字，是否意味着该数字不存在？",
+    "如何区分一个候选中间值是“存在”“被计算”还是“被使用”？",
+    "循环模型 Ouro-1.4B 与标准模型是否在写出思维链之前就计算了子答案？"
+  ],
+  "study_questions": [
+    "为什么一个“失败”的探针不能作为中间值不存在的证据？最小对探针如何解决这一点？",
+    "复制上限（copy ceiling）与操作交换分别排除了哪些替代解释？为什么基于准确率的交换会失败？",
+    "在 Ouro-1.4B 中，a+b 的 FOLLOWS 与 NOT-USED 两个结论分别由哪些实验支持，它们之间为何不矛盾？"
+  ],
+  "audit_notes": [
+    "经逐项核对，卡片中的机构映射（Aur Shalev Merin → Independent researcher，explicit）、研究问题、相关工作、方法、优势、实验、作者局限、wiki 局限、概念与问题列表均能在原文中找到对应证据，未发现需要删除或改写的事实性内容。",
+    "未增加原文之外的信息，未改动任何 evidence 的页码、章节与引文。"
+  ],
+  "audit_issues": []
+}

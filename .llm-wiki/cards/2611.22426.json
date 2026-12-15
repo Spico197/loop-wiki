@@ -1,0 +1,307 @@
+{
+  "institutions": [
+    "Tsinghua University",
+    "University of California, San Diego",
+    "Nanjing University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhaofeng Sun",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lanxiang Hu",
+      "institutions": [
+        "University of California, San Diego"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu-Yang Qian",
+      "institutions": [
+        "Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiaqi Leng",
+      "institutions": [
+        "University of California, San Diego"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuanbo Yang",
+      "institutions": [
+        "University of California, San Diego"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chi Zhang",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Youyou Lu",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Peng Zhao",
+      "institutions": [
+        "Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Zhang",
+      "institutions": [
+        "University of California, San Diego"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "InfuseLoop 通过轻量注意力残差聚合后续预测轨迹中因果可用的隐藏状态，在保持 token 并行训练与并发循环执行的同时消除训练损失尖峰，并在八循环时相对 vanilla PLT 降低困惑度 3.4–17.1%。",
+  "research_problem": {
+    "text": "并行循环 Transformer（PLT）利用原本空闲的解码算力重叠循环迭代，但 vanilla PLT 随深度扩展表现差：出现训练损失尖峰，且增加循环带来的质量收益递减。作者发现每个循环边界只传递同一预测轨迹的前一状态，而重叠执行调度已产生其他轨迹的完成状态，这些状态在因果上可用却未被循环间连接直接使用。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We find that only the preceding in-trajectory state is passed across loop boundaries, even though completed cross-trajectory representations are already available."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers (LT)",
+      "approach": "重复应用共享 Transformer 块，使有效深度增长而参数量固定。",
+      "limitation": "循环顺序执行，解码延迟与 KV-cache 内存随循环次数近似线性增长，限制实际可扩展的循环深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, be- cause LTs execute loops sequentially, they incur substantial inference overhead: both decoding latency and KV-cache memory grow roughly linearly with the number of loop iter- ations."
+      }
+    },
+    {
+      "work": "Parallel Looped Transformers (PLT)",
+      "approach": "重构跨 token 位置与循环迭代的依赖，使多个预测轨迹的不同循环阶段并发执行，并结合跨循环 KV-cache 共享。",
+      "limitation": "高效执行不保证有效深度扩展；vanilla PLT 在少至四个循环时出现训练损失尖峰，且循环间只传递同一轨迹的前一状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.24824",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Our experi- ments reveal a further problem: vanilla PLTs show training- loss spikes with as few as four loops."
+      }
+    },
+    {
+      "work": "Prior work (Yang et al., 2026)",
+      "approach": "报告循环模型在超过两个循环后性能退化，并归因于细化收益递减。",
+      "limitation": "本文进一步指出 vanilla PLT 存在训练损失尖峰问题，且其循环间信息流受限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Prior work (Yang et al., 2026) reports that performance degrades beyond two loops and attributes this to diminishing refinement gains."
+      }
+    },
+    {
+      "work": "G-SWA / YOCO 等 KV-cache 共享方法",
+      "approach": "G-SWA 让第一循环的全局 KV cache 被后续循环共享，各循环保留有界局部窗口；YOCO 在 self-decoder 构建全局 KV 并在 cross-decoder 复用。",
+      "limitation": "这些设计限制重复注意力的内存成本，但未解决循环间信息流受限导致的深度扩展问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Parallel Looped Transformers",
+        "quote": "For example, gated sliding-window attention (G-SWA) (Wu et al., 2025) shares the global KV cache of the first loop with all later loops, while each loop keeps its own bounded local window."
+      }
+    },
+    {
+      "work": "In-trajectory / cross-trajectory aggregation 相关工作",
+      "approach": "残差连接让后续计算直接访问中间表示；循环 Transformer 中可分为轨迹内聚合与跨轨迹聚合两条互补路线。",
+      "limitation": "vanilla PLT 的显式循环输出连接只携带同一轨迹的前一状态，未直接聚合同时可用的跨轨迹状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 In-trajectory Aggregation and Cross-trajectory Aggregation",
+        "quote": "Although attention already passes information across token positions, the explicit loop-output connections in a vanilla PLT carry only the previous state of the same trajectory."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "源选择约束：聚合源必须在前一周期完成（τ(s,j) < τ(t,r)）且来自更浅循环（j < r），以保证不引入同周期新依赖并兼容 token 并行训练。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 InfuseLoop Computational Graph",
+        "quote": "First, τ(s, j) < τ(t, r): the source must be completed in an earlier cycle, so that no new dependencies arise between loops running in the same cycle."
+      }
+    },
+    {
+      "point": "只选取紧邻前一周期所有更浅循环的输出作为源集合，使每个接收循环的源数随 r 线性增长，并可用 O(R) 滚动缓冲保存。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 InfuseLoop Computational Graph",
+        "quote": "Rather than aggregating the full admissible set, whose size grows with sequence length, InfuseLoop selects all shallower-loop outputs from the immediately preceding cy- cle: St,r = {h(j) t+r−j−1 : 1 ≤j < r}."
+      }
+    },
+    {
+      "point": "聚合方式：为每个接收循环学习伪查询 w_r，对源状态做无参数 RMSNorm 后作为键和值，经 softmax 加权求和并乘以学习尺度 ρ_r，替换原循环递归输入。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Architecture Design",
+        "quote": "3.2 Architecture Design Inspired by Attention Residuals (Team et al., 2026), we aggregate the selected sources with a learned pseudo-query wr ∈Rd for each receiving loop r."
+      }
+    },
+    {
+      "point": "训练时循环顺序处理、循环内所有序列位置并行，通过右移一位对齐前一周期状态；推理时每周期并行前向所有循环，仅缓存每循环一个输出，额外隐藏状态存储为 O(Rd)。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Efficient Inference",
+        "quote": "Keeping one output per loop requires only O(Rd) addi- tional hidden-state storage per sequence, independent of sequence length, whereas keeping all outputs over L cycles would require O(RLd)."
+      }
+    },
+    {
+      "point": "保留 PLT 的 G-SWA 设计：第一循环提供共享全局 KV，后续循环以门控结合共享全局注意力与自身滑动窗口注意力；并加入循环感知残差缩放与 FFN 输出 RMSNorm 以稳定循环计算。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Architecture Design",
+        "quote": "(4) For example, St,4 = {h(3) t+1, h(1) t , h(2) To stabilize recurrent computation, we apply loop-aware residual scaling to the attention and FFN updates (Li et al., 2026b; He et al., 2026)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "消除 vanilla PLT 的训练损失尖峰，并在四循环与八循环下收敛更平滑。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Results",
+        "quote": "Vanilla PLT shows pronounced loss spikes, whereas InfuseLoop removes these spikes and converges more smoothly at both depths."
+      }
+    },
+    {
+      "point": "八循环时相对 vanilla PLT 困惑度降低 3.4–17.1%，相对非循环基线降低 10.5–37.3%；平均下游准确率分别提升 0.84 与 1.99 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "At eight loops, InfuseLoop reduces perplexity by 3.4–17.1% relative to vanilla PLTs and by 10.5–37.3% relative to the non-looped baseline."
+      }
+    },
+    {
+      "point": "相对 vanilla PLT 仅增加 0.3% 解码时间，相对非循环基线增加 23.3%，并保持与 vanilla PLT 相同的逻辑 KV-cache 占用。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "InfuseLoop incurs only 0.3% decoding time over vanilla PLTs and 23.3% over the non-looped baseline, while keeping the same logical KV-cache footprint as vanilla PLTs."
+      }
+    },
+    {
+      "point": "在低延迟区间位于实测 Pareto 前沿：InfuseLoop-4 在更低解码延迟下同时优于 PLT-8 的验证损失与平均准确率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3.3 Performance–Latency Pareto Frontier",
+        "quote": "InfuseLoop-4 dominates PLT-8: it achieves lower validation loss and higher average accuracy at lower decoding latency."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "约 0.6B 参数、28 层共享骨干、隐藏维度 1024 的模型，在 FineWeb-Edu 上用 6B token 训练，比较 Single、LT、vanilla PLT 与 InfuseLoop 在 R=4 和 R=8 的表现。",
+      "result": "InfuseLoop 在两种深度下均优于 vanilla PLT 与 Single 的验证损失、两个困惑度指标和平均准确率，并弥合了 vanilla PLT 与 LT 之间 52–61% 的验证损失差距。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Results",
+        "quote": "At both depths, InfuseLoop out- performs vanilla PLT and Single in validation loss, both perplexity metrics, and average accuracy, and it closes 52– 61% of the validation-loss gap between vanilla PLT and LT."
+      }
+    },
+    {
+      "setting": "下游评测使用 lm-evaluation-harness，覆盖 MMLU（五样本）、HellaSwag、ARC-Easy、ARC-Challenge、PIQA、WinoGrande、OpenBookQA（零样本）。",
+      "result": "R=8 时 InfuseLoop 平均准确率 43.07%，高于 PLT 的 42.23% 与 Single 的 41.09%，略低于 LT 的 43.66%。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 1",
+        "quote": "R = 1 Single 2.9941 39.72 67.02 24.58 36.44 49.92 28.58 63.38 51.70 33.00 41.09 R = 4 LT 2.9022 34.78 41.07 24.35 40.17 54.34 30.55 66.43 54.70 33.80 43.48 PLT 2.9252 36.19 62.96 24.71 39.24 51.68 28.58 65.78 51.70 32.60 42.04 InfuseLoop 2.9112 35.70 45.08 24.49 39.49 53.75 31.40 65.89 52.96 33.00 43.00 R = 8 LT 2.8775 33.78 35.04 23.99 41.88 55.77 31.91 65.51 54.38 32.20 43.66 PLT 2.9365 36.82 50.69 24.50 39.25 51.39 29.61 65.72 52.33 32.80 42.23 InfuseLoop 2.9058 35.55 42.04 24.96 40.00 53.20 31.43 66.16 53.35 32.40 43.07 Note: Within each loop group, underlined values are the best overall, "
+      }
+    },
+    {
+      "setting": "在单张 NVIDIA GB200 上以 CUDA Graphs、vLLM FA4 与自定义 Triton 内核测量解码成本，窗口 w=64。",
+      "result": "跨轨迹聚合占参考内核时间不到 0.6%；8,192 token 上下文下 InfuseLoop-8 的逻辑缓存开销相对 Single 为 5.5%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3.1 Inference Efficiency",
+        "quote": "157.72 (+37.5%) 125.45 (+9.4%) 117.38 (+2.3%) InfuseLoop-4 4.3.2 Depth Scalability 215.10 (+87.5%) 139.79 (+21.9%) 120.96 (+5.5%) InfuseLoop-8 less than 0.6% of this reference time."
+      }
+    },
+    {
+      "setting": "组件消融：在 1B token 上比较源选择（Base only、FullState、In-trajectory、Pre）与归一化组件。",
+      "result": "InfuseLoop 的源选择在两种深度下验证损失最低、平均准确率最高；移除源 RMSNorm 明显变差，移除循环归一化影响很小。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4 Ablations",
+        "quote": "InfuseLoop achieves the lowest validation loss and the highest average accuracy among these variants at both depths."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "受训练算力预算限制，仅评估了约 0.6B 参数的稠密模型，扩展到更大稠密模型与 MoE 模型尚未探索。",
+      "evidence": {
+        "page": 10,
+        "section": "6 LIMITATIONS",
+        "quote": "6 LIMITATIONS Because of our training compute budget, we evaluate only dense models with about 0.6B parameters."
+      }
+    },
+    {
+      "point": "尽管 InfuseLoop 改善了相对 vanilla PLT 的深度扩展，但在所评估深度下其额外循环的质量收益仍小于顺序 LT。",
+      "evidence": {
+        "page": 10,
+        "section": "6 LIMITATIONS",
+        "quote": "5.2 Exploiting Memory-Bound Decoding Although InfuseLoop improves depth scaling over vanilla PLT, its quality gains from additional loops are still smaller than those of sequential LTs at the evaluated depths."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖约 0.6B 稠密模型与 6B/1B token 训练预算，结论对更大规模模型与更长训练是否成立未经验证。",
+    "Wiki 推断：深度扩展评估只到八循环，超过八循环的扩展行为原文未明确说明。",
+    "Wiki 推断：与投机解码等同样利用空闲算力的方法组合时的收益取决于工作负载与可用算力，原文未给出端到端评估。"
+  ],
+  "concepts": [
+    "Parallel Looped Transformers",
+    "Cross-Trajectory Latent Injection",
+    "Attention Residuals",
+    "Gated Sliding-Window Attention",
+    "Depth Scaling",
+    "KV-Cache Sharing"
+  ],
+  "research_questions": [
+    "聚合因果可用的跨轨迹表示能否让并行循环 Transformer 的额外并行计算更有效？",
+    "InfuseLoop 能否在不破坏 token 并行训练与并发循环执行的前提下消除训练损失尖峰并改善深度扩展？",
+    "跨轨迹注入带来的质量收益需要付出多少解码延迟与缓存内存代价？"
+  ],
+  "study_questions": [
+    "vanilla PLT 在每个循环边界传递什么状态，为什么这限制了深度扩展？",
+    "InfuseLoop 的源选择为何要求源来自前一周期且来自更浅循环？这两个约束分别保证了什么？",
+    "为什么 InfuseLoop 只需 O(Rd) 额外隐藏状态存储，而保留所有周期输出需要 O(RLd)？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第 1 页脚注一致（Zhaofeng Sun、Chi Zhang、Youyou Lu 为 Tsinghua University；Lanxiang Hu、Jiaqi Leng、Yuanbo Yang、Hao Zhang 为 University of California, San Diego；Yu-Yang Qian、Peng Zhao 为 Nanjing University），无需修正。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限、Wiki 推断）均可在原文中找到对应证据，未发现无法由原文支持的事实，故未作删改。"
+  ],
+  "audit_issues": []
+}

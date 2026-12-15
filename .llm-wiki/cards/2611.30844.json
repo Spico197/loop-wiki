@@ -1,0 +1,286 @@
+{
+  "institutions": [],
+  "author_affiliations": [
+    {
+      "author": "Lernie Li",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Yuanliu Liu",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Pengfei Xiong",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Wei Zhang",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "DyLoMo-DiT 通过权重共享的中间层循环与多头稀疏专家联合分配参数、计算与深度，并按噪声水平动态分配循环次数，在匹配参数与计算预算下降低 ImageNet-256 的 FID。",
+  "research_problem": {
+    "text": "扩散 Transformer 扩大规模时，参数、前向计算与深度被绑定在一起；MoE-DiT 虽扩展参数容量但存储开销大，且所有方法在各噪声水平使用相同深度，而高噪声步主要建立全局结构、低噪声步精修细节。",
+    "evidence": {
+      "page": 2,
+      "section": "1. Introduction",
+      "quote": "Both designs maintain uniform depth across noise levels, even though high-noise steps primarily establish global structure and low-noise steps refine detail [5]."
+    }
+  },
+  "related_work": [
+    {
+      "work": "DiT",
+      "approach": "在每个去噪步使用相同的稠密层堆叠，宽度同时决定参数与前向计算，增加独立层同时增加深度与参数。",
+      "limitation": "参数、计算与深度耦合，且各噪声水平深度一致。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "On ImageNet 256 × 256, DiT [52] applies the same dense layer stack at every de- noising step."
+      }
+    },
+    {
+      "work": "DiT-MoE",
+      "approach": "用稀疏专家扩展参数容量，同时保持每 token 计算大致固定。",
+      "limitation": "仍需大量参数存储，且各噪声水平深度一致。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "MoE-DiTs such as DiT-MoE [23] use sparse experts [61] to expand parameter capacity while keeping per-token computation roughly fixed, but still re- quire substantial parameter storage."
+      }
+    },
+    {
+      "work": "Looped DiT / ELT / LiFT / LoopREG 等循环扩散 Transformer",
+      "approach": "对 DiT 的部分或全部层施加循环。",
+      "limitation": "保留稠密前馈网络，参数数量仍与计算绑定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "However, they retain dense feed-forward networks, leaving parameter count tied to computation."
+      }
+    },
+    {
+      "work": "SMELT",
+      "approach": "在匹配计算、参数与 KV 缓存的条件下比较循环与非循环 MoE 语言模型，建议循环中间约一半层两次。",
+      "limitation": "面向语言模型，未涉及按噪声水平分配深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.01343",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "SMELT [72] compares looped and non-looped MoE language models at matched compute, parameter count, and KV cache, and recom- mends looping through roughly half of the layers—located in the middle of the network—for two passes, with resid- ual updates scaled by 1/r."
+      }
+    },
+    {
+      "work": "按噪声阶段显式分配专家的方法",
+      "approach": "将专家显式分配给不同噪声阶段。",
+      "limitation": "本文方法不使用此类显式分配，但路由会学到类似划分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Our method does not use such an assignment, but Sec. 5.7 shows that its routing learns a similar split."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将宽度、物理层数、中间权重共享段长度、路由头数、专家数与每 token 选择数分别配置，使 DiT、MoE-DiT 与循环 DiT 成为特例。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Three Resources and the Design Space",
+        "quote": "DyLoMo-DiT makes these choices separately configurable (Fig."
+      }
+    },
+    {
+      "point": "中间 m 层共享权重，前向执行前段、中间段 r 次、后段；循环段每个子层以 1/r 缩放写入残差。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Depth from a Weight-Shared Loop",
+        "quote": "Each sublayer of the middle segment writes to the residual with a factor of 1/r: \u0000 \u0001 h ←h + 1 adaLN(h, c) , (2) r g(c) ⊙F where F is the attention or feed-forward sublayer and g(c) the adaLN-Zero gate; layers outside the segment have r = 1."
+      }
+    },
+    {
+      "point": "除首尾层外，每个前馈网络为多头稀疏 MoE：H 个头各有路由器与 E 个专家，每头选 top-k，并加一个常开共享专家；每次循环重新路由。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Parameters per Token: Multi-Head Sparse Experts",
+        "quote": "Subsequent work explores using more passes, the roles of the two visits, scaling laws with respect to pass count, experts shared across layers, and per-token Except in the first and last layers, every feed-forward network is a multi-head sparse mixture of experts: a d×d linear layer transforms the sublayer input x and splits it into H heads of d/H dimensions, each with its own router and E experts."
+      }
+    },
+    {
+      "point": "循环次数随噪声水平变化：推荐 t<500 时 r=3、t≥500 时 r=1，平均两次，使低噪声步获得更多深度。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4. Depth by Noise Level: Allocating the Passes",
+        "quote": "Depth from a Weight-Shared Loop The number of passes is a function of the noise level: the recommended schedule runs r = 3 for t < 500 and r = 1 for t ≥500, two passes on average over uniformly spaced sampling steps, so the mean compute equals that of two passes at every timestep while a token passes through 30 layers at low noise and 16 at high noise (XL tier)."
+      }
+    },
+    {
+      "point": "不使用辅助损失，专家偏置仅参与选择并在每步优化后按路由计数更新。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Parameters per Token: Multi-Head Sparse Experts",
+        "quote": "No auxiliary loss is used: after each optimizer step the expert biases, which take part only in selection, are updated from the routing counts."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在匹配参数与前向计算下，相对 DiT 的 B/L/XL 档 FID 分别降低 11%、14%、24%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.1. Comparison with DiT at Equal Parameters and Compute",
+        "quote": "At matched parameter and compute budgets, DyLoMo-DiT reduces FID relative to DiT by 11%, 14%, and 24% in the B, L, and XL tiers, respectively (Table 2)."
+      }
+    },
+    {
+      "point": "在 DiT-MoE 自身预算下，相对 DiT-MoE 的 S/B/L 档 FID 分别降低 36%、56%、56%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2. Comparison with DiT-MoE at Its Own Budget",
+        "quote": "Pa- At matched total parameter counts and forward compute, DyLoMo-DiT reduces FID by 36%, 56%, and 56% relative to DiT-MoE in the S, B, and L tiers, respectively (Table 3; Fig."
+      }
+    },
+    {
+      "point": "优势在更长训练下保持：1M 步时 DyLoMo-DiT-XL 的 FID 为 2.46，DiT-XL/2 为 3.08。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.1. Comparison with DiT at Equal Parameters and Compute",
+        "quote": "The advantage persists with longer training: at 1M steps, DyLoMo-DiT-XL reaches an FID of 2.46 versus 3.08 for DiT-XL/2 (Fig."
+      }
+    },
+    {
+      "point": "文生图模型在 GenEval 上得分 0.714，高于 FLUX.1-schnell 的 0.673，且活跃参数不足其十分之一。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.8. Text-to-Image Generation",
+        "quote": "Scored with the same pipeline at their native resolutions, DyLoMo-DiT achieves a GenEval score of 0.714 at 10242, surpassing FLUX.1-schnell (0.673), FLUX.1-dev (0.671), and the other models in the comparison (Table 5)."
+      }
+    },
+    {
+      "point": "路由器无需显式时间步输入即可学到按噪声水平的专家特化。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "5.7. Routing Specialization by Noise Level",
+        "quote": "The router receives no explicit timestep input; timestep in- formation reaches it only through adaLN-modulated features, and the learned timestep embedding itself changes abruptly where the routing switches, unlike that of DiT (App."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ImageNet-256 类条件生成，与 DiT 在匹配参数与计算下比较，400k 步，EMA 权重，引导尺度 1.5。",
+      "result": "B/L/XL 档 FID 分别降低 11%、14%、24%；优势随训练步数扩大。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 2",
+        "quote": "↑ F1 ↑ B tier DiT-B/2 130.5 130.5 23.0 21.19 — 6.01 68.9 0.643 0.553 0.595 Same recipe, no loop (18 layers) 130.2 114.8 23.1 19.45 −8% 5.63 71.0 0.669 0.555 0.607 DyLoMo-DiT-B (12 layers, 6 looped) 128.5 75.8 23.1 18.82 −11% 5.56 70.9 0.684 0.551 0.610 L tier DiT-L/2 458.1 458.1 80.7 7.42 — 4.82 136.6 0.777 0.527 0.628 Same recipe, no loop (18 layers) 456.2 423.2 80.9 6.97 −6% 4.48 136.8 0.786 0.531 0.634 DyLoMo-DiT-L (12 layers, 6 looped) 451.3 278.3 80.1 6.41 −14% 4.50 140.5 0.799 0.526 0.635 XL tier DiT-XL/2 675.1 675.1 118.6 5.57 — 4.67 158.2 0.801 0.526 0.635 Same recipe, no loop (23 laye"
+      }
+    },
+    {
+      "setting": "在 DiT-MoE 各档自身预算下比较，400k 步。",
+      "result": "S/B/L 档 FID 分别降低 36%、56%、56%。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 3",
+        "quote": "↑ F1 ↑ S tier DiT-MoE-S 199.3 71.9 16.0 30.83 — 8.02 48.5 0.573 0.558 0.565 DyLoMo-DiT (budget of DiT-MoE-S) 199.6 56.9 16.1 19.79 −36% 5.90 68.5 0.666 0.544 0.599 B tier DiT-MoE-B 795.9 286.3 62.9 16.06 — 5.90 86.9 0.683 0.540 0.603 DyLoMo-DiT (budget of DiT-MoE-B) 796.2 229.0 62.9 7.01 −56% 4.57 135.0 0.784 0.531 0.633 L tier DiT-MoE-L 2824.0 1012.0 222.5 7.92 — 4.94 130.4 0.765 0.540 0.633 DyLoMo-DiT (budget of DiT-MoE-L) 2821.8 712.0 222.5 3.50 −56% 4.22 198.0 0.836 0.526 0.646 Table 4."
+      }
+    },
+    {
+      "setting": "在 DiT-MoE-B 预算下逐项消融设计选择。",
+      "result": "FID 从 16.06 逐步降至 5.28；均匀两次循环几乎无改善（7.94），按噪声分配循环再降 12%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.4. Ablating the Design at the DiT-MoE-B Budget",
+        "quote": "A uniform two-pass loop leaves FID essentially unchanged (7.94), showing that recur- rence alone does not improve this sparse-expert model at the matched budget."
+      }
+    },
+    {
+      "setting": "文生图，GenEval 在 1024² 下用同一流程重算。",
+      "result": "DyLoMo-DiT 0.714，FLUX.1-schnell 0.673，FLUX.1-dev 0.671；前向计算约为二者的 24% 与 22%。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 5",
+        "quote": "r = 2 (%) −0.8 (b) When each expert is used (one row per expert) mainly low noise: 33% 2 routing switch t = 550→560 DyLoMo-DiT 15.48 / 1.05 active 10242 8,333 0.714 FLUX.1-schnell 12 10242 34,733 0.673 FLUX.1-dev 12 10242 37,192 0.671 Sana-1.6B [76] 1.6 10242 1,483 0.632 SDXL [53] 2.6 10242 3,381 0.551 PixArt-α [7] 0.6 5122 618 0.483 both: 53% 1 use / own mean 896 experts (sorted) mainly high noise: 14% 0 0 200 400 600 800 1000 timestep t (0 = clean, 999 = noise) ary at t = 500 (the JS divergence from t = 499 to t = 500 is 0.002), and a model without the loop also switches within one step (App"
+      }
+    },
+    {
+      "setting": "流匹配目标下重训 L/XL 档。",
+      "result": "引导尺度 1.5 时相对 DiT 分别降低 11% 与 15%。",
+      "evidence": {
+        "page": 46,
+        "section": "Table K1",
+        "quote": "Total params (M) GMAC FID ↓ guidance Model 1.5 no guidance DiT-L/2 458.1 80.7 6.66 20.57 DyLoMo-DiT-L 451.3 80.1 5.95 17.61 vs."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "多流残差（oHC）与 adaLN 一起训练不稳定，因此未纳入方法本体。",
+      "evidence": {
+        "page": 42,
+        "section": "I. Full Results for the Multi-Stream Residual",
+        "quote": "4 refer to: on ImageNet it is on par when training completes normally but makes training unstable together with adaLN, so it is not part of the method; without adaLN it trains normally and brings a gain, so the text-to-image model keeps it."
+      }
+    },
+    {
+      "point": "按噪声分配循环的模型必须在训练时的同一调度下运行；若要在推理时选择深度，需以混合循环次数训练，且会带来性能损失。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4. Depth by Noise Level: Allocating the Passes",
+        "quote": "The schedule is part of the model: the timestep of each training sample decides its number of passes, sampling uses the same schedule, and a model trained under one schedule must be run under that schedule; when the number of passes is instead drawn from {1, 2, 3} at every training step, one set of weights can be run under several schedules, so depth can be chosen at inference."
+      }
+    },
+    {
+      "point": "文生图仅训练一个模型且无消融，GenEval 差异小于 0.03 不作解释。",
+      "evidence": {
+        "page": 13,
+        "section": "A. Sampling and Evaluation Details",
+        "quote": "Only one model was trained on the text-to-image line, so the only available reference for fluctuation comes from consecutive checkpoints, whose GenEval scores differ by at most about 0.03."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要对比均在作者统一训练协议（batch 256、400k 步、DDPM）下重训基线，DiT-MoE 的数值不代表其原论文结果。",
+    "Wiki 推断：多数模型仅单种子或双种子，XL 档流匹配结果仅单种子，增益幅度估计有限。",
+    "Wiki 推断：文生图仅一个模型且无消融，无法分离各设计选择的贡献。"
+  ],
+  "concepts": [
+    "DyLoMo-DiT",
+    "Diffusion Transformer",
+    "Mixture-of-Experts",
+    "Weight-Shared Looping",
+    "Noise-Dependent Pass Schedule",
+    "Multi-Head Sparse Experts"
+  ],
+  "research_questions": [
+    "如何在匹配参数与计算预算下解耦扩散 Transformer 的参数、计算与深度？",
+    "按噪声水平分配循环次数能否比均匀循环带来额外收益？",
+    "稀疏专家路由能否在无显式时间步输入下学到噪声水平特化？"
+  ],
+  "study_questions": [
+    "DyLoMo-DiT 中权重共享循环与稀疏专家分别解决参数、计算、深度三者中的哪一耦合？",
+    "为什么循环段残差写入要乘以 1/r？文中给出了什么证据支持这一设计？",
+    "在 DiT-MoE-B 预算的消融中，均匀两次循环为何没有改善 FID，而按噪声分配循环却有效？"
+  ],
+  "audit_notes": [
+    "原文首页仅列出四位作者姓名，未给出任何单位信息，因此 institutions 为空、各作者 mapping_status 为 not_stated 是符合原文的，未作改动。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限、wiki 局限）均可在所给原文中找到对应证据，未发现需要删除或改写的无依据陈述，故保持原样。"
+  ],
+  "audit_issues": []
+}

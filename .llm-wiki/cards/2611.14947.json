@@ -1,0 +1,344 @@
+{
+  "institutions": [
+    "Cedars-Sinai Medical Center, Los Angeles, CA 90048 USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yimeng He",
+      "institutions": [
+        "Cedars-Sinai Medical Center",
+        "Biomedical Imaging Research Institute",
+        "Department of Computational Biomedicine"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yibin Xie",
+      "institutions": [
+        "Cedars-Sinai Medical Center",
+        "Biomedical Imaging Research Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yi Zheng",
+      "institutions": [
+        "Cedars-Sinai Medical Center",
+        "Biomedical Imaging Research Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yifan Gao",
+      "institutions": [
+        "Cedars-Sinai Medical Center",
+        "Biomedical Imaging Research Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lixia Wang",
+      "institutions": [
+        "Cedars-Sinai Medical Center",
+        "Biomedical Imaging Research Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yin-Chen Hsu",
+      "institutions": [
+        "Cedars-Sinai Medical Center",
+        "Biomedical Imaging Research Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yufeng Wang",
+      "institutions": [
+        "Cedars-Sinai Medical Center",
+        "Biomedical Imaging Research Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Meng Lu",
+      "institutions": [
+        "Cedars-Sinai Medical Center",
+        "Biomedical Imaging Research Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Debiao Li",
+      "institutions": [
+        "Cedars-Sinai Medical Center",
+        "Biomedical Imaging Research Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiuzhen Huang",
+      "institutions": [
+        "Cedars-Sinai Medical Center",
+        "Department of Computational Biomedicine"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopMR 在每次迭代中复用同一个 Restormer 块并输入数据一致性项与潜变量，在四个 MRI 数据集上以约 1/9 参数显著优于 PromptMR+，且共享权重在 Transformer 块上不损失精度。",
+  "research_problem": {
+    "text": "加速 MRI 重建的主流深度展开网络为每个级联学习独立权重，参数随级联数增长；早期共享权重模型因块过小表现较差，因此尚不清楚性能差距来自权重共享本身还是块的选择。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Therefore, it remained un- clear whether weight sharing itself or the choice of block was the problem."
+    }
+  },
+  "related_work": [
+    {
+      "work": "PromptMR+",
+      "approach": "为每个级联学习独立权重，堆叠更多级联提升精度。",
+      "limitation": "参数随级联数增长，PromptMR+ 已达 92.9M 参数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "I. INTRODUCTION",
+        "quote": "the number of parameters grows with every cascade. PromptMR+ already has 92.9M parameters"
+      }
+    },
+    {
+      "work": "MoDL / DnCNN / ReconFormer（早期共享权重模型）",
+      "approach": "在每次迭代复用同一网络（MoDL、DnCNN）或同一 Transformer（ReconFormer）。",
+      "limitation": "这些共享权重模型通常很小（约 0.1M、0.56M、1.1M 参数），性能被独立权重级联模型超越。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "I. INTRODUCTION",
+        "quote": "However, these shared-weight models are typically small: MoDL has about 0.1M parameters, DnCNN has 0.56M, and ReconFormer has 1.1M in total."
+      }
+    },
+    {
+      "work": "SDUM",
+      "approach": "堆叠 18 个基于 Restormer 的独立权重级联。",
+      "limitation": "参数规模约 759M，进一步放大独立权重设计的参数成本。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "I. INTRODUCTION",
+        "quote": "PromptMR+ already has 92.9M parameters, and the more recent SDUM [17], which reports gains over PromptMR+, stacks 18 Restormer-based cascades with distinct weights, reaching about 759M."
+      }
+    },
+    {
+      "work": "Looped transformers（循环 Transformer）",
+      "approach": "跨深度复用单个块，在推理任务上接近或超过等规模普通模型。",
+      "limitation": "此前主要应用于语言/推理任务，尚未在 MRI 重建中与最先进独立权重模型做受控比较。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 1,
+        "section": "I. INTRODUCTION",
+        "quote": "A k-layer trans- former looped L times nearly matches a kL-layer model on reasoning tasks [19], and pre-trained LLMs converted to a single looped block outperform vanilla models of equal size [20]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在每次迭代复用同一个 Restormer 块 Dθ，替代为每个级联学习独立权重。",
+      "evidence": {
+        "page": 2,
+        "section": "II. METHOD",
+        "quote": "(1) can be solved iteratively by gradient descent, xt+1 = xt −ηt gt, gt = AH(Axt −y) + ∇R(xt), (2) In this work, we introduce LoopMR, an unrolled recon- struction network that reuses a single transformer block at every iteration instead of learning a distinct block for each iteration (Fig."
+      }
+    },
+    {
+      "point": "块接收当前图像估计、三个数据一致性输入（重欠采样估计、零填充图像及其残差）以及 K 个潜变量图像。",
+      "evidence": {
+        "page": 1,
+        "section": "II. METHOD",
+        "quote": "Besides the current image estimate, the block re- ceives data-consistency inputs and latent images."
+      }
+    },
+    {
+      "point": "潜变量是共享块在估计之外记忆先前迭代的唯一机制，每次迭代被块输出替换。",
+      "evidence": {
+        "page": 3,
+        "section": "II. METHOD",
+        "quote": "With one shared block, the latents are the block’s only memory of earlier iterations beyond the estimate itself."
+      }
+    },
+    {
+      "point": "块输出图像更新并转换回 k 空间，与软数据一致性步骤结合，使用相同的学习标量 α 和 η。",
+      "evidence": {
+        "page": 2,
+        "section": "II. METHOD",
+        "quote": "The same block and the same learned scalars α and η are used at every iteration."
+      }
+    },
+    {
+      "point": "可输入相邻切片（空间或时间相邻），灵敏度图可由任意 SME 提供。",
+      "evidence": {
+        "page": 3,
+        "section": "II. METHOD",
+        "quote": "LoopMR can also take adjacent slices as input, either spatially or temporally (e.g., in cine data)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在四个数据集所有加速因子上 PSNR 和 SSIM 均显著优于 E2E-VarNet、PromptMR 和 PromptMR+（p<0.01）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On four datasets covering the brain (CC359), knee (fastMRI), heart (CMRxRecon2023) and carotid (in-house), LoopMR signifi- cantly outperforms E2E-VarNet, PromptMR and PromptMR+ at every acceleration factor (p < 0.01), with about 1/9 of PromptMR+’s parameters (10.3M versus 92.9M)."
+      }
+    },
+    {
+      "point": "总参数约 10.3M，约为 PromptMR+（92.9M）的 1/9。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On four datasets covering the brain (CC359), knee (fastMRI), heart (CMRxRecon2023) and carotid (in-house), LoopMR signifi- cantly outperforms E2E-VarNet, PromptMR and PromptMR+ at every acceleration factor (p < 0.01), with about 1/9 of PromptMR+’s parameters (10.3M versus 92.9M)."
+      }
+    },
+    {
+      "point": "在未见过的加速因子和未见过的数据集上仍保持领先。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "It also keeps its lead at unseen acceleration factors and on an unseen dataset."
+      }
+    },
+    {
+      "point": "在 6、12、24 次迭代下，共享 Transformer 块匹配或超过其独立权重对应模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "With our transformer block, the shared model matches or outperforms its distinct-weight counter- part at 6, 12 and 24 iterations."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "四个数据集（CC359 脑、fastMRI 膝、CMRxRecon2023 心、自建颈动脉）对比 E2E-VarNet、PromptMR、PromptMR+。",
+      "result": "所有数据集和加速因子上 SSIM 与 PSNR 均最优；138 个测试案例中 137 个 SSIM 高于 PromptMR+。",
+      "evidence": {
+        "page": 4,
+        "section": "III. EXPERIMENTS AND RESULTS",
+        "quote": "LoopMR outperforms all competing methods in SSIM and PSNR on all four datasets at every acceleration factor."
+      }
+    },
+    {
+      "setting": "CC359 上共享与独立权重的受控对比（T=6/12/24，单切片）。",
+      "result": "共享模型在所有深度匹配或超过独立权重模型，参数少 5–20 倍。",
+      "evidence": {
+        "page": 5,
+        "section": "III. EXPERIMENTS AND RESULTS",
+        "quote": "The shared model matches or outperforms its distinct counterpart at all three depths, with 5 to 20 times fewer parameters (10.2M versus 52M, 102M and 202M)."
+      }
+    },
+    {
+      "setting": "块家族与块大小消融（CNN：E2E-VarNet、PromptMR+ 块；Transformer：SwinIR、Restormer）。",
+      "result": "CNN 家族独立权重更优，Transformer 家族共享权重更优；块越大共享优势越明显。",
+      "evidence": {
+        "page": 5,
+        "section": "III. EXPERIMENTS AND RESULTS",
+        "quote": "6(c) show that, at both block sizes, the distinct models in the CNN family outperform their shared counterparts (by up to 0.0069 SSIM at ×10), whereas in the transformer family the shared models are better."
+      }
+    },
+    {
+      "setting": "输入与损失消融（CC359）。",
+      "result": "相邻切片增益最大（×10 时 +1.09 dB、+1.12% SSIM），DC 输入次之，潜变量小幅增益；逐迭代损失略降峰值但支持任意时刻重建。",
+      "evidence": {
+        "page": 5,
+        "section": "III. EXPERIMENTS AND RESULTS",
+        "quote": "Integrating the adjacent slices gives the largest gain, 1.09 dB in PSNR and 1.12 % in SSIM at ×10."
+      }
+    },
+    {
+      "setting": "泛化性：CC359 训练的模型在未见加速因子（×4、×16）和 fastMRI 脑数据上测试。",
+      "result": "保持领先，相对 PromptMR+ 的 PSNR 优势从 ×4 的 0.18 dB 增至 ×16 的 0.92 dB。",
+      "evidence": {
+        "page": 9,
+        "section": "III. EXPERIMENTS AND RESULTS",
+        "quote": "At accelerations not seen in training, its margin over PromptMR+ grows with the acceleration factor, from 0.18 dB at ×4 to 0.92 dB at ×16."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "节省的是参数而非时间：LoopMR 每切片推理 203–624 ms，PromptMR+ 为 100–121 ms。",
+      "evidence": {
+        "page": 9,
+        "section": "IV. DISCUSSION",
+        "quote": "First, the saving is in parameters, not in time: LoopMR runs its compute-heavy block 12 times, and its inference takes 203 to 624 ms per slice against 100 to 121 ms for PromptMR+ (Table III)."
+      }
+    },
+    {
+      "point": "训练集规模中等（CC359 仅 47 个训练体积），更大规模多中心数据下独立权重是否重新占优未知。",
+      "evidence": {
+        "page": 9,
+        "section": "IV. DISCUSSION",
+        "quote": "Second, the training sets are moderate (47 training volumes on CC359), and whether distinct weights regain an advantage with much larger multi-site training data remains unknown."
+      }
+    },
+    {
+      "point": "每个模型仅在一个数据集和单一采样掩码家族上训练，不预期泛化到未见解剖部位或采样模式。",
+      "evidence": {
+        "page": 9,
+        "section": "IV. DISCUSSION",
+        "quote": "Third, each model was trained for one dataset and with a single family of sampling masks (2-D Poisson-disc masks on CC359 and 1-D Cartesian masks on the other datasets), so we do not expect it to generalize to unseen anatomies or sampling patterns."
+      }
+    },
+    {
+      "point": "所有欠采样均为回顾性，自建颈动脉数据不公开，且仅用 PSNR/SSIM 评估而非放射科医生，高加速下可能的幻觉尚未评估。",
+      "evidence": {
+        "page": 9,
+        "section": "IV. DISCUSSION",
+        "quote": "Finally, all undersampling is retrospective, and the in-house carotid data are not public."
+      }
+    },
+    {
+      "point": "为何共享有利于 Transformer 块而不利于 CNN 块仍是开放问题。",
+      "evidence": {
+        "page": 8,
+        "section": "IV. DISCUSSION",
+        "quote": "Why sharing benefits the transformer blocks but not the CNN blocks remains an open question."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：推理延迟高于 PromptMR+，在临床实时场景下的部署成本可能更高。",
+    "Wiki 推断：实验仅覆盖回顾性欠采样与 PSNR/SSIM 指标，缺乏前瞻性临床与读者研究验证。",
+    "Wiki 推断：自建颈动脉数据不公开，相关结果的可复现性受限。"
+  ],
+  "concepts": [
+    "LoopMR",
+    "weight sharing",
+    "unrolled MRI reconstruction",
+    "Restormer",
+    "data consistency",
+    "latent states"
+  ],
+  "research_questions": [
+    "单个循环 Transformer 块能否在加速 MRI 重建中达到或超过最先进的独立权重模型？",
+    "权重共享本身还是块的选择导致了早期共享权重模型的性能不足？",
+    "共享权重在 Transformer 与 CNN 块家族上的效果有何差异？"
+  ],
+  "study_questions": [
+    "LoopMR 每次迭代向共享块输入哪些信息，潜变量起什么作用？",
+    "为什么共享权重在 Transformer 块上有效而在 CNN 块上效果较差？",
+    "在参数更少的情况下，LoopMR 的精度优势在哪些条件下成立、哪些条件下不成立？"
+  ],
+  "audit_notes": [
+    "经核对原文，作者单位映射与原文一致（Yimeng He 同时隶属 Biomedical Imaging Research Institute 与 Department of Computational Biomedicine；Xiuzhen Huang 隶属 Department of Computational Biomedicine；其余作者隶属 Biomedical Imaging Research Institute），无需修正。",
+    "其余事实性内容（参数规模、数据集、消融结果、泛化结果、作者自述局限）均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

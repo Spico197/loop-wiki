@@ -1,0 +1,264 @@
+{
+  "institutions": [
+    "Amazon",
+    "University of California, Merced"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhizhang Hu",
+      "institutions": [
+        "Amazon"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yue Zhang",
+      "institutions": [
+        "University of California, Merced"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在视觉-语言通用嵌入模型中，额外循环层本身并不保证检索提升：图像在前的因果顺序使图像状态始终与查询无关，标准加装循环在 MMEB-V2 上比单遍对照低 0.46 分，而原生循环预训练的 LoopVL-1B 相对其去循环对照提升 4.23 分。",
+  "research_problem": {
+    "text": "小型通用多模态嵌入模型能否通过复用已有层（循环 Transformer）而非增加参数来提升检索嵌入质量；额外一遍计算究竟贡献了什么，以及图像状态是否会被查询重新编码。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "In this work, we ask, can a small model improve its embeddings quality by reusing its existing layers instead of acquiring more parameters?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "ReLoop-UME",
+      "approach": "重复中后段块并使用五个可学习检索寄存器作为持久检索状态，报告在 Qwen3.5-2B 上从 60.2 提升到 62.6。",
+      "limitation": "仅报告更高检索分数，未揭示额外一遍计算究竟贡献了什么；本文在其转换配方下复现得到损失。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.28751",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "ReLoop-UME is the clos- est depth-recurrent method: it repeats a middle-to-late block and uses five learned registers as persistent retrieval states [26]."
+      }
+    },
+    {
+      "work": "Huginn / Ouro 等循环语言模型",
+      "approach": "用共享深度块训练循环语言模型，通过潜在迭代提升推理。",
+      "limitation": "在下一词预测上的成功不能证明在单一检索向量监督下同样成功。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "These results motivate our experiments, but success in next-token predic- tion does not establish success under supervision on a single retrieval vector."
+      }
+    },
+    {
+      "work": "LLM2Vec",
+      "approach": "通过双向注意力把因果文本模型转为编码器。",
+      "limitation": "本文指出其只改变注意力掩码，18 个 Gated DeltaNet 层仍按因果扫描，不能反转这些扫描。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Three ways to open a query-to-image path",
+        "quote": "The 18 Gated DeltaNet layers still scan causally; changing an attention mask does not re- verse those scans."
+      }
+    },
+    {
+      "work": "Echo embeddings / Just Read Twice",
+      "approach": "重复文本使后续状态可访问完整前文副本，以解决顺序依赖的召回问题。",
+      "limitation": "需要复制输入 token，增加 |q| 个额外 token；本文的查询三明治对照复现了这一代价。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "3.4. Separating sensitivity from benefit",
+        "quote": "This provides two-way exchange within one causal pass, at the cost of |q| extra tokens, paralleling input repetition in text embeddings [24]."
+      }
+    },
+    {
+      "work": "LoopVL",
+      "approach": "结合循环多模态状态、双向输入前缀与重复视觉特征注入。",
+      "limitation": "本文将其转为通用嵌入模型后发现，其第二周期视觉状态对查询敏感，但冻结视觉更新造成 10.42 分损失，且同图换查询实验显示其收益仅有限地来自查询特定图像更新。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.38426",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "LoopVL combines recurrent multimodal states with a bidirectional input prefix and re- peated visual-feature injection [20]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在 Qwen3.5-2B（24 层）上采用前奏 P=12 层、重复块 R=8 层、尾声 C=4 层的循环结构，r=2 时执行 32 层，每遍 R 带独立低秩适配与逐元素门控，新增参数少于 1%。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. A looped multimodal embedder",
+        "quote": "The standard r = 2 loop executes 32 rather than 24 layers and adds fewer than 1% parameters."
+      }
+    },
+    {
+      "point": "证明命题 1：在图像在前的因果序列 (c, v, q, t) 中，若各层、门控、适配器与输入注入均保持因果依赖，则每一遍每一层后视觉 token 状态都与查询 q 无关。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. What repeated causality cannot change",
+        "quote": "For the image-first sequence (c, v, q, t), every visual-token state is independent of q after every layer of every depth pass."
+      }
+    },
+    {
+      "point": "用三种方式打开查询到图像的路径：双向注意力（移除六个全注意力层的因果掩码）、池化状态反馈（RMSNorm 后经秩 64 矩阵加回所有位置）、顺序交替循环（偶数遍将状态重排为 (c, q, v, t) 运行因果块后再恢复顺序）。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Three ways to open a query-to-image path",
+        "quote": "Even passes gather the states into (c, q, v, t), run the causal block, and restore the original or- der before applying the residual in Eq."
+      }
+    },
+    {
+      "point": "区分查询敏感性与有用性：用相对视觉状态差异 S_k 度量查询敏感性，用视觉冻结、文本冻结、同图换查询等干预度量检索收益是否依赖查询特定的视觉更新。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4. Separating sensitivity from benefit",
+        "quote": "Sk > 0 establishes dependence on the query, but usefulness requires a retrieval effect under an intervention."
+      }
+    },
+    {
+      "point": "实验覆盖 11 种循环变体，包括继续嵌入训练、对比转换、查询信息路径、全解码器微调与中间生成训练阶段，每种变体都与单独训练的对照比较。",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Our study covers eleven loop variants, spanning continued embedding train- ing, contrastive conversion, query information paths, full decoder fine-tuning, and an intermediate generative train- ing stage."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "提出受控比较框架，将深度、信息流与有用更新分离，能区分“模型使用了额外一遍”与“额外一遍提升了模型”。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "Figure 1",
+        "quote": "Using an extra pass is different from improving the model."
+      }
+    },
+    {
+      "point": "顺序交替循环在不复制 token、不增加参数的情况下，通过因果层实现图像与文本的双向交换。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Three ways to open a query-to-image path",
+        "quote": "No tokens are duplicated, and no parameters are added by the permutation."
+      }
+    },
+    {
+      "point": "在全部 78 个 MMEB-V2 数据集上，原生循环预训练的 LoopVL-1B 相对其去循环对照提升 4.23 分，且在近似匹配转换时间后仍保留 +3.35 的诊断增益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Model and training Image Video Document Overall ∆ (36) (18) (24) (78) paired control Qwen3.5-2B: loops added after pretraining Standard conversion 69.58 51.03 67.30 64.60 — + standard causal loop 69.69 50.48 66.06 64.14 −0.46 + pooled-state feedback 69.78 51.00 65.86 64.24 −0.36 + order-alternating recurrence 69.51 50.90 65.70 64.04 −0.56 Register-equipped conversion 69.93 50.90 66.04 64.34 — + register recurrence (four passes) 69.65 49.41 65.07 63.57 −0.77 Generative retrofit + conversion 69.10 48.99 64.39 63.01 — + order-alternating recurrence 69.04 50.02 64.87 63.37 +0.36 Full decoder fine-"
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Qwen3.5-2B 标准对比转换（3000 步，20 个图像中心 MMEB 数据集共 107 万对，LoRA，冻结视觉编码器与 merger），在 MMEB-V2 全部 78 个数据集上评估。",
+      "result": "单遍对照 64.60，标准因果循环 64.14（−0.46）；池化反馈 64.24（−0.36）；顺序交替 64.04（−0.56）；寄存器循环 63.57（−0.77）；全解码器微调下循环仍为 −0.76。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Model and training Image Video Document Overall ∆ (36) (18) (24) (78) paired control Qwen3.5-2B: loops added after pretraining Standard conversion 69.58 51.03 67.30 64.60 — + standard causal loop 69.69 50.48 66.06 64.14 −0.46 + pooled-state feedback 69.78 51.00 65.86 64.24 −0.36 + order-alternating recurrence 69.51 50.90 65.70 64.04 −0.56 Register-equipped conversion 69.93 50.90 66.04 64.34 — + register recurrence (four passes) 69.65 49.41 65.07 63.57 −0.77 Generative retrofit + conversion 69.10 48.99 64.39 63.01 — + order-alternating recurrence 69.04 50.02 64.87 63.37 +0.36 Full decoder fine-"
+      }
+    },
+    {
+      "setting": "生成式改造：先在 73.3 万样本上做 6000 步答案 token 交叉熵训练，再做 3000 步对比转换，比较顺序交替两遍与单遍对照。",
+      "result": "全基准上循环效应转为 +0.36（63.37 对 63.01），诊断集增益 +0.66 与 +0.62，主要来自图表类文档任务；但两个生成式模型整体仍低于普通对比转换。",
+      "evidence": {
+        "page": 5,
+        "section": "5.1. Added loops give limited retrieval gains",
+        "quote": "Generative training changes the loop comparison: its two diagnostic gains are +0.66 and +0.62 points, and its full-benchmark gain is +0.36."
+      }
+    },
+    {
+      "setting": "原生循环模型 LoopVL-1B（3L1H 调度，两外层周期执行 128 层）转为通用嵌入模型，与去循环对照（更长训练以匹配转换时间）比较。",
+      "result": "全基准 43.19 对 38.96，提升 +4.23；诊断集 +3.35；增益集中在视频问答（+11.75）、图像问答（+8.16）与文档检索（+8.17），图像分类下降 3.41。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4. Task-wise gains depend on the training regime",
+        "quote": "Native recurrence gains most on video question an- swering (+11.75), image question answering (+8.16), and document retrieval (+8.17), while image classification de- clines by 3.41."
+      }
+    },
+    {
+      "setting": "信息流与干预实验：16 数据集诊断子集，测量查询敏感性、视觉冻结、同图换查询，以及单遍 token 顺序对照。",
+      "result": "图像在前的因果循环两遍查询敏感性均为 0；双向与交替循环在视觉冻结下无精度损失；原生模型视觉冻结损失 10.42 分，同图换查询使 A-OKVQA、InfographicsVQA、RefCOCO 分别下降 11.10、11.70、9.80 分。",
+      "evidence": {
+        "page": 6,
+        "section": "Figure 3",
+        "quote": "The image- first causal loop has exactly zero query sensitivity in both passes, as Proposition 1 predicts."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "生成式改造只测试了一种固定深度的适配方式，未覆盖完整的深度课程范围。",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "Our generative retrofit tests one fixed-depth adaptation, not the full range of such curricula."
+      }
+    },
+    {
+      "point": "对 ReLoop-UME 的复现只测试架构迁移到本文配方，并未重复其已发表的训练流程。",
+      "evidence": {
+        "page": 5,
+        "section": "5.1. Added loops give limited retrieval gains",
+        "quote": "Our reimplementation tests architectural transfer to this recipe, yielding a loss without repeating the published training procedure."
+      }
+    },
+    {
+      "point": "原生循环与去循环对照并非架构匹配的比较；且部分变体仅单种子运行，双向与交替循环的种子间结果会变号。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "These two model groups are not an architecture-matched comparison."
+      }
+    },
+    {
+      "point": "查询三明治变体因长视频问题超出输入限制，全基准评估不完整，整体分数被省略。",
+      "evidence": {
+        "page": 7,
+        "section": "Token order without a loop",
+        "quote": "Duplicated long video questions exceed the input limit, so the sandwich’s full-benchmark evaluation is incomplete and its overall score is omitted."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Qwen3.5-2B、UEmbed、WeMM-Embedding 与 LoopVL-1B 等少数视觉-语言架构，结论对其他模型族的可迁移性未在原文中验证。",
+    "Wiki 推断：主实验使用图像中心数据与冻结视觉编码器，视频与文档任务仅作为评估集出现，训练配方对多模态混合数据的适用性未明确说明。",
+    "Wiki 推断：多数变体仅单种子或双种子运行，且作者明确不将两个种子视为方差的精确估计，因此小幅差异的统计显著性有限。"
+  ],
+  "concepts": [
+    "looped transformer",
+    "universal multimodal embedding",
+    "visual re-encoding",
+    "order-alternating recurrence",
+    "MMEB-V2",
+    "LoopVL"
+  ],
+  "research_questions": [
+    "在通用多模态嵌入模型中，复用已有层（循环）能否比单遍模型产生更好的检索嵌入？",
+    "在图像在前的因果序列中，重复层能否使图像状态依赖查询？",
+    "查询敏感的视觉状态更新是否真正带来检索收益，还是额外计算通过文本与读出状态起作用？"
+  ],
+  "study_questions": [
+    "为什么在图像在前的因果序列中，重复同一层块无法让图像状态读取查询信息？命题 1 的证明依赖哪些前提？",
+    "顺序交替循环如何在不复制 token、不增加参数的情况下打开查询到图像的路径？它与双向注意力、池化反馈有何区别？",
+    "为什么“查询敏感性”与“有用性”需要分开度量？视觉冻结与同图换查询实验分别能说明什么、不能说明什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Zhizhang Hu→Amazon，Yue Zhang→University of California, Merced），未作改动。",
+    "其余事实性内容（数值、引文、页码、章节、claim_origin、basis）均可在原文中找到对应证据，未发现需要删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

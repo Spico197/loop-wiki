@@ -1,0 +1,280 @@
+{
+  "institutions": [
+    "Shanghai Jiaotong University",
+    "University of Science and Technology of China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Cheng Liang",
+      "institutions": [
+        "Shanghai Jiaotong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tengfei Zhang",
+      "institutions": [
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ya Zhang",
+      "institutions": [
+        "Shanghai Jiaotong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yanfeng Wang",
+      "institutions": [
+        "Shanghai Jiaotong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhouhan Lin",
+      "institutions": [
+        "Shanghai Jiaotong University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "UpLoop 通过训练早期浅层化节省 FLOPs、后期对共享中间块循环执行，在参数、token 与训练 FLOPs 均与稠密基线完全相等的条件下训练循环 Transformer，并在 370M–1.3B 规模上提升语言建模与下游表现。",
+  "research_problem": {
+    "text": "循环语言模型通过共享权重重复计算增强推理，但每次额外前向都增加训练 FLOPs，使其在同 token 预算下比稠密模型更昂贵。本文追问：能否在模型参数、训练 token 与训练 FLOPs 都与标准稠密模型相同的条件下，训练出优于稠密基线的循环模型。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "This raises a practical question: Can we train a looped language model that out- performs a standard dense model with the same model parameters, training tokens, and training FLOPs?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped / recursive language models（Universal Transformers 等）",
+      "approach": "沿深度轴复用同一块以获得固定参数下的迭代计算，部分工作用 per-pass adapter 或专家放松共享块。",
+      "limitation": "循环模型执行的层数多于所比较的稠密模型，因此这些比较固定参数、有时固定 token，却要额外支付执行计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Because a looped model executes more layers than the dense model it is compared against, those comparisons hold parameters, and sometimes tokens, fixed and pay for the extra execution Depth growth and upcycling."
+      }
+    },
+    {
+      "work": "Depth growth / upcycling（层堆叠与复制）",
+      "approach": "通过堆叠或复制已有层把训练好的模型扩展为更大模型，以节省训练 FLOPs。",
+      "limitation": "增长与 upcycle 得到的模型保留复制权重的独立性，推理时是稠密的；其节省的计算通常用于固定 token 下省算力或固定 FLOPs 下多训 token，而非支持循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Grown and upcycled models keep the duplicated weights independent and are dense at inference."
+      }
+    },
+    {
+      "work": "并发 scaling-law 工作（Prairie et al. 2026；Schwethelm et al. 2026；Wang et al. 2026）",
+      "approach": "研究循环在匹配参数/数据或匹配计算深度下的损失与缩放规律，并报告稀疏循环 MoE 的计算匹配收益。",
+      "limitation": "在匹配计算深度时，一旦联合优化模型规模与数据，更多循环反而更差；计算匹配的收益此前只在稀疏循环 MoE 上报告。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21106",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Concurrent scaling-law work makes the dependence explicit: at matched parameters and data, looping lowers loss (Prairie et al., 2026), but at matched computational depth more recurrence is worse once model size and data are jointly optimised (Schwethelm et al., 2026), and compute-matched gains have so far been reported for sparse looped mixtures of experts (Wang et al., 2026)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "四阶段渐进深度增长：执行深度按 L/4 → L/2 → L → L+(r−1)m 变化，每阶段由复制上一阶段层初始化，复制层权重与 Adam 状态，随后独立优化。",
+      "evidence": {
+        "page": 3,
+        "section": "4. Methodology",
+        "quote": "Depth Growth and Looped Transformers UpLoop follows a four-stage training schedule with execu- tion depths: L 4 →L 2 →L →L + (r −1)m, (4) Depth growth expands a shallow Transformer by copying existing layers during training."
+      }
+    },
+    {
+      "point": "第一次增长把 L/4 层堆叠两次得到 L/2 层；第二次增长保留头尾、把中间块 ΘB 复制三份扩展为 L 层。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Progressive Depth Growth",
+        "quote": "Specifically, the first growth transition stacks the L/4 Transformer layers twice to initialize an L/2-layer model."
+      }
+    },
+    {
+      "point": "中间块循环：在满深度稠密阶段之后，选 m 个连续中间层作为共享块 Bϕ，前向为 hout = FT(Bϕ∘r(FH(hin)))，头尾各执行一次，不增加参数。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2. Middle-Block Looping",
+        "quote": "The forward pass becomes: \u0001 \u0000 B◦r , (6) hout = FT ϕ (FH(hin)) where B◦r ϕ denotes r successive calls with shared weights, while the head and tail are each executed once."
+      }
+    },
+    {
+      "point": "计算匹配调度：总 token 与总 FLOPs 为各阶段之和，通过早期浅层节省的 FLOPs 精确抵消后期循环开销，使 D=D0、C=C0。",
+      "evidence": {
+        "page": 4,
+        "section": "4.3. Compute-Matched Training Schedule",
+        "quote": "UpLoop’s stage allocation yields D = D0 and C = C0, preserving the dense baseline’s total token and training FLOP budgets while enabling greater execution depth in the final stage."
+      }
+    },
+    {
+      "point": "实验配置 L=16、m=4、r=2，四阶段切换约在总 token 的 9.7%、23.0%、44.3% 处，学习率按累计 token 连续调度、不在阶段边界重启。",
+      "evidence": {
+        "page": 4,
+        "section": "4.3. Compute-Matched Training Schedule",
+        "quote": "Specifically, the transitions to the second, third, and final stages occur after approximately 9.7%, 23.0%, and 44.3% 4"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在参数、token 与训练 FLOPs 三者都与稠密基线完全相等的严格预算下取得更低 NLL 与更高下游分数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2.1. Results Across Model Scales",
+        "quote": "UpLoop achieves lower NLL at all three scales."
+      }
+    },
+    {
+      "point": "相比从零训练循环模型与稠密初始化后循环，UpLoop 用更少训练 FLOPs 取得更低 NLL（2.74 对 2.76）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2.2. Comparison with Alternative Training Strategies",
+        "quote": "The two baselines require 1.20× and 1.11× the training FLOPs of UpLoop, respectively, and both achieve an NLL of 2.76, compared with 2.74 for UpLoop."
+      }
+    },
+    {
+      "point": "相比仅做深度增长的 LIDAS，在匹配 FLOPs 与参数时用更少训练 token 取得更低 NLL。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.2.2. Comparison with Alternative Training Strategies",
+        "quote": "Tokens FLOPs NLL ↓ uses 1.20× the training tokens and achieves an NLL of 2.75, compared with 2.74 for UpLoop."
+      }
+    },
+    {
+      "point": "共享调用间梯度更对齐、状态扰动传播更稳健，且复制层在保留共同计算基础的同时发展出不同计算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.4. Further Analysis",
+        "quote": "Figure 4 shows that UpLoop achieves a mean gradient co- sine of 0.586, compared with 0.510 for Loop with dense initialization and 0.374 for Loop from scratch, indicating more aligned update directions for shared parameters across calls."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "预训练：OLMo 2 Ladder 架构的 decoder-only Transformer，FineWeb-Edu 数据，370M/760M/1.3B 非嵌入参数，100 tokens/parameter，与 Vanilla 同 token 同 FLOPs。",
+      "result": "三个规模 NLL 均更低：370M 从 2.78 降至 2.74，1.3B 从 2.43 降至 2.40。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2.1. Results Across Model Scales",
+        "quote": "At 370M, it reduces NLL from 2.78 to 2.74, while at 1.3B, NLL decreases from 2.43 to 2.40."
+      }
+    },
+    {
+      "setting": "8 个零样本常识推理基准（OBQA、WinoGrande、ARC-c、ARC-e、HellaSwag、SIQA、PIQA、BoolQ），等 token 等 FLOPs。",
+      "result": "平均准确率在 370M/760M/1.3B 分别从 48.43→49.78、51.96→53.52、54.91→56.47。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2.1. Results Across Model Scales",
+        "quote": "At 370M, 760M and 1.3B, Up- Loop improves average accuracy from 48.43% to 49.78%, from 51.96% to 53.52%, and from 54.91% to 56.47%, re- spectively."
+      }
+    },
+    {
+      "setting": "22 项下游任务（闭卷/开卷 QA、语言理解、数学应用题、推理原语），等 token 等 FLOPs。",
+      "result": "平均分在 370M/760M/1.3B 分别从 18.95→20.90、21.38→24.82、22.99→27.52；1.3B 上 VarAssign-math 从 58.10% 升至 91.10%。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2.1. Results Across Model Scales",
+        "quote": "At 370M, 760M and 1.3B, UpLoop im- proves the average score from 18.95 to 20.90, from 21.38 to 24.82, and from 22.99 to 27.52, respectively."
+      }
+    },
+    {
+      "setting": "370M 上与 Loop from scratch、Loop with dense initialization、Dense-20（Iso-FLOPs/Iso-Tokens）、LIDAS 对比。",
+      "result": "UpLoop 以 371M 参数、1.00× token、1.00× FLOPs 取得 NLL 2.74，优于所有对比设置。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 3",
+        "quote": "Supervised Fine-tuning on GSM8K Vanilla 371M 1.00× 1.00× 2.78 Loop from scratch 371M 1.00× 1.20× 2.76 Loop with dense initialization 371M 1.00× 1.11× 2.76 Dense-20 (Iso-FLOPs) 438M 0.83× 1.00× 2.76 Dense-20 (Iso-Tokens) 438M 1.00× 1.20× 2.74 LIDAS (Iso-FLOPs) (Kapl et al., 2025) 371M 1.20× 1.00× 2.75 UpLoop 371M 1.00× 1.00× 2.74 training FLOP budget."
+      }
+    },
+    {
+      "setting": "1.3B 模型在 GSM8K 上全参数监督微调 3 个 epoch，保留共享权重结构。",
+      "result": "零样本精确匹配从 8.72% 升至 12.05%，五样本从 5.46% 升至 8.11%。",
+      "evidence": {
+        "page": 6,
+        "section": "5.3. Supervised Fine-tuning on GSM8K",
+        "quote": "As shown in Table 4, UpLoop improves exact- match accuracy from 8.72% to 12.05% under zero-shot evaluation and from 5.46% to 8.11% under five-shot eval- uation."
+      }
+    },
+    {
+      "setting": "机制分析：370M 上梯度对齐、状态扰动传播、层替换；760M/1.3B 上 VarAssign 位置分析与第二遍读取阻断。",
+      "result": "梯度余弦 0.586 高于两个循环基线；扰动放大 0.867 低于 0.933/0.923；阻断第二遍目标读取使准确率下降 8.6/14.5 个百分点。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 6",
+        "quote": "Table 6 shows that average accuracy decreases by 8.6 and 14.5 percentage points rela- tive to this control at 760M and 1.3B, respectively."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "GSM8K 微调的计算量未做匹配，且比较只使用单一训练种子（42）。",
+      "evidence": {
+        "page": 13,
+        "section": "D. GSM8K Fine-tuning Details",
+        "quote": "The fine-tuning compute is not matched."
+      }
+    },
+    {
+      "point": "UpLoop 推理时执行 L+4 层，推理 FLOPs 高于 Vanilla（约 1.20–1.22 倍）。",
+      "evidence": {
+        "page": 11,
+        "section": "Table A3",
+        "quote": "UpLoop keeps L indepen- Substituting the four execution depths from Equation 4, matching training FLOPs therefore requires: dent layers but executes L + 4."
+      }
+    },
+    {
+      "point": "不同任务集的平均值不可跨规模比较。",
+      "evidence": {
+        "page": 13,
+        "section": "C. Downstream Evaluation Details",
+        "quote": "UpLoop: Training Looped Transformers via Upcycling should not be used to compare scales."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有预训练实验仅覆盖 370M–1.3B 三个规模、单一数据源 FineWeb-Edu 与 100 tokens/parameter 预算，更大规模或不同 token 预算下的表现未在原文中验证。",
+    "Wiki 推断：机制分析（梯度对齐、扰动传播、层替换）主要在 370M 模型上进行，结论向更大规模的推广性原文未明确说明。",
+    "Wiki 推断：UpLoop 的收益依赖固定的四阶段调度与 L=16、m=4、r=2 配置，其他深度或循环次数的敏感性原文未明确说明。"
+  ],
+  "concepts": [
+    "looped transformer",
+    "upcycling",
+    "depth growth",
+    "middle-block looping",
+    "compute-matched training",
+    "weight sharing"
+  ],
+  "research_questions": [
+    "能否在参数、token 与训练 FLOPs 都与稠密基线相同的条件下训练循环 Transformer 并取得更优表现？",
+    "如何通过训练阶段间的计算再分配来抵消循环带来的额外训练 FLOPs？",
+    "渐进深度增长与中间块循环如何影响梯度对齐、层功能分化与上下文检索？"
+  ],
+  "study_questions": [
+    "UpLoop 的四阶段执行深度序列是什么，各阶段之间如何初始化新层？",
+    "为什么早期浅层训练节省的 FLOPs 能精确抵消后期循环的开销？请写出对应的预算等式。",
+    "UpLoop 在等预算下优于稠密基线的证据有哪些，这些证据在哪些规模与任务上成立？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Cheng Liang、Ya Zhang、Yanfeng Wang、Zhouhan Lin 为 Shanghai Jiaotong University；Tengfei Zhang 为 University of Science and Technology of China），无需修改。",
+    "其余事实性内容（方法、实验数字、局限、相关工作评价）均可在原文对应页码与章节找到证据，未发现需删除或改写的无支持陈述。"
+  ],
+  "audit_issues": []
+}

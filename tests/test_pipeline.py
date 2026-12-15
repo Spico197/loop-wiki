@@ -200,6 +200,14 @@ def test_non_arxiv_publication_pages_resolve_to_pdf_urls():
     item.paper_id = "universal-speech-transformer"
     item.links = {"paper": "https://www.isca-archive.org/interspeech_2020/zhao20i_interspeech.html"}
     assert item.pdf_url == "https://www.isca-archive.org/interspeech_2020/zhao20i_interspeech.pdf"
+    item.paper_id = "recycler-hidden-state-recycling"
+    item.links = {
+        "paper": "https://seed.bytedance.com/en/public_papers/recycler-cost-free-latent-reasoning-via-hidden-state-recycling"
+    }
+    assert (
+        item.pdf_url
+        == "https://lf3-static.bytednsdoc.com/obj/eden-cn/hyvsmeh7uhobf/recycler_arxiv%20(2).pdf"
+    )
 
 
 def test_marker_replacement_is_idempotent():

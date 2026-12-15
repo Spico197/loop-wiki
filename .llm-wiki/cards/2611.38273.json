@@ -1,0 +1,351 @@
+{
+  "institutions": [
+    "UIUC",
+    "CMU",
+    "Rutgers",
+    "Stanford",
+    "Brown",
+    "Northeastern",
+    "Harvard",
+    "Princeton",
+    "MIT",
+    "UC Berkeley",
+    "NYU",
+    "Yale"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jiajun Fan",
+      "institutions": [
+        "UIUC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziwen Wang",
+      "institutions": [
+        "UIUC",
+        "NYU"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Neil He",
+      "institutions": [
+        "UIUC",
+        "Yale"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Changyi Yang",
+      "institutions": [
+        "CMU"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qinglong Zheng",
+      "institutions": [
+        "UIUC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Andy Mao",
+      "institutions": [
+        "UIUC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xi Zhu",
+      "institutions": [
+        "Rutgers"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zetian Li",
+      "institutions": [
+        "Stanford"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tong Wei",
+      "institutions": [
+        "Brown"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xianrui Zhong",
+      "institutions": [
+        "Northeastern"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xizheng Yu",
+      "institutions": [
+        "Harvard"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kaiqu Liang",
+      "institutions": [
+        "Princeton"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ruihan Guo",
+      "institutions": [
+        "UIUC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chaoran Cheng",
+      "institutions": [
+        "UIUC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yanchuan Tang",
+      "institutions": [
+        "MIT"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhenyu Zhang",
+      "institutions": [
+        "Stanford"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xu Huang",
+      "institutions": [
+        "UC Berkeley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ge Liu",
+      "institutions": [
+        "UIUC"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Altum 让前沿语言模型作为智能体在沙箱中诊断并改写已训练 Ouro-1.4B 的权重（MLP 输出增益 ×1.1 加五个犹豫词输出行 ×0.8），无需训练即把深度缩放极限推过训练深度，在 3–16 循环的 GSM8K/MATH-500 均值上均显著优于原模型。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复应用同一层栈实现深度上的测试时缩放，但实践中缩放停在训练深度附近，超过后准确率下降；已有补救都需重新训练。本文要回答：为何深度缩放会停止，以及能否在不训练的情况下改写已训练模型权重来改善深度缩放。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "In practice the scaling stops around the trained depth, and looping well beyond it costs accuracy; every remedy that changes the model so far retrains it."
+    }
+  },
+  "related_work": [
+    {
+      "work": "循环 Transformer / 递归深度模型（Universal Transformer、Ouro 等）",
+      "approach": "共享层栈多次应用，把循环次数作为测试时计算旋钮，Ouro 系列大规模预训练循环 Transformer。",
+      "limitation": "准确率在训练深度附近达峰，循环更长时下降，即过思考失败。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 13,
+        "section": "4 Related Work",
+        "quote": "The promise that more loops yield better answers holds only up to a point. Accuracy peaks near the depth used in training and falls when the loop runs longer"
+      }
+    },
+    {
+      "work": "稳定循环动态的补救方法（随机深度、Jacobian 谱半径正则等）",
+      "approach": "通过随机采样迭代次数、渐进训练或对循环 Jacobian 谱半径加正则来稳定循环状态。",
+      "limitation": "所有补救都改变训练过程，重新训练代价高。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.26733",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "So far, every remedy that changes the model changes its training: the model is retrained with randomized depth or with objectives that keep its recurrent state stable [6]."
+      }
+    },
+    {
+      "work": "权重编辑与激活引导（知识编辑、任务算术、激活引导）",
+      "approach": "直接改写 MLP 权重或向残差流加入方向，以编辑事实或行为。",
+      "limitation": "由固定的人工设计配方决定改什么，目标（事实或行为）需预先指定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 14,
+        "section": "4 Related Work",
+        "quote": "In each case a fixed, human-designed recipe decides what is changed, and the target, a fact or a behavior, is specified in advance."
+      }
+    },
+    {
+      "work": "解码时抑制自反思词（NoWait 等）",
+      "approach": "在解码时禁止或压低“Wait”“Hmm”等自反思词以缩短推理输出。",
+      "limitation": "作用于按设计产生长推理链的模型，通过解码规则或进一步训练实现，而非权重层面。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 14,
+        "section": "4 Related Work",
+        "quote": "These methods target models whose long reasoning chains are produced by design, and they act through decoding rules or further training."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "Altum 让前沿 LLM 作为智能体在沙箱中读取 Ouro-1.4B 权重，用固定预算的前向请求在练习集上逐循环诊断失败，并以显式权重编辑写出修复，不用梯度、不看留出基准。",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "The agent receives the weights of the looped transformer in a sandbox, with a fixed budget of forward requests on practice problems from the training splits of the evaluation sources."
+      }
+    },
+    {
+      "point": "最终编辑为两处：所有 24 层 MLP 输出增益乘以 1.1，以及五个犹豫词（␣wait、wait、␣Wait、Wait、␣Hmm）的输出矩阵行乘以 0.8，共改动不到 6 万个权重。",
+      "evidence": {
+        "page": 6,
+        "section": "2.4 The rewritten weights",
+        "quote": "Together they touch fewer than sixty thousand of the model’s 1.4 billion weights."
+      }
+    },
+    {
+      "point": "编辑仅在练习集留出的 check half 确认时才保留；check half 只向智能体显示聚合结果，留出基准从不进入沙箱。",
+      "evidence": {
+        "page": 6,
+        "section": "2.3 How an edit is kept",
+        "quote": "2.3 How an edit is kept An edit is kept only when the check half, which the agent sees as aggregates, confirms what the tune half shows."
+      }
+    },
+    {
+      "point": "智能体未被提示“犹豫”，自行在练习生成中发现“wait”和重复行在 12 循环时倍增，并定位到五个输出行。",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Its instructions never mention hesitation: it found the markers itself, in the model’s practice generations, and located the five output rows that emit them."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需预训练、后训练或提示调优，单 GPU 即可制造深度缩放更好的循环 Transformer。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "No pre-training, no post-training, no prompt tuning, one local GPU: this opens the door to manufacturing and scaling looped transformers without training."
+      }
+    },
+    {
+      "point": "在 3–16 循环的 GSM8K/MATH-500 均值上均显著优于原模型，相对增益随循环数呈幂律增长（3 循环 6% 到 16 循环 72%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On the mean of held-out grade-school and competition mathematics, it is significantly more accurate than the original model at every loop count we report and, up to twelve loops, than gain scaling tuned on practice problems; its relative gain grows as a power of the loop count, from 6% at three loops to 72% at sixteen."
+      }
+    },
+    {
+      "point": "超过训练深度一个循环时，Altum 显著优于原模型在其最佳循环数上的准确率，深度极限被推过训练深度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "1 Introduction",
+        "quote": "One loop past the trained depth, it is significantly more accurate than the original model at its best loop count, so the depth limit moves past the trained depth; its relative gain grows as a power of the loop count, and its margin is largest beyond the trained depth (Fig."
+      }
+    },
+    {
+      "point": "编辑不增加每 token 计算，从 3 循环起在准确率-每 token 计算前沿上更优。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "1 Introduction",
+        "quote": "On the mean of held-out GSM8K and MATH-500, it is significantly more accurate than the original model at every loop count we report and than tuned uniform gain scaling up to twelve loops; the gains carry over to ASDiv and SVAMP, and since the edit adds no computation per token, it reaches a better frontier of accuracy against computation per token from three loops on."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B（训练 T=4），留出 GSM8K 与 MATH-500 均值，循环数 T∈{3,4,5,6,8,12,16}，基线为原模型与均匀增益缩放 ×1.05/×1.1。",
+      "result": "Altum 在 8 循环达 57.5%，原模型 48.5%；在 3–16 循环均显著优于原模型，3–12 循环显著优于调优的均匀增益缩放 ×1.05。",
+      "evidence": {
+        "page": 7,
+        "section": "3.1 Setup",
+        "quote": "Up to the trained depth Beyond the trained depth Loop count T 3 4 5 6 8 12 16 Original model 68.1 64.7 65.1 60.7 48.5 19.2 4.4 Gain scaling ×1.05 69.3 68.4 68.4 64.7 52.6 20.9 – Gain scaling ×1.1 68.6 70.0 – 63.3 53.4 20.9 – Altum (ours) 72.0‡ 71.8‡ 73.4‡ 68.4‡ 57.5‡ 28.3‡ 7.6† margin over original +3.9 +7.1 +8.4 +7.7 +9.0 +9.1 +3.2 Table 1 Altum is significantly more accurate than the original model at every loop count from three to sixteen and than tuned gain scaling ×1.05 from three to twelve; its margin over the original model is largest beyond the trained depth."
+      }
+    },
+    {
+      "setting": "消融：增益缩放 ×1.1、单独读出编辑、增益 ×1.1 加随机 token 读出编辑、Altum。",
+      "result": "在 6、8、12 循环 Altum 显著优于所有其他行；读出编辑移到频率匹配的随机 token 上时增益消失。",
+      "evidence": {
+        "page": 10,
+        "section": "3.4 Ablation",
+        "quote": "At every loop count shown, Altum is significantly more accurate than every other row (paired sign-flip test, p < 0.001)."
+      }
+    },
+    {
+      "setting": "其他词问题基准 ASDiv 与 SVAMP 均值。",
+      "result": "Altum 在 3–12 循环均显著优于原模型；12 循环时两种均匀增益缩放均显著低于原模型，而 Altum 仍显著高于原模型。",
+      "evidence": {
+        "page": 9,
+        "section": "3.2 Main results",
+        "quote": "At twelve loops, both factors of uniform gain scaling fall significantly below the original model on this mean, while Altum stays significantly above it; Altum is also significantly more accurate than tuned uniform gain scaling at three, four, six and twelve loops (Fig."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "智能体回复是采样的，重复一轮不一定走相同路径或得到相同编辑。",
+      "evidence": {
+        "page": 29,
+        "section": "C.8 Reproducibility",
+        "quote": "The agent’s replies are sampled, so a repeated round need not follow the same route or arrive at the same edit; the sandboxed kernel and the forward tool (Sec."
+      }
+    },
+    {
+      "point": "四轮中只有第二轮（从增益缩放 ×1.1 出发）的编辑在 check half 上被确认，其余三轮未采纳任何编辑。",
+      "evidence": {
+        "page": 6,
+        "section": "2.3 How an edit is kept",
+        "quote": "Only the second ended with an edit confirmed on the check half, and its result is Altum."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Ouro-1.4B 一个模型与数学词问题基准（GSM8K、MATH-500、GSM8K-Platinum、ASDiv、SVAMP），对其他循环模型或其他任务的迁移性原文未明确说明。",
+    "Wiki 推断：编辑依赖可逐循环读取前向输出的接口与来自训练划分的练习集，缺少这些条件的场景适用性原文未明确说明。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Weight Rewriting",
+    "Depth Scaling",
+    "Hesitation Tokens",
+    "Uniform Gain Scaling",
+    "Ouro-1.4B"
+  ],
+  "research_questions": [
+    "循环 Transformer 为何在训练深度之后停止缩放？",
+    "能否不训练、仅通过语言模型改写权重来改善循环 Transformer 的深度缩放？",
+    "改写后的模型在哪些循环数和基准上优于原模型与均匀增益缩放？"
+  ],
+  "study_questions": [
+    "循环 Transformer 超过训练深度后出现的两种失败模式分别是什么？",
+    "Altum 的最终权重编辑包含哪两部分，各自针对哪种失败？",
+    "为什么说读出编辑的增益来自编辑位置而非任意五个输出行？"
+  ],
+  "audit_notes": [
+    "经核对，作者单位映射与原文第 1 页脚注一致，未发现需修正的映射错误。",
+    "其余事实性内容（方法、实验数字、优势、局限、相关工作）均可在原文中找到对应证据，未删除或改写。"
+  ],
+  "audit_issues": []
+}

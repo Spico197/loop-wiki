@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Universal Multimodal Embedding"
+concept: "universal multimodal embedding"
 ---
 
-# Universal Multimodal Embedding
+# universal multimodal embedding
 
-- [[Papers/2607.28751|ReLoop-UME: Recurrent Depth with Learnable Retrieval Registers for Universal Multimodal Embedding]]
+- [[Papers/2611.19827|When Does Reusing Layers Help Multimodal Embeddings?]]

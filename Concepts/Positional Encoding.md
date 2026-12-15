@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Positional Encoding"
+concept: "positional encoding"
 ---
 
-# Positional Encoding
+# positional encoding
 
-- [[Papers/2608.31067|Universal Transformers for Circuit Computations: Perfect Length Generalization in Tiny Transformers]]
+- [[Papers/2611.29171|What Makes Recurrence Generalize Across Lengths?]]

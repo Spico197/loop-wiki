@@ -2,40 +2,57 @@
 
 - [[Concepts/1d Cellular Automata|1d Cellular Automata]]（1）
 - [[Concepts/3D Gaussian Splatting|3D Gaussian Splatting]]（1）
+- [[Concepts/4-bit quantization|4-bit quantization]]（1）
+- [[Concepts/4D Gaussian Splatting|4D Gaussian Splatting]]（1）
+- [[Concepts/4D VAE|4D VAE]]（1）
 - [[Concepts/ADMM Unrolling|ADMM Unrolling]]（1）
 - [[Concepts/ALBERT|ALBERT]]（1）
+- [[Concepts/ALDER|ALDER]]（1）
 - [[Concepts/ANIRA|ANIRA]]（1）
-- [[Concepts/ARC-AGI-1|ARC-AGI-1]]（2）
+- [[Concepts/ARC-AGI|ARC-AGI]]（1）
+- [[Concepts/ARC-AGI-1|ARC-AGI-1]]（3）
 - [[Concepts/ASR Encoder|ASR Encoder]]（1）
+- [[Concepts/Accelerated MRI|Accelerated MRI]]（1）
 - [[Concepts/Acceleration criterion|Acceleration criterion]]（1）
 - [[Concepts/Accuracy–Compute Slope|Accuracy–Compute Slope]]（1）
 - [[Concepts/Activation Memory Reduction|Activation Memory Reduction]]（1）
+- [[Concepts/Activation Sparsity|Activation Sparsity]]（1）
 - [[Concepts/AdaLN|AdaLN]]（1）
 - [[Concepts/AdaLoop|AdaLoop]]（1）
 - [[Concepts/AdaR|AdaR]]（1）
-- [[Concepts/Adaptive Computation|Adaptive Computation]]（5）
+- [[Concepts/Adaptive Computation|Adaptive Computation]]（6）
 - [[Concepts/Adaptive Computation ／ Adaptive Halting|Adaptive Computation / Adaptive Halting]]（1）
 - [[Concepts/Adaptive Computation Depth|Adaptive Computation Depth]]（1）
 - [[Concepts/Adaptive Computation Time|Adaptive Computation Time]]（11）
 - [[Concepts/Adaptive Computation Time (ACT)|Adaptive Computation Time (ACT)]]（1）
 - [[Concepts/Adaptive Depth|Adaptive Depth]]（1）
 - [[Concepts/Adaptive Early Exit|Adaptive Early Exit]]（1）
+- [[Concepts/Adaptive Exit Gate|Adaptive Exit Gate]]（1）
 - [[Concepts/Adaptive Halting|Adaptive Halting]]（3）
 - [[Concepts/Adaptive Halting ／ Exit Gate|Adaptive Halting / Exit Gate]]（1）
-- [[Concepts/Adaptive Inference|Adaptive Inference]]（2）
+- [[Concepts/Adaptive Inference|Adaptive Inference]]（3）
+- [[Concepts/Adaptive Internal Computation|Adaptive Internal Computation]]（1）
 - [[Concepts/Adaptive Looping|Adaptive Looping]]（1）
 - [[Concepts/Adaptive Margin Gating|Adaptive Margin Gating]]（1）
 - [[Concepts/Adaptive Neural Cellular Automata (aNCA)|Adaptive Neural Cellular Automata (aNCA)]]（1）
 - [[Concepts/Adaptive Poincaré Ball|Adaptive Poincaré Ball]]（1）
 - [[Concepts/Adaptive Recurrent Computation|Adaptive Recurrent Computation]]（1）
+- [[Concepts/Adaptive Stopping|Adaptive Stopping]]（1）
+- [[Concepts/Adaptive Warm-up|Adaptive Warm-up]]（1）
+- [[Concepts/Adaptive Window Radius|Adaptive Window Radius]]（1）
 - [[Concepts/Adaptive computation|Adaptive computation]]（1）
 - [[Concepts/Adaptive computational time (ACT)|Adaptive computational time (ACT)]]（1）
 - [[Concepts/Adaptive exit-state selection|Adaptive exit-state selection]]（1）
+- [[Concepts/Adaptive looping|Adaptive looping]]（1）
 - [[Concepts/Adaptive recirculation|Adaptive recirculation]]（1）
+- [[Concepts/Aho–Corasick Automaton|Aho–Corasick Automaton]]（1）
+- [[Concepts/Aitchison perturbation|Aitchison perturbation]]（1）
 - [[Concepts/AlgoFormer|AlgoFormer]]（1）
 - [[Concepts/Algorithmic Implicit Bias|Algorithmic Implicit Bias]]（1）
 - [[Concepts/Algorithmic Structure|Algorithmic Structure]]（1）
 - [[Concepts/All-MLP|All-MLP]]（1）
+- [[Concepts/Alternating Templates|Alternating Templates]]（1）
+- [[Concepts/Amortization gap|Amortization gap]]（1）
 - [[Concepts/Amortized Solver|Amortized Solver]]（1）
 - [[Concepts/Anderson Acceleration|Anderson Acceleration]]（2）
 - [[Concepts/Anderson acceleration|Anderson acceleration]]（1）
@@ -45,9 +62,15 @@
 - [[Concepts/Approximation Rate|Approximation Rate]]（1）
 - [[Concepts/Asymmetric Compute Allocation|Asymmetric Compute Allocation]]（1）
 - [[Concepts/Asymmetric Input Recurrence (AIR)|Asymmetric Input Recurrence (AIR)]]（1）
+- [[Concepts/Asymmetric Looped Transformer|Asymmetric Looped Transformer]]（1）
 - [[Concepts/Asymptotic Alignment score|Asymptotic Alignment score]]（1）
+- [[Concepts/Asymptotic Loop Encoding|Asymptotic Loop Encoding]]（1）
 - [[Concepts/Attention Injection|Attention Injection]]（1）
+- [[Concepts/Attention Latent Feedback|Attention Latent Feedback]]（1）
+- [[Concepts/Attention Output Reuse|Attention Output Reuse]]（1）
+- [[Concepts/Attention Residuals|Attention Residuals]]（4）
 - [[Concepts/Attention sink|Attention sink]]（1）
+- [[Concepts/Attention-Aware V Precision|Attention-Aware V Precision]]（1）
 - [[Concepts/Attentional Neural Integral Equation (ANIE)|Attentional Neural Integral Equation (ANIE)]]（1）
 - [[Concepts/Attractor Landscape|Attractor Landscape]]（2）
 - [[Concepts/Attractor Model|Attractor Model]]（1）
@@ -62,48 +85,73 @@
 - [[Concepts/BERT|BERT]]（1）
 - [[Concepts/BFS|BFS]]（1）
 - [[Concepts/BLEU|BLEU]]（1）
+- [[Concepts/BLiMP|BLiMP]]（1）
+- [[Concepts/BRIGHT|BRIGHT]]（1）
 - [[Concepts/BVIT|BVIT]]（1）
+- [[Concepts/BabyLM|BabyLM]]（1）
 - [[Concepts/BabyLM 2026 Strict-small|BabyLM 2026 Strict-small]]（1）
+- [[Concepts/Backbone Distillation|Backbone Distillation]]（1）
 - [[Concepts/BaseLoop|BaseLoop]]（1）
+- [[Concepts/Baton architecture|Baton architecture]]（1）
+- [[Concepts/BeNice!|BeNice!]]（1）
 - [[Concepts/Behavioural acquisition|Behavioural acquisition]]（1）
 - [[Concepts/Bellman-Ford|Bellman-Ford]]（1）
 - [[Concepts/Best-Response Dynamics|Best-Response Dynamics]]（1）
+- [[Concepts/Best-of-Depth|Best-of-Depth]]（1）
 - [[Concepts/BiCG-STAB|BiCG-STAB]]（1）
+- [[Concepts/BiFPN|BiFPN]]（1）
 - [[Concepts/Bidirectional Entity-Time Scoring|Bidirectional Entity-Time Scoring]]（1）
 - [[Concepts/Bifurcation Models|Bifurcation Models]]（1）
 - [[Concepts/Bipartite Soft Matching|Bipartite Soft Matching]]（1）
+- [[Concepts/Bit-FLOPs|Bit-FLOPs]]（1）
+- [[Concepts/Bitwise-Exact Kernel Fusion|Bitwise-Exact Kernel Fusion]]（1）
+- [[Concepts/Block Attention Residual|Block Attention Residual]]（1）
+- [[Concepts/Block Diffusion Drafting|Block Diffusion Drafting]]（1）
+- [[Concepts/Block Recursive Transformers|Block Recursive Transformers]]（1）
 - [[Concepts/Block Universal Transformer|Block Universal Transformer]]（1）
+- [[Concepts/Block Wavefront Pipeline|Block Wavefront Pipeline]]（1）
 - [[Concepts/Block-Pass Budget|Block-Pass Budget]]（1）
+- [[Concepts/Block-Recurrent ASR Encoder|Block-Recurrent ASR Encoder]]（1）
 - [[Concepts/Block-Recurrent Transformer (BRT)|Block-Recurrent Transformer (BRT)]]（1）
 - [[Concepts/Block-mode iteration|Block-mode iteration]]（1）
+- [[Concepts/Boundary IoU|Boundary IoU]]（1）
 - [[Concepts/Boundary stages (prelude／coda)|Boundary stages (prelude/coda)]]（1）
 - [[Concepts/Bounded Residual Correction|Bounded Residual Correction]]（1）
+- [[Concepts/Bounded loop gain|Bounded loop gain]]（1）
 - [[Concepts/Brouwer fixed-point theorem|Brouwer fixed-point theorem]]（1）
-- [[Concepts/Broyden's Method|Broyden's Method]]（1）
+- [[Concepts/Broyden's Method|Broyden's Method]]（2）
 - [[Concepts/Budget Matching|Budget Matching]]（1）
 - [[Concepts/Budget matching|Budget matching]]（1）
 - [[Concepts/Bundle Adjustment|Bundle Adjustment]]（1）
 - [[Concepts/BΣ⋄ fragment|BΣ⋄ fragment]]（1）
 - [[Concepts/CHARM|CHARM]]（1）
 - [[Concepts/CHASE|CHASE]]（1）
+- [[Concepts/CKA visual blocks|CKA visual blocks]]（1）
 - [[Concepts/CLIP|CLIP]]（1）
+- [[Concepts/CLIP-KD|CLIP-KD]]（1）
 - [[Concepts/CLRS-30|CLRS-30]]（1）
 - [[Concepts/CLRS-30 Benchmark|CLRS-30 Benchmark]]（1）
+- [[Concepts/CUDA Graphs|CUDA Graphs]]（1）
 - [[Concepts/Cache-hole adaptation|Cache-hole adaptation]]（1）
+- [[Concepts/Cached Staircase|Cached Staircase]]（1）
 - [[Concepts/Calibrated Writeback|Calibrated Writeback]]（1）
 - [[Concepts/Calibration Blindness|Calibration Blindness]]（1）
+- [[Concepts/Camera-state Feedback|Camera-state Feedback]]（1）
 - [[Concepts/Capacity Balancing|Capacity Balancing]]（1）
 - [[Concepts/Carried Parallel Refinement|Carried Parallel Refinement]]（1）
 - [[Concepts/Carry|Carry]]（1）
 - [[Concepts/Carry-trajectory fidelity|Carry-trajectory fidelity]]（1）
 - [[Concepts/Catastrophic Interference|Catastrophic Interference]]（1）
 - [[Concepts/Causal Down／Up-scaling|Causal Down/Up-scaling]]（1）
+- [[Concepts/Causal Encoder-Decoder|Causal Encoder-Decoder]]（2）
 - [[Concepts/Causal Visual Recurrent Reasoning|Causal Visual Recurrent Reasoning]]（1）
 - [[Concepts/Cayley Graph Propagation|Cayley Graph Propagation]]（1）
 - [[Concepts/Cell／Row Dual Stream|Cell/Row Dual Stream]]（1）
 - [[Concepts/Cellular Sheaves|Cellular Sheaves]]（1）
+- [[Concepts/Centered Kernel Alignment|Centered Kernel Alignment]]（1）
+- [[Concepts/Centered Kernel Alignment (CKA)|Centered Kernel Alignment (CKA)]]（1）
 - [[Concepts/Chain-of-Layers (CoLa)|Chain-of-Layers (CoLa)]]（1）
-- [[Concepts/Chain-of-Thought|Chain-of-Thought]]（2）
+- [[Concepts/Chain-of-Thought|Chain-of-Thought]]（3）
 - [[Concepts/Chain-of-Thought Monitorability|Chain-of-Thought Monitorability]]（1）
 - [[Concepts/Chain-of-Thought Simulation|Chain-of-Thought Simulation]]（1）
 - [[Concepts/Chain-of-thought scratchpad|Chain-of-thought scratchpad]]（1）
@@ -113,15 +161,20 @@
 - [[Concepts/Chunk-wise Training|Chunk-wise Training]]（1）
 - [[Concepts/Chunked Training|Chunked Training]]（1）
 - [[Concepts/Circuit Reduction|Circuit Reduction]]（1）
-- [[Concepts/Classifier-Free Guidance|Classifier-Free Guidance]]（1）
+- [[Concepts/Circular Predictive Coding Network|Circular Predictive Coding Network]]（1）
+- [[Concepts/Classifier-Free Guidance|Classifier-Free Guidance]]（2）
 - [[Concepts/CoFRe|CoFRe]]（1）
 - [[Concepts/CoTFormer|CoTFormer]]（1）
 - [[Concepts/Coarse-to-Fine Schedule|Coarse-to-Fine Schedule]]（1）
 - [[Concepts/Coda Lens|Coda Lens]]（1）
+- [[Concepts/Codebook Fine-tuning|Codebook Fine-tuning]]（1）
 - [[Concepts/Coherent Ising Machine|Coherent Ising Machine]]（1）
 - [[Concepts/ColSum Concentration|ColSum Concentration]]（1）
 - [[Concepts/Collective Mode Response Renormalization (CMR)|Collective Mode Response Renormalization (CMR)]]（1）
+- [[Concepts/Commitment Step|Commitment Step]]（1）
 - [[Concepts/Compact Language Models|Compact Language Models]]（1）
+- [[Concepts/Compact Recurrent Execution|Compact Recurrent Execution]]（1）
+- [[Concepts/Compositional Generalization|Compositional Generalization]]（1）
 - [[Concepts/Compositional Sparse Embedding (COSE)|Compositional Sparse Embedding (COSE)]]（1）
 - [[Concepts/Compositional Tool Calling|Compositional Tool Calling]]（1）
 - [[Concepts/Compositional collapse|Compositional collapse]]（1）
@@ -133,26 +186,36 @@
 - [[Concepts/Compute-bounded policy|Compute-bounded policy]]（1）
 - [[Concepts/Compute-matched looping|Compute-matched looping]]（1）
 - [[Concepts/Compute-matched scaling|Compute-matched scaling]]（1）
+- [[Concepts/Compute-optimal allocation|Compute-optimal allocation]]（1）
+- [[Concepts/Concertina|Concertina]]（1）
 - [[Concepts/Condition Number|Condition Number]]（1）
+- [[Concepts/Conditional Mutual Information|Conditional Mutual Information]]（1）
 - [[Concepts/Conditional NELBO|Conditional NELBO]]（1）
 - [[Concepts/Conditional Sparse Subspaces|Conditional Sparse Subspaces]]（1）
+- [[Concepts/Confidence-Guided Draft Updating|Confidence-Guided Draft Updating]]（1）
 - [[Concepts/Confidence-based Early Exit|Confidence-based Early Exit]]（1）
 - [[Concepts/Confidence-based Early Exiting|Confidence-based Early Exiting]]（1）
+- [[Concepts/Conformer|Conformer]]（1）
 - [[Concepts/Conjugate Gradient on Normal Equations|Conjugate Gradient on Normal Equations]]（1）
 - [[Concepts/Constant Memory|Constant Memory]]（1）
+- [[Concepts/Constructed-State Consistency|Constructed-State Consistency]]（1）
 - [[Concepts/Content Change|Content Change]]（1）
 - [[Concepts/Context Compressor|Context Compressor]]（1）
+- [[Concepts/Context Copying|Context Copying]]（1）
 - [[Concepts/Context-Anchored Recurrent Transformer (CART)|Context-Anchored Recurrent Transformer (CART)]]（1）
 - [[Concepts/Continuous Depth Batching (CDB)|Continuous Depth Batching (CDB)]]（1）
 - [[Concepts/Continuous Depth-wise Batching|Continuous Depth-wise Batching]]（1）
 - [[Concepts/Continuous Hidden State|Continuous Hidden State]]（1）
+- [[Concepts/Continuous Pipeline Scheduling|Continuous Pipeline Scheduling]]（1）
 - [[Concepts/Continuous Thinking Unit|Continuous Thinking Unit]]（1）
 - [[Concepts/Continuous Thought Machine|Continuous Thought Machine]]（1）
 - [[Concepts/Contraction Analysis|Contraction Analysis]]（1）
-- [[Concepts/Contrastive Decoding|Contrastive Decoding]]（2）
+- [[Concepts/Contrastive Decoding|Contrastive Decoding]]（3）
 - [[Concepts/Contrastive Learning|Contrastive Learning]]（1）
 - [[Concepts/ControlNet adapters|ControlNet adapters]]（1）
+- [[Concepts/ConvSGU|ConvSGU]]（1）
 - [[Concepts/ConvSwiGLU|ConvSwiGLU]]（1）
+- [[Concepts/Convergence-Based Adaptive Stopping|Convergence-Based Adaptive Stopping]]（1）
 - [[Concepts/Convergent Recurrent Neural Networks|Convergent Recurrent Neural Networks]]（1）
 - [[Concepts/Converging RGNN|Converging RGNN]]（1）
 - [[Concepts/Convolutional Gated Recurrent Unit (CGRU)|Convolutional Gated Recurrent Unit (CGRU)]]（1）
@@ -161,17 +224,25 @@
 - [[Concepts/Cosine Alignment Loss|Cosine Alignment Loss]]（1）
 - [[Concepts/Cost-accuracy Pareto frontier|Cost-accuracy Pareto frontier]]（1）
 - [[Concepts/Critical slowing down|Critical slowing down]]（1）
+- [[Concepts/Cross-Depth Compatibility|Cross-Depth Compatibility]]（1）
 - [[Concepts/Cross-Depth Safety Consistency|Cross-Depth Safety Consistency]]（1）
 - [[Concepts/Cross-Entropy Method (CEM)|Cross-Entropy Method (CEM)]]（1）
+- [[Concepts/Cross-Invocation Selection|Cross-Invocation Selection]]（1）
+- [[Concepts/Cross-Loop Difference Calibration and Rotation|Cross-Loop Difference Calibration and Rotation]]（1）
 - [[Concepts/Cross-Loop Distribution Canonicalization|Cross-Loop Distribution Canonicalization]]（1）
+- [[Concepts/Cross-Loop KV Sharing|Cross-Loop KV Sharing]]（1）
+- [[Concepts/Cross-Loop Parallelism|Cross-Loop Parallelism]]（1）
 - [[Concepts/Cross-Loop Parallelism (CLP)|Cross-Loop Parallelism (CLP)]]（1）
 - [[Concepts/Cross-Loop Position Offset|Cross-Loop Position Offset]]（1）
 - [[Concepts/Cross-Recurrence KV Sharing|Cross-Recurrence KV Sharing]]（1）
+- [[Concepts/Cross-Stage Residual|Cross-Stage Residual]]（1）
 - [[Concepts/Cross-Step Consistency Loss|Cross-Step Consistency Loss]]（1）
+- [[Concepts/Cross-Trajectory Latent Injection|Cross-Trajectory Latent Injection]]（1）
 - [[Concepts/Cross-View Attention|Cross-View Attention]]（1）
 - [[Concepts/Cross-lingual Transfer|Cross-lingual Transfer]]（1）
 - [[Concepts/Cross-loop KV compression|Cross-loop KV compression]]（1）
 - [[Concepts/Cross-loop Transition Adapter|Cross-loop Transition Adapter]]（1）
+- [[Concepts/CrossSlotWorkspace|CrossSlotWorkspace]]（1）
 - [[Concepts/Crossover Curve|Crossover Curve]]（1）
 - [[Concepts/Curriculum Learning|Curriculum Learning]]（1）
 - [[Concepts/Curse of Depth|Curse of Depth]]（1）
@@ -180,44 +251,60 @@
 - [[Concepts/DINOv2|DINOv2]]（1）
 - [[Concepts/DINOv2 alignment|DINOv2 alignment]]（1）
 - [[Concepts/DISCO convolution|DISCO convolution]]（1）
+- [[Concepts/DPT feature cache|DPT feature cache]]（1）
 - [[Concepts/DRCN|DRCN]]（1）
 - [[Concepts/DSPACE(polylog n)|DSPACE(polylog n)]]（1）
+- [[Concepts/DUO++|DUO++]]（1）
 - [[Concepts/Dale's law|Dale's law]]（1）
 - [[Concepts/Damped Euler sub-stepping|Damped Euler sub-stepping]]（1）
 - [[Concepts/Damped Fixed-Point Solver|Damped Fixed-Point Solver]]（1）
 - [[Concepts/Damped Unrolling|Damped Unrolling]]（1）
+- [[Concepts/Decoding Failure Rate|Decoding Failure Rate]]（1）
+- [[Concepts/Decomposed Latent Attention|Decomposed Latent Attention]]（1）
 - [[Concepts/Decoupled Graph-to-LLM|Decoupled Graph-to-LLM]]（1）
-- [[Concepts/Deep Equilibrium Model|Deep Equilibrium Model]]（3）
+- [[Concepts/Deep Aggregated Transformer|Deep Aggregated Transformer]]（1）
+- [[Concepts/Deep Equilibrium Model|Deep Equilibrium Model]]（5）
 - [[Concepts/Deep Equilibrium Model (DEQ)|Deep Equilibrium Model (DEQ)]]（1）
-- [[Concepts/Deep Equilibrium Models|Deep Equilibrium Models]]（8）
+- [[Concepts/Deep Equilibrium Models|Deep Equilibrium Models]]（9）
 - [[Concepts/Deep Equilibrium Models (DEQ)|Deep Equilibrium Models (DEQ)]]（2）
 - [[Concepts/Deep Equilibrium Networks|Deep Equilibrium Networks]]（1）
-- [[Concepts/Deep Supervision|Deep Supervision]]（7）
+- [[Concepts/Deep Supervision|Deep Supervision]]（8）
 - [[Concepts/Deep Thinking System|Deep Thinking System]]（1）
 - [[Concepts/Deep Thinking networks|Deep Thinking networks]]（1）
 - [[Concepts/Deep supervision|Deep supervision]]（2）
 - [[Concepts/Deep-Start Initialization|Deep-Start Initialization]]（1）
+- [[Concepts/DeepMIMO|DeepMIMO]]（1）
 - [[Concepts/DeepNorm|DeepNorm]]（1）
 - [[Concepts/Deferred Decoding|Deferred Decoding]]（1）
+- [[Concepts/Deferred Rollout|Deferred Rollout]]（1）
 - [[Concepts/Deformable Convolution DCNv2|Deformable Convolution DCNv2]]（1）
 - [[Concepts/Degradation-conditioned low-rank loop embedding|Degradation-conditioned low-rank loop embedding]]（1）
 - [[Concepts/Delayed prediction feedback|Delayed prediction feedback]]（1）
+- [[Concepts/Delta-Guided Cross-Loop Updates|Delta-Guided Cross-Loop Updates]]（1）
 - [[Concepts/Demonstration-conditioned operator schema|Demonstration-conditioned operator schema]]（1）
 - [[Concepts/Denoising Recursion Model (DRM)|Denoising Recursion Model (DRM)]]（1）
+- [[Concepts/Dense Visual Recognition|Dense Visual Recognition]]（1）
 - [[Concepts/Density Matrix Supervision|Density Matrix Supervision]]（1）
 - [[Concepts/Deployment-adaptive inference|Deployment-adaptive inference]]（1）
+- [[Concepts/Depth Allocation|Depth Allocation]]（1）
 - [[Concepts/Depth Attention (DA)|Depth Attention (DA)]]（1）
 - [[Concepts/Depth Batching|Depth Batching]]（1）
 - [[Concepts/Depth Control Protocol|Depth Control Protocol]]（1）
-- [[Concepts/Depth Extrapolation|Depth Extrapolation]]（2）
-- [[Concepts/Depth Scaling|Depth Scaling]]（1）
+- [[Concepts/Depth Extrapolation|Depth Extrapolation]]（3）
+- [[Concepts/Depth Ladder|Depth Ladder]]（1）
+- [[Concepts/Depth Portfolio Allocation|Depth Portfolio Allocation]]（1）
+- [[Concepts/Depth Scaling|Depth Scaling]]（3）
 - [[Concepts/Depth Sparsity|Depth Sparsity]]（1）
+- [[Concepts/Depth Upcycling|Depth Upcycling]]（1）
 - [[Concepts/Depth fraction rule|Depth fraction rule]]（1）
 - [[Concepts/Depth-Asynchronous Self-Speculation|Depth-Asynchronous Self-Speculation]]（1）
+- [[Concepts/Depth-Aware KV Cache|Depth-Aware KV Cache]]（1）
 - [[Concepts/Depth-Recurrence|Depth-Recurrence]]（2）
 - [[Concepts/Depth-Recurrent Attention Mixture (Dreamer)|Depth-Recurrent Attention Mixture (Dreamer)]]（1）
+- [[Concepts/Depth-Recurrent LLM|Depth-Recurrent LLM]]（1）
 - [[Concepts/Depth-Recurrent Policy|Depth-Recurrent Policy]]（1）
-- [[Concepts/Depth-Recurrent Transformer|Depth-Recurrent Transformer]]（4）
+- [[Concepts/Depth-Recurrent Transformer|Depth-Recurrent Transformer]]（5）
+- [[Concepts/Depth-Specific LoRA|Depth-Specific LoRA]]（1）
 - [[Concepts/Depth-Specific Modulation|Depth-Specific Modulation]]（1）
 - [[Concepts/Depth-State Trade-off|Depth-State Trade-off]]（1）
 - [[Concepts/Depth-adaptive inference|Depth-adaptive inference]]（1）
@@ -226,84 +313,132 @@
 - [[Concepts/Depth-precision crossover|Depth-precision crossover]]（1）
 - [[Concepts/Depth-safety condition|Depth-safety condition]]（1）
 - [[Concepts/Developmental inference|Developmental inference]]（1）
+- [[Concepts/Diffusion Drafting|Diffusion Drafting]]（1）
 - [[Concepts/Diffusion Language Models|Diffusion Language Models]]（1）
-- [[Concepts/Diffusion Transformer (DiT)|Diffusion Transformer (DiT)]]（1）
+- [[Concepts/Diffusion Transformer|Diffusion Transformer]]（3）
+- [[Concepts/Diffusion Transformer (DiT)|Diffusion Transformer (DiT)]]（2）
 - [[Concepts/Diffusion Transformers|Diffusion Transformers]]（1）
+- [[Concepts/DiffusionNFT|DiffusionNFT]]（1）
+- [[Concepts/Direct Mixture Optimization|Direct Mixture Optimization]]（1）
 - [[Concepts/Directional Refinement|Directional Refinement]]（1）
 - [[Concepts/Dirichlet energy|Dirichlet energy]]（1）
+- [[Concepts/Dirichlet energy anti-oversmoothing|Dirichlet energy anti-oversmoothing]]（1）
 - [[Concepts/DiscoLoop|DiscoLoop]]（1）
 - [[Concepts/Discrete Embedding Channel|Discrete Embedding Channel]]（1）
 - [[Concepts/Diversity Regularization|Diversity Regularization]]（1）
+- [[Concepts/Donor Consistency Loss|Donor Consistency Loss]]（1）
+- [[Concepts/Draft Depth|Draft Depth]]（1）
+- [[Concepts/Draft Tree Pruning|Draft Tree Pruning]]（1）
+- [[Concepts/Draft Window|Draft Window]]（1）
 - [[Concepts/Draft-then-Verify|Draft-then-Verify]]（1）
+- [[Concepts/Drift-Corrected Velocity Cache|Drift-Corrected Velocity Cache]]（1）
 - [[Concepts/Drift-to-Loop Ratio|Drift-to-Loop Ratio]]（1）
+- [[Concepts/Dual Mutual Information Regularization|Dual Mutual Information Regularization]]（1）
 - [[Concepts/Dual-Reasoning|Dual-Reasoning]]（1）
+- [[Concepts/Dual-Stream 4D World Modeling|Dual-Stream 4D World Modeling]]（1）
+- [[Concepts/Dual-Stream Looped Diffusion Transformer|Dual-Stream Looped Diffusion Transformer]]（1）
 - [[Concepts/Dual-state recursive reasoning|Dual-state recursive reasoning]]（1）
 - [[Concepts/Duo-Causal Attention|Duo-Causal Attention]]（2）
+- [[Concepts/DyLoMo-DiT|DyLoMo-DiT]]（1）
 - [[Concepts/Dynamic Depth Adjustment|Dynamic Depth Adjustment]]（1）
 - [[Concepts/Dynamic Depth Allocation|Dynamic Depth Allocation]]（1）
 - [[Concepts/Dynamic Gating Mechanism|Dynamic Gating Mechanism]]（1）
+- [[Concepts/Dynamic Hyper-Connections|Dynamic Hyper-Connections]]（1）
 - [[Concepts/Dynamic Interaction Fields|Dynamic Interaction Fields]]（1）
 - [[Concepts/Dynamic Mode Decomposition (DMD)|Dynamic Mode Decomposition (DMD)]]（1）
 - [[Concepts/Dynamic Width Adjustment|Dynamic Width Adjustment]]（1）
 - [[Concepts/Dynamic depth prediction|Dynamic depth prediction]]（1）
+- [[Concepts/Dynamic-Width Looped Block|Dynamic-Width Looped Block]]（1）
 - [[Concepts/Dynamical Systems|Dynamical Systems]]（1）
 - [[Concepts/Dynamical phase|Dynamical phase]]（1）
 - [[Concepts/EMA Teacher|EMA Teacher]]（1）
+- [[Concepts/Early Bonus Logits|Early Bonus Logits]]（1）
 - [[Concepts/Early Exit|Early Exit]]（7）
 - [[Concepts/Early Exiting|Early Exiting]]（1）
 - [[Concepts/Early exit|Early exit]]（1）
 - [[Concepts/Early-Exit Gate|Early-Exit Gate]]（1）
+- [[Concepts/Early-exit supervision|Early-exit supervision]]（1）
 - [[Concepts/Eco-RNA|Eco-RNA]]（1）
 - [[Concepts/Edge-Aware Ranker (EARR)|Edge-Aware Ranker (EARR)]]（1）
+- [[Concepts/Effective Dependency Radius|Effective Dependency Radius]]（1）
 - [[Concepts/Effective Depth|Effective Depth]]（2）
 - [[Concepts/Effective Rank|Effective Rank]]（1）
 - [[Concepts/Effective Ratio|Effective Ratio]]（1）
 - [[Concepts/Effective Reasoning Depth|Effective Reasoning Depth]]（1）
+- [[Concepts/Effective-parameter scaling law|Effective-parameter scaling law]]（1）
+- [[Concepts/EfficientNet-B0|EfficientNet-B0]]（1）
+- [[Concepts/ElTab|ElTab]]（1）
+- [[Concepts/Elastic Depth|Elastic Depth]]（1）
 - [[Concepts/Elastic Latent Recurrence|Elastic Latent Recurrence]]（1）
 - [[Concepts/Elastic Looped Transformers|Elastic Looped Transformers]]（1）
+- [[Concepts/Elastic-Depth Inference|Elastic-Depth Inference]]（1）
+- [[Concepts/Elastic-depth training|Elastic-depth training]]（1）
 - [[Concepts/Elementwise Gating|Elementwise Gating]]（1）
 - [[Concepts/Encode-Process-Decode|Encode-Process-Decode]]（1）
+- [[Concepts/End-to-End Autonomous Driving|End-to-End Autonomous Driving]]（1）
+- [[Concepts/Energy-Based Model|Energy-Based Model]]（1）
 - [[Concepts/Energy-guided Recursive Model|Energy-guided Recursive Model]]（1）
 - [[Concepts/Entropy Regularization|Entropy Regularization]]（1）
 - [[Concepts/Entropy regularization|Entropy regularization]]（1）
 - [[Concepts/Entropy-Based Dynamic Exit|Entropy-Based Dynamic Exit]]（1）
+- [[Concepts/Equal-FLOP Comparison|Equal-FLOP Comparison]]（1）
 - [[Concepts/Equilibrium Internalization|Equilibrium Internalization]]（1）
 - [[Concepts/Equilibrium Map|Equilibrium Map]]（1）
+- [[Concepts/Equilibrium Propagation|Equilibrium Propagation]]（1）
 - [[Concepts/Equilibrium Reasoners|Equilibrium Reasoners]]（1）
 - [[Concepts/Equilibrium Solving|Equilibrium Solving]]（1）
 - [[Concepts/Equivariant Graph Neural Network|Equivariant Graph Neural Network]]（1）
 - [[Concepts/Equivariant Imaging|Equivariant Imaging]]（1）
+- [[Concepts/Error Propagation|Error Propagation]]（1）
 - [[Concepts/Evidence-Anchored Correction|Evidence-Anchored Correction]]（1）
+- [[Concepts/Exactness Ladder (R0–R3)|Exactness Ladder (R0–R3)]]（1）
 - [[Concepts/Exclusive Self Attention|Exclusive Self Attention]]（1）
 - [[Concepts/Expert Attention (EA)|Expert Attention (EA)]]（1）
+- [[Concepts/Expert Reuse|Expert Reuse]]（1）
 - [[Concepts/Expert Selection Collapse|Expert Selection Collapse]]（1）
 - [[Concepts/Expert flattening (E, D, L) layout|Expert flattening (E, D, L) layout]]（1）
+- [[Concepts/Expert-Tied Loop|Expert-Tied Loop]]（1）
 - [[Concepts/Expert-choice routing|Expert-choice routing]]（2）
+- [[Concepts/Explicit Energy|Explicit Energy]]（1）
 - [[Concepts/Explicit regularization|Explicit regularization]]（1）
 - [[Concepts/Exponential Moving Average|Exponential Moving Average]]（1）
 - [[Concepts/Extended DMD (EDMD)|Extended DMD (EDMD)]]（1）
 - [[Concepts/External Attention|External Attention]]（1）
 - [[Concepts/Extractive Summarization|Extractive Summarization]]（1）
+- [[Concepts/Extrapolated Teacher|Extrapolated Teacher]]（1）
 - [[Concepts/Extrapolation Frontier|Extrapolation Frontier]]（1）
 - [[Concepts/Extrapolation Robustness|Extrapolation Robustness]]（1）
 - [[Concepts/FLEQ|FLEQ]]（1）
+- [[Concepts/FLOP-proportional loop sampling|FLOP-proportional loop sampling]]（1）
 - [[Concepts/FLOP／Parameter／Memory Matching|FLOP/Parameter/Memory Matching]]（1）
+- [[Concepts/FP8 quantization-conditioned residuals|FP8 quantization-conditioned residuals]]（1）
 - [[Concepts/FP8／BF16 mixed precision|FP8/BF16 mixed precision]]（1）
 - [[Concepts/Factorized Embeddings|Factorized Embeddings]]（1）
+- [[Concepts/Fast Relaxation|Fast Relaxation]]（1）
+- [[Concepts/Fast Weights|Fast Weights]]（1）
 - [[Concepts/Fast／Slow hierarchy|Fast/Slow hierarchy]]（1）
 - [[Concepts/FastMTP|FastMTP]]（1）
+- [[Concepts/Feed-Forward Reconstruction|Feed-Forward Reconstruction]]（1）
+- [[Concepts/Feed-forward 3D Gaussian Splatting|Feed-forward 3D Gaussian Splatting]]（2）
 - [[Concepts/Feedback Exposure|Feedback Exposure]]（1）
+- [[Concepts/Feedback Memory|Feedback Memory]]（1）
+- [[Concepts/Feedback Transformer|Feedback Transformer]]（1）
 - [[Concepts/Feedback-Guided Scheduling|Feedback-Guided Scheduling]]（1）
 - [[Concepts/Feedback-pass scheduling|Feedback-pass scheduling]]（1）
+- [[Concepts/Feedforward 3D Reconstruction|Feedforward 3D Reconstruction]]（1）
 - [[Concepts/Fenchel divergence|Fenchel divergence]]（1）
 - [[Concepts/Fenchel-Young loss|Fenchel-Young loss]]（1）
 - [[Concepts/Feudal Manager-Worker|Feudal Manager-Worker]]（1）
 - [[Concepts/Few-Shot Learning|Few-Shot Learning]]（1）
+- [[Concepts/FiLM Controller|FiLM Controller]]（1）
 - [[Concepts/FiLM conditioning|FiLM conditioning]]（1）
 - [[Concepts/Fidelity Metric|Fidelity Metric]]（1）
+- [[Concepts/Final-Loop Mixture|Final-Loop Mixture]]（1）
 - [[Concepts/Fine-grained MoE|Fine-grained MoE]]（1）
+- [[Concepts/Finite-Precision Softmax|Finite-Precision Softmax]]（1）
 - [[Concepts/Finite-noise activation patching|Finite-noise activation patching]]（1）
 - [[Concepts/Finite-time dynamical regime|Finite-time dynamical regime]]（1）
+- [[Concepts/FirstLight|FirstLight]]（1）
 - [[Concepts/Fisher-Weighted Calibration|Fisher-Weighted Calibration]]（1）
 - [[Concepts/Fixed Point|Fixed Point]]（1）
 - [[Concepts/Fixed point stability|Fixed point stability]]（1）
@@ -314,29 +449,37 @@
 - [[Concepts/Fixed-Point Reasoning Model (FPRM)|Fixed-Point Reasoning Model (FPRM)]]（1）
 - [[Concepts/Fixed-Point Reuse|Fixed-Point Reuse]]（1）
 - [[Concepts/Fixed-Point Solving|Fixed-Point Solving]]（1）
+- [[Concepts/Fixed-Prefix Layer Looping|Fixed-Prefix Layer Looping]]（1）
 - [[Concepts/Fixed-Prior Depth Supervision|Fixed-Prior Depth Supervision]]（1）
 - [[Concepts/Fixed-point analysis|Fixed-point analysis]]（1）
 - [[Concepts/Fixed-point halting|Fixed-point halting]]（1）
 - [[Concepts/Fixed-point objective|Fixed-point objective]]（1）
 - [[Concepts/FlashAttention-friendly two-pass split|FlashAttention-friendly two-pass split]]（1）
 - [[Concepts/Flip Test|Flip Test]]（1）
-- [[Concepts/Flow Matching|Flow Matching]]（1）
+- [[Concepts/Flow Matching|Flow Matching]]（3）
 - [[Concepts/Flow Sparsity Regularization|Flow Sparsity Regularization]]（1）
 - [[Concepts/Flow-Matching TTS|Flow-Matching TTS]]（1）
 - [[Concepts/FlowTSFM|FlowTSFM]]（1）
 - [[Concepts/Foil (flatten experts, untie attention)|Foil (flatten experts, untie attention)]]（1）
+- [[Concepts/FoldCache|FoldCache]]（1）
 - [[Concepts/Forced Exit|Forced Exit]]（1）
+- [[Concepts/Forward Static KV|Forward Static KV]]（1）
+- [[Concepts/Fractal Recursion|Fractal Recursion]]（1）
 - [[Concepts/Free-Running Generation|Free-Running Generation]]（1）
 - [[Concepts/Frobenius norm|Frobenius norm]]（1）
 - [[Concepts/Frontier Freezing|Frontier Freezing]]（1）
 - [[Concepts/Frozen CLIP Prior|Frozen CLIP Prior]]（1）
 - [[Concepts/Frozen KV anchor|Frozen KV anchor]]（1）
 - [[Concepts/Frozen LLM|Frozen LLM]]（1）
+- [[Concepts/Frozen-KV Looping|Frozen-KV Looping]]（1）
 - [[Concepts/Full-Output Prediction (FOP)|Full-Output Prediction (FOP)]]（1）
+- [[Concepts/Full-Stack Looping|Full-Stack Looping]]（1）
+- [[Concepts/Full-bandwidth Transformer|Full-bandwidth Transformer]]（1）
 - [[Concepts/Full-bandwidth transformer|Full-bandwidth transformer]]（1）
 - [[Concepts/Full-block recurrence|Full-block recurrence]]（1）
 - [[Concepts/Fully Looped Architecture|Fully Looped Architecture]]（1）
 - [[Concepts/Fully Looped Transformer|Fully Looped Transformer]]（1）
+- [[Concepts/Functional Impact|Functional Impact]]（1）
 - [[Concepts/Functional Polymorphism|Functional Polymorphism]]（1）
 - [[Concepts/Functional Specialization|Functional Specialization]]（1）
 - [[Concepts/Fusing Cross Network|Fusing Cross Network]]（1）
@@ -344,39 +487,63 @@
 - [[Concepts/GMRES adjoint|GMRES adjoint]]（1）
 - [[Concepts/GPTQ|GPTQ]]（1）
 - [[Concepts/GRAM|GRAM]]（1）
-- [[Concepts/GRPO|GRPO]]（3）
+- [[Concepts/GRPO|GRPO]]（7）
 - [[Concepts/GRU cell|GRU cell]]（1）
+- [[Concepts/GRU refiner|GRU refiner]]（1）
+- [[Concepts/GSPO|GSPO]]（2）
 - [[Concepts/Gain-Cost Trade-off|Gain-Cost Trade-off]]（1）
 - [[Concepts/Gated Answer Resampling (GAR)|Gated Answer Resampling (GAR)]]（1）
-- [[Concepts/Gated DeltaNet|Gated DeltaNet]]（1）
+- [[Concepts/Gated Attention|Gated Attention]]（1）
+- [[Concepts/Gated DeltaNet|Gated DeltaNet]]（2）
 - [[Concepts/Gated Memory Integration|Gated Memory Integration]]（1）
+- [[Concepts/Gated Mixture Recurrence|Gated Mixture Recurrence]]（1）
+- [[Concepts/Gated Mixture of Softmaxes|Gated Mixture of Softmaxes]]（1）
+- [[Concepts/Gated Prediction Memory|Gated Prediction Memory]]（1）
 - [[Concepts/Gated Recurrent Transformer (GRT)|Gated Recurrent Transformer (GRT)]]（1）
-- [[Concepts/Gated Sliding-Window Attention|Gated Sliding-Window Attention]]（1）
+- [[Concepts/Gated Recurrent Unit|Gated Recurrent Unit]]（1）
+- [[Concepts/Gated Sliding-Window Attention|Gated Sliding-Window Attention]]（2）
 - [[Concepts/Gated Sliding-Window Attention (G-SWA)|Gated Sliding-Window Attention (G-SWA)]]（1）
+- [[Concepts/Gated State Fusion|Gated State Fusion]]（1）
+- [[Concepts/Gated State Update|Gated State Update]]（1）
 - [[Concepts/Gated linear unit fusion|Gated linear unit fusion]]（1）
+- [[Concepts/Gather-Broadcast Attention|Gather-Broadcast Attention]]（1）
 - [[Concepts/Gather-Scatter Compaction|Gather-Scatter Compaction]]（1）
 - [[Concepts/Generalist Learner|Generalist Learner]]（1）
+- [[Concepts/Generative Recommendation|Generative Recommendation]]（1）
 - [[Concepts/Generative Transformer|Generative Transformer]]（1）
 - [[Concepts/Geometric Fixed-Point Reasoning|Geometric Fixed-Point Reasoning]]（1）
+- [[Concepts/Global KV cache|Global KV cache]]（1）
 - [[Concepts/Global Prior Enforcement|Global Prior Enforcement]]（1）
 - [[Concepts/Goal-Conditioned RL|Goal-Conditioned RL]]（1）
 - [[Concepts/Graded bisimulation|Graded bisimulation]]（1）
 - [[Concepts/Graded modal μ-calculus|Graded modal μ-calculus]]（1）
+- [[Concepts/Gradient Alignment|Gradient Alignment]]（1）
 - [[Concepts/Gradient Descent|Gradient Descent]]（1）
+- [[Concepts/Gradient Descent on Latent Energy|Gradient Descent on Latent Energy]]（1）
 - [[Concepts/Gradient Highway|Gradient Highway]]（1）
 - [[Concepts/Gradient Horizon|Gradient Horizon]]（1）
 - [[Concepts/Gradient Oscillation|Gradient Oscillation]]（1）
 - [[Concepts/Gradient Starvation|Gradient Starvation]]（1）
+- [[Concepts/Gradient-conditioned refinement|Gradient-conditioned refinement]]（1）
 - [[Concepts/Graph Connectivity|Graph Connectivity]]（1）
+- [[Concepts/Graph Size Generalization|Graph Size Generalization]]（1）
 - [[Concepts/Greedy Backtracking|Greedy Backtracking]]（1）
+- [[Concepts/Greedy-Exact Speculative Decoding|Greedy-Exact Speculative Decoding]]（1）
 - [[Concepts/Grokking|Grokking]]（1）
+- [[Concepts/Group-End Initialization|Group-End Initialization]]（1）
 - [[Concepts/Grouped Query Attention|Grouped Query Attention]]（1）
+- [[Concepts/Gumbel-max trick|Gumbel-max trick]]（1）
 - [[Concepts/H／L hierarchical recurrence|H/L hierarchical recurrence]]（1）
+- [[Concepts/HEST-Bench HVG50|HEST-Bench HVG50]]（1）
 - [[Concepts/HGERA|HGERA]]（1）
 - [[Concepts/HH-RLHF|HH-RLHF]]（1）
-- [[Concepts/HRM|HRM]]（2）
+- [[Concepts/HMX Input Row Utilization|HMX Input Row Utilization]]（1）
+- [[Concepts/HRM|HRM]]（3）
 - [[Concepts/HRM-LM|HRM-LM]]（1）
-- [[Concepts/HRM-Text|HRM-Text]]（1）
+- [[Concepts/HRM-Text|HRM-Text]]（2）
+- [[Concepts/HSTU|HSTU]]（1）
+- [[Concepts/Hailo-8|Hailo-8]]（1）
+- [[Concepts/Halpern iteration|Halpern iteration]]（1）
 - [[Concepts/Halting Gate|Halting Gate]]（1）
 - [[Concepts/Halting RGNN|Halting RGNN]]（1）
 - [[Concepts/Halting unit|Halting unit]]（1）
@@ -384,31 +551,38 @@
 - [[Concepts/Hard Tokens|Hard Tokens]]（1）
 - [[Concepts/Hard-Gate Routing|Hard-Gate Routing]]（1）
 - [[Concepts/Harris Hawks Optimization|Harris Hawks Optimization]]（1）
+- [[Concepts/Heavy-tail-guided layerwise learning rate (ALRS)|Heavy-tail-guided layerwise learning rate (ALRS)]]（1）
+- [[Concepts/Hesitation Tokens|Hesitation Tokens]]（1）
 - [[Concepts/Hessian Eigenspectrum|Hessian Eigenspectrum]]（1）
+- [[Concepts/Hidden-State Compensation|Hidden-State Compensation]]（1）
 - [[Concepts/Hidden-State Guidance|Hidden-State Guidance]]（1）
 - [[Concepts/Hierarchical Dependencies|Hierarchical Dependencies]]（1）
 - [[Concepts/Hierarchical Latent Reasoning|Hierarchical Latent Reasoning]]（1）
-- [[Concepts/Hierarchical Reasoning Model|Hierarchical Reasoning Model]]（3）
+- [[Concepts/Hierarchical Reasoning Model|Hierarchical Reasoning Model]]（4）
 - [[Concepts/Hierarchical Reasoning Model (HRM)|Hierarchical Reasoning Model (HRM)]]（5）
 - [[Concepts/Hierarchical Reasoning Module (HRM)|Hierarchical Reasoning Module (HRM)]]（1）
 - [[Concepts/Hierarchical Recurrent Model (HRM-Text)|Hierarchical Recurrent Model (HRM-Text)]]（1）
 - [[Concepts/Hierarchical Recurrent Reasoner|Hierarchical Recurrent Reasoner]]（1）
 - [[Concepts/Hierarchical Refinement|Hierarchical Refinement]]（1）
 - [[Concepts/Hierarchical convergence|Hierarchical convergence]]（1）
+- [[Concepts/Hindsight-guided Supervision|Hindsight-guided Supervision]]（1）
+- [[Concepts/HistoLoop|HistoLoop]]（1）
 - [[Concepts/History-State Injection|History-State Injection]]（1）
 - [[Concepts/Hopfield energy|Hopfield energy]]（1）
-- [[Concepts/Huginn|Huginn]]（2）
+- [[Concepts/Huginn|Huginn]]（4）
 - [[Concepts/Hutchinson estimator|Hutchinson estimator]]（1）
+- [[Concepts/HySparse2|HySparse2]]（1）
 - [[Concepts/Hybrid Architecture|Hybrid Architecture]]（1）
 - [[Concepts/Hybrid Conv-Attention Block|Hybrid Conv-Attention Block]]（1）
 - [[Concepts/Hybrid Latent Attention|Hybrid Latent Attention]]（1）
+- [[Concepts/Hybrid Log-Probability|Hybrid Log-Probability]]（1）
 - [[Concepts/Hybrid Looped Prediction Transformer (H-LPT)|Hybrid Looped Prediction Transformer (H-LPT)]]（1）
 - [[Concepts/Hybrid-field channel estimation|Hybrid-field channel estimation]]（1）
 - [[Concepts/Hyper-connections|Hyper-connections]]（1）
 - [[Concepts/Hyperbolic Contrastive Alignment|Hyperbolic Contrastive Alignment]]（1）
 - [[Concepts/Hyperconnections|Hyperconnections]]（1）
 - [[Concepts/Hyperloop Transformer|Hyperloop Transformer]]（1）
-- [[Concepts/Hyperparameter Transfer|Hyperparameter Transfer]]（1）
+- [[Concepts/Hyperparameter Transfer|Hyperparameter Transfer]]（2）
 - [[Concepts/Hyperspectral Unmixing|Hyperspectral Unmixing]]（1）
 - [[Concepts/Hölder class|Hölder class]]（1）
 - [[Concepts/INT2／INT4 Mixed Precision|INT2/INT4 Mixed Precision]]（1）
@@ -416,9 +590,10 @@
 - [[Concepts/Image Semantic Communication|Image Semantic Communication]]（1）
 - [[Concepts/Image restoration|Image restoration]]（1）
 - [[Concepts/Implicit 3D Reconstruction|Implicit 3D Reconstruction]]（1）
+- [[Concepts/Implicit Chain-of-Thought|Implicit Chain-of-Thought]]（1）
 - [[Concepts/Implicit Deep Learning|Implicit Deep Learning]]（1）
 - [[Concepts/Implicit Differentiation|Implicit Differentiation]]（5）
-- [[Concepts/Implicit Function Theorem|Implicit Function Theorem]]（2）
+- [[Concepts/Implicit Function Theorem|Implicit Function Theorem]]（4）
 - [[Concepts/Implicit Gain Control|Implicit Gain Control]]（1）
 - [[Concepts/Implicit Graph Neural Networks|Implicit Graph Neural Networks]]（3）
 - [[Concepts/Implicit Reasoning|Implicit Reasoning]]（1）
@@ -428,21 +603,28 @@
 - [[Concepts/In-context Learning|In-context Learning]]（3）
 - [[Concepts/In-context learning|In-context learning]]（2）
 - [[Concepts/Inductive Bias|Inductive Bias]]（1）
+- [[Concepts/Inertial Gradient Descent|Inertial Gradient Descent]]（1）
 - [[Concepts/Inertial acceleration|Inertial acceleration]]（1）
 - [[Concepts/Inexact Gradient|Inexact Gradient]]（1）
+- [[Concepts/Inference-Depth Extrapolation|Inference-Depth Extrapolation]]（1）
+- [[Concepts/Inference-time Compute Control|Inference-time Compute Control]]（1）
 - [[Concepts/Inference-time Scaling|Inference-time Scaling]]（1）
 - [[Concepts/Input Injection|Input Injection]]（2）
 - [[Concepts/Input Intervention|Input Intervention]]（1）
 - [[Concepts/Input Reshaping|Input Reshaping]]（1）
 - [[Concepts/Input-Conditioned Search|Input-Conditioned Search]]（1）
+- [[Concepts/Instance Asset Completion|Instance Asset Completion]]（1）
+- [[Concepts/Instance-Grounded Query|Instance-Grounded Query]]（1）
 - [[Concepts/Inter-token Clusterization|Inter-token Clusterization]]（1）
 - [[Concepts/Interaction Locality|Interaction Locality]]（1）
 - [[Concepts/Interchange Intervention|Interchange Intervention]]（1）
 - [[Concepts/Interdependent Security Games|Interdependent Security Games]]（1）
 - [[Concepts/Interest Diversity Regularizer|Interest Diversity Regularizer]]（1）
+- [[Concepts/Interleaved 1F1B|Interleaved 1F1B]]（1）
 - [[Concepts/Intermediate-State Supervision|Intermediate-State Supervision]]（1）
 - [[Concepts/Internal recall|Internal recall]]（1）
 - [[Concepts/Interpolation Recurrent Unit (IRU)|Interpolation Recurrent Unit (IRU)]]（2）
+- [[Concepts/Interval-Conditioned Recurrence|Interval-Conditioned Recurrence]]（1）
 - [[Concepts/Intra-Loop Self Distillation|Intra-Loop Self Distillation]]（1）
 - [[Concepts/Inverse-Survival Rescaling|Inverse-Survival Rescaling]]（1）
 - [[Concepts/Iso-FLOP Baseline|Iso-FLOP Baseline]]（1）
@@ -460,6 +642,9 @@
 - [[Concepts/Iterative Transformer|Iterative Transformer]]（1）
 - [[Concepts/Iterative Transport Rank (ITR)|Iterative Transport Rank (ITR)]]（1）
 - [[Concepts/JEPA world model|JEPA world model]]（1）
+- [[Concepts/Jacobi fixed-point iteration|Jacobi fixed-point iteration]]（1）
+- [[Concepts/Jacobi iteration|Jacobi iteration]]（2）
+- [[Concepts/Jacobi parallel passes|Jacobi parallel passes]]（1）
 - [[Concepts/Jacobian Regularization|Jacobian Regularization]]（2）
 - [[Concepts/Jacobian Spectral Radius Regularization|Jacobian Spectral Radius Regularization]]（1）
 - [[Concepts/Jacobian lens|Jacobian lens]]（1）
@@ -469,30 +654,56 @@
 - [[Concepts/Jacobian-Free Backpropagation (JFB)|Jacobian-Free Backpropagation (JFB)]]（1）
 - [[Concepts/Jacobian-free Newton–Krylov|Jacobian-free Newton–Krylov]]（1）
 - [[Concepts/Jailbreak Transfer|Jailbreak Transfer]]（1）
+- [[Concepts/Jensen-Shannon Divergence|Jensen-Shannon Divergence]]（1）
+- [[Concepts/Joint Global–Local attention|Joint Global–Local attention]]（1）
 - [[Concepts/Joint Width-Depth Optimization|Joint Width-Depth Optimization]]（1）
+- [[Concepts/K／V Reusability|K/V Reusability]]（1）
+- [[Concepts/KL convergence readout|KL convergence readout]]（1）
 - [[Concepts/KL regularization to geometric prior|KL regularization to geometric prior]]（1）
 - [[Concepts/KL-divergence Halting Criterion|KL-divergence Halting Criterion]]（1）
 - [[Concepts/KL-regularized ELBO|KL-regularized ELBO]]（1）
+- [[Concepts/KL-regularized RL|KL-regularized RL]]（1）
+- [[Concepts/KV Admission Waves|KV Admission Waves]]（1）
 - [[Concepts/KV Cache|KV Cache]]（1）
+- [[Concepts/KV Cache Access Overhead|KV Cache Access Overhead]]（1）
 - [[Concepts/KV Cache Aliasing|KV Cache Aliasing]]（1）
-- [[Concepts/KV Cache Compression|KV Cache Compression]]（3）
+- [[Concepts/KV Cache Compression|KV Cache Compression]]（4）
 - [[Concepts/KV Cache Management|KV Cache Management]]（1）
-- [[Concepts/KV Cache Quantization|KV Cache Quantization]]（1）
+- [[Concepts/KV Cache Quantization|KV Cache Quantization]]（4）
+- [[Concepts/KV Cache Reuse|KV Cache Reuse]]（2）
+- [[Concepts/KV Cache Scheduling|KV Cache Scheduling]]（1）
+- [[Concepts/KV Cache Sharing|KV Cache Sharing]]（2）
+- [[Concepts/KV Pooling|KV Pooling]]（1）
+- [[Concepts/KV Projection|KV Projection]]（1）
 - [[Concepts/KV Reuse|KV Reuse]]（1）
+- [[Concepts/KV Sharing|KV Sharing]]（2）
 - [[Concepts/KV cache|KV cache]]（1）
-- [[Concepts/KV cache sharing|KV cache sharing]]（3）
+- [[Concepts/KV cache compression|KV cache compression]]（3）
+- [[Concepts/KV cache reuse|KV cache reuse]]（2）
+- [[Concepts/KV cache row sharing|KV cache row sharing]]（1）
+- [[Concepts/KV cache sharing|KV cache sharing]]（7）
 - [[Concepts/KV feedback|KV feedback]]（1）
 - [[Concepts/KV-Residual Quantization|KV-Residual Quantization]]（1）
-- [[Concepts/Knowledge Distillation|Knowledge Distillation]]（2）
+- [[Concepts/KV-shareability|KV-shareability]]（1）
+- [[Concepts/Knowledge Distillation|Knowledge Distillation]]（6）
 - [[Concepts/Knowledge Manipulation|Knowledge Manipulation]]（1）
 - [[Concepts/Kohn-Sham Hamiltonian|Kohn-Sham Hamiltonian]]（1）
 - [[Concepts/LARM|LARM]]（1）
+- [[Concepts/LDPC neural decoding|LDPC neural decoding]]（1）
+- [[Concepts/LLM2Embed|LLM2Embed]]（1）
 - [[Concepts/LN-CoTFormer|LN-CoTFormer]]（1）
 - [[Concepts/LOTUS|LOTUS]]（1）
+- [[Concepts/LR-BP-1|LR-BP-1]]（1）
 - [[Concepts/LSTM gating|LSTM gating]]（1）
+- [[Concepts/LSTM-style Gated Carry|LSTM-style Gated Carry]]（1）
 - [[Concepts/LTI-stable injection|LTI-stable injection]]（1）
+- [[Concepts/Ladder Model|Ladder Model]]（1）
+- [[Concepts/Lamarckian Evolution|Lamarckian Evolution]]（1）
 - [[Concepts/Landscape-level Inductive Bias|Landscape-level Inductive Bias]]（1）
+- [[Concepts/Last-Loop KV Caching|Last-Loop KV Caching]]（1）
+- [[Concepts/Late Entry|Late Entry]]（1）
 - [[Concepts/Late-Loop Bias|Late-Loop Bias]]（1）
+- [[Concepts/Late-State Prediction|Late-State Prediction]]（1）
 - [[Concepts/Latent Chain-of-Thought|Latent Chain-of-Thought]]（2）
 - [[Concepts/Latent Dynamics|Latent Dynamics]]（1）
 - [[Concepts/Latent Dynamics Steering|Latent Dynamics Steering]]（1）
@@ -501,9 +712,13 @@
 - [[Concepts/Latent Process Reward Model|Latent Process Reward Model]]（1）
 - [[Concepts/Latent Reasoning|Latent Reasoning]]（14）
 - [[Concepts/Latent Recurrent Thoughts (LRT)|Latent Recurrent Thoughts (LRT)]]（1）
-- [[Concepts/Latent Recurrent Transformer|Latent Recurrent Transformer]]（1）
+- [[Concepts/Latent Recurrent Transformer|Latent Recurrent Transformer]]（2）
 - [[Concepts/Latent Refinement|Latent Refinement]]（1）
+- [[Concepts/Latent Residual Rectifier|Latent Residual Rectifier]]（1）
 - [[Concepts/Latent State|Latent State]]（1）
+- [[Concepts/Latent State Refinement|Latent State Refinement]]（1）
+- [[Concepts/Latent State Transfer|Latent State Transfer]]（1）
+- [[Concepts/Latent Thought|Latent Thought]]（1）
 - [[Concepts/Latent Thoughts|Latent Thoughts]]（1）
 - [[Concepts/Latent Token Refinement|Latent Token Refinement]]（1）
 - [[Concepts/Latent basins|Latent basins]]（1）
@@ -521,6 +736,7 @@
 - [[Concepts/Layer Specialization|Layer Specialization]]（1）
 - [[Concepts/Layer recurrence|Layer recurrence]]（1）
 - [[Concepts/Layer skipping|Layer skipping]]（1）
+- [[Concepts/Layer-Level Looping|Layer-Level Looping]]（1）
 - [[Concepts/Layer-loop|Layer-loop]]（1）
 - [[Concepts/Layer-mode iteration|Layer-mode iteration]]（1）
 - [[Concepts/Layer-wise LoRA|Layer-wise LoRA]]（1）
@@ -529,80 +745,126 @@
 - [[Concepts/Learnable Residual Connection|Learnable Residual Connection]]（1）
 - [[Concepts/Learnable Retrieval Registers|Learnable Retrieval Registers]]（1）
 - [[Concepts/Learned LTI gate|Learned LTI gate]]（1）
+- [[Concepts/Learned Offset|Learned Offset]]（1）
+- [[Concepts/Learned Residual Gates|Learned Residual Gates]]（1）
+- [[Concepts/Learned recurrent update|Learned recurrent update]]（1）
 - [[Concepts/Least-Squares Scaling|Least-Squares Scaling]]（1）
+- [[Concepts/Leave-one-out Rendering Residual|Leave-one-out Rendering Residual]]（1）
 - [[Concepts/Length Generalization|Length Generalization]]（3）
+- [[Concepts/Library of Layers|Library of Layers]]（1）
 - [[Concepts/Limited-data Pretraining|Limited-data Pretraining]]（1）
 - [[Concepts/Limited-memory Broyden's Method|Limited-memory Broyden's Method]]（1）
 - [[Concepts/Linear Attention|Linear Attention]]（3）
 - [[Concepts/Linear Vector Generation|Linear Vector Generation]]（1）
-- [[Concepts/LoRA|LoRA]]（4）
+- [[Concepts/Lipschitz certificate|Lipschitz certificate]]（1）
+- [[Concepts/LoRA|LoRA]]（8）
+- [[Concepts/LoRA Self-Distillation|LoRA Self-Distillation]]（1）
 - [[Concepts/LoRA adapters|LoRA adapters]]（1）
+- [[Concepts/LoRA fine-tuning|LoRA fine-tuning]]（1）
 - [[Concepts/LoRA-based Multi-Branch Routing|LoRA-based Multi-Branch Routing]]（1）
 - [[Concepts/Load balance (Jain index B_2)|Load balance (Jain index B_2)]]（1）
+- [[Concepts/Local KV|Local KV]]（1）
 - [[Concepts/Local vs. Global Attention|Local vs. Global Attention]]（1）
+- [[Concepts/Log-Sum-Exp Attention Merge|Log-Sum-Exp Attention Merge]]（1）
+- [[Concepts/Log-anisotropy correction|Log-anisotropy correction]]（1）
 - [[Concepts/Log-mean-exp pooling|Log-mean-exp pooling]]（1）
 - [[Concepts/Logit Lens|Logit Lens]]（1）
 - [[Concepts/Logit Space Guidance|Logit Space Guidance]]（1）
 - [[Concepts/Long Binary Multiplication|Long Binary Multiplication]]（1）
+- [[Concepts/Long-Context Inference|Long-Context Inference]]（1）
 - [[Concepts/Long-horizon generalization|Long-horizon generalization]]（1）
 - [[Concepts/Lookahead Depth Supervision|Lookahead Depth Supervision]]（1）
 - [[Concepts/Lookahead Drafter|Lookahead Drafter]]（1）
 - [[Concepts/Lookahead gate|Lookahead gate]]（1）
+- [[Concepts/Loop Adapter|Loop Adapter]]（1）
 - [[Concepts/Loop Dropout|Loop Dropout]]（1）
 - [[Concepts/Loop Flow Transformer (LiFT)|Loop Flow Transformer (LiFT)]]（1）
 - [[Concepts/Loop Instability|Loop Instability]]（1）
 - [[Concepts/Loop Memory Attention|Loop Memory Attention]]（1）
 - [[Concepts/Loop Scaling Laws|Loop Scaling Laws]]（1）
-- [[Concepts/Loop Transformer|Loop Transformer]]（1）
+- [[Concepts/Loop Transformer|Loop Transformer]]（2）
+- [[Concepts/Loop Update|Loop Update]]（1）
 - [[Concepts/Loop-Aware Sparse Attention|Loop-Aware Sparse Attention]]（1）
+- [[Concepts/Loop-Count Schedule|Loop-Count Schedule]]（1）
 - [[Concepts/Loop-Count Selection|Loop-Count Selection]]（1）
+- [[Concepts/Loop-Freeze-Steer|Loop-Freeze-Steer]]（1）
+- [[Concepts/Loop-Level Scheduling|Loop-Level Scheduling]]（1）
+- [[Concepts/Loop-PP|Loop-PP]]（1）
+- [[Concepts/Loop-Position Recovery|Loop-Position Recovery]]（1）
+- [[Concepts/Loop-Specific LoRA|Loop-Specific LoRA]]（1）
 - [[Concepts/Loop-aware Activation Scaling|Loop-aware Activation Scaling]]（1）
+- [[Concepts/Loop-axis Grouping|Loop-axis Grouping]]（1）
 - [[Concepts/Loop-wise Precision Allocation|Loop-wise Precision Allocation]]（1）
+- [[Concepts/Loop2Vec|Loop2Vec]]（1）
+- [[Concepts/LoopCD|LoopCD]]（2）
 - [[Concepts/LoopFormer|LoopFormer]]（1）
 - [[Concepts/LoopLM|LoopLM]]（1）
+- [[Concepts/LoopLook|LoopLook]]（1）
 - [[Concepts/LoopMDM|LoopMDM]]（1）
+- [[Concepts/LoopMR|LoopMR]]（1）
 - [[Concepts/LoopMoE|LoopMoE]]（1）
 - [[Concepts/LoopREG|LoopREG]]（1）
 - [[Concepts/LoopRPT|LoopRPT]]（1）
+- [[Concepts/LoopRec|LoopRec]]（1）
 - [[Concepts/LoopSLM|LoopSLM]]（1）
+- [[Concepts/LoopTitan-Base|LoopTitan-Base]]（1）
+- [[Concepts/LoopVL|LoopVL]]（1）
+- [[Concepts/LoopVL-1B|LoopVL-1B]]（1）
 - [[Concepts/LoopWM|LoopWM]]（1）
 - [[Concepts/Looped ／ Recurrent-Depth Transformers|Looped / Recurrent-Depth Transformers]]（1）
 - [[Concepts/Looped Audio Spectrogram Transformer|Looped Audio Spectrogram Transformer]]（1）
+- [[Concepts/Looped CED|Looped CED]]（1）
 - [[Concepts/Looped Depth Up-Scaling (LoopUS)|Looped Depth Up-Scaling (LoopUS)]]（1）
-- [[Concepts/Looped Diffusion Transformer|Looped Diffusion Transformer]]（1）
-- [[Concepts/Looped GPT-BERT|Looped GPT-BERT]]（1）
-- [[Concepts/Looped Language Model|Looped Language Model]]（2）
+- [[Concepts/Looped Diffusion Transformer|Looped Diffusion Transformer]]（4）
+- [[Concepts/Looped GNN|Looped GNN]]（1）
+- [[Concepts/Looped GPT-BERT|Looped GPT-BERT]]（2）
+- [[Concepts/Looped Language Model|Looped Language Model]]（3）
 - [[Concepts/Looped Language Model (LoopLM)|Looped Language Model (LoopLM)]]（1）
-- [[Concepts/Looped Language Models|Looped Language Models]]（18）
+- [[Concepts/Looped Language Models|Looped Language Models]]（28）
 - [[Concepts/Looped Latent Attention|Looped Latent Attention]]（1）
 - [[Concepts/Looped Mamba|Looped Mamba]]（1）
-- [[Concepts/Looped Mixture of Experts|Looped Mixture of Experts]]（2）
+- [[Concepts/Looped Mixture of Experts|Looped Mixture of Experts]]（5）
+- [[Concepts/Looped Models|Looped Models]]（1）
 - [[Concepts/Looped Padded Transformer|Looped Padded Transformer]]（1）
 - [[Concepts/Looped Prediction Transformer (LPT)|Looped Prediction Transformer (LPT)]]（1）
 - [[Concepts/Looped SSM|Looped SSM]]（1）
-- [[Concepts/Looped Transformer|Looped Transformer]]（45）
-- [[Concepts/Looped Transformers|Looped Transformers]]（13）
+- [[Concepts/Looped Test-Time Training|Looped Test-Time Training]]（1）
+- [[Concepts/Looped Transformer|Looped Transformer]]（87）
+- [[Concepts/Looped Transformers|Looped Transformers]]（25）
 - [[Concepts/Looped Vision Encoder|Looped Vision Encoder]]（1）
+- [[Concepts/Looped Vision Transformer|Looped Vision Transformer]]（1）
+- [[Concepts/Looped Vision-Language Models|Looped Vision-Language Models]]（2）
+- [[Concepts/Looped World Action Model|Looped World Action Model]]（1）
 - [[Concepts/Looped language model|Looped language model]]（1）
 - [[Concepts/Looped transformer|Looped transformer]]（2）
+- [[Concepts/Looped-DiT|Looped-DiT]]（1）
 - [[Concepts/Looped-MoE|Looped-MoE]]（1）
+- [[Concepts/Looped／Recurrent Reasoner|Looped/Recurrent Reasoner]]（1）
 - [[Concepts/Loopie Recipe|Loopie Recipe]]（1）
 - [[Concepts/Looping-based Regularization|Looping-based Regularization]]（1）
-- [[Concepts/Lossless Decoding|Lossless Decoding]]（1）
+- [[Concepts/Lossless Decoding|Lossless Decoding]]（2）
+- [[Concepts/Lossless Loop Deferral|Lossless Loop Deferral]]（1）
+- [[Concepts/Lossless Verification|Lossless Verification]]（1）
 - [[Concepts/Low-Rank Activation Compression|Low-Rank Activation Compression]]（1）
 - [[Concepts/Low-Rank Adaptation (LoRA)|Low-Rank Adaptation (LoRA)]]（1）
 - [[Concepts/Low-rank Approximation|Low-rank Approximation]]（1）
 - [[Concepts/Low-rank Stage Adapter|Low-rank Stage Adapter]]（1）
 - [[Concepts/Low-rank trajectory|Low-rank trajectory]]（1）
 - [[Concepts/Lyapunov Linearization Theorem|Lyapunov Linearization Theorem]]（1）
+- [[Concepts/MBConv|MBConv]]（1）
 - [[Concepts/MELT|MELT]]（1）
+- [[Concepts/MLA／KDA Attention|MLA/KDA Attention]]（1）
 - [[Concepts/MMDiT|MMDiT]]（1）
+- [[Concepts/MMEB-V2|MMEB-V2]]（1）
 - [[Concepts/MNTP／CLM hybrid objective|MNTP/CLM hybrid objective]]（1）
+- [[Concepts/MOFChecker validity|MOFChecker validity]]（1）
 - [[Concepts/MPCoT|MPCoT]]（1）
 - [[Concepts/MTU3D|MTU3D]]（1）
 - [[Concepts/MXInt4 blockwise integer quantization|MXInt4 blockwise integer quantization]]（1）
 - [[Concepts/Machine Translation|Machine Translation]]（1）
 - [[Concepts/MagicNorm|MagicNorm]]（1）
+- [[Concepts/Mamba-2|Mamba-2]]（1）
+- [[Concepts/Mamba-2 attention hybrid|Mamba-2 attention hybrid]]（1）
 - [[Concepts/Marginal ITR|Marginal ITR]]（1）
 - [[Concepts/Masked Diffusion|Masked Diffusion]]（1）
 - [[Concepts/Masked Diffusion Model|Masked Diffusion Model]]（1）
@@ -610,6 +872,8 @@
 - [[Concepts/Mature-V|Mature-V]]（1）
 - [[Concepts/Max Aggregation|Max Aggregation]]（1）
 - [[Concepts/Maze Shortest Path|Maze Shortest Path]]（1）
+- [[Concepts/McEliece cryptosystem|McEliece cryptosystem]]（1）
+- [[Concepts/MeSH memory state transition|MeSH memory state transition]]（1）
 - [[Concepts/Mealy Machine Execution|Mealy Machine Execution]]（1）
 - [[Concepts/Mean Feedback|Mean Feedback]]（1）
 - [[Concepts/Mean-field update|Mean-field update]]（1）
@@ -622,68 +886,103 @@
 - [[Concepts/Message-Passing Neural Network|Message-Passing Neural Network]]（1）
 - [[Concepts/Middle cycle|Middle cycle]]（1）
 - [[Concepts/Middle-Cycle parameter sharing|Middle-Cycle parameter sharing]]（1）
+- [[Concepts/Middle-Stack Looping|Middle-Stack Looping]]（1）
+- [[Concepts/Mixed-Depth Serving|Mixed-Depth Serving]]（1）
+- [[Concepts/Mixed-Precision Knapsack|Mixed-Precision Knapsack]]（1）
 - [[Concepts/MixerLoop|MixerLoop]]（1）
 - [[Concepts/Mixture of Efficient Experts (MoEE)|Mixture of Efficient Experts (MoEE)]]（1）
+- [[Concepts/Mixture of Latent Recursions|Mixture of Latent Recursions]]（1）
+- [[Concepts/Mixture of Looped Modalities|Mixture of Looped Modalities]]（1）
+- [[Concepts/Mixture of Recursive Experts (MoRE)|Mixture of Recursive Experts (MoRE)]]（1）
 - [[Concepts/Mixture of Repeats|Mixture of Repeats]]（1）
 - [[Concepts/Mixture of Universal Experts (MOUE)|Mixture of Universal Experts (MOUE)]]（1）
 - [[Concepts/Mixture-of-Depth-Recurrent (MoDr)|Mixture-of-Depth-Recurrent (MoDr)]]（1）
-- [[Concepts/Mixture-of-Experts|Mixture-of-Experts]]（7）
+- [[Concepts/Mixture-of-Experts|Mixture-of-Experts]]（14）
 - [[Concepts/Mixture-of-Experts (MoE)|Mixture-of-Experts (MoE)]]（1）
 - [[Concepts/Mixture-of-Experts routing|Mixture-of-Experts routing]]（1）
-- [[Concepts/Mixture-of-Recursions|Mixture-of-Recursions]]（3）
+- [[Concepts/Mixture-of-Looks|Mixture-of-Looks]]（1）
+- [[Concepts/Mixture-of-Loops Attention|Mixture-of-Loops Attention]]（1）
+- [[Concepts/Mixture-of-Loops Transformer|Mixture-of-Loops Transformer]]（1）
+- [[Concepts/Mixture-of-Loops decoding|Mixture-of-Loops decoding]]（1）
+- [[Concepts/Mixture-of-Recursions|Mixture-of-Recursions]]（4）
+- [[Concepts/Mixture-of-Transformers|Mixture-of-Transformers]]（2）
+- [[Concepts/MoE-LoRA Personalization|MoE-LoRA Personalization]]（1）
 - [[Concepts/MoR-Tuning|MoR-Tuning]]（1）
+- [[Concepts/Mobile NPU|Mobile NPU]]（1）
 - [[Concepts/Modality-specific projection|Modality-specific projection]]（1）
+- [[Concepts/Model Carving|Model Carving]]（1）
+- [[Concepts/Model Merging|Model Merging]]（1）
 - [[Concepts/Model Surgery|Model Surgery]]（1）
 - [[Concepts/Model-design affordances|Model-design affordances]]（1）
 - [[Concepts/Modern Hopfield network|Modern Hopfield network]]（1）
 - [[Concepts/Module-Loop and Model-Loop|Module-Loop and Model-Loop]]（1）
+- [[Concepts/Module-wise Residuals|Module-wise Residuals]]（1）
 - [[Concepts/Modulus of Continuity|Modulus of Continuity]]（1）
+- [[Concepts/Moment-Tilted Attention|Moment-Tilted Attention]]（1）
 - [[Concepts/MonitorBench|MonitorBench]]（1）
 - [[Concepts/Monotonic Recursion Loss|Monotonic Recursion Loss]]（1）
 - [[Concepts/Monte Carlo Tree Search|Monte Carlo Tree Search]]（1）
 - [[Concepts/Monte Carlo Tree Search (MCTS)|Monte Carlo Tree Search (MCTS)]]（2）
 - [[Concepts/Monte Carlo inference|Monte Carlo inference]]（1）
+- [[Concepts/Multi-Agent Collaboration|Multi-Agent Collaboration]]（1）
+- [[Concepts/Multi-Exit Supervision|Multi-Exit Supervision]]（1）
+- [[Concepts/Multi-Head Sparse Experts|Multi-Head Sparse Experts]]（1）
+- [[Concepts/Multi-Loop Supervision|Multi-Loop Supervision]]（1）
 - [[Concepts/Multi-Resolution Recursion|Multi-Resolution Recursion]]（1）
 - [[Concepts/Multi-Substep State Updates|Multi-Substep State Updates]]（1）
+- [[Concepts/Multi-Teacher On-Policy Distillation|Multi-Teacher On-Policy Distillation]]（1）
 - [[Concepts/Multi-Token Prediction|Multi-Token Prediction]]（1）
-- [[Concepts/Multi-View 3D Reconstruction|Multi-View 3D Reconstruction]]（1）
-- [[Concepts/Multi-head Latent Attention|Multi-head Latent Attention]]（1）
+- [[Concepts/Multi-View 3D Reconstruction|Multi-View 3D Reconstruction]]（2）
+- [[Concepts/Multi-head Latent Attention|Multi-head Latent Attention]]（2）
 - [[Concepts/Multi-hop Reasoning|Multi-hop Reasoning]]（1）
 - [[Concepts/Multi-layer feature aggregation|Multi-layer feature aggregation]]（1）
 - [[Concepts/Multi-step Gradient Descent|Multi-step Gradient Descent]]（1）
+- [[Concepts/Multi-view 3D Reconstruction|Multi-view 3D Reconstruction]]（1）
 - [[Concepts/Multimodal Large Language Model|Multimodal Large Language Model]]（1）
 - [[Concepts/Multimodal Transformer|Multimodal Transformer]]（1）
 - [[Concepts/Multiscale Deep Equilibrium Model (MDEQ)|Multiscale Deep Equilibrium Model (MDEQ)]]（1）
 - [[Concepts/Multiscale Feature Fusion|Multiscale Feature Fusion]]（1）
 - [[Concepts/Multivariate Time Series Forecasting|Multivariate Time Series Forecasting]]（1）
+- [[Concepts/Muon Optimizer|Muon Optimizer]]（1）
 - [[Concepts/Mutual Equilibrium (MEQ)|Mutual Equilibrium (MEQ)]]（1）
+- [[Concepts/NSGA-II|NSGA-II]]（1）
+- [[Concepts/Native Latent Communication|Native Latent Communication]]（1）
 - [[Concepts/Negative Sampling|Negative Sampling]]（1）
 - [[Concepts/Neimark–Sacker bifurcation|Neimark–Sacker bifurcation]]（1）
 - [[Concepts/Neumann Series|Neumann Series]]（2）
 - [[Concepts/Neumann series|Neumann series]]（1）
 - [[Concepts/Neumann series approximation|Neumann series approximation]]（1）
 - [[Concepts/Neural Algorithmic Reasoning|Neural Algorithmic Reasoning]]（2）
-- [[Concepts/Neural Cellular Automata|Neural Cellular Automata]]（4）
+- [[Concepts/Neural Cellular Automata|Neural Cellular Automata]]（5）
 - [[Concepts/Neural Data Router|Neural Data Router]]（1）
 - [[Concepts/Neural GPU|Neural GPU]]（1）
 - [[Concepts/Neural Graph Algorithm Execution|Neural Graph Algorithm Execution]]（1）
 - [[Concepts/Neural ODE|Neural ODE]]（1）
+- [[Concepts/Neural ODE Vision Transformer|Neural ODE Vision Transformer]]（1）
+- [[Concepts/Neural Optimizer|Neural Optimizer]]（1）
 - [[Concepts/Neural Sheaf Diffusion|Neural Sheaf Diffusion]]（1）
+- [[Concepts/Neural Syndrome Flow|Neural Syndrome Flow]]（1）
 - [[Concepts/Neuro-symbolic Integration|Neuro-symbolic Integration]]（1）
 - [[Concepts/Newton's Method|Newton's Method]]（1）
 - [[Concepts/Newton-Krylov|Newton-Krylov]]（1）
 - [[Concepts/Next-Scale Prediction|Next-Scale Prediction]]（1）
+- [[Concepts/NoRA Adapter|NoRA Adapter]]（1）
 - [[Concepts/Noise Injection|Noise Injection]]（1）
+- [[Concepts/Noise-Dependent Pass Schedule|Noise-Dependent Pass Schedule]]（1）
+- [[Concepts/Noise-dependent depth schedule|Noise-dependent depth schedule]]（1）
 - [[Concepts/Noisy Latent Rollouts|Noisy Latent Rollouts]]（1）
 - [[Concepts/Non-linear Projection Layer|Non-linear Projection Layer]]（1）
 - [[Concepts/Non-normal Jacobian|Non-normal Jacobian]]（1）
+- [[Concepts/Non-revisit Control|Non-revisit Control]]（1）
 - [[Concepts/Nonlinear Recurrence|Nonlinear Recurrence]]（1）
 - [[Concepts/Nonlocal neural operators|Nonlocal neural operators]]（1）
 - [[Concepts/Normal-form universality|Normal-form universality]]（1）
 - [[Concepts/Normalized gradient descent|Normalized gradient descent]]（1）
 - [[Concepts/Normalizing Flow|Normalizing Flow]]（1）
+- [[Concepts/Novel view synthesis|Novel view synthesis]]（1）
 - [[Concepts/ODE-based Transformer Decoder|ODE-based Transformer Decoder]]（1）
-- [[Concepts/On-Policy Distillation|On-Policy Distillation]]（1）
+- [[Concepts/OOD generalization|OOD generalization]]（1）
+- [[Concepts/On-Policy Distillation|On-Policy Distillation]]（3）
 - [[Concepts/On-policy distillation|On-policy distillation]]（1）
 - [[Concepts/One-Instruction Set Computer (OISC)|One-Instruction Set Computer (OISC)]]（1）
 - [[Concepts/One-step gradient approximation|One-step gradient approximation]]（1）
@@ -691,41 +990,65 @@
 - [[Concepts/OperLoop|OperLoop]]（1）
 - [[Concepts/Operator-selective recurrence|Operator-selective recurrence]]（1）
 - [[Concepts/Optical Flow Estimation|Optical Flow Estimation]]（1）
-- [[Concepts/Ouro|Ouro]]（1）
+- [[Concepts/Ouro|Ouro]]（3）
+- [[Concepts/Ouro-1.4B|Ouro-1.4B]]（2）
+- [[Concepts/Ouro-1.4B-Thinking|Ouro-1.4B-Thinking]]（1）
+- [[Concepts/Ouro-2.6B-Base|Ouro-2.6B-Base]]（1）
 - [[Concepts/Out-of-Distribution Stability|Out-of-Distribution Stability]]（1）
 - [[Concepts/Out-of-distribution generalization|Out-of-distribution generalization]]（1）
 - [[Concepts/Outer normalization|Outer normalization]]（1）
 - [[Concepts/Output-converging RGNN|Output-converging RGNN]]（1）
-- [[Concepts/Overthinking|Overthinking]]（2）
+- [[Concepts/Overthinking|Overthinking]]（3）
+- [[Concepts/P2N (Previous to Next)|P2N (Previous to Next)]]（1）
+- [[Concepts/PDE-Structured Transport Operator|PDE-Structured Transport Operator]]（1）
 - [[Concepts/PERL|PERL]]（1）
+- [[Concepts/PPO|PPO]]（1）
+- [[Concepts/PPO joint policy|PPO joint policy]]（1）
 - [[Concepts/Painter-Thinker (PaTh)|Painter-Thinker (PaTh)]]（1）
 - [[Concepts/Paralinguistic Reasoning|Paralinguistic Reasoning]]（1）
-- [[Concepts/Parallel Loop Transformer|Parallel Loop Transformer]]（1）
+- [[Concepts/Parallel KV caching|Parallel KV caching]]（1）
+- [[Concepts/Parallel Loop Transformer|Parallel Loop Transformer]]（3）
 - [[Concepts/Parallel Loop Transformer (PLT)|Parallel Loop Transformer (PLT)]]（1）
+- [[Concepts/Parallel Looped Transformers|Parallel Looped Transformers]]（1）
 - [[Concepts/Parallel Supervision|Parallel Supervision]]（1）
-- [[Concepts/Parameter Efficiency|Parameter Efficiency]]（2）
-- [[Concepts/Parameter Sharing|Parameter Sharing]]（4）
+- [[Concepts/Parameter Efficiency|Parameter Efficiency]]（3）
+- [[Concepts/Parameter Revisit|Parameter Revisit]]（1）
+- [[Concepts/Parameter Sharing|Parameter Sharing]]（5）
 - [[Concepts/Parameter Sharing Relaxation|Parameter Sharing Relaxation]]（1）
 - [[Concepts/Parameter efficiency|Parameter efficiency]]（1）
 - [[Concepts/Parameter-Compute Ratio|Parameter-Compute Ratio]]（1）
-- [[Concepts/Parameter-Efficient Adaptation|Parameter-Efficient Adaptation]]（2）
+- [[Concepts/Parameter-Efficient Adaptation|Parameter-Efficient Adaptation]]（3）
+- [[Concepts/Parameter-Efficient Scaling|Parameter-Efficient Scaling]]（1）
+- [[Concepts/Parcae|Parcae]]（2）
 - [[Concepts/Participation Ratio (PR)|Participation Ratio (PR)]]（1）
+- [[Concepts/Patch-FID|Patch-FID]]（1）
 - [[Concepts/Path Independence|Path Independence]]（1）
 - [[Concepts/Path-Sum Interpretation|Path-Sum Interpretation]]（1）
 - [[Concepts/Peaceman-Rachford splitting|Peaceman-Rachford splitting]]（1）
 - [[Concepts/Peak Activation Memory|Peak Activation Memory]]（1）
+- [[Concepts/Per-Iteration KV Cache|Per-Iteration KV Cache]]（1）
+- [[Concepts/Per-Rank Action Stream|Per-Rank Action Stream]]（1）
 - [[Concepts/Per-Scale Compute Control|Per-Scale Compute Control]]（1）
 - [[Concepts/Per-channel calibrated INT4|Per-channel calibrated INT4]]（1）
 - [[Concepts/Peri-LayerNorm|Peri-LayerNorm]]（1）
 - [[Concepts/Perron-Frobenius eigenvalue|Perron-Frobenius eigenvalue]]（2）
 - [[Concepts/Persistent Recurrent Memory|Persistent Recurrent Memory]]（1）
+- [[Concepts/Persistent State|Persistent State]]（1）
 - [[Concepts/Persistent mutable memory|Persistent mutable memory]]（1）
+- [[Concepts/Perturbation Amplification|Perturbation Amplification]]（1）
 - [[Concepts/Phantom Gradient|Phantom Gradient]]（2）
+- [[Concepts/Phase-Dependent Depth|Phase-Dependent Depth]]（1）
 - [[Concepts/Phi-adaptive CMR|Phi-adaptive CMR]]（1）
-- [[Concepts/Pipelined Decoding|Pipelined Decoding]]（1）
+- [[Concepts/Physics-Informed Reconstruction|Physics-Informed Reconstruction]]（1）
+- [[Concepts/Pipeline Parallelism|Pipeline Parallelism]]（1）
+- [[Concepts/Pipelined Decoding|Pipelined Decoding]]（2）
+- [[Concepts/Pipelined KV Cache Completion|Pipelined KV Cache Completion]]（1）
 - [[Concepts/Pipelined Self-Speculation|Pipelined Self-Speculation]]（1）
 - [[Concepts/Plackett–Luce Listwise Ranking|Plackett–Luce Listwise Ranking]]（1）
+- [[Concepts/Plane Packing|Plane Packing]]（1）
 - [[Concepts/Plug-and-Play|Plug-and-Play]]（1）
+- [[Concepts/Plücker Ray Field|Plücker Ray Field]]（1）
+- [[Concepts/Pointer Doubling|Pointer Doubling]]（1）
 - [[Concepts/Poisson Inverse Problems|Poisson Inverse Problems]]（1）
 - [[Concepts/Policy Hierarchy Theorem|Policy Hierarchy Theorem]]（1）
 - [[Concepts/Ponder Cost|Ponder Cost]]（1）
@@ -734,6 +1057,9 @@
 - [[Concepts/PonderNet|PonderNet]]（1）
 - [[Concepts/Population Gradient Flow|Population Gradient Flow]]（1）
 - [[Concepts/Port-Hamiltonian Dynamics|Port-Hamiltonian Dynamics]]（1）
+- [[Concepts/Pose-Free|Pose-Free]]（1）
+- [[Concepts/Position-Keyed Noise|Position-Keyed Noise]]（1）
+- [[Concepts/Position-wise Freezing|Position-wise Freezing]]（1）
 - [[Concepts/Positional Encoding|Positional Encoding]]（1）
 - [[Concepts/Positive Transfer|Positive Transfer]]（1）
 - [[Concepts/Post-LN vs Pre-LN|Post-LN vs Pre-LN]]（1）
@@ -744,60 +1070,90 @@
 - [[Concepts/Pre-LayerNorm|Pre-LayerNorm]]（1）
 - [[Concepts/Pre-arrival accessibility|Pre-arrival accessibility]]（1）
 - [[Concepts/Pre-norm with residual scaling|Pre-norm with residual scaling]]（1）
+- [[Concepts/PreNorm Residual|PreNorm Residual]]（1）
+- [[Concepts/Predictive Coding|Predictive Coding]]（1）
 - [[Concepts/Preference Probing|Preference Probing]]（1）
+- [[Concepts/Prefill Early Exit|Prefill Early Exit]]（1）
+- [[Concepts/Prefilling-Decoding Asymmetry|Prefilling-Decoding Asymmetry]]（1）
+- [[Concepts/Prefill–Decode Disaggregation|Prefill–Decode Disaggregation]]（1）
+- [[Concepts/Prefix Survival|Prefix Survival]]（1）
 - [[Concepts/Prefix mixin|Prefix mixin]]（1）
 - [[Concepts/PrefixLM|PrefixLM]]（1）
+- [[Concepts/Prelude-Core-Coda|Prelude-Core-Coda]]（3）
+- [[Concepts/Prelude-Loop-Coda|Prelude-Loop-Coda]]（1）
 - [[Concepts/Prelude-Recurrent-Coda|Prelude-Recurrent-Coda]]（1）
 - [[Concepts/Prelude-Shared-Coda Architecture|Prelude-Shared-Coda Architecture]]（1）
 - [[Concepts/Prelude-core-coda topology|Prelude-core-coda topology]]（1）
+- [[Concepts/Prelude–recurrent–coda architecture|Prelude–recurrent–coda architecture]]（1）
 - [[Concepts/Principal Component Prediction|Principal Component Prediction]]（1）
 - [[Concepts/Probabilistic TRM (PTRM)|Probabilistic TRM (PTRM)]]（1）
 - [[Concepts/Probe eligibility|Probe eligibility]]（1）
 - [[Concepts/ProgResViT|ProgResViT]]（1）
 - [[Concepts/Program-of-Layers (POLAR)|Program-of-Layers (POLAR)]]（1）
+- [[Concepts/Progress-Aligned Recurrence|Progress-Aligned Recurrence]]（1）
 - [[Concepts/Progress-Conditioned Soft Gating|Progress-Conditioned Soft Gating]]（1）
+- [[Concepts/Progressive Loop Loss|Progressive Loop Loss]]（1）
 - [[Concepts/Progressive Warm-Start|Progressive Warm-Start]]（1）
 - [[Concepts/Progress–Fluctuation Decomposition|Progress–Fluctuation Decomposition]]（1）
+- [[Concepts/Projected Langevin Dynamics|Projected Langevin Dynamics]]（1）
 - [[Concepts/Proximal Policy Optimization|Proximal Policy Optimization]]（1）
+- [[Concepts/Publish-Once|Publish-Once]]（1）
 - [[Concepts/Q-head verifier|Q-head verifier]]（1）
+- [[Concepts/QC-MDPC codes|QC-MDPC codes]]（1）
 - [[Concepts/QUBO|QUBO]]（1）
 - [[Concepts/Quantum Deep Equilibrium Models|Quantum Deep Equilibrium Models]]（1）
 - [[Concepts/Quantum Injection Pathways|Quantum Injection Pathways]]（1）
 - [[Concepts/Question-Guided Cross-Attention|Question-Guided Cross-Attention]]（1）
+- [[Concepts/Queue-Age Control|Queue-Age Control]]（1）
 - [[Concepts/RAFT|RAFT]]（1）
 - [[Concepts/RASP-L|RASP-L]]（1）
 - [[Concepts/RECAP|RECAP]]（1）
 - [[Concepts/REG|REG]]（1）
 - [[Concepts/REINFORCE Leave-One-Out (RLOO)|REINFORCE Leave-One-Out (RLOO)]]（1）
 - [[Concepts/REINFORCE with self-imitation|REINFORCE with self-imitation]]（1）
+- [[Concepts/RELOAD|RELOAD]]（1）
+- [[Concepts/RIPE|RIPE]]（1）
 - [[Concepts/RL-Halting|RL-Halting]]（1）
 - [[Concepts/RLTT|RLTT]]（1）
+- [[Concepts/RLVR Loop Curriculum|RLVR Loop Curriculum]]（1）
+- [[Concepts/RMS norm anchoring|RMS norm anchoring]]（1）
 - [[Concepts/RMSNorm／LayerNorm readout|RMSNorm/LayerNorm readout]]（1）
+- [[Concepts/RNA foundation model|RNA foundation model]]（1）
 - [[Concepts/RNAGym fitness benchmark|RNAGym fitness benchmark]]（1）
 - [[Concepts/RWKV-Product|RWKV-Product]]（1）
-- [[Concepts/Ragged KV|Ragged KV]]（1）
+- [[Concepts/Ragged KV|Ragged KV]]（2）
 - [[Concepts/Random Deep Supervision|Random Deep Supervision]]（1）
 - [[Concepts/Random Recursive Model|Random Recursive Model]]（1）
 - [[Concepts/Random loop sampling|Random loop sampling]]（1）
+- [[Concepts/Random-Depth Training|Random-Depth Training]]（1）
 - [[Concepts/Randomized Hadamard Rotation|Randomized Hadamard Rotation]]（1）
 - [[Concepts/Randomized State Initialization|Randomized State Initialization]]（1）
 - [[Concepts/Ratchet nets|Ratchet nets]]（1）
 - [[Concepts/Re-ARC2|Re-ARC2]]（1）
 - [[Concepts/ReCue acoustic re-anchoring|ReCue acoustic re-anchoring]]（1）
 - [[Concepts/ReLIT|ReLIT]]（1）
+- [[Concepts/Read Tolerance|Read Tolerance]]（1）
 - [[Concepts/Readout Feedback (RoFB)|Readout Feedback (RoFB)]]（1）
+- [[Concepts/Readout Sensitivity|Readout Sensitivity]]（1）
 - [[Concepts/Reasoning Inductive Bias|Reasoning Inductive Bias]]（1）
+- [[Concepts/RecScale|RecScale]]（1）
 - [[Concepts/Recall mechanism|Recall mechanism]]（1）
 - [[Concepts/Recall-Then-Learn|Recall-Then-Learn]]（1）
 - [[Concepts/Receptive Field|Receptive Field]]（1）
 - [[Concepts/Recirculation|Recirculation]]（1）
+- [[Concepts/Rectified Flow|Rectified Flow]]（1）
+- [[Concepts/Recurloop Transformer|Recurloop Transformer]]（1）
 - [[Concepts/Recurrence Curriculum|Recurrence Curriculum]]（1）
 - [[Concepts/Recurrence Depth|Recurrence Depth]]（1）
 - [[Concepts/Recurrence-equivalence exponent|Recurrence-equivalence exponent]]（1）
+- [[Concepts/Recurrent Axis|Recurrent Axis]]（1）
 - [[Concepts/Recurrent Back-Propagation|Recurrent Back-Propagation]]（1）
-- [[Concepts/Recurrent Depth|Recurrent Depth]]（12）
+- [[Concepts/Recurrent Bipartite Graph Neural Network|Recurrent Bipartite Graph Neural Network]]（1）
+- [[Concepts/Recurrent Depth|Recurrent Depth]]（16）
 - [[Concepts/Recurrent Depth Compression|Recurrent Depth Compression]]（1）
+- [[Concepts/Recurrent Depth Modulator|Recurrent Depth Modulator]]（1）
 - [[Concepts/Recurrent Graph Neural Networks|Recurrent Graph Neural Networks]]（1）
+- [[Concepts/Recurrent Interface|Recurrent Interface]]（1）
 - [[Concepts/Recurrent Language Model|Recurrent Language Model]]（1）
 - [[Concepts/Recurrent Latent Block|Recurrent Latent Block]]（1）
 - [[Concepts/Recurrent Latent Refinement|Recurrent Latent Refinement]]（1）
@@ -812,19 +1168,23 @@
 - [[Concepts/Recurrent Vision Transformer|Recurrent Vision Transformer]]（2）
 - [[Concepts/Recurrent core|Recurrent core]]（1）
 - [[Concepts/Recurrent latent reasoning|Recurrent latent reasoning]]（1）
-- [[Concepts/Recurrent-Depth Transformer|Recurrent-Depth Transformer]]（2）
+- [[Concepts/Recurrent-Aware Pruning|Recurrent-Aware Pruning]]（1）
+- [[Concepts/Recurrent-Depth Transformer|Recurrent-Depth Transformer]]（3）
 - [[Concepts/Recurrent-Depth VLA|Recurrent-Depth VLA]]（1）
+- [[Concepts/Recurrent-State Distance|Recurrent-State Distance]]（1）
 - [[Concepts/Recurrent-depth reasoners|Recurrent-depth reasoners]]（1）
 - [[Concepts/Recurrent-depth transformer|Recurrent-depth transformer]]（1）
 - [[Concepts/Recurrent-depth transformers|Recurrent-depth transformers]]（1）
+- [[Concepts/RecurrentVLM|RecurrentVLM]]（1）
 - [[Concepts/Recurrently Stacked NMT|Recurrently Stacked NMT]]（1）
 - [[Concepts/Recursion Depth|Recursion Depth]]（1）
 - [[Concepts/Recursion-wise KV Cache|Recursion-wise KV Cache]]（1）
 - [[Concepts/Recursion-wise KV caching|Recursion-wise KV caching]]（1）
+- [[Concepts/Recursive CLIP|Recursive CLIP]]（1）
 - [[Concepts/Recursive Connector|Recursive Connector]]（1）
 - [[Concepts/Recursive Inference Machine (RIM)|Recursive Inference Machine (RIM)]]（1）
 - [[Concepts/Recursive Latent Implicit Transformer|Recursive Latent Implicit Transformer]]（1）
-- [[Concepts/Recursive Reasoning|Recursive Reasoning]]（2）
+- [[Concepts/Recursive Reasoning|Recursive Reasoning]]（3）
 - [[Concepts/Recursive Reasoning Models|Recursive Reasoning Models]]（1）
 - [[Concepts/Recursive Refinement|Recursive Refinement]]（1）
 - [[Concepts/Recursive Time-Series Model|Recursive Time-Series Model]]（1）
@@ -837,25 +1197,40 @@
 - [[Concepts/Rejection Sampling|Rejection Sampling]]（1）
 - [[Concepts/Relational Encoding|Relational Encoding]]（1）
 - [[Concepts/Relaxed Recursive Transformer|Relaxed Recursive Transformer]]（1）
+- [[Concepts/Relaxed Recursive Transformers|Relaxed Recursive Transformers]]（1）
+- [[Concepts/Remaining-Time Interpolation|Remaining-Time Interpolation]]（1）
+- [[Concepts/Rendering-Aligned Action Field (RAAF)|Rendering-Aligned Action Field (RAAF)]]（1）
 - [[Concepts/Representation Misalignment|Representation Misalignment]]（1）
+- [[Concepts/Representation-Based Grouping|Representation-Based Grouping]]（1）
+- [[Concepts/Representation-Guided Layer Grouping|Representation-Guided Layer Grouping]]（1）
+- [[Concepts/Residual Attention Modulation|Residual Attention Modulation]]（1）
 - [[Concepts/Residual Distribution|Residual Distribution]]（1）
 - [[Concepts/Residual Explosion|Residual Explosion]]（1）
+- [[Concepts/Residual Injection|Residual Injection]]（1）
 - [[Concepts/Residual Quantization|Residual Quantization]]（1）
-- [[Concepts/Residual Scaling|Residual Scaling]]（4）
+- [[Concepts/Residual Relay Loss|Residual Relay Loss]]（1）
+- [[Concepts/Residual Scaling|Residual Scaling]]（5）
 - [[Concepts/Residual State Refinement|Residual State Refinement]]（1）
+- [[Concepts/Residual Stream Direction Convergence|Residual Stream Direction Convergence]]（1）
 - [[Concepts/Response Renormalization|Response Renormalization]]（1）
 - [[Concepts/Restarted inertia|Restarted inertia]]（1）
+- [[Concepts/Restormer|Restormer]]（1）
 - [[Concepts/Retention vs Reuse|Retention vs Reuse]]（1）
 - [[Concepts/Retrieval Formation Stage|Retrieval Formation Stage]]（1）
 - [[Concepts/Retrofit|Retrofit]]（1）
 - [[Concepts/Retrofitted Recurrence|Retrofitted Recurrence]]（1）
 - [[Concepts/Retrofitting Recurrence|Retrofitting Recurrence]]（1）
+- [[Concepts/Reverse KL|Reverse KL]]（1）
+- [[Concepts/Reward Alignment|Reward Alignment]]（1）
+- [[Concepts/Reward Fine-Tuning|Reward Fine-Tuning]]（1）
 - [[Concepts/Reward-Guided Path Preference|Reward-Guided Path Preference]]（1）
 - [[Concepts/Reweighter|Reweighter]]（1）
 - [[Concepts/River-Valley Loss Landscape|River-Valley Loss Landscape]]（1）
+- [[Concepts/Roofline Scaling|Roofline Scaling]]（1）
 - [[Concepts/Root-Finding|Root-Finding]]（1）
 - [[Concepts/Rotary Position Embedding|Rotary Position Embedding]]（1）
 - [[Concepts/Rotation-based Quantization|Rotation-based Quantization]]（1）
+- [[Concepts/RoundKV|RoundKV]]（1）
 - [[Concepts/Routing Divergence|Routing Divergence]]（1）
 - [[Concepts/Routing confidence (MMR)|Routing confidence (MMR)]]（1）
 - [[Concepts/Rule 30 cellular automaton|Rule 30 cellular automaton]]（1）
@@ -865,17 +1240,22 @@
 - [[Concepts/SALSA-CLRS|SALSA-CLRS]]（1）
 - [[Concepts/SE-RRM|SE-RRM]]（1）
 - [[Concepts/SEQUENCE ／ CYCLE ／ CYCLE (REV)|SEQUENCE / CYCLE / CYCLE (REV)]]（1）
+- [[Concepts/SGLang|SGLang]]（1）
 - [[Concepts/SHIFT Progressive Training|SHIFT Progressive Training]]（1）
 - [[Concepts/SILVA Networks|SILVA Networks]]（1）
 - [[Concepts/SLATE|SLATE]]（1）
 - [[Concepts/SMELT|SMELT]]（1）
+- [[Concepts/SSD cache|SSD cache]]（1）
 - [[Concepts/SSGT|SSGT]]（1）
+- [[Concepts/SSoG|SSoG]]（1）
+- [[Concepts/STRM|STRM]]（1）
 - [[Concepts/SUBLEQ|SUBLEQ]]（1）
-- [[Concepts/SVD initialization|SVD initialization]]（1）
+- [[Concepts/SVD initialization|SVD initialization]]（2）
 - [[Concepts/SVRT|SVRT]]（1）
 - [[Concepts/Saddle-node fold|Saddle-node fold]]（1）
 - [[Concepts/Sample Pool Training|Sample Pool Training]]（1）
 - [[Concepts/Sampling Budget|Sampling Budget]]（1）
+- [[Concepts/Sandwich Topology|Sandwich Topology]]（1）
 - [[Concepts/Sandwich-Loop Backbone|Sandwich-Loop Backbone]]（1）
 - [[Concepts/Sandwich-style Parameter Sharing|Sandwich-style Parameter Sharing]]（1）
 - [[Concepts/Scale-Aware Local Attention|Scale-Aware Local Attention]]（1）
@@ -889,39 +1269,59 @@
 - [[Concepts/Selective Gating|Selective Gating]]（1）
 - [[Concepts/Selective Ground-Truth Token training (SGT)|Selective Ground-Truth Token training (SGT)]]（1）
 - [[Concepts/Selective Latent Iteration|Selective Latent Iteration]]（1）
-- [[Concepts/Selective Looping|Selective Looping]]（1）
+- [[Concepts/Selective Looping|Selective Looping]]（2）
 - [[Concepts/Selective Parameter Sharing|Selective Parameter Sharing]]（1）
+- [[Concepts/Selective SSM|Selective SSM]]（1）
 - [[Concepts/Selective State Bridging|Selective State Bridging]]（1）
 - [[Concepts/Self-Attention|Self-Attention]]（1）
 - [[Concepts/Self-Consistent Field (SCF)|Self-Consistent Field (SCF)]]（1）
+- [[Concepts/Self-Distillation|Self-Distillation]]（1）
 - [[Concepts/Self-Modulating Attention|Self-Modulating Attention]]（1）
-- [[Concepts/Self-Speculative Decoding|Self-Speculative Decoding]]（3）
+- [[Concepts/Self-Regularization|Self-Regularization]]（1）
+- [[Concepts/Self-Speculative Decoding|Self-Speculative Decoding]]（9）
+- [[Concepts/Self-Speculative Drafting|Self-Speculative Drafting]]（1）
 - [[Concepts/Self-Supervised Learning|Self-Supervised Learning]]（1）
 - [[Concepts/Self-Supervised Speech Encoder|Self-Supervised Speech Encoder]]（1）
+- [[Concepts/Self-distillation|Self-distillation]]（1）
 - [[Concepts/Self-repair|Self-repair]]（1）
 - [[Concepts/Self-supervised Pretraining|Self-supervised Pretraining]]（1）
 - [[Concepts/Semantic Gap|Semantic Gap]]（1）
+- [[Concepts/Semantic Graph|Semantic Graph]]（1）
+- [[Concepts/Semantic ID|Semantic ID]]（1）
 - [[Concepts/Semantic Lattice|Semantic Lattice]]（1）
 - [[Concepts/Sensitivity Recovery|Sensitivity Recovery]]（1）
 - [[Concepts/Sequence Compression|Sequence Compression]]（1）
 - [[Concepts/Sequence-state loop (SSL)|Sequence-state loop (SSL)]]（1）
 - [[Concepts/Sequential Monte Carlo (SMC)|Sequential Monte Carlo (SMC)]]（1）
-- [[Concepts/Sequential Recommendation|Sequential Recommendation]]（1）
+- [[Concepts/Sequential Recommendation|Sequential Recommendation]]（2）
 - [[Concepts/Set-Valued Solution Maps|Set-Valued Solution Maps]]（1）
+- [[Concepts/Shallow Rollout Training|Shallow Rollout Training]]（1）
+- [[Concepts/Shallow Screening|Shallow Screening]]（1）
+- [[Concepts/Shallow-Layer KV Decoupling|Shallow-Layer KV Decoupling]]（1）
+- [[Concepts/Shallow-Loop Drafting|Shallow-Loop Drafting]]（1）
 - [[Concepts/Shapley Value Sensitivity|Shapley Value Sensitivity]]（1）
+- [[Concepts/Shared KV Cache|Shared KV Cache]]（1）
+- [[Concepts/Shared Mask|Shared Mask]]（1）
+- [[Concepts/Shared Reconstruction|Shared Reconstruction]]（1）
 - [[Concepts/Shared-Weight Recurrent Transformer|Shared-Weight Recurrent Transformer]]（1）
+- [[Concepts/Shared-Weight Reuse|Shared-Weight Reuse]]（1）
 - [[Concepts/Shared-weight recurrence|Shared-weight recurrence]]（2）
+- [[Concepts/Short Replay|Short Replay]]（1）
 - [[Concepts/SiLU Attention|SiLU Attention]]（1）
 - [[Concepts/Sign Language Translation|Sign Language Translation]]（1）
+- [[Concepts/Sign-Exponent-Mantissa (SEM)|Sign-Exponent-Mantissa (SEM)]]（1）
 - [[Concepts/Signal propagation|Signal propagation]]（1）
 - [[Concepts/Silent Thinking|Silent Thinking]]（1）
 - [[Concepts/Simulated Annealing|Simulated Annealing]]（1）
 - [[Concepts/Simultaneous and Sequential Modes|Simultaneous and Sequential Modes]]（1）
 - [[Concepts/Sinkhorn Operator|Sinkhorn Operator]]（1）
 - [[Concepts/Skeleton-based Isolated Sign Language Recognition|Skeleton-based Isolated Sign Language Recognition]]（1）
+- [[Concepts/Slerp damping|Slerp damping]]（1）
 - [[Concepts/Sliced Group Self-Attention|Sliced Group Self-Attention]]（1）
 - [[Concepts/Sliced Recursive Transformer|Sliced Recursive Transformer]]（1）
 - [[Concepts/Sliced Recursive Transformer (SReT)|Sliced Recursive Transformer (SReT)]]（1）
+- [[Concepts/Sliding-Window Attention|Sliding-Window Attention]]（1）
+- [[Concepts/Sliding-Window Depth Attention|Sliding-Window Depth Attention]]（1）
 - [[Concepts/Slot-Aware Contextualization|Slot-Aware Contextualization]]（1）
 - [[Concepts/Soft Alignment|Soft Alignment]]（1）
 - [[Concepts/Soft Mixture-of-Recursions|Soft Mixture-of-Recursions]]（1）
@@ -929,6 +1329,7 @@
 - [[Concepts/Softmax attention|Softmax attention]]（1）
 - [[Concepts/Source-Centered State Evolution (SCSE)|Source-Centered State Evolution (SCSE)]]（1）
 - [[Concepts/Sovereign AI|Sovereign AI]]（1）
+- [[Concepts/Sparrow optimizer|Sparrow optimizer]]（1）
 - [[Concepts/Sparse Attention|Sparse Attention]]（1）
 - [[Concepts/Sparse CTC supervision|Sparse CTC supervision]]（1）
 - [[Concepts/Sparse Fixed-Point Correction|Sparse Fixed-Point Correction]]（1）
@@ -936,6 +1337,7 @@
 - [[Concepts/Sparse Mixture of Experts (MoE)|Sparse Mixture of Experts (MoE)]]（1）
 - [[Concepts/Sparse Universal Transformer|Sparse Universal Transformer]]（1）
 - [[Concepts/Sparse autoencoder (SAE) feature ablation|Sparse autoencoder (SAE) feature ablation]]（1）
+- [[Concepts/Sparsemax collapse|Sparsemax collapse]]（1）
 - [[Concepts/Spatial RoPE|Spatial RoPE]]（1）
 - [[Concepts/Spatial-TRM|Spatial-TRM]]（1）
 - [[Concepts/Spatiotemporal context|Spatiotemporal context]]（1）
@@ -944,16 +1346,23 @@
 - [[Concepts/Spectral Norm Constraint|Spectral Norm Constraint]]（1）
 - [[Concepts/Spectral Stability|Spectral Stability]]（1）
 - [[Concepts/Spectral anisotropy|Spectral anisotropy]]（1）
-- [[Concepts/Speculative Decoding|Speculative Decoding]]（1）
+- [[Concepts/Speculative Decoding|Speculative Decoding]]（4）
 - [[Concepts/Speech Command Recognition|Speech Command Recognition]]（1）
 - [[Concepts/Speech Transformer|Speech Transformer]]（1）
+- [[Concepts/Spherical Fixed-Point Reasoners|Spherical Fixed-Point Reasoners]]（1）
 - [[Concepts/Spiking Neural Network|Spiking Neural Network]]（1）
 - [[Concepts/Stability-Adaptivity Tradeoff|Stability-Adaptivity Tradeoff]]（1）
 - [[Concepts/Stages of Inference|Stages of Inference]]（1）
 - [[Concepts/Staggered Rotational Topology|Staggered Rotational Topology]]（1）
+- [[Concepts/Staircase Attention|Staircase Attention]]（1）
 - [[Concepts/State Aggregation|State Aggregation]]（1）
+- [[Concepts/State Drift|State Drift]]（1）
+- [[Concepts/State Feedback|State Feedback]]（1）
+- [[Concepts/State Mixer|State Mixer]]（1）
 - [[Concepts/State Perturbation Recursion Model (SPRM)|State Perturbation Recursion Model (SPRM)]]（1）
+- [[Concepts/State Tracking|State Tracking]]（1）
 - [[Concepts/State tracking|State tracking]]（1）
+- [[Concepts/State-Based Explorative Modeling (SXM)|State-Based Explorative Modeling (SXM)]]（1）
 - [[Concepts/State-Guided Sparse Attention (SGSA)|State-Guided Sparse Attention (SGSA)]]（1）
 - [[Concepts/State-Identity Signal|State-Identity Signal]]（1）
 - [[Concepts/State-aware expert modulation|State-aware expert modulation]]（1）
@@ -963,14 +1372,20 @@
 - [[Concepts/Step Information|Step Information]]（1）
 - [[Concepts/Step Transform|Step Transform]]（1）
 - [[Concepts/Step-Size Scheduling|Step-Size Scheduling]]（1）
+- [[Concepts/StepPack|StepPack]]（1）
 - [[Concepts/Stochastic Jacobian-Free Backpropagation (SJFB)|Stochastic Jacobian-Free Backpropagation (SJFB)]]（1）
 - [[Concepts/Stochastic Latent Trajectory|Stochastic Latent Trajectory]]（1）
 - [[Concepts/Stochastic Stopping Schedules|Stochastic Stopping Schedules]]（1）
 - [[Concepts/Stochastic rollouts|Stochastic rollouts]]（1）
+- [[Concepts/Stop-Gradient Lateral|Stop-Gradient Lateral]]（1）
 - [[Concepts/Stream Recursion Model|Stream Recursion Model]]（1）
 - [[Concepts/Stress-Test Prompting|Stress-Test Prompting]]（1）
+- [[Concepts/Structure-from-Motion|Structure-from-Motion]]（1）
 - [[Concepts/Structured Implicit Layers|Structured Implicit Layers]]（1）
 - [[Concepts/Structured Implicit Layers and Vector Attractors (SILVA)|Structured Implicit Layers and Vector Attractors (SILVA)]]（1）
+- [[Concepts/Structured Residuals|Structured Residuals]]（1）
+- [[Concepts/Structured／Semi-structured／Unstructured Pruning|Structured/Semi-structured/Unstructured Pruning]]（1）
+- [[Concepts/Student-Aware Trajectory Rewriting|Student-Aware Trajectory Rewriting]]（1）
 - [[Concepts/Subformer|Subformer]]（1）
 - [[Concepts/Subgoal Persistence|Subgoal Persistence]]（1）
 - [[Concepts/Subhomogeneous DEQ|Subhomogeneous DEQ]]（1）
@@ -980,26 +1395,32 @@
 - [[Concepts/Sudoku|Sudoku]]（1）
 - [[Concepts/Sudoku Constraint Loss|Sudoku Constraint Loss]]（1）
 - [[Concepts/Sudoku-Extreme|Sudoku-Extreme]]（1）
+- [[Concepts/Suffix Tree Drafting|Suffix Tree Drafting]]（1）
 - [[Concepts/Supervised Pre-training (SPT)|Supervised Pre-training (SPT)]]（1）
-- [[Concepts/SwiGLU|SwiGLU]]（1）
+- [[Concepts/SwiGLU|SwiGLU]]（2）
 - [[Concepts/Symbol Equivariance|Symbol Equivariance]]（1）
 - [[Concepts/Symbolic Solvers|Symbolic Solvers]]（1）
 - [[Concepts/System 1.5 thinking|System 1.5 thinking]]（1）
 - [[Concepts/Systematic Generalization|Systematic Generalization]]（1）
+- [[Concepts/T2MLR|T2MLR]]（1）
 - [[Concepts/TBPTT|TBPTT]]（1）
 - [[Concepts/TComplEx|TComplEx]]（1）
-- [[Concepts/TRM|TRM]]（1）
+- [[Concepts/TRM|TRM]]（3）
 - [[Concepts/TRM4CO|TRM4CO]]（1）
 - [[Concepts/Tab-Loop|Tab-Loop]]（1）
 - [[Concepts/TabICLv2|TabICLv2]]（1）
+- [[Concepts/TabPFN|TabPFN]]（1）
 - [[Concepts/TabRIM|TabRIM]]（1）
 - [[Concepts/Tabular Foundation Model|Tabular Foundation Model]]（1）
 - [[Concepts/Tabular Foundation Models (TFMs)|Tabular Foundation Models (TFMs)]]（1）
 - [[Concepts/Tabular In-Context Learning|Tabular In-Context Learning]]（1）
+- [[Concepts/Tanner graph message passing|Tanner graph message passing]]（2）
 - [[Concepts/Task-Dedicated Proposer|Task-Dedicated Proposer]]（1）
 - [[Concepts/Task-completion objective|Task-completion objective]]（1）
 - [[Concepts/Teacher-Forced Fit|Teacher-Forced Fit]]（1）
 - [[Concepts/Temporal Knowledge Graph Question Answering|Temporal Knowledge Graph Question Answering]]（1）
+- [[Concepts/Temporal Local–Global Attention|Temporal Local–Global Attention]]（1）
+- [[Concepts/Temporal State Transfer|Temporal State Transfer]]（1）
 - [[Concepts/Temporal parallelism|Temporal parallelism]]（1）
 - [[Concepts/Terahertz communications|Terahertz communications]]（1）
 - [[Concepts/Terminal Contrastive Training|Terminal Contrastive Training]]（1）
@@ -1011,286 +1432,455 @@
 - [[Concepts/Test-Time Depth Adaptation|Test-Time Depth Adaptation]]（1）
 - [[Concepts/Test-Time Forecasting (TTF)|Test-Time Forecasting (TTF)]]（1）
 - [[Concepts/Test-Time Scaling|Test-Time Scaling]]（2）
-- [[Concepts/Test-Time Training|Test-Time Training]]（1）
+- [[Concepts/Test-Time Training|Test-Time Training]]（2）
 - [[Concepts/Test-time Intervention|Test-time Intervention]]（1）
 - [[Concepts/Test-time computation scaling|Test-time computation scaling]]（2）
 - [[Concepts/Test-time compute scaling|Test-time compute scaling]]（2）
 - [[Concepts/Test-time depth extrapolation|Test-time depth extrapolation]]（1）
 - [[Concepts/Test-time scaling|Test-time scaling]]（1）
 - [[Concepts/Think-at-Hard|Think-at-Hard]]（1）
+- [[Concepts/Thinking Tokens|Thinking Tokens]]（1）
 - [[Concepts/Thompson Metric Contraction|Thompson Metric Contraction]]（1）
 - [[Concepts/Three-State Reuse (3SR)|Three-State Reuse (3SR)]]（1）
 - [[Concepts/Tikhonov regularization|Tikhonov regularization]]（1）
+- [[Concepts/TileCheck|TileCheck]]（1）
 - [[Concepts/Timestep Conditioning|Timestep Conditioning]]（1）
 - [[Concepts/Timestep Encoding|Timestep Encoding]]（1）
 - [[Concepts/Timestep-Modulated Looped Transformer (TMLT)|Timestep-Modulated Looped Transformer (TMLT)]]（1）
 - [[Concepts/Tiny Recursion Model (TRM)|Tiny Recursion Model (TRM)]]（1）
-- [[Concepts/Tiny Recursive Model|Tiny Recursive Model]]（4）
+- [[Concepts/Tiny Recursive Model|Tiny Recursive Model]]（5）
 - [[Concepts/Tiny Recursive Model (TRM)|Tiny Recursive Model (TRM)]]（10）
 - [[Concepts/Tiny Recursive Models|Tiny Recursive Models]]（2）
 - [[Concepts/Tiny Recursive Models (TRM)|Tiny Recursive Models (TRM)]]（1）
+- [[Concepts/Tiny Recursive Policy|Tiny Recursive Policy]]（1）
 - [[Concepts/Token Merging (ToMe)|Token Merging (ToMe)]]（1）
 - [[Concepts/Token-Adaptive Computation|Token-Adaptive Computation]]（1）
 - [[Concepts/Token-Adaptive Latent Recurrence|Token-Adaptive Latent Recurrence]]（1）
+- [[Concepts/Token-Anchored Latent Attention|Token-Anchored Latent Attention]]（1）
 - [[Concepts/Token-Choice Routing|Token-Choice Routing]]（1）
 - [[Concepts/Token-Level Elastic Depth|Token-Level Elastic Depth]]（1）
+- [[Concepts/Token-Level Routing|Token-Level Routing]]（1）
 - [[Concepts/Token-Sparse Updates|Token-Sparse Updates]]（1）
+- [[Concepts/Token-Tree Scheduler|Token-Tree Scheduler]]（1）
 - [[Concepts/Token-adaptive recursion|Token-adaptive recursion]]（1）
 - [[Concepts/Token-level adaptive computation|Token-level adaptive computation]]（1）
 - [[Concepts/Token-wise Adaptive Depth|Token-wise Adaptive Depth]]（2）
+- [[Concepts/Trace Distillation|Trace Distillation]]（1）
 - [[Concepts/Training Horizon Extrapolation|Training Horizon Extrapolation]]（1）
+- [[Concepts/Training-Free Caching|Training-Free Caching]]（1）
+- [[Concepts/Training-Free Decoding|Training-Free Decoding]]（1）
 - [[Concepts/Training-Free Inference|Training-Free Inference]]（1）
+- [[Concepts/Training-Free Inference Acceleration|Training-Free Inference Acceleration]]（1）
+- [[Concepts/Training-Free Pruning|Training-Free Pruning]]（1）
 - [[Concepts/Training-free looped transformers|Training-free looped transformers]]（1）
 - [[Concepts/Trajectory Calibration|Trajectory Calibration]]（1）
 - [[Concepts/Trajectory Readout|Trajectory Readout]]（1）
+- [[Concepts/Trajectory Self-Distillation|Trajectory Self-Distillation]]（1）
 - [[Concepts/Trajectory-Aware Calibration|Trajectory-Aware Calibration]]（1）
 - [[Concepts/Transformer|Transformer]]（1）
 - [[Concepts/TrellisNet|TrellisNet]]（1）
 - [[Concepts/Triplet-GMPNN|Triplet-GMPNN]]（1）
-- [[Concepts/Truncated BPTT|Truncated BPTT]]（1）
+- [[Concepts/Truncated BPTT|Truncated BPTT]]（2）
 - [[Concepts/Truncated Backpropagation|Truncated Backpropagation]]（1）
+- [[Concepts/Truncated Backpropagation Through Loops|Truncated Backpropagation Through Loops]]（1）
 - [[Concepts/Truncated Backpropagation Through Loops (TBPTL)|Truncated Backpropagation Through Loops (TBPTL)]]（1）
 - [[Concepts/Truncated Backpropagation Through Time|Truncated Backpropagation Through Time]]（2）
 - [[Concepts/Truncated SVD Initialization|Truncated SVD Initialization]]（1）
 - [[Concepts/Truncated backpropagation|Truncated backpropagation]]（1）
 - [[Concepts/Truncated-Gradient Unrolling|Truncated-Gradient Unrolling]]（1）
+- [[Concepts/Turbo Connection|Turbo Connection]]（1）
 - [[Concepts/Turing Completeness|Turing Completeness]]（1）
+- [[Concepts/Turing Machine Simulation|Turing Machine Simulation]]（1）
 - [[Concepts/Turing completeness|Turing completeness]]（1）
+- [[Concepts/Two-Party Communication Complexity|Two-Party Communication Complexity]]（1）
 - [[Concepts/Two-Stream Recurrence|Two-Stream Recurrence]]（1）
 - [[Concepts/Two-scale latent dynamics|Two-scale latent dynamics]]（1）
 - [[Concepts/Two-stage CoT-to-response training|Two-stage CoT-to-response training]]（1）
+- [[Concepts/U-MoLT|U-MoLT]]（1）
 - [[Concepts/U-shaped vs V-shaped Valley|U-shaped vs V-shaped Valley]]（1）
 - [[Concepts/UM-MIMO|UM-MIMO]]（1）
-- [[Concepts/URM|URM]]（1）
+- [[Concepts/URM|URM]]（2）
 - [[Concepts/Unified Attention Based Computer|Unified Attention Based Computer]]（1）
 - [[Concepts/Uniform Convergence|Uniform Convergence]]（1）
+- [[Concepts/Uniform Diffusion Language Models|Uniform Diffusion Language Models]]（1）
+- [[Concepts/Uniform Gain Scaling|Uniform Gain Scaling]]（1）
 - [[Concepts/Universal Expert Load Balance (UELB)|Universal Expert Load Balance (UELB)]]（1）
 - [[Concepts/Universal Multimodal Embedding|Universal Multimodal Embedding]]（1）
 - [[Concepts/Universal Reasoning Model (URM)|Universal Reasoning Model (URM)]]（1）
 - [[Concepts/Universal Router|Universal Router]]（1）
 - [[Concepts/Universal Transformer|Universal Transformer]]（12）
+- [[Concepts/UpLoop|UpLoop]]（1）
+- [[Concepts/Update Clipping|Update Clipping]]（1）
 - [[Concepts/Uptraining|Uptraining]]（1）
 - [[Concepts/VARC|VARC]]（1）
+- [[Concepts/VGGT|VGGT]]（1）
+- [[Concepts/VGGT-Omega|VGGT-Omega]]（1）
+- [[Concepts/VLoop|VLoop]]（1）
 - [[Concepts/Value of compute|Value of compute]]（1）
+- [[Concepts/Variable-Depth Stopping|Variable-Depth Stopping]]（1）
 - [[Concepts/Variable-K Training|Variable-K Training]]（1）
+- [[Concepts/Variable-depth Training|Variable-depth Training]]（1）
 - [[Concepts/Variational Autoencoder|Variational Autoencoder]]（1）
 - [[Concepts/Variational Inference|Variational Inference]]（1）
+- [[Concepts/Variational Regularization|Variational Regularization]]（1）
 - [[Concepts/Vector Attractors|Vector Attractors]]（1）
+- [[Concepts/Vector Quantization|Vector Quantization]]（1）
 - [[Concepts/Vertical Chain-of-Thought|Vertical Chain-of-Thought]]（1）
+- [[Concepts/Video Diffusion Constraint|Video Diffusion Constraint]]（1）
+- [[Concepts/Video Geometry Reconstruction|Video Geometry Reconstruction]]（1）
+- [[Concepts/Video Stereo Matching|Video Stereo Matching]]（1）
 - [[Concepts/Virtual Width|Virtual Width]]（1）
 - [[Concepts/VisRO|VisRO]]（1）
 - [[Concepts/Vision ARC|Vision ARC]]（1）
 - [[Concepts/Vision Transformer (ViT)|Vision Transformer (ViT)]]（1）
 - [[Concepts/Vision-Language-Action|Vision-Language-Action]]（1）
 - [[Concepts/Visit-Alignment Coefficient|Visit-Alignment Coefficient]]（1）
+- [[Concepts/Visit-wise Residuals|Visit-wise Residuals]]（1）
 - [[Concepts/Visual Aha Moment|Visual Aha Moment]]（1）
 - [[Concepts/Visual Autoregressive Modeling|Visual Autoregressive Modeling]]（1）
+- [[Concepts/Visual Token Compression|Visual Token Compression]]（1）
+- [[Concepts/Visual puzzle reasoning|Visual puzzle reasoning]]（1）
 - [[Concepts/W4A4|W4A4]]（1）
 - [[Concepts/W8A8 Quantization|W8A8 Quantization]]（1）
+- [[Concepts/Waiting-State Consistency|Waiting-State Consistency]]（1）
+- [[Concepts/Wake Verification|Wake Verification]]（1）
+- [[Concepts/Warm-Start Initialization|Warm-Start Initialization]]（1）
 - [[Concepts/Warmup deep credit assignment|Warmup deep credit assignment]]（1）
 - [[Concepts/Wasserstein GAN|Wasserstein GAN]]（1）
 - [[Concepts/Wavefront Decoding|Wavefront Decoding]]（1）
 - [[Concepts/Weak-to-Strong Extrapolation|Weak-to-Strong Extrapolation]]（1）
-- [[Concepts/Weight Sharing|Weight Sharing]]（2）
+- [[Concepts/Weight Rewriting|Weight Rewriting]]（1）
+- [[Concepts/Weight Sharing|Weight Sharing]]（9）
 - [[Concepts/Weight Sharing ／ Weight Reuse|Weight Sharing / Weight Reuse]]（1）
-- [[Concepts/Weight Tying|Weight Tying]]（4）
+- [[Concepts/Weight Tying|Weight Tying]]（5）
+- [[Concepts/Weight-Shared Looping|Weight-Shared Looping]]（1）
 - [[Concepts/Weight-Shared Recurrent Blocks|Weight-Shared Recurrent Blocks]]（1）
 - [[Concepts/Weight-Tied Dynamics|Weight-Tied Dynamics]]（1）
 - [[Concepts/Weight-Tied Iterative GNN|Weight-Tied Iterative GNN]]（1）
+- [[Concepts/Weight-Tied Modules|Weight-Tied Modules]]（1）
 - [[Concepts/Weight-Tied Networks|Weight-Tied Networks]]（1）
 - [[Concepts/Weight-Tied Recurrent Core|Weight-Tied Recurrent Core]]（1）
+- [[Concepts/Weight-Tied Value Correction|Weight-Tied Value Correction]]（1）
+- [[Concepts/Weight-tied recurrent decoder|Weight-tied recurrent decoder]]（1）
 - [[Concepts/Weighted Fréchet Mean|Weighted Fréchet Mean]]（1）
 - [[Concepts/Wideband OFDM|Wideband OFDM]]（1）
+- [[Concepts/Winner-Take-All loss|Winner-Take-All loss]]（1）
 - [[Concepts/Word Problem|Word Problem]]（1）
-- [[Concepts/Working Memory|Working Memory]]（1）
+- [[Concepts/Working Memory|Working Memory]]（2）
 - [[Concepts/Workload tail|Workload tail]]（1）
-- [[Concepts/activation patching|activation patching]]（2）
+- [[Concepts/World Action Model|World Action Model]]（1）
+- [[Concepts/Zero-Gated Stage Attention|Zero-Gated Stage Attention]]（1）
+- [[Concepts/activation patching|activation patching]]（3）
 - [[Concepts/adaptive computation|adaptive computation]]（1）
-- [[Concepts/adaptive computation time|adaptive computation time]]（2）
+- [[Concepts/adaptive computation time|adaptive computation time]]（3）
+- [[Concepts/adaptive early exit|adaptive early exit]]（1）
 - [[Concepts/adaptive exit|adaptive exit]]（1）
-- [[Concepts/adaptive halting|adaptive halting]]（5）
+- [[Concepts/adaptive exit depth|adaptive exit depth]]（1）
+- [[Concepts/adaptive exit gate|adaptive exit gate]]（1）
+- [[Concepts/adaptive halting|adaptive halting]]（9）
 - [[Concepts/adaptive halting (ACT)|adaptive halting (ACT)]]（1）
+- [[Concepts/adaptive stopping|adaptive stopping]]（1）
 - [[Concepts/adaptive token-level computation|adaptive token-level computation]]（1）
 - [[Concepts/adaptive-delta update|adaptive-delta update]]（1）
 - [[Concepts/adaptive-width subnetwork|adaptive-width subnetwork]]（1）
 - [[Concepts/adjacent-depth policy distillation|adjacent-depth policy distillation]]（1）
+- [[Concepts/adjustable depth|adjustable depth]]（1）
 - [[Concepts/advancing computational frontier|advancing computational frontier]]（1）
 - [[Concepts/agentic RL|agentic RL]]（1）
+- [[Concepts/aha moment|aha moment]]（1）
 - [[Concepts/algorithmic extrapolation|algorithmic extrapolation]]（1）
 - [[Concepts/algorithmic reasoning|algorithmic reasoning]]（1）
+- [[Concepts/all-atom MOF generation|all-atom MOF generation]]（1）
 - [[Concepts/all-pairs correlation volume|all-pairs correlation volume]]（1）
 - [[Concepts/anchor invariance|anchor invariance]]（1）
+- [[Concepts/anchor regularization|anchor regularization]]（1）
 - [[Concepts/anchor-relative deviation|anchor-relative deviation]]（1）
+- [[Concepts/anchored recurrent depth|anchored recurrent depth]]（1）
 - [[Concepts/anisotropic U-shaped neural operator|anisotropic U-shaped neural operator]]（1）
 - [[Concepts/answer state vs reasoning state|answer state vs reasoning state]]（1）
 - [[Concepts/anytime solver|anytime solver]]（1）
+- [[Concepts/atomic operation tokens|atomic operation tokens]]（1）
 - [[Concepts/attention bias|attention bias]]（1）
 - [[Concepts/attention head fingerprint|attention head fingerprint]]（1）
+- [[Concepts/attention query transplantation|attention query transplantation]]（1）
+- [[Concepts/attention reader|attention reader]]（1）
 - [[Concepts/attention residuals|attention residuals]]（1）
 - [[Concepts/attention routing|attention routing]]（2）
+- [[Concepts/attention sink|attention sink]]（1）
 - [[Concepts/attention support|attention support]]（1）
 - [[Concepts/attracting fixed point|attracting fixed point]]（1）
+- [[Concepts/autoregressive decoding|autoregressive decoding]]（1）
+- [[Concepts/autoregressive language modeling|autoregressive language modeling]]（1）
 - [[Concepts/back-translation|back-translation]]（1）
+- [[Concepts/backward signal decay rate ρ|backward signal decay rate ρ]]（1）
+- [[Concepts/backward window truncation|backward window truncation]]（1）
 - [[Concepts/bad basins|bad basins]]（1）
 - [[Concepts/balanced amplification|balanced amplification]]（1）
 - [[Concepts/basin entropy|basin entropy]]（1）
+- [[Concepts/batched decoding|batched decoding]]（1）
+- [[Concepts/behaviour cloning|behaviour cloning]]（1）
+- [[Concepts/belief state tracking|belief state tracking]]（1）
 - [[Concepts/bidirectional GRU|bidirectional GRU]]（1）
 - [[Concepts/biology-guided routing|biology-guided routing]]（1）
+- [[Concepts/bit allocation|bit allocation]]（1）
 - [[Concepts/bit complexity|bit complexity]]（1）
-- [[Concepts/bits per byte|bits per byte]]（1）
+- [[Concepts/bits per byte|bits per byte]]（2）
+- [[Concepts/block-level recursion|block-level recursion]]（1）
 - [[Concepts/block-sparse attention|block-sparse attention]]（1）
+- [[Concepts/bootstrap-screened selection rule|bootstrap-screened selection rule]]（1）
 - [[Concepts/boundary operator|boundary operator]]（1）
 - [[Concepts/bounded recurrence mapping|bounded recurrence mapping]]（1）
+- [[Concepts/bounded width|bounded width]]（1）
+- [[Concepts/bridge entity|bridge entity]]（1）
+- [[Concepts/bridge-conditioned retrieval|bridge-conditioned retrieval]]（1）
+- [[Concepts/budget forcing|budget forcing]]（1）
 - [[Concepts/budget law|budget law]]（1）
+- [[Concepts/budget overshoot K／r0|budget overshoot K/r0]]（1）
 - [[Concepts/budget-conditioned inference|budget-conditioned inference]]（1）
 - [[Concepts/byte-level language modeling|byte-level language modeling]]（1）
 - [[Concepts/cached audio keys and values|cached audio keys and values]]（1）
+- [[Concepts/calibrated perplexity|calibrated perplexity]]（1）
+- [[Concepts/candidate set training|candidate set training]]（1）
 - [[Concepts/canonical operator learning|canonical operator learning]]（1）
 - [[Concepts/capacitated vehicle routing problem (CVRP)|capacitated vehicle routing problem (CVRP)]]（1）
 - [[Concepts/carry loop|carry loop]]（1）
+- [[Concepts/carry perturbation|carry perturbation]]（1）
 - [[Concepts/carry-last rule|carry-last rule]]（1）
 - [[Concepts/causal intervention|causal intervention]]（1）
 - [[Concepts/causal latent workspace|causal latent workspace]]（1）
 - [[Concepts/causal path necessity|causal path necessity]]（1）
+- [[Concepts/channel state information (CSI)|channel state information (CSI)]]（1）
+- [[Concepts/chordal halting residual|chordal halting residual]]（1）
 - [[Concepts/class-token recurrence|class-token recurrence]]（1）
 - [[Concepts/coarse-to-fine optical flow|coarse-to-fine optical flow]]（1）
+- [[Concepts/coarse-to-fine resolution schedule|coarse-to-fine resolution schedule]]（1）
+- [[Concepts/cold attention|cold attention]]（1）
 - [[Concepts/commit surface|commit surface]]（1）
 - [[Concepts/common-contrast energy decomposition|common-contrast energy decomposition]]（1）
 - [[Concepts/compact NMT model|compact NMT model]]（1）
 - [[Concepts/complexity-controlled evaluation|complexity-controlled evaluation]]（1）
-- [[Concepts/compositional generalization|compositional generalization]]（1）
+- [[Concepts/compositional generalization|compositional generalization]]（2）
 - [[Concepts/compositional ignition|compositional ignition]]（1）
 - [[Concepts/compositional table lookup|compositional table lookup]]（1）
 - [[Concepts/computational depth|computational depth]]（1）
 - [[Concepts/computational status (live–consumed ／ fresh–aged)|computational status (live–consumed / fresh–aged)]]（1）
+- [[Concepts/compute multiplier|compute multiplier]]（1）
+- [[Concepts/compute-matched training|compute-matched training]]（1）
+- [[Concepts/compute-optimal scaling|compute-optimal scaling]]（1）
 - [[Concepts/compute-optimal scaling law|compute-optimal scaling law]]（1）
 - [[Concepts/compute-privileged teacher|compute-privileged teacher]]（1）
 - [[Concepts/consistency-based stopper|consistency-based stopper]]（1）
 - [[Concepts/constraint satisfaction|constraint satisfaction]]（1）
 - [[Concepts/content-addressed slot read|content-addressed slot read]]（1）
 - [[Concepts/continuous control|continuous control]]（1）
+- [[Concepts/continuous coordinate regression|continuous coordinate regression]]（1）
+- [[Concepts/continuous feedback pathway|continuous feedback pathway]]（1）
+- [[Concepts/contraction mapping|contraction mapping]]（1）
+- [[Concepts/contractive residual dynamics|contractive residual dynamics]]（1）
+- [[Concepts/convection-diffusion-reaction systems|convection-diffusion-reaction systems]]（1）
 - [[Concepts/convergence-time scaling τ(n,i)|convergence-time scaling τ(n,i)]]（1）
 - [[Concepts/convex half-plane region decoder|convex half-plane region decoder]]（1）
 - [[Concepts/convex upsampling|convex upsampling]]（1）
 - [[Concepts/convolutional GRU update operator|convolutional GRU update operator]]（1）
 - [[Concepts/convolutional temporal tokenizer|convolutional temporal tokenizer]]（1）
+- [[Concepts/copy ceiling|copy ceiling]]（1）
 - [[Concepts/copy gate|copy gate]]（1）
+- [[Concepts/copy-controlled clamp|copy-controlled clamp]]（1）
 - [[Concepts/coupled fixed-point iteration|coupled fixed-point iteration]]（1）
 - [[Concepts/credit assignment|credit assignment]]（1）
 - [[Concepts/cross-attention|cross-attention]]（1）
+- [[Concepts/cross-attention channel-query resampling|cross-attention channel-query resampling]]（1）
+- [[Concepts/cross-injection|cross-injection]]（1）
 - [[Concepts/cross-layer parameter sharing|cross-layer parameter sharing]]（1）
+- [[Concepts/cross-loop KV reuse|cross-loop KV reuse]]（1）
+- [[Concepts/cross-loop mean and contrast codes|cross-loop mean and contrast codes]]（1）
+- [[Concepts/cross-loop query handoff|cross-loop query handoff]]（1）
 - [[Concepts/cross-loop route replay|cross-loop route replay]]（1）
+- [[Concepts/cross-pass depth memory|cross-pass depth memory]]（1）
 - [[Concepts/cross-resolution token projection|cross-resolution token projection]]（1）
-- [[Concepts/cross-token recurrence|cross-token recurrence]]（1）
+- [[Concepts/cross-token latent feedback|cross-token latent feedback]]（1）
+- [[Concepts/cross-token latent recurrence|cross-token latent recurrence]]（1）
+- [[Concepts/cross-token recurrence|cross-token recurrence]]（2）
+- [[Concepts/damped Euler update|damped Euler update]]（1）
 - [[Concepts/damped Picard iteration|damped Picard iteration]]（1）
 - [[Concepts/damped fixed-point iteration|damped fixed-point iteration]]（1）
+- [[Concepts/damped fixed-point update|damped fixed-point update]]（1）
+- [[Concepts/damped iteration blending|damped iteration blending]]（1）
+- [[Concepts/data consistency|data consistency]]（1）
+- [[Concepts/data multiplier|data multiplier]]（1）
 - [[Concepts/data-constrained multi-epoch training|data-constrained multi-epoch training]]（1）
+- [[Concepts/data-constrained scaling law|data-constrained scaling law]]（1）
+- [[Concepts/decaying low-pass guidance|decaying low-pass guidance]]（1）
 - [[Concepts/decision model|decision model]]（1）
 - [[Concepts/deduction lattice|deduction lattice]]（1）
 - [[Concepts/deep equilibrium models|deep equilibrium models]]（3）
 - [[Concepts/deep equilibrium reasoning (EqR)|deep equilibrium reasoning (EqR)]]（1）
-- [[Concepts/deep supervision|deep supervision]]（5）
+- [[Concepts/deep prefix cache|deep prefix cache]]（1）
+- [[Concepts/deep supervision|deep supervision]]（6）
+- [[Concepts/deepest-plane cache|deepest-plane cache]]（1）
 - [[Concepts/deeply-recursive convolutional network|deeply-recursive convolutional network]]（1）
 - [[Concepts/delayed recall|delayed recall]]（1）
 - [[Concepts/delta objective|delta objective]]（1）
 - [[Concepts/denoising curriculum|denoising curriculum]]（1）
 - [[Concepts/dense per-loop cross-entropy|dense per-loop cross-entropy]]（1）
 - [[Concepts/dense verifiable rewards|dense verifiable rewards]]（1）
+- [[Concepts/depth ODE|depth ODE]]（1）
+- [[Concepts/depth curve|depth curve]]（1）
 - [[Concepts/depth elasticity|depth elasticity]]（1）
 - [[Concepts/depth extrapolation|depth extrapolation]]（1）
+- [[Concepts/depth growth|depth growth]]（1）
+- [[Concepts/depth growth (LIDAS)|depth growth (LIDAS)]]（1）
 - [[Concepts/depth lower bound|depth lower bound]]（1）
+- [[Concepts/depth reuse|depth reuse]]（1）
 - [[Concepts/depth specialization|depth specialization]]（1）
 - [[Concepts/depth truncation|depth truncation]]（1）
+- [[Concepts/depth-causal conditioning|depth-causal conditioning]]（1）
 - [[Concepts/depth-conditioned recurrence|depth-conditioned recurrence]]（1）
+- [[Concepts/depth-memory view|depth-memory view]]（1）
 - [[Concepts/depth-programmed experts|depth-programmed experts]]（1）
 - [[Concepts/depth-recurrent language model|depth-recurrent language model]]（2）
+- [[Concepts/depth-recurrent language models|depth-recurrent language models]]（1）
+- [[Concepts/depth-routing gate|depth-routing gate]]（1）
+- [[Concepts/depth-specific LoRA|depth-specific LoRA]]（1）
 - [[Concepts/depth-wise LoRA|depth-wise LoRA]]（1）
 - [[Concepts/depth-wise recurrent parameter sharing|depth-wise recurrent parameter sharing]]（1）
+- [[Concepts/detail-aware loop allocation|detail-aware loop allocation]]（1）
+- [[Concepts/diagonal Fisher|diagonal Fisher]]（1）
 - [[Concepts/difficulty clock|difficulty clock]]（1）
 - [[Concepts/diffusion Transformer|diffusion Transformer]]（1）
 - [[Concepts/diffusion forcing|diffusion forcing]]（1）
+- [[Concepts/diffusion language model|diffusion language model]]（1）
 - [[Concepts/diffusion models|diffusion models]]（1）
+- [[Concepts/directed permutation traversal|directed permutation traversal]]（1）
 - [[Concepts/distributional permutation equivariance|distributional permutation equivariance]]（1）
 - [[Concepts/document parsing VLM|document parsing VLM]]（1）
+- [[Concepts/downward residual connections|downward residual connections]]（1）
 - [[Concepts/dynamic depth|dynamic depth]]（1）
+- [[Concepts/dynamic layer ordering|dynamic layer ordering]]（1）
 - [[Concepts/dynamic weighted accumulation|dynamic weighted accumulation]]（1）
 - [[Concepts/earliest qualifying depth|earliest qualifying depth]]（1）
 - [[Concepts/early depth decision|early depth decision]]（1）
 - [[Concepts/early-exit gate|early-exit gate]]（1）
 - [[Concepts/easy-to-hard generalization|easy-to-hard generalization]]（1）
+- [[Concepts/economic order quantity admission|economic order quantity admission]]（1）
+- [[Concepts/edge AI accelerator|edge AI accelerator]]（1）
+- [[Concepts/edge gating|edge gating]]（1）
 - [[Concepts/edge heatmap|edge heatmap]]（1）
 - [[Concepts/edge-biased attention|edge-biased attention]]（1）
-- [[Concepts/effective computational depth|effective computational depth]]（1）
-- [[Concepts/effective depth|effective depth]]（2）
+- [[Concepts/effective capacity|effective capacity]]（1）
+- [[Concepts/effective computational depth|effective computational depth]]（2）
+- [[Concepts/effective depth|effective depth]]（3）
+- [[Concepts/effective parameters|effective parameters]]（1）
 - [[Concepts/effective source|effective source]]（1）
 - [[Concepts/elastic depth|elastic depth]]（1）
+- [[Concepts/elastic drafting|elastic drafting]]（1）
+- [[Concepts/elastic self-distillation|elastic self-distillation]]（1）
 - [[Concepts/elastic-depth inference|elastic-depth inference]]（1）
 - [[Concepts/elite-set stability|elite-set stability]]（1）
+- [[Concepts/embedded edge inference|embedded edge inference]]（1）
+- [[Concepts/embodied world modeling|embodied world modeling]]（1）
 - [[Concepts/empirical measure|empirical measure]]（1）
 - [[Concepts/empirical tangent kernel|empirical tangent kernel]]（1）
 - [[Concepts/encoder-decoder Transformer|encoder-decoder Transformer]]（1）
+- [[Concepts/endpoint Jacobian spectrum|endpoint Jacobian spectrum]]（1）
+- [[Concepts/energy per correct answer|energy per correct answer]]（1）
 - [[Concepts/energy-based training without labels|energy-based training without labels]]（1）
 - [[Concepts/ensemble distillation|ensemble distillation]]（1）
+- [[Concepts/entity-subspace patching|entity-subspace patching]]（1）
 - [[Concepts/entropy-based confidence routing|entropy-based confidence routing]]（1）
+- [[Concepts/entropy-guided ACT|entropy-guided ACT]]（1）
+- [[Concepts/equal-FLOPs comparison|equal-FLOPs comparison]]（1）
 - [[Concepts/equation recast|equation recast]]（1）
 - [[Concepts/equilibrium models|equilibrium models]]（1）
 - [[Concepts/error propagation bound|error propagation bound]]（1）
+- [[Concepts/escape rate|escape rate]]（1）
 - [[Concepts/estimator scaling|estimator scaling]]（1）
 - [[Concepts/event-driven RSNN|event-driven RSNN]]（1）
-- [[Concepts/exit gate|exit gate]]（2）
+- [[Concepts/exact decoding|exact decoding]]（1）
+- [[Concepts/executed depth|executed depth]]（1）
+- [[Concepts/exit gate|exit gate]]（3）
+- [[Concepts/expected cross-entropy|expected cross-entropy]]（1）
+- [[Concepts/expected-depth penalty|expected-depth penalty]]（1）
 - [[Concepts/explicit TTF (eTTF)|explicit TTF (eTTF)]]（1）
-- [[Concepts/exponential moving average|exponential moving average]]（1）
+- [[Concepts/explicit bond graph|explicit bond graph]]（1）
+- [[Concepts/exponential moving average|exponential moving average]]（2）
 - [[Concepts/exponential temporal decay|exponential temporal decay]]（1）
+- [[Concepts/exponential tilt|exponential tilt]]（1）
 - [[Concepts/extended recurrence|extended recurrence]]（1）
+- [[Concepts/extended training gain|extended training gain]]（1）
 - [[Concepts/fMRI decoding|fMRI decoding]]（1）
 - [[Concepts/fMRI encoding|fMRI encoding]]（1）
 - [[Concepts/factor graph vs peer graph|factor graph vs peer graph]]（1）
 - [[Concepts/factorized embedding parameterization|factorized embedding parameterization]]（1）
 - [[Concepts/fast Lyapunov indicator|fast Lyapunov indicator]]（1）
 - [[Concepts/fast weight|fast weight]]（1）
+- [[Concepts/feature distillation|feature distillation]]（1）
 - [[Concepts/feedback connections|feedback connections]]（1）
 - [[Concepts/few-shot learning|few-shot learning]]（1）
+- [[Concepts/filler tokens|filler tokens]]（1）
 - [[Concepts/finishing steps|finishing steps]]（1）
+- [[Concepts/finite mixture model|finite mixture model]]（1）
 - [[Concepts/finite precision|finite precision]]（1）
 - [[Concepts/finite-horizon perturbation growth|finite-horizon perturbation growth]]（1）
 - [[Concepts/finite-step failure|finite-step failure]]（1）
-- [[Concepts/fixed point|fixed point]]（2）
+- [[Concepts/fixed point|fixed point]]（3）
 - [[Concepts/fixed point property|fixed point property]]（1）
 - [[Concepts/fixed points|fixed points]]（1）
 - [[Concepts/fixed-depth frontier|fixed-depth frontier]]（1）
 - [[Concepts/fixed-first training|fixed-first training]]（1）
 - [[Concepts/fixed-point convergence|fixed-point convergence]]（2）
 - [[Concepts/fixed-point curve|fixed-point curve]]（1）
+- [[Concepts/fixed-point decoding|fixed-point decoding]]（1）
+- [[Concepts/fixed-point distillation|fixed-point distillation]]（1）
 - [[Concepts/fixed-point equation|fixed-point equation]]（2）
+- [[Concepts/fixed-point equilibrium|fixed-point equilibrium]]（1）
 - [[Concepts/fixed-point equilibrium equation|fixed-point equilibrium equation]]（1）
 - [[Concepts/fixed-point residual penalty|fixed-point residual penalty]]（1）
 - [[Concepts/fixed-point self-consistency|fixed-point self-consistency]]（1）
 - [[Concepts/fixed-point solving|fixed-point solving]]（1）
-- [[Concepts/flow matching|flow matching]]（1）
+- [[Concepts/fixed-size memory|fixed-size memory]]（1）
+- [[Concepts/flow matching|flow matching]]（3）
 - [[Concepts/fractal basins|fractal basins]]（1）
+- [[Concepts/fractal dimension|fractal dimension]]（1）
+- [[Concepts/frame-wise supervision|frame-wise supervision]]（1）
 - [[Concepts/free pause token|free pause token]]（1）
 - [[Concepts/frozen DINOv3 ／ dino.txt features|frozen DINOv3 / dino.txt features]]（1）
+- [[Concepts/frozen-MoE retrofitting|frozen-MoE retrofitting]]（1）
 - [[Concepts/frozen-feature transfer|frozen-feature transfer]]（1）
+- [[Concepts/full-sequence refinement|full-sequence refinement]]（1）
 - [[Concepts/function-preserving rank-one repair|function-preserving rank-one repair]]（1）
+- [[Concepts/function-vector heads|function-vector heads]]（1）
+- [[Concepts/functional specialization|functional specialization]]（1）
+- [[Concepts/gated RMS-rescaled feedback|gated RMS-rescaled feedback]]（1）
 - [[Concepts/gated addition|gated addition]]（1）
+- [[Concepts/gated fusion|gated fusion]]（1）
 - [[Concepts/gated prefix accumulation|gated prefix accumulation]]（1）
+- [[Concepts/gated residual writes|gated residual writes]]（1）
 - [[Concepts/gated target memory|gated target memory]]（1）
 - [[Concepts/gauge equivariance|gauge equivariance]]（1）
 - [[Concepts/genomic tokenization|genomic tokenization]]（1）
+- [[Concepts/geodesic input injection|geodesic input injection]]（1）
 - [[Concepts/geometric attention|geometric attention]]（1）
+- [[Concepts/geometric decay prior|geometric decay prior]]（1）
 - [[Concepts/geometric halting distribution|geometric halting distribution]]（1）
 - [[Concepts/geometry canonicalization|geometry canonicalization]]（1）
+- [[Concepts/global Lipschitz continuity|global Lipschitz continuity]]（1）
+- [[Concepts/global best-first forest allocation|global best-first forest allocation]]（1）
 - [[Concepts/global workspace|global workspace]]（1）
 - [[Concepts/gradient dominance|gradient dominance]]（1）
 - [[Concepts/gradient flow|gradient flow]]（1）
 - [[Concepts/gradient pursuit|gradient pursuit]]（1）
 - [[Concepts/graph attention head|graph attention head]]（1）
 - [[Concepts/graph-based embedding smoothing|graph-based embedding smoothing]]（1）
-- [[Concepts/halting head|halting head]]（2）
+- [[Concepts/group-sequential processing|group-sequential processing]]（1）
+- [[Concepts/halting head|halting head]]（3）
 - [[Concepts/hidden channels|hidden channels]]（1）
+- [[Concepts/hidden state recycling|hidden state recycling]]（1）
+- [[Concepts/hidden-state check|hidden-state check]]（1）
 - [[Concepts/hidden-state drift|hidden-state drift]]（1）
 - [[Concepts/hidden-state transfer|hidden-state transfer]]（1）
 - [[Concepts/hierarchical VAE|hierarchical VAE]]（1）
+- [[Concepts/higher-order pair state|higher-order pair state]]（1）
 - [[Concepts/homotopy continuation|homotopy continuation]]（1）
 - [[Concepts/hyper-directions of scale|hyper-directions of scale]]（1）
 - [[Concepts/hypothesis injection|hypothesis injection]]（1）
@@ -1305,124 +1895,237 @@
 - [[Concepts/implicit-depth network|implicit-depth network]]（1）
 - [[Concepts/importance mask|importance mask]]（1）
 - [[Concepts/in-context diversity prior|in-context diversity prior]]（1）
-- [[Concepts/in-context learning|in-context learning]]（4）
+- [[Concepts/in-context learning|in-context learning]]（5）
+- [[Concepts/in-row proposals|in-row proposals]]（1）
+- [[Concepts/in-weights learning|in-weights learning]]（1）
+- [[Concepts/incremental reconstruction|incremental reconstruction]]（1）
+- [[Concepts/induction heads|induction heads]]（1）
 - [[Concepts/inflationary fixed-point logic|inflationary fixed-point logic]]（1）
-- [[Concepts/input injection|input injection]]（3）
+- [[Concepts/input injection|input injection]]（6）
 - [[Concepts/input re-injection|input re-injection]]（1）
 - [[Concepts/input-conditioned shared Transformer core|input-conditioned shared Transformer core]]（1）
 - [[Concepts/input-map alignment|input-map alignment]]（1）
 - [[Concepts/input-mixing scalar|input-mixing scalar]]（1）
+- [[Concepts/intelligence per iteration|intelligence per iteration]]（1）
 - [[Concepts/interface-constituted commit|interface-constituted commit]]（1）
+- [[Concepts/interleaved parallel training|interleaved parallel training]]（1）
 - [[Concepts/intermediate supervision|intermediate supervision]]（1）
+- [[Concepts/intuition potential|intuition potential]]（1）
 - [[Concepts/invariant measure|invariant measure]]（1）
 - [[Concepts/isoFLOPs ／ isoPARAMS regimes|isoFLOPs / isoPARAMS regimes]]（1）
-- [[Concepts/iterative refinement|iterative refinement]]（2）
+- [[Concepts/item-level adaptive recursion|item-level adaptive recursion]]（1）
+- [[Concepts/iterative refinement|iterative refinement]]（4）
+- [[Concepts/iterative stereo matching|iterative stereo matching]]（1）
+- [[Concepts/joint supervision|joint supervision]]（1）
 - [[Concepts/keep ratio|keep ratio]]（1）
-- [[Concepts/knowledge distillation|knowledge distillation]]（1）
+- [[Concepts/key-value projection sharing|key-value projection sharing]]（1）
+- [[Concepts/key-value structure|key-value structure]]（1）
+- [[Concepts/knowledge distillation|knowledge distillation]]（4）
 - [[Concepts/label smoothing|label smoothing]]（1）
 - [[Concepts/last-loop KV caching|last-loop KV caching]]（1）
+- [[Concepts/last-round KV caching|last-round KV caching]]（1）
+- [[Concepts/late alignment|late alignment]]（1）
+- [[Concepts/latent MoE|latent MoE]]（1）
+- [[Concepts/latent depth recursion|latent depth recursion]]（1）
+- [[Concepts/latent feedback|latent feedback]]（1）
+- [[Concepts/latent feedback Transformer|latent feedback Transformer]]（2）
+- [[Concepts/latent intermediate value|latent intermediate value]]（1）
 - [[Concepts/latent overthinking|latent overthinking]]（1）
-- [[Concepts/latent reasoning|latent reasoning]]（4）
+- [[Concepts/latent reasoning|latent reasoning]]（6）
 - [[Concepts/latent reasoning state|latent reasoning state]]（1）
+- [[Concepts/latent recurrent transformer|latent recurrent transformer]]（1）
 - [[Concepts/latent recursion|latent recursion]]（1）
+- [[Concepts/latent state refinement|latent state refinement]]（1）
+- [[Concepts/latent states|latent states]]（1）
 - [[Concepts/latent thought token|latent thought token]]（1）
+- [[Concepts/latent trajectory|latent trajectory]]（1）
 - [[Concepts/latent visual reasoning|latent visual reasoning]]（1）
+- [[Concepts/latent width scaling|latent width scaling]]（1）
 - [[Concepts/latent-space reasoning|latent-space reasoning]]（2）
 - [[Concepts/lateral connectome|lateral connectome]]（1）
+- [[Concepts/layer folding|layer folding]]（1）
+- [[Concepts/layer looping|layer looping]]（1）
 - [[Concepts/layer skipping and repeating|layer skipping and repeating]]（1）
+- [[Concepts/layer-wise looping|layer-wise looping]]（1）
 - [[Concepts/leaky integrate-and-fire|leaky integrate-and-fire]]（1）
 - [[Concepts/learned depth prior|learned depth prior]]（1）
-- [[Concepts/length generalization|length generalization]]（1）
+- [[Concepts/learned halting|learned halting]]（1）
+- [[Concepts/learned scalar gate|learned scalar gate]]（1）
+- [[Concepts/left-right consistency|left-right consistency]]（1）
+- [[Concepts/length generalization|length generalization]]（5）
 - [[Concepts/length-controlled reasoning RL|length-controlled reasoning RL]]（1）
+- [[Concepts/lifted parallel training|lifted parallel training]]（1）
 - [[Concepts/linear CKA|linear CKA]]（1）
+- [[Concepts/linear attention absorption|linear attention absorption]]（1）
 - [[Concepts/linear computation frontier|linear computation frontier]]（1）
 - [[Concepts/linear input-injection adapter|linear input-injection adapter]]（1）
 - [[Concepts/linear probe|linear probe]]（1）
+- [[Concepts/linear probe selectivity|linear probe selectivity]]（1）
 - [[Concepts/linear representation probing|linear representation probing]]（1）
 - [[Concepts/linear self-attention|linear self-attention]]（1）
+- [[Concepts/load balancing|load balancing]]（1）
 - [[Concepts/local quadratic model|local quadratic model]]（1）
 - [[Concepts/logical extrapolation|logical extrapolation]]（1）
+- [[Concepts/logit lens|logit lens]]（1）
+- [[Concepts/logit margin|logit margin]]（1）
+- [[Concepts/loop KV|loop KV]]（1）
+- [[Concepts/loop forcing|loop forcing]]（1）
+- [[Concepts/loop guidance|loop guidance]]（1）
 - [[Concepts/loop intervention|loop intervention]]（1）
+- [[Concepts/loop-aware key|loop-aware key]]（1）
+- [[Concepts/loop-boundary normalisation|loop-boundary normalisation]]（1）
+- [[Concepts/loop-index embedding|loop-index embedding]]（1）
+- [[Concepts/loop-only RL|loop-only RL]]（1）
 - [[Concepts/looped ／ recurrent-depth transformers|looped / recurrent-depth transformers]]（1）
-- [[Concepts/looped Transformer|looped Transformer]]（6）
+- [[Concepts/looped Transformer|looped Transformer]]（12）
+- [[Concepts/looped cross-attention decoder|looped cross-attention decoder]]（1）
+- [[Concepts/looped decision model|looped decision model]]（1）
+- [[Concepts/looped diffusion|looped diffusion]]（1）
+- [[Concepts/looped diffusion transformer|looped diffusion transformer]]（1）
 - [[Concepts/looped estimation|looped estimation]]（1）
-- [[Concepts/looped language model|looped language model]]（1）
-- [[Concepts/looped language models|looped language models]]（3）
-- [[Concepts/looped models|looped models]]（2）
+- [[Concepts/looped hybrid architecture|looped hybrid architecture]]（1）
+- [[Concepts/looped language model|looped language model]]（7）
+- [[Concepts/looped language models|looped language models]]（13）
+- [[Concepts/looped latent reasoning|looped latent reasoning]]（1）
+- [[Concepts/looped models|looped models]]（4）
 - [[Concepts/looped policy|looped policy]]（1）
 - [[Concepts/looped reasoning|looped reasoning]]（1）
-- [[Concepts/looped transformer|looped transformer]]（9）
+- [[Concepts/looped reasoning models|looped reasoning models]]（1）
+- [[Concepts/looped refiner|looped refiner]]（1）
+- [[Concepts/looped transformer|looped transformer]]（20）
+- [[Concepts/looped transformers|looped transformers]]（4）
+- [[Concepts/lost gradient|lost gradient]]（1）
+- [[Concepts/low-rank correction|low-rank correction]]（1）
+- [[Concepts/low-rank source maps|low-rank source maps]]（1）
+- [[Concepts/mLSTM|mLSTM]]（1）
+- [[Concepts/macro-parallel verification|macro-parallel verification]]（1）
+- [[Concepts/mask-guided attention bias|mask-guided attention bias]]（1）
+- [[Concepts/masked protein language model|masked protein language model]]（1）
 - [[Concepts/mass-concentration factorization|mass-concentration factorization]]（1）
+- [[Concepts/matched-time comparison|matched-time comparison]]（1）
 - [[Concepts/mechanistic interpretability|mechanistic interpretability]]（2）
+- [[Concepts/memory-based steering|memory-based steering]]（1）
 - [[Concepts/microscaling (MX) formats|microscaling (MX) formats]]（1）
+- [[Concepts/middle-block looping|middle-block looping]]（1）
+- [[Concepts/minimal-pair probing|minimal-pair probing]]（1）
 - [[Concepts/minimax rate|minimax rate]]（1）
 - [[Concepts/mixed group convolution|mixed group convolution]]（1）
 - [[Concepts/mixed-depth training|mixed-depth training]]（1）
 - [[Concepts/mixed-mode RLHF|mixed-mode RLHF]]（1）
-- [[Concepts/mixture-of-experts|mixture-of-experts]]（1）
+- [[Concepts/mixture loss|mixture loss]]（1）
+- [[Concepts/mixture-of-experts|mixture-of-experts]]（2）
+- [[Concepts/mmWave beam prediction|mmWave beam prediction]]（1）
+- [[Concepts/mobile NPU|mobile NPU]]（1）
 - [[Concepts/modal µ-calculus|modal µ-calculus]]（1）
 - [[Concepts/model growth|model growth]]（1）
+- [[Concepts/model-loop vs layer-loop|model-loop vs layer-loop]]（1）
 - [[Concepts/modeled structural FLOPs|modeled structural FLOPs]]（1）
 - [[Concepts/monDEQ|monDEQ]]（1）
 - [[Concepts/monotone operator|monotone operator]]（1）
 - [[Concepts/morphospace|morphospace]]（1）
+- [[Concepts/multi-answer Sudoku|multi-answer Sudoku]]（1）
 - [[Concepts/multi-attractor dynamics|multi-attractor dynamics]]（1）
-- [[Concepts/multi-token prediction|multi-token prediction]]（1）
+- [[Concepts/multi-depth SFT|multi-depth SFT]]（1）
+- [[Concepts/multi-depth distillation|multi-depth distillation]]（1）
+- [[Concepts/multi-depth masked pretraining|multi-depth masked pretraining]]（1）
+- [[Concepts/multi-depth speculation|multi-depth speculation]]（1）
+- [[Concepts/multi-hop reasoning|multi-hop reasoning]]（1）
+- [[Concepts/multi-pass parallel training approximation|multi-pass parallel training approximation]]（1）
+- [[Concepts/multi-pass training|multi-pass training]]（1）
+- [[Concepts/multi-timescale state|multi-timescale state]]（1）
+- [[Concepts/multi-token prediction|multi-token prediction]]（3）
+- [[Concepts/multi-token prediction (MTP)|multi-token prediction (MTP)]]（1）
+- [[Concepts/multi-view 3D reconstruction|multi-view 3D reconstruction]]（1）
+- [[Concepts/multi-view geometry transformer|multi-view geometry transformer]]（1）
+- [[Concepts/multimodal pretraining|multimodal pretraining]]（1）
+- [[Concepts/multitask clinical NLP|multitask clinical NLP]]（1）
 - [[Concepts/n-RASP-L|n-RASP-L]]（1）
+- [[Concepts/nGPT|nGPT]]（2）
 - [[Concepts/natural-direction gain|natural-direction gain]]（1）
 - [[Concepts/neural algorithmic reasoning|neural algorithmic reasoning]]（1）
-- [[Concepts/neural operator|neural operator]]（2）
+- [[Concepts/neural operator|neural operator]]（3）
+- [[Concepts/next-token NLL|next-token NLL]]（1）
+- [[Concepts/next-token loss|next-token loss]]（1）
 - [[Concepts/noise injection robustness|noise injection robustness]]（1）
+- [[Concepts/non-nested success sets|non-nested success sets]]（1）
 - [[Concepts/non-normal dynamics|non-normal dynamics]]（1）
 - [[Concepts/non-shared predictive variation|non-shared predictive variation]]（1）
 - [[Concepts/noncentral chi-square|noncentral chi-square]]（1）
 - [[Concepts/nonlinear Perron-Frobenius theory|nonlinear Perron-Frobenius theory]]（1）
 - [[Concepts/norm penalty|norm penalty]]（1）
+- [[Concepts/normalized beamforming gain|normalized beamforming gain]]（1）
 - [[Concepts/normalized depth coordinate|normalized depth coordinate]]（1）
 - [[Concepts/null-space learning|null-space learning]]（1）
 - [[Concepts/object-centric learning|object-centric learning]]（1）
 - [[Concepts/observe-update-influence topology|observe-update-influence topology]]（1）
+- [[Concepts/on-policy distillation|on-policy distillation]]（1）
 - [[Concepts/one-loop tax|one-loop tax]]（1）
 - [[Concepts/one-sided reconstruction anchor|one-sided reconstruction anchor]]（1）
 - [[Concepts/one-step gradient|one-step gradient]]（1）
 - [[Concepts/one-stream tracking|one-stream tracking]]（1）
 - [[Concepts/online halting|online halting]]（1）
-- [[Concepts/operator splitting|operator splitting]]（1）
+- [[Concepts/online pressure estimation|online pressure estimation]]（1）
+- [[Concepts/operand access|operand access]]（1）
+- [[Concepts/operation swap (share swap)|operation swap (share swap)]]（1）
+- [[Concepts/operator splitting|operator splitting]]（2）
 - [[Concepts/operator-first curriculum|operator-first curriculum]]（1）
+- [[Concepts/optical flow|optical flow]]（1）
+- [[Concepts/oracle coverage|oracle coverage]]（1）
 - [[Concepts/oracle-distilled halting|oracle-distilled halting]]（1）
+- [[Concepts/order-alternating recurrence|order-alternating recurrence]]（1）
 - [[Concepts/orthogonal input injection|orthogonal input injection]]（1）
 - [[Concepts/orthogonal representations|orthogonal representations]]（1）
 - [[Concepts/oscillation seminorm|oscillation seminorm]]（1）
 - [[Concepts/out-of-distribution robustness|out-of-distribution robustness]]（1）
 - [[Concepts/oversmoothing|oversmoothing]]（1）
 - [[Concepts/overthinking|overthinking]]（1）
+- [[Concepts/parallel drafting|parallel drafting]]（1）
 - [[Concepts/parallel multi-refinement training|parallel multi-refinement training]]（1）
 - [[Concepts/parallel scan state-space model|parallel scan state-space model]]（1）
 - [[Concepts/parallel tempering|parallel tempering]]（1）
 - [[Concepts/parameter budget|parameter budget]]（1）
 - [[Concepts/parameter efficiency|parameter efficiency]]（2）
-- [[Concepts/parameter sharing|parameter sharing]]（3）
+- [[Concepts/parameter sharing|parameter sharing]]（5）
 - [[Concepts/parameter sharing across layers|parameter sharing across layers]]（2）
 - [[Concepts/parameter-efficient tracking|parameter-efficient tracking]]（1）
+- [[Concepts/parameter-shared recurrent Transformer|parameter-shared recurrent Transformer]]（1）
+- [[Concepts/partial recurrent core|partial recurrent core]]（1）
 - [[Concepts/participation ratio|participation ratio]]（1）
+- [[Concepts/pass-indexed LoRA|pass-indexed LoRA]]（1）
 - [[Concepts/path independence|path independence]]（1）
+- [[Concepts/path-only ShortConv verification|path-only ShortConv verification]]（1）
 - [[Concepts/pathwise curvature decomposition|pathwise curvature decomposition]]（1）
+- [[Concepts/per-step loss|per-step loss]]（1）
+- [[Concepts/per-token efficiency|per-token efficiency]]（1）
+- [[Concepts/per-token gate|per-token gate]]（1）
 - [[Concepts/persistent Gaussian perturbation|persistent Gaussian perturbation]]（1）
 - [[Concepts/persistent hidden state|persistent hidden state]]（1）
+- [[Concepts/persistent latent carry|persistent latent carry]]（1）
+- [[Concepts/perturb-and-reselect|perturb-and-reselect]]（1）
 - [[Concepts/phasing|phasing]]（1）
 - [[Concepts/phenotypic variation|phenotypic variation]]（1）
+- [[Concepts/pipelined correction|pipelined correction]]（1）
+- [[Concepts/pipelined self-speculative decoding|pipelined self-speculative decoding]]（1）
 - [[Concepts/pointer head|pointer head]]（1）
+- [[Concepts/pointmap generation|pointmap generation]]（1）
 - [[Concepts/pondering steps|pondering steps]]（1）
 - [[Concepts/positional embedding|positional embedding]]（1）
+- [[Concepts/positional encoding|positional encoding]]（1）
 - [[Concepts/positive concave mappings|positive concave mappings]]（1）
 - [[Concepts/post-hoc pruning|post-hoc pruning]]（1）
 - [[Concepts/post-training quantization|post-training quantization]]（1）
 - [[Concepts/post-training quantization (PTQ)|post-training quantization (PTQ)]]（1）
+- [[Concepts/post-training upcycling|post-training upcycling]]（1）
 - [[Concepts/pre-norm residual recurrence|pre-norm residual recurrence]]（1）
 - [[Concepts/preconditioned gradient descent|preconditioned gradient descent]]（1）
 - [[Concepts/prediction margin decomposition|prediction margin decomposition]]（1）
+- [[Concepts/predictor-corrector|predictor-corrector]]（1）
+- [[Concepts/preference write-back|preference write-back]]（1）
 - [[Concepts/prefill latency|prefill latency]]（1）
+- [[Concepts/prefiller-decoder consistency|prefiller-decoder consistency]]（1）
+- [[Concepts/prefix self-distillation|prefix self-distillation]]（1）
 - [[Concepts/prefix sum|prefix sum]]（1）
+- [[Concepts/prefix-middle-coda topology|prefix-middle-coda topology]]（1）
 - [[Concepts/prelude-core-coda|prelude-core-coda]]（1）
 - [[Concepts/prelude-core-coda architecture|prelude-core-coda architecture]]（1）
 - [[Concepts/prelude-core-coda sandwich|prelude-core-coda sandwich]]（1）
@@ -1430,13 +2133,16 @@
 - [[Concepts/premature flood|premature flood]]（1）
 - [[Concepts/probabilistic test-time scaling|probabilistic test-time scaling]]（1）
 - [[Concepts/probability flow integration|probability flow integration]]（1）
+- [[Concepts/probability simplex|probability simplex]]（1）
 - [[Concepts/process reward rubric|process reward rubric]]（1）
 - [[Concepts/product of simplices|product of simplices]]（1）
 - [[Concepts/program-of-layers|program-of-layers]]（1）
 - [[Concepts/progressive loss|progressive loss]]（1）
 - [[Concepts/progressive resolution inference|progressive resolution inference]]（1）
 - [[Concepts/projected gradient descent|projected gradient descent]]（1）
+- [[Concepts/prompt lookup decoding|prompt lookup decoding]]（1）
 - [[Concepts/proper scoring rule|proper scoring rule]]（1）
+- [[Concepts/proximal target|proximal target]]（1）
 - [[Concepts/prune-then-loop retrofit|prune-then-loop retrofit]]（1）
 - [[Concepts/push and room|push and room]]（1）
 - [[Concepts/quantile transport|quantile transport]]（1）
@@ -1444,17 +2150,29 @@
 - [[Concepts/quantization-induced trajectory drift|quantization-induced trajectory drift]]（1）
 - [[Concepts/quotient dynamics|quotient dynamics]]（1）
 - [[Concepts/random-loop LoRA safety training|random-loop LoRA safety training]]（1）
+- [[Concepts/rate jitter|rate jitter]]（1）
 - [[Concepts/re-read loop|re-read loop]]（1）
+- [[Concepts/read-out feedback|read-out feedback]]（1）
+- [[Concepts/readable bits|readable bits]]（1）
 - [[Concepts/readout blind spot|readout blind spot]]（1）
 - [[Concepts/readout calibration drift|readout calibration drift]]（1）
+- [[Concepts/readout collapse|readout collapse]]（1）
 - [[Concepts/readout-null radial motion|readout-null radial motion]]（1）
+- [[Concepts/reasoning horizon|reasoning horizon]]（1）
+- [[Concepts/recAMPLIFY|recAMPLIFY]]（1）
 - [[Concepts/recall architecture|recall architecture]]（1）
 - [[Concepts/recurrent GNN|recurrent GNN]]（1）
+- [[Concepts/recurrent K／V injection|recurrent K/V injection]]（1）
+- [[Concepts/recurrent KV cache|recurrent KV cache]]（1）
+- [[Concepts/recurrent KV replay|recurrent KV replay]]（1）
 - [[Concepts/recurrent Transformer|recurrent Transformer]]（1）
-- [[Concepts/recurrent depth|recurrent depth]]（7）
+- [[Concepts/recurrent constraint solving|recurrent constraint solving]]（1）
+- [[Concepts/recurrent coordinate refinement|recurrent coordinate refinement]]（1）
+- [[Concepts/recurrent depth|recurrent depth]]（13）
 - [[Concepts/recurrent depth vs task horizon|recurrent depth vs task horizon]]（1）
 - [[Concepts/recurrent graph neural network|recurrent graph neural network]]（1）
 - [[Concepts/recurrent inductive bias|recurrent inductive bias]]（1）
+- [[Concepts/recurrent latent refinement|recurrent latent refinement]]（1）
 - [[Concepts/recurrent message-passing GNN|recurrent message-passing GNN]]（1）
 - [[Concepts/recurrent refinement|recurrent refinement]]（1）
 - [[Concepts/recurrent residual network|recurrent residual network]]（1）
@@ -1462,104 +2180,188 @@
 - [[Concepts/recurrent state initialization|recurrent state initialization]]（1）
 - [[Concepts/recurrent transition|recurrent transition]]（1）
 - [[Concepts/recurrent vision transformer|recurrent vision transformer]]（1）
-- [[Concepts/recurrent-depth Transformer|recurrent-depth Transformer]]（2）
-- [[Concepts/recurrent-depth language model|recurrent-depth language model]]（2）
-- [[Concepts/recurrent-depth language models|recurrent-depth language models]]（1）
+- [[Concepts/recurrent visual encoding|recurrent visual encoding]]（1）
+- [[Concepts/recurrent-depth LLM|recurrent-depth LLM]]（1）
+- [[Concepts/recurrent-depth Transformer|recurrent-depth Transformer]]（3）
+- [[Concepts/recurrent-depth language model|recurrent-depth language model]]（3）
+- [[Concepts/recurrent-depth language models|recurrent-depth language models]]（2）
+- [[Concepts/recurrent-depth reasoning|recurrent-depth reasoning]]（1）
 - [[Concepts/recurrent-depth specialization|recurrent-depth specialization]]（1）
 - [[Concepts/recurrent-depth transformer|recurrent-depth transformer]]（1）
+- [[Concepts/recursion budget|recursion budget]]（1）
+- [[Concepts/recursion fix density|recursion fix density]]（1）
+- [[Concepts/recursion-aware post-training|recursion-aware post-training]]（1）
+- [[Concepts/recursive Transformer|recursive Transformer]]（1）
+- [[Concepts/recursive computation|recursive computation]]（1）
 - [[Concepts/recursive depth|recursive depth]]（1）
+- [[Concepts/recursive latent refinement|recursive latent refinement]]（1）
 - [[Concepts/recursive message passing|recursive message passing]]（1）
-- [[Concepts/recursive reasoning|recursive reasoning]]（1）
+- [[Concepts/recursive parameter sharing|recursive parameter sharing]]（1）
+- [[Concepts/recursive reasoning|recursive reasoning]]（2）
 - [[Concepts/recursive weight sharing|recursive weight sharing]]（1）
 - [[Concepts/recursive-supervision|recursive-supervision]]（1）
+- [[Concepts/recycle depth extrapolation|recycle depth extrapolation]]（1）
 - [[Concepts/reference utility|reference utility]]（1）
 - [[Concepts/refinement schedule|refinement schedule]]（1）
 - [[Concepts/refusal direction|refusal direction]]（1）
 - [[Concepts/refusal gap|refusal gap]]（1）
 - [[Concepts/regulatory weight space|regulatory weight space]]（1）
 - [[Concepts/relative equilibrium|relative equilibrium]]（1）
+- [[Concepts/relaxed fixed-point iteration|relaxed fixed-point iteration]]（1）
+- [[Concepts/remote sensing land cover segmentation|remote sensing land cover segmentation]]（1）
+- [[Concepts/repeated data|repeated data]]（1）
 - [[Concepts/representation supervision|representation supervision]]（1）
+- [[Concepts/request-level adaptive controller|request-level adaptive controller]]（1）
 - [[Concepts/rescuing program|rescuing program]]（1）
+- [[Concepts/residual aggregation|residual aggregation]]（1）
 - [[Concepts/residual correction|residual correction]]（1）
+- [[Concepts/residual gating|residual gating]]（1）
+- [[Concepts/residual window|residual window]]（1）
+- [[Concepts/restart sampling|restart sampling]]（1）
+- [[Concepts/retrofitting|retrofitting]]（1）
+- [[Concepts/reuse topology|reuse topology]]（1）
 - [[Concepts/reverse KL|reverse KL]]（1）
+- [[Concepts/ridge regression|ridge regression]]（1）
+- [[Concepts/ripeness|ripeness]]（1）
+- [[Concepts/robot-region refinement constraint|robot-region refinement constraint]]（1）
 - [[Concepts/rounded Newton tracking|rounded Newton tracking]]（1）
 - [[Concepts/route aggregation|route aggregation]]（1）
 - [[Concepts/saddle points|saddle points]]（1）
 - [[Concepts/same-different visual reasoning|same-different visual reasoning]]（1）
 - [[Concepts/sample-presentation budget|sample-presentation budget]]（1）
+- [[Concepts/saturation depth|saturation depth]]（1）
 - [[Concepts/scale conditioning|scale conditioning]]（1）
 - [[Concepts/scale-invariant topological features|scale-invariant topological features]]（1）
 - [[Concepts/scaling exponent|scaling exponent]]（1）
+- [[Concepts/second residual stream|second residual stream]]（1）
+- [[Concepts/second-order KL prediction|second-order KL prediction]]（1）
+- [[Concepts/selective block looping|selective block looping]]（1）
+- [[Concepts/self-distillation|self-distillation]]（2）
 - [[Concepts/self-relabeling|self-relabeling]]（1）
+- [[Concepts/self-speculative decoding|self-speculative decoding]]（6）
 - [[Concepts/semantic segmentation|semantic segmentation]]（1）
+- [[Concepts/semi-dense feature matching|semi-dense feature matching]]（1）
 - [[Concepts/sensitivity matrix|sensitivity matrix]]（1）
 - [[Concepts/sentence order prediction (SOP)|sentence order prediction (SOP)]]（1）
+- [[Concepts/separable Gaussian operator|separable Gaussian operator]]（1）
+- [[Concepts/sequential recommendation|sequential recommendation]]（1）
 - [[Concepts/serving depth|serving depth]]（1）
 - [[Concepts/set-based aggregation|set-based aggregation]]（1）
 - [[Concepts/set-valued equivariant maps|set-valued equivariant maps]]（1）
 - [[Concepts/settling shift|settling shift]]（1）
+- [[Concepts/shared causal-attention backbone|shared causal-attention backbone]]（1）
 - [[Concepts/shared gated FFN|shared gated FFN]]（1）
+- [[Concepts/shared token latent|shared token latent]]（1）
+- [[Concepts/shared transport block|shared transport block]]（1）
+- [[Concepts/shared-operator recursion|shared-operator recursion]]（1）
+- [[Concepts/shared-weight error coherence|shared-weight error coherence]]（1）
+- [[Concepts/shared-weight recurrence|shared-weight recurrence]]（1）
+- [[Concepts/shell game|shell game]]（1）
 - [[Concepts/shortcut-consistency|shortcut-consistency]]（1）
 - [[Concepts/sieve maximum likelihood|sieve maximum likelihood]]（1）
+- [[Concepts/silent faults|silent faults]]（1）
 - [[Concepts/silent walk|silent walk]]（1）
+- [[Concepts/single-pass retention|single-pass retention]]（1）
 - [[Concepts/single-state latent refinement|single-state latent refinement]]（1）
 - [[Concepts/single-view feed-forward reconstruction|single-view feed-forward reconstruction]]（1）
 - [[Concepts/skip-connection|skip-connection]]（1）
 - [[Concepts/sliced group self-attention|sliced group self-attention]]（1）
+- [[Concepts/sliding-window attention|sliding-window attention]]（2）
+- [[Concepts/sliding-window cache|sliding-window cache]]（1）
 - [[Concepts/slot attention|slot attention]]（1）
 - [[Concepts/slow oscillatory mode|slow oscillatory mode]]（1）
+- [[Concepts/slow-only readout|slow-only readout]]（1）
 - [[Concepts/smoothed exit loss|smoothed exit loss]]（1）
-- [[Concepts/sparse autoencoder|sparse autoencoder]]（1）
+- [[Concepts/soft moment matching|soft moment matching]]（1）
+- [[Concepts/solution coverage|solution coverage]]（1）
+- [[Concepts/source covariance|source covariance]]（1）
+- [[Concepts/sparse autoencoder|sparse autoencoder]]（2）
 - [[Concepts/sparse-view CT|sparse-view CT]]（1）
 - [[Concepts/sparsity-conditional effective parameters|sparsity-conditional effective parameters]]（1）
 - [[Concepts/spatial pyramid|spatial pyramid]]（1）
 - [[Concepts/spectral radius|spectral radius]]（1）
 - [[Concepts/spectral radius of operator Jacobian|spectral radius of operator Jacobian]]（1）
-- [[Concepts/speculative decoding|speculative decoding]]（1）
+- [[Concepts/speculative decoding|speculative decoding]]（5）
 - [[Concepts/spiking neural network|spiking neural network]]（1）
 - [[Concepts/spurious fixed points|spurious fixed points]]（1）
 - [[Concepts/squared Hellinger risk|squared Hellinger risk]]（1）
+- [[Concepts/stability probe|stability probe]]（1）
+- [[Concepts/stage-aligned feature extraction|stage-aligned feature extraction]]（1）
 - [[Concepts/standard interference mappings|standard interference mappings]]（1）
+- [[Concepts/state alignment|state alignment]]（1）
 - [[Concepts/state steering|state steering]]（1）
+- [[Concepts/state tracking|state tracking]]（2）
 - [[Concepts/state-based node symmetry breaking|state-based node symmetry breaking]]（1）
+- [[Concepts/state-dependent compute allocation|state-dependent compute allocation]]（1）
+- [[Concepts/state-dependent context construction|state-dependent context construction]]（1）
 - [[Concepts/state-prediction separation|state-prediction separation]]（1）
 - [[Concepts/state-wise adaptive inference|state-wise adaptive inference]]（1）
 - [[Concepts/stateful denoiser|stateful denoiser]]（1）
+- [[Concepts/stationary update operator|stationary update operator]]（1）
 - [[Concepts/step contraction|step contraction]]（1）
+- [[Concepts/step-2 entropy routing|step-2 entropy routing]]（1）
+- [[Concepts/step-LoRA|step-LoRA]]（1）
+- [[Concepts/step-conditioned adaLN|step-conditioned adaLN]]（1）
 - [[Concepts/stick-breaking halting|stick-breaking halting]]（1）
+- [[Concepts/stochastic depth|stochastic depth]]（1）
 - [[Concepts/stochastic differential equation sampler|stochastic differential equation sampler]]（1）
+- [[Concepts/stochastic recurrence depth|stochastic recurrence depth]]（1）
+- [[Concepts/stop-gradient|stop-gradient]]（1）
+- [[Concepts/straight-through estimation|straight-through estimation]]（1）
 - [[Concepts/stream ablation|stream ablation]]（1）
 - [[Concepts/streaming recurrence|streaming recurrence]]（1）
 - [[Concepts/streamwise attention|streamwise attention]]（1）
+- [[Concepts/strided window attention|strided window attention]]（1）
+- [[Concepts/structured depth pruning|structured depth pruning]]（1）
+- [[Concepts/structured sublayer removal|structured sublayer removal]]（1）
+- [[Concepts/sub-pixel localization|sub-pixel localization]]（1）
 - [[Concepts/synchronization memory|synchronization memory]]（1）
+- [[Concepts/syndrome feedback|syndrome feedback]]（1）
+- [[Concepts/syntax inference|syntax inference]]（1）
 - [[Concepts/synthetic causal environments|synthetic causal environments]]（1）
 - [[Concepts/systematic generalization|systematic generalization]]（1）
 - [[Concepts/tabular foundation model|tabular foundation model]]（1）
 - [[Concepts/tail blindness at fixed points|tail blindness at fixed points]]（1）
 - [[Concepts/target-aware looping|target-aware looping]]（1）
+- [[Concepts/target-draw sampling|target-draw sampling]]（1）
+- [[Concepts/task ladder|task ladder]]（1）
 - [[Concepts/task-conditioned gating|task-conditioned gating]]（1）
 - [[Concepts/task-conditioned memory|task-conditioned memory]]（1）
+- [[Concepts/task-conditioned modulation|task-conditioned modulation]]（1）
 - [[Concepts/task-diverse linear regression|task-diverse linear regression]]（1）
 - [[Concepts/task-level compressibility|task-level compressibility]]（1）
 - [[Concepts/task-variant count|task-variant count]]（1）
+- [[Concepts/teacher scaling|teacher scaling]]（1）
 - [[Concepts/temperature scaling|temperature scaling]]（1）
 - [[Concepts/temporal alignment of denoising objectives|temporal alignment of denoising objectives]]（1）
 - [[Concepts/temporal convolutional network|temporal convolutional network]]（1）
 - [[Concepts/temporal masking robustness|temporal masking robustness]]（1）
+- [[Concepts/temporal middle-layer recurrence|temporal middle-layer recurrence]]（1）
+- [[Concepts/temporal residual|temporal residual]]（1）
 - [[Concepts/terminal KV sharing|terminal KV sharing]]（1）
+- [[Concepts/terminal-answer persistence|terminal-answer persistence]]（1）
+- [[Concepts/ternary quantization|ternary quantization]]（1）
 - [[Concepts/test-time compute depth／width|test-time compute depth/width]]（1）
 - [[Concepts/test-time compute scaling|test-time compute scaling]]（1）
 - [[Concepts/test-time depth scaling|test-time depth scaling]]（1）
 - [[Concepts/test-time iteration budget|test-time iteration budget]]（1）
-- [[Concepts/test-time scaling|test-time scaling]]（2）
+- [[Concepts/test-time scaling|test-time scaling]]（5）
 - [[Concepts/test-time scaling via recurrence|test-time scaling via recurrence]]（1）
 - [[Concepts/test-time training (TTT)|test-time training (TTT)]]（1）
 - [[Concepts/thalamo-cortical routing|thalamo-cortical routing]]（1）
+- [[Concepts/threshold-based routing|threshold-based routing]]（1）
 - [[Concepts/time series foundation model|time series foundation model]]（1）
+- [[Concepts/time-aligned reference trajectory|time-aligned reference trajectory]]（1）
 - [[Concepts/timestep-free diffusion|timestep-free diffusion]]（1）
 - [[Concepts/token-level adaptive computation|token-level adaptive computation]]（1）
 - [[Concepts/token-wise soft routing|token-wise soft routing]]（1）
+- [[Concepts/tokens per forward pass|tokens per forward pass]]（1）
+- [[Concepts/top-1 routing|top-1 routing]]（1）
+- [[Concepts/training cost of truncation|training cost of truncation]]（1）
 - [[Concepts/training-free inference|training-free inference]]（2）
+- [[Concepts/training-free looping|training-free looping]]（1）
+- [[Concepts/training-free resolution extrapolation|training-free resolution extrapolation]]（1）
+- [[Concepts/training-inference consistency|training-inference consistency]]（1）
 - [[Concepts/trajectory conditioning|trajectory conditioning]]（1）
 - [[Concepts/trajectory supervision|trajectory supervision]]（1）
 - [[Concepts/trajectory-conditioned anisotropic stability|trajectory-conditioned anisotropic stability]]（1）
@@ -1567,35 +2369,55 @@
 - [[Concepts/transient chaos|transient chaos]]（1）
 - [[Concepts/transition-level deliberation|transition-level deliberation]]（1）
 - [[Concepts/traveling wave|traveling wave]]（1）
-- [[Concepts/truncated backpropagation|truncated backpropagation]]（1）
+- [[Concepts/truncated backpropagation|truncated backpropagation]]（3）
 - [[Concepts/truncated backpropagation K=1|truncated backpropagation K=1]]（1）
 - [[Concepts/truncated backpropagation learning horizon|truncated backpropagation learning horizon]]（1）
-- [[Concepts/truncated backpropagation through time|truncated backpropagation through time]]（1）
+- [[Concepts/truncated backpropagation through time|truncated backpropagation through time]]（2）
 - [[Concepts/truncated recurrent network|truncated recurrent network]]（1）
 - [[Concepts/truncated recursion|truncated recursion]]（1）
+- [[Concepts/tuned lens|tuned lens]]（1）
+- [[Concepts/two-hop composition|two-hop composition]]（1）
+- [[Concepts/two-hop retrieval|two-hop retrieval]]（1）
 - [[Concepts/typed decision model|typed decision model]]（1）
 - [[Concepts/unique equilibrium obstruction|unique equilibrium obstruction]]（1）
+- [[Concepts/universal multimodal embedding|universal multimodal embedding]]（1）
+- [[Concepts/unrolled MRI reconstruction|unrolled MRI reconstruction]]（1）
 - [[Concepts/unrolled optimization|unrolled optimization]]（1）
+- [[Concepts/upcycling|upcycling]]（1）
 - [[Concepts/upwards generalization|upwards generalization]]（1）
+- [[Concepts/vLLM|vLLM]]（1）
+- [[Concepts/vLLM Fused Kernel|vLLM Fused Kernel]]（1）
 - [[Concepts/validity-preserving restatement|validity-preserving restatement]]（1）
 - [[Concepts/value of computation|value of computation]]（1）
 - [[Concepts/variable-depth training|variable-depth training]]（1）
+- [[Concepts/variable-rate CSI feedback|variable-rate CSI feedback]]（1）
+- [[Concepts/video-language model|video-language model]]（1）
 - [[Concepts/virtual unrolling|virtual unrolling]]（1）
 - [[Concepts/vision-language model|vision-language model]]（1）
+- [[Concepts/visual re-encoding|visual re-encoding]]（1）
 - [[Concepts/visual tokenization|visual tokenization]]（1）
+- [[Concepts/visuomotor control|visuomotor control]]（1）
+- [[Concepts/warm start|warm start]]（1）
 - [[Concepts/waveform relaxation|waveform relaxation]]（1）
 - [[Concepts/wavefront decode|wavefront decode]]（1）
 - [[Concepts/wavefront decoding|wavefront decoding]]（1）
-- [[Concepts/weight sharing|weight sharing]]（6）
+- [[Concepts/weight sharing|weight sharing]]（11）
 - [[Concepts/weight sharing across depth|weight sharing across depth]]（2）
-- [[Concepts/weight tying|weight tying]]（2）
+- [[Concepts/weight tying|weight tying]]（5）
 - [[Concepts/weight tying ／ looped Transformer|weight tying / looped Transformer]]（1）
 - [[Concepts/weight tying across depth|weight tying across depth]]（1）
 - [[Concepts/weight-and-activation quantization|weight-and-activation quantization]]（1）
+- [[Concepts/weight-shared block|weight-shared block]]（1）
+- [[Concepts/weight-shared looping|weight-shared looping]]（1）
 - [[Concepts/weight-shared parallel stream|weight-shared parallel stream]]（1）
+- [[Concepts/weight-shared recurrence|weight-shared recurrence]]（1）
+- [[Concepts/weight-shared residual MLP|weight-shared residual MLP]]（1）
 - [[Concepts/weight-space expert merging|weight-space expert merging]]（1）
+- [[Concepts/weight-tied Transformer core|weight-tied Transformer core]]（1）
 - [[Concepts/weight-tied layer stack|weight-tied layer stack]]（1）
 - [[Concepts/weight-tied looped transformer|weight-tied looped transformer]]（1）
+- [[Concepts/weight-tied middle-block loop|weight-tied middle-block loop]]（1）
+- [[Concepts/weight-tied recurrence|weight-tied recurrence]]（2）
 - [[Concepts/weight-tied recurrent block|weight-tied recurrent block]]（1）
 - [[Concepts/weight-tied recurrent encoder|weight-tied recurrent encoder]]（1）
 - [[Concepts/weight-tied recurrent refinement|weight-tied recurrent refinement]]（1）
@@ -1603,7 +2425,15 @@
 - [[Concepts/weight-tied recursive refinement|weight-tied recursive refinement]]（1）
 - [[Concepts/weight-tied refinement|weight-tied refinement]]（1）
 - [[Concepts/weight-tied refinement network|weight-tied refinement network]]（1）
+- [[Concepts/weight-tied transformer|weight-tied transformer]]（1）
 - [[Concepts/well-posedness|well-posedness]]（2）
+- [[Concepts/window replay|window replay]]（1）
+- [[Concepts/wireless foundation model|wireless foundation model]]（1）
+- [[Concepts/witness family|witness family]]（1）
 - [[Concepts/working set|working set]]（1）
 - [[Concepts/zero-deviation forcing bias|zero-deviation forcing bias]]（1）
 - [[Concepts/zero-preserving recurrent core|zero-preserving recurrent core]]（1）
+- [[Concepts/zero-shot accuracy|zero-shot accuracy]]（1）
+- [[Concepts/zero-shot mutation effect prediction|zero-shot mutation effect prediction]]（1）
+- [[Concepts/zero-temperature limit|zero-temperature limit]]（1）
+- [[Concepts/Ψ-sampler|Ψ-sampler]]（1）

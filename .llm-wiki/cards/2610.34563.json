@@ -1,0 +1,373 @@
+{
+  "institutions": [
+    "Samsung AI Center Warsaw, Poland",
+    "AGH University of Krakow, Poland",
+    "ACC Cyfronet AGH, Poland",
+    "Institute of Fundamental Technological Research, Polish Academy of Sciences, Poland"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Szymon Mazurek",
+      "institutions": [
+        "Samsung AI Center Warsaw, Poland",
+        "AGH University of Krakow, Poland",
+        "ACC Cyfronet AGH, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alberto Presta",
+      "institutions": [
+        "Samsung AI Center Warsaw, Poland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Michał Byra",
+      "institutions": [
+        "Samsung AI Center Warsaw, Poland",
+        "Institute of Fundamental Technological Research, Polish Academy of Sciences, Poland"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文在保持 ViT-B/16 计算深度不变的前提下，用 N 个共享 Transformer 块循环 M 次构建递归 CLIP 编码器，并通过从 DFN-2B ViT-B/16 教师蒸馏，证明 CLIP 可容忍大量块复用，但性能损失取决于编码器与下游任务。",
+  "research_problem": {
+    "text": "CLIP 的视觉与文本编码器通常由多层独立参数化的 Transformer 块组成；本文研究这些块能否在深度方向被循环复用，同时保留 CLIP 的可迁移能力，并考察递归对知识蒸馏与下游适配的影响。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We investigate the extent to which these blocks can instead be reused recurrently while pre- serving the transferable capabilities of CLIP."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "在计算步骤间循环应用 Transformer 层。",
+      "limitation": "原文未明确说明其不足；本文将其作为递归 Transformer 的先例。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "The Universal Transformer applies transformer layers recurrently across computational steps [4], while ALBERT demonstrates ex- tensive cross-layer parameter sharing in language mod- els [17], which recent work relaxes via loop-specific LoRA adapters [1]."
+      }
+    },
+    {
+      "work": "ALBERT",
+      "approach": "在语言模型中广泛进行跨层参数共享。",
+      "limitation": "原文未明确说明其不足；本文将其作为参数共享先例。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.11942",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "The Universal Transformer applies transformer layers recurrently across computational steps [4], while ALBERT demonstrates ex- tensive cross-layer parameter sharing in language mod- els [17], which recent work relaxes via loop-specific LoRA adapters [1]."
+      }
+    },
+    {
+      "work": "SReT",
+      "approach": "在深度方向递归共享权重，并结合切片分组自注意力与非共享非线性投影层。",
+      "limitation": "其主架构并非简单重复未改动的标准 ViT 块。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "Its main archi- tecture therefore does not simply repeat an unchanged stan- dard ViT block, although naive recursion is also studied."
+      }
+    },
+    {
+      "work": "MiniViT",
+      "approach": "共享 Transformer 参数并引入轻量层特定变换以保持表示多样性。",
+      "limitation": "原文未明确说明其不足；本文将其作为 ViT 参数共享先例。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "MiniViT similarly shares transformer parameters while in- troducing lightweight layer-specific transformations to pre- serve representation diversity [41]."
+      }
+    },
+    {
+      "work": "bViT",
+      "approach": "在有效 ViT 深度上直接复用标准 Transformer 块，不添加层特定变换。",
+      "limitation": "原文未明确说明其不足；本文将其作为更严格递归形式的先例。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "More restrictive forms of recurrence are studied in bViT, where standard trans- former blocks are directly reused across the effective ViT depth without additional layer-specific transformations [2], and in Raptor, which constructs recurrent approximations of pretrained DINO vision through distillation [12]."
+      }
+    },
+    {
+      "work": "Raptor",
+      "approach": "通过蒸馏构建预训练 DINO 视觉模型的递归近似。",
+      "limitation": "原文未明确说明其不足；本文将其作为视觉递归蒸馏先例。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "More restrictive forms of recurrence are studied in bViT, where standard trans- former blocks are directly reused across the effective ViT depth without additional layer-specific transformations [2], and in Raptor, which constructs recurrent approximations of pretrained DINO vision through distillation [12]."
+      }
+    },
+    {
+      "work": "TinyCLIP",
+      "approach": "结合跨模态亲和力模仿、权重继承与渐进蒸馏构建更小的 CLIP 模型。",
+      "limitation": "原文未明确说明其不足；本文将其作为 CLIP 压缩先例。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "TinyCLIP combines cross-modal affin- ity mimicking with weight inheritance and progressive dis- tillation [33], while CLIP-KD systematically studies differ- ent forms of knowledge transfer between CLIP teachers and Weight sharing has received less attention in vision– language models."
+      }
+    },
+    {
+      "work": "CLIP-KD",
+      "approach": "系统研究 CLIP 教师与学生之间的多种知识迁移形式。",
+      "limitation": "原文未明确说明其不足；本文沿用其蒸馏框架并考察其在递归学生上的适用性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "CLIP-KD systematically studies different forms of knowledge transfer between CLIP teachers and students [35]"
+      }
+    },
+    {
+      "work": "R-MMA",
+      "approach": "在冻结的 CLIP 图像与文本编码器各层间共享递归多模态适配器。",
+      "limitation": "并未使 CLIP 主干本身递归。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "[7] study cross-layer and cross- modal weight sharing together with pruning in grounding- oriented vision–language transformers, while R-MMA [5] shares recurrent multimodal adapters across layers of frozen CLIP image and text encoders without making the CLIP backbone recurrent."
+      }
+    },
+    {
+      "work": "Gao et al. [7]",
+      "approach": "在面向 grounding 的视觉-语言 Transformer 中联合研究跨层与跨模态权重共享及剪枝。",
+      "limitation": "原文未明确说明其不足；本文指出视觉-语言模型中权重共享受到的关注较少。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related work",
+        "quote": "[7] study cross-layer and cross- modal weight sharing together with pruning in grounding- oriented vision–language transformers, while R-MMA [5] shares recurrent multimodal adapters across layers of frozen CLIP image and text encoders without making the CLIP backbone recurrent."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将编码器的 L 个独立 Transformer 块替换为 N 个不同块循环执行 M 次，满足 N·M=L；ViT-B/16 中 L=12，考察 (N,M)∈{(1,12),(2,6),(3,4),(4,3),(6,2)}，保持每次前向执行 12 个块。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Recursive transformers",
+        "quote": "We therefore con- sider (N, M) ∈{(1, 12), (2, 6), (3, 4), (4, 3), (6, 2)}."
+      }
+    },
+    {
+      "point": "定义两个模型族：rCLIP 仅视觉编码器递归，r²CLIP 视觉与文本编码器均递归；不引入迭代特定嵌入，连续应用仅通过输入激活区分。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Recursive transformers",
+        "quote": "We highlight that no iteration-specific embeddings are introduced, so succes- sive applications of F differ only through their input activa- tions."
+      }
+    },
+    {
+      "point": "采用 CLIP-KD 框架，从冻结的 DFN-2B ViT-B/16 教师蒸馏到递归学生，在 CC3M+CC12M（13,874,493 图文对）上训练，并设置非递归 Reference CLIP 作为对照。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Model training and knowledge distillation",
+        "quote": "Model training and knowledge distillation We rely on knowledge distillation [11] (KD), adapting the CLIP-KD framework [35] to distill a CLIP ViT-B/16 trained on DFN-2B (Teacher) [6] into two recursive CLIP fam- ilies, replacing either the vision encoder alone (rCLIP) or both encoders (r²CLIP), on the combined CC3M [27] and CC12M [3] datasets, totaling 13,874,493 image-caption pairs."
+      }
+    },
+    {
+      "point": "蒸馏目标包含 CLIP 对比损失及 CRD、ICL、FD、AM 等项；AM 通过全局执行索引 ℓ=(m−1)N+i 将递归执行与教师层对齐。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Model training and knowledge distillation",
+        "quote": "For block Bi in recursive iteration m, we assign the global execution index \\e l l = ( m- 1 ) N+ i , \\ qq u ad \\ell =1,\\ldots ,NM=L ."
+      }
+    },
+    {
+      "point": "下游适配中，LoRA 适配器附着于每个不同块并在其所有迭代间共享，因此可训练适配器数量随 N 而非深度增长。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Downstream tasks",
+        "quote": "LoRA adapters are attached to every distinct block of the recursive core and shared across its iterations, exactly as the frozen weights are."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在保持与 ViT-B/16 相同计算深度（FLOP-matched）的同时，通过块复用直接减少存储参数；例如 r²CLIP 1b12i 总参数为 36.97M，而 Ref. CLIP 为 149.62M。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Recursive transformers",
+        "quote": "Since all configurations execute 12 transformer blocks per for- ward pass, they are FLOP-matched to the non-recursive ref- erence while requiring fewer distinct transformer parame- ters."
+      }
+    },
+    {
+      "point": "蒸馏后的递归模型可恢复教师相当部分的可迁移能力：rCLIP 1b12i 达到 56.7% ImageNet 零样本准确率，6b2i 达到 68.8%，接近蒸馏 ViT-B 的 72.5%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.3. Distillation results",
+        "quote": "With one block, rCLIP and r²CLIP reach 56.7% and 52.0% ImageNet zero-shot accuracy, compared with 72.5% for the distilled ViT-B."
+      }
+    },
+    {
+      "point": "输出级蒸馏损失优于特征匹配：在 rCLIP 1b12i 上，AM 仅保留非递归准确率的 50%，而输出级目标保留 76–95%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Choosing the distillation objective",
+        "quote": "Under AM, the recursive model retains only 50% of the corresponding non-recursive accuracy, compared with 76–95% for the output-level objectives."
+      }
+    },
+    {
+      "point": "递归主干在视觉 grounding 上与非递归基线差距很小，且对块数不敏感；rCLIP 6b2i 在 ReferItGame 上达到 69.41，略高于三个 ViT-B 参考的 68.26–68.98。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.4. Downstream task adaptation",
+        "quote": "On RefCOCO testB, rCLIP 6b2i reaches 78.73 compared with 78.85 for the distilled ViT-B, while on ReferItGame it achieves 69.41, slightly exceeding the three ViT-B references at 68.26–68.98."
+      }
+    },
+    {
+      "point": "块复用自然减少下游适配所需的不同 LoRA 适配器数量，带来参数与适配效率。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Block reuse also extends naturally to parameter-efficient adaptation, since adapters attached to shared blocks are reused across recurrent executions."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "无蒸馏、直接用 CLIP 目标训练 rCLIP/r²CLIP 与非递归 ViT-B 参考，评估 ImageNet 及其变体与跨模态检索。",
+      "result": "性能随不同块数增加而提升；rCLIP ImageNet 从 1 块的 32.8% 升至 6 块的 36.5%，最大增益出现在 1 到 2 块之间；r²CLIP 在单块时甚至略优于 rCLIP。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Baseline CLIP training",
+        "quote": "For rCLIP, ImageNet accuracy increases from 32.8% with one block to 36.5% with six blocks, with the largest gain occurring between one and two blocks."
+      }
+    },
+    {
+      "setting": "在 CC3M 上比较各蒸馏损失组件（CRD、ICL、FD、AM 及完整组合），对象为 Ref. CLIP 与 rCLIP 1b12i。",
+      "result": "FD 是两种架构最强的单项信号；AM 在非递归模型上为第二强（31.0%），但在递归学生上降至 15.5%，仅保留 50% 准确率，因此后续实验排除 AM。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Choosing the distillation objective",
+        "quote": "On Reference CLIP it is the second strongest individual objective, reaching 31.0% ImageNet accuracy, whereas on rCLIP 1b12i it falls to 15.5%, below CRD, ICL and FD."
+      }
+    },
+    {
+      "setting": "从 DFN-2B ViT-B/16 教师蒸馏到递归与非递归学生，在 CC3M+CC12M 上训练，评估零样本分类与检索。",
+      "result": "蒸馏提升所有模型；rCLIP 1b12i 为 56.7%、6b2i 为 68.8%，蒸馏 ViT-B 为 72.5%；rCLIP 与 r²CLIP 的 ImageNet 差距从 1 块的 4.7 点缩小到 6 块的 1.1 点，但检索差距更大。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Distillation results",
+        "quote": "geNet gap decreases from 4.7 points at one block to 1.1 at six."
+      }
+    },
+    {
+      "setting": "在十个分类数据集上进行零样本与 16-shot CLIP-LoRA 适配，比较递归模型与三个非递归参考。",
+      "result": "零样本性能随块数增加；rCLIP 6b2i ImageNet 为 68.54%，Ref. CLIP 为 71.86%；16-shot 后 rCLIP 6b2i 达 72.13%，Ref. CLIP 为 75.18%，细粒度数据集差距更大。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4. Downstream task adaptation",
+        "quote": "At sixteen shots, rCLIP 6b2i reaches 72.13 on ImageNet versus 75.18 for the reference, and comes within one to two points on several datasets, including Flowers (98.09 vs 99.03) and Caltech101 (96.63 vs 97.24)."
+      }
+    },
+    {
+      "setting": "使用 HiVG 协议在 RefCOCO、RefCOCO+、RefCOCOg、ReferItGame、Flickr30k Entities 上评估视觉 grounding。",
+      "result": "递归与非递归模型差异很小，块数影响有限；rCLIP 6b2i 在 RefCOCO testB 为 78.73，蒸馏 ViT-B 为 78.85。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4. Downstream task adaptation",
+        "quote": "On RefCOCO testB, rCLIP 6b2i reaches 78.73 compared with 78.85 for the distilled ViT-B, while on ReferItGame it achieves 69.41, slightly exceeding the three ViT-B references at 68.26–68.98."
+      }
+    },
+    {
+      "setting": "使用 DIET 在 Flowers102、Pets、Food101 上进行概念遗忘，五个随机类别种子平均。",
+      "result": "DIET 对所有主干均有效，遗忘集准确率降至 5.1–15.2%；蒸馏 ViT-B 平均测试准确率下降 22.2 点，OpenAI 检查点下降 14.1 点；递归模型保留更多块时通常保留更好，但趋势随数据集变化。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. Downstream task adaptation",
+        "quote": "DIET is effec- tive on every backbone: average forget-set accuracy falls to 5.1–15.2% across the recursive configurations, compara- ble to 6.4–7.3% for the non-recursive references."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "多数实验仅使用单次训练运行，因此小幅性能差异应谨慎解读。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Conclusions",
+        "quote": "Most experiments use a single training run, so small performance differences should be interpreted cautiously."
+      }
+    },
+    {
+      "point": "未评估替代的递归模型调优方法，例如块特定迭代次数，留作未来工作。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Conclusions",
+        "quote": "We also don’t evaluate alternative methods for tuning recursive models, such as block-specific iteration counts [12], which remain a direction for future work."
+      }
+    },
+    {
+      "point": "下游适配协议沿用为非递归模型设计的方法，其性能可能对超参数选择敏感，针对递归模型的进一步调优可能带来改进。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Conclusions",
+        "quote": "Their performance may therefore be sensitive to hyperparameter choices, and further tuning specifically for recursive models could lead to improvements."
+      }
+    },
+    {
+      "point": "AM 在递归模型上失效的证据仅基于单一递归配置（1b12i）和两个权重，未检验其随不同块数的变化。",
+      "evidence": {
+        "page": 14,
+        "section": "B.4. Limitations",
+        "quote": "4.2, the evidence rests on a single recursive configuration (1b12i) at two weights."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 ViT-B/16 深度（L=12）与 CC3M+CC12M 数据规模下进行，结论向更大模型或更大预训练语料的外推未在原文中验证。",
+    "Wiki 推断：蒸馏权重搜索在 CC3M 上完成并直接迁移到 CC3M+CC12M，未重新验证，因此最优蒸馏配置可能随数据规模变化。",
+    "Wiki 推断：视觉 grounding 实验省略了 HiVG 在 MSCOCO 上的 LoRA 预适配，绝对数值不能直接与已发表结果比较。",
+    "Wiki 推断：概念遗忘结果对 DIET 学习率选择敏感，部分配置的测试准确率标准差较大，单配置结果不宜过度解读。"
+  ],
+  "concepts": [
+    "Recursive CLIP",
+    "Looped Transformer",
+    "Weight Sharing",
+    "Knowledge Distillation",
+    "CLIP-KD",
+    "Parameter Efficiency"
+  ],
+  "research_questions": [
+    "CLIP 编码器在多大程度上可以复用 Transformer 块而不显著损失可迁移能力？",
+    "递归块复用如何影响从常规 CLIP 教师到递归学生的知识蒸馏？",
+    "递归 CLIP 在零样本分类、检索、少样本适配、视觉 grounding 与概念遗忘等下游任务上的表现如何？"
+  ],
+  "study_questions": [
+    "递归 CLIP 中 N 与 M 的含义是什么，为什么保持 N·M=L 可以固定计算深度？",
+    "为什么激活匹配（AM）在递归学生上表现远差于输出级蒸馏损失？",
+    "块复用如何同时影响模型存储参数与下游 LoRA 适配器的数量？"
+  ],
+  "audit_notes": [
+    "experiments[2].evidence 的 quote 在 page 5 无法验证（该句实际位于 page 6 且原文为 'geNet gap decreases from 4.7 points at one block to 1.1 at six'），已修正为 page 6 的原文短句。",
+    "其余事实性内容、作者单位映射与证据引用均与原文一致，未作改动。"
+  ],
+  "audit_issues": []
+}

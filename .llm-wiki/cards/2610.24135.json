@@ -1,0 +1,322 @@
+{
+  "institutions": [
+    "University of Oxford",
+    "BBC R&D"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Magnus Sesodia",
+      "institutions": [
+        "University of Oxford"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Juil Sock",
+      "institutions": [
+        "BBC R&D"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Philip Torr",
+      "institutions": [
+        "University of Oxford"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Christian Schroeder de Witt",
+      "institutions": [
+        "University of Oxford"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在匹配有效深度的受控置换遍历任务上，权重共享的循环 Transformer 比非共享堆叠模型更易学会任务，并在迭代中逐步形成可解码的“阶梯”中间状态，且模型因果地利用这些状态。",
+  "research_problem": {
+    "text": "循环 Transformer 通过复用同一层块多次迭代来扩展有效深度而不增加参数或 token，但尚不清楚每次迭代究竟在计算什么，以及循环是否只是模拟一个更深的非共享堆叠。本文在每一步都有已知真值的受控任务上区分“迭代算法”与“模拟深堆叠”两种解释。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Yet, it remains unclear what each iteration is actually computing, or whether the loop merely simulates a deeper untied stack."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers 等深度循环架构",
+      "approach": "引入带自适应停止机制的深度循环 Transformer，并扩展到参数效率、可编程计算与迭代算法偏置。",
+      "limitation": "原文未明确说明这些工作本身的具体不足；本文指出表达力本身无法判断训练后的循环是否真的运行迭代算法。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Universal Transformers (Dehghani et al., 2019) were the first to introduce the concept of a depth-recurrent transformer equipped with an adaptive halting mechanism (Graves, 2016)."
+      }
+    },
+    {
+      "work": "Saunshi et al. (2025) 关于循环 Transformer 的理论",
+      "approach": "证明 L 层 Transformer 循环 T 次在推理上接近 LT 层模型，并证明每次循环可模拟一步思维链。",
+      "limitation": "本文指出仅凭表达力无法判断训练后的循环是运行迭代算法还是模拟更深的堆叠。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "Looping also parallelizes better than chain of thought (Xu and Sato, 2026), yet expressivity alone cannot tell whether a trained loop runs an iterative algorithm or simulates the deeper stack."
+      }
+    },
+    {
+      "work": "Lu et al. (2025) 对 Huginn-3.5B 的透镜解码",
+      "approach": "用 logit lens 解码深度循环模型的隐藏状态，寻找逐迭代链条的证据。",
+      "limitation": "本文指出其只发现有限的逐迭代链条证据，可能因为只用 logit lens 与 coda 解码而未训练探针，且训练时每步采样不同迭代数并只反传最后八次。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.02199",
+      "evidence": {
+        "page": 8,
+        "section": "Discussion and limitations",
+        "quote": "Lu et al. (2025) only find limited evidence of a per-iteration chain in Huginn-3.5B"
+      }
+    },
+    {
+      "work": "Kohli et al. (2026) 在知识图谱游走上研究深度循环 Transformer",
+      "approach": "研究深度循环 Transformer 在多关系知识图谱游走任务上的表现。",
+      "limitation": "本文指出其任务、训练方式与逐迭代探针设置不同：本文使用单置换 DEPO 且所有边都在提示中。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.07822",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "(2026) study depth-recurrent transformers on multi-relation knowledge- graph walks, and we differ in task (single-permutation DEPO with every edge in the prompt), training and per-iteration probing."
+      }
+    },
+    {
+      "work": "非共享 Transformer 的逐步搜索研究",
+      "approach": "已有工作发现非共享 Transformer 将逐步搜索分散到各层并难以学习。",
+      "limitation": "本文通过匹配有效深度的对比隔离出权重共享带来的差异。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "Untied transformers instead spread step-by-step search across layers and struggle to learn it (Biran et al., 2024; Brinkmann et al., 2024; Saparov et al., 2025), the contrast our comparison at matched effective depth isolates."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "使用有向置换遍历（DEPO）任务：随机 N=16 单环置换以打乱顺序的边列表给出，模型从起点 s 沿环走 H 步并报告 π^H(s)；每个中间跳 h 都有已知参考节点 z_h，但从不被监督。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Task: directed permutation traversal",
+        "quote": "A random permutation π over N = 16 nodes is sampled uniformly from the single N-cycles and presented to the model as an explicit edge list in shuffled order, followed by a query with a start node s and a hop count H whose answer is πH(s), the node H steps along the cycle."
+      }
+    },
+    {
+      "point": "对比循环模型 L×T（同一 L 层块迭代 T 次，带可学习迭代嵌入 τ_t）与非共享 LT 层模型，二者在相同有效深度 D_eff=LT 下进行相同层评估次数；循环模型参数约少 T 倍。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Looped and untied models",
+        "quote": "3.2 Looped and untied models A looped transformer reuses the same block of L decoder layers across T iterations, and we write L × T for such a model."
+      }
+    },
+    {
+      "point": "训练采用下一 token 交叉熵，仅从最终层读出，不监督任何中间跳；使用跳数课程（前 7k 步 H=1，30k 步线性扩展到 H≤15），每配置五个种子。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Training and evaluation",
+        "quote": "The loss is next-token cross-entropy on every non-pad token of the prompt, read out from the final layer only, so no intermediate hop is ever supervised."
+      }
+    },
+    {
+      "point": "对每一层和每一跳训练线性探针，从答案前位置的残差流解码参考节点 z_h，以探针选择性 S=真实准确率−打乱标签对照准确率衡量可解码性，阈值 0.5。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Probes, logit lens and activation patching",
+        "quote": "For every depth ℓand hop h, we train a linear classifier to decode the reference state zh from the residual stream at the position just before the answer, i.e., the space token after the question mark, which predicts the answer’s first digit."
+      }
+    },
+    {
+      "point": "使用模型自身输出头做 logit lens，并在迭代 t 后用共享置换但不同起点的供体提示替换接收者状态，做激活修补以检验因果使用。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 Probes, logit lens and activation patching",
+        "quote": "To check that the model relies on these states, we replace the receiver’s states at the readout position and first answer digit after iteration t with those of a donor prompt that shares the permutation but starts from a different node, and let the remaining iterations finish (Figure 6c)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同训练与匹配有效深度下，循环模型能解决任务而非共享模型不能，即使非共享模型参数多八倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "For instance, a looped transformer with a four-layer block iterated eight times solves the task in every seed, while an identically trained untied transformer of the same effective depth never does, succeeding only with a lower learning rate or supervision of its intermediate layers."
+      }
+    },
+    {
+      "point": "循环模型在更宽的学习率范围内学会任务，包括非共享模型失败的高速率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4 Looped models are better learners",
+        "quote": "Thus, the looped model learns the task over a wider range of learning rates, extending to faster rates at which the untied model fails."
+      }
+    },
+    {
+      "point": "循环模型无需中间监督即可形成逐跳可解码的阶梯，且激活修补表明模型因果地使用这些中间状态。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "Contributions",
+        "quote": "Activation patching shows that the model causally uses the staircase for its answer (§5)."
+      }
+    },
+    {
+      "point": "循环模型在 N=32 的更长链上仍能解决前六跳，而非共享 32 层模型从未越过第一跳。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4 Looped models are better learners",
+        "quote": "The untied 32-layer model never gets past the first hop in any of its three seeds, while the looped 4 × 8 model, with an eighth of the parameters, solves the first six hops in one of its three seeds (Table 1, Fig."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "N=16 DEPO，学习率 η=10^-3，比较不同 L×T 循环模型与非共享模型（有效深度 2 到 32），每配置五个种子。",
+      "result": "有效深度是必要但不充分条件：D_eff=32 时 8×4、4×8、2×16 循环模型至少四个种子解决，而非共享 32 层与 16×2 从未解决；η=10^-3 下没有任何非共享模型解决任务。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Looped models are better learners",
+        "quote": "For example, at Deff = 32 (the rightmost diagonal), the 8 × 4, 4 × 8 and 2 × 16 looped models solve the task in at least four of five seeds, while the untied 32-layer model and the 16 × 2 model, which loops only twice, never do."
+      }
+    },
+    {
+      "setting": "学习率扫描：循环 4×8 与非共享 32 层在 η=3×10^-4 和 10^-4 下训练。",
+      "result": "η=3×10^-4 时非共享 32 层在 4/5 种子解决，循环 4×8 仍 5/5 且平均更早（45k 对 55k 步）；η=10^-4 时两者均仅 1/5。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Looped models are better learners",
+        "quote": "Slowing down to η = 3×10−4, we find the untied 32-layer model now solves the task in four of five seeds, and even the untied 16-layer model solves it in one seed (Table 1)."
+      }
+    },
+    {
+      "setting": "中间监督：在 η=10^-3 下给非共享 32 层的第 8、16、24 层加下一 token 损失。",
+      "result": "非共享模型在 2/5 种子解决任务，并形成类似循环模型的阶梯但步长不均匀。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Looped models are better learners",
+        "quote": "In this setup, the untied model solves the task in two of five seeds (Table 1, Fig."
+      }
+    },
+    {
+      "setting": "N=32 更长链，η=3×10^-4，三个种子。",
+      "result": "循环 4×8 在一个种子解决前六跳（H*=6,0,1），非共享 32 层所有种子 H*=1。",
+      "evidence": {
+        "page": 16,
+        "section": "C Additional controls",
+        "quote": "Solved- chain depths at the final step are 6, 0 and 1 for the looped 4 × 8 model (seeds 42 to 44) and 1 in every seed of the untied 32-layer model."
+      }
+    },
+    {
+      "setting": "探针分析 H=4 与 H=8 的逐层/逐迭代可解码性。",
+      "result": "循环 4×8 在 η=10^-3 下逐跳依次可解码形成阶梯；同学习率非共享模型最多一跳可解码；低学习率非共享模型直到第 26–30 层才突然全部可解码；加辅助损失后形成阶梯。",
+      "evidence": {
+        "page": 6,
+        "section": "5 Looped models build a staircase (and use it)",
+        "quote": "The looped 4 × 8 model reveals successive intermediate nodes a few layers apart, gradually reaching the final answer node by layer 16 (a)."
+      }
+    },
+    {
+      "setting": "迭代预算与跳数关系：H=8 下比较 T>H（2×16）、T=H（4×8）、T<H（8×4）。",
+      "result": "预算充足时约每次迭代一跳；预算不足时单次迭代打包多跳；H=12 时 2×16 仍逐步走前向跳而非走更短的后向路径。",
+      "evidence": {
+        "page": 7,
+        "section": "5 Looped models build a staircase (and use it)",
+        "quote": "Thus, in most seeds, a looped model takes about one hop per iteration when its budget allows, and packs several hops into an iteration when it does not."
+      }
+    },
+    {
+      "setting": "logit lens 与激活修补（4×8，H=6，三个种子）。",
+      "result": "logit lens 在每次迭代后写出当前跳节点（概率 0.53 到 1.00）；共享置换的供体状态修补后，两个种子在第二次迭代后、第三个种子在第六次迭代后 100% 写出供体答案；未训练模型不写出任何答案。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Looped models build a staircase (and use it)",
+        "quote": "We find that the share of donor answers reaches 1.00 once the patch comes after the second iteration in two of three seeds, and after the sixth in the third (Figure 6b), while an untrained model writes neither answer (App."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "只测试单一合成任务 DEPO；阶梯是否在混合检索与计算的任务或自然语言上成立仍未知。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Discussion and limitations",
+        "quote": "First, we test a single synthetic task, DEPO, chosen because a per-iteration probe needs a known correct answer at every intermediate step, and although we corroborate the behavioral result at N=32 (§4) and concurrent work reports a per-loop rate set by the training budget on group word problems (Zhang et al., 2026), whether the staircase survives on tasks that mix retrieval with computation, or on natural language, is open."
+      }
+    },
+    {
+      "point": "模型最多约 26M 参数且循环所有层，结果仅涉及小规模归纳偏置；带前奏与尾声的大规模循环模型未测试。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Discussion and limitations",
+        "quote": "Second, our models have at most ∼26 M parameters and loop every layer, so our results concern inductive bias at small scale, and the at-scale regime where Huginn and Ouro (Zhu et al., 2025) report their largest gains, with a prelude and coda around the loop (Geiping et al., 2025), remains untested."
+      }
+    },
+    {
+      "point": "图 3 网格只用单一学习率，仅 4×8 与非共享 32 层在三个学习率下训练，且只探测了其中四个配置的内部状态。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Discussion and limitations",
+        "quote": "Third, the grid in Figure 3 uses a single learning rate, only its 4 × 8 and untied 32-layer models were trained at three rates (Table 1), and we probe the internal states of only four of its configurations."
+      }
+    },
+    {
+      "point": "logit lens 只在每个迭代预算的一个种子中追踪每一跳；不同置换的供体修补只在五个种子中的一个产生组合节点，2×16 模型没有种子产生。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Looped models build a staircase (and use it)",
+        "quote": "One caveat is that the logit lens tracks every hop in only one seed per iteration budget, and a state copied from a prompt with a different permutation yields the node composed from both walks in only one of five seeds, and in no seed of the 2 × 16 model (App."
+      }
+    },
+    {
+      "point": "任务每一步都有正确节点且训练所有跳长，通用预训练不具备这两个条件，因此作者不声称没有这些条件时阶梯会形成。",
+      "evidence": {
+        "page": 8,
+        "section": "6 Discussion and limitations",
+        "quote": "Our task also has a correct node at every step and trains every hop length, two conditions generic pretraining lacks, so we do not claim the staircase forms without them."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 N=16 与 N=32 的合成置换遍历任务，结论向自然语言或其他算法任务的迁移性未获本文实验支持。",
+    "Wiki 推断：主要能力对比基于五个种子与单一学习率网格，统计稳健性受种子数限制。",
+    "Wiki 推断：模型规模不超过约 26M 参数且无前奏/尾声结构，不能直接外推到大规模预训练循环模型。"
+  ],
+  "concepts": [
+    "looped transformer",
+    "weight tying",
+    "directed permutation traversal",
+    "linear probe selectivity",
+    "logit lens",
+    "activation patching"
+  ],
+  "research_questions": [
+    "在匹配有效深度和相同训练下，循环 Transformer 是否比非共享 Transformer 更易学会多步算法任务？",
+    "循环模型的每次迭代是否推进固定数量的算法步骤，还是仅模拟更深的非共享堆叠？",
+    "循环模型形成的中间状态是否被模型因果地用于产生最终答案？"
+  ],
+  "study_questions": [
+    "什么是有效深度 D_eff=LT，循环模型与非共享模型在相同 D_eff 下的参数与计算差异是什么？",
+    "线性探针选择性 S=Acc_real−Acc_shuffled 如何衡量某一跳在某一层是否可解码，为什么需要打乱标签对照？",
+    "为什么“迭代预算 T 与所需跳数 H 的关系”会影响循环模型是每次迭代走一跳还是打包多跳？"
+  ],
+  "audit_notes": [
+    "method[3].evidence 的页码由 5 修正为 4：该引文位于第 4 页 3.4 节（第 5 页为探针选择性定义与 logit lens/激活修补段落），原页码无法在原文第 5 页核实。",
+    "其余字段（作者单位映射、相关工作的 claim_origin、优势的 basis、实验与局限的引文）均可在原文对应页核实，未作改动。"
+  ],
+  "audit_issues": []
+}

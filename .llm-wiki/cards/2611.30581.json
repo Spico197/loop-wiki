@@ -1,0 +1,247 @@
+{
+  "institutions": [
+    "Tencent Youtu Lab"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yunjia Xi",
+      "institutions": [
+        "Tencent Youtu Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiarui Qin",
+      "institutions": [
+        "Tencent Youtu Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Di Yin",
+      "institutions": [
+        "Tencent Youtu Lab"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xing Sun",
+      "institutions": [
+        "Tencent Youtu Lab"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Loop-PP 是面向深度循环（Looped）Transformer 的流水线并行训练系统，通过循环感知的调度与通信编译，在保持单份共享参数与精确循环语义的前提下，将峰值显存最多降低 32.8%，并在等资源预算下把最佳实测吞吐提升最多 12.7%。",
+  "research_problem": {
+    "text": "深度循环模型通过多次复用同一组共享块来提升有效深度，但现有研究主要关注模型架构，对大规模深度循环训练的系统支持不足。常规流水线并行（如 Megatron 的交错 1F1B）假设每个微批次只访问每个阶段一次；当共享层栈被切分到多个阶段后，同一阶段会被多次访问，且后续阶段需要把反馈送回更早阶段，导致原生 1F1B 无法为额外访问安排槽位、无法区分第一次与第二次迭代的优先级，其仅相邻阶段的收发顺序也没有回到第一阶段的回边，从而出现停顿或乱序发射。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "arXiv:2611.30581v1 [cs.DC] 23 Nov 2026 Existing work, however, has focused primarily on model architectures, leaving the systems support for large- scale depth-recurrent training underexplored."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Megatron 交错 1F1B 等常规流水线并行调度",
+      "approach": "将模型层划分为阶段并让微批次流过，采用 1F1B 调度、权重缓冲与交错虚拟阶段提升利用率。",
+      "limitation": "为线性前馈执行设计，假设每层在一次前向中只使用一次；循环模型会重访跨阶段的共享块，引入从后阶段到前阶段的循环携带反馈，破坏了原生交错 1F1B 的计算就绪与通信顺序假设。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "However, conventional PP schedules, e.g., Megatron’s interleaved 1F1B (Narayanan et al., 2021), are designed for linear feed-forward execution, where each layer is used once in a forward pass."
+      }
+    },
+    {
+      "work": "GraphPipe 与 PULSE 等图结构流水线并行",
+      "approach": "将流水线并行扩展到 DAG 结构网络和带跳连的扩散 U-Net。",
+      "limitation": "未直接处理共享物理块的重复执行以及跨阶段循环反馈。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "5 Related Work",
+        "quote": "GraphPipe (Jeon et al., 2025) and PULSE (Sun et al., 2026) extend PP to DAG-structured networks and skip-aware diffusion U-Nets, respectively, but do not directly address repeated execution of shared physical chunks with cross-stage recurrent feedback."
+      }
+    },
+    {
+      "work": "Looped Transformers 相关架构研究",
+      "approach": "在早期权重共享架构基础上复用中间块或整个层栈，并探索松弛权重共享、自适应递归深度、动态跳过或循环、并行测试时执行、训练稳定性、跨循环内存与注意力开销、MoE 兼容循环以及计算匹配扩展等方向。",
+      "limitation": "尽管这些进展存在，跨阶段深度循环反馈下的流水线并行训练仍未被充分探索。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "5 Related Work",
+        "quote": "Despite these advances, pipeline-parallel training under cross-stage depth-recurrent feedback remains underexplored."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "语义图构建：将固定的 T 次循环逻辑展开为对共享物理区域的不同访问节点，记录微批次、循环步、计算角色与 PP/VPP 放置，并用主边、反馈边和注入边连接，形成与调度无关的有向无环语义图。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Semantic Graph Construction",
+        "quote": "The compiler unrolls the fixed T recurrent steps into a forward Semantic Graph G = (V, E)."
+      }
+    },
+    {
+      "point": "原生引导的调度合成：以 Megatron 交错 1F1B 作为计算模板，将每个原生槽位展开为带阶段的前向/反向语义操作，与语义依赖合并为约束图，再用带优先级的 Kahn 算法求确定性线性扩展，得到全局计算顺序。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Native-Guided Schedule Synthesis",
+        "quote": "The compiler then combines the semantic dependencies in G with the native order N nat p into a phased constraint graph, H = ({(ϕ, v) | ϕ ∈{F, B}, v ∈V}, Enat ∪EF ∪EB ∪EFB) , (6) For every semantic edge (u, v) ∈E, EF contains (F, u) ≺(F, v) and EB contains the reverse-mode constraint (B, v) ≺(B, u)."
+      }
+    },
+    {
+      "point": "通信感知的流编译：按端点所在阶段把语义边分类为本地依赖或远程传输，将每次传输拆分为非阻塞 POST 与 WAIT，构建跨阶段动作 DAG，再按全局匹配的通信纪元顺序投影到各阶段，生成静态的每 rank 动作流，使通信与本地计算重叠。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Communication-Aware Stream Compilation",
+        "quote": "the compiler separates the initiation and completion of every transfer. A POST submits the nonblocking send or receive bundle and returns before the transfer necessarily completes, whereas the corresponding WAIT confirms the transfer’s completion."
+      }
+    },
+    {
+      "point": "实现优化：载荷本地化按实际远程消费者重写载荷模式，只传输所需字段；编译缓存以语义图和执行配置为键复用全局计算顺序、通信计划与每 rank 动作流。",
+      "evidence": {
+        "page": 7,
+        "section": "Implementation Optimizations",
+        "quote": "Payload Localization therefore rewrites each payload schema according to its actual consumers and transmits only the fields required by remote computation."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在保持单份共享参数与精确循环语义的同时，峰值显存低于展开式与权重绑定基线，最多节省 32.8%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Overall Performance",
+        "quote": "Loop-PP uses less peak memory than Unrolled and Tied at every plotted point, saving up to 32.8% memory."
+      }
+    },
+    {
+      "point": "在等资源预算下，最佳实测吞吐相对计算匹配的展开式基线最高提升 12.7%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Overall Performance",
+        "quote": "On 30B-A3B, Loop-PP improves the best measured throughput by 12.7%, using only slightly more peak memory at that throughput-optimal point."
+      }
+    },
+    {
+      "point": "与单阶段参考实现逐位一致，保持循环语义与参数共享。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Experimental Setup",
+        "quote": "On an 8B MoE model with T = 2, Loop-PP at PP2 matches a PP1 recurrent oracle bit-exactly in language-model and auxiliary loss over five steps."
+      }
+    },
+    {
+      "point": "相对保守的 Lockstep 基线，在 30B 模型上 PP2 快 1.9 倍、PP8 快 6 倍以上。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Overall Performance",
+        "quote": "Relative to Lockstep, Loop-PP is 1.9× faster at PP2 and more than 6× faster at PP8 on 30B."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "三个全循环 MoE 模型 8B-A1B、30B-A3B、60B-A5B（32/48/48 个唯一层，T=2，有效深度 64/96/96），32 GPU，序列长度 4096，PP2/PP4/PP8，对比 Unrolled、Tied、Lockstep。",
+      "result": "Loop-PP 在所有绘制点显存低于 Unrolled 与 Tied，最多节省 32.8%；60B PP2 下三个基线均 OOM 而 Loop-PP 可完成；PP2 时 30B 上比 Unrolled 快 12.4%，但 PP8 时更慢。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Overall Performance",
+        "quote": "At 60B PP2, Unrolled, Tied, and Lockstep run out of memory, while Loop-PP completes."
+      }
+    },
+    {
+      "setting": "等 32 GPU 资源预算，固定模型（Dense 14B 或 30B MoE）与全局批大小 512，允许 Loop-PP 与 Unrolled 各自选择 PP、VPP、微批大小等配置。",
+      "result": "Dense 14B 最佳吞吐 96.6k 对 87.0k（1.110×），MoE 30B 为 170.7k 对 151.5k（1.127×），吞吐最优点显存略高。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Overall Performance",
+        "quote": "On 30B-A3B, Loop-PP improves the best measured throughput by 12.7%, using only slightly more peak memory at that throughput-optimal point."
+      }
+    },
+    {
+      "setting": "30B MoE 在 16 GPU 上 PP2 与 PP8 的迭代时间分解，以及 VPP1/VPP2 对比。",
+      "result": "Loop-PP 降低本地与尾部开销但增加暴露的流水线开销；PP8 下计算块变薄使循环依赖更频繁暴露，导致落后于 Unrolled；VPP2 改为 VPP1 使块从 3 层增至 6 层，吞吐从 64.7k 升至 71.3k tokens/s。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 In-Depth Analysis",
+        "quote": "Figure 4(c) further confirms this, where changing from VPP2 to VPP1 doubles the Loop-PP chunk from three to six unique layers and raises its throughput from 64.7k to 71.3k tokens/s, narrowing the gap to Unrolled."
+      }
+    },
+    {
+      "setting": "将 30B 模型的 MoE 块替换为稠密 FFN，在 32 GPU 上 PP2/PP4 对比。",
+      "result": "Loop-PP 在 MoE 上收益更大，PP2 快 7.2%、PP4 快 0.9%；稠密变体上本地节省并非仅来自 MoE 负载均衡。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 In-Depth Analysis",
+        "quote": "The savings are larger on MoE, making Loop-PP 7.2% and 0.9% faster at PP2 and PP4."
+      }
+    },
+    {
+      "setting": "8B 模型上变化循环步数 T（2–4）、循环区域比例（25%–100%）与三种前奏-循环-尾声布局。",
+      "result": "T 增至 4 时相对吞吐在 PP4 落后于 Unrolled；性能随循环比例非单调变化；更多循环遍历与跨阶段反馈放大结构性开销。",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 In-Depth Analysis",
+        "quote": "As T grows to four, Loop-PP’s relative throughput weakens at both PP degrees and falls behind Unrolled at PP4, showing that more recurrent traversals incur a larger structural tax."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "性能依赖流水线粒度与循环放置：PP8 等过细划分下 Loop-PP 慢于 Unrolled，应避免过细的流水线划分。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 In-Depth Analysis",
+        "quote": "Together with the observation that 99.98% of the measured PP8 receive-wait time is dependency-limited, this result shows that sufficiently thick compute chunks are important for amortizing the recurrent pipeline overhead, and Loop-PP should avoid overly fine pipeline partitions."
+      }
+    },
+    {
+      "point": "无死锁保证依赖公平执行与传输进展等假设，编译器无法验证后端进展、硬件无故障或编译运行时之外的同步。",
+      "evidence": {
+        "page": 18,
+        "section": "B Correctness of Compiled Streams",
+        "quote": "The compiler validates the structural premise—acyclicity of the augmented progress graph over the final runtime action units—but cannot vali- date backend progress, hardware failure freedom, or synchronization introduced outside the compiled PP runtime."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 8B–60B 的 MoE 与一个稠密 14B 变体、T=2 为主（少量 T=3/4）及 32 GPU 规模，更大模型、更长循环步数或更大集群上的表现未在原文中给出。",
+    "Wiki 推断：吞吐优势依赖配置选择与流水线粒度，在 PP8 等细粒度划分下会反转，因此不能把 12.7% 视为普遍增益。"
+  ],
+  "concepts": [
+    "Loop-PP",
+    "Depth-Recurrent Transformer",
+    "Pipeline Parallelism",
+    "Interleaved 1F1B",
+    "Semantic Graph",
+    "Per-Rank Action Stream"
+  ],
+  "research_questions": [
+    "常规流水线并行调度为何无法直接支持跨阶段深度循环模型？",
+    "如何在保持单份共享参数与精确循环语义的前提下，为重复跨阶段访问生成一致的调度与通信计划？",
+    "Loop-PP 在不同模型规模、流水线并行度与循环结构下的显存与吞吐表现如何？"
+  ],
+  "study_questions": [
+    "为什么把循环区域切分到多个流水线阶段后，原生交错 1F1B 会出现停顿或乱序发射？",
+    "语义图、全局计算顺序与每 rank 动作流三者分别解决了调度中的什么问题？",
+    "在什么条件下 Loop-PP 的吞吐优势会消失甚至反转，这对流水线划分设计有何启示？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（四位作者均标注 1Tencent Youtu Lab），未作改动。",
+    "one_sentence 中“首个”改为“面向”，因原文表述为“to our knowledge, the first”，属作者声称而非可独立验证事实；其余数字与原文一致。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限）均可在原文找到对应证据，未发现需删除或改写的无支持内容。"
+  ],
+  "audit_issues": []
+}

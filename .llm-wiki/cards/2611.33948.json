@@ -1,0 +1,300 @@
+{
+  "institutions": [
+    "Shanghai Ocean University",
+    "Independent Researcher",
+    "Virginia Tech",
+    "Tongji University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Siyuan Zhang",
+      "institutions": [
+        "Independent Researcher"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuhan Chen",
+      "institutions": [
+        "Virginia Tech"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yangyang Ning",
+      "institutions": [
+        "Tongji University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Nan Wang",
+      "institutions": [
+        "Independent Researcher"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jun Yan",
+      "institutions": [
+        "Shanghai Ocean University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过成对干预实验揭示循环式多视图重建中近似误差的传播规律，并据此提出按步骤分配粗网格、KV池化与注意力输出复用的加速方法 Déjà Vite，在五个基准上以 1.63× 加速换取 1.86 点 AUC@3° 下降，并在等延迟下超过全块基线 4.73 点。",
+  "research_problem": {
+    "text": "循环式多视图重建（Déjà View）通过反复应用共享 transformer 块细化场景特征，但要让单步更新更便宜，必须知道某一步的近似如何影响后续细化与最终输出；堆叠模型中按层角色放置近似的做法无法直接迁移到每步权重相同的循环模型。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Making these updates cheaper requires knowing how an approxima- tion at one step affects the rest of the refinement."
+    }
+  },
+  "related_work": [
+    {
+      "work": "FastVGGT / AVGGT / block-sparse global attention",
+      "approach": "训练无关加速：按 token 合并、帧注意力与键值子采样、块稀疏全局注意力降低堆叠重建 transformer 的全局注意力开销。",
+      "limitation": "这些方法依据各层不同角色决定在哪里近似，而循环模型只有一个块，决策变成何时近似，原文未给出规则。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "These methods decide where to approximate from the roles of distinct layers. A looped model has a single block, so the decision becomes when to approximate"
+      }
+    },
+    {
+      "work": "Diffusion caching (DeepCache, TeaCache, FORA, PAB, T-GATE)",
+      "approach": "在去噪步骤间复用高层特征或注意力输出，并通过校正、搜索非均匀缓存模式或预测特征来缓解累积误差。",
+      "limitation": "扩散缓存以特征自上次步骤变化多少判断复用，不能说明后续步骤如何处理该误差；本文进一步指出复用误差的累积取决于被缓存量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Diffusion caching judges a reuse by how much the features changed since the last step, which does not say what the following steps do with the error."
+      }
+    },
+    {
+      "work": "Déjà View",
+      "approach": "用单个共享块循环细化多视图重建特征，并表明其状态不收敛到不动点：特征范数增长而方向稳定。",
+      "limitation": "原文指出 Déjà View 只能通过削减循环迭代次数来节省计算，未利用单步内部可近似性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.30215",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "D´ej`a View can save computation only by cutting loop iterations."
+      }
+    },
+    {
+      "work": "Solv3R",
+      "approach": "使 Déjà View 更新与迭代索引无关，并在大随机噪声与状态重置下测试稳定性。",
+      "limitation": "本文指出其研究的是随机扰动下的稳定性，而近似操作产生的误差传播方式与等幅随机扰动不同，且对解码输出的影响也不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2611.02857",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "We study the errors produced by approximate operations and show that they propagate differently from random perturbations of equal magnitude and affect the de- coded output differently."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "成对干预诊断：对同一输入运行干净轨迹与单步近似轨迹，用尺度调整后的状态偏差、旋转偏差与位姿/几何指标追踪误差从注入到输出的传播。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Setup",
+        "quote": "For each scene we run a clean tra- jectory and a perturbed trajectory with identical inputs."
+      }
+    },
+    {
+      "point": "发现循环步骤是可互换的细化：跳过任一步的代价很小，全局注意力模式在约 27% 深度后趋于稳定，且该性质源于权重共享。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Loop Steps Are Interchangeable Refinements",
+        "quote": "From 27% of the loop onward, the global attention patterns of consecutive steps are nearly identical in all 65 scenes."
+      }
+    },
+    {
+      "point": "后续迭代吸收近似误差，且比等幅随机扰动更强，原因是通道门控会缩小承载误差的通道；空间近似因此应放在早期。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Later Iterations Absorb Approximation Errors",
+        "quote": "Approximation errors carry their energy in channels that the gates scale down, whereas random perturbations spread it over all channels."
+      }
+    },
+    {
+      "point": "复用误差会跨步累积，累积程度取决于被缓存量；输出复用应稀疏并与精确步骤交替。",
+      "evidence": {
+        "page": 4,
+        "section": "3.5. Reuse Errors Compound Across Steps",
+        "quote": "Output reuse should therefore be spread out."
+      }
+    },
+    {
+      "point": "三种近似操作：粗网格处理（2×2 平均池化后整块在粗网格运行再上采样加回）、KV 池化（保留全部查询、池化全局注意力的键值）、跨步复用（跳过全局注意力，使用上一步输出）。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Approximate Operations",
+        "quote": "Coarse-grid processing shrinks the token set of the whole block, KV pooling shrinks only the key set of global attention, and cross-step reuse skips global attention altogether."
+      }
+    },
+    {
+      "point": "计算调度：按 C（粗网格）、P（KV 池化）、F（完整）、R（复用）字符串安排步骤，早期空间近似、后期完整细化并交替复用，给出 quality/balanced/fast 三个工作点。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. From Findings to a Compute Schedule",
+        "quote": "Spatial approximation occupies the early trajectory, followed by full-resolution refinement."
+      }
+    },
+    {
+      "point": "轻量自适应：在固定相对时间放置九组 rank-16 LoRA 锚点并线性插值，用官方 K=16 模型作教师做无标签自蒸馏，一套权重服务多个预算。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Adaptation and Budget Control",
+        "quote": "The attention output At supplied to the rest of the block is We use nine sets of rank-16 LoRA anchors [7], applied to the query–key–value and output projections and both feed- forward projections in the frame and global attention sub- blocks."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "balanced 配置比官方 16 步 Déjà View 快 1.63×，平均 AUC@3° 仅下降 1.86 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across five reconstruc- tion benchmarks, the balanced configuration runs 1.63× faster than the official 16-step D´ej`a View model with a 1.86- point reduction in average pose AUC@3◦."
+      }
+    },
+    {
+      "point": "等延迟下超过保持完整块、仅减少迭代次数的训练基线 4.73 点 AUC@3°，并改善几何指标。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "At matched la- tency, it exceeds the interpolated curve of a trained baseline using full refinement blocks by 4.73 points in AUC@3◦and improves the corresponding geometry metrics."
+      }
+    },
+    {
+      "point": "在算子与训练固定时，本文的放置策略比均匀放置高 2.62 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "With operators and training held fixed, our placement outperforms uniform placement by 2.62 points."
+      }
+    },
+    {
+      "point": "单检查点可覆盖多个步数预算，在 K=8 到 14 扫描中所有预算均超过两条插值基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2. Main Results",
+        "quote": "S10), and all five budgets beat both interpolated baselines on all four metrics."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "五个重建基准（DTU、ETH3D、7-Scenes、ScanNet++、nuScenes，共 153 场景），对比官方 16 步 Déjà View、全块训练基线及 VGGT/AVGGT/FastVGGT/π3。",
+      "result": "balanced 档 1.63× 加速、AUC@3° 从 57.20 降至 55.34；等延迟下超全块基线 4.73 点、超原模型 9.1 点。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2. Main Results",
+        "quote": "The balanced tier runs 1.63× faster than the 16-step model and lowers the average AUC@3◦from 57.20 to 55.34."
+      }
+    },
+    {
+      "setting": "65 场景（每数据集 13 个，最多 32 视图）上的单步干预与跳过/跨视图消融，对比 VGGT、π3、DA3。",
+      "result": "Déjà View 最差跳过代价中位数 0.18 点，堆叠模型为 48.8/54.8/82.2 点；65/65 场景注意力模式稳定，堆叠模型 0/65。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Loop Steps Are Interchangeable Refinements",
+        "quote": "In D´ej`a View the worst skip costs a median of 0.18 points of AUC@30◦and at most 1.32 points."
+      }
+    },
+    {
+      "setting": "K=14 下三种加速组件的消融（C/P/R 全组合）。",
+      "result": "复用几乎免费（AUC@3° 降 0.19 点，延迟 1.629→1.497 s）；粗网格降 2.47 点至 1.173 s；三者合用 52.00、0.790 s。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. Ablations",
+        "quote": "Reuse is nearly free: it low- ers AUC@3◦by 0.19 points and latency from 1.629 to 1.497 seconds."
+      }
+    },
+    {
+      "setting": "长序列输入（ScanNet++ 300 视图、7-Scenes 167–334 视图）的 FLOPs 与峰值显存。",
+      "result": "300 视图 ScanNet++ 上 quality/balanced/fast 分别降低 FLOPs 31.8%/52.7%/75.3%，但 balanced 峰值显存从 9.2 升至 10.75 GiB。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4. Comparison and Limitations",
+        "quote": "On 300-view Scan- Net++ inputs, the quality, balanced, and fast tiers reduce FLOPs by 31.8%, 52.7%, and 75.3% (Tab."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "精度损失集中在部分场景：balanced 档在 153 场景中 99 个输给 16 步模型，ETH3D 13 个场景中输 12 个。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4. Comparison and Limitations",
+        "quote": "Against the 16-step model, the balanced tier wins, ties, and loses on 41, 13, and 99 of the 153 scenes, and it loses on 12 of the 13 ETH3D scenes."
+      }
+    },
+    {
+      "point": "低共视场景损失更大（2.50 点 vs 高共视 1.15 点）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4. Comparison and Limitations",
+        "quote": "Scenes with low covisibility lose more, 2.50 points against 1.15 for high covisibility (Sec."
+      }
+    },
+    {
+      "point": "峰值显存上升：300 视图 ScanNet++ 上 balanced 档从 9.2 升至 10.75 GiB，多步历史、注意力缓存与适配器执行均贡献显存。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4. Comparison and Limitations",
+        "quote": "Peak mem- ory rises from 9.2 to 10.75 GiB for the balanced tier."
+      }
+    },
+    {
+      "point": "放置规则随预算与已适配调度变化：8 步时均匀放置最好，适配后的 8 步配置中晚期放置最好。",
+      "evidence": {
+        "page": 19,
+        "section": "A.12. Placement across budgets and view counts",
+        "quote": "At eight steps, uni- form placement performs best, with a 14.5-point loss com- pared with 17.7 points for early placement."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有加速结论均基于 Déjà View 这一特定循环重建模型与五个重建基准，原文未验证该误差传播规律是否适用于其他循环架构或任务。",
+    "Wiki 推断：等延迟比较依赖对基线曲线的线性插值，且延迟在单一 A100 上以 bfloat16 测量，其他硬件或精度下的加速比原文未明确说明。",
+    "Wiki 推断：自适应需要以官方 K=16 模型为教师做 12,000 步自蒸馏，原文未报告无教师或更少蒸馏步数下的表现。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Multi-View 3D Reconstruction",
+    "Error Propagation",
+    "KV Pooling",
+    "Attention Output Reuse",
+    "LoRA Self-Distillation"
+  ],
+  "research_questions": [
+    "循环重建模型中单步近似误差如何传播到后续迭代与最终位姿/几何输出？",
+    "粗网格、KV 池化与注意力输出复用应分别放在循环的哪些步骤？",
+    "按误差传播规律分配计算能否在等延迟下优于减少迭代次数的全块基线？"
+  ],
+  "study_questions": [
+    "为什么堆叠模型中按层角色放置近似的做法不能直接用于循环模型？",
+    "通道门控如何解释近似误差比等幅随机扰动被更强衰减的现象？",
+    "为什么注意力输出复用需要稀疏并与精确步骤交替，而粗网格近似适合放在早期？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致，未作修改。",
+    "未发现需要删除或改写的无法由原文支持的事实性内容。"
+  ],
+  "audit_issues": []
+}

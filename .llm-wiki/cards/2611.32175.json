@@ -1,0 +1,325 @@
+{
+  "institutions": [
+    "The Hong Kong University of Science and Technology",
+    "The Hong Kong Polytechnic University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Xiaocheng Lu",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haoxi Li",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dazhao Du",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tao Han",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jian Liu",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Chen",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bohai Gu",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Siyu Yan",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jingcai Guo",
+      "institutions": [
+        "The Hong Kong Polytechnic University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jie Zhang",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Song Guo",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopFit 通过按 patch 的残差注意力调制（RAM）、残差接力损失（RRL）和噪声相关深度调度，把预训练扩散 Transformer 改造为循环精炼模型，在 12 个视觉谜题设置上平均解出 89.8% 的棋盘。",
+  "research_problem": {
+    "text": "扩散 Transformer 增加采样步数不会增加单步预测的网络深度；循环复用 Transformer 块可在单步内增加计算，但预训练块原本为固定深度计算而学，改造后需让块精炼自身重复应用产生的状态，难点在于用额外轮次纠正局部误差而不破坏前几轮建立的结构。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Retrofitting pretrained models enables this capability without repeating pretraining, but requires blocks learned for fixed-depth computation to refine states produced by their own repeated application."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped-DiT",
+      "approach": "在扩散步内循环块，通过共享输出块监督每一轮，并用 Exclusive Self Attention 调节重复注意力更新。",
+      "limitation": "本文指出直接改造中均匀监督每一轮虽给出各深度目标，但均匀 patch 权重不会额外强调在早期纠正后仍残留的误差。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.40305",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "In a direct DiT retrofit, supervising every pass gives the model a target at each depth, but uniform patch weights give no extra emphasis to errors that survive earlier attempts at correction."
+      }
+    },
+    {
+      "work": "LRFeed",
+      "approach": "将连续潜变量差总结为无符号通道能量剖面，跨位置池化后用于调制循环推理器中的归一化注意力与 FFN 特征。",
+      "limitation": "本文指出其池化跨位置且为无符号，未保留带符号的空间差异；本文改为保留带符号空间差异并加入按 patch 的居中修正。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "LRFeed summarizes consecutive la- tent differences as an unsigned channel-energy profile, pooled across positions, and uses it to modulate normal- ized attention and FFN features in a looped reasoner [3]."
+      }
+    },
+    {
+      "work": "SelfCondFM",
+      "approach": "每个流预测以上一步采样步的端点估计为条件。",
+      "limitation": "本文在 12 个设置上将其作为最强基线，LoopFit 平均 89.8% 对其 87.8%，差距主要来自长路径 Maze 与 FrozenLake Hard。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Main Results",
+        "quote": "Across the 12 settings in Table 1, LoopFit solves 89.8% of puzzles, compared with 87.8% for SelfCondFM, the strongest baseline with results on all settings."
+      }
+    },
+    {
+      "work": "PaTh",
+      "approach": "用小型递归推理器引导冻结的扩散模型。",
+      "limitation": "原文报告其递归去噪器对谜题仅有边际帮助。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.09876",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "For rule-governed im- ages, SRM denoises the cells of a visual Sudoku in an or- der the model predicts [47], and PaTh steers a frozen dif- fusion model with a small recursive reasoner, reporting that a recursive denoiser helps its puzzles only marginally [39]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "保留预训练 DiT 的初始块为 prelude、末尾块与预测头为 coda，中间块组成共享 core，在固定噪声水平下对同一状态循环 L 轮，每轮由 coda 解码预测。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Retrofitting recurrent computation",
+        "quote": "We retain its initial blocks as a prelude P and its final blocks and prediction head as a coda D."
+      }
+    },
+    {
+      "point": "RAM 取每个 patch 上一轮带符号特征差，按通道中心化并按图像 RMS 归一化，经共享 patch 编码器与时间/轮次傅里叶嵌入结合，生成按 patch 的 scale/shift 修正，加到各块共享的时间-轮次项上，作用于图像 QKV 投影前的归一化 token；零初始化使初始修正为零。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Residual Attention Modulation (RAM)",
+        "quote": "(4) The scale and shift act on the normalized image token z immediately before its query, key and value projections, z′ = (1 + γr+1,j) ⊙z + βr+1,j."
+      }
+    },
+    {
+      "point": "RRL 用各轮预测误差的偏置校正指数移动平均作为历史，对下一轮每个 patch 的损失加权，权重在每张图内均值归一为一，保留所有 patch 的监督。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Residual Relay Loss (RRL)",
+        "quote": "Inspired by cumulative residual weighting [2], RRL uses this history to weight the patch’s loss at the next exit."
+      }
+    },
+    {
+      "point": "推理时采用噪声相关深度：前 40% 的采样步用四轮、之后用一轮；并可选基于原始 patch 更新幅度的残差早退，阈值在留出棋盘上选择。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4. Noise-dependent depth at inference",
+        "quote": "Our fixed schedule uses four passes for the first 40% of steps and one thereafter."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 12 个视觉谜题设置上平均解出 89.8%，高于 SelfCondFM 的 87.8%，增益主要来自长路径 Maze 与 FrozenLake Hard。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Main Results",
+        "quote": "Across the 12 settings in Table 1, LoopFit solves 89.8% of puzzles, compared with 87.8% for SelfCondFM, the strongest baseline with results on all settings."
+      }
+    },
+    {
+      "point": "在匹配块调用次数下，四轮循环比增加采样步数更有效：额外轮次多解 48 个 Maze 和 49 个 Sudoku，而额外步数不改变任何棋盘结果。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Analysis of Recurrent Refinement",
+        "quote": "Extra passes solve 48 additional mazes out of 384 and 49 addi- tional Sudoku puzzles out of 600, retaining every baseline success."
+      }
+    },
+    {
+      "point": "固定 4→1 调度在保持成功率的同时将中位批时间降低 29.8%，残差早退可再节省 13.7%（Maze）与 3.3%（Sudoku）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Analysis of Recurrent Refinement",
+        "quote": "Fixed 4→1 matches four passes throughout (95.3% on Maze, 55.8% on Sudoku) and cuts median batch time by 29.8% on both (Fig."
+      }
+    },
+    {
+      "point": "RAM 在四轮时保留时间-轮次控制的全部 347 个成功并多解 19 个；将残差在推理时平移半个 patch 序列后成功率从 110 降至 30，说明模型利用了残差的空间位置。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Analysis of Recurrent Refinement",
+        "quote": "At four passes, RAM retains all 347 control successes and solves 19 more, a gain of 4.95 percentage points."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "四个视觉谜题任务（FrozenLake、Maze、TSP、Sudoku）共 12 个设置，每设置 100 题；基线包括 GPT-5、Gemini-3-Flash、Qwen3-VL-32B、DiffThinker、DiffThinker++、EndoCoT、SelfCondFM。",
+      "result": "LoopFit（0.26B 参数，20 步欧拉、每步四轮）平均 89.8%，SelfCondFM 为 87.8%；Maze Hard 94 对 85，FrozenLake Hard 91 对 83，Sudoku Hard 80 对 82。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "Zero-shot GPT-5 – 3 0 0 0 0 0 0 0 0 0 0 1 0.3 Gemini-3-Flash – 52 3 0 0 0 0 25 9 4 29 3 0 10.4 Qwen3-VL-32B [6] 32B 0 0 0 0 0 0 0 0 0 0 0 0 0.0 Qwen-Image-Edit-2511 [48] 20B 0 0 0 0 0 0 0 0 0 0 0 0 0.0 ThinkGen [22] 4B 0 0 0 0 0 0 0 0 0 0 0 0 0.0 ChronoEdit [49] 14B 1 1 0 1 26 0 0 0 0 0 0 0 2.4 Task-specific training Qwen3-VL-32B (SFT) 32B 85 21 – 57 3 – 69 59 52 22 2 – – Qwen3-VL-32B (GRPO) 32B 1 0 – 0 0 – 0 0 0 1 0 – – DiffThinker [18] 20B 96 83 56 97 56 1 74 62 58 95 57 22 63.1 DiffThinker++ [18] 20B 99 80 48 100 65 7 76 72 59 94 55 21 64.7 EndoCoT [9] 20B 99 85 – 100 90 80 77 77 73 100 95 "
+      }
+    },
+    {
+      "setting": "文本到图像生成：MiniT2I-B/16 在 T2I-CoReBench 上与 NaiveLoop 比较。",
+      "result": "总体分从 57.09 升至 58.55，组合与推理均优于 NaiveLoop；推理分 49.40 略低于预训练模型 49.77；OneIG 英文文本渲染 15.53 对 14.02。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Main Results",
+        "quote": "LoopFit raises the overall score from 57.09 for NaiveLoop to 58.55 (Ta- ble 2)."
+      }
+    },
+    {
+      "setting": "RAM 与 RRL 消融：Maze（64 常规、192 困难棋盘）与 Sudoku（300 常规、600 困难，两种子均值）。",
+      "result": "两者同时启用时 Maze Hard 57.29%、Sudoku Hard 53.50%，均高于单独启用；RRL 在 RAM 开启时对 Maze Hard 增益 30 个棋盘。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 3",
+        "quote": "On hard Maze, RRL gains one board over uniform weighting with RAM off and 30 with RAM on (Table 3a)."
+      }
+    },
+    {
+      "setting": "训练与推理深度：384 条长路径 Maze 与 600 个困难 Sudoku，比较四轮与八轮训练、四轮与八轮推理。",
+      "result": "四轮训练下推理加倍使 Maze 少解 5 个、Sudoku 多解 38 个；八轮训练在推理八轮时 Maze 多解 37 个、Sudoku 少解 16 个。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 4",
+        "quote": "With four training passes (Table 4), doubling inference depth solves five fewer mazes (6 gained, 11 lost) and 38 more Sudoku puzzles (40 gained, 2 lost)."
+      }
+    },
+    {
+      "setting": "推理计算分配：20 步欧拉下比较固定四轮、4→1 调度与残差早退，并比较额外步数与额外轮次。",
+      "result": "将八个四轮步从末尾移到开头使 Maze 从 23/384 升至 366/384、Sudoku 从 18/600 升至 335/600；固定 4→1 与全程四轮成功率相同。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Analysis of Recurrent Refinement",
+        "quote": "With 44 passes over 20 Euler steps, moving the eight four-pass steps from the end to the start raises success from 23/384 to 366/384 on Maze (H800) and from 18/600 to 335/600 on Sudoku (B300)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "在困难 Sudoku 上，累积误差历史相对仅用上一轮的增益很小（53.08% 到 53.50%），且一个种子净增五个解、另一个种子总数不变。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Analysis of Recurrent Refinement",
+        "quote": "On hard Sudoku, extending the history raises mean success from 53.08% to 53.50%."
+      }
+    },
+    {
+      "point": "在常规 Sudoku 上，带 patch 分支的均匀权重取得最高均值 99.00%，高于 RRL 的 98.67%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Analysis of Recurrent Refinement",
+        "quote": "On regular Sudoku, uniform weights with the patch branch give the highest mean score (99.00%)."
+      }
+    },
+    {
+      "point": "在重渲染的 30 提示 Sudoku 上 LoopFit 解出 80 个，比 SelfCondFM 少两个。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Main Results",
+        "quote": "On the re-rendered 30-given puzzles it solves 80, two fewer than SelfCondFM."
+      }
+    },
+    {
+      "point": "在 T2I-CoReBench 推理分上 LoopFit 为 49.40，略低于预训练模型 49.77。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Main Results",
+        "quote": "On reasoning, LoopFit scores 49.40, slightly below the pretrained model’s 49.77."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要实验集中在 0.26B 参数的 MiniT2I 骨干与四类视觉谜题，未给出更大规模骨干或其他生成任务上的结果。",
+    "Wiki 推断：残差早退阈值需在每任务 96 个留出棋盘上选择，且会带来 0.52 与 0.33 个百分点的成功率损失。",
+    "Wiki 推断：RRL 的误差历史仅在训练时使用，推理时只依赖特征更新，因此其收益依赖训练目标与骨干的匹配。"
+  ],
+  "concepts": [
+    "Diffusion Transformer",
+    "Looped Transformer",
+    "Residual Attention Modulation",
+    "Residual Relay Loss",
+    "Noise-dependent depth schedule",
+    "Visual puzzle reasoning"
+  ],
+  "research_questions": [
+    "如何在不重复预训练的情况下，把固定深度的预训练扩散 Transformer 改造为可循环精炼的模型？",
+    "在固定块调用预算下，增加循环深度与增加采样步数哪个更有效？",
+    "循环轮次应如何在去噪过程的不同噪声水平间分配？"
+  ],
+  "study_questions": [
+    "RAM 为什么需要保留带符号的 patch 特征差并做中心化，而不是像 LRFeed 那样池化跨位置的无符号能量？",
+    "RRL 的误差历史权重如何影响不同 patch 的监督，为什么在困难 Maze 上增益远大于困难 Sudoku？",
+    "为什么把额外循环轮次放在高噪声步比放在低噪声步或均匀分布更有效？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（1=HKUST，2=HKPolyU，Jingcai Guo 为 2），无需修正。",
+    "其余事实性内容（方法、实验数字、局限、相关工作）均可在原文找到对应证据，未发现需删除或改写的无支持陈述。"
+  ],
+  "audit_issues": []
+}

@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Multi-hop Reasoning"
+concept: "multi-hop reasoning"
 ---
 
-# Multi-hop Reasoning
+# multi-hop reasoning
 
-- [[Papers/2607.00341|DiscoLoop: Looping Discrete Embeddings and Continuous Hidden States for Multi-hop Reasoning]]
+- [[Papers/2611.28808|When do stored facts become available in looped transformers?]]

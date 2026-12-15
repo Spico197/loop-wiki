@@ -1,0 +1,274 @@
+{
+  "institutions": [
+    "Tsinghua University",
+    "The Hong Kong University of Science and Technology",
+    "National University of Singapore",
+    "Tencent"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Chao Liu",
+      "institutions": [
+        "Tsinghua University",
+        "Tencent"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yinhan Zhang",
+      "institutions": [
+        "The Hong Kong University of Science and Technology",
+        "Tencent"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yi He",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yue Ma",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Anyi Rao",
+      "institutions": [
+        "The Hong Kong University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yeying Jin",
+      "institutions": [
+        "National University of Singapore",
+        "Tencent"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopHR 提出一种免训练采样器，用冻结的 258M Looped-DiT 在原生 512² 窗口上生成 2K–4K 图像，通过时间对齐参考轨迹、衰减低通引导与细节感知循环分配，在 Aesthetic-4K 上以更低 Patch-FID、时间和显存优于更大的免训练基线。",
+  "research_problem": {
+    "text": "高分辨率文生图需要从文本提示合成远超扩散模型训练分辨率的图像。现有免训练方法要么在整幅画布上运行大骨干（超出训练 token 网格并付出二次注意力代价），要么在原生分辨率窗口上融合预测，但后者存在布局不一致（每个窗口只看到自己的裁剪）和内容盲计算（平坦天空与密集纹理获得相同网络深度）两个问题。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Abstract which leaves its trained token grid and pays quadratic at- tention at the target size, or fuse predictions over native- resolution windows."
+    }
+  },
+  "related_work": [
+    {
+      "work": "训练式高分辨率方法（Diffusion-4K、UltraFlux、Sana-4K 等）",
+      "approach": "在目标分辨率继续训练或使用高分辨率数据微调、更强潜在压缩或架构与训练日程改动。",
+      "limitation": "需要稀缺的高分辨率数据，且计算随像素数增长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Training- based methods continue training at the target resolution [48, 53, 56]; they need scarce high-resolution data and a compu- tation that grows with the pixel count."
+      }
+    },
+    {
+      "work": "整画布免训练外推方法（DyPE、HiFlow、I-Max、SEGA、HRDiT、ScaleDiff 等）",
+      "approach": "扩大卷积感受野、重缩放位置编码或注意力，或用低分辨率流引导高分辨率采样。",
+      "limitation": "把网络带出其训练 token 网格，并在整幅画布上付出二次注意力代价。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "The first family takes the network beyond its trained token grid and pays the quadratic attention of a large backbone on the whole can- vas."
+      }
+    },
+    {
+      "work": "窗口融合免训练方法（DemoFusion、FreeScale 等）",
+      "approach": "在共享画布上合并局部去噪预测，后续工作加入渐进采样、低分辨率参考、频域引导等。",
+      "limitation": "窗口只在重叠处被绑定，内容在画布上重复、全局构图破坏（布局不一致），且所有区域花费相同深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Yet windows are tied to- gether only where they overlap, so content repeats across the canvas, and all of them spend the same depth on every region, even when few-step variants shorten the schedule."
+      }
+    },
+    {
+      "work": "自适应计算（Adaptive Computation Time、Universal Transformers、Mixture-of-Depths 等）",
+      "approach": "学习每个输入的停止分数或路由信号以决定计算量。",
+      "limitation": "都在训练时与网络一起训练停止或路由信号，且在其训练分辨率下进行。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "All of them train the halting or routing signal together with the network, at the resolution it was trained for."
+      }
+    },
+    {
+      "work": "Looped-DiT",
+      "approach": "将一组共享权重的中层块重复应用 L 次，并用深度监督训练每次循环后的干净图像预测。",
+      "limitation": "循环次数是推理时选择的单一设置，未按窗口内容分配深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.40305",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "The state after r < L loops is therefore already a usable, if less refined, estimate, and the number of loops is a single setting chosen at inference."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "时间对齐参考轨迹：从原生分辨率开始，级联每级将分辨率翻倍；每步存储干净预测 P_t，下一级在中间时间 ts 用 x_ts = ts R_ts + (1−ts)ε 初始化，只补充低分辨率无法表示的细节。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Time-aligned reference trajectory",
+        "quote": "A cascade stage s doubles the resolution and reuses the trajectory of the previous stage; it starts at an intermediate time ts > 0 rather than from pure noise, so that it only has to add the detail the lower resolu- tion cannot represent."
+      }
+    },
+    {
+      "point": "窗口采样：画布切成重叠一半的原生窗口，模型对每个窗口预测干净图像，用 Hann 窗加权融合成一个全画布预测，再在画布上做一次 Euler 步。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Window sampling",
+        "quote": "The model predicts a clean image Pi,k = fθ(Ckxti, c) for every window, and the predictions are blended with a Hann window w into one full-canvas prediction, P k C⊤ Pi = i = ˆx0(xti) after guidance."
+      }
+    },
+    {
+      "point": "衰减低通引导：用理想低通滤波器 LP_ρ 将融合预测的低频拉向参考 R_ti，强度 α_i 随时间线性衰减，截止频率 ρ_i 在每级内衰减，并加入速度对齐；循环收敛图 G_i 调制引导强度。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Decaying low-pass guidance",
+        "quote": "We therefore con- strain the low frequencies of the fused prediction by the time-aligned reference Rti and leave the high frequencies to the windows (Fig."
+      }
+    },
+    {
+      "point": "细节感知循环分配：用第一级干净预测的亮度拉普拉斯得到平坦掩码 m，平坦窗口直接替换为参考；其余窗口先跑 L_min 次循环，按收敛分数排序，变化最大的 q_i 比例窗口继续到 L_max 次。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Detail-aware loop allocation",
+        "quote": "The scores are ranked over the whole canvas, and the fraction qi of windows that changed most continue from their current state to Lmax loops; the others are de- coded after Lmin."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "仅用 Looped-DiT 时，4K Patch-FID 低于所有对比方法（包括在 4K 训练的模型），且骨干小十倍以上。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Comparison with baselines",
+        "quote": "than every baseline, including the models trained at 4K, with a backbone more than ten times smaller."
+      }
+    },
+    {
+      "point": "比所有免训练基线更快，因为每次网络调用都在原生分辨率运行紧凑 Looped-DiT，且自适应退出提前停止已收敛窗口。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Comparison with baselines",
+        "quote": "4), because every network call runs the com- pact Looped-DiT at its native resolution and the adaptive exit stops converged windows early."
+      }
+    },
+    {
+      "point": "在 FLUX.1-Krea 参考上达到表中最低 Patch-FID（47.14），比直接运行快 2.68 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Figure 1",
+        "quote": "LoopHR: Efficient High-Resolution Image Generation via Detail-Aware Loop Allocation Chao Liu1,4∗ Yinhan Zhang2,4∗ Yi He1 Yue Ma2† Anyi Rao2‡ Yeying Jin3,4‡ 1Tsinghua University 2The Hong Kong University of Science and Technology 3National University of Singapore 4Tencent ∗Equal contribution †Project leader ‡Corresponding authors Project Page: https://loophr.github.io P-FID ↓ Time (s) ↓ DemoFusion (SDXL) DemoFusion (SDXL) 66.78 260 LoopHR (SDXL) LoopHR (SDXL) 60.69 71 −9.1% 3.66× faster HRDiT (FLUX.1-dev) HRDiT (FLUX.1-dev) 72.44 101 LoopHR (FLUX.1-dev) LoopHR (FLUX.1-dev) −26.2% 53.44 76 1.33×"
+      }
+    },
+    {
+      "point": "细节感知循环分配以约 80% 的计算达到全深度质量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation study",
+        "quote": "6 the two crops can hardly be told apart, yet full depth costs 1.24× the compute; the allocation thus reaches the quality of full depth at about 80% of its cost."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Aesthetic-4K（195 个图像–文本对），2K 与 4K，对比免训练外推方法（DyPE、HiFlow、I-Max、DemoFusion、FreeScale、SEGA、HRDiT、ScaleDiff）与目标分辨率训练模型（Diffusion-4K、UltraFlux、Sana-4K）。",
+      "result": "LoopHR 仅用 Looped-DiT 时 4K Patch-FID 为 54.07，低于所有基线；在 FLUX.1-Krea 参考上为 47.14，为表中最低。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "2048 × 2048 4096 × 4096 Cost at 40962 Method Base model Train-free FID↓ P-FID↓ CLIP↑ PickScore↑ FID↓ P-FID↓ CLIP↑ PickScore↑ Time (s)↓ Mem (GiB)↓ Real images – – – – 33.76 22.31 – – 33.77 22.31 – – Baselines FLUX.1-Krea-dev, direct FLUX.1-Krea ✓ 138.07 53.15 34.39 23.12 175.51 116.59 31.03 20.35 201 69.5 DyPE [20] FLUX.1-Krea ✓ 137.50 50.96 34.68 23.48 149.03 72.40 34.41 22.59 204 69.5 HiFlow [4] FLUX.1-dev ✓ 135.13 58.95 34.18 23.36 136.51 65.87 34.34 23.33 154 39.8 I-Max [10] FLUX.1-dev ✓ 136.19 59.82 34.26 23.41 137.69 67.63 34.29 23.28 289 40.7 SEGA [41] FLUX.1-dev ✓ 140.55 62.69 34.29 22."
+      }
+    },
+    {
+      "setting": "4K 消融（195 提示）：去掉参考、窗口融合、低通引导、自适应深度。",
+      "result": "去掉参考 Patch-FID 升至 147.72；去掉窗口融合升至 219.99；去掉低通引导升至 63.29；去掉自适应深度为 53.65 但计算量为 1.24×。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 2",
+        "quote": "1 loop 2 loops 3 loops 4 loops Method P-FID↓ Seam Comp.↓ CLIP↑ w/o reference 147.72 1.126 0.61 25.45 w/o window fusion 219.99 1.855 1.00 28.04 w/o LP guidance 63.29 1.058 1.00 35.11 w/o adaptive depth 53.65 1.085 1.24 35.22 Ours 54.07 1.085 1.00 35.22 attention entropy 10% lower 1 loop 2 loops 3 loops 4 loops Table 2."
+      }
+    },
+    {
+      "setting": "效率测量：单张 4096² 图像在单块空闲 GPU 上的时间与峰值显存。",
+      "result": "LoopHR 在 SDXL 上比 DemoFusion 快 3.7×；无 FLUX 参考时峰值显存为表中最低（9.2–9.4 GiB）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Comparison with baselines",
+        "quote": "on SDXL, LoopHR is 3.7× faster than DemoFusion. Without a FLUX reference, LoopHR also has the lowest peak memory of the table."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "最后一级主导运行时间，使 LoopHR 比在 4K 训练的模型慢。",
+      "evidence": {
+        "page": 9,
+        "section": "5. Conclusion",
+        "quote": "the final stage dominates the runtime, which makes LoopHR slower than the models trained at 4K (Tab. 1)"
+      }
+    },
+    {
+      "point": "从参考继承的语义错误不会被修复。",
+      "evidence": {
+        "page": 9,
+        "section": "5. Conclusion",
+        "quote": "1), and semantic errors inherited from the reference are not re- paired."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：评估仅在 Aesthetic-4K 的 195 个提示上进行，未报告其他数据集或用户研究。",
+    "Wiki 推断：FID 与 PickScore 主要由基础模型决定，Looped-DiT 单独使用时在 FID 和 PickScore 上落后于 FLUX.1-dev 基线。",
+    "Wiki 推断：平坦窗口替换不节省计算，因为模型仍在这些窗口上运行。"
+  ],
+  "concepts": [
+    "Looped-DiT",
+    "training-free resolution extrapolation",
+    "time-aligned reference trajectory",
+    "decaying low-pass guidance",
+    "detail-aware loop allocation",
+    "Patch-FID"
+  ],
+  "research_questions": [
+    "能否在不改变预训练模型权重的情况下，让原生分辨率窗口共享一个布局并只在缺失细节处花费深度？",
+    "高分辨率新增细节是否稀疏且可由低分辨率图像预测？",
+    "循环深度增加是细化纹理还是改变布局？"
+  ],
+  "study_questions": [
+    "LoopHR 如何用时间对齐参考轨迹解决窗口融合中的布局不一致问题？",
+    "衰减低通引导中截止频率 ρ_i 和强度 α_i 为何要随时间衰减？",
+    "细节感知循环分配如何决定哪些窗口继续到 L_max 次循环，其计算节省来自哪里？"
+  ],
+  "audit_notes": [
+    "作者单位映射与原文一致（Chao Liu: 1,4；Yinhan Zhang: 2,4；Yi He: 1；Yue Ma: 2；Anyi Rao: 2；Yeying Jin: 3,4），无需修正。",
+    "所有事实性陈述、证据引用、claim_origin 与 basis 均可在原文中找到对应支持，未发现需要删除或改写的内容。",
+    "wiki_limitations 均标注为 Wiki 推断，且与原文证据一致（195 提示、FID/PickScore 跟随基础模型、平坦窗口替换不节省计算），保留。"
+  ],
+  "audit_issues": []
+}

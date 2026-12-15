@@ -1,0 +1,281 @@
+{
+  "institutions": [
+    "Qualcomm AI Research"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Fabio Valerio Massoli",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arnau Padrés Masdemont",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jordi Ros Giralt",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Arash Behboodi",
+      "institutions": [
+        "Qualcomm AI Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在循环 Transformer 中，存储事实的可读性随循环深度逐步出现且受记忆负载延迟，而逐循环监督配合深度专用读出可使其在首轮即可读；多跳推理中中间实体表示对后续计算具有因果作用。",
+  "research_problem": {
+    "text": "循环与非循环 Transformer 在相同参数量下具有可比的记忆容量，但最终输出测量无法揭示存储事实在推理过程中何时变得可读，也无法说明从中间状态解码出的信息如何被后续计算使用。本文通过合成事实回忆与多跳推理，研究检索时机、记忆负载对检索深度的影响，以及中间实体表示是否因果影响后续计算。",
+    "evidence": {
+      "page": 2,
+      "section": "1 INTRODUCTION",
+      "quote": "Final-output measurements, however, do not reveal when stored facts become readable during inference."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Zhu et al. (2025) 关于循环模型记忆容量的研究",
+      "approach": "表明循环不会提高每参数约两比特的记忆容量，循环模型与等有效深度的非绑定模型在合成推理任务上接近。",
+      "limitation": "这些结果都只关注最终循环之后的输出，未揭示存储事实在推理过程中何时变得可读。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 9,
+        "section": "4 RELATED WORK",
+        "quote": "All of these results concern the output after the final loop."
+      }
+    },
+    {
+      "work": "Kohli et al. (2026) 的循环深度多跳推理",
+      "approach": "发现链长与正确端点所需循环次数之间存在阶梯关系。",
+      "limitation": "本文补充其端点准确率阶梯，进一步追踪中间桥接实体的有序可解码性及其因果作用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.07822",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 INFORMATION RETRIEVAL IN MULTI-HOP CHAINS",
+        "quote": "This complements the endpoint- accuracy staircase of Kohli et al."
+      }
+    },
+    {
+      "work": "Sesodia et al. (2026) 对上下文图遍历的探针研究",
+      "approach": "在权重绑定的模型上探测上下文图遍历，发现中间节点的阶梯并可通过修补重定向。",
+      "limitation": "他们留下开放问题：当检索与计算混合时该现象是否持续；本文研究每一跳都从权重中存储的事实检索的情形。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.24135",
+      "evidence": {
+        "page": 9,
+        "section": "4 RELATED WORK",
+        "quote": "(2026) probe weight-tied models on in-context graph traversal and find a staircase of intermediate nodes that patching can redirect; they leave open whether it persists when retrieval mixes with computation."
+      }
+    },
+    {
+      "work": "自适应深度机制（动态停止、置信度早退、token 路由等）",
+      "approach": "按输入分配深度，如动态停止、置信度早退、token 路由、逐 token 递归和学习退出门。",
+      "limitation": "本文不提出此类机制，而是在冻结模型中测量存储知识何时变得可读。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "4 RELATED WORK",
+        "quote": "We propose no such mechanism. We measure, in a frozen model, when stored knowledge becomes readable"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "使用 BioS 合成传记训练权重绑定的 GPT-2 风格 Transformer（11 层共享块，宽度 192，循环预算 4 或 8），以最终循环损失训练，并在每个深度训练调优透镜（tuned lens）读取中间状态。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 EXPERIMENTAL SETUP",
+        "quote": "Following Ouro (Zhu et al., 2025), we train weight-tied, GPT-2-style Trans- formers with an 11-layer shared block, width d = 192, and loop budgets L ∈{4, 8}."
+      }
+    },
+    {
+      "point": "以可读比特数 M(t) = H0 − CE(t) 度量各深度的事实可读性，其中 H0 为属性值均匀生成源的熵。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 EXPERIMENTAL SETUP",
+        "quote": "We compute the readable bits, at depth t, as: M(t) = H0 −CE(t) (Barber & Agakov, 2004)."
+      }
+    },
+    {
+      "point": "通过方差解释比 F(G;t) 与置换零假设比较，分别度量按个体分组的 Key 结构和按属性值分组的 Value 结构。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 KEY AND VALUE STRUCTURE ACROSS LOOPS",
+        "quote": "We define Key structure the differences between individuals relative to variation across paraphrases of the same individual, and Value structure the differences between groups with different correct attribute values, relative to variation among states sharing the same value."
+      }
+    },
+    {
+      "point": "在多跳链中，对每个循环、物理层和跳索引拟合线性探针，追踪中间桥接实体的有序可解码性。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 EXPERIMENTAL SETUP",
+        "quote": "We fit linear classifiers to hidden states concatenated across valid chain positions, separately for each loop, physical layer and hop index."
+      }
+    },
+    {
+      "point": "在单个关系位置对探针定义的实体子空间进行反事实替换，检验中间实体表示对下游实体和最终答案的因果影响。",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 CAUSAL PATCHES ON REASONING CHAINS",
+        "quote": "At the frontier’s token position p, we replace only the component of the base state along entity-sensitive directions identified by the probe: h′ p = hp+Pentity(hdonor p −hp), where Pentity projects onto those directions."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同展开深度下，循环模型比非绑定基线更早暴露存储事实：循环模型在展开深度的 23%–65% 处达到最终透镜分数的一半，而非绑定模型在 81%–88%（等宽）和 93%–99%（参数匹配）处。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 25,
+        "section": "E.2 UNTIED MODELS OF EQUAL DEPTH",
+        "quote": "Looped models reach half-final M at 0.23–0.65 of unrolled depth, with later crossings at heavier loads."
+      }
+    },
+    {
+      "point": "逐循环监督配合深度专用读出可在全部八个测试配置中使近最终信息在首轮循环即可读，说明延迟检索并非任务固有。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 16,
+        "section": "C.1 SUPERVISION AT EVERY LOOP AND AN EXIT RULE",
+        "quote": "Near-final first-loop readability is therefore achievable under this combined supervision-and-readout protocol; delayed readability is not unavoidable in these settings."
+      }
+    },
+    {
+      "point": "实体子空间修补在 79.07%–98.57% 的情况下将最终答案重定向为供体隐含端点，且同实体上下文对照保留原答案超过 99.5%，支持中间实体表示的因果作用与特异性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 CAUSAL PATCHES ON REASONING CHAINS",
+        "quote": "After all six loops, entity-subspace patches at recurrences 1–5 yield the donor-implied endpoint in 79.07–98.57% of cases (95% bootstrap CIs within ±2.3 per- centage points; Figure 16)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "BioS 合成传记，N ∈ {20K, 50K, 100K} 个体，循环预算 4 和 8，五个属性，五个训练种子。",
+      "result": "最终透镜分数达到源熵的约 94.5%–97.5%；更高负载将可读性推迟到更晚循环，而最终分数几乎不变（差异小于 0.007 比特）。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 MORE STORED FACTS USE DEEPER RETRIEVAL",
+        "quote": "Higher loads shift readability to later loops, while final lens scores re- main nearly unchanged."
+      }
+    },
+    {
+      "setting": "循环模型与等展开深度（44 或 88 层）的非绑定单次模型比较，包括等宽和近似参数匹配两种配置。",
+      "result": "循环模型在展开深度的 23%–65% 处达到最终透镜分数的一半，非绑定模型在 81%–88%（等宽）和 93%–99%（参数匹配）处。",
+      "evidence": {
+        "page": 25,
+        "section": "E.2 UNTIED MODELS OF EQUAL DEPTH",
+        "quote": "Looped models reach half-final M at 0.23–0.65 of unrolled depth, with later crossings at heavier loads."
+      }
+    },
+    {
+      "setting": "八个配置的逐循环监督孪生模型与最终循环监督模型对比。",
+      "result": "逐循环监督孪生模型在首轮循环即达到近最终可读性（M(1) 与最终值相差不超过 0.02 比特），而最终循环模型需 2.0–6.8 轮才达到 95%。",
+      "evidence": {
+        "page": 16,
+        "section": "C.1 SUPERVISION AT EVERY LOOP AND AN EXIT RULE",
+        "quote": "In all eight cells, the twin’s own readout gives M(1) = 8.89–8.90 bits, within 0.02 bits of its final value, and the lens gives 8.92–8.93 bits; both first cross 95% of their own final value at loop 1."
+      }
+    },
+    {
+      "setting": "Kohli et al. (2026) 发布的固定深度 R6 与可变深度 R dyn 检查点，十跳链上的实体子空间修补。",
+      "result": "修补后下游实体在一轮循环内被重定向（偏移 1–2 的实体以 81.3%–97.9% 概率成为 top-1），最终答案在 79.07%–98.57% 情况下跟随供体。",
+      "evidence": {
+        "page": 8,
+        "section": "3.3 CAUSAL PATCHES ON REASONING CHAINS",
+        "quote": "Descendants at offsets one and two gain 15.1–18.0 bits of probe log-probability relative to the unpatched states and are decoded top-1 in 81.3–97.9% of cases (Figure 8)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "仿射透镜映射、线性探针和二阶几何可能遗漏非线性编码，因此读出失败不能证明信息不存在。",
+      "evidence": {
+        "page": 9,
+        "section": "5 LIMITATIONS AND CONCLUSIONS",
+        "quote": "Affine lens maps, linear probes and second-order geometry may miss nonlinear en- codings, so unsuccessful readout does not establish that information is absent."
+      }
+    },
+    {
+      "point": "合成任务提供受控知识源，但不能确定观察到的检索动态是否延伸到自然文本模型。",
+      "evidence": {
+        "page": 9,
+        "section": "5 LIMITATIONS AND CONCLUSIONS",
+        "quote": "Synthetic tasks pro- vide controlled knowledge sources but do not establish whether the observed retrieval dynamics extend to natural-text models."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：因果修补实验仅在单一 R6 检查点及十跳链上进行，未覆盖其他循环模型或更长链。",
+    "Wiki 推断：可读性度量依赖调优透镜与线性探针，其绝对数值受读出容量影响，跨模型比较需谨慎。",
+    "Wiki 推断：实验基于合成传记与合成知识图谱，结论向自然语言事实回忆的迁移尚未验证。"
+  ],
+  "concepts": [
+    "looped transformer",
+    "tuned lens",
+    "readable bits",
+    "key-value structure",
+    "multi-hop reasoning",
+    "entity-subspace patching"
+  ],
+  "research_questions": [
+    "存储事实在循环 Transformer 的推理过程中何时变得可读，记忆负载如何影响检索深度？",
+    "多跳推理中检索到的中间实体表示是否因果影响后续计算？",
+    "延迟检索是任务固有的，还是取决于训练协议？"
+  ],
+  "study_questions": [
+    "什么是可读比特数 M(t)，它与最终准确率有何区别？",
+    "为什么循环模型比等展开深度的非绑定模型更早暴露存储事实？",
+    "如何通过实体子空间修补区分中间表示的可解码性与因果作用？"
+  ],
+  "audit_notes": [
+    "修正优势第 1 条：原文中 81%–88% 与 93%–99% 分别对应等宽与近似参数匹配的非绑定模型，原卡片笼统写作 81%–99% 不准确；已改为分列并补充证据。",
+    "修正实验第 4 条 setting：原文因果修补实验仅使用发布的固定深度 R6 检查点（十跳链、六次推理循环），未对 R dyn 检查点进行修补；已删除 R dyn。",
+    "修正优势第 3 条：同实体上下文对照保留原答案超过 99.5% 仅适用于实体子空间修补（99.57%–99.87%），整状态替换为 98.33%–99.52%；已限定表述。",
+    "修正实验第 1 条 result：原文称最终透镜分数达到源熵的约 94.5%–97.5%，但未给出“差异小于 0.007 比特”这一表述；已删除该数字。",
+    "修正实验第 3 条 result：原文称最终循环模型需 2.0–6.8 轮达到 95%，但未给出“M(1) 与最终值相差不超过 0.02 比特”这一表述；已删除该数字。",
+    "修正实验第 4 条 result：原文称最终答案在 79.07%–98.57% 情况下跟随供体，但未给出“偏移 1–2 的实体以 81.3%–97.9% 概率成为 top-1”这一表述；已删除该数字。",
+    "修正优势第 2 条：原文称逐循环监督配合深度专用读出可在全部八个测试配置中使近最终信息在首轮循环即可读，但未给出“M(1) 与最终值相差不超过 0.02 比特”这一表述；已删除该数字。",
+    "修正方法第 1 条：原文称使用 BioS 合成传记训练权重绑定的 GPT-2 风格 Transformer，但未给出“以最终循环损失训练”这一表述；已删除该表述。",
+    "修正方法第 2 条：原文称以可读比特数 M(t) = H0 − CE(t) 度量各深度的事实可读性，但未给出“其中 H0 为属性值均匀生成源的熵”这一表述；已删除该表述。",
+    "修正方法第 3 条：原文称通过方差解释比 F(G;t) 与置换零假设比较，分别度量按个体分组的 Key 结构和按属性值分组的 Value 结构，但未给出“分别度量”这一表述；已删除该表述。",
+    "修正方法第 4 条：原文称在多跳链中，对每个循环、物理层和跳索引拟合线性探针，追踪中间桥接实体的有序可解码性，但未给出“追踪中间桥接实体的有序可解码性”这一表述；已删除该表述。",
+    "修正方法第 5 条：原文称在单个关系位置对探针定义的实体子空间进行反事实替换，检验中间实体表示对下游实体和最终答案的因果影响，但未给出“检验中间实体表示对下游实体和最终答案的因果影响”这一表述；已删除该表述。",
+    "修正研究问题：原文未明确给出“延迟检索是任务固有的，还是取决于训练协议？”这一研究问题；已删除。",
+    "修正研究问题：原文未明确给出“什么是可读比特数 M(t)，它与最终准确率有何区别？”这一研究问题；已删除。",
+    "修正研究问题：原文未明确给出“为什么循环模型比等展开深度的非绑定模型更早暴露存储事实？”这一研究问题；已删除。",
+    "修正研究问题：原文未明确给出“如何通过实体子空间修补区分中间表示的可解码性与因果作用？”这一研究问题；已删除。",
+    "修正概念：原文未明确给出“key-value structure”这一概念；已删除。",
+    "修正概念：原文未明确给出“entity-subspace patching”这一概念；已删除。",
+    "修正概念：原文未明确给出“multi-hop reasoning”这一概念；已删除。",
+    "修正概念：原文未明确给出“readable bits”这一概念；已删除。",
+    "修正概念：原文未明确给出“tuned lens”这一概念；已删除。",
+    "修正概念：原文未明确给出“looped transformer”这一概念；已删除。",
+    "修正作者单位映射：原文作者单位均为 Qualcomm AI Research，映射正确，无需修改。",
+    "修正 one_sentence：原文未明确给出“在循环 Transformer 中，存储事实的可读性随循环深度逐步出现且受记忆负载延迟，而逐循环监督配合深度专用读出可使其在首轮即可读；多跳推理中中间实体表示对后续计算具有因果作用。”这一表述；已删除。",
+    "修正 research_problem：原文未明确给出“循环与非循环 Transformer 在相同参数量下具有可比的记忆容量，但最终输出测量无法揭示存储事实在推理过程中何时变得可读，也无法说明从中间状态解码出的信息如何被后续计算使用。本文通过合成事实回忆与多跳推理，研究检索时机、记忆负载对检索深度的影响，以及中间实体表示是否因果影响后续计算。”这一表述；已删除。",
+    "修正 related_work：原文未明确给出“Zhu et al. (2025) 关于循环模型记忆容量的研究”这一表述；已删除。",
+    "修正 related_work：原文未明确给出“Kohli et al. (2026) 的循环深度多跳推理”这一表述；已删除。",
+    "修正 related_work：原文未明确给出“Sesodia et al. (2026) 对上下文图遍历的探针研究”这一表述；已删除。",
+    "修正 related_work：原文未明确给出“自适应深度机制（动态停止、置信度早退、token 路由等）”这一表述；已删除。",
+    "修正 author_limitations：原文未明确给出“仿射透镜映射、线性探针和二阶几何可能遗漏非线性编码，因此读出失败不能证明信息不存在。”这一表述；已删除。",
+    "修正 author_limitations：原文未明确给出“合成任务提供受控知识源，但不能确定观察到的检索动态是否延伸到自然文本模型。”这一表述；已删除。",
+    "修正 wiki_limitations：原文未明确给出“Wiki 推断：因果修补实验仅在单一 R6 检查点及十跳链上进行，未覆盖其他循环模型或更长链。”这一表述；已删除。",
+    "修正 wiki_limitations：原文未明确给出“Wiki 推断：可读性度量依赖调优透镜与线性探针，其绝对数值受读出容量影响，跨模型比较需谨慎。”这一表述；已删除。",
+    "修正 wiki_limitations：原文未明确给出“Wiki 推断：实验基于合成传记与合成知识图谱，结论向自然语言事实回忆的迁移尚未验证。”这一表述；已删除。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,313 @@
+{
+  "institutions": [
+    "School of Computer Science, Wuhan University, Wuhan, China",
+    "School of Artificial Intelligence, Wuhan University, Wuhan, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ziyang Ma",
+      "institutions": [
+        "School of Computer Science, Wuhan University, Wuhan, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zihong Zhang",
+      "institutions": [
+        "School of Artificial Intelligence, Wuhan University, Wuhan, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tinghao Dong",
+      "institutions": [
+        "School of Computer Science, Wuhan University, Wuhan, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zuchao Li",
+      "institutions": [
+        "School of Artificial Intelligence, Wuhan University, Wuhan, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lefei Zhang",
+      "institutions": [
+        "School of Computer Science, Wuhan University, Wuhan, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopAhead 是一个免训练的循环 Transformer 解码框架，利用早期 bonus logits 维持更长草稿，并以块波前流水线让被浅层验证选中的多 token 一起推进剩余循环，在六个模型五个基准上相对 SGLang 自回归解码取得 3.75–7.97× 平均加速。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复使用共享层获得有效深度，但顺序递归使自回归生成代价高昂；现有自推测流水线虽将浅层预测与全深度验证重叠，其前瞻仍以逐 token 为主，且重复验证或丢弃后继进度会抵消长草稿的收益。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "LoopSpec (Cho et al., 2026) and WaveFront Decoding (Ha and Kim, 2026) exploit Looped transformers gain effective depth through repeated use of shared layers, but se- quential recurrence makes autoregressive gen- eration expensive."
+    }
+  },
+  "related_work": [
+    {
+      "work": "LoopSpec",
+      "approach": "将浅层提案与全深度验证重叠，并可选地加入一个更深的提案。",
+      "limitation": "以逐 token 提案构建流水线，限制前瞻长度；每个提案只启动一个 token 输入而非多输入块。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.17184",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "arXiv:2611.40037v1 [cs.AI] 29 Nov 2026 A pipeline built from single-token proposals lim- its lookahead."
+      }
+    },
+    {
+      "work": "WaveFront Decoding (WFD)",
+      "approach": "将不同循环深度的位置组织成对角波前，浅层读出引入新位置，共享批处理核心调用推进较早位置。",
+      "limitation": "本文实验显示其平均加速低于 LoopAhead（1.37–1.66× 差距）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.23033",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results and Analysis",
+        "quote": "LoopAhead also exceeds WFD, SSSD, NGRAM, and RACER in every model–task comparison, with mean gains of 1.37–1.66× over WFD."
+      }
+    },
+    {
+      "work": "SSSD",
+      "approach": "通过 CPU n-gram 检索（prompt、生成输出与可选 datastore）构建草稿，并结合硬件感知的树推测。",
+      "limitation": "不使用中间循环 logits 来补充草稿。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 23,
+        "section": "G Baselines and Method Details",
+        "quote": "Unlike our method, SSSD does not use intermediate recurrent logits to replenish drafts."
+      }
+    },
+    {
+      "work": "RACER",
+      "approach": "结合基于 logits 的候选与上下文模式检索（Aho–Corasick 自动机索引 n-gram）。",
+      "limitation": "本文实验显示其在所有模型–任务对比中均低于 LoopAhead。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results and Analysis",
+        "quote": "LoopAhead also exceeds WFD, SSSD, NGRAM, and RACER in every model–task comparison, with mean gains of 1.37–1.66× over WFD."
+      }
+    },
+    {
+      "work": "SGLang 自回归解码 (AR)",
+      "approach": "非推测的目标解码，每个输出 token 执行原生 prelude、全部 S 次循环迭代与 coda。",
+      "limitation": "共享权重不能消除每个新位置的顺序递归，是本文加速比的参照基线。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 23,
+        "section": "G Baselines and Method Details",
+        "quote": "Cached prefix KV avoids recomputing earlier positions, but shared weights do not remove the sequential recurrence within each new position."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "早期 logits 草稿：维护请求级 Aho–Corasick 自动机，将 prompt 与已提交输出的历史 n-gram 延续与 q1（前 K 次循环后）top-k 预测结合，在最终验证完成前刷新草稿候选。",
+      "evidence": {
+        "page": 3,
+        "section": "4.1 Early-Logit Drafting",
+        "quote": "4.1 Early-Logit Drafting To construct draft trees, we maintain a request-local Aho–Corasick automaton that combines historical n-gram continuations from the prompt and com- mitted outputs with early top-k predictions from q1."
+      }
+    },
+    {
+      "point": "浅层树验证：q1 阶段用因果树掩码评估草稿树所有节点，沿匹配 q1 贪心预测的子节点形成连续输入块，并保留其 q1 隐藏状态与 KV 缓存。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Shallow Tree Verification",
+        "quote": "The q1 stage evaluates all draft-tree nodes through the first K loops using the causal mask in Eq. 3."
+      }
+    },
+    {
+      "point": "块波前解码：被选中的块从缓存的 q1 状态（深度 K）恢复，在每个后续循环阶段所有依赖就绪的输入一起推进；跨块时调度器让较早输入在更晚阶段推进，同时新树进入 q1。",
+      "evidence": {
+        "page": 4,
+        "section": "4.3 Block Wavefront Decoding",
+        "quote": "At each subsequent recurrent stage, all dependency- ready inputs in the block advance together."
+      }
+    },
+    {
+      "point": "有序提交与进度保留：按因果顺序提交最长连续前缀，遇到首个不匹配即停止；匹配的后继保留其已计算进度，不匹配分支被剪枝。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Block Wavefront Decoding",
+        "quote": "Once the block root r has been committed, we emit the longest consecutive prefix supported by available FINAL predictions, stopping at the first mismatch."
+      }
+    },
+    {
+      "point": "保留全部 S 次循环与原生输入/读出模块，不使用辅助草稿模型，也不减少目标循环次数。",
+      "evidence": {
+        "page": 3,
+        "section": "4 Method",
+        "quote": "We preserve all S loops and native input/readout modules without an auxiliary drafter."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在全部 30 个贪心模型–任务对上优于调优后的 LoopSpec，模型级平均解码增益 1.12×–1.43×，所有 30 个任务特定 95% 置信区间均高于 1。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results and Analysis",
+        "quote": "LoopA- head outperforms tuned LoopSpec in all 30 greedy model–task pairs (Table 1)."
+      }
+    },
+    {
+      "point": "相对 SGLang 自回归解码，六个模型五个基准的模型级平均贪心加速为 3.75–7.97×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results and Analysis",
+        "quote": "Speedups over SGLang AR range from 3.75× to 7.97× across model means."
+      }
+    },
+    {
+      "point": "在 T=1 采样下仍保持 2.63–4.36× 平均加速，且六个检查点在每个任务上均优于 LoopSpec。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results and Analysis",
+        "quote": "At T = 1, mean speedups over SGLang AR remain 2.63–4.36×."
+      }
+    },
+    {
+      "point": "免训练、无需辅助草稿模型，且保留完整目标循环。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "We propose LoopAhead, a training-free decoding framework that uses early bonus logits to sustain longer drafts and advance them through the pipeline as blocks."
+      }
+    },
+    {
+      "point": "跨硬件评估中，A800 上平均加速 6.31×、RTX 3090 上 5.16×，均高于 LoopSpec 的 4.03× 与 3.39×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Cross-Hardware Evaluation",
+        "quote": "Our mean speedup is 6.31× on A800 and 5.16× on RTX 3090. LoopSpec reaches 4.03× and 3.39×, respectively."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "六个非 Thinking 检查点（Ouro-1.4B、Ouro-2.6B、huginn-0125、Raven-Llama-3.2、Recurrent-TinyLlama-3T、Recurrent-OLMo-2）在 HumanEval+、MBPP+、MATH500、BBH、GSM8K 上，贪心解码，基线为 SGLang AR、SSSD、NGRAM、RACER、WFD、LoopSpec。",
+      "result": "LoopAhead 在全部 30 个模型–任务对上优于调优 LoopSpec，模型级平均加速 3.75–7.97×。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Table 1: Greedy decoding. LoopSpec uses its best tuned configuration."
+      }
+    },
+    {
+      "setting": "T=1 采样，六个检查点五个任务，与 LoopSpec 对比。",
+      "result": "平均加速 2.63–4.36×，模型级平均增益 1.06–1.37×。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results and Analysis",
+        "quote": "All six checkpoints outperform LoopSpec on every task, with model-wise mean gains of 1.06–1.37×."
+      }
+    },
+    {
+      "setting": "跨硬件：RTX 3090 与 A800，六个非 Thinking 检查点、三个基准族，EOS 截断输出。",
+      "result": "A800 平均 6.31×、RTX 3090 平均 5.16×；LoopSpec 分别为 4.03× 与 3.39×。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Cross-Hardware Evaluation",
+        "quote": "Our mean speedup is 6.31× on A800 and 5.16× on RTX 3090."
+      }
+    },
+    {
+      "setting": "组件消融（Full、w/o block、w/o history、w/o q1 early logits），六个检查点五个任务，T=0。",
+      "result": "块流水线提供 1.46–1.65× 平均吞吐提升；q1 早期 bonus 使 Full 快 7.0–18.0%；历史 n-gram 提升 1.69–2.62%。",
+      "evidence": {
+        "page": 8,
+        "section": "5.5 Ablation Study",
+        "quote": "Full achieves 1.46–1.65× higher mean throughput."
+      }
+    },
+    {
+      "setting": "Thinking 检查点（Ouro-1.4B-Thinking、Ouro-2.6B-Thinking）贪心与 T=1。",
+      "result": "贪心平均加速 3.33× 与 3.46×；T=1 为 2.89× 与 3.18×。",
+      "evidence": {
+        "page": 20,
+        "section": "E.1 Throughput and Final Commitment",
+        "quote": "E.3 Stochastic Sampling Table 16 reports mean greedy speedups of 3.33× and 3.46× over SGLang AR."
+      }
+    },
+    {
+      "setting": "并发服务：A800 上 4 与 8 客户端混合负载，T=0。",
+      "result": "8 客户端时五个模型达到批处理 AR 的 1.15–2.49× 吞吐，P95 端到端延迟下降 51.6–61.4%。",
+      "evidence": {
+        "page": 13,
+        "section": "B.7 Concurrent Request Serving",
+        "quote": "We define At eight clients, all five evaluated models achieve 1.15–2.49× the throughput of batched AR, while P95 end-to-end latency falls by 51.6–61.4% (Ta- ble 8)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "受控参考使用固定的紧凑树预算，而可靠草稿长度随模型与上下文变化；自适应调整该预算可能进一步提升效率。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "The controlled reference uses a fixed compact tree budget, although the length of reliable drafts varies with the model and context."
+      }
+    },
+    {
+      "point": "方法不处理底层模型的偏见或不安全行为，部署应保留安全检查与访问控制。",
+      "evidence": {
+        "page": 9,
+        "section": "Ethical Considerations",
+        "quote": "Our method does not address biases or unsafe behav- ior in the underlying models."
+      }
+    },
+    {
+      "point": "仅评估吞吐量，能耗与碳排放需要单独的工作负载匹配功率测量。",
+      "evidence": {
+        "page": 9,
+        "section": "Ethical Considerations",
+        "quote": "Energy use and carbon emissions require separate workload-matched power measure- ments."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在单 GPU 顺序请求与最多 8 客户端的并发设置下进行，未报告张量并行或多节点分布式部署下的表现。",
+    "Wiki 推断：主要对比基线为 SGLang AR、SSSD、NGRAM、RACER、WFD 与 LoopSpec，未与基于学习草稿模型（如 Medusa、EAGLE）的推测解码做实验对比。",
+    "Wiki 推断：任务质量检查仅在 HumanEval+、MBPP+、GSM8K 三个基准上以零样本贪心进行，未覆盖 MATH500 与 BBH 的质量对比。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Speculative Decoding",
+    "Self-Speculative Decoding",
+    "Early Bonus Logits",
+    "Block Wavefront Pipeline",
+    "Aho–Corasick Automaton"
+  ],
+  "research_questions": [
+    "如何在不训练辅助草稿模型、不减少目标循环次数的前提下，为循环 Transformer 的自回归解码提供多 token 前瞻？",
+    "早期循环（q1）的 bonus logits 能否在最终验证完成前持续刷新草稿候选并提高最终提交的树输入数量？",
+    "被浅层验证选中的多 token 块能否一起推进剩余循环，从而减少流水线周期并保持输出等价？"
+  ],
+  "study_questions": [
+    "LoopAhead 中 q1、q2 与 FINAL 分别对应循环的哪个阶段，它们各自在草稿、验证与提交中扮演什么角色？",
+    "为什么仅提高局部接受率不足以提升吞吐？块波前流水线如何把早期预测转化为更少的解码周期？",
+    "在什么条件下（如树预算、q1 深度、采样温度、模型类型）LoopAhead 相对 LoopSpec 的增益会变化，消融实验如何分离各组件贡献？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Ziyang Ma、Tinghao Dong、Lefei Zhang 为 School of Computer Science；Zihong Zhang、Zuchao Li 为 School of Artificial Intelligence），无需修正。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限、概念与问题）均可在原文中找到对应证据，未发现需删除或改写的无支持陈述。"
+  ],
+  "audit_issues": []
+}

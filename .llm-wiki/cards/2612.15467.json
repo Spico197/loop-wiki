@@ -1,0 +1,312 @@
+{
+  "institutions": [
+    "ETH Zürich",
+    "Amazon AGI",
+    "Amazon SCOT",
+    "University of Pennsylvania",
+    "AWS AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yongjun He",
+      "institutions": [
+        "ETH Zürich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Boran Han",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Annan Yu",
+      "institutions": [
+        "Amazon SCOT"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu Huang",
+      "institutions": [
+        "University of Pennsylvania"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiyuan Zhang",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bernie Wang",
+      "institutions": [
+        "AWS AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shuai Zhang",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "MixLoop 通过为每个目标循环深度训练独立 LoRA 适配器并配合循环级调度与深度感知 KV 内存管理，在冻结共享骨干上实现混合深度服务，最高达到基线 2.36 倍吞吐量。",
+  "research_problem": {
+    "text": "循环语言模型（LoopLM）的循环深度可作为推理计算量的控制旋钮，不同深度提供不同精度–延迟权衡；但服务系统同时处理用户指定不同深度的请求时，既需提升各目标深度下的模型质量，又需在异构计算预算下保持高效批处理与内存利用。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We observe that varying recurrence depth offers a range of accuracy–latency trade-offs, creating an opportunity to accommodate requests with diverse compute budgets."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Frozen 预训练模型直接在不同深度运行",
+      "approach": "所有深度共享同一套预训练参数，不做额外适配。",
+      "limitation": "缩减深度配置未针对目标深度单独优化，精度有提升空间。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "However, the reduced-depth configurations are not individually optimized for their tar- get depths (Wang et al., 2026; Geiping et al., 2025)."
+      }
+    },
+    {
+      "work": "为每个深度维护独立全量模型",
+      "approach": "每个目标深度单独预训练并部署一个完整模型。",
+      "limitation": "需要维护多个全量模型，带来显著的模型存储开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Neither approach is satisfactory: the former sacrifices depth-specific optimization, while the latter incurs substantial model-storage overhead (Duan et al., 2024)."
+      }
+    },
+    {
+      "work": "ShortGPT / FFN-SkipLLM / AdaInfer / Twilight 等弹性推理方法",
+      "approach": "通过层剪枝、模块跳过、早退或稀疏注意力调整推理计算。",
+      "limitation": "部分方法跨任务表现不一致并可导致严重精度下降，另一些计算节省有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.4 Motivation",
+        "quote": "However, some of these methods perform inconsistently across tasks and can cause severe accuracy degradation, whereas others offer only limited compute sav- ings while satisfying accuracy requirements."
+      }
+    },
+    {
+      "work": "Orca / vLLM / Jenga / S-LoRA / Punica 等服务系统",
+      "approach": "迭代级调度、分页 KV 缓存、多适配器共享基座模型的服务优化。",
+      "limitation": "这些系统面向非循环模型，未针对循环深度异构请求的调度与 KV 内存管理设计。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "6 Related Work",
+        "quote": "These systems target non- looped models."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers",
+      "approach": "用逐递归低秩适配器放松权重绑定，联合训练共享骨干与适配器。",
+      "limitation": "MixLoop 选择在冻结预训练循环骨干上应用 LoRA，并为每个目标总循环深度学习独立适配器配置。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 10,
+        "section": "6 Related Work",
+        "quote": "MixLoop applies LoRA (Hu et al., 2022) to a frozen pretrained recurrent backbone, learning a separate adapter configuration for each target total recurrence depth."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "深度特定低秩适配：在冻结的共享循环骨干上，为每个支持的总循环深度 D 独立训练一个 LoRA 适配器 ΦD，训练与推理使用相同循环配置。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Depth-Specific Low-Rank Adaptation",
+        "quote": "MixLoop trains a sep- arate adapter ΦD for each supported depth D, using the same recurrence configuration during training and infer- ence."
+      }
+    },
+    {
+      "point": "低秩参数化按栈调用索引 r 与模块 m 分别设置可训练矩阵 AD,r,m、BD,r,m，默认每次栈调用有独立矩阵，也评估跨调用共享参数化。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Depth-Specific Low-Rank Adaptation",
+        "quote": "By default, each adapted stack call has its own low-rank matrices."
+      }
+    },
+    {
+      "point": "循环级调度：每个引擎迭代将选中请求推进一个循环步，跨不同深度与循环位置的兼容栈调用合并批处理，中间状态保留在 GPU 内存中。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Depth-Aware Serving",
+        "quote": "MixLoop adopts loop-level scheduling (Bae et al., 2025a), advancing each selected request by one recurrent step per engine iteration."
+      }
+    },
+    {
+      "point": "深度感知内存管理：为每个栈调用位置建立独立 KV 缓存组与块表，从共享物理池按请求深度 ND 分配块，避免为未使用的栈调用预留空间。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Depth-Aware Serving",
+        "quote": "The allocator checks available capacity and allocates blocks only for the NDi groups required by request i."
+      }
+    },
+    {
+      "point": "理论分析：建立深度特定适配降低固定深度交叉熵的充分条件，涵盖近似、优化与泛化误差，并解释为何每个深度需要独立适配器。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Theoretical Analysis",
+        "quote": "√︁ The bound combines the constructed adapter’s guaranteed loss decrease with optimization error and a uniform general- ization bound."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比为每个深度部署独立全量模型，在冻结共享骨干上部署 LoRA 适配器可将每个模型变体的额外参数存储降低约 1000 倍。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 LLM Post-Training",
+        "quote": "MixLoop: Mixed-Depth Serving of LoopLMs via Model–System Co-Design a shared frozen backbone can reduce the additional param- eter storage per model variant by approximately 1000× compared with deploying a separate fully fine-tuned model."
+      }
+    },
+    {
+      "point": "深度特定适配在每个评估深度均提升平均基准分数，缩减深度处收益最大（HRM-Text-1B 深度 2 提升 27.68 个百分点）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Effectiveness of Depth-Specific Adaptation",
+        "quote": "The largest gains are 27.68 percentage points for HRM-Text-1B at depth 2 and 6.53 points for Ouro-2.6B at depth 1, com- pared with 1.19 and 1.55 points, respectively, at the default depth."
+      }
+    },
+    {
+      "point": "相比静态/动态多模型部署，MixLoop 在八张 L4 GPU 上达到均匀静态、oracle 静态与动态分配的 2.36×、1.35×、1.85× 吞吐量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.5 Comparison with System Approaches",
+        "quote": "MixLoop achieves 2.36×, 1.35×, and 1.85× the throughput of uni- form static, oracle static, and dynamic allocation."
+      }
+    },
+    {
+      "point": "相比 FFN-SkipLLM 等算法基线，MixLoop 在深度 2 降低 45% 解码延迟的同时保留 GSM8K 与 MATH500 的 82% 和 88% 分数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Comparison with Algorithmic Approaches",
+        "quote": "At larger concurrency limits, depth-aware memory management enables more concurrent requests and provides At depth 2, MixLoop reduces decode latency by 45% while retaining 82% and 88% of its unadapted depth-4 scores on GSM8K and MATH500."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "HRM-Text-1B 与 Ouro-2.6B，深度 1–4，rank-64 LoRA 与 Frozen 对比，6/7 个基准平均分。",
+      "result": "所有深度平均分均提升；HRM-Text-1B 深度 2 提升 27.68 个百分点，Ouro-2.6B 深度 1 提升 6.53 个百分点，但个别基准分数可能下降。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Effectiveness of Depth-Specific Adaptation",
+        "quote": "Table 1 shows that adaptation improves the mean bench- mark score at every evaluated depth for both models."
+      }
+    },
+    {
+      "setting": "系统优化消融：Naive、仅循环级调度、仅内存管理、两者兼有，L4 与 H100，均匀与偏斜深度分布。",
+      "result": "W2 并发 256 时相对 Naive 吞吐提升 75.4%（L4）与 35.7%（H100）；L4 上 W4 4 req/s 时 TPOT 从 107 ms 降至 58 ms。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Effectiveness of System Optimizations",
+        "quote": "Under W2 with a concurrency limit of 256, MixLoop im- proves throughput over Naive by 75.4% on L4 and 35.7% on H100."
+      }
+    },
+    {
+      "setting": "与 ShortGPT、AdaInfer、FFN-SkipLLM、Twilight 等算法基线在 L4、batch size 1 下比较精度–延迟。",
+      "result": "FFN-SkipLLM 跳过率 0.25 时延迟代理降 16% 但 GSM8K/MATH500 分数降至 0.15%/6.80%；Twilight 保精度但延迟仅降 2%。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Comparison with Algorithmic Approaches",
+        "quote": "For FFN-SkipLLM at a skipping ratio of 0.25, the latency proxy indicates a 16% reduction, but its scores fall to 0.15% and 6.80%, respectively."
+      }
+    },
+    {
+      "setting": "与多模型服务（Qwen3 1.7B/4B/8B/14B，均匀静态、oracle 静态、动态分配）在 8×L4 上比较两阶段负载。",
+      "result": "吞吐为三者 2.36×/1.35×/1.85×；16 req/s 时 p99 TTFT 从 38.5 s 降至 0.208 s，p99 TPOT 从 256 ms 降至 93 ms。",
+      "evidence": {
+        "page": 9,
+        "section": "5.5 Comparison with System Approaches",
+        "quote": "Compared with oracle static allocation, the best baseline on both metrics, MixLoop reduces p99 TTFT from 38.5 s to 0.208 s and p99 TPOT from 256 ms to 93 ms."
+      }
+    },
+    {
+      "setting": "消融：适配器秩、参数共享、LoRA 与 DoRA。",
+      "result": "秩从 8 增至 64 在 HRM-Text-1B 深度 1 提升 5.55 个百分点；共享与独立 LoRA 差异至多 0.78 个百分点；DoRA 无一致优势。",
+      "evidence": {
+        "page": 10,
+        "section": "5.7 Ablation Study",
+        "quote": "For HRM-Text-1B with call-specific LoRA, in- creasing k from 8 to 64 improves the mean score by 5.55 percentage points at depth 1."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "理论保证是充分而非必要条件，仅针对固定深度下训练分布上的期望交叉熵，不覆盖下游生成答案精度与分布偏移行为。",
+      "evidence": {
+        "page": 25,
+        "section": "8.6 Scope of the Results",
+        "quote": "Generated-answer accuracy on down- stream benchmarks and behavior under distribution shift lie outside them and are assessed empirically in Section 5."
+      }
+    },
+    {
+      "point": "泛化界在本文训练规模下超过损失尺度，不能证明实际泛化间隙很小；优化误差未被界定。",
+      "evidence": {
+        "page": 24,
+        "section": "8.5",
+        "quote": "For the runs of Section 5, the number of independent 32K-token sequences is on the order of 3 × 104 (one billion tokens), while dϕ is in the millions or more, so tn > 1 and the bound exceeds the loss scale; like uniform-convergence bounds for neural networks generally, Lemma 8.12 identifies how γD depends on the class, the sequence count, and the token weighting, but does not certify a small gap for these runs."
+      }
+    },
+    {
+      "point": "分析一次只针对一个深度，单一适配器服务所有深度的设计不在分析范围内。",
+      "evidence": {
+        "page": 25,
+        "section": "8.6 Scope of the Results",
+        "quote": "A single adapter trained for all depths is a different design and is outside this analysis."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 HRM-Text-1B 与 Ouro-2.6B 两个模型及深度 1–4，更大模型或更深循环下的适配收益与系统表现未在原文中验证。",
+    "Wiki 推断：算法基线对比使用静态 CUDA-graph 延迟代理并排除动态决策开销，实际部署中动态基线的额外开销可能改变比较结果。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Depth-Specific LoRA",
+    "Mixed-Depth Serving",
+    "Loop-Level Scheduling",
+    "Depth-Aware KV Cache",
+    "Hidden-State Compensation"
+  ],
+  "research_questions": [
+    "如何在冻结共享循环骨干上以低存储开销为每个目标循环深度提供专门优化的模型质量？",
+    "如何高效服务同时包含不同用户指定循环深度的异构请求？",
+    "深度特定低秩适配为何能在固定深度降低交叉熵？"
+  ],
+  "study_questions": [
+    "循环语言模型中循环深度如何影响推理计算量与精度–延迟权衡？",
+    "MixLoop 的循环级调度与深度感知 KV 内存管理分别解决了混合深度服务中的什么瓶颈？",
+    "深度特定 LoRA 适配器通过什么机制补偿缩减深度所省略的计算？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文脚注一致（Yongjun He→ETH Zürich，Boran Han/Xiyuan Zhang/Shuai Zhang→Amazon AGI，Annan Yu→Amazon SCOT，Yu Huang→University of Pennsylvania，Bernie Wang→AWS AI），无需修正。",
+    "其余事实性内容（方法、优势、实验数字、作者局限）均可在原文对应页码与章节找到证据，未发现需删除或改写的无支持陈述。",
+    "未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,269 @@
+{
+  "institutions": [
+    "Facebook AI Research"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Da Ju",
+      "institutions": [
+        "Facebook AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Stephen Roller",
+      "institutions": [
+        "Facebook AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sainbayar Sukhbaatar",
+      "institutions": [
+        "Facebook AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jason Weston",
+      "institutions": [
+        "Facebook AI Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 Staircase attention 及其 Ladder 变体，通过时间与深度上的权重共享递归，在相同参数量下提升语言建模困惑度并解决 Transformer 无法完成的状态跟踪任务。",
+  "research_problem": {
+    "text": "Transformer 以固定长度输入和深层堆叠取代了 RNN/LSTM，但丢失了跨时间步跟踪状态与处理高度非线性序列任务的能力；作者希望在保持 Transformer 并行性与注意力机制的前提下重新引入时间与深度递归。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "Today, with the advent of attention-based models [5] and in particular Transformers [6], ﬁxed length inputs that eschew recurrence are back as the norm, thanks mainly due to deep stacks of nonlinearities on those ﬁxed inputs that are also well suited to modern hardware, leading the authors of [6] to claim that non-recurrent attention is “all you need.” However, some of the advantages just mentioned of earlier models – tracking state, and solving highly nonlinear sequential tasks – have to some degree been lost."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Transformer-XL",
+      "approach": "采用段级递归缓存旧段隐藏状态，在各层注意力中复用缓存以处理长上下文。",
+      "limitation": "只扩展每层注意力到旧缓存状态，不在旧状态之上继续计算，因此缺乏真正的递归状态更新，在状态跟踪任务上表现差。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Relation to Existing Models",
+        "quote": "Transformer-XL on the other hand extends each layer of the Transformer’s attention mechanism to using old cached states at each layer, i.e. does not build further computations on top of the old state."
+      }
+    },
+    {
+      "work": "Feedback Transformer",
+      "approach": "以步长为 1 的逐步递归并配合固定缓存记忆，在 Transformer 中引入时间递归。",
+      "limitation": "由于架构未充分利用并行性，计算成本相对较高，训练速度慢。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2002.09402",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "It achieves good results but has relatively high computational cost due to its architecture not fully exploiting parallelism."
+      }
+    },
+    {
+      "work": "Universal Transformer",
+      "approach": "在所有层共享权重，反复应用同一层。",
+      "limitation": "在相同层规模下表现较差（Table 2 中 29M 参数模型困惑度明显更高）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 9,
+        "section": "4.2.4 Ladder model recurrence analysis",
+        "quote": "We note that the Universal Transformer (that uses the pattern AAAA. . . ) performs poorly, at least when using the same layer size as these other models, as shown in Table 2."
+      }
+    },
+    {
+      "work": "ALBERT",
+      "approach": "在预训练/微调设置中跨层共享权重以压缩 BERT，也考虑只共享自注意力或前馈权重。",
+      "limitation": "原文未明确说明其不足，仅作为权重共享相关工作列出。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.11942",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Similarly, ALBERT [9] also shares the same weights across all layers for a pretraining/ﬁnetuning setting where the BERT model [10] is effectively compressed; they also consider sharing only the self-attention or only the feed-forward weights."
+      }
+    },
+    {
+      "work": "End-to-end Memory Networks",
+      "approach": "在输入词嵌入上堆叠注意力层替代时间递归，但跨深度共享部分权重。",
+      "limitation": "仍共享部分权重，且只对当前 token 计算，可视为简化的 Ladder 模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Those models were shown on the task of language modeling to perform well compared to LSTMs, but in experiments still shared some weights across depth, which we refer to as recurrence in depth (also referred to as a “recurrent attention mechanism” in [6])."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "Staircase 模型将输入分块，每步并行处理 C 个新 token（forward tokens）和 NC−C 个来自上一步的 backward tokens，同一 Transformer core 对每个 token 递归处理 N 步，权重共享。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2.1 Staircase Model",
+        "quote": "a Staircase model moves C tokens forward in time, which we call the forward step size. In addition to those C forward tokens, the model simultaneously also processes NC −C tokens that come from the previous step"
+      }
+    },
+    {
+      "point": "Cached Staircase 引入超参数 M<N，隐藏状态经过 M 步递归后进入缓存不再计算，仅作为后续注意力的 key/value，从而解耦上下文长度与递归计算量，复杂度从 O(N²C²) 降至 O(NMC²)。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2.2 Cached Staircase Model",
+        "quote": "put hidden states in a cache after M recurrent steps. Once a hidden state is in the cache, it stays the same, requiring no additional computation"
+      }
+    },
+    {
+      "point": "Global Cached Staircase 每步将 N 加一，使所有历史缓存状态在后续计算中可用。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2.3 Global Cached Staircase Model",
+        "quote": "This is achieved by increasing N by one with each step, so all prior representations HM i are in the cache and available during later computations, shown in Figure 1c."
+      }
+    },
+    {
+      "point": "Ladder 模型是 forward step C=0 的极端情形：一次性输入全部 token，仅重复应用共享权重的 Transformer core N 次，只有深度递归而无时间递归。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2.4 Ladder Model",
+        "quote": "Instead of taking the same small forward steps each time, we consider an extreme case where the model ingests all tokens at once and then sets the forward 4"
+      }
+    },
+    {
+      "point": "长序列处理沿用 Transformer-XL 技术：每个 token 只注意固定数量 S 的先前 token，并将序列分段、缓存前段隐藏状态。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2.4 Ladder Model",
+        "quote": "We use the same techniques as Transformer-XL [15] for processing very long or unbounded sequences."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 Random Walk 和 Algorithm 两个状态跟踪任务上，Staircase 模型误差约 0.1%–0.2%，而 Transformer-XL 分别为 84.1% 和 48.7%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Random Walk Algorithm Enwik8 Reddit BASE Data Model (error %) (error %) (test bpc) (test ppl) (valid ppl) Transformer-XL [15] 84.1 48.7 1.15 26.2 28.0 Feedback Transformer [19] 0.1 0.2 1.12 25.5 26.6 Our models Staircase 0.1 0.2 1.14 22.6 23.0 Cached Staircase 0.1 1.2 1.13 26.1 27.8 Ladder 0.1 45.1 1.11 22.5 22.9 80 80 60 60 Trans-XL Feedback Staircase Cached Staircase Ladder 40 40 Valid (error %) Valid (error %) Trans-XL Feedback Staircase Cached Staircase Ladder 20 20 0 0 2 4 6 8 Recurrent steps 2 4 6 8 Recurrent steps Figure 2: The performance of various models on Random Walk (left) and Alg"
+      }
+    },
+    {
+      "point": "在相同 117M 参数下，8 步递归的 Staircase/Ladder 在 Pushshift.io Reddit 上测试困惑度约 22.5–22.6，优于 Transformer-XL 的 26.2，也优于参数量翻倍的 2x Transformer-XL（23.4）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "Test Train batch params steps size size (ppl) (ppl) time (ms) Transformer-XL [15] 117M - - - 26.5 26.2 178 Transformer-XL (2x) 218M - - - 23.7 23.4 359 Feedback Transformer [19] 102M 1 512 1 25.8 25.5 3260 Cached Staircase 117M 1 256 128 26.4 26.1 246 Staircase 117M 2 256 128 25.0 24.8 297 Ladder 117M 2 - - 25.0 24.7 328 Universal Transformer 29M 2 - - 39.9 39.5 51 Staircase 117M 4 256 64 23.7 23.4 580 Ladder 117M 4 - - 23.6 23.3 627 Universal Transformer 29M 4 - - 34.9 34.5 88 Staircase 117M 8 256 32 22.9 22.6 1147 Ladder 117M 8 - - 22.8 22.5 1232 Universal Transformer 29M 8 - - 32.3 32.0 163"
+      }
+    },
+    {
+      "point": "通过调整递归步数 N、forward 大小 C 和缓存步数 M，可在参数量不变时权衡计算量与性能。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "We thus analyze our family of models and show that one can control the amount of recurrence and depth which can trade off compute for performance, which has practical implications depending on available memory and compute architecture constraints."
+      }
+    },
+    {
+      "point": "相比 Feedback Transformer，Staircase 因更大的 chunk 并行性而训练更快（Table 2 中 8 步 Staircase 训练 batch 时间 1147ms，Feedback 为 3260ms）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "Test Train batch params steps size size (ppl) (ppl) time (ms) Transformer-XL [15] 117M - - - 26.5 26.2 178 Transformer-XL (2x) 218M - - - 23.7 23.4 359 Feedback Transformer [19] 102M 1 512 1 25.8 25.5 3260 Cached Staircase 117M 1 256 128 26.4 26.1 246 Staircase 117M 2 256 128 25.0 24.8 297 Ladder 117M 2 - - 25.0 24.7 328 Universal Transformer 29M 2 - - 39.9 39.5 51 Staircase 117M 4 256 64 23.7 23.4 580 Ladder 117M 4 - - 23.6 23.3 627 Universal Transformer 29M 4 - - 34.9 34.5 88 Staircase 117M 8 256 32 22.9 22.6 1147 Ladder 117M 8 - - 22.8 22.5 1232 Universal Transformer 29M 8 - - 32.3 32.0 163"
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Random Walk（长度 400）与 Algorithm（3 变量）状态跟踪任务，对比 Transformer-XL、Feedback Transformer、Staircase、Cached Staircase、Ladder，参数量固定。",
+      "result": "Staircase 与 Feedback 均接近 0 误差；Ladder 在 Random Walk 需 8 步才解决，在 Algorithm 上失败；Transformer-XL 误差很高。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2.1",
+        "quote": "The Staircase model successfully solves both tasks, even with only two recurrent steps."
+      }
+    },
+    {
+      "setting": "Enwik8 字符级语言建模、Pushshift.io Reddit 对话语言建模、BASE Data 语言建模，参数量固定为 117M 左右。",
+      "result": "递归步数越多困惑度越低；Reddit 上 8 步 Staircase/Ladder 约 22.5–22.6，Transformer-XL 26.2；Enwik8 上 Ladder 略优于 Staircase。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2.2",
+        "quote": "On the Pushshift.io Reddit task, we see a ∼4 perplexity point improvement over the Transformer-XL baseline without adding any new parameters when using 8 recurrent steps, and a ∼5 point improvement on BASE Data."
+      }
+    },
+    {
+      "setting": "Ladder 层组合模式对比（ABAB vs AABB）及与 2x 深度 Transformer-XL 对比。",
+      "result": "ABAB 与 AABB 无明确优劣；4 步 Ladder（ABABABAB）匹配 2x 基线，8 步超越 2x 基线。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2.4",
+        "quote": "However, with no extra parameters it matches the 2x baseline with 4 recurrent steps (ABABABAB), and outperforms the 2x baseline with 8 recurrent steps."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "模型在相同参数量下通常需要更多计算，是否有利取决于应用是内存受限还是计算受限。",
+      "evidence": {
+        "page": 13,
+        "section": "C Limitations, Scope and Societal Impact",
+        "quote": "E.g., these methods are good in memory-bound setups, but when compute-bound it will depend on the precise setup."
+      }
+    },
+    {
+      "point": "更多递归步数意味着更多计算，从而增加碳排放。",
+      "evidence": {
+        "page": 13,
+        "section": "C Limitations, Scope and Societal Impact",
+        "quote": "Additionally, our experiments show how to obtain higher performance by using more compute (with the same number of parameters), therefore increasing carbon emissions."
+      }
+    },
+    {
+      "point": "Ladder 模型在较难的 Algorithm 状态跟踪任务上失败。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2.1",
+        "quote": "However, this was not sufﬁcient on the harder Algorithm task, where the Ladder model failed."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 117M 参数规模及四个任务上进行，未验证更大规模或更多任务上的可扩展性。",
+    "Wiki 推断：语言建模实验只运行一次（附录 B 说明），结果方差未报告。",
+    "Wiki 推断：Staircase 模型将过去上下文压缩到固定数量的 backward tokens，在需要长上下文的字符级任务上可能不如 Ladder。"
+  ],
+  "concepts": [
+    "Staircase Attention",
+    "Ladder Model",
+    "Cached Staircase",
+    "Weight Sharing",
+    "Recurrent Depth",
+    "State Tracking"
+  ],
+  "research_questions": [
+    "如何在保持 Transformer 并行性的同时重新引入时间与深度递归？",
+    "在相同参数量下，递归能否提升语言建模性能并解决状态跟踪任务？",
+    "递归步数、forward 大小与缓存步数如何权衡计算量与性能？"
+  ],
+  "study_questions": [
+    "Staircase 模型中 forward tokens 与 backward tokens 分别起什么作用？",
+    "Cached Staircase 如何通过 M 解耦上下文长度与递归计算量？",
+    "为什么 Ladder 模型在 Random Walk 上能成功但在 Algorithm 任务上失败？"
+  ],
+  "audit_notes": [
+    "未发现需要修正的事实性问题：作者单位映射与原文一致，所有 evidence 引文均可在原文对应页面找到，claim_origin 与 basis 标注符合原文表述。",
+    "保留原卡片内容不变。"
+  ],
+  "audit_issues": []
+}
