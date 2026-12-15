@@ -1,0 +1,269 @@
+{
+  "institutions": [
+    "AIR, Tsinghua University",
+    "PrimalVerse",
+    "Qiuzhen College, Tsinghua University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Guanfeng Tang",
+      "institutions": [
+        "AIR, Tsinghua University",
+        "PrimalVerse"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Renkai Luo",
+      "institutions": [
+        "AIR, Tsinghua University",
+        "PrimalVerse",
+        "Qiuzhen College, Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Cheng Dai",
+      "institutions": [
+        "AIR, Tsinghua University",
+        "PrimalVerse"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Siming Li",
+      "institutions": [
+        "AIR, Tsinghua University",
+        "PrimalVerse"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Zhao",
+      "institutions": [
+        "AIR, Tsinghua University",
+        "PrimalVerse"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "IGGLoop 用共享权重的循环 Transformer 加实例、高斯与运动查询，在无位姿驾驶视频上端到端完成 4D 高斯重建与实例级编辑，Waymo 上以 6.4% 参数和 3.45× 加速取得 27.94 dB PSNR。",
+  "research_problem": {
+    "text": "动态驾驶场景的可控重仿真需要重建单个交通参与者及其运动并能独立操纵，但现有前馈方法主要追求场景级视觉保真度，实例级建模与控制常依赖辅助模型或 3D 标注。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Existing feed- forward approaches primarily target scene-level visual fi- delity, while instance-level modeling and control often rely on auxiliary models or 3D annotations."
+    }
+  },
+  "related_work": [
+    {
+      "work": "TokenGS",
+      "approach": "初始化固定数量的可学习高斯 token，每个解码为一组高斯表示任意场景区域。",
+      "limitation": "阻碍直接提取实例专属的高斯资产。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Feed-forward Reconstruction",
+        "quote": "Token- aligned approaches such as TokenGS [53] initialize a fixed number of learnable Gaussian tokens and decode each into a group of Gaussians representing an arbitrary scene region, thereby impeding the direct extraction of instance-specific Gaussian assets."
+      }
+    },
+    {
+      "work": "DGGT",
+      "approach": "像素对齐地为每个像素分配高斯，并依赖 2D 动态掩码监督、现成 3D 点跟踪模型和外部视频分割模型。",
+      "limitation": "依赖多个组件显著增加计算开销，且误差会跨阶段传播累积。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Feed-forward Reconstruction",
+        "quote": "This reliance on multiple components significantly increases computational overhead and allows errors to prop- agate and accumulate across stages [110]."
+      }
+    },
+    {
+      "work": "VGGT / VGGT-Ω",
+      "approach": "用深度堆叠的独立参数层进行多视角几何推理。",
+      "limitation": "骨干参数量大，带来显著的参数与 GPU 显存开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Feed-forward Reconstruction",
+        "quote": "However, its large transformer architecture incurs substantial parameter and GPU memory costs [46, 56, 58, 101, 112]."
+      }
+    },
+    {
+      "work": "ReconDrive / PointForward",
+      "approach": "结合 SAM2 掩码与 3D 框标注推导刚体运动，或用时序标注 3D 框分配动态查询。",
+      "limitation": "依赖外部运动估计组件或 3D 边界框标注，引入额外模型或标注需求。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Dynamic Scene Reconstruction",
+        "quote": "These approaches rely on external motion estimation components or 3D bounding-box anno- tations to model object dynamics, introducing additional model or annotation requirements."
+      }
+    },
+    {
+      "work": "STORM / Envision4D / DynamicVGGT",
+      "approach": "直接通过学习的 Gaussian 属性或形变建模时序演化（速度预测、时间条件非线性运动等）。",
+      "limitation": "这些时序表示未显式把观测组织为持久的实例专属上下文。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2. Dynamic Scene Reconstruction",
+        "quote": "However, these temporal repre- sentations do not explicitly organize observations into per- sistent instance-specific contexts for geometry and motion reconstruction."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "用共享权重的 Looped Transformer 对多帧几何特征迭代精化 L 次，输出深度与相机位姿。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Model Architecture",
+        "quote": "Therefore, we adopt a shared- weight Looped Transformer to support iterative geometric refinement."
+      }
+    },
+    {
+      "point": "实例查询在帧间传播以维持实例身份，预测类别与软实例掩码。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Instance-Grounded Query Modeling",
+        "quote": "This propagation carries instance-specific visual information across frames, providing each query slot with a reference for identifying the same instance [39, 105]."
+      }
+    },
+    {
+      "point": "高斯查询与运动查询按实例软分配权重跨帧聚合特征，分别预测像素对齐高斯与目标时刻位移。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Instance-Grounded Query Modeling",
+        "quote": "Instance Gaussian Queries for Gaussian Reconstruction We use the predicted soft instance assignments to con- struct instance Gaussian queries that aggregate geometric and appearance cues across source frames."
+      }
+    },
+    {
+      "point": "引入深度有效性损失，惩罚把高斯移到目标相机后方的位移预测。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2. Instance-Grounded Query Modeling",
+        "quote": "To provide a corrective signal, we introduce a smooth depth validity loss based on normalized camera-space depth as follows: \u0014 \u0014 \u0013\u0015\u0015 δ softplus , \u0012zmin −ezt,p→u δ Lvalid = Avg (t,p,u)∈Ωins (9) where u indexes target frames and ezt,p→u = zt,p→u/dref t,p."
+      }
+    },
+    {
+      "point": "用预测的实例身份与运动对齐跨帧观测，借助生成先验补全完整高斯资产并支持插入、删除、重定位。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3. Instance Asset Completion and Scene Editing",
+        "quote": "For Gaussian com- pletion, we adopt a pretrained TRELLIS-based completion prior [88, 100], conditioned on the aggregated geometry and associated image appearance."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比 DGGT，PSNR 提升 0.70 dB，仅用 6.4% 参数并实现 3.45× 加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Compared with the state-of-the- art (SOTA) pose-free feed-forward reconstruction method DGGT [10], it improves PSNR by 0.70 dB while using only 6.4% of its parameters and achieving a 3.45× speedup."
+      }
+    },
+    {
+      "point": "在 nuScenes 与 Argoverse 2 的零样本与训练设置下均取得最佳 PSNR、SSIM、LPIPS。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Comparison with state-of-the-art methods",
+        "quote": "IGGLoop also achieves the best performance across all three metrics."
+      }
+    },
+    {
+      "point": "实例高斯上下文带来 1.53 dB PSNR 提升，运动上下文降低 EPE3D 并改善重建。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation studies and application",
+        "quote": "Adding Gaussian instance context im- proves PSNR by 1.53 dB, supporting cross-frame aggrega- tion for object geometry and appearance."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Waymo 验证集 202 场景，10 帧三视角序列，4 帧输入预测中间帧，对比逐场景优化与前馈方法。",
+      "result": "PSNR 27.94 dB、SSIM 0.826、LPIPS 0.12，176.52M 参数，0.40 s 推理。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Method Render quality Inference time (s) Parameters (M) Dynamic Pose-free PSNR ↑ SSIM ↑ LPIPS ↓ Per-scene optimization 3DGS [28] TOG’23 25.83 0.762 0.18 124.48 59.00 × × DeformableGS [97] CVPR’24 26.16 0.806 0.15 139.45 59.51 ✓ × MLLM-based Agent GPT-6 Astra [43] OpenAI’26 18.57 0.478 0.41 43 min - ✓ ✓ Feed-forward model GS-LRM [109] ECCV’24 23.79 0.694 0.21 1.37 86.68 × × NoPoSplat [98] ICLR’25 24.18 0.654 0.13 0.49 612.00 × ✓ STORM [95] ICLR’25 25.41 0.748 0.18 0.30 100.60 ✓ × VGGT++ [73] CVPR’25 26.36 0.792 0.12 0.83 1256.86 × ✓ ReconDrive [103] arXiv’26 24.90 0.715 0.17 0.71 1030.06 ✓ × To"
+      }
+    },
+    {
+      "setting": "nuScenes 与 Argoverse 2 的零样本与目标域训练设置。",
+      "result": "零样本 27.27 / 26.25 dB PSNR；训练后 28.49 / 27.11 dB。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "Method nuScenes Argoverse 2 PSNR ↑ SSIM ↑ LPIPS ↓ PSNR ↑ SSIM ↑ LPIPS ↓ Zero-shot STORM [95] 24.09 0.689 0.23 22.87 0.712 0.19 VGGT++ [73] 24.87 0.735 0.20 24.33 0.788 0.14 ReconDrive [103] 23.63 0.663 0.30 22.08 0.664 0.19 TokenGS [53] 26.50 0.781 0.27 25.52 0.836 0.20 Envision4D [61] 22.62 0.607 0.20 23.69 0.708 0.12 DGGT [10] 26.17 0.771 0.16 24.96 0.791 0.16 Ours 27.27 0.807 0.14 26.25 0.848 0.11 Trained DGGT [10] 27.43 0.796 0.13 25.88 0.812 0.13 Ours 28.49 0.822 0.11 27.11 0.859 0.10 ther evaluate instance motion using the 3D end-point error (EPE3D, in meters) and angular error (in radia"
+      }
+    },
+    {
+      "setting": "Looped Transformer 迭代次数 L 消融（4/8/16/32）。",
+      "result": "L 从 4 增至 16 提升 0.87 dB，增至 32 无进一步收益且耗时增加。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. Ablation studies and application",
+        "quote": "As shown in Table 3, increasing L from 4 to 16 improves PSNR by 0.87 dB, alongside gains in SSIM, camera pose accuracy, and pointmap quality, supporting the effectiveness of itera- tive geometric refinement."
+      }
+    },
+    {
+      "setting": "深度有效性损失与自适应融合带宽消融。",
+      "result": "去掉 Lvalid 降至 25.18 dB，去掉带宽加权降至 27.31 dB。",
+      "evidence": {
+        "page": 16,
+        "section": "Table 5",
+        "quote": "w/o Lvalid 25.18 0.763 0.18 w/o bandwidth 27.31 0.814 0.13 Ours 27.94 0.826 0.12 16"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "迭代次数继续增至 32 只增加计算成本而无进一步重建或几何精度收益。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. Ablation studies and application",
+        "quote": "Further increasing L to 32 adds computational cost without further gains in reconstruction or geometric accuracy, suggesting diminishing returns from additional refinement."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Waymo、nuScenes、Argoverse 2 的短序列（10 帧、4 帧输入）设置，更长序列与更多输入帧的效果仅以补充可视化展示，未给出定量结果。",
+    "Wiki 推断：实例监督聚焦车辆与行人两类，其他类别实例的重建与编辑能力未在正文中量化。",
+    "Wiki 推断：完整高斯资产依赖外部 TRELLIS 生成先验，补全质量受该先验影响，正文未单独评估。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Instance-Grounded Query",
+    "4D Gaussian Splatting",
+    "Feed-Forward Reconstruction",
+    "Pose-Free",
+    "Instance Asset Completion"
+  ],
+  "research_questions": [
+    "如何在不依赖外部跟踪/分割模型和 3D 标注的情况下端到端完成实例级 4D 高斯重建？",
+    "共享权重循环 Transformer 能否在紧凑参数下实现有效的多帧几何精化？",
+    "持久实例关联能否同时改善高斯重建与运动估计？"
+  ],
+  "study_questions": [
+    "IGGLoop 中实例查询、高斯查询和运动查询各自的作用与相互关系是什么？",
+    "为什么深度有效性损失能弥补光度监督在目标相机后方高斯上的梯度缺失？",
+    "循环迭代次数 L 与重建质量、几何精度和推理成本之间呈现怎样的权衡？"
+  ],
+  "audit_notes": [
+    "作者单位映射与原文一致（Guanfeng Tang、Cheng Dai、Siming Li、Hao Zhao 为 1,2；Renkai Luo 为 1,2,3），无需修正。",
+    "所有事实性陈述、证据页码与引文均可在原文中找到对应，未发现无法支持的事实。",
+    "未增加原文外信息，保留原卡片内容。"
+  ],
+  "audit_issues": []
+}

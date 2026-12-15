@@ -1,0 +1,350 @@
+{
+  "institutions": [
+    "University of Science and Technology of China",
+    "National University of Singapore"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ziqi Wei",
+      "institutions": [
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kexin Huang",
+      "institutions": [
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Leheng Sheng",
+      "institutions": [
+        "National University of Singapore"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Junkang Wu",
+      "institutions": [
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiancan Wu",
+      "institutions": [
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiang Wang",
+      "institutions": [
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "论文指出带学习退出头的循环语言模型在随机退出下等价于深度上的有限混合模型，提出直接最小化该混合负对数似然的 DMO 目标，在 80M/135M 两个规模与 Vanilla/GRT 两种循环骨干上优于期望交叉熵基线，并无需退出正则即可学到自适应深度。",
+  "research_problem": {
+    "text": "循环语言模型通过共享 Transformer 块重复计算来为每个 token 分配更多计算，但固定循环次数对所有 token 一视同仁；带退出头的自适应深度模型用条件退出概率隐式定义深度分布，而常用的期望交叉熵目标可能与该混合分布的负对数似然不一致，导致退出分布退化或后期循环表示高度相似。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, the commonly used expected- CE objectives under the exit distribution can be misaligned with this mixture’s negative log- likelihood."
+    }
+  },
+  "related_work": [
+    {
+      "work": "PonderNet / Ouro 的期望交叉熵 + 退出分布正则",
+      "approach": "在退出分布下最小化期望预测损失，并用 KL 或熵正则约束退出分布（Ouro 等价于向均匀先验的 KL 正则）。",
+      "limitation": "正则项不改变期望交叉熵项本身；在随机退出下该项并不直接优化模型下一 token 似然，且期望交叉熵相对混合负对数似然多出一个 KL(π∥r) 惩罚，会通过跨深度冗余预测或塌缩到单一深度来规避。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Under stochastic exiting, that term does not directly optimize the model’s next- token likelihood."
+      }
+    },
+    {
+      "work": "PonderNet",
+      "approach": "联合训练预测与退出，最小化退出分布下的期望预测损失，并用 KL 散度将退出分布正则到几何先验。",
+      "limitation": "同样基于期望预测损失加退出分布正则，未直接优化随机退出诱导的混合似然。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2107.05407",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "PonderNet (Banino et al., 2021) jointly trains predictions and exits by minimizing the expected prediction loss under this distribu- tion and regularizing the exit distribution toward a geometric prior via KL divergence."
+      }
+    },
+    {
+      "work": "N-vium",
+      "approach": "在标准 Transformer 中对不同深度的下一 token 分布做带正则的混合似然训练。",
+      "limitation": "仅混合似然训练不能保证自适应退出：N-vium 报告无退出正则时会塌缩到单一深度，并使用初始平衡阶段。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "7 Related Work",
+        "quote": "However, mixture-likelihood training alone does not guarantee adaptive exits: N-vium reports collapse to a single depth without exit regulariza- tion and uses an initial balancing phase."
+      }
+    },
+    {
+      "work": "批级先验正则（Mishra et al., 2026 等）",
+      "approach": "将批平均退出分布正则到先验，允许 token 间更大变化，同时保留期望交叉熵。",
+      "limitation": "作者独立探索了多种先验与散度惩罚，但 DMO 在两种骨干上无需任何人工先验即取得更低验证 PPL。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.09013",
+      "evidence": {
+        "page": 7,
+        "section": "7 Related Work",
+        "quote": "However, after developing DMO, we found that it achieves lower validation PPL than all these configurations on both backbones without re- quiring any human prior (Appendix B.1)."
+      }
+    },
+    {
+      "work": "Final-Loop Mixtures / TaH2",
+      "approach": "前者在最终循环的并行分支上做混合似然训练；后者通过后训练加混合似然损失与辅助退出监督，把预训练非循环模型转为自适应循环模型。",
+      "limitation": "本文关注的是从头预训练循环语言模型时混合似然与期望交叉熵的隔离对比，而非并行分支或后训练改造。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "7 Related Work",
+        "quote": "We instead isolate and analyze the effects of mixture-likelihood versus expected-CE training when pre-training looped lan- guage models from scratch."
+      }
+    },
+    {
+      "work": "LoopMTP / Floodgates",
+      "approach": "LoopMTP 显式将相邻循环的隐状态与未来 token 嵌入对齐；Floodgates 让浅层循环并行预测多个未来 token 以做投机解码。",
+      "limitation": "这些方法需要显式多 token 监督或专门设计；本文观察到仅用下一 token 监督的 DMO 模型在额外循环中也会把 top 预测从下一 token 转向第二个未来 token。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "7 Related Work",
+        "quote": "Our observations complement these approaches: with next-token su- pervision alone, models trained with DMO some- times shift their top prediction from the correct next token at exit to the second future token through ad- ditional loops, using the original vocabulary head without extending the input."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将顺序退出过程形式化为有限混合：条件退出概率 λd 诱导退出分布 πd，随机退出并按该深度词表分布采样等价于从 p(y|x)=Σd πd(x)pd(y|x) 采样。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Exact Mixture-Likelihood Training",
+        "quote": "(2) 1 −λj(x) )︁ πd(x) = λd(x) j<d Exiting sequentially according to these probabil- ities and sampling a token from the exit depth’s vocabulary distribution induces a finite mixture (McLachlan et al., 2019)."
+      }
+    },
+    {
+      "point": "DMO 直接最小化混合负对数似然 LDMO(x,y) = −log p(y|x)，因深度支撑有限，训练时评估所有深度并用 log-sum-exp 精确边缘化，联合优化循环骨干与退出头，且不加任何退出分布正则。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Exact Mixture-Likelihood Training",
+        "quote": "evaluate all depths during training, compute the mixture likelihood using log-sum-exp, and jointly optimize the recurrent backbone and exit head."
+      }
+    },
+    {
+      "point": "理论分解：期望交叉熵等于 LDMO + KL(π∥r)，其中 r 是深度后验责任；该额外 KL 惩罚在熵正则下偏好跨深度相似预测，在无正则下偏好塌缩到单一深度。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Relation to Expected-CE Objectives",
+        "quote": "(4) rd(x, y) = πd(x)pd(y | x) ∑︁D j=1 πj(x)pj(y | x) With ℓd = −log pd(y | x), expected CE decom- poses as: ∑︂ πdℓd LExp-CE = d (5) = LDMO + KL(π∥r)."
+      }
+    },
+    {
+      "point": "梯度分配差异：固定退出概率时，期望交叉熵对每深度损失的权重为 πd，而 DMO 的权重为后验责任 rd，即预测目标更好的深度获得更大相对权重。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Training Signals Across Depths",
+        "quote": "Depths that predict the target better than the mixture receive in- creased relative weight, while those assigning little probability to it receive less."
+      }
+    },
+    {
+      "point": "异步精确解码：用 λd 在线采样退出并立即从 pd 发射 token，后台 worker 按深度补全历史 KV，仅在所需 KV 缺失时等待，从而在保持混合采样分布的同时重叠计算。",
+      "evidence": {
+        "page": 6,
+        "section": "6.1 Asynchronous Exact Decoding",
+        "quote": "This preserves the mixture sampling distribution while overlapping computation across tokens."
+      }
+    },
+    {
+      "point": "退出深度 KV 缓存复用：在更深循环中复用退出深度对应层的 KV 条目以跳过剩余计算，并测量其相对精确 KV 生成的保真度。",
+      "evidence": {
+        "page": 6,
+        "section": "6.2 Fidelity under KV Cache Reuse",
+        "quote": "Following prior work (Geiping et al., 2025; Song et al., 2026; Mishra et al., 2026), we reuse the exit depth’s KV entries at the corresponding Transformer layers in deeper loops, reducing computation and KV mem- ory usage (Figure 5c)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 135M FineWeb-Edu 上，DMO 相对熵正则期望交叉熵将验证 PPL 降低 5.6%（Vanilla）与 5.8%（GRT），并在两种骨干上取得最佳整体表现。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Main Results",
+        "quote": "It reduces validation PPL by 5.6% for Vanilla and 5.8% for GRT relative to entropy- regularized expected CE."
+      }
+    },
+    {
+      "point": "DMO 无需退出分布正则即可学到自适应深度，避免无正则期望交叉熵的边界深度塌缩（Vanilla 塌缩到深度 1，GRT 塌缩到深度 8）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Main Results",
+        "quote": "It also avoids the boundary-depth collapse observed with unregular- ized expected CE."
+      }
+    },
+    {
+      "point": "DMO 的退出分布随输入变化更大（KL 到均值 0.48 vs 0.05 nats on Vanilla），且随 oracle 深度增大而向更深退出偏移，说明退出更反映预测最准确的深度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.1 Input-Dependent Depth Allocation",
+        "quote": "DMO yields substantially greater variation than entropy- regularized expected CE: 0.48 versus 0.05 nats on Vanilla and 0.31 versus 0.05 nats on GRT."
+      }
+    },
+    {
+      "point": "DMO 模型在退出后继续循环时，top 预测可从下一 token 转向第二个未来 token（Vanilla 最终循环准确率为匹配置换对照的 7.1 倍，GRT 为 5.5 倍），而熵正则期望交叉熵基线接近零。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 Post-exit Lookahead",
+        "quote": "Moreover, pooled across all seven exit-depth groups, DMO’s accuracy at the final loop is 7.1 times that of its matched per- mutation control."
+      }
+    },
+    {
+      "point": "在退出深度 KV 缓存复用下，DMO 在两种骨干上均保持高生成保真度；GRT 上 512 token 续写时 MAUVE 为 0.866，而熵正则期望交叉熵仅 0.261。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "6.2 Fidelity under KV Cache Reuse",
+        "quote": "On GRT, however, DMO yields substantially higher fidelity than entropy-regularized expected CE on long con- tinuations: MAUVE at the 512-token cap is 0.866 versus 0.261."
+      }
+    },
+    {
+      "point": "异步精确解码在保持采样分布的前提下降低所有四个模型的延迟（Vanilla DMO 1.35×，GRT DMO 1.20×）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Table 2",
+        "quote": "Asynchronous exact decoding lowers latency, while KV cache reuse offers further efficiency gains by reducing computation and KV memory usage."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "80M 参数模型，WikiText-103 1.5B tokens，最大循环深度 12，Vanilla 与 GRT 骨干，对比期望交叉熵（含/不含熵正则）与 DMO。",
+      "result": "DMO 在两种骨干上验证 PPL 均优于两个期望交叉熵基线（Vanilla 15.10 vs 15.24/15.94；GRT 13.71 vs 14.59/14.34），且避免边界深度塌缩。",
+      "evidence": {
+        "page": 13,
+        "section": "Table 3",
+        "quote": "DMO alone im- proves PPL over both expected-CE baselines on both backbones while avoiding boundary-depth col- lapse."
+      }
+    },
+    {
+      "setting": "135M 参数模型，FineWeb-Edu 11.5B tokens，最大循环深度 8，Vanilla 与 GRT，评估验证 PPL、WikiText-103、LAMBADA、CORE、CORE-Extended。",
+      "result": "DMO 在两种骨干上整体最佳：Vanilla 验证 PPL 15.79、CORE 18.16；GRT 验证 PPL 15.36、CORE 18.53；并优于 GRT 原始均匀深度采样配方。",
+      "evidence": {
+        "page": 4,
+        "section": "Table 1",
+        "quote": "(6) ∂ℓd ∂ℓd In the larger 135M FineWeb-Edu setting, DMO achieves the best overall performance on both back- bones (Table 1)."
+      }
+    },
+    {
+      "setting": "80M WikiText-103 上对比 11 种批级先验正则配置（PLN、幂律、几何先验，KL/JS 散度）。",
+      "result": "DMO 无需先验即取得比所有 11 种配置更低的验证 PPL，且平均退出深度与最低 PPL 先验配置相近（Vanilla）或更低（GRT）。",
+      "evidence": {
+        "page": 13,
+        "section": "B.1 80M WikiText-103 Results",
+        "quote": "Table 4 shows that DMO achieves lower vali- dation PPL than all 11 batch-prior configurations without prior regularization."
+      }
+    },
+    {
+      "setting": "135M 模型在 409,600 个共享 FineWeb-Edu 验证位置上，按 oracle 深度分组比较退出分布。",
+      "result": "熵正则期望交叉熵在不同 oracle 深度下退出分布相似；DMO 的 Vanilla 随 oracle 深度增大向更晚退出偏移，GRT 也向更深退出偏移。",
+      "evidence": {
+        "page": 5,
+        "section": "5.1 Input-Dependent Depth Allocation",
+        "quote": "In contrast, under DMO, Vanilla allocates more probability to later exits as the oracle depth increases."
+      }
+    },
+    {
+      "setting": "135M 模型在 1,024 个 FineWeb-Edu 验证文档上，按 DMO 最可能退出深度分组，测量退出后额外循环对第二个未来 token 的 top-1 准确率，并用跨文档置换对照。",
+      "result": "DMO 在 Vanilla 全部七个退出深度组均高于匹配置换对照，GRT 在全部六个非空组均高于对照；熵正则期望交叉熵基线接近零。",
+      "evidence": {
+        "page": 16,
+        "section": "5.2 Post-exit Lookahead",
+        "quote": "Figure 9 shows that DMO exceeds its matched permutation control at the final loop in all 6 non-empty exit-depth groups, while the entropy-regularized expected-CE baseline remains near zero."
+      }
+    },
+    {
+      "setting": "135M 四个模型在 5,000 个 FineWeb-Edu 提示（64 token 前缀，最多 512 token 续写）上比较同步精确解码、异步精确解码与退出深度 KV 缓存复用。",
+      "result": "异步解码降低所有模型延迟；KV 复用降低计算与 KV 内存，DMO 在两种骨干上保持高保真，GRT 上 DMO 的 MAUVE 显著高于熵正则期望交叉熵。",
+      "evidence": {
+        "page": 7,
+        "section": "6.2 Fidelity under KV Cache Reuse",
+        "quote": "Models trained with DMO thus re- tain high generation fidelity under KV cache reuse on both backbones, whereas this robustness is not consistently observed under entropy-regularized expected CE."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验仅覆盖 80M 与 135M 参数模型和两种循环骨干，向更大模型、其他架构及更长上下文/续写的泛化性尚未确定。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "The extent to which these results general- ize to larger models, other architectures, and longer contexts and continuations remains to be estab- lished."
+      }
+    },
+    {
+      "point": "KV 缓存复用下的生成保真度仅在 64 token 前缀与最多 512 token 续写条件下评估。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Generation fidelity under KV cache reuse is evaluated with 64-token prefixes and continuations of up to 512 tokens."
+      }
+    },
+    {
+      "point": "lookahead 分析仅聚焦于两模型在 DMO 最可能退出深度都正确预测下一 token 的位置上的第二个未来 token 预测，该行为能否支持有效的多 token 生成仍是开放问题。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "These findings provide evidence of context-dependent lookahead, but whether this behavior can support effective multi-token generation remains an open question."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有实验均为从头预训练的小规模模型（80M/135M），未涉及大规模预训练或后训练改造场景，因此 DMO 在更大规模下的收益幅度无法从本文证据确定。",
+    "Wiki 推断：下游评估仅限 WikiText-103、LAMBADA、CORE 与 CORE-Extended，未覆盖推理类或长上下文基准，自适应深度对复杂推理任务的作用未被检验。",
+    "Wiki 推断：lookahead 现象以第二个未来 token 的 top-1 准确率与置换对照衡量，属于相关性证据，作者也仅将其表述为“可能解释”，未证明其因果机制。",
+    "Wiki 推断：KV 缓存复用的保真度结论依赖 MAUVE 这一分布级指标与固定生成设置（温度 1、无 top-k/top-p），未报告逐 token 一致性等其他保真度度量。"
+  ],
+  "concepts": [
+    "Direct Mixture Optimization",
+    "looped language model",
+    "finite mixture model",
+    "adaptive exit depth",
+    "expected cross-entropy",
+    "KV cache reuse"
+  ],
+  "research_questions": [
+    "带学习退出头的循环语言模型在随机退出下诱导的下一 token 分布是什么，其精确负对数似然与期望交叉熵目标有何差异？",
+    "直接优化混合负对数似然能否在无需退出分布正则的情况下同时提升语言建模性能并学到自适应深度？",
+    "DMO 训练如何改变不同循环深度的预测行为（如退出后 lookahead）以及对 KV 缓存复用的鲁棒性？"
+  ],
+  "study_questions": [
+    "为什么顺序退出并按退出深度采样 token 等价于一个有限混合分布？请写出该混合分布及其负对数似然。",
+    "期望交叉熵与 DMO 的差 KL(π∥r) 在有无熵正则时分别如何导致跨深度预测相似或退出深度塌缩？",
+    "DMO 与期望交叉熵对每个深度预测损失的梯度权重有何不同，这一差异如何解释退出后 lookahead 现象？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Ziqi Wei、Kexin Huang、Junkang Wu、Jiancan Wu、Xiang Wang 为 1 号单位 USTC；Leheng Sheng 为 2 号单位 NUS），无需修改。",
+    "其余事实性内容（方法、实验数字、优势、局限、相关工作）均可在原文对应页码与章节找到证据，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

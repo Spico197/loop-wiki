@@ -1,0 +1,354 @@
+{
+  "institutions": [
+    "Georgia Institute of Technology",
+    "Hanoi University of Science and Technology",
+    "Center for AI Research, VinUniversity",
+    "University of Oregon",
+    "Rutgers University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Minh Le",
+      "institutions": [
+        "Georgia Institute of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Truong Giang Doan",
+      "institutions": [
+        "Hanoi University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bao-Ngoc Dao",
+      "institutions": [
+        "Center for AI Research, VinUniversity"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Minh Chu Xuan",
+      "institutions": [
+        "Hanoi University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Binh Anh Nguyen",
+      "institutions": [
+        "Hanoi University of Science and Technology",
+        "Center for AI Research, VinUniversity"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pham Chau Long",
+      "institutions": [
+        "Hanoi University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huy Huu Nguyen",
+      "institutions": [
+        "University of Oregon"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Quyen Tran",
+      "institutions": [
+        "Rutgers University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Quan Dao",
+      "institutions": [
+        "Rutgers University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yong Liu",
+      "institutions": [
+        "Georgia Institute of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dimitris N. Metaxas",
+      "institutions": [
+        "Rutgers University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jieyang Chen",
+      "institutions": [
+        "University of Oregon"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yingyan Celine Lin",
+      "institutions": [
+        "Georgia Institute of Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Linh Ngo Van",
+      "institutions": [
+        "Hanoi University of Science and Technology"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文沿架构、训练与推理三条设计轴统一梳理循环 Transformer 的语言建模证据，指出参数共享的收益取决于资源约束与评价指标，且减少循环计算并不必然带来实际效率提升。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复应用共享层或块来加深计算，但现有研究目标各异（固定参数下增加深度或固定计算深度下减少参数），不同资源约束下的结论难以迁移，且同一实验控制下不同评价指标可能给出相反结论，因此需要统一分析何时循环计算真正有益。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Despite growing interest in looped Transform- ers, understanding when recurrent computation improves model quality or computational ef- ficiency remains challenging due to the diver- sity of design choices and evaluation settings."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer / Recurrent Stacking / ALBERT",
+      "approach": "早期循环 Transformer 通过重复应用共享层或块来演化隐藏表示，实现参数复用与更深计算。",
+      "limitation": "本文指出这些工作目标与评价设置各异，固定参数预算下增加深度与固定计算深度下减少参数两类结论不能互相推广。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Early examples include the Universal Transformer, recurrent stack- ing, and ALBERT (Dehghani et al., 2019; Dabre and Fujita, 2019; Lan et al., 2020)."
+      }
+    },
+    {
+      "work": "Saunshi et al. (2025) 的 12×2 循环模型与 24 层非共享模型对比",
+      "approach": "在匹配训练 token 数与执行深度下比较参数共享与非共享模型。",
+      "limitation": "循环模型数学推理准确率更高但验证困惑度更差，说明下游推理提升不一定转化为语言建模提升。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "(2025) report higher mathematical reasoning accuracy but higher validation perplexity for the looped model."
+      }
+    },
+    {
+      "work": "MoR (Bae et al., 2025b)",
+      "approach": "通过自适应路由在 token 级别分配递归深度，并引入路由与缓存机制。",
+      "limitation": "其准确率提升不能单独归因于参数共享，因为同时引入了路由与缓存机制，且在匹配 FLOP 时处理了更多训练 token。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 9,
+        "section": "6.1 Comparability of Empirical Results",
+        "quote": "However, these improve- ments cannot be attributed to parameter sharing alone, since MoR-2 also introduces routing and"
+      }
+    },
+    {
+      "work": "Continuous Depth Batching (Schwethelm et al., 2026a)",
+      "approach": "通过动态填充批次位置调度不同递归深度的 token 以提升吞吐。",
+      "limitation": "其吞吐评估重放已记录的退出决策并固定响应长度，因此只刻画调度效率而非自适应停止的端到端有效性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "5 Inference and Execution",
+        "quote": "How- ever, its throughput evaluation on an H100 GPU replays recorded exit decisions and fixes response lengths to those of reference outputs."
+      }
+    },
+    {
+      "work": "Azizi et al. (2026) 的循环语言模型综述",
+      "approach": "跨应用领域考察递归深度 Transformer 并在不同资源约束下分析实证发现。",
+      "limitation": "本文定位为补充：聚焦语言建模与 NLP 的递归深度计算，并以配置级证据（架构、训练、推理策略与评价设置联合）为分析单元。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Relation to existing surveys",
+        "quote": "The survey most closely related to our work is that of Azizi et al. (2026)"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "沿架构、训练、推理三条互补设计轴建立统一分类法，每类列出代表性工作，同一工作可出现在多个类别。",
+      "evidence": {
+        "page": 2,
+        "section": "Figure 1",
+        "quote": "Execution Figure 1: Taxonomy of looped Transformers along three complementary design axes: architecture, training, and inference."
+      }
+    },
+    {
+      "point": "以“被评估配置”为分析单元，每个配置由架构、训练过程、推理策略与评价设置共同指定，不跨异构设置对方法族排名。",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Review Procedure",
+        "quote": "For empirical analysis, we use the evalu- ated configuration as the unit of analysis, with each configuration specified by its architecture, training procedure, inference policy, and evaluation setting."
+      }
+    },
+    {
+      "point": "通过研究内比较与相对基线的准确率–计算量分析（准确率差与 FLOPs 百分比）识别非支配配置，并区分固定参数、固定深度与固定 FLOP 三类控制。",
+      "evidence": {
+        "page": 8,
+        "section": "6 From Reported Results to Deployment Decisions",
+        "quote": "For each configuration, we report the accuracy differ- ence from the baseline (a−a0, in percentage points) and the computational cost relative to the baseline (100C/C0, in percent), where a0 and C0 denote the baseline accuracy and computational cost, respec- tively."
+      }
+    },
+    {
+      "point": "提出面向应用约束的选择与评估框架，并用两个部署场景（参数预算受限、准确率约束下选择推理深度）说明如何用实证证据指导决策。",
+      "evidence": {
+        "page": 10,
+        "section": "6.2 Deployment Decisions",
+        "quote": "Deploy- ment decisions should therefore begin by identify- ing the required prediction quality and limiting re- source, such as parameter count, runtime memory, or inference latency."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "沿架构、训练、推理三轴统一组织循环 Transformer 的设计选择与权衡，并给出配置级证据综合。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "Contributions",
+        "quote": "We organize the de- sign choices of looped Transformers along three complementary axes—architecture, training, and inference—and examine representative mecha- nisms and their associated trade-offs (Figure 1; Sections 3–5)."
+      }
+    },
+    {
+      "point": "通过研究内准确率–计算量前沿分析，揭示参数共享收益随资源约束与评价指标变化，例如循环模型数学准确率更高但困惑度更差。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6.1 Comparability of Empirical Results",
+        "quote": "Compared with an untied 24- layer Transformer, looped configurations that exe- cute 24 layer applications using 12, 8, 6, and 4 dis- tinct layers achieve accuracy differences of +5.0, −0.9, +0.5, and −4.5 percentage points, respec- tively."
+      }
+    },
+    {
+      "point": "指出减少循环计算不必然带来实际效率提升，需联合评估预测质量、执行计算与运行时效率。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "5 Inference and Execution",
+        "quote": "Adaptive inference requires joint evaluation of prediction quality, executed computation, and runtime efficiency, as gains in one do not guarantee gains in others."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Saunshi et al. (2025)：12×2 循环模型 vs 24 层非共享模型，匹配 250B 训练 token 与 24 次层应用。",
+      "result": "数学平均准确率 34.3 vs 29.3，但验证困惑度 7.90 vs 7.40；固定执行深度下 12/8/6/4 个不同层的准确率差分别为 +5.0/−0.9/+0.5/−4.5 个百分点。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 1",
+        "quote": "Average math accuracy: 34.3 vs. 29.3; validation perplexity: 7.90 vs. 7.40"
+      }
+    },
+    {
+      "setting": "Huginn 3.5B 同一检查点在 R=8,16,32 下评估 HellaSwag。",
+      "result": "归一化准确率 58.54%、64.67%、65.21%，更大深度收益递减；RTX 6000 Ada 上吞吐 726、380、201 tokens/s。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 1",
+        "quote": "HellaSwag normalized accuracy: 58.54%, 64.67%, and 65.21%."
+      }
+    },
+    {
+      "setting": "MoR-2 与 Vanilla、固定递归在 20B token 下比较。",
+      "result": "MoR-2 验证交叉熵 2.7514 vs 2.7700，且估计前向 FLOPs 更低；固定递归相对 Vanilla 增加损失。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 1",
+        "quote": "Validation cross-entropy: 2.7514 vs. 2.7700"
+      }
+    },
+    {
+      "setting": "MobileLLM-LS 在 125M 参数、1T token 下与 MobileLLM 比较，并在 iPhone 13 上测 FP16 执行时间。",
+      "result": "平均常识准确率 46.3%→47.0%，执行时间 15.6 ms vs 16.0 ms，而 60 层非共享模型为 29.0 ms。",
+      "evidence": {
+        "page": 10,
+        "section": "6.2 Deployment Decisions",
+        "quote": "After training on 1T tokens, MobileLLM- LS improves average commonsense accuracy from 46.3% to 47.0% at the same parameter count."
+      }
+    },
+    {
+      "setting": "Continuous Depth Batching 在单张 H100 上重放退出决策并固定响应长度。",
+      "result": "Ouro 1.4B 吞吐为基线 1.32–1.53×，Huginn 3.5B 为 1.30–1.37×；该结果刻画调度效率而非端到端自适应停止效果。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 1",
+        "quote": "Throughput: 1.32–1.53× baseline on Ouro 1.4B and 1.30–1.37× on Huginn 3.5B at selected thresholds."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "文献选择依赖网络索引搜索与选择性参考文献追踪，术语差异可能限制覆盖范围。",
+      "evidence": {
+        "page": 12,
+        "section": "Limitations",
+        "quote": "Variations in terminology, and our reliance on web- indexed searches and selective reference following, may have limited literature coverage."
+      }
+    },
+    {
+      "point": "实证比较依赖原始研究报告的结果，若干差异相对运行间波动较小，现有证据未确立统计显著性。",
+      "evidence": {
+        "page": 12,
+        "section": "Limitations",
+        "quote": "Several reported differences are small relative to potential run-to-run variation, and the available evidence does not establish their statistical significance."
+      }
+    },
+    {
+      "point": "部署案例结论特定于所评估的硬件与工作负载，推广需额外测量设备内存、能耗与尾延迟。",
+      "evidence": {
+        "page": 12,
+        "section": "Limitations",
+        "quote": "The findings from our deployment case stud- ies are therefore specific to the evaluated hardware and workloads."
+      }
+    },
+    {
+      "point": "理论结果依赖输入、模型规模、工作空间或数值精度等特定假设，对预训练语言模型的适用性需实证验证。",
+      "evidence": {
+        "page": 12,
+        "section": "Limitations",
+        "quote": "The theoretical results discussed in this pa- per rely on specific assumptions regarding inputs, model size, available workspace, or numerical pre- cision."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文为叙述性综述，未开展新的受控训练实验，因此其关于参数共享收益的结论均来自对已发表结果的二次综合，而非独立复现。",
+    "Wiki 推断：所比较研究在模型规模、训练数据、深度分配与评价协议上存在差异，跨研究直接比较受限，文中也明确限制比较仅在同一研究内进行。",
+    "Wiki 推断：准确率–计算量前沿基于已发表点估计，未报告置信区间或多次运行方差，因此非支配配置的判定对估计噪声敏感。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Recurrent-Depth Transformer",
+    "Parameter Sharing",
+    "Relaxed Recursive Transformers",
+    "Adaptive Inference",
+    "KV Cache Reuse"
+  ],
+  "research_questions": [
+    "固定检查点下预测质量如何随推理递归深度变化？",
+    "在受控参数、训练 token 或计算预算下，参数共享与其他递归设计选择如何影响模型质量？",
+    "在何种条件下递归计算与自适应推理能改善延迟、吞吐与内存等实际效率？"
+  ],
+  "study_questions": [
+    "循环 Transformer 与普通堆叠 Transformer 在参数、深度和 FLOPs 三个维度上的区别是什么？",
+    "为什么同一循环模型在数学推理准确率上优于非共享基线，却在验证困惑度上更差？这说明了什么评价问题？",
+    "如果要在参数受限的移动设备上部署循环 Transformer，应如何根据本文框架选择架构与推理深度，并需要测量哪些指标？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页脚注一致，未发现需修正的映射错误。",
+    "将优势第一条中的“首次”删除，因为原文仅声称沿三轴组织设计选择，未明确声称“首次”。",
+    "其余事实性内容均可由原文支持，未作增删。"
+  ],
+  "audit_issues": []
+}

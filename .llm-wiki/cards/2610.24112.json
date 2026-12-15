@@ -1,0 +1,280 @@
+{
+  "institutions": [
+    "Washington University in St. Louis, St. Louis, MO, USA",
+    "University of California, San Diego, La Jolla, CA, USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhiyang Wang",
+      "institutions": [
+        "Washington University in St. Louis, St. Louis, MO, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhishang Luo",
+      "institutions": [
+        "University of California, San Diego, La Jolla, CA, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yusu Wang",
+      "institutions": [
+        "University of California, San Diego, La Jolla, CA, USA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出循环 GNN 框架与 Loop-Freeze-Steer（LFS）适配器，通过冻结预训练处理器并学习小型控制器，在更大图上实现图规模泛化，并以约 2.9% 的可训练参数达到接近全量微调的精度。",
+  "research_problem": {
+    "text": "从训练时的小图泛化到部署时的大图，往往需要超出模型训练深度的计算量。本文研究一类目标函数：它们共享局部迭代计算规则，且有效依赖半径随图规模增长。核心问题是：在固定深度 GNN 存在信息上限的情况下，如何通过重复应用预训练处理器扩展信息覆盖范围，以及如何以参数高效的方式适配到更大图。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Louis, MO, USA 2University of California, San Diego, La Jolla, CA, USA Abstract Generalizing from small graphs to larger ones can require computation beyond the depth of a neural model used during training."
+    }
+  },
+  "related_work": [
+    {
+      "work": "IterGNN",
+      "approach": "将学习到的停止机制与自适应迭代结合，并采用齐次变换处理数值输入缩放。",
+      "limitation": "本文指出其关注学习自适应终止，而 LFS 关注在冻结预训练处理器的多次应用之间适配隐藏状态，二者目标不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Iterative neural networks and algorithmic alignment",
+        "quote": "In contrast to learning adaptive termination as in IterGNN, LFS adapts the hidden states passed between applications of a frozen pretrained processor, using a limited labeled adaptation set."
+      }
+    },
+    {
+      "work": "Deep equilibrium models / implicit GNNs",
+      "approach": "通过不动点定义表示，研究隐式与展开 GNN 的关系。",
+      "limitation": "本文指出有限时域迭代与平衡预测有不同要求，其分析将计算时域与有效依赖半径分离。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Iterative neural networks and algorithmic alignment",
+        "quote": "These approaches motivate reusable computation, but finite-horizon it- eration and equilibrium prediction impose different requirements."
+      }
+    },
+    {
+      "work": "图规模泛化理论（graphon、流形极限等）",
+      "approach": "研究训练好的图网络风险如何跨规模迁移，以及局部结构变化导致的泛化失败。",
+      "limitation": "本文指出这些工作主要研究固定预测器的迁移保证，而本文同时分析部署深度扩展与预训练模型的监督适配。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Size generalization in graph learning",
+        "quote": "Our distinction is to analyze deployment-depth extension together with supervised adaptation of a pretrained model."
+      }
+    },
+    {
+      "work": "AdapterGNN / 图提示调优",
+      "approach": "为冻结 GNN 主干开发轻量适配器或提示机制，实现参数高效适配。",
+      "limitation": "本文指出 LFS 将参数高效适配专门用于更大图上的重复计算，控制器在冻结处理器应用之间共享，且可训练参数量与迭代次数无关。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Parameter-efficient and test-time adaptation for graphs",
+        "quote": "LFS specializes parameter-efficient adaptation to repeated computation on larger graphs: a shared controller acts between applications of a frozen processor, together with an adapted readout."
+      }
+    },
+    {
+      "work": "自适应计算时间 / PonderNet",
+      "approach": "学习输入相关的停止机制以决定计算步数。",
+      "limitation": "本文指出 LFS 的控制器使用以图规模和迭代为条件的 FiLM 式调制来引导复用，而非学习何时停止。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 4,
+        "section": "2.4 Adaptive computation and iterative reuse",
+        "quote": "The controller uses FiLM-style modulation conditioned on graph size and iteration to steer reuse, rather than learn when to halt."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将图模型组织为编码–处理–解码架构，处理器参数在每次迭代中共享，部署深度 K 可随图规模调整。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Learned predictors and deployment risk",
+        "quote": "3.2 Learned predictors and deployment risk All schemes use the encode–process–decode architecture with a parameter-shared processor applied iteratively for K steps: \u0002 \u0003 fN,K(GN) = Dη ◦(Uθ,GN )K ◦E (XGN ), (10) where E and Dη are node-wise encoder and decoder maps, and Uθ,GN is the realization on GN of a parameter- shared processor."
+      }
+    },
+    {
+      "point": "沿部署深度（固定/可调）与适配方式（无适配/微调/冻结并引导）两个维度划分六种方案，分离深度扩展与参数适配的贡献。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Figure 1 organizes six schemes along these two axes: Fixed, Fixed-Tune, and Fixed-Steer retain the pretraining depth, while Loop, Loop-Tune, and Loop-Freeze-Steer allow adjustable deployment depth."
+      }
+    },
+    {
+      "point": "提出 Loop-Freeze-Steer（LFS）：冻结预训练编码器与处理器，仅训练一个共享的、以图规模和迭代为条件的控制器以及读出层；控制器在每次处理器应用之间修改隐藏状态。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Deployment and adaptation schemes",
+        "quote": "LFS freezes E0 and Rθ0,GN and adapts only Cϕ and Dη as shown in Fig."
+      }
+    },
+    {
+      "point": "控制器采用 FiLM 式通道仿射调制，上下文可编码图规模、迭代索引和节点局部历史，且控制器参数跨迭代与图规模共享。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Deployment and adaptation schemes",
+        "quote": "(14) The same controller parameters ϕ and frozen processor parameters θ0 are shared across iterations and graph sizes, giving a parameter budget independent of the number of iterations."
+      }
+    },
+    {
+      "point": "理论分析建立固定深度信息下限（Proposition 1）、迭代复用改善风险的充分条件（Proposition 2），以及适配增益超过估计代价与跨规模损失的条件（Proposition 3）。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2.1 Depth: information limits and iterative extension",
+        "quote": "This information floor is determined by the fixed receptive radius Kfix and applies to all three fixed-depth schemes."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "LFS 的可训练参数量为 dϕ + dD，仅为 Loop-Tune 的 (dϕ + dD)/(dE + dR + dD)，且与迭代次数无关。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 11,
+        "section": "Trainable parameter budget",
+        "quote": "Thus LFS uses the fraction dϕ + dD dE + dR + dD of Loop-Tune’s trainable budget."
+      }
+    },
+    {
+      "point": "在芯片布局任务上，LFS 的误差在 Loop-Tune 的 4% 以内，同时可训练参数减少 97.1%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "6.2 Real-world Chip Placement",
+        "quote": "LFS offers a favorable accuracy–parameter trade-off: its error is within 4% of Loop-Tune’s while reducing the trainable parameter budget by 97.1%."
+      }
+    },
+    {
+      "point": "在适配数据存在结构偏移时，LFS 比 Loop-Tune 更稳健，在所有种子和规模上均更优，最多领先 2.4 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "6.1 Synthetic Dataset",
+        "quote": "H.5) or shifted: when we deliberately adapt on structurally mismatched graphs, Loop-Tune degrades severely while LFS is affected far less, winning in every seed at every size, by up to a factor of 2.4 (App."
+      }
+    },
+    {
+      "point": "在适配数据稀缺时（30 个或更少适配图），LFS 比 Loop-Tune 更准确，风险比为 0.56–0.90。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 34,
+        "section": "H.5 Effect of the adaptation budget and of the size gap",
+        "quote": "9 isolates the estimation term on damped PageRank, and it appears directly: with 30 or fewer adaptation graphs LFS is more accurate (risk ratios 0.56–0.90), and Loop-Tune takes over once the budget reaches 100 graphs, where every node provides a regression label and the data are plentiful."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "合成任务：随机几何图，四类任务族（const、log、poly、diam），比较 Fixed、Loop、Loop-Tune、LFS，预训练 N∈[100,200]，适配 N∈[350,700]，评估 N∈[10^3, 2×10^4]。",
+      "result": "算子对齐预训练下最优深度随图规模增长并跟踪任务时域；标准目标监督下最优深度停留在预训练深度。Loop-Tune 在适配规模附近更准确，LFS 在 poly/diam 族且部署规模超过适配规模约 10 倍、ρ≥0.7 时更优，ρ=0.9 时最多领先 22%。",
+      "evidence": {
+        "page": 12,
+        "section": "6.1 Synthetic Dataset",
+        "quote": "With operator-aligned pretraining, the optimal depth grows with N and tracks the prescribed horizon closely."
+      }
+    },
+    {
+      "setting": "芯片布局（VLSI）：合成网表预训练（≤500 单元），适配 500–1,000 单元，评估至 2,400–2,800 单元；另在 2023 MLCAD FPGA 宏布局基准真实网表上评估。",
+      "result": "最大合成设计上，两种循环适配方案将 Fixed-Tune 误差降低 25–30%（Loop-Tune 5.30、LFS 5.61 对比 7.54）；真实 MLCAD 上 Loop-Tune 6.01、LFS 6.24，均低于 Fixed-Tune 的 6.78。LFS 仅用 2.9% 可训练参数。",
+      "evidence": {
+        "page": 14,
+        "section": "6.2 Real-world Chip Placement",
+        "quote": "The loop matters most: on the largest synthetic designs, the two looped adaptation schemes cut the error of Fixed-Tune by 25–30% (Loop-Tune 5.30 and LFS 5.61 versus 7.54)."
+      }
+    },
+    {
+      "setting": "适配数据偏移实验：在平均度 4 的图上适配，在平均度 8 的图上评估（目标监督预训练，ρ=0.7）。",
+      "result": "偏移下 Loop-Tune 风险增加 2.7–11 倍，LFS 仅增加 1.4–7 倍；LFS 在所有种子和规模上更优，风险比降至 0.42–0.72。",
+      "evidence": {
+        "page": 35,
+        "section": "H.6 Measuring how adaptation changes the processor",
+        "quote": "Loop-Tune’s risk increases 2.7–11× under bias; LFS’s increases far less (1.4–7×)."
+      }
+    },
+    {
+      "setting": "失败模式实验：最短路径距离任务（非收缩 min-plus 更新）。",
+      "result": "所有方案在部署规模上严重退化，方案间差异消失；LFS 的 FiLM 控制器无法表达 min-plus 修正。",
+      "evidence": {
+        "page": 35,
+        "section": "H.7 Scope and failure modes",
+        "quote": "12 shows the consequence: the error of radius-limited prediction does not decay geometrically, and every scheme fails at deployment sizes, with risk growing by one to three orders of magnitude between N = 103 and N = 2×104."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "分析聚焦于具有受控对齐与跨规模迁移的收缩动力学，未来工作将扩展这些条件。",
+      "evidence": {
+        "page": 14,
+        "section": "7 Conclusion",
+        "quote": "The analysis focuses on contractive dynamics with controlled alignment and cross-size transfer."
+      }
+    },
+    {
+      "point": "部署深度选择目前依赖带标签的验证图，未来将开发无标签的部署深度选择方法。",
+      "evidence": {
+        "page": 14,
+        "section": "7 Conclusion",
+        "quote": "Future work will broaden these conditions, develop label-free deployment-depth selection, and evaluate larger chip designs."
+      }
+    },
+    {
+      "point": "在非收缩任务（如最短路径）上所有方案均失败，LFS 的控制器无法表达 min-plus 修正。",
+      "evidence": {
+        "page": 35,
+        "section": "H.7 Scope and failure modes",
+        "quote": "The LFS controller, built from feature-wise scaling, cannot express min-plus corrections, so its advantage vanishes as well."
+      }
+    },
+    {
+      "point": "深度扩展存在稳定性上限：无收缩时展开超过约 1.5 倍训练深度风险爆炸；算子对齐预训练下可用深度约扩展至 2.5 倍。",
+      "evidence": {
+        "page": 35,
+        "section": "H.7 Scope and failure modes",
+        "quote": "Without contraction in the learned update, unrolling beyond about 1.5× the training depth makes risk explode; the contractive update of App."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在合成随机几何图任务与芯片布局（合成网表及 MLCAD 真实网表）上验证，未覆盖其他图学习任务或更大规模芯片设计。",
+    "Wiki 推断：LFS 的优势依赖预训练处理器在更大图上仍然有用且修正可由小型控制器表达；当需要大幅修正处理器本身时，Loop-Tune 更优。",
+    "Wiki 推断：部署深度 K(N) 在测试规模上通过带标签验证图选择，实际无标签部署场景下的深度选择尚未解决。"
+  ],
+  "concepts": [
+    "Looped GNN",
+    "Loop-Freeze-Steer",
+    "Graph Size Generalization",
+    "Effective Dependency Radius",
+    "FiLM Controller",
+    "Parameter-Efficient Adaptation"
+  ],
+  "research_questions": [
+    "固定深度 GNN 在更大图上存在怎样的信息上限，重复应用预训练处理器何时能突破该上限？",
+    "在冻结预训练处理器的情况下，小型控制器适配（LFS）何时比全量微调（Loop-Tune）更优？",
+    "深度扩展与参数适配各自对图规模泛化的贡献是什么？"
+  ],
+  "study_questions": [
+    "什么是“有效依赖半径”？它为何与任务计算时域不同，并如何决定固定深度模型的信息下限？",
+    "LFS 的控制器在每次处理器应用之间如何修改隐藏状态？为什么其参数量与迭代次数无关？",
+    "在什么条件下 LFS 优于 Loop-Tune，又在什么条件下 Loop-Tune 更优？请结合适配数据量、规模差距和分布偏移说明。"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文脚注说明 Zhiyang Wang 的工作是在 UCSD 期间完成，但正文标注其单位为 Washington University in St. Louis（上标 1），因此其 author_affiliations 仅保留 Washington University in St. Louis，删除 UCSD 的显式映射。",
+    "其余事实性内容（方法、实验、优势、局限、相关工作）均可在原文中找到对应证据，未作改动。"
+  ],
+  "audit_issues": []
+}

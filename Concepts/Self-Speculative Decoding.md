@@ -1,10 +1,13 @@
 ---
 type: concept
-concept: "Self-Speculative Decoding"
+concept: "self-speculative decoding"
 ---
 
-# Self-Speculative Decoding
+# self-speculative decoding
 
-- [[Papers/2609.17184|LoopSpec: Pipelined Self-Speculative Decoding for Looped Transformers]]
-- [[Papers/2609.23033|WaveFront Decoding: Parallelized Self-Speculative Decoding for Looped Language Models]]
-- [[Papers/2609.34538|Shallow Queries, Mature Values: Depth-Asynchronous Self-Speculation for Looped Transformers]]
+- [[Papers/2610.25004|UpLoop: Upcycling Large Language Models with Gated Loop]]
+- [[Papers/2610.34436|Prefix Keys and Values Matter Late: RIPE Caching for Self-Speculative Decoding in Looped Language Models]]
+- [[Papers/2611.30205|PackLoop: Row-Packed Self-Speculative Decoding for Looped Language Models under Concurrency]]
+- [[Papers/2611.33896|Looped Models are Fast Multi-Token Predictors]]
+- [[Papers/2611.34492|FlyingStart: Learned Cross-Token Warm Starts for Fixed-Point Decoding in Recurrent-Depth Language Models]]
+- [[Papers/2612.05572|LOON: Efficient Self-Speculative Decoding for Looped Language Models on Mobile NPUs]]

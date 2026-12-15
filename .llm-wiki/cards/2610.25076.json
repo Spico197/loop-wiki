@@ -1,0 +1,374 @@
+{
+  "institutions": [
+    "LUMIA Lab, School of Artificial Intelligence, Shanghai Jiao Tong University",
+    "IQuest Research",
+    "Shanghai AI Laboratory",
+    "Sun Yat-sen University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yiqin Hao",
+      "institutions": [
+        "LUMIA Lab, School of Artificial Intelligence, Shanghai Jiao Tong University",
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Boyi Zeng",
+      "institutions": [
+        "LUMIA Lab, School of Artificial Intelligence, Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zitong Wang",
+      "institutions": [
+        "LUMIA Lab, School of Artificial Intelligence, Shanghai Jiao Tong University",
+        "IQuest Research",
+        "Sun Yat-sen University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "He Li",
+      "institutions": [
+        "LUMIA Lab, School of Artificial Intelligence, Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shixiang Song",
+      "institutions": [
+        "LUMIA Lab, School of Artificial Intelligence, Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Feichen Song",
+      "institutions": [
+        "LUMIA Lab, School of Artificial Intelligence, Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yifan Liu",
+      "institutions": [
+        "LUMIA Lab, School of Artificial Intelligence, Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ran Tao",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bryan Dai",
+      "institutions": [
+        "IQuest Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhouhan Lin",
+      "institutions": [
+        "LUMIA Lab, School of Artificial Intelligence, Shanghai Jiao Tong University",
+        "Shanghai AI Laboratory"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "P2N 通过把上一 token 的深层核心输出加到当前 token 的核心输入上，以零新增参数和近乎为零的解码开销提升有效计算深度，在 1.5B 模型上把零样本 GSM8K 从 20.9 提升到 31.8。",
+  "research_problem": {
+    "text": "数学解题与自主智能体对语言模型的推理能力提出更高要求，而计算深度是关键资源；但增加 Transformer 层会同时提高训练与推理成本，测试时扩展也会带来大量额外推理计算。本文因此追问：语言模型能否通过复用已经完成的计算来获得更大的有效深度。",
+    "evidence": {
+      "page": 2,
+      "section": "1. Introduction",
+      "quote": "These costs motivate a natural question: can language models obtain greater effective depth by reusing computation that has already been performed?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer / Looped Transformers / recurrent-depth models",
+      "approach": "在深度方向上重复应用共享计算，把计算扩展到离散 token 之外。",
+      "limitation": "这些方法可能增加训练或推理成本。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "These approaches extend computation beyond discrete tokens, but may increase training or inference cost."
+      }
+    },
+    {
+      "work": "PonderLM-2",
+      "approach": "把当前位置的最终隐藏状态当作额外的潜在思考，在预测下一个 token 前反馈回去。",
+      "limitation": "原文将其归入需要额外记忆、投影或融合组件，或需要额外全模型计算、或仅在预训练后加入反馈的一类方法。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "PonderLM-2 treats the current position’s final hidden state as an additional latent thought and feeds it back before predicting the next token (Zeng et al., 2025)."
+      }
+    },
+    {
+      "work": "Full-bandwidth Transformer",
+      "approach": "用学习到的门控把上一 token 的顶层隐藏状态与当前 token 嵌入融合。",
+      "limitation": "预训练时每次反馈都要重新运行整个 Transformer 栈。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2608.08888",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "uses a learned gate to fuse the previous token’s top-layer hidden state with the current token embed- ding (Wang et al., 2026), each feedback pass during pretraining reruns the full Transformer stack."
+      }
+    },
+    {
+      "work": "Recirculation",
+      "approach": "在预训练之后把深层激活送回浅层。",
+      "limitation": "反馈路径未经预训练，且解码时每步要并行运行两次完整模型计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2608.17981",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Its feedback path is not pretrained, and decoding runs two complete model computations in parallel at each step."
+      }
+    },
+    {
+      "work": "Segment-level / recurrent-memory / feedback-attention 类方法",
+      "approach": "通过缓存或压缩隐藏状态、跨长上下文携带块状态或记忆 token、以循环或反馈注意力暴露高层历史。",
+      "limitation": "原文总结称这些方法要么引入额外记忆、投影或融合组件，要么需要额外全模型计算，要么只在预训练后加入反馈。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "However, these methods either introduce additional memory, projection, or fusion components, require extra full-model computation, or add feedback only after pretraining."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "跨 token 递归：自回归解码时，把上一 token 的输出加到当前 token 输入上，即 h_t = F(x_t + h_{t-1})，h_0 = 0；该反馈不含参数，每步只需一次向量加法。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Cross-token recurrence during autoregressive decoding",
+        "quote": "P2N therefore defines: ℎ𝑡= 𝐹(𝑥𝑡+ ℎ𝑡−1) , ℎ0 = 0."
+      }
+    },
+    {
+      "point": "并行训练：直接按上式做 teacher-forced 训练会引入从左到右的串行依赖，因此先用一次 warm pass 得到 H^(0)=F(X)，再做 K 次 Jacobi 更新 H^(k+1)=F(X+ShiftPrev(H^(k)))，其中 ShiftPrev 把序列右移一位、首位与打包序列边界填零，从而保持 token 并行。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Parallel training with Jacobi iteration",
+        "quote": "(4) 𝐻(𝑘+1) = 𝐹 The operator ShiftPrev shifts the sequence 𝐻(𝑘) one position to the right, so that position 𝑡receives the state from position 𝑡−1; the first position and packed-sequence boundaries are filled with zeros."
+      }
+    },
+    {
+      "point": "部分架构：把 L 层模型划分为 prefix、core、suffix 三段，只有中间约三分之一的 core 参与跨 token 递归与 Jacobi 迭代，prefix 与 suffix 各只评估一次，以降低训练开销。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Partial architecture",
+        "quote": "In subsection 3.1 and subsection 3.2, the transformation 𝐹is instantiated as Fcore: only the core participates in the cross-token recurrence and Jacobi iterations, while the prefix and suffix are each evaluated once."
+      }
+    },
+    {
+      "point": "训练时每个 batch 从 {2, 3} 中均匀采样 Jacobi 迭代次数 K，所有 F 的评估共享参数，梯度穿过完整展开计算传播。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Parallel training with Jacobi iteration",
+        "quote": "In our default setting, we sample 𝐾uniformly from {2, 3} for each training batch (Zeng et al., 2025)."
+      }
+    },
+    {
+      "point": "训练计算量：全网络 Jacobi 训练相对 Vanilla 的估计计算比为 E[K+1]=3.5；采用部分循环设计后降为约 1.83 倍。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Partial architecture",
+        "quote": "With the partial-loop design, only the 𝐶core layers are repeatedly evaluated, reducing this compute ratio to: (𝐿−𝐶) + 𝔼[𝐾+ 1]𝐶 3 ≈1.83."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "不引入任何新参数，且解码时每 token 只增加一次向量加法，不重复任何 Transformer 层。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Decoding Efficiency",
+        "quote": "Decoding Efficiency During autoregressive decoding, P2N introduces only one additional vector addition per token, without repeating any Transformer layer."
+      }
+    },
+    {
+      "point": "解码延迟几乎不变：1.5B 稠密模型在 batch 1/4/16/32 下相对延迟为 1.003×、1.000×、1.004×、1.002×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Decoding Efficiency",
+        "quote": "Across batch sizes, P2N consistently maintains nearly identical latency to Vanilla, indicating negligible additional decoding overhead."
+      }
+    },
+    {
+      "point": "在 1.5B 规模上，零样本与八样本 GSM8K 最终答案 EM 分别提升 10.92 与 11.07 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2.3. Mathematical Reasoning",
+        "quote": "As shown in Figure 1, P2N improves zero-shot EM by 5.91 and 10.92 percentage points at 1B and 1.5B, respectively."
+      }
+    },
+    {
+      "point": "语言建模与通用下游任务同步受益：1.5B 上 Pile 验证困惑度从 6.72 降到 6.52，九项任务平均准确率零样本提升 1.68、五样本提升 2.11 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "The benefits also extend to language modeling and general downstream performance: P2N consistently lowers validation loss across scales and, at 1.5B, reduces Pile validation perplexity from 6.72 to 6.52 while improving average zero-shot and five-shot accuracy across nine task configurations by 1.68 and 2.11 percentage points, respectively."
+      }
+    },
+    {
+      "point": "随机采样 K 的训练方式使模型在超出训练迭代数后仍保持稳定收敛，而固定 K 模型会深度特化并在超出后性能恶化。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.4. Sampling Jacobi Iterations",
+        "quote": "In contrast, fixed-𝐾models specialize to their training iteration count: beyond that count, validation loss rises sharply and Δ𝑘grows, indicating that the hidden states do not stabilize within the evaluated range."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "从零预训练 Qwen 风格稠密模型（150M/300M/600M/1B/1.5B），在 Pile 上以每参数 200 token 为目标，与同架构、同数据、同 token 预算的 Vanilla 对比。",
+      "result": "所有规模上 P2N 验证损失更低、下游平均准确率更高；1.5B 训练全程损失更低。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Large-Scale Pretraining",
+        "quote": "Across all evaluated model sizes, P2N achieves lower validation loss and higher downstream accuracy than Vanilla, while maintaining lower loss throughout pretraining at the 1.5B scale."
+      }
+    },
+    {
+      "setting": "1B 与 1.5B 稠密模型在 Pile 验证、WikiText-2、LAMBADA OpenAI/Standard 上的困惑度评估，评估时用 K=3 次 Jacobi 更新。",
+      "result": "四个基准、两个规模上困惑度均下降，相对降幅分别为 Pile 2.8–3.0%、WikiText-2 4.0–4.3%、LAMBADA OpenAI 9.1–11.6%、LAMBADA Standard 16.7–27.8%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1.2. Language Modeling Ability",
+        "quote": "Relative to Vanilla, the reductions are 2.8–3.0% on Pile, 4.0–4.3% on WikiText-2, 9.1–11.6% on LAMBADA OpenAI, and 16.7–27.8% on LAMBADA Standard."
+      }
+    },
+    {
+      "setting": "九项通用下游任务（LAMBADA 两变体、PIQA、WinoGrande、SciQ、HellaSwag、ARC-Easy、ARC-Challenge、RACE）的零样本与五样本原始准确率。",
+      "result": "零样本平均从 54.85%→56.43%（1B）、57.66%→59.34%（1.5B）；五样本从 55.73%→57.42%（1B）、58.20%→60.31%（1.5B）。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2.1. General Downstream Tasks",
+        "quote": "In zero-shot evaluation, P2N improves average accuracy from 54.85% to 56.43% at 1B and from 57.66% to 59.34% at 1.5B."
+      }
+    },
+    {
+      "setting": "在 Alpaca 上做指令微调，用 GPT-5.5 作为评判在 MT-Bench 上评估 1B 与 1.5B 模型。",
+      "result": "总体得分从 2.219→2.613（1B）与 2.381→2.913（1.5B）；1.5B 上八个类别全部提升。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2.2. Instruction-Following Ability",
+        "quote": "As shown in Figure 5, P2N improves the overall MT-Bench score from 2.219 to 2.613 at 1B and from 2.381 to 2.913 at 1.5B, yielding gains of 0.394 and 0.532 points, respectively."
+      }
+    },
+    {
+      "setting": "在 GSM8K 官方训练集上微调，在 1,319 条测试样本上评估零样本与八样本最终答案 EM。",
+      "result": "1B 提升 5.91/6.37 个百分点，1.5B 提升 10.92/11.07 个百分点（零样本/八样本）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2.3. Mathematical Reasoning",
+        "quote": "The improvements also hold under eight-shot prompting, with gains of 6.37 and 11.07 percentage points at the corresponding scales."
+      }
+    },
+    {
+      "setting": "单 GPU 上对 1.5B 稠密模型做自回归解码基准（BF16、SDPA、标准 KV cache，128 token 提示，生成 2,048 token，batch 1–32）。",
+      "result": "相对延迟在 1.000×–1.004× 之间，吞吐与 Vanilla 基本一致。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Decoding Efficiency",
+        "quote": "Across batch sizes, P2N consistently maintains nearly identical latency to Vanilla, indicating negligible additional decoding overhead."
+      }
+    },
+    {
+      "setting": "1.5B P2N 模型的 Jacobi 迭代收敛诊断，比较验证损失、相邻迭代状态 RMSE 与到顺序状态的 RMSE。",
+      "result": "验证损失从 k=0 的 2.2180 降到 k=3 的 1.9339 后基本不变；两种状态误差在 k=16 时低于 1e-4，k=32 时约 5.5e-7。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4. Convergence Diagnostics of Jacobi Iteration",
+        "quote": "Validation loss decreases from 2.2180 at 𝑘= 0 to 1.9339 at 𝑘= 3 and remains nearly unchanged afterwards, reaching 1.9365 at 𝑘= 5."
+      }
+    },
+    {
+      "setting": "600M、21 层、120B token 上的消融：反馈形式（直接相加 vs RMS 匹配 vs compute-only；通道门控/标量门控）、核心深度（7/11/21 层）、核心位置（前/中/后三分之一）、K 采样策略。",
+      "result": "直接相加最优（RMS 匹配 +0.0032、compute-only +0.0154 损失）；中间三分之一核心损失 2.0511 优于 Vanilla 2.0859，全网络递归反而更差（2.1046）；中间放置最优；随机 K 优于固定 K。",
+      "evidence": {
+        "page": 10,
+        "section": "5.2. Recurrent Core Depth",
+        "quote": "Full-network recurrence is the most expensive configuration yet performs worse than Vanilla."
+      }
+    },
+    {
+      "setting": "附录 C：稀疏 MoE 模型（A0.15B–A1B，64 专家 Top-8）上的预训练、语言建模、下游任务、GSM8K 与解码效率。",
+      "result": "A1B 上验证损失 1.8259→1.8021，平均下游准确率 59.92%→61.80%，GSM8K 零样本 21.68%→27.98%；解码相对延迟在 0.999×–1.000×。",
+      "evidence": {
+        "page": 20,
+        "section": "C.1.1. Scaling Behavior",
+        "quote": "At A1B, final validation loss decreases from 1.8259 to 1.8021, and average downstream accuracy increases from 59.92% to 61.80%."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "Jacobi 迭代虽保持并行训练，但在默认配置与基于层的计算核算下，估计训练计算量约为 Vanilla 的 1.83 倍。",
+      "evidence": {
+        "page": 23,
+        "section": "D. Limitations and Future Work",
+        "quote": "Limitations and Future Work Jacobi iteration preserves parallel training but increases the estimated training compute to approxi- mately 1.83× that of Vanilla under our default configuration and layer-based compute accounting."
+      }
+    },
+    {
+      "point": "由于依赖上一 token 的隐藏状态，如何与多 token 预测和投机解码高效结合仍需进一步研究。",
+      "evidence": {
+        "page": 23,
+        "section": "D. Limitations and Future Work",
+        "quote": "In addition, the dependence on the previous token’s hidden state means that efficient integration with multi-token prediction and speculative decoding requires further investigation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验规模上限为 1.5B 稠密模型与 A1B 激活参数的 MoE 模型，更大规模下的表现未在本文中给出。",
+    "Wiki 推断：训练计算量约为 Vanilla 的 1.83 倍，因此“无额外成本”的优势仅体现在解码阶段，训练阶段存在明显额外开销。",
+    "Wiki 推断：递归核心被限制在中间三分之一层，且消融显示全网络递归反而劣于 Vanilla，说明该机制对核心位置与深度选择敏感。",
+    "Wiki 推断：解码效率基准在单 GPU、BF16、标准 KV cache 条件下测得，未覆盖多 token 预测或投机解码等场景。"
+  ],
+  "concepts": [
+    "P2N (Previous to Next)",
+    "cross-token latent feedback",
+    "Jacobi iteration",
+    "partial recurrent core",
+    "effective computational depth",
+    "autoregressive decoding"
+  ],
+  "research_questions": [
+    "能否通过复用上一 token 已完成的深层计算来提升有效计算深度，而不增加参数或解码开销？",
+    "如何在保持 token 并行性的前提下训练跨 token 的递归反馈？",
+    "递归应施加在网络的哪些层、以何种反馈形式，才能获得最佳质量—计算权衡？"
+  ],
+  "study_questions": [
+    "P2N 在自回归解码时具体把什么加到什么上？为什么这一步不需要额外参数？",
+    "为什么直接按 h_t = F(x_t + h_{t-1}) 做 teacher-forced 训练会破坏并行性？Jacobi 迭代如何解决这一问题？",
+    "消融实验显示全网络递归反而劣于 Vanilla，而中间三分之一核心最优，这对理解该方法的适用边界意味着什么？"
+  ],
+  "audit_notes": [
+    "经核对原文第 1 页作者单位编号，所有作者单位映射与原文一致，未发现需修正的映射错误。",
+    "卡片其余事实性内容（方法、实验数字、消融结果、局限与 wiki 推断）均可在原文对应页码与章节找到支持，未发现无法由原文支持的事实，故未作删改。"
+  ],
+  "audit_issues": []
+}

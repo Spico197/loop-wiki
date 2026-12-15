@@ -1,0 +1,309 @@
+{
+  "institutions": [
+    "Institute of Fundamental and Frontier Sciences, University of Electronic Science and Technology of China, Chengdu 611731, China",
+    "School of Physics, University of Electronic Science and Technology of China, Chengdu 611731, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yifei Zhao",
+      "institutions": [
+        "Institute of Fundamental and Frontier Sciences, University of Electronic Science and Technology of China, Chengdu 611731, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ying Tang",
+      "institutions": [
+        "Institute of Fundamental and Frontier Sciences, University of Electronic Science and Technology of China, Chengdu 611731, China",
+        "School of Physics, University of Electronic Science and Technology of China, Chengdu 611731, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文训练轻量预测器，从循环语言模型第一轮原生循环的状态直接估计最终或倒数第二轮状态，从而用一到两轮循环替代多轮串行循环，在 Looped GPT-BERT 上以约 5 倍 GPU 前向加速取得更低的 WikiText-2 损失。",
+  "research_problem": {
+    "text": "循环语言模型通过重复应用共享块在测试时精炼预测，但每轮循环都以上一轮状态为输入，额外深度带来串行计算开销。本文追问：第一轮循环是否已包含足够信息来预测更晚的隐藏状态，以及在什么条件下保留最后一轮循环能改善答案。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "Each loop takes the previous state as input, so extra depth adds serial computation. We ask whether the first loop provides enough information to predict a later hidden state and when retaining the final loop improves the answer."
+    }
+  },
+  "related_work": [
+    {
+      "work": "LayerSkip",
+      "approach": "训练浅层出口并用后续层验证草稿 token。",
+      "limitation": "原文未明确说明其不足；本文仅将其列为推理捷径相关工作，并强调自身路径省略中间骨干调用且复用原始读出。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "LayerSkip trains shallow exits and uses later layers to verify draft tokens (Elhoushi et al., 2024)."
+      }
+    },
+    {
+      "work": "LoopFold",
+      "approach": "从第一轮循环预测后续循环输入，再并行运行骨干调用并修正输出。",
+      "limitation": "原文未明确说明其不足；本文强调自身 GPT-BERT 路径在整个输入窗口上省略中间骨干调用，仅保留一个可选最终循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.35556",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Loop- Fold predicts later loop inputs from the first loop, then runs backbone calls in parallel and corrects their outputs (Song et al., 2026)."
+      }
+    },
+    {
+      "work": "Late Entry",
+      "approach": "利用全深度前缀缓存让新 token 在更晚的循环进入。",
+      "limitation": "原文未明确说明其不足；本文将其与自身省略中间骨干调用的路径区分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2611.24576",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Late Entry allows new tokens to enter at a later loop using a full-depth prefix cache (Jin et al., 2026)."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models",
+      "approach": "将层输出定义为不动点。",
+      "limitation": "原文未明确说明其不足；本文仅将其作为不动点视角的相关工作，并在自身分析中用显式能量刻画快分量弛豫。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Deep Equilibrium Models define layer outputs as fixed points (Bai et al., 2019)."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time",
+      "approach": "自适应计算可学习何时停止。",
+      "limitation": "原文未明确说明其不足；本文将其列为循环与自适应计算相关工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Adaptive computation can learn when to stop (Graves, 2016)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "两条捷径都先执行第一轮原生循环 F1,x，再用预测器 Pj 从 (s1, ax) 估计第 j 轮状态：1st loop only 直接读出预测的最终状态；1st + last loops 预测倒数第二轮状态后再运行最后一轮原生循环。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Predict a Late State, Then Read or Continue",
+        "quote": "Both shortcuts execute F1,x and use a predictor Pj to estimate the state after loop j as ˆsj = Pj(s1, ax)."
+      }
+    },
+    {
+      "point": "在 Looped GPT-BERT 上，预测器学习相对第一轮状态的 RMS 缩放残差：ˆsj = s1 + RMS(s1) Wj(H(s1, ax))，共享主体 H 使用掩码注意力与前馈块，Wj 为零初始化仿射头，两个头分别指向第 11、12 轮，推理时只运行被选中的头。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Predict a Late State, Then Read or Continue",
+        "quote": "The shared body H uses masked atten- tion and a feed-forward block, and Wj is a zero-initialized affine head."
+      }
+    },
+    {
+      "point": "对迁移的语言检查点，预测器为每个被预测的写入使用仿射映射并复用已有前缀接口；四选一任务先用岭回归初始化，再通过冻结读出或最终循环路径调优，推理前把学到的修正合并进仿射映射。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Predict a Late State, Then Read or Continue",
+        "quote": "For four-option tasks, we initialize the maps by ridge regression and tune them through the frozen readout or final-loop path."
+      }
+    },
+    {
+      "point": "理论分析把局部状态拆为慢分量 u 与快分量 v，在快分量收缩（‖A‖≤q<1）假设下给出晚状态误差界，并说明给定慢状态预测即可重构快分量。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Fast Relaxation Makes Late States Predictable",
+        "quote": "Assume ∥A∥≤q < 1 in the induced operator norm and ∥rk∥≤η."
+      }
+    },
+    {
+      "point": "读出敏感性给出保留全模型 top 预测的充分条件：沿状态到预测状态的线段，若最小 logit 间隔 m 大于梯度对偶范数界 KG 与状态误差之积，则 top token 不变。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Readout Sensitivity Determines the Cost of Error",
+        "quote": "Integrating along the segment gives the sufficient condition KG∥ˆs −s∥< m (4) The predictor learns a residual relative to the first native state."
+      }
+    },
+    {
+      "point": "GPT-BERT 的两条路径在原生晚状态、教师输出和观测 token 上训练；最终循环损失会穿过最后一轮原生更新反传到预测器。预测器可在冻结的发布权重上拟合，也可在从头训练的后半程与骨干一起训练。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Predict a Late State, Then Read or Continue",
+        "quote": "The final-loop loss backprop- agates through the last native update to the predictor."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 Looped GPT-BERT 上，保留首尾两轮循环相比两轮原生循环降低 WikiText-2 NLL 0.437 nat/token（发布权重）和 0.433 nat/token（重训），并分别提升 BLiMP 2.18 和 3.88 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Language Models and the Final Loop",
+        "quote": "Relative to two native loops, the shortcut lowers WikiText-2 negative log-likelihood (NLL) by 0.437 and 0.433 nat/token and raises accuracy on the Benchmark of Linguistic Minimal Pairs (BLiMP) by 2.18 and 3.88 pp, respectively."
+      }
+    },
+    {
+      "point": "在 Looped GPT-BERT 上，两轮循环路径相对十二轮原生循环取得 5.22×（发布权重）和 5.14×（重训）GPU 前向加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Language Models and the Final Loop",
+        "quote": "Forward times are 8.85 versus 46.16 ms on the released model and 9.11 versus 46.78 ms on the retrained model, giving 5.22× and 5.14× speedups over twelve loops."
+      }
+    },
+    {
+      "point": "在四个近期架构的 12 个设置中，至多两轮循环使准确率落在三轮基线 3 个百分点以内，文本续写上有 1.34–1.50× GPU 前向加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across four recent architectures, at most two loops bring accuracy within three percentage points of the three-loop baseline in all 12 settings, with a 1.34-1.50× GPU forward speedup on text continuation."
+      }
+    },
+    {
+      "point": "在合成三跳任务上，对同一预测状态运行 Inkling 的最终循环把正确数从 77/128 提升到 115/128，说明预测状态可作为中间结果供最终循环继续使用。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On a synthetic task for studying chain-of-thought performance, applying Inkling’s final loop to a predicted state raises the number of correct answers from 77 to 115 out of 128."
+      }
+    },
+    {
+      "point": "在 Looped GPT-BERT 上，两轮路径相比同容量学习式早期读出具有更低 NLL 和更快前向时间。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Language Models and the Final Loop",
+        "quote": "The same-capacity learned early readout on released weights takes 9.83 ms and has 0.088 higher NLL than retaining the final loop."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Looped GPT-BERT（12.18M 骨干参数、12 轮循环），在发布权重与从头重训两种条件下比较两轮捷径与两轮原生循环，指标为 WikiText-2 NLL、BLiMP 与 GPU 前向时间。",
+      "result": "两轮捷径 NLL 分别降低 0.437 与 0.433 nat/token，BLiMP 提升 2.18 与 3.88 个百分点，前向时间 8.85 vs 46.16 ms 与 9.11 vs 46.78 ms，相对十二轮加速 5.22× 与 5.14×。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Language Models and the Final Loop",
+        "quote": "Forward times are 8.85 versus 46.16 ms on the released model and 9.11 versus 46.78 ms on the retrained model, giving 5.22× and 5.14× speedups over twelve loops."
+      }
+    },
+    {
+      "setting": "四个冻结检查点（ARLoop-0.6B、LoopRes-1.7B、Inkling 2 Mini、Dory-4B）在文本续写、ARC-Challenge、GSM8K 上，每任务 72 个拟合样本、144 个测试样本，比较一轮、两轮捷径与一至三轮原生循环。",
+      "result": "两轮捷径相对两轮原生循环在 12 个设置中 9 个更高、1 个持平，两处下降均不超过 1.39 个百分点；相对三轮原生循环在 7 个设置持平或更高，其余 5 个差距不超过 2.78 个百分点；续写加速 1.34–1.50×。",
+      "evidence": {
+        "page": 3,
+        "section": "4.1. Language Models and the Final Loop",
+        "quote": "Compared with two native loops, the shortcut scores higher in nine of the 12 settings and ties in one."
+      }
+    },
+    {
+      "setting": "同一预测倒数第二轮状态下比较直接读出与运行最终循环：ARLoop 续写与 Inkling 2 Mini 合成三跳任务。",
+      "result": "ARLoop 续写正确数从 11/144 升至 56/144（两轮原生 15/144，三轮 60/144）；Inkling 三跳从 77/128 升至 115/128（三轮原生 124/128）。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Language Models and the Final Loop",
+        "quote": "On synthetic three- hop tasks with Inkling 2 Mini, the final loop raises the count from 77/128 to 115/128, with 124/128 at three na- tive loops."
+      }
+    },
+    {
+      "setting": "显式条件能量的四轮语言模型（5.62M 参数），比较复制状态与学习预测慢状态，并测试快分量重构。",
+      "result": "在固定预测慢状态下，重构快分量使全深度一致率从 81.57% 升至 83.01%（直接读出）和从 89.18% 升至 89.61%（保留最终循环）；快更新使条件能量降低 16 倍。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2. Explicit Energy and Puzzle Solvers",
+        "quote": "predicted slow state increases full-depth agreement from 81.57% to 83.01% for direct readout and from 89.18% to 89.61% with the final loop."
+      }
+    },
+    {
+      "setting": "谜题求解器 CHARM（ARC-AGI-2）、TRM 与 EBR（Maze-Hard）、InfiLoop（Sudoku-Extreme），以各自 16 轮循环为参考。",
+      "result": "两轮捷径在 CHARM 达 35.14% pass@2（全深度 35.97%），TRM 86.10%、EBR 86.30%（全深度均 86.60%），加速 7.90–8.09×；InfiLoop 整格准确率 71.53%（全深度 92.29%），加速 7.96×。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2. Explicit Energy and Puzzle Solvers",
+        "quote": "The two-loop shortcut reaches 35.14% pass@2 with CHARM on the second version of the Abstraction and Rea- soning Corpus for Artificial General Intelligence (ARC- AGI-2), compared with 35.97% at full depth (Figure 4)."
+      }
+    },
+    {
+      "setting": "推理时间与预测器成本：四个检查点续写前向时间、GPT-BERT 训练开销与预测器拟合时间。",
+      "result": "同两轮预算下预测最多增加 2.10 ms；Inkling 2 Mini 从 198.84 降至 144.26 ms；GPT-BERT 预测器启用后中位步时从 0.432 升至 0.477 s；发布权重预测器拟合耗时 56.4 s，约 1,510 个窗口后收回成本。",
+      "evidence": {
+        "page": 4,
+        "section": "4.3. Inference Time and Predictor Cost",
+        "quote": "At the same two-loop budget, prediction adds at most 2.10 ms to the measured for- ward time."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "预测晚状态可降低前向延迟，但准确率可能随任务和检查点上升或下降，部署评估需在自身输入与硬件上同时测量两种效应。",
+      "evidence": {
+        "page": 6,
+        "section": "Impact Statement",
+        "quote": "Accuracy can change in either direction, depending on the task and checkpoint."
+      }
+    },
+    {
+      "point": "评估仅针对固定检查点与输入格式测量准确率和运行时间；GPT-BERT 重建只使用一个随机种子，前向速度在固定上下文长度下测量，预测器训练成本单独报告。",
+      "evidence": {
+        "page": 6,
+        "section": "Impact Statement",
+        "quote": "Our evaluation measures accuracy and runtime for fixed checkpoints and input formats."
+      }
+    },
+    {
+      "point": "合成干预替换整个前缀状态以测量其对关系链续写的影响，作者明确将其与关于孤立语义变量的主张区分开。",
+      "evidence": {
+        "page": 16,
+        "section": "E. Dynamical Analysis and Output Perturbations",
+        "quote": "This separates whole-prefix intervention from a claim about an isolated semantic variable."
+      }
+    },
+    {
+      "point": "未来评估可使用更长的缓存解码，并在留出架构上测试路径选择。",
+      "evidence": {
+        "page": 6,
+        "section": "Impact Statement",
+        "quote": "Future evaluations can use longer cached decoding and test route selection on held-out architectures."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：语言模型实验的四个外部检查点均为冻结权重，预测器需按检查点与任务单独拟合，因此结论主要覆盖这些已发布架构与固定输入格式，未展示对未见架构的泛化。",
+    "Wiki 推断：GPT-BERT 的从头重训仅一次（单种子），且预测器训练成本单独报告，端到端训练开销的统计稳健性有限。",
+    "Wiki 推断：在部分谜题求解器探针上，保留最终循环的捷径相对两轮原生更新出现明显下降（如 EBR 与 EqR），说明该方法并非对所有求解器都稳定获益。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Late-State Prediction",
+    "Fast Relaxation",
+    "Readout Sensitivity",
+    "Looped GPT-BERT",
+    "Explicit Energy"
+  ],
+  "research_questions": [
+    "第一轮循环的状态是否足以预测更晚的隐藏状态，从而用一到两轮循环替代多轮串行循环？",
+    "在什么条件下保留最后一轮原生循环能改善与全深度输出的吻合度？",
+    "预测状态作为中间结果供最终循环继续使用时，能否提升多跳推理等任务的表现？"
+  ],
+  "study_questions": [
+    "本文的两条捷径（1st loop only 与 1st + last loops）分别如何构造，它们与原生循环在计算路径上有何区别？",
+    "快弛豫假设下的误差界与读出敏感性条件分别刻画了什么，为什么它们能说明预测晚状态的可行性？",
+    "在 Looped GPT-BERT 与四个迁移检查点上，保留最终循环相比直接读出在哪些指标上带来收益，又在哪些情形下可能失效？"
+  ],
+  "audit_notes": [
+    "经核对，作者单位映射与原文一致（Yifei Zhao 仅单位 1，Ying Tang 为 1 和 2），未作改动。",
+    "其余事实性内容（方法、实验数字、相关工作、作者局限）均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

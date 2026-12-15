@@ -1,0 +1,291 @@
+{
+  "institutions": [
+    "Sungkyunkwan University",
+    "Korea University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Josep Marques",
+      "institutions": [
+        "Sungkyunkwan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hyunyoung A. Cho",
+      "institutions": [
+        "Sungkyunkwan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Youngeun Kim",
+      "institutions": [
+        "Korea University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Youjia Zhang",
+      "institutions": [
+        "Sungkyunkwan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Aecheon Jung",
+      "institutions": [
+        "Sungkyunkwan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kyuhong Shim",
+      "institutions": [
+        "Sungkyunkwan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sungeun Hong",
+      "institutions": [
+        "Sungkyunkwan University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Block Recursive Transformers 将递归 Transformer 的核心层划分为连续块并逐块循环 R 次，在 SmolLM-360M、20B token、R=2 下以 157M 唯一参数取得 40.20 平均准确率，高于 315M 普通模型的 39.74。",
+  "research_problem": {
+    "text": "递归 Transformer 的静态参数共享存在两种极端复用拓扑：逐层独立重复（Sequence）与整栈全局循环（Cycle）。本文认为共享粒度本身是重要设计因素，提出介于两者之间的块级复用，以在块内局部精炼与跨深度区分之间取得平衡。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We argue that sharing granularity is an impor- tant factor in recursive parameter sharing."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers / ALBERT",
+      "approach": "跨层强绑定，Universal Transformers 递归应用同一变换，ALBERT 跨 Transformer 层共享参数以降低内存。",
+      "limitation": "复用单层可能限制不同深度区域的表征容量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Although effective for compression, reusing a single layer can limit the representational capacity of different depth regions."
+      }
+    },
+    {
+      "work": "Sequence sharing / Cycle sharing",
+      "approach": "静态递归共享的两种极端拓扑：逐层重复或整栈作为单一全局函数循环。",
+      "limitation": "前者把复用碎片化为单层，后者迫使同一变换承担所有深度角色，可能造成冗余更新与表征饱和。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2104.06022",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "This improves downstream perfor- mance, but forces the same transformation to serve all depth-specific roles, which can cause redundant updates and representational saturation (Yu et al., 2026)."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers / Mixture-of-Recursions / MeSH",
+      "approach": "通过层间 LoRA 适配、token 级路由或记忆状态改变计算量或路径。",
+      "limitation": "引入路由模块、辅助状态或额外训练目标，未把复用拓扑本身作为受控变量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "We add no routing modules (Bae et al., 2025b; Yu et al., 2026), auxiliary memory states (Yu et al., 2026), layer-wise adaptation modules (Bae et al., 2025a), or extra training objectives."
+      }
+    },
+    {
+      "work": "Subformer / EdgeFormer / MobileLLM / Basis Sharing",
+      "approach": "研究共享哪些参数或如何放松共享约束（中间层共享、层特定适配、共享基分解）。",
+      "limitation": "主要关注参数绑定本身，而非绑定后共享参数在深度上的复用组织方式。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2101.00234",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Overall, these methods mainly study which parameters are shared or how sharing con- straints are relaxed."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将 P 个唯一递归层划分为 S 个连续块，每块含 K=P/S 层，块内按原层序组合为 F_s，每个块连续应用 R 次后再进入下一块。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Formulation",
+        "quote": "In this regime, each block is applied R times before representations move to the next block, enabling local refinement within contiguous layer groups while preserving transi- tions across depth."
+      }
+    },
+    {
+      "point": "S=1 退化为全局循环（Cycle），S=P 退化为逐层重复（Sequence），中间值 1<S<P 即 BRT；默认 E=2 保留首尾独立层。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Formulation",
+        "quote": "• Intermediate values 1 < S < P define BRT, interpolating between these extremes through block-level recursive reuse."
+      }
+    },
+    {
+      "point": "当 P 不能被 S 整除时取最大可行 P' 使块大小相等，执行深度 D_exec=P'R+E 不超过目标普通模型深度。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Formulation",
+        "quote": "This rule keeps block sizes equal, preserves contiguity, and never gives BRT a larger executed depth than the target vanilla model."
+      }
+    },
+    {
+      "point": "不添加路由模块、辅助记忆状态、层间适配模块或额外训练目标，仅改变共享层的组织与执行方式。",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "By only changing how shared layers are organized and executed, BRT iso- lates reuse topology as the main variable within a unified static sharing framework."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 SmolLM-360M、R=2、20B token 下，BRT 以 157M 唯一参数取得 40.20 平均准确率，高于 315M 普通模型的 39.74 及最强递归基线 Middle-Cycle 的 39.76。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "With R = 2, BRT reaches 40.20 average accuracy, making it competitive with the vanilla model while using substantially fewer unique parameters."
+      }
+    },
+    {
+      "point": "在 R=4 时 BRT 以 78M 参数取得 39.96，优于所有递归基线并接近普通模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "With R = 4, BRT outperforms all recursive baselines and remains close to the vanilla model while using only 78M parameters."
+      }
+    },
+    {
+      "point": "在 1.7B 规模下 BRT 以 805M 参数取得 41.63，优于 Middle-Cycle 的 41.33，接近 1.61B 普通模型的 41.68。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Scaling with Compute and Data",
+        "quote": "In Table 2, BRT achieves 41.63 average accuracy, outperforming the Middle- Cycle variant with 41.33 average accuracy."
+      }
+    },
+    {
+      "point": "CKA 分析显示 BRT 块内相似度高、跨块相似度低，作者据此认为块级复用兼顾局部精炼与深度区分。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Reuse Granularity Analysis",
+        "quote": "In contrast, BRT shows higher sim- ilarity within each block and lower similarity across blocks."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "SmolLM-360M，20B token，R=2/4，对比 Vanilla、Seq、Cyc、M-Seq、M-Cyc，五个 few-shot 基准三随机种子。",
+      "result": "R=2 时 BRT 平均 40.20 为递归方法最佳；R=4 时 39.96 优于所有递归基线。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "As shown in Table 1, BRT achieves the best aver- age few-shot accuracy among static recursive shar- ing baselines under comparable or smaller unique- parameter budgets."
+      }
+    },
+    {
+      "setting": "SmolLM-360M 不同训练计算预算下的验证 NLL（2,000 条 FineWeb-Edu 样本）。",
+      "result": "两种递归设置下 BRT 在所有评估计算预算中取得最低验证 NLL，R=4 时优势更明显。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3 Scaling with Compute and Data",
+        "quote": "Across both recursion settings, BRT achieves the lowest validation NLL among static sharing strategies at all evaluated compute budgets."
+      }
+    },
+    {
+      "setting": "SmolLM-135M/360M，1B/5B/10B/20B token，R=2/4。",
+      "result": "135M 低数据下普通模型仍更强，但 20B token 时 BRT 在两种递归设置下均超过普通模型；360M 上 BRT 在各 token 预算下优于静态递归基线。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Scaling with Compute and Data",
+        "quote": "However, BRT continues to benefit from additional training data and im- proves over the vanilla model at 20B tokens for both recursion settings."
+      }
+    },
+    {
+      "setting": "SmolLM-1.7B，20B token，对比 Vanilla 与 Middle-Cycle。",
+      "result": "BRT 41.63 优于 Middle-Cycle 41.33，接近 Vanilla 41.68；ARC 上增益最大。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Scaling with Compute and Data",
+        "quote": "The largest gain over Middle-Cycle appears on ARC, suggesting that block-level reuse can better preserve downstream performance in this setting."
+      }
+    },
+    {
+      "setting": "块数消融：SmolLM-360M，10B token，S=1..4/16，含首尾独立与全递归两种设置。",
+      "result": "S=2 最佳（38.95），超过普通模型与递归基线；S 过大退化，全递归设置下 S=2 仍优于 Cycle 与 Sequence。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 In-depth Analysis",
+        "quote": "As shown in Table 3 and Figure 5, BRT achieves the best performance when S = 2, reach- ing 38.95 average accuracy and outperforming both the vanilla model and recursive sharing baselines."
+      }
+    },
+    {
+      "setting": "架构泛化：T5-220M（编码器-解码器）与 ModernBERT-149M（仅编码器），10B token，验证 NLL。",
+      "result": "BRT 在 T5 三种递归位置设置及 ModernBERT 上均取得最低 NLL（如双栈递归 5.64→5.56）。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 Architecture Generalization",
+        "quote": "Limitations In Figure 6, BRT achieves the lowest negative log-likelihood in all three settings."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "采用固定块划分，未研究非对称块设计或学习式块划分等灵活策略。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations",
+        "quote": "We do not examine flexible partitioning strategies, such as asymmetric block designs or learned block par- titioning."
+      }
+    },
+    {
+      "point": "任务覆盖仅限五个 few-shot 基准，未评估多语言、代码与复杂推理。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations",
+        "quote": "In addition, our task coverage is limited to five few-shot evaluation benchmarks."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有实验均为从零预训练（最多 20B token），未验证在已有预训练模型上改造或更大规模下的表现。",
+    "Wiki 推断：块数 S 与边界层 E 为固定超参，未提供按模型规模或架构自动选择 S 的规则。",
+    "Wiki 推断：编码器-解码器与仅编码器实验仅报告验证 NLL，未报告下游任务准确率。"
+  ],
+  "concepts": [
+    "Block Recursive Transformers",
+    "reuse topology",
+    "parameter sharing",
+    "recursive Transformer",
+    "Centered Kernel Alignment",
+    "executed depth"
+  ],
+  "research_questions": [
+    "共享参数在深度上应如何组织，才能兼顾局部精炼与深度区分？",
+    "块级复用能否在更少唯一参数下优于逐层重复与全局循环两种静态共享？",
+    "块级复用的收益是否跨模型规模、数据预算、递归次数与架构类型保持？"
+  ],
+  "study_questions": [
+    "Sequence、Cycle 与 BRT 三种共享拓扑在层复用顺序上有何区别？",
+    "为什么 S=2 的中间粒度优于 S=1 与更大的 S？CKA 图如何支持这一解释？",
+    "在参数更少且执行深度不超过普通模型的条件下，BRT 的准确率优势可能来自哪些机制？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Josep Marques、Hyunyoung A. Cho、Youjia Zhang、Aecheon Jung、Kyuhong Shim、Sungeun Hong 为 Sungkyunkwan University；Youngeun Kim 为 Korea University），未作改动。",
+    "one_sentence 中“360M 规模”改为“SmolLM-360M”，与原文表 1 的模型名称一致，避免与参数规模混淆。",
+    "其余事实性内容（方法、实验数字、局限、相关工作评价）均可在原文对应页码与章节找到支持，未作增删。"
+  ],
+  "audit_issues": []
+}

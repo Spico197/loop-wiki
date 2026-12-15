@@ -1,0 +1,288 @@
+{
+  "institutions": [
+    "Vamana AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Leo Zhu",
+      "institutions": [
+        "Vamana AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Abhinav Shrivastava",
+      "institutions": [
+        "Vamana AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Anirud Aggarwal",
+      "institutions": [
+        "Vamana AI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "JELLO 通过拉马克式进化搜索联合学习预训练扩散 Transformer 的循环调度与轻量适配器权重，在五个骨干上以更低推理计算提升奖励对齐与提示遵循。",
+  "research_problem": {
+    "text": "扩散 Transformer 在每个去噪步只执行每个块一次，循环块可在不增参数下增加有效深度，但预训练权重未必适合重复执行，且收益取决于哪些块、在哪些步、重复多少次；因此需要联合优化循环调度与模型权重。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Learning to loop a pretrained DiT poses a joint optimization problem: deciding which blocks to repeat, when, and how often, while adapting weights not trained to loop."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Loop Guidance / Dense Token Loop",
+      "approach": "在冻结生成器上以手工设定的块范围做免训练循环。",
+      "limitation": "循环调度是预设而非学习得到，且骨干权重未针对循环进行适配。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "While this avoids retraining the backbone, the loop schedule is prescribed rather than learned, and the back- bone weights are not adapted to looping."
+      }
+    },
+    {
+      "work": "训练期循环的 DiT（如 Looped DiT、LoopREG、LiFT）",
+      "approach": "在模型训练阶段加入循环，并在每一步重复相同块。",
+      "limitation": "需要从头训练生成器，且未针对已有预训练 DiT 发现有效调度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.40305",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "train the generator to loop and repeat the same blocks at every step, rather than discovering effective schedules for existing pretrained DiTs."
+      }
+    },
+    {
+      "work": "ECAD 等扩散计算搜索",
+      "approach": "用 NSGA-II 进化每步每块的缓存/跳过调度以节省计算。",
+      "limitation": "只能移除计算，至多保持预训练质量，无法指示额外计算在何处有益。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Caching and skipping searches can only remove computation, even when candidates are reward-scored as in ECAD, so they at best preserve the pre- trained model’s quality and carry no signal for where ad- ditional computation helps."
+      }
+    },
+    {
+      "work": "奖励微调（EAM、直接奖励反传等）",
+      "approach": "通过可微奖励反传、偏好数据或强化学习修改模型权重。",
+      "limitation": "适配模型权重但固定块执行调度，未探索块级计算分配。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2. Related Work",
+        "quote": "These methods adapt model weights but fix the block execu- tion schedule."
+      }
+    },
+    {
+      "work": "测试时扩展采样（Best-of-N、PSP、GLASS+FKS）",
+      "approach": "在测试时生成多个候选并用奖励模型选择或引导。",
+      "limitation": "计算花在候选选择上，未利用块级循环；本文将其与 JELLO 组合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2. Related Work",
+        "quote": "Best-of-N and noise search [51], particle pruning [30], Feynman–Kac steering [65], and GLASS [34] all spend compute on selecting among candidates; we compose them with JELLO."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "循环调度表示为 T×B 矩阵 S，条目 ℓ_{t,b} 为第 t 步块 b 的额外执行次数，块共执行 1+ℓ 次；残差更新按执行次数缩放，并学习每段每步的强度 s_{t,b}∈[0,2]。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1. Loop schedules",
+        "quote": "entry ℓt,b counts the additional executions of block b at step t. Thus, a block is executed 1+ℓt,b times"
+      }
+    },
+    {
+      "point": "外层用进化搜索：锦标赛选择、交叉与变异生成子代调度，NSGA-II 按选择奖励 R 与计算成本 C(S) 的 Pareto 秩和拥挤距离保留 P 个候选。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Evolutionary search over loop schedules",
+        "quote": "NSGA-II [15] selects P survivors by Pareto rank, un- der ϵ-dominance in cost (ϵ=B/2 block calls), and crowding distance (Sec."
+      }
+    },
+    {
+      "point": "内层对每个候选做 K 步 AdamW 奖励适配，目标为期望可微奖励 J(θ;S)；子代继承父代适配权重（拉马克式进化），使梯度改进跨代累积。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Reward adaptation",
+        "quote": "Survivors keep their adapted weights and pass them to their offspring, so gradient-based improve- ments accumulate across generations."
+      }
+    },
+    {
+      "point": "适配器采用 NoRA，作用于每个注意力与 MLP 投影，限制在预训练权重的主导奇异子空间；适配奖励用 ImageReward，选择奖励用 HPSv3。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Reward adaptation",
+        "quote": "We use NoRA adapters [48] on every attention and MLP projection, restricting adaptation to the pretrained weights’ dominant singular subspaces."
+      }
+    },
+    {
+      "point": "推理时从 Pareto 前沿按目标成本选一个调度-适配器对，无需奖励模型、搜索或样本选择。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4. Inference",
+        "quote": "At inference, we simply select a schedule-adapter pair from the Pareto frontier at the desired inference cost C(S)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在三个 RAE 骨干上 DPG-Bench 与 PickScore 超过手工循环方法，且计算更少。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Quality-compute trade-offs on RAE backbones",
+        "quote": "Contribution of learned loops JELLO improves DPG-Bench and PickScore over hand- crafted looping methods on all three RAE backbones (Fig."
+      }
+    },
+    {
+      "point": "在 Scale-RAE DiT-9.8B 上以 75% 更少计算取得高于 Loop Guidance 的 DPG-Bench 分数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Quality-compute trade-offs on RAE backbones",
+        "quote": "On Scale-RAE DiT-2.4B and DiT-9.8B, JELLO achieves DPG scores of 82.13 and 83.85, respec- tively, compared with 80.47 and 82.55 for Loop Guidance, with 75% less compute."
+      }
+    },
+    {
+      "point": "无需样本搜索即超过四种测试时扩展采样器（五骨干中四个），计算少 4–5 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Without any sample search, JELLO exceeds every four- candidate test-time scaling (TTS) sampler (Best-of-N, PSP, and GLASS + FKS) on DPG-Bench on four of five back- bones at 4–5× less inference compute."
+      }
+    },
+    {
+      "point": "可与奖励微调（EAM）和 TTS 组合，并在 PixelUMM 上零样本迁移到视频生成。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "In summary, we contribute (i) JELLO, which jointly learns loop schedules and adapter weights for pretrained DiTs through Lamarckian evolutionary search; (ii) learned looping as a reward-alignment method that outperforms prior loop-based methods on DPG-Bench and preference re- wards at a fraction of their compute; and (iii) evidence that learned loops compose with reward fine-tuning and TTS, and transfer from image to video generation."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Scale-RAE DiT-9.8B 文生图，对比 Loop Guidance 等免训练循环基线。",
+      "result": "JELLO T=11 得 DPG 83.85、452 次块调用；Loop Guidance g=6 得 82.55、1840 次块调用。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "GenEval 2 ↑ Training Method Block calls ↓TMACs ↓DPG ↑ImageReward ↑HPSv3 ↑PickScore ↑ AM GM No loop, T=15 480 9.46 76.97 0.409 6.40 20.65 0.545 0.133 No loop, T=25 800 15.8 77.20 0.447 6.71 20.70 0.545 0.136 Dense Token Loop [81] 1424 28.0 80.45 0.664 7.92 20.90 0.604 0.142 None Loop Guidance, g=2.8 [81] 1840 36.2 80.47 0.673 8.17 20.84 0.622 0.133 Adapters only, T=15 480 9.46 79.50 0.920 9.91 21.12 0.574 0.146 JELLO, T=11 468 9.21 82.13 1.000 10.82 21.40 0.601 0.137 NoRA DiT-2.4B Scale-RAE JELLO + Loop Guidance, g=6 820 16.1 81.75 1.024 11.10 21.28 0.627 0.136 EAM, T=15 480 9.46 76.51 1.055 9."
+      }
+    },
+    {
+      "setting": "RAEv2 SigLIP2-B，对比 EAM 与 EAM+学习循环。",
+      "result": "EAM+JELLO 在 T=8、255 次块调用下 DPG 84.60，高于 EAM 的 82.96（270 次块调用）。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "GenEval 2 ↑ Training Method Block calls ↓TMACs ↓DPG ↑ImageReward ↑HPSv3 ↑PickScore ↑ AM GM No loop, T=15 480 9.46 76.97 0.409 6.40 20.65 0.545 0.133 No loop, T=25 800 15.8 77.20 0.447 6.71 20.70 0.545 0.136 Dense Token Loop [81] 1424 28.0 80.45 0.664 7.92 20.90 0.604 0.142 None Loop Guidance, g=2.8 [81] 1840 36.2 80.47 0.673 8.17 20.84 0.622 0.133 Adapters only, T=15 480 9.46 79.50 0.920 9.91 21.12 0.574 0.146 JELLO, T=11 468 9.21 82.13 1.000 10.82 21.40 0.601 0.137 NoRA DiT-2.4B Scale-RAE JELLO + Loop Guidance, g=6 820 16.1 81.75 1.024 11.10 21.28 0.627 0.136 EAM, T=15 480 9.46 76.51 1.055 9."
+      }
+    },
+    {
+      "setting": "PixelUMM 512px 文生图，JELLO 在 256px 学习后零样本评估。",
+      "result": "JELLO T=28 得 DPG 85.89、1124 次块调用，高于 32 步无循环基线的 85.50、1152 次块调用。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. Learned loops in pixel-space models",
+        "quote": "On PixelUMM, it improves DPG from 85.50 to 85.89 and GenEval 2 arithmetic mean from 0.687 to 0.703, using 2.4% less compute than a 32-step no-loop baseline."
+      }
+    },
+    {
+      "setting": "PixelUMM 文生视频，仅用图像上学习的调度与适配器零样本迁移。",
+      "result": "VBench 总分从 81.92 升至 82.29；EAM 单独降至 75.27，EAM+JELLO 恢复至 81.92 且计算更少。",
+      "evidence": {
+        "page": 8,
+        "section": "4.7. Zero-shot transfer from images to video",
+        "quote": "VBench increases from 81.92 to 82.29."
+      }
+    },
+    {
+      "setting": "与 TTS 组合（Best-of-N、PSP、GLASS+FKS，2/4 粒子）。",
+      "result": "五骨干上 JELLO+TTS 相对无循环采样器提升 DPG 与 PickScore；MiniT2I 四粒子 Best-of-N 提升 DPG 2.07 且计算少 4%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.6. TTS",
+        "quote": "For example, with four-particle Best-of-N, replacing the no-loop generator with JELLO raises DPG by 2.07 on MiniT2I, 0.45 on PixelUMM and 5.69 on RAEv2."
+      }
+    },
+    {
+      "setting": "消融：拉马克继承 vs 达尔文式 vs 冻结搜索（RAEv2）。",
+      "result": "拉马克式 DPG 80.69@2.82 TMACs，优于达尔文式 76.13@3.88 与冻结 75.67@7.91。",
+      "evidence": {
+        "page": 20,
+        "section": "C.2. Inheritance",
+        "quote": "The Lamarckian pick scores 80.69 on DPG-Bench at 2.82 TMACs, compared with 76.13 at 3.88 TMACs for the Darwinian pick and 75.67 at 7.91 TMACs for the frozen pick."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "与其他奖励对齐方法一样易受奖励黑客影响，曾观察到训练奖励更高但 DPG-Bench 更低、图像过锐、物体重复与虚假场景。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Limitations and Conclusion",
+        "quote": "Like other reward-alignment methods, JELLO is susceptible to reward hacking."
+      }
+    },
+    {
+      "point": "像素空间骨干上存在颗粒与块级伪影；MiniT2I 中模型与 HPSv3 的 patch 网格对应导致周期性条带。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Limitations and Conclusion",
+        "quote": "On pixel-space backbones, we also observe grain and patch- level artifacts."
+      }
+    },
+    {
+      "point": "需要可微奖励，且每个骨干-奖励对有一次性的优化成本；评估仅限 RAE 潜空间与像素空间骨干。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Limitations and Conclusion",
+        "quote": "JELLO requires a differentiable reward and incurs a one- time optimization cost for each backbone-reward pair, with no further adaptation required at inference."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：评估仅覆盖五个给定骨干与所列奖励/指标，未验证更大 VAE 潜空间 DiT 或逐提示自适应调度。",
+    "Wiki 推断：调度在搜索后固定，推理时不做逐提示或逐样本动态调整。"
+  ],
+  "concepts": [
+    "Diffusion Transformer",
+    "Looped Transformer",
+    "Lamarckian Evolution",
+    "NSGA-II",
+    "NoRA Adapter",
+    "Reward Alignment"
+  ],
+  "research_questions": [
+    "如何在预训练扩散 Transformer 中联合学习循环调度与权重适配？",
+    "学习到的循环能否作为奖励对齐手段，在更低推理计算下提升生成质量？",
+    "学习循环能否与奖励微调、测试时扩展组合并跨模态迁移？"
+  ],
+  "study_questions": [
+    "JELLO 的循环调度矩阵 S 如何编码块、去噪步与重复次数？",
+    "为什么拉马克式继承比达尔文式或冻结搜索更有效？",
+    "在什么条件下学习循环会带来奖励黑客或伪影，如何缓解？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（三位作者均标注 Vamana AI），未作改动。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、局限）均可在原文中找到对应证据，未发现需要删除或改写的无支持陈述。"
+  ],
+  "audit_issues": []
+}

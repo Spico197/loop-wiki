@@ -1,0 +1,278 @@
+{
+  "institutions": [
+    "UNIST",
+    "NVIDIA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Taehwan Park",
+      "institutions": [
+        "UNIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Joonha Park",
+      "institutions": [
+        "UNIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jaeyun Shim",
+      "institutions": [
+        "UNIST"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Seonjin Na",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Taesik Gong",
+      "institutions": [
+        "UNIST"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopTransX 通过检索历史 token 与中间循环预测并行起草多个 token，并把高置信 token 的剩余循环延迟到同一循环深度批量执行，在移动 NPU 上实现无损的 3.30–5.72× 解码加速。",
+  "research_problem": {
+    "text": "Looped Transformer 通过重复应用同一组 Transformer 块在不增加参数的情况下提升计算深度，但重复层执行带来高解码延迟；现有自推测解码在移动 NPU 上受限于起草 token 间的顺序依赖（HMX 输入行利用率低）以及单次 NPU 调用中混合不同循环深度带来的 KV cache 访问开销。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Despite their smaller weight footprint, Looped Transformers incur high decoding latency due to repeated layer execution."
+    }
+  },
+  "related_work": [
+    {
+      "work": "LoopSpec",
+      "approach": "使用中间循环预测作为后续位置的草稿 token，并执行剩余循环进行验证的自推测解码。",
+      "limitation": "在移动 NPU 上仅达到 1.78× 加速（GPU 上为 2.88×），HMX 输入行平均利用率仅 12.5%，且单次调用混合不同循环深度导致 KV cache 访问开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.17184",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Our characterization shows that LoopSpec and WaveFront Decoding achieve speedups of 2.88× and 2.79× over autoregressive decoding (Vanilla) on GPU, but only 1.78× and 1.68× on NPU, respectively (§2.2)."
+      }
+    },
+    {
+      "work": "WaveFront Decoding",
+      "approach": "在固定循环深度生成单个草稿提议的并行自推测解码。",
+      "limitation": "在移动 NPU 上仅达到 1.68× 加速，HMX 输入行平均利用率仅 11.5%。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.23033",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Looped Transformers on Mobile NPUs",
+        "quote": "As shown in Figure 4(a), LoopSpec and WaveFront Decoding utilize only 12.5% and 11.5% of the HMX input rows on aver- age, respectively."
+      }
+    },
+    {
+      "work": "Naive batching",
+      "approach": "从第一循环预测起草多个后续 token 并在单批次中一起验证。",
+      "limitation": "后续草稿依赖未验证的第一循环预测，错误累积导致草稿被拒绝更多，每 token 解码延迟比 LoopSpec 增加 23%。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Looped Transformers on Mobile NPUs",
+        "quote": "However, as shown in Figure 4(b), naive batching increases per-token decoding latency by 23% over LoopSpec."
+      }
+    },
+    {
+      "work": "Early-exit methods",
+      "approach": "利用中间循环预测跳过剩余循环计算以降低延迟。",
+      "limitation": "以潜在精度损失为代价；LoopTransX 改为延迟而非跳过剩余循环以保持输出一致。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Loop-Aligned Computation",
+        "quote": "Previous early-exit methods use these intermediate-loop predictions to skip the remaining loop computations, reducing latency at the cost of potential ac- curacy loss [2, 9, 40]."
+      }
+    },
+    {
+      "work": "MELT / LoopAhead / diffusion-based parallel sampling",
+      "approach": "通过额外训练实现跨循环 KV cache 共享、使用训练好的草稿模型或基于扩散的并行采样来加速。",
+      "limitation": "需要额外训练或可能改变解码输出；本文聚焦免训练、无损的移动 NPU 解码加速。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 12,
+        "section": "6 Related Work",
+        "quote": "These approaches require additional train- ing or can change the decoding output."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "Multi-Token Lookahead：用 Lookahead Table 存储历史上下文对应的回放 token 与中间循环 top-k 预测，按路径得分构建 Lookahead Tree，在无连续模型预测的情况下并行起草多个 token。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Multi-Token Lookahead",
+        "quote": "Our insight is that retrieving previously generated or predicted tokens for recurring contexts enables drafting at multiple token positions without sequential model predic- tions."
+      }
+    },
+    {
+      "point": "Loop-Aligned Computation：在选定延迟深度 d 比较置信边际 m 与阈值 τ，对高置信 token 延迟剩余循环，并将延迟计算按同一循环深度分组批量执行，共享 KV cache 加载与准备。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Loop-Aligned Computation",
+        "quote": "Our insight is that intentionally deferring the remaining loop computations allows multiple token positions to be processed together at the same loop depth, reducing KV cache access costs."
+      }
+    },
+    {
+      "point": "Lossless Loop Deferral 与 Early Rollback Check：延迟而非跳过循环，仅在最终循环验证后接受 token；每执行一个延迟循环即比较预测，若不一致则回滚并丢弃依赖的隐藏状态与 KV cache。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Loop-Aligned Computation",
+        "quote": "A token is accepted only when it matches the final-loop prediction."
+      }
+    },
+    {
+      "point": "Two-Axis Orchestrator：Row-Utilization Scheduler 在起草与延迟循环计算间分配 HMX 输入行，Loop-Depth Controller 动态调整延迟深度 d 与置信阈值 τ。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4 Two-Axis Orchestrator",
+        "quote": "The Row- Utilization Scheduler allocates HMX input rows between Multi-Token Lookahead and Loop-Aligned Computation, weighing expected time savings against additional KV cache access costs."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比 Vanilla 自回归解码实现 3.30–5.72× 加速，相比最强自推测解码基线实现 2.22–3.88× 加速，且产生完全相同的 token 序列。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "LoopTransX achieves overall speedups of 3.30–5.72× over vanilla autoregressive decoding and 2.22– 3.88× over the strongest self-speculative decoding baselines while producing identical token sequences."
+      }
+    },
+    {
+      "point": "将 HMX 输入行平均利用率从 Vanilla 的约 3% 提升到 60–71%，超过 LoopSpec 与 WaveFront Decoding。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.4 In-Depth Analysis",
+        "quote": "Figure 10(b) shows that Loop- TransX increases average input row utilization from approxi- mately 3% with Vanilla to 60–71%, exceeding both LoopSpec and WaveFront Decoding across the three models."
+      }
+    },
+    {
+      "point": "每接受 token 的 NPU 调用次数相比 Vanilla 减少 82.5–86.3%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.4 In-Depth Analysis",
+        "quote": "Figure 10(c) shows that Loop- TransX reduces NPU calls per accepted token by 82.5–86.3% compared with Vanilla."
+      }
+    },
+    {
+      "point": "总解码能耗降低 70–73%，峰值 DRAM 仅增加 6.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "LoopTransX achieves these improvements with only a 6.2% increase in peak DRAM usage. Furthermore, it reduces total decoding energy consumption by 70–73%."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "三个 Looped Transformer 模型（Ouro-1.4B L=4、Huginn-3.5B L=8、Raven-OLMo-1.35B L=32），四个基准（GSM8K、MATH500、HumanEval+、MBPP+），两台手机（Samsung Galaxy S26 Ultra、Xiaomi 15 Ultra），基线为 Vanilla、LoopSpec、WaveFront Decoding。",
+      "result": "LoopTransX 在所有模型、基准与平台上延迟最低，总体加速 3.30–5.72×，基线为 1.31–1.87×。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 Overall Performance",
+        "quote": "LoopSpec and WaveFront Decoding achieve overall speedups of 1.31–1.87× over Vanilla, whereas LoopTransX achieves 5.3 Ablation Study Table 2 shows how the three mechanisms of LoopTransX contribute to reducing decoding latency."
+      }
+    },
+    {
+      "setting": "组件消融（Galaxy S26 Ultra，20 个采样问题）。",
+      "result": "M1（Multi-Token Lookahead）贡献最大，单独达 2.45–5.46×；M3 在 M1+M2 基础上再提升 0.20–0.53×。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 Ablation Study",
+        "quote": "Multi-Token Looka- head (M1, §3.2) achieves the largest reduction, with 2.45– 5.46× speedup over Vanilla."
+      }
+    },
+    {
+      "setting": "上下文长度 1K–3K（Ouro-1.4B，Galaxy S26 Ultra）。",
+      "result": "3K 上下文时 LoopTransX 仍达 3.37×，两个基线均低于 1.5×。",
+      "evidence": {
+        "page": 11,
+        "section": "5.4 In-Depth Analysis",
+        "quote": "Although the speedup over Vanilla de- creases for all three methods, LoopTransX achieves a 3.37× speedup at 3K tokens, while both baselines fall below 1.5×."
+      }
+    },
+    {
+      "setting": "功耗与能耗（Ouro-1.4B，两台手机）。",
+      "result": "平均功耗与基线相近，总解码能耗从 398 J 降至 106 J（Galaxy）、从 303 J 降至 91 J（Xiaomi）。",
+      "evidence": {
+        "page": 11,
+        "section": "5.6 Power and Energy Consumption",
+        "quote": "As shown in Figure 13(b), LoopTransX reduces decoding energy consumption from 398 J to 106 J on the Galaxy and from 303 J to 91 J on the Xiaomi compared with Vanilla."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "当 token 序列很少重复时，Multi-Token Lookahead 可能检索到更少的草稿 token；当中间循环预测直到较晚循环才达到置信阈值时，Loop-Aligned Computation 的延迟与批处理机会减少。",
+      "evidence": {
+        "page": 12,
+        "section": "7 Discussion",
+        "quote": "When token sequences rarely repeat, Multi-Token Lookahead may retrieve fewer draft tokens from the Lookahead Table."
+      }
+    },
+    {
+      "point": "需要额外 DRAM 维护 Lookahead Table、引擎状态等运行时资源，峰值 DRAM 增加 6.2%，可能限制其在内存预算紧张设备上的适用性。",
+      "evidence": {
+        "page": 12,
+        "section": "7 Discussion",
+        "quote": "This additional memory requirement may limit the applicability of LoopTransX on devices with tight memory budgets."
+      }
+    },
+    {
+      "point": "仅在 Qualcomm Hexagon NPU 上评估，其他移动 NPU 未验证。",
+      "evidence": {
+        "page": 12,
+        "section": "7 Discussion",
+        "quote": "We evaluate LoopTransX only on Qualcomm Hexagon NPUs."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖三个 Looped Transformer 模型与四个基准，且每个基准随机采样 150 个问题，未覆盖更大规模模型或更广泛任务。",
+    "Wiki 推断：上下文长度仅评估到 3K token，因 4K 配置超出设备内存，长上下文场景下的表现未验证。",
+    "Wiki 推断：加速效果依赖草稿 token 的可用性与质量，属于自推测解码方法的共性依赖。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Self-Speculative Decoding",
+    "Mobile NPU",
+    "HMX Input Row Utilization",
+    "KV Cache Access Overhead",
+    "Lossless Loop Deferral"
+  ],
+  "research_questions": [
+    "如何在移动 NPU 上无损加速 Looped Transformer 解码？",
+    "现有自推测解码在移动 NPU 上受限的两个瓶颈是什么？",
+    "如何在不改变解码输出的前提下减少跨循环 KV cache 访问开销？"
+  ],
+  "study_questions": [
+    "Looped Transformer 与普通稠密 Transformer 在参数与解码延迟上有何权衡？",
+    "为什么现有自推测解码在移动 NPU 上的 HMX 输入行利用率低？",
+    "LoopTransX 的延迟循环与提前回滚检查如何共同保证输出无损？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Taehwan Park、Joonha Park、Jaeyun Shim、Taesik Gong 为 UNIST；Seonjin Na 为 NVIDIA），无需修改。",
+    "其余事实性内容（加速比、HMX 利用率、NPU 调用减少、能耗与 DRAM 数据、消融与上下文长度结果、作者局限）均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

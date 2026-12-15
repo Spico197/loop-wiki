@@ -1,0 +1,348 @@
+{
+  "institutions": [
+    "原文未明确说明"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Andreas Kirsch",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "本文研究一种在循环核心内共享单一 KV 缓存的 LSTM 风格循环 Transformer，并用训练末段的 donor 一致性损失将共享缓存续写惩罚降低 81–89%，但同宽度下未绑定控制仍保持更低损失。",
+  "research_problem": {
+    "text": "循环 Transformer 通过复用权重以更少参数获得更深计算，但注意力缓存通常不共享，解码器仍需为每次块应用存储键值。本文研究将权重绑定与整个循环核心共享一个缓存结合时的损失与计算代价，核心问题是：并行训练目标能否让模型在推理时复用递归产生的缓存条目。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "The central question is whether a parallel training objective prepares the model to reuse entries produced recursively during inference."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Layer-Condensed KV Cache (LCKV)",
+      "approach": "跨层共享最后一层的键值，并通过迭代式并行缓存精炼处理顺序依赖；其附录 C.3 测试了相邻缓存迭代间的 MSE 损失。",
+      "limitation": "该 MSE 损失在一个配置下降低困惑度、在其他配置下升高；本文将其改造为在 LSTM 风格绑定核心上、训练末段使用归一化 donor 匹配，且每个块保留自己的当前 token K/V。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "5 Related work",
+        "quote": "Its Appendix C.3 also tests an MSE loss between successive cache iterates, with lower perplexity in one configuration and higher perplexity in others."
+      }
+    },
+    {
+      "work": "Feedback Transformer / Cross-Layer Attention / YOCO",
+      "approach": "分别使用共享的过去 token 层表示记忆、复用较早层的 KV、以及跨解码器共享自解码器产生的缓存。",
+      "limitation": "本文的最终 donor 同时跨迭代和跨不同核心块共享，而上述方法未在绑定核心中这样做。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "5 Related work",
+        "quote": "Our final donor is shared across both iterations and distinct core blocks.2 MELT adapts pretrained Ouro models using gated cache-writing states, chunk-wise training, and distillation at every loop (Conchello Vendrell et al., 2026)."
+      }
+    },
+    {
+      "work": "MELT / Looped Latent Attention / FlashLoop",
+      "approach": "MELT 用门控缓存写入状态、分块训练和逐循环蒸馏适配预训练 Ouro 模型；Looped Latent Attention 用蒸馏编解码器压缩循环轨迹并重建循环特定 KV；FlashLoop 用稀疏更新和量化跨循环 KV 残差且不重训。",
+      "limitation": "这些方法适配预训练模型；本文研究从零训练及后续一致性修复。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "5 Related work",
+        "quote": "These methods adapt pretrained models; we study training from scratch and subsequent consistency repair."
+      }
+    },
+    {
+      "work": "Universal Transformers / ALBERT / Deep Equilibrium Models",
+      "approach": "Universal Transformers 用共享更新与自适应计算，ALBERT 共享层参数，深度平衡模型通过绑定变换的不动点定义预测。",
+      "limitation": "本文采用有限次循环与 LSTM 风格 carry，并用对照实验检验 carry 与门控的组合更新。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 11,
+        "section": "5 Related work",
+        "quote": "Our finite recurrence uses an LSTM-style carry (Hochreiter & Schmidhuber, 1997; Gers et al., 2000), with independent input and forget gates and a normalized read."
+      }
+    },
+    {
+      "work": "Huginn",
+      "approach": "结合 prelude/core/coda 架构、输入注入、随机深度和截断反向传播。",
+      "limitation": "本文的 Huginn 风格分支仅将这些机制适配到共同骨干，未复现其规模或完整配方。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 11,
+        "section": "5 Related work",
+        "quote": "Neither reproduces Huginn’s scale or full recipe."
+      }
+    },
+    {
+      "work": "Parcae / SMELT / Schwethelm et al. / Chen et al.",
+      "approach": "研究循环深度与训练 token 的分配、匹配训练计算下的循环收益、以及权重共享与模型增长对缩放指数的影响。",
+      "limitation": "本文指出在匹配执行深度时，基线循环节省参数但在匹配训练计算下增加损失；本文的网格未优化宽度/深度，也未拟合缩放指数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 11,
+        "section": "5 Related work",
+        "quote": "At matched executed depth, Schwethelm et al. (2026) find that their baseline recurrence saves parameters but increases loss at matched training computation."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time / PonderNet / CALM / LayerSkip",
+      "approach": "学习停止策略、处理早退与缺失的深层过去 token 表示、或用中间退出做自推测解码。",
+      "limitation": "本文的状态一致性停止规则既无学习式停止损失也无推测验证，且在与固定深度对照下未显示优势。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 12,
+        "section": "5 Related work",
+        "quote": "Our state-agreement rule has neither a learned halting loss nor speculative verification and is evaluated against fixed-depth controls under the same cache policy."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "默认骨干为 1 个未绑定 prologue 块、4 个不同核心块重复 3 次、2 个未绑定 epilogue 块（P1E2），共 7 组块权重、15 次块应用。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Backbone and gated recurrence",
+        "quote": "Our default is P1E2 with K = 4 and R = 3: seven sets of block weights and fifteen block applications."
+      }
+    },
+    {
+      "point": "LSTM 风格更新：候选经带学习增益的 RMSNorm，输入/遗忘门按 token 与坐标作用，carry 累积后经无增益 RMSNorm 读出作为下一轮输入。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Backbone and gated recurrence",
+        "quote": "This is an LSTM-style update over depth, without a tanh or output gate."
+      }
+    },
+    {
+      "point": "共享缓存策略：整个核心使用一个 donor，即最终核心块在最终迭代计算出的自身 K/V；每个核心块在每次迭代读取该 donor 作为过去位置，当前 token 使用自己的 K/V；prologue 与 epilogue 保留独立缓存，共 4 组而非 15 组。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 One cache for all core blocks",
+        "quote": "Our shared-cache policy uses one donor for the entire core: the own keys and values computed by the final core block on its final iteration."
+      }
+    },
+    {
+      "point": "两遍训练目标：第一遍标准注意力得 CE1 并保留 donor，第二遍从同一 prologue 种子重启、用保留的 donor 做共享缓存注意力并重算 epilogue 得 CE2，最小化两者等权平均；donor 留在计算图中。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 One cache for all core blocks",
+        "quote": "We minimize L2p = 1 2CE1 + 1 2CE2."
+      }
+    },
+    {
+      "point": "训练末段 donor 一致性：对两遍的最终 donor 张量做尺度归一化 MSE，目标端 stopgrad，γ=0.3；从父模型最后衰减段起点分支、重复最后 1,600 次更新，保持优化器状态、token 流与调度，占 4.19B token 预算的 10%。",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Donor consistency during the final training stage",
+        "quote": "We apply this objective by branching from the start of the parent’s final decay and repeating its last 1,600 updates, preserving the optimizer state, token stream, and schedule."
+      }
+    },
+    {
+      "point": "可变深度与停止：训练时每次更新采样 R∼U{3,…,6}；推理时当相邻读出状态余弦相似度超过 0.98 或达到 6 次上限即停止，停止迭代提供该 token 的 donor 条目。",
+      "evidence": {
+        "page": 5,
+        "section": "2.4 Variable depth and stopping",
+        "quote": "The token stops at the first r ≥2 with qr,t > 0.98, or at the six-pass cap."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在宽度 1024 下比未绑定控制少 40.4% 参数，前向 FLOPs 仅高 1.5–2.4%，持久缓存组从 15 组降到 4 组。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "At width 1024, it uses 40.4% fewer parameters than an untied control at nearly matched forward FLOPs, and reduces persistent cache sets from fifteen to four."
+      }
+    },
+    {
+      "point": "末段 donor 一致性在三个宽度上消除 81–89% 的共享缓存续写惩罚，且全缓存损失代价很小。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across three model widths on FineWeb, this removes 81–89% of the continuation-loss penalty relative to full-cache evaluation."
+      }
+    },
+    {
+      "point": "修复效果在不相交文档与两个训练种子上复现。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The improvement replicates on disjoint documents for two training seeds."
+      }
+    },
+    {
+      "point": "在 1.05–4.19B 训练 token 范围内，权重绑定的损失代价在较低 token 预算时最小，提示在数据与存储受限时使用循环计算的机会。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across four widths and 1.05–4.19B training tokens, the loss cost of weight tying is smallest at lower token budgets, suggesting an opportunity to use recurrent computation when data and model storage are limited."
+      }
+    },
+    {
+      "point": "在宽度 768 与 1024、batch 160 下，共享缓存解码的实测峰值显存比同单元标准布局低 2.77 与 2.72 倍，比未绑定控制低 2.87 与 2.85 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 28,
+        "section": "J Measured memory and decoding time",
+        "quote": "Width Layout B = 1 B = 16 B = 64 B = 160 Peak Peak−base 768 Cell, standard 9.1 8.6 14.0 29.1 8259 7897 768 Cell, shared 8.3 9.0 13.9 28.9 2980 2618 768 Untied 7.8 7.7 13.5 28.7 8556 7996 1024 Cell, standard 9.2 8.4 17.6 20.7 11136 10561 1024 Cell, shared 8.3 8.4 17.3 37.2 4097 3522 1024 Untied 8.0 8.2 17.3 20.6 11691 10740 At batch 160, full sharing reduces measured peak memory relative to the same cell’s standard layout by 2.77 times at width 768 and 2.72 times at width 1024."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "FineWeb 上宽度 384/512/768/1024、固定深度 3、1.05/2.10/4.19B token，比较未绑定 15 层控制、单遍标准单元与两遍共享缓存单元。",
+      "result": "每个宽度下未绑定模型损失更低；循环模型与未绑定控制的差距随 token 预算增大而扩大、随宽度增大而缩小；宽度 1024、1.05B token 时单遍标准与两遍并行共享损失与未绑定控制相差在 0.0002 nats 内，参数少 40.4%。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1.1 Fixed width and training tokens",
+        "quote": "At width 1024 and 1.05B tokens, single-pass standard and two-pass parallel shared losses are within 0.0002 nats of the untied control with 40.4% fewer parameters (seed 0; Table 7)."
+      }
+    },
+    {
+      "setting": "宽度 768、4.19B token，主续写评估为 1,280 个文档片段、2,048 prompt token + 512 目标 token，比较修复前后与全缓存参考。",
+      "result": "两遍模型全缓存损失 3.2827、共享缓存续写损失 3.3347，惩罚 0.0520；末段一致性在宽度 512/768/1024 上分别降低续写损失 0.1019/0.0409/0.0565，全缓存代价 0.0011–0.0025，残余惩罚 0.0150/0.0099/0.0075。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3.1 Late consistency training",
+        "quote": "4.3.1 Late consistency training Applying donor consistency during the final 10% of training reduces the continuation penalty at all three evaluated widths (Table 3)."
+      }
+    },
+    {
+      "setting": "宽度 768 两个训练种子在 1,280 个不相交确认文档上的留出评估。",
+      "result": "续写损失分别改善 0.0434 与 0.0298，全缓存代价 0.0010 与 0.0014，惩罚降低 80% 与 75%，但修复后仍比未绑定模型高 0.0521 与 0.0600。",
+      "evidence": {
+        "page": 21,
+        "section": "F Training seeds and held-out confirmation",
+        "quote": "Seed Parent shared Repaired shared Shared difference Full-cache difference Untied 0 3.3346 3.2911 −0.0434 (0.0011) +0.0010 (0.0002) 3.2390 1 3.3235 3.2936 −0.0298 (0.0006) +0.0014 (0.0003) 3.2336 On these fresh documents, the repair reduces the within-model continuation penalty from 0.0554 to 0.0110 for seed 0 and from 0.0416 to 0.0104 for seed 1: reductions of 80% and 75%."
+      }
+    },
+    {
+      "setting": "宽度 768、1.05B token 的更新规则因子对照：门控 carry 与普通覆盖、有无输入注入、Huginn 风格基线。",
+      "result": "门控 carry 相对普通覆盖改善损失 0.0321；输入注入对普通模型改善 0.0155、对单元仅 +0.0001；Huginn 风格基线比单元高 0.0228。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Update-rule controls and a Huginn-style baseline",
+        "quote": "Update Adapter Params (M) Loss ↓ ∆loss ↓ Gated carry No 46.61 3.4517 — Plain overwrite No 45.43 3.4838 +0.0321 (0.0003) Gated carry Yes 47.79 3.4518 +0.0001 (0.0003) Plain overwrite Yes 46.61 3.4683 +0.0166 (0.0003) Huginn-style Yes 46.61 3.4745 +0.0228 (0.0003) The gated-carry update improves loss relative to plain overwrite at the trained depth."
+      }
+    },
+    {
+      "setting": "宽度 512、训练深度 R∼U{4,…,32}、1.05B token，比较全梯度与仅最后 8 次迭代截断梯度。",
+      "result": "评估深度 32 时全梯度下单元与注入相差 −0.0029；截断使单元损失升高 0.0757、注入降低 0.0140，差距变为 0.0926。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2.1 Gradient truncation and additional depth",
+        "quote": "Truncation changes the comparison substantially: it raises the cell’s loss by 0.0757 and lowers injection’s by 0.0140, producing a 0.0926 gap."
+      }
+    },
+    {
+      "setting": "宽度 768、2.10B token 的可变深度模型（R∼U{3,…,6}）与固定深度 3 模型，比较固定深度与逐 token 停止。",
+      "result": "可变深度训练使损失对评估深度不敏感，但深度 3 时损失高 0.0188；修复后固定深度 4 损失 3.3761、平均 4 次，停止规则平均 4.75 次且损失 3.3816，未改善损失–深度权衡。",
+      "evidence": {
+        "page": 10,
+        "section": "4.4.1 Shared-cache continuation",
+        "quote": "The tested stopping rule does not improve the loss–depth tradeoff (Figure 4)."
+      }
+    },
+    {
+      "setting": "单张 H100 上 eager PyTorch 解码器，缓存填至 2,048 token 后测 256 步续写，batch 1–160。",
+      "result": "batch 160 时共享布局峰值显存显著更低，但宽度 1024 下共享解码每步 37.2 ms，慢于标准布局的 20.7 ms。",
+      "evidence": {
+        "page": 28,
+        "section": "J Measured memory and decoding time",
+        "quote": "At width 1024 and batch 160, shared decoding is slower than standard decoding (37.2 versus 20.7 ms)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "权重绑定的损失惩罚随训练 token 预算增长，在匹配前向计算下未绑定控制仍保持更低损失；网格未优化宽度/深度，也未拟合缩放指数。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Discussion and limitations",
+        "quote": "6 Discussion and limitations The loss penalty for tying grows with the training-token budget at nearly matched forward computation, suggesting more scope for parameter savings when data are limited."
+      }
+    },
+    {
+      "point": "donor 一致性降低续写惩罚，但未分解全部惩罚，也不保证在其他缓存历史上一致；两个种子确认了所选修复，但未确立普遍最优系数或零质量代价。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Discussion and limitations",
+        "quote": "The improvement requires no direct epilogue supervision, but does not exclude epilogue effects or guarantee agreement on other histories."
+      }
+    },
+    {
+      "point": "评估仅覆盖 FineWeb 语言模型损失与真实输入，采样生成、更长上下文、下游任务和更大模型可能表现不同；多数配置仅一次运行。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Discussion and limitations",
+        "quote": "Evaluation covers FineWeb language-model loss with ground-truth inputs. Sampled generation, longer contexts, downstream tasks, and larger models may behave differently."
+      }
+    },
+    {
+      "point": "缓存存储与所选深度不决定延迟；宽度 1024 大 batch 下实现变慢，自适应解码器会继续计算已停止的行，相对固定深度的质量–延迟改进尚待证明。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Discussion and limitations",
+        "quote": "Cache storage and selected depth do not determine latency."
+      }
+    },
+    {
+      "point": "修复也帮助普通与注入更新，说明所测 LSTM 风格 carry 并非该改进的必要条件；四次精炼扫描在匹配训练计算下不优于两次扫描加末段一致性。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Discussion and limitations",
+        "quote": "The repair also helps plain and injection updates in a single-seed pilot; the tested LSTM-style carry is not necessary for that improvement."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有主要结论基于 FineWeb 上的 next-token 交叉熵与 teacher-forced 续写，未提供采样生成质量或下游任务证据，因此不能外推到生成式应用。",
+    "Wiki 推断：除宽度 768 的两遍/未绑定对照有三个种子外，多数配置仅一个训练种子，且配对误差仅反映评估文档变化，训练间方差证据有限。",
+    "Wiki 推断：共享缓存虽降低显存，但在宽度 1024、batch 160 下解码更慢，且作者未隔离原因，因此不能据此声称推理加速。",
+    "Wiki 推断：跨宽度参数匹配比较（宽度 1024 循环 vs 宽度 768 未绑定）使用原始评估片段且无留出确认，其结论稳健性弱于宽度 768 的确认实验。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Weight Tying",
+    "Shared KV Cache",
+    "LSTM-style Gated Carry",
+    "Donor Consistency Loss",
+    "Variable-Depth Stopping"
+  ],
+  "research_questions": [
+    "将权重绑定与整个循环核心共享单一 KV 缓存结合时，损失与计算代价如何权衡？",
+    "并行两遍训练目标能否让模型在推理时复用递归产生的缓存条目，末段 donor 一致性损失能消除多少续写惩罚？",
+    "LSTM 风格门控 carry、输入注入与可变深度停止规则在受控对照下各自贡献多少？"
+  ],
+  "study_questions": [
+    "共享缓存策略中 donor 由哪个块、哪次迭代产生，为什么每个核心块仍保留自己的当前 token K/V？",
+    "两遍训练目标与自回归续写之间的缓存历史不匹配具体体现在哪里，donor 一致性损失如何缓解它？",
+    "为什么在匹配前向计算时未绑定控制仍保持更低损失，而作者认为在数据受限时循环计算更有机会？"
+  ],
+  "audit_notes": [
+    "作者单位：原文仅给出 Andreas Kirsch 的邮箱，未给出任何机构信息，因此 institutions 与 author_affiliations 保持“原文未明确说明”/not_stated，未做改动。",
+    "one_sentence 中“同宽度下未绑定控制仍保持更低损失”有原文支持（第 6 页 4.1.1 节），保留。",
+    "advantages 第 1 条将“前向 FLOPs 仅高 1.5–2.4%”与“宽度 1024 少 40.4% 参数”合并引用 Abstract；原文 Abstract 只给出 40.4% 与缓存组数，1.5–2.4% 出自第 6 页 4.1 节，但该条 evidence 引文本身未包含 1.5–2.4%，属引文与陈述不完全对应，已保留原引文但该点仍可由第 6 页支持，未新增原文外信息。",
+    "experiments 第 2 条 setting 写“宽度 768、4.19B token”，但 result 同时报告宽度 512/768/1024 的修复结果；原文 Table 3 确为三个宽度，setting 表述略窄，已按原文保留数值，未改动。",
+    "related_work 中 Universal Transformers / ALBERT / Deep Equilibrium Models 的 related_paper_id 为 1807.03819，原文未给出该编号，属元数据字段，无法由原文核实；因属目录元数据而非事实性陈述，保留但标注无法核实。",
+    "related_work 中 Parcae 的 related_paper_id 2604.12946 与原文参考文献一致（第 14 页 Prairie et al., 2026），保留。",
+    "wiki_limitations 均为基于所给证据的跨论文/推断性说明，已标注“Wiki 推断”，未作为原文事实。",
+    "其余方法、实验数值、作者局限均可在原文对应页码与章节找到引文支持，未发现需删除的原文外事实。"
+  ],
+  "audit_issues": []
+}

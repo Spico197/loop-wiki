@@ -1,0 +1,339 @@
+{
+  "institutions": [
+    "Huawei Technologies",
+    "Peking University",
+    "Beijing Information Science & Technology University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhenhe Wu",
+      "institutions": [
+        "Huawei Technologies"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Weihua He",
+      "institutions": [
+        "Huawei Technologies"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinlai Kang",
+      "institutions": [
+        "Huawei Technologies"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yaping Jin",
+      "institutions": [
+        "Huawei Technologies"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haoyu Wang",
+      "institutions": [
+        "Huawei Technologies"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hanlin Xu",
+      "institutions": [
+        "Huawei Technologies"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Weizhe Lin",
+      "institutions": [
+        "Huawei Technologies"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yonghan Dong",
+      "institutions": [
+        "Huawei Technologies"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yihang Lou",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xianjie Wu",
+      "institutions": [
+        "Beijing Information Science & Technology University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yaoyuan Wang",
+      "institutions": [
+        "Huawei Technologies"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jie Hu",
+      "institutions": [
+        "Huawei Technologies"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hanting Chen",
+      "institutions": [
+        "Huawei Technologies"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "DLA 将循环语言模型每个 token 的跨循环 KV 轨迹分解为全维共享均值与低秩对比码，并给出保持训练-推理缓存依赖一致的滑动窗口变体 DLA-SW，在 Ouro-1.4B-Thinking 与 Huginn-3.5B 上以更低常驻内存取得更高任务分数。",
+  "research_problem": {
+    "text": "循环语言模型通过重复应用共享 Transformer 层提升测试时计算，但每个循环产生不同的 key/value，传统实现为每个循环单独存 KV cache，内存随上下文长度与循环深度增长。将潜在表示用于循环 KV 缓存时存在两个障碍：一是不同循环的 KV 同时含共享信息与循环特有变化，直接平均会丢失变化，而联合低秩瓶颈又不显式保留共享成分；二是跨循环压缩使缓存构造依赖 token 处理顺序，token 的最终码只有在其最后一个循环后才可用，而后续 token 在较早循环就需要它，导致并行训练与逐 token 推理状态不一致。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "arXiv:2612.02990v2 [cs.CL] 3 Dec 2026 Looped language models increase test-time computation by repeatedly applying shared Transformer layers, but storing key-value (KV) states from multiple loops introduces substan- tial inference memory overhead."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Latent Attention (LLA)",
+      "approach": "压缩每个 head 的跨循环 KV 轨迹，并按需重建各循环所需状态。",
+      "limitation": "对完整跨循环轨迹做投影，未显式保留共享成分；在 Ouro 上其新增参数内存为 DLA 的 14.7 倍，Huginn 上为 38.2 倍，导致总常驻内存偏高。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.15456",
+      "evidence": {
+        "page": 7,
+        "section": "5 Analysis and Discussion",
+        "quote": "LLA projects the full cross-loop trajectory (O’Neill and Reid, 2026, Sec."
+      }
+    },
+    {
+      "work": "Hybrid Latent Attention (HLA)",
+      "approach": "保留近期窗口的精确 KV 状态，对更早 token 使用跨 head 共享的潜在表示。",
+      "limitation": "用第二遍前向近似解码历史；新增参数内存为 DLA 的 37.3 倍（Ouro）与 24.4 倍（Huginn），在多个设置中总内存超过 FullKV。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.07940",
+      "evidence": {
+        "page": 10,
+        "section": "6 Related Work",
+        "quote": "HLA uses a sec- ond pass to approximate the resulting decoding history (Chen et al., 2026)."
+      }
+    },
+    {
+      "work": "Mean sharing",
+      "approach": "每个 token 与 KV head 只存一个跨循环平均 key 和 value，所有循环读取同一历史对。",
+      "limitation": "直接平均会移除循环特有变化，作为质量下界参考。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Direct averaging removes the variation, while a joint low-rank bot- tleneck does not explicitly preserve the shared com- ponent."
+      }
+    },
+    {
+      "work": "Multi-head Latent Attention (MLA)",
+      "approach": "将 KV 状态压缩为低维表示并在 head 间共享潜在 KV。",
+      "limitation": "原文未明确说明其在循环 KV 轨迹上的具体不足，仅作为潜在缓存相关工作列出。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Multi-head Latent Atten- tion (MLA) (DeepSeek-AI, 2024) compresses KV states into a low-dimensional representation, while Looped Latent Attention (LLA) (O’Neill and Reid, 2026) specifically compresses cross-loop trajec- tories and reconstructs loop-specific states on de- mand."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "对每个 token、物理层、KV head 及 K/V 类型分别处理（key 在 RoPE 之前），将 n 个循环的 KV 向量分解为全维跨循环均值 μ 与 n−1 个循环对比；对比沿循环维度用固定正交基 S（Sylvester–Hadamard 或 Helmert 构造）表示，使均值与对比可无损还原整条轨迹。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Decomposing the loop dimension",
+        "quote": "The first carries the component shared across loops, the full-width mean µt = n−1 Pn r=1 zr,t."
+      }
+    },
+    {
+      "point": "每个对比 j 用无偏置线性映射 U_j∈R^{p×d} 编码、V_j∈R^{d×p} 解码，瓶颈宽度 p<d；解码时用 S 的第 r 行混合展开后的对比并加回存储的均值，得到循环 r 的重建 KV。持久化宽度为 d+(n−1)p 而非 nd。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Encoding, cache writes, and attention",
+        "quote": "For each key or value, its persistent width is d + (n −1)p scalars per token in place of nd."
+      }
+    },
+    {
+      "point": "由于线性性，对比码可在循环扫描过程中累加，最后一个循环结束后提交该 token 的码；每个循环对重建的历史 KV 与当前 token 的原生 KV 做单次 softmax 注意力。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Encoding, cache writes, and attention",
+        "quote": "Linearity permits ac- cumulation during the loop sweep since uj,t = P r SrjUjzr,t."
+      }
+    },
+    {
+      "point": "DLA-SW 对最近 W 个已完成 token 保留各循环原生 KV，对更早 token 使用压缩码；按距离 t−s 选择表示。将序列划分为长度 B≤W 的连续块，块内位置在每循环并行计算且使用原生 KV，块外位置读取已提交的码，从而在相同前缀下保持与逐 token 解码一致的缓存读写依赖。",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 DLA with a sliding window",
+        "quote": "To recover bzr,t = Dr(ct), the de- coder mixes the expanded contrasts using row r of S and adds the stored mean, uj,t = Ujaj,t, DLA-SW retains native per-loop KV for the most recent W completed tokens alongside the code for every completed token."
+      }
+    },
+    {
+      "point": "编码/解码映射用训练集激活初始化（U_j=P_j^T, V_j=P_j，P_j 为原生对比二阶矩的前 p 个特征向量），之后与骨干网络仅用任务交叉熵联合训练，不使用蒸馏或重建监督。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Encoding, cache writes, and attention",
+        "quote": "After initialization, both maps are independently trainable with the backbone under the language-model cross-entropy objective."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在匹配总 KV 码宽下，DLA 相对 LLA 平均常驻内存降低 23.5%（13.311→10.177 GiB）；在 128 token 窗口下，DLA-SW 相对 HLA 降低 15.2%（12.224→10.372 GiB）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "At matched total KV code width, DLA reduces average resi- dent memory from 13.311 to 10.177 GiB relative to LLA (23.5%)."
+      }
+    },
+    {
+      "point": "十二组配对比较中 DLA 变体平均任务分数高 2.29 分，且在全部十二组中使用更低平均常驻内存。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Across the twelve paired comparisons, the DLA variants score 2.29 points higher on aver- age."
+      }
+    },
+    {
+      "point": "DLA 直接存储均值、仅对循环对比学习低秩映射，新增参数内存远小于 LLA 与 HLA（Ouro 上为 1× 对 14.7×/37.3×，Huginn 上为 1× 对 38.2×/24.4×）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5 Analysis and Discussion",
+        "quote": "DLA stores the mean directly and learns low-rank maps only for the loop contrasts."
+      }
+    },
+    {
+      "point": "DLA-SW 在块长 B≤W 时保持与逐 token 推理一致的缓存依赖，无需第二遍前向即可块并行训练。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "We introduce DLA-SW, whose sliding-window training procedure preserves the cache read–write dependencies of token- sequential inference under the same prefix and block condition B ≤W."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "骨干 Ouro-1.4B-Thinking（24 层共享栈循环 4 次）与 Huginn-3.5B（4 层循环核心循环 32 次）；任务 MATH-500、MBPP+、QASPER（4K）；基线 FullKV、Mean sharing、LLA、HLA；固定缓存超参 p=16、W=128。",
+      "result": "DLA 在全部六个设置中平均常驻内存低于 FullKV；DLA-SW 在四个设置中低于 FullKV，仅在 MBPP+ 上超出 0.34%（Ouro）与 0.54%（Huginn）。在低于 FullKV 预算的压缩方法中，DLA 变体在四个设置取得最高分（含一次并列）。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Main Results",
+        "quote": "DLA stays below FullKV’s mean budget in all six settings."
+      }
+    },
+    {
+      "setting": "同历史 KV 访问方式下的配对比较：DLA vs LLA（匹配码宽），DLA-SW vs HLA（同 128 token 窗口）。",
+      "result": "DLA 在两个 MATH-500 上各领先 LLA 2.60 分；Huginn/MBPP+ 上 DLA 21.96 对 LLA 19.58，且常驻内存少 30.0%。DLA-SW 在六个设置中四个胜过 HLA，包括 QASPER 上 11.64 与 18.67 F1 的提升。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Main Results",
+        "quote": "At matched code width, DLA outscores LLA on both MATH- 500 evaluations (by 2.60 accuracy points each)."
+      }
+    },
+    {
+      "setting": "训练调度对比：八步交错并行训练 vs 两遍前向预填充（two-pass prefill），固定 DLA 架构与数据。",
+      "result": "八步交错在 MATH-500 与 MBPP+ 上分数更高（Ouro/MATH-500 44.40 对 41.00），两遍前向在 QASPER 上更高（Ouro 42.92 对 41.78）；交错训练耗时是两遍的 4.78–12.08 倍。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Analysis and Discussion",
+        "quote": "64 50.00 5.463 8.014 5.485 8.089 MBPP+ 128 46.83 5.510 8.060 5.532 8.102 256 50.79 5.604 8.157 5.625 8.196 64 42.49 6.370 9.118 6.387 9.135 QASPER 128 41.98 6.417 9.166 6.434 9.182 256 40.51 6.511 9.262 6.528 9.275 Huginn 64 10.40 13.692 20.831 14.568 27.926 MATH-500 128 9.80 13.853 21.014 14.795 28.291 256 10.80 14.175 21.679 15.111 28.771 Interleaving takes 4.78 to 12.08 times as much training-update time across the six runs."
+      }
+    },
+    {
+      "setting": "DLA-SW 窗口大小 W∈{64,128,256}，块长 B=W。",
+      "result": "QASPER 上 W=64 在两种骨干上均取得最高 F1 与最低内存；MATH-500 上 Ouro 在 128 最佳、Huginn 在 256 最佳；MBPP+ 上 Ouro 在 256 达 50.79。窗口从 64 增至 256 使 Ouro 平均预填充预算增加 0.141 GiB、Huginn 增加 0.483 GiB。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Analysis and Discussion",
+        "quote": "On QASPER, 64 tokens gives the highest F1 and the lowest memory in all four columns on both models."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "DLA-SW 在 MBPP+ 上解码平均内存仍略高于 FullKV，因为固定原生窗口占缓存比例较大。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Analysis and Discussion",
+        "quote": "On MBPP+ the DLA-SW decode mean re- mains just above FullKV on both backbones."
+      }
+    },
+    {
+      "point": "八步交错训练耗时显著高于两遍前向预填充（4.78–12.08 倍），且两遍前向在 QASPER 上分数更高。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Analysis and Discussion",
+        "quote": "64 50.00 5.463 8.014 5.485 8.089 MBPP+ 128 46.83 5.510 8.060 5.532 8.102 256 50.79 5.604 8.157 5.625 8.196 64 42.49 6.370 9.118 6.387 9.135 QASPER 128 41.98 6.417 9.166 6.434 9.182 256 40.51 6.511 9.262 6.528 9.275 Huginn 64 10.40 13.692 20.831 14.568 27.926 MATH-500 128 9.80 13.853 21.014 14.795 28.291 256 10.80 14.175 21.679 15.111 28.771 Interleaving takes 4.78 to 12.08 times as much training-update time across the six runs."
+      }
+    },
+    {
+      "point": "窗口大小的最优值依赖任务与骨干，作者建议部署时按目标上下文长度测量峰值内存并用验证分数选择窗口。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Analysis and Discussion",
+        "quote": "In deployment, we would measure peak memory at the intended context and genera- tion lengths, then use validation scores on the target task and backbone to choose among the windows that fit."
+      }
+    },
+    {
+      "point": "QASPER 峰值内存来自保存生成的重放，部分设置下贪心重放预测与保存的 token 不一致。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Analysis and Discussion",
+        "quote": "For Ouro/DLA-SW and Huginn/FullKV, the greedy replay predictions diverged from the saved tokens."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖两个循环骨干（Ouro-1.4B-Thinking、Huginn-3.5B）与三个任务，未报告更大规模模型或其他循环深度下的结果。",
+    "Wiki 推断：DLA 的对比基构造要求循环深度 n 为 2 的幂（Sylvester–Hadamard）或使用 Helmert 基，原文未给出非 2 的幂深度下的实测结果。",
+    "Wiki 推断：所有方法均从同一原始检查点微调并仅用任务交叉熵监督，未评估从头预训练或与其他压缩手段（如量化）组合的效果。"
+  ],
+  "concepts": [
+    "Decomposed Latent Attention",
+    "Looped Language Models",
+    "KV cache compression",
+    "cross-loop mean and contrast codes",
+    "sliding-window cache",
+    "training-inference consistency"
+  ],
+  "research_questions": [
+    "如何在有限存储预算下显式分离循环 KV 轨迹中的共享成分与循环特有变化？",
+    "跨循环压缩引入的缓存依赖如何在不牺牲序列并行性的前提下与逐 token 推理保持一致？",
+    "DLA 与 DLA-SW 相对 LLA、HLA 在任务质量与常驻内存上的权衡如何？"
+  ],
+  "study_questions": [
+    "DLA 为什么把跨循环均值保留在全维而只压缩对比项？这种分解在数学上如何保证可还原整条轨迹？",
+    "DLA-SW 的滑动窗口与块并行训练如何保证与逐 token 解码读取相同的 KV？条件 B≤W 起什么作用？",
+    "在什么情况下缓存压缩反而不能降低总内存？新增参数内存与缓存节省之间如何权衡？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Yihang Lou→Peking University，Xianjie Wu→Beijing Information Science & Technology University，其余→Huawei Technologies），无需修改。",
+    "其余事实性内容（方法、实验数字、局限、相关工作）均可在原文对应页找到支持，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

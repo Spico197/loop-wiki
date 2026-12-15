@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Latent Recurrent Transformer"
+concept: "latent recurrent transformer"
 ---
 
-# Latent Recurrent Transformer
+# latent recurrent transformer
 
-- [[Papers/2609.21605|Trading Depth for Time in Recurrent Transformers]]
+- [[Papers/2608.02870|Maglev: Sliding Recurrent Memory]]

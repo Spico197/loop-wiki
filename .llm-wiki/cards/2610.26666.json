@@ -1,0 +1,377 @@
+{
+  "institutions": [
+    "University of Rome “La Sapienza”",
+    "University of Padova",
+    "Escuela Técnica Superior de Ingenieros de Telecomunicación, Universidad Politécnica de Madrid"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Andrea Ceschini",
+      "institutions": [
+        "University of Rome “La Sapienza”"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sara Neri",
+      "institutions": [
+        "University of Padova"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Eugenio Gaeta",
+      "institutions": [
+        "Escuela Técnica Superior de Ingenieros de Telecomunicación, Universidad Politécnica de Madrid"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Andrea Facchinetti",
+      "institutions": [
+        "University of Padova"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Giuseppe Fico",
+      "institutions": [
+        "Escuela Técnica Superior de Ingenieros de Telecomunicación, Universidad Politécnica de Madrid"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在参数匹配与单 GPU 预算下，为 HRM、TRM、URM 加入持久中间状态并嵌套共享算子更新，在 ARC-AGI-1 上未带来一致的预测优势，精确求解率仍接近零。",
+  "research_problem": {
+    "text": "递归推理模型通过反复应用学习到的算子来精化持久内部状态。本文考察：在参数数量匹配的前提下，增加一个持久中间状态、并用同一算子把更快状态的重复更新嵌套进中间状态更新，是否能相对各模型族基线提升预测性能。作者指出既有 HRM、TRM、URM 的公开结果同时混杂了网络结构、参数量、梯度传播、停机、稳定化、数据增强与推理流程，难以判断性能差异是否来自递归组织方式本身。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We investigate whether adding a persistent intermediate state that integrates repeated updates of a faster state through the same operator improves predictive performance relative to each model family’s baseline at matched parameter counts."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer",
+      "approach": "在深度上复用循环自注意力转移，并结合自适应停机。",
+      "limitation": "建立了跨计算深度的参数复用，但未考察重复更新如何在嵌套计算尺度上组织。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "The Universal Transformer reuses a recurrent self-attentive transition across depth and combines it with adaptive halting [5]."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models",
+      "approach": "以共享非线性变换的不动点定义输出，是权重绑定的极端形式。",
+      "limitation": "同样只确立参数复用，未涉及嵌套尺度上的更新组织。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Deep Equilibrium Models represent an extreme form of weight tying, defining the output through the fixed point of a shared nonlinear transformation [13]."
+      }
+    },
+    {
+      "work": "Looped Transformers",
+      "approach": "复用同一块以支持迭代计算。",
+      "limitation": "关注参数复用，未把嵌套组织作为变量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2301.13196",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Looped Transformers similarly reuse the same block to support iterative computation [14, 15, 16]."
+      }
+    },
+    {
+      "work": "HRM、TRM、URM 的公开比较",
+      "approach": "三种架构分别报告在结构化推理基准上的强性能。",
+      "limitation": "公开分数反映不同的训练、增强、停机、推理与评测协议，不能把递归组织单独隔离为架构变量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Published scores for HRM, TRM and URM reflect different training, augmentation, halting, inference and evaluation protocols."
+      }
+    },
+    {
+      "work": "ARC Prize Team 对 HRM 的独立分析",
+      "approach": "用同参数量（约 27M）的 Transformer 替换 HRM，保持其余训练流程不变。",
+      "limitation": "该比较参数匹配但未计算匹配（HRM 用了更多计算），且未检验共享递归算子是否受益于嵌套自相似尺度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "The comparison was parameter-matched but not compute-matched, since HRM used more computation."
+      }
+    },
+    {
+      "work": "TRM 的多尺度变体",
+      "approach": "用多个潜特征替代单一潜特征，每个递归更新一次并相互条件化。",
+      "limitation": "在 Sudoku-Extreme 上表现差于双特征设计（77.6% 对 87.4%），且没有更慢状态整合更快状态的重复周期。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.04871",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "TRM also reports a multi-scale variant that replaces its single latent feature with several features, each updated once per recursion and conditioned on all others; on Sudoku-Extreme this variant performed worse than the two-feature design (77.6% versus 87.4%) [9]."
+      }
+    },
+    {
+      "work": "Clockwork RNN 与 Hierarchical Multiscale RNN",
+      "approach": "前者使用预定义更新率的循环模块，后者通过学习不同更新频率的循环层获得时间尺度。",
+      "limitation": "这些工作启发区分更新频率与计算深度，但本文关注的是在固定问题表示上的嵌套内部更新。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Clockwork RNN [18] uses recurrent modules with predefined update rates, while Hierarchical Multiscale RNN [19] learns temporal scales through differently updated recurrent layers."
+      }
+    },
+    {
+      "work": "FractalNet 与 Fractal Generative Models",
+      "approach": "通过递归展开规则构造自相似前馈架构，或递归组合生成模块。",
+      "limitation": "关注架构或生成的自相似性，而本文的干预是持久计算状态上更新的组织方式。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "These studies concern architectural or generative self-similarity; our intervention concerns the organisation of updates over persistent computational states."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time 与 PonderNet",
+      "approach": "学习循环处理何时停止，或学习处理深度的分布。",
+      "limitation": "这些机制调节计算量，可与嵌套尺度上更新组织的研究互补，但不回答组织方式问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Adaptive Computation Time (ACT) [22] learns when recurrent processing should halt, while PonderNet [23] learns a distribution over processing depth."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "操作化定义 Fractal Recursion 的四个架构条件：计算自相似、嵌套、算子共享、状态持久；参数对等作为额外实验约束。作者明确“fractal”只是架构类比，不声称数学自相似或尺度不变性。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Methodology",
+        "quote": "3 Methodology In this study, Fractal Recursion is defined by four architectural conditions: computational self-similarity, nesting, operator sharing and state persistence."
+      }
+    },
+    {
+      "point": "HRM 变体：基线每个 H 周期先做两次 L 更新再更新 H；嵌套变体把下层更新替换为两组 L-L-M 序列（共享下层栈），再由 M 更新 H，使每个 H 周期下层栈应用数从 2 增至 12。C1 与 C2 前向相同，仅可微段不同（C1 微分最后 L、M、H；C2 微分最后嵌套宏更新的全部六次下层应用加 H）。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Methodology",
+        "quote": "Each H cycle therefore contains two lower-stack applications in the baseline and twelve in the variants (Figure 1a)."
+      }
+    },
+    {
+      "point": "TRM 变体：基线执行六次 L 更新后更新 H；变体执行两组 L-L-M 后由 M 更新 H，全部更新共享同一栈，每段共 21 次应用（与基线相同），但移除了 H 对下层更新的参与，并把直接输入注入从每宏周期 6 次减为 4 次。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Methodology",
+        "quote": "Besides adding an intermediate state, the variant removes H from the lower-state updates and reduces direct input injection from six to four applications per macro-cycle."
+      }
+    },
+    {
+      "point": "URM 变体：基线反复更新单一状态 z；变体用两组 L-L-M 序列替代，无 H 状态，两配置每段均为 12 次共享栈应用；预测分别使用 z 与 M。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Methodology",
+        "quote": "Both configurations therefore execute twelve shared-stack applications per segment."
+      }
+    },
+    {
+      "point": "参数对等：HRM 网络参数 27,276,290、TRM 6,829,058、URM 13,663,234，各家族内基线与变体一致；新增 M 状态使用与 L 相同的固定不可训练初始缓冲，不增加可训练参数。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Methodology",
+        "quote": "Initial-state buffers introduce no additional trainable parameters."
+      }
+    },
+    {
+      "point": "评测区分部分 token 正确率、增强序列精确预测与原始查询/任务的精确求解；ARC/pass@k 按任务内查询比例再跨任务等权平均，与完全解出任务比例不同。",
+      "evidence": {
+        "page": 7,
+        "section": "3 Methodology",
+        "quote": "These measures are not interchangeable: a global count of solved queries is not equivalent to the per-task mean used by ARC/pass@k, and neither equals the fraction of entirely solved tasks."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "提供 Fractal Recursion 的操作化定义，将其与“更长的递归”和“独立权重的复制模块”区分开，并明确所检验的嵌套共享算子配置。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "First, it provides an operational definition of Fractal Recursion, distinguishing it from longer recurrence and from replicated modules with independent weights, and specifies the nested shared-operator configurations examined here."
+      }
+    },
+    {
+      "point": "在 HRM、TRM、URM 内部实现参数匹配的基线–变体比较，弥补公开跨模型比较混杂多种架构与训练差异的问题。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Second, it implements parameter-matched baseline–variant comparisons within HRM, TRM and URM, since published comparisons across these models involve multiple architectural and training differences."
+      }
+    },
+    {
+      "point": "文档化更新调度、算子应用次数、梯度传播与残余混杂因素，说明仅参数匹配不足以隔离嵌套效应。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Third, it documents update schedules, operator-application counts, gradient propagation and remaining confounding factors, showing that parameter matching alone does not isolate nesting."
+      }
+    },
+    {
+      "point": "在测试条件下报告无一致预测优势，并给出带明确判据的确认性实验设计（信息性基线、多种子、隔离嵌套的对照、预定义标准）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Fourth, it reports no consistent predictive advantage on ARC-AGI-1 under the tested conditions and outlines a controlled experimental test with explicit criteria for supporting, weakening or leaving the hypothesis unresolved."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "官方代码库 HRM 基线 vs HRM-F C1/C2，ARC-AGI-1，61 epochs，seed 0（C1 仅 seed 0；基线/C2 另有 seed 1）。",
+      "result": "seed 0：基线 token 准确率 60.60%、LM loss 1.447；C1 为 40.70%/1.982；C2 为 60.33%/1.558。seed 1：基线 58.06%/1.583，C2 42.39%/1.933。C2 相对 C1 提升 19.64 个百分点，但 seed 1 未复现。",
+      "evidence": {
+        "page": 8,
+        "section": "4 Results",
+        "quote": "Configuration Seed Training budget Token accuracy (%) LM loss HRM baseline 0 61 epochs 60.60 1.447 HRM-F C1 0 61 epochs 40.70 1.982 HRM-F C2 0 61 epochs 60.33 1.558 HRM baseline 1 61 epochs 58.06 1.583 HRM-F C2 1 61 epochs 42.39 1.933 TRM baseline 0 50,000 optimisation steps 59.86 1.420 TRM-F 0 50,000 optimisation steps 58.59 1.491 URM baseline 0 60 epochs 62.20 1.341 URM-F 0 60 epochs 61.89 1.342 URM baseline 0 120 epochs 62.79 1.295 URM-F 0 120 epochs 62.80 1.286 Table 3: Official-codebase results under the adopted training budgets."
+      }
+    },
+    {
+      "setting": "官方代码库 TRM 基线 vs TRM-F，50,000 优化步，seed 0。",
+      "result": "基线 token 准确率 59.86%、loss 1.420；TRM-F 58.59%、1.491，低 1.27 个百分点。两者 ARC/pass@1 与 @2 均为 0；k=100 与 k=1000 时基线 0.875%，变体 0.125%。",
+      "evidence": {
+        "page": 8,
+        "section": "4 Results",
+        "quote": "Configuration Seed Training budget Token accuracy (%) LM loss HRM baseline 0 61 epochs 60.60 1.447 HRM-F C1 0 61 epochs 40.70 1.982 HRM-F C2 0 61 epochs 60.33 1.558 HRM baseline 1 61 epochs 58.06 1.583 HRM-F C2 1 61 epochs 42.39 1.933 TRM baseline 0 50,000 optimisation steps 59.86 1.420 TRM-F 0 50,000 optimisation steps 58.59 1.491 URM baseline 0 60 epochs 62.20 1.341 URM-F 0 60 epochs 61.89 1.342 URM baseline 0 120 epochs 62.79 1.295 URM-F 0 120 epochs 62.80 1.286 Table 3: Official-codebase results under the adopted training budgets."
+      }
+    },
+    {
+      "setting": "官方代码库 URM 基线 vs URM-F，60 epochs 与 120 epochs（从头训练），seed 0。",
+      "result": "60 epochs：62.20% vs 61.89%，loss 1.341 vs 1.342；URM-F 在 ARC/pass@1 得 0.125% 而基线为 0，但 k=1000 时基线 0.750% 高于变体 0.125%。120 epochs：62.79% vs 62.80%，两者 ARC/pass@1 与 @2 均为 0，k=1000 时基线 1.250% 高于变体 0.625%。",
+      "evidence": {
+        "page": 10,
+        "section": "4 Results",
+        "quote": "At 120 epochs, the accuracy difference was less than 0.01 percentage points in favour of the variant, with LM losses of 1.295 and 1.286, respectively."
+      }
+    },
+    {
+      "setting": "探索性适配实现（rapid HRM 五种子、80 个开发任务；rapid TRM 四种子、400 个评测任务）。",
+      "result": "rapid HRM 单元加权内容准确率 72.79% vs 72.30%，但等任务平均下基线在每个种子都更好，且两者均未精确解出任何开发任务；rapid TRM 77.55% vs 76.26%，基线在每个种子领先，基线在一个种子解出 1/400 任务，变体为 0。",
+      "evidence": {
+        "page": 14,
+        "section": "Appendix A",
+        "quote": "Mean cell-weighted content accuracy was 72.79% for the baseline and 72.30% for the variant."
+      }
+    },
+    {
+      "setting": "探索性 HRM 轨迹审计（seed 0，3,792 条增强序列，16 个 ACT 段）与 URM 干预诊断（输入注入、核心应用次数、中间状态阻尼）。",
+      "result": "C2 未显示更好的精确预测保持（曾精确后丢失：基线 10/29，C2 18/32）；阻尼在训练流水线批次上降低诊断交叉熵，但完整评测 token 准确率 61.26%、loss 1.655，差于原始 URM-F 的 61.89%/1.342。",
+      "evidence": {
+        "page": 15,
+        "section": "Appendix B",
+        "quote": "This diagnostic benefit was not accompanied by higher token accuracy or lower LM loss on the full evaluation set: at 60 epochs, the damped variant achieved 61.26% token accuracy and an LM loss of 1.655, compared with 61.89% and 1.342 for original URM-F."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "主要局限是缺乏有信息量的首候选精确求解表现：官方 HRM 与 TRM 的首候选精确求解为零，URM 结果稀疏且仅单种子，既不能确立等价也不能证明嵌套带来可复现收益。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Discussion",
+        "quote": "The main limitation is the lack of informative first-candidate exact-solving performance."
+      }
+    },
+    {
+      "point": "参数匹配不等于计算匹配：官方嵌套 HRM 每个 H 周期用 12 次下层算子应用（基线 2 次）；TRM 与 URM 虽匹配核心应用次数，但运行时间、内存与总 ACT 计算未对齐。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Discussion",
+        "quote": "Parameter matching did not imply computa- tional matching: official nested HRM used twelve lower-operator applications per H cycle, compared with two in the baseline."
+      }
+    },
+    {
+      "point": "三个变体都改变了状态耦合与直接输入注入，因此无法把观察到的结果单独归因于嵌套。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Discussion",
+        "quote": "All three variants also changed state coupling and direct input injection."
+      }
+    },
+    {
+      "point": "官方比较仅用一到两个种子，快速比较用四到五个可用重复；嵌套 HRM 配置在可用种子间离散度大于基线。",
+      "evidence": {
+        "page": 11,
+        "section": "5 Discussion",
+        "quote": "Official comparisons used one or two seeds, and the rapid comparisons used four or five usable repetitions."
+      }
+    },
+    {
+      "point": "评测仅覆盖 ARC-AGI-1，且评估的是训练时已见演示的任务的留出查询，而非完全未见任务的泛化。",
+      "evidence": {
+        "page": 11,
+        "section": "5 Discussion",
+        "quote": "Evaluation covered only ARC-AGI-1."
+      }
+    },
+    {
+      "point": "开发任务复用、训练流水线诊断以及在诊断样本上选择阻尼系数，限制了探索性证据的独立性。",
+      "evidence": {
+        "page": 11,
+        "section": "5 Discussion",
+        "quote": "Development-task reuse, training-pipeline diagnostics and selection of the damping coefficient on the diagnostic sample limit the independence of the exploratory evidence."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有主比较均为单种子或双种子，且精确求解率接近零，因此无法从本文证据判断嵌套组织在更大训练预算或更多重复下是否有效。",
+    "Wiki 推断：由于变体同时改变了状态耦合与直接输入注入，本文结果不能单独归因于“嵌套”这一架构变量。",
+    "Wiki 推断：评测仅限 ARC-AGI-1 且训练时已见任务演示，结论不能外推到完全未见任务或其他基准。",
+    "Wiki 推断：参数匹配但计算未匹配（尤其 HRM 下层应用数从 2 增至 12），因此不能排除计算量差异对结果的贡献。"
+  ],
+  "concepts": [
+    "Fractal Recursion",
+    "HRM",
+    "TRM",
+    "URM",
+    "ARC-AGI-1",
+    "shared-operator recursion"
+  ],
+  "research_questions": [
+    "在参数匹配下，增加持久中间状态并用同一算子嵌套更快状态的重复更新，能否提升 HRM、TRM、URM 在 ARC-AGI-1 上的预测性能？",
+    "参数匹配是否足以隔离嵌套组织这一架构变量？",
+    "在单 GPU 预算下，嵌套变体与基线在 token 准确率、预测损失与精确求解上的差异如何？"
+  ],
+  "study_questions": [
+    "Fractal Recursion 的四个架构条件分别是什么，为什么作者强调“fractal”只是架构类比？",
+    "HRM-F 的 C1 与 C2 前向计算相同，为什么它们的准确率差异很大？这说明了什么？",
+    "为什么作者认为参数匹配不足以隔离嵌套效应？如果要设计确认性实验，需要哪些对照与预定义判据？"
+  ],
+  "audit_notes": [
+    "修正作者单位映射：原文第 1 页显示 Andrea Ceschini 属 University of Rome “La Sapienza”，Sara Neri 与 Andrea Facchinetti 属 University of Padova，Eugenio Gaeta 与 Giuseppe Fico 属 Universidad Politécnica de Madrid；原卡片将 Sara Neri 与 Eugenio Gaeta 的单位互换，且作者顺序与原文不一致。",
+    "其余事实性内容（研究问题、相关工作、方法、实验数值、优势与局限）均可在所给原文中找到对应证据，未作改动。"
+  ],
+  "audit_issues": []
+}

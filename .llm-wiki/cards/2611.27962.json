@@ -1,0 +1,317 @@
+{
+  "institutions": [
+    "Harvard University",
+    "New York University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Kaden Zheng",
+      "institutions": [
+        "Harvard University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pratyusha Sharma",
+      "institutions": [
+        "New York University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Model Carving 在单次预训练中为每个子层应用学习标量门并施加在线估计的计算压力，使训练损失自行移除子层，从而得到更小、异构且推理更省的标准与循环 Transformer。",
+  "research_problem": {
+    "text": "传统 Transformer 在每一层以固定顺序执行同构的注意力与 MLP 子层，架构在训练前固定；作者认为这种均匀性是约定而非有原则的设计选择，理想情况下训练本身应塑造模型拓扑，使架构与权重在同一次运行中共同学习。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "This uniformity is a convention rather than a principled design choice, and it is likely suboptimal: the best architecture for a given task may be smaller, more efficient, and far from uniform."
+    }
+  },
+  "related_work": [
+    {
+      "work": "神经架构搜索（NAS）",
+      "approach": "早期方法用强化学习控制器或进化循环训练数千候选网络；权重共享方法训练超网并在留出数据上优化单独的架构参数。",
+      "limitation": "架构仍由第二个优化问题（控制器、种群或架构参数）在权重优化之外选择，而非在权重优化之内完成。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Fundamentally, the architecture is still chosen by a second optimization problem– over a controller, a population, or architecture parameters– run alongside, rather than within, the optimization of the model’s weights."
+      }
+    },
+    {
+      "work": "剪枝与蒸馏（Sheared-LLaMA、Minitron、ShortGPT 等）",
+      "approach": "从已训练的大模型出发，用重要性启发式、L0 正则或块影响度移除层/宽度，再继续预训练或蒸馏。",
+      "limitation": "多数剪枝方法从已训练的大模型导出掩码，且结构化剪枝的收益主要来自剪枝后的架构而非继承的权重，因此应在训练中直接寻找该架构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 16,
+        "section": "6 Related work",
+        "quote": "However, most methods for pruning derive the mask from a larger model that has already been trained."
+      }
+    },
+    {
+      "work": "自适应计算（halting、MoE、early-exit、routing）",
+      "approach": "在推理时按 token 决定运行多少网络，通过停止规则、专家混合、早退或路由器跳过块。",
+      "limitation": "这些方法保留每个参数并在解码时运行路由器或停止规则，而 carved 模型是单一静态图且不为被移除的注意力子层存储 KV 缓存。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 16,
+        "section": "6 Related work",
+        "quote": "However, these methods keep each parameter and run a router or halting rule while decoding, whereas a carved model is a single static graph and stores no key–value cache for removed attention sublayers."
+      }
+    },
+    {
+      "work": "门控与跨深度连接（Highway、ReZero、DenseNet、DenseFormer、hyper-connections）",
+      "approach": "用学习门控缩放残差分支写入，或让每层学习从更早层读取多少。",
+      "limitation": "本文沿用其标量门与 DenseFormer 式学习连接，但额外加入计算压力与训练中动态移除子层，这是与这些方法的主要区别。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 16,
+        "section": "6 Related work",
+        "quote": "Model Carving uses both ideas, with a scalar gate on each sublayer and DenseFormer-style learned connections."
+      }
+    },
+    {
+      "work": "缩放律与计算最优训练",
+      "approach": "在训练前根据多次运行拟合的损失曲线为给定预算选择模型规模。",
+      "limitation": "质量与计算的权衡在训练运行之外设定（惩罚系数、目标规模、路由容量或缩放律拟合），而本文把该权衡放入训练内部并下放到每个子层。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 16,
+        "section": "6 Related work",
+        "quote": "More broadly, the methods above set the trade-off between quality and compute outside the run that trains the model, through a penalty coefficient, a target size, a routing capacity, or a scaling-law fit."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "过参数化与门控：从包含全部子层的过参数化 Transformer 开始，每个子层应用 u 的输出按学习标量门 g_u≥0 缩放后写入残差流，门初始化为 0.1；循环 Transformer 的每个循环各有自己的门与学习连接。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Overparameterizing and gating a Transformer",
+        "quote": "We initialize each gate at 0.1 (Appendix B.1)."
+      }
+    },
+    {
+      "point": "学习连接：每层可通过学习系数 c_kj 读取更早层的输出，系数与权重共同训练且不承受压力，并受 ∥c_k∥1≤1 约束。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Overparameterizing and gating a Transformer",
+        "quote": "(2) hk ←hk + rms(hk) j The coefficients ckj train with the weights and carry no pressure of their own, so each connection grows or shrinks as the loss requires."
+      }
+    },
+    {
+      "point": "训练目标与压力：损失为下一 token 损失加上每个仍在图中子层的压力 π_u，压力估计若移除该子层所节省计算换成额外 token 能买到的损失下降。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 The training objective and the value of compute",
+        "quote": "At update t, the weights θ, the connection coefficients c and the gates g train on the loss X πu(t) 1[gu > 0], (3) Lt = L(θ, c, g; Bt) + u where L is the next-token loss on the batch Bt, and every sublayer that stays in the graph carries a pressure πu: an estimate of the loss those additional tokens would buy if that sublayer was removed."
+      }
+    },
+    {
+      "point": "在线估计学习率：用参数快照在同一批次上二次前向得到有限差分学习率 r_t，再用幂律拟合外推到训练结束的 v(T)，据此计算压力 π_u(t)。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 Reading the rate of learning",
+        "quote": "Model Carving estimates it in two steps: it reads the current rate of learning (the slope of the learning curve) by evaluating the same batch twice, and it forecasts that rate to the end of the run with a power law."
+      }
+    },
+    {
+      "point": "对数惩罚与门更新：用对数惩罚 P(g_u)=π_u/ln20·ln g_u 平滑替代离散计数，门在 Adam 步后减去惩罚梯度并裁剪到零；门到零后每 300 更新编译去掉这些子层的新图，400 更新后切换。",
+      "evidence": {
+        "page": 5,
+        "section": "2.4 Applying the pressure to the gates",
+        "quote": "Therefore, we replace each count πu 1[gu > 0] by the logarithmic penalty P(gu) = πu ln 20 ln gu, which is the smooth replacement for a count of nonzero entries in Candès et al."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "同等训练计算下 carved 模型验证损失低于全深度模型，相当于全深度模型需要最多 1.7 倍计算才能达到的损失。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "At equal training compute, carved models reach a lower validation loss than dense models trained with up to 1.7 times more compute."
+      }
+    },
+    {
+      "point": "carved 模型在推理时每 token 少 8–34% FLOPs，解码最多快 1.61 倍，且 KV 缓存减少 5–31%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.2 Carved models decode faster",
+        "quote": "4.2 Carved models decode faster Carved models decode up to 1.45 times faster at equal batch size and up to 1.61 times faster at each model’s largest batch."
+      }
+    },
+    {
+      "point": "在同等训练计算下优于从全深度模型剪枝（Sheared-LLaMA、Minitron、ShortGPT 风格）与蒸馏得到的同规模模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Carved models outperform pruned models and distilled models",
+        "quote": "At equal training compute, Model Carving outperforms distillation from the full-depth model."
+      }
+    },
+    {
+      "point": "优势随规模增长：循环族计算乘数 k 从 140M 的 1.33 增至 1.3B 的 1.71，计算最优乘数 k* 随预算增大。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "4.4 Model Carving’s advantage grows with scale",
+        "quote": "In the looped family, the compute multiplier k of Table 1 also grows with size, from 1.33 at 140M to 1.71 at 1.3B, so Model Carving’s gains scale with compute."
+      }
+    },
+    {
+      "point": "在符号任务上移除任务不需要的计算，例如模加法只保留 24 个子层应用中的 2 个注意力子层并达到约 99% 测试准确率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "4.5 Model Carving removes computation a task does not need",
+        "quote": "On modular addition, the carved model keeps only 2 of its 24 sublayer applications, both of them attention (an attention-only Transformer!)."
+      }
+    },
+    {
+      "point": "作者声称 carved 模型是单一静态图，推理无需路由或掩码，可在任何标准内核上运行。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 16,
+        "section": "6 Related work",
+        "quote": "However, these methods keep each parameter and run a router or halting rule while decoding, whereas a carved model is a single static graph and stores no key–value cache for removed attention sublayers."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "标准 Transformer 140M–2.7B 与四循环循环 Transformer 140M–1.3B，在 FineWeb-Edu 上预训练，与同训练 FLOPs 的全深度基线和匹配推理 FLOPs 的浅层基线比较。",
+      "result": "所有 carved 模型验证 bpb 低于全深度模型，标准族参数为全深度的 66%–86%，循环族推理 FLOPs 最多少 26%；1.3B 循环模型移除 45/192 个子层应用，bpb 0.683 对 0.704。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 1",
+        "quote": "Equal-token CORE-22 k (M) per token (B) FLOPs GFLOPs/token bpb bpb Looped Transformer 140M full-depth 151 128 / 128 7.6 3.14 × 1019 1.18 0.899 0.983 18.9 shallower (15) 144 120 / 128 8.0 3.14 × 1019 1.11 0.900 18.9 distilled 144 120 / 128 8.0 3.14 × 1019 1.11 0.915 17.9 carved 151 117 / 128 7.9 3.13 × 1019 1.09 0.883 0.958 19.9 1.33 change 1.00× 0.91× 1.04× 1.000× 0.92× −0.015 −0.025 +1.1 370M full-depth 375 160 / 160 18.8 1.92 × 1020 3.04 0.808 0.888 25.7 shallower (15) 296 120 / 160 24.7 1.92 × 1020 2.31 0.816 24.6 distilled 296 120 / 160 24.7 1.92 × 1020 2.31 0.828 23.8 carved 375 124 / 160"
+      }
+    },
+    {
+      "setting": "标准 1.3B 上与 Sheared-LLaMA、Minitron、ShortGPT 风格剪枝后重训比较，以及各规模上与同规模全深度模型蒸馏到浅层形状的学生比较。",
+      "result": "carved 模型在验证 bpb 与 CORE-22 上均优于三种剪枝基线和所有蒸馏学生。",
+      "evidence": {
+        "page": 36,
+        "section": "Table 12",
+        "quote": "bpb CORE-22 Model Carving −model Model Carving 1.00 0.727 31.2 Sheared-LLaMA-style, continued pretraining 1.00 0.742 27.6 +3.7 [+2.5, +4.8] Minitron-style, distillation and cross-entropy 1.00 0.761 28.1 +3.1 [+2.0, +4.2] ShortGPT-style, continued pretraining 1.00 0.745 27.9 +3.4 [+2.3, +4.5] Minitron-style, final full-depth save, distillation only 1.21 0.747 29.3 +1.9 [+0.8, +3.1] Table 13: Students distilled from the full-depth model of the same size into the shallower-depth shape, against the carved model."
+      }
+    },
+    {
+      "setting": "五个训练预算 1.2×10^19 至 1.2×10^20 FLOPs 的缩放分析，按 Hoffmann 等的方法拟合计算最优点。",
+      "result": "每个预算下 carved 计算最优损失低于全深度，循环族 k* 为 1.16–1.32，标准族为 1.10–1.25，且随预算增大。",
+      "evidence": {
+        "page": 11,
+        "section": "4.4 Model Carving’s advantage grows with scale",
+        "quote": "The gap grows with compute in both families, as the full-depth compute-optimal model needs k∗= 1.16 to 1.32 times the compute to reach the carved compute-optimal loss in looped Transformers, and 1.10 to 1.25 times in standard Transformers – increasing with the budget (Appendix H)."
+      }
+    },
+    {
+      "setting": "生成任务 GSM8K、MATH-500、TriviaQA、SQuAD、LAMBADA 上以 pass@k 比较标准 2.7B 全深度与 carved，分等样本数与等推理预算两种设置。",
+      "result": "等推理预算下 carved 模型可多采样约 1.5 倍，在全部五个任务上解决更多问题，最多多 37%。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 2",
+        "quote": "Therefore, it solves up to 37% more problems on all five tasks at equal-inference (Table 2)."
+      }
+    },
+    {
+      "setting": "三任务符号任务（模 113 加法、ListOps、S5 组合）上训练三层四循环循环 Transformer，每任务三个种子。",
+      "result": "模加法保留 2/24 子层应用且测试准确率约 99%；ListOps 移除 17–20/24；S5 组合三个种子均移除 13/24 并保持训练长度上的准确率。",
+      "evidence": {
+        "page": 11,
+        "section": "4.5 Model Carving removes computation a task does not need",
+        "quote": "On ListOps, Model Carving removes 17 to 20 of the 24 sublayers across three seeds."
+      }
+    },
+    {
+      "setting": "对标准 1.3B、2.7B 与循环 1.3B 做一 epoch 指令微调（默认与更温和两种配方），并做 GPTQ 量化鲁棒性测试。",
+      "result": "默认配方下 carved 模型在 13 个稳定 CORE 任务与等推理预算的聊天 pass@k 上保持领先；量化到 4 位（标准 2.7B 除外）和循环族 3 位时领先仍稳健。",
+      "evidence": {
+        "page": 14,
+        "section": "5.4 Model Carving’s chat lead persists through instruction tuning, and its loss lead through quantization",
+        "quote": "Model Carving’s lead is robust to weight quantization down to 4 bits (except standard 2.7B), and down to 3 bits in the looped family (Appendix D)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验最大规模为标准 2.7B 与循环 1.3B，更大规模、更长训练和不同数据留待后续验证。",
+      "evidence": {
+        "page": 17,
+        "section": "8 Limitations and future work",
+        "quote": "In this study, we explore the largest scales of 2.7B parameters on standard Transformers and 1.3B parameters on looped Transformers."
+      }
+    },
+    {
+      "point": "压力预测假设固定学习率，在冷却阶段直接关闭压力，导致 carved 模型从冷却中获得的收益比稠密模型少 10%–16%。",
+      "evidence": {
+        "page": 17,
+        "section": "8 Limitations and future work",
+        "quote": "As a result, Model Carving gains 10% to 16% less from the cooldown than dense models do (see Section 5.5), given that the pruning pressure does not account for the cooldown yet."
+      }
+    },
+    {
+      "point": "大部分剪枝发生在训练前 20%，依赖门初始化与 ln20 等先验超参数，且被移除的子层不会重新插入。",
+      "evidence": {
+        "page": 17,
+        "section": "8 Limitations and future work",
+        "quote": "Most of the pruning happens in the first 20% of the training, which indeed relies on the prior."
+      }
+    },
+    {
+      "point": "当前只剪除整个注意力与 MLP 应用，未探索注意力头、MLP 维度、层类型，也未把设备延迟或内存纳入压力。",
+      "evidence": {
+        "page": 17,
+        "section": "8 Limitations and future work",
+        "quote": "Model Carving currently prunes entire attention and MLP applica- tions."
+      }
+    },
+    {
+      "point": "carved 模型是静态结构，无法按 token 自适应分配更多计算；所有实验均从随机初始化从头训练，未涉及预训练模型。",
+      "evidence": {
+        "page": 18,
+        "section": "8 Limitations and future work",
+        "quote": "Model Carving arrives at a static structure and is not able to adaptively allocate more compute to harder tokens."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖语言建模与符号任务，未报告视觉、语音或多模态任务上的表现。",
+    "Wiki 推断：剪枝与蒸馏对比主要在标准 1.3B 上进行，其他规模仅与蒸馏学生比较，剪枝对比的规模覆盖有限。",
+    "Wiki 推断：所有结果来自 FineWeb-Edu 上的从头预训练，未验证在其他数据分布或预训练模型上的适用性。"
+  ],
+  "concepts": [
+    "Model Carving",
+    "learned scalar gate",
+    "looped Transformer",
+    "online pressure estimation",
+    "structured sublayer removal",
+    "compute-optimal scaling"
+  ],
+  "research_questions": [
+    "能否在单次训练中让训练损失自行移除 Transformer 子层，同时学习权重与拓扑？",
+    "carved 模型在同等训练计算与推理成本下是否优于全深度、浅层、剪枝与蒸馏模型？",
+    "carved 模型学到的拓扑是否随规模增长带来更大收益，并在下游任务与量化后保持？"
+  ],
+  "study_questions": [
+    "Model Carving 中每个子层的标量门如何与残差流归一化配合，使门为零即等价于移除该子层？",
+    "压力 π_u(t) 如何由学习率外推 v(T) 与剩余 token 比例 ρ_t 构造，为什么它随训练进程自然衰减？",
+    "为什么 carved 模型在冷却阶段收益更小，这对理解其领先来源意味着什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Kaden Zheng→Harvard University，Pratyusha Sharma→New York University），无需修改。",
+    "其余事实性内容（方法、实验数字、优势、局限、相关工作评价）均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

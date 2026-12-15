@@ -1,0 +1,329 @@
+{
+  "institutions": [
+    "MBZUAI",
+    "University of Florida",
+    "Stanford University",
+    "University of Illinois Urbana-Champaign",
+    "GenBio AI",
+    "University of Cambridge"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jiahao Zhang",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shiyu Jiang",
+      "institutions": [
+        "University of Florida"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinyue Xu",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiayuan Ding",
+      "institutions": [
+        "Stanford University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Wang",
+      "institutions": [
+        "University of Illinois Urbana-Champaign"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mohsen Guizani",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fakhreddine Karray",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Le Song",
+      "institutions": [
+        "MBZUAI",
+        "GenBio AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chenglong Li",
+      "institutions": [
+        "University of Florida"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Adrian Weller",
+      "institutions": [
+        "University of Cambridge"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yanjun Li",
+      "institutions": [
+        "University of Florida"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lijie Hu",
+      "institutions": [
+        "MBZUAI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RiboLoop 通过重复应用共享 Transformer 层，在不增加参数的情况下提升计算深度，在零样本 RNA 突变效应预测中以约 1/260 的参数超越 Evo 2 (40B)，并借助稀疏自编码器与跨循环追踪揭示功能信息早出现、结构信息逐步精化的计算轨迹。",
+  "research_problem": {
+    "text": "RNA 语言模型能从无标注序列学习结构、相互作用与功能，但这些生物信息在计算过程中如何涌现仍不清楚；同时多数现有 RNA 基础模型堆叠独立参数块，把深度与模型规模耦合。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, how these different types of biological information emerge during computation remains unclear."
+    }
+  },
+  "related_work": [
+    {
+      "work": "现有 RNA 基础模型（如 RNA-FM、ERNIE-RNA、RiNALMo、GB.RNA、HydraRNA、RIBOSPAN、RNAErnie、structRFM）",
+      "approach": "堆叠独立参数化的 Transformer 块，在数百万 RNA 序列上预训练以支持结构、相互作用与功能预测。",
+      "limitation": "把更大深度与更大模型规模耦合，参数效率低，且难以追踪同一计算组件在连续计算步骤中的贡献。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "1. Introduction",
+        "quote": "Most existing RNA foundation models stack independently parameterized Transformer blocks, coupling greater depth to larger model size."
+      }
+    },
+    {
+      "work": "Evo 2 (7B/40B) 与 EVA-1.4B-CLM",
+      "approach": "自回归生成式序列模型，用于零样本变异效应打分。",
+      "limitation": "在 31 个非编码 RNA 检测中平均 |ρ| 仅 0.189/0.192，且 40B 模型参数约为 RiboLoop-Beta 的 260 倍、吞吐仅 4.8 RNAs/s。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "2.1",
+        "quote": "Evo 2 (7B) and Evo 2 (40B) achieved mean correlations of 0.189 and 0.192 at 23 and 4.8 RNAs per second, respectively, with the 40B model having approximately 260 times as many parameters as RiboLoop-Beta."
+      }
+    },
+    {
+      "work": "参数共享与循环 Transformer（ALBERT、Universal Transformers、recurrent-depth 模型）",
+      "approach": "跨块共享参数或循环应用同一块，使表示在重复计算中精化而不增加参数，并可超出训练时的迭代次数。",
+      "limitation": "原文未明确说明这些方法在 RNA 领域的不足；本文将其作为可借鉴的迭代计算框架。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.11942",
+      "evidence": {
+        "page": 3,
+        "section": "1. Introduction",
+        "quote": "Sharing parameters across blocks[19] or applying a block recurrently[20, 21] allows representations to be refined through repeated computation without adding parameters."
+      }
+    },
+    {
+      "work": "稀疏自编码器可解释性研究（SAE 在蛋白/DNA/RNA 表示上的应用）",
+      "approach": "用稀疏自编码器分解表示，识别与已知生物概念相关的特征。",
+      "limitation": "已有工作多停留在静态表示层面，未追踪这些特征在计算过程中何时、如何形成。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "1. Introduction",
+        "quote": "Can we trace how a model develops and refines its representations of these biological features during computation?"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "RiboLoop-Alpha：单个共享 Transformer 块循环 K 次（默认 K=12，95.3M 参数），用基于循环区间正弦嵌入的学习门控按循环位置缩放更新与状态，使同一权重可适配不同 K。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1",
+        "quote": "RiboLoop-Alpha applies a single shared Transformer block K times. Learned gates scale the updates and the resulting representation according to each loop’s relative position"
+      }
+    },
+    {
+      "point": "RiboLoop-Beta：Prelude 输入块 + 六块 Core 重复 5 次 + Coda 输出块，共 8 个不同块（156.8M 参数），一次前向共 32 次块应用。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1",
+        "quote": "RiboLoop-Beta processes each RNA sequence through an input block (Prelude), followed by five passes through the same group of six Transformer blocks (Core) and a final output block (Coda)."
+      }
+    },
+    {
+      "point": "在 47.65M 条非编码 RNA 序列（32.11B 核苷酸）上以掩码核苷酸预测从零预训练，无结构或功能监督；下游分析中编码器全部冻结，仅训练小型任务头。",
+      "evidence": {
+        "page": 4,
+        "section": "1. Introduction",
+        "quote": "We pretrained both models on 47.65 million non-coding RNA sequences comprising 32.11 billion nucleotides from public databases[3, 22, 23], using masked nucleotide prediction without structural or functional supervision."
+      }
+    },
+    {
+      "point": "用稀疏自编码器把每个核苷酸嵌入分解为少量激活特征（数万特征中仅 64 个激活），并与 72 个二元生物概念标注比对。",
+      "evidence": {
+        "page": 11,
+        "section": "2.4",
+        "quote": "We used sparse autoencoders (SAEs)[15] to decompose each nucleotide embedding into a sparse combination of learned features, with only 64 of tens of thousands of features active at each nucleotide (Fig."
+      }
+    },
+    {
+      "point": "跨循环追踪：因权重共享可跟踪同一注意力头在各循环中的行为，并通过消融其输出检验其对配对相关特征的贡献。",
+      "evidence": {
+        "page": 15,
+        "section": "2.5",
+        "quote": "To test whether these attention heads contribute to the formation of pairing-related features, we replaced their outputs with their mean values across loops, additionally ablating the pairing-related Coda head in RiboLoop-Beta (Methods)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "参数效率：RiboLoop-Beta 以约 1/260 的参数在零样本突变效应预测中超越 Evo 2 (40B)，且吞吐更高（117 vs 4.8 RNAs/s）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "2.1",
+        "quote": "RiboLoop-Beta outperformed every larger model on both measures."
+      }
+    },
+    {
+      "point": "冻结表示的可迁移性：在 11 项监督比较中至少一个 RiboLoop 变体排名第一的有 9 项，且两者在 10 项中进入前三。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "2.2",
+        "quote": "One of the two RiboLoop models ranked first in nine of the eleven comparisons."
+      }
+    },
+    {
+      "point": "可解释性：单个 SAE 特征可对应 RNA 类别、密码子位置、剪接位点、碱基配对伙伴身份等生物概念。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "2.4",
+        "quote": "Individual features marked gene elements at nucleotide resolution and distinguished RNA classes (Fig."
+      }
+    },
+    {
+      "point": "计算轨迹可追踪：功能信息在前几个循环即可读出，结构信息随循环逐步精化，复用注意力头的碱基配对精度从 0.01 升至 0.60。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "2.5",
+        "quote": "On 1,304 bpRNA test sequences, its mean base-pair precision rose from 0.01 after the first loop to 0.60 by the sixth, whereas no other head exceeded 0.02 (Fig."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "RNAGym 31 个非编码 RNA 检测的零样本变异效应预测，对比 13 个模型（含 Evo 2 7B/40B、EVA-1.4B-CLM 及 8 个基准模型）。",
+      "result": "RiboLoop-Alpha/Beta 平均 |ρ| 为 0.255/0.273，居前二；Beta 在 8/31 检测中排名第一，均值显著高于全部 11 个外部模型（Holm 校正 P<0.01）。",
+      "evidence": {
+        "page": 6,
+        "section": "2.1",
+        "quote": "RiboLoop-Alpha and RiboLoop-Beta achieved the two highest mean correlations (0.255 and 0.273, respectively) and processed 120 and 117 RNAs per second, respectively, on a single H200 GPU at batch size 16."
+      }
+    },
+    {
+      "setting": "RNA-Scope 监督任务（冻结嵌入 + 相同小型预测头，5 个种子）：ncRNA 分类、剪接事件、miRNA 定位、多聚腺苷酸化信号、22 个 RNA-蛋白结合数据集。",
+      "result": "ncRNA 分类准确率 0.991（ERNIE-RNA 0.985）；剪接事件在人类/拟南芥/水稻均最高；22 个结合数据集平均 macro F1 0.748/0.752（HydraRNA 0.729）。",
+      "evidence": {
+        "page": 8,
+        "section": "2.2",
+        "quote": "Across these datasets, RiboLoop-Alpha and RiboLoop-Beta achieved the two highest mean macro F1 scores (0.748 ± 0.001 and 0.752 ± 0.001, respectively), compared with 0.729 ± 0.001 for HydraRNA, the strongest benchmark model (Fig."
+      }
+    },
+    {
+      "setting": "Zablocki 等二级结构基准四个标准测试集及四级划分（clan/motif 级）。",
+      "result": "Alpha 在 ArchiveII（0.974）与 bpRNA（0.777）第一，Beta 在 PDB-RNA（0.451）第一、bpRNA-new 第二；motif 级 Beta 最高（0.612）。",
+      "evidence": {
+        "page": 8,
+        "section": "2.2",
+        "quote": "RiboLoop-Alpha ranked first on ArchiveII[36] (0.974 ± 0.002) and bpRNA[37] (0.777 ± 0.016), and RiboLoop-Beta ranked first on PDB-RNA (0.451 ± 0.017) and second on bpRNA-new (0.623 ± 0.022) (Fig."
+      }
+    },
+    {
+      "setting": "RNA-配体结合位点（HARIBOSS 435 对，序列+配体划分）、RNAcompete 结合偏好（420 实验）、RNA 结合界面（3,187 条序列，四类伙伴）。",
+      "result": "配体任务 Beta/Alpha 平均 AUROC 0.741/0.724（最佳基准 0.694）；界面任务 Alpha 随机/序列划分 AUROC 0.767/0.669 均最高；结合偏好 Alpha 平均 Pearson 0.617。",
+      "evidence": {
+        "page": 9,
+        "section": "2.3",
+        "quote": "On this sequence + ligand split, RiboLoop-Beta and RiboLoop-Alpha achieved mean per-pair AUROCs of 0.741 ± 0.018 and 0.724 ± 0.019 (mean ± s.d.), respectively."
+      }
+    },
+    {
+      "setting": "SAE 特征与 72 个二元概念（37 结构、7 相互作用、28 功能）比对。",
+      "result": "单个特征可标记密码子位置（AUPRC 0.81–0.82）、终止密码子（0.78）、5′ 剪接位点（0.92）；功能概念比结构/相互作用概念更常被单个特征捕获。",
+      "evidence": {
+        "page": 11,
+        "section": "2.4",
+        "quote": "Overall, we found that individual features captured functional properties more frequently than structural or interaction properties across the 72 annotations examined (Fig."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "迭代表示是否捕捉 RNA 构象异质性、可解释特征能否用于改进治疗设计，仍是待研究问题。",
+      "evidence": {
+        "page": 19,
+        "section": "3. Discussion",
+        "quote": "Whether such iterative representations capture the conformational heterogeneity of RNA, and whether their interpretable features can be exploited to improve therapeutic design, remain important questions for future investigation."
+      }
+    },
+    {
+      "point": "消融 RiboLoop-Alpha head 9 后的变化可能部分反映 SAE 重建保真度下降。",
+      "evidence": {
+        "page": 34,
+        "section": "6.8",
+        "quote": "Changes following ablation of RiboLoop-Alpha head 9 may therefore partly reflect reduced SAE reconstruction fidelity."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有下游评估均基于冻结编码器加小型任务头，未报告端到端微调 RiboLoop 后的性能。",
+    "Wiki 推断：预训练语料为非编码 RNA，但 SAE 分析显示模型仍学到密码子、阅读框等编码相关特征，说明预训练数据覆盖范围与评估概念存在一定错配。",
+    "Wiki 推断：RNA-蛋白结合偏好任务中蛋白不是输入，同一组 420 个实验同时用于训练与测试，泛化到未见蛋白的能力未被评估。"
+  ],
+  "concepts": [
+    "looped Transformer",
+    "RNA foundation model",
+    "parameter sharing",
+    "sparse autoencoder",
+    "zero-shot mutation effect prediction",
+    "iterative refinement"
+  ],
+  "research_questions": [
+    "能否通过重复应用共享 Transformer 层，在不增加参数的情况下获得更强的 RNA 表示？",
+    "RNA 功能、结构与相互作用信息在迭代计算的不同阶段如何涌现？",
+    "RiboLoop 的表示是否可被稀疏自编码器分解为可解释的生物特征？"
+  ],
+  "study_questions": [
+    "RiboLoop-Alpha 与 RiboLoop-Beta 在架构和参数效率上有何区别？",
+    "为什么功能信息比结构信息更早被读出？这与 RNA 生物学的哪些特点一致？",
+    "稀疏自编码器如何帮助定位与碱基配对伙伴身份相关的特征，消融实验说明了什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第 1 页脚注一致，无需修正。",
+    "其余事实性内容（参数规模、实验数值、证据引用）均可在原文对应页码找到支持，未发现需删除或改写的无依据事实。"
+  ],
+  "audit_issues": []
+}

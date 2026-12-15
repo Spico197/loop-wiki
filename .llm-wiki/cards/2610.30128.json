@@ -1,0 +1,282 @@
+{
+  "institutions": [
+    "Gaoling School of Artificial Intelligence, Renmin University of China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhanshuo Cao",
+      "institutions": [
+        "Gaoling School of Artificial Intelligence, Renmin University of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiakai Tang",
+      "institutions": [
+        "Gaoling School of Artificial Intelligence, Renmin University of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuqi Zhou",
+      "institutions": [
+        "Gaoling School of Artificial Intelligence, Renmin University of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sunhao Dai",
+      "institutions": [
+        "Gaoling School of Artificial Intelligence, Renmin University of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jun Xu",
+      "institutions": [
+        "Gaoling School of Artificial Intelligence, Renmin University of China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopRec 用单个权重共享块递归处理序列，并在每个递归边界用轻量门控为每个历史物品独立决定停止或继续，从而把固定深度计算变为物品级自适应深度，在三个 Amazon 数据集和四种骨干上均优于固定深度基线。",
+  "research_problem": {
+    "text": "现有序列推荐模型对用户历史中的每个物品分配相同的固定计算深度，但同一序列内物品的计算需求差异很大：多数物品浅层即收敛，少数关键物品需要全深度；固定分配在绝大多数序列上并非最优，既浪费容量又牺牲推荐质量。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Think Harder Where It Matters: Item-Level Adaptive Recursion for Sequential Recommendation Zhanshuo Cao∗ Jiakai Tang∗ Gaoling School of Artificial Intelligence, Renmin University of Gaoling School of Artificial Intelligence, Renmin University of Yuqi Zhou Gaoling School of Artificial Intelligence, Renmin University of China Beijing, China caozhanshuo@ruc.edu.cn China Beijing, China tangjiakai5704@ruc.edu.cn China Beijing, China yuqizhou@ruc.edu.cn Jun Xu† Sunhao Dai Gaoling School of Artificial Intelligence, Renmin University of Gaoling School of Artificial Intelligence, Renmin University of C"
+    }
+  },
+  "related_work": [
+    {
+      "work": "固定深度序列推荐骨干（SASRec、BSARec、NextItNet、LRURec 等）",
+      "approach": "通过堆叠固定层数的编码器处理整个交互历史，再对候选物品打分。",
+      "limitation": "一旦架构确定，每个历史位置都接受相同的深度预算，无法区分不同物品的计算需求。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "5 Related Work",
+        "quote": "These methods focus on how to build stronger sequence encoders under a fixed computation pattern : once the architecture is chosen, each history position is processed by the same depth budget before scoring the next item."
+      }
+    },
+    {
+      "work": "序列级循环（Seq-level Loop）",
+      "approach": "复用 L 层 SASRec 块对整个序列做 R 次完整前向，无路由器或物品级早退。",
+      "limitation": "在 Patio 上相对 Vanilla 无提升，且整体低于 LoopRec。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "4.4.1 Ablation Studies",
+        "quote": "Table 5 shows that Seq-level Loop improves both MRR@20 and NDCG@20 over Vanilla on Soft- ware and Office, but yields no improvement on Patio."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions (MoR)",
+      "approach": "结合共享递归与 token 级自适应计算；token-choice 路由器预先分配总递归深度，expert-choice 路由器在每步按容量选择继续的 token。",
+      "limitation": "LoopRec 采用基于当前上下文状态与递归索引的共享二元停止门，可在各递归间更新决策，无需每步 top-k 选择。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 9,
+        "section": "5 Related Work",
+        "quote": "LoopRec uses a shared binary stopping gate conditioned on each item’s current contextualized state and recursion index, allowing decisions to be updated across recursions without per-step top-𝑘se- lection."
+      }
+    },
+    {
+      "work": "Universal Transformer / Adaptive Computation Time",
+      "approach": "共享循环变换结合自注意力，并支持逐位置自适应停止。",
+      "limitation": "原文未明确说明其不足；本文将其作为循环与自适应深度 Transformer 的背景工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 8,
+        "section": "5 Related Work",
+        "quote": "The Universal Transformer combines shared recurrent transformations with self-attention and supports adap- tive per-position halting [2], building on adaptive computation time [7]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将骨干块 B(·) 作为可复用计算单元在递归间共享，配置记为 LxRy（每轮 x 层共享块、最多 y 轮）。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 LoopRec Architecture",
+        "quote": "3.1 Task Formulation To realize this adaptive-depth mechanism within a single model, LoopRec treats the backbone block as a reusable computation unit and shares it across recursions."
+      }
+    },
+    {
+      "point": "初始上下文编码：先对完整序列做一次共享浅层前向 H(1)=B(X)，为后续逐物品路由提供共同上下文状态。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 LoopRec Architecture",
+        "quote": "This initial pass provides the com- mon contextualized states on which subsequent routing decisions for individual history items are based."
+      }
+    },
+    {
+      "point": "深度路由递归：在每个递归边界，路由器计算 s_i^(r)=g(h_i^(r)+ρ_r)，退出概率 q=1-σ(s)，q≥0.5 则停止，否则继续；仅对继续的位置重应用共享块，继续集合逐轮收缩。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 LoopRec Architecture",
+        "quote": "A position stops at boundary 𝑟if 𝑞(𝑟) 𝑖,exit ≥0.5. Otherwise, it is sent to the next recursion."
+      }
+    },
+    {
+      "point": "深度特定读出：最终表示为 z̄_i = x_i + ω_i h_i^(d_i)，ω_i 为深度相关读出权重，保留到输入 token 的残差连接，并使路由器概率可微。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 LoopRec Architecture",
+        "quote": "Although the forward pass selects a hard depth 𝑑𝑖for each position, the readout weight 𝜔𝑖main- tains differentiability with respect to the router probabilities to enable gradient-based training."
+      }
+    },
+    {
+      "point": "训练目标：L = L_rec + λ_bal L_bal + λ_z L_z，其中 L_bal 为负载均衡正则防止深度坍缩，L_z 为路由器 z-loss 防止门控过早饱和。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Training Objective",
+        "quote": "L = Lrec + 𝜆balLbal + 𝜆𝑧L𝑧, (4)"
+      }
+    },
+    {
+      "point": "路由预热：前 W_router 个 epoch 强制所有有效位置走最大递归深度，绕过路由决策并禁用路由器正则，之后启用完整目标。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Training Objective",
+        "quote": "For the first 𝑊router epochs, all valid positions are forced to the maximum recursion depth, routing decisions are bypassed, and the router-side regularizers are disabled."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在全部 48 个骨干–数据集–指标比较中均取得正提升，其中 44 个统计显著，相对增益 0.69%–49.07%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Main Results",
+        "quote": "In all 48 backbone–dataset–metric comparisons, LoopRec yields posi- tive improvements, and 44 of them are statistically significant."
+      }
+    },
+    {
+      "point": "增益可迁移到注意力、频率感知注意力、因果卷积和线性循环四类骨干。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Main Results",
+        "quote": "Together, these results support the applicability of item-level adaptive re- cursion across backbone families, whether they use self-attention, linear recurrence, or causal convolution to integrate sequence con- text when predicting the next item."
+      }
+    },
+    {
+      "point": "学到的路由具有可解释性：更近的交互和更低频的物品获得更深计算，与饱和深度探针揭示的需求一致。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3.3 Alignment with Saturation Depth",
+        "quote": "Taken together, the router allocates more computation to recent and rare items, and the same groups also show larger sat- uration depths under the fixed-depth reference."
+      }
+    },
+    {
+      "point": "在三个测量配置中把选定计算量降至固定深度参考的 0.407–0.755 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.4.2 Computation and Latency",
+        "quote": "Across the three measured set- tings, LoopRec reduces selected compute to 0.407–0.755× the fixed- depth reference, while encoder latency spans 0.869–0.995×."
+      }
+    },
+    {
+      "point": "无需辅助深度标签，额外参数极少，且易于适配多种骨干架构。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "This design requires no aux- iliary depth labels, introduces minimal additional parameters, and is readily adaptable to diverse backbone architectures."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "三个 Amazon Reviews 2023 类别（Software、Office、Patio），四种骨干（SASRec、BSARec、NextItNet、LRURec），全排序 MRR@10/20 与 NDCG@10/20，五次运行均值。",
+      "result": "LoopRec 在全部 48 个比较中优于对应固定深度骨干，44 个显著；NextItNet 在 Patio 上 NDCG@20 从 0.0192 升至 0.0263（+37.02%）。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Main Results",
+        "quote": "On Patio, its NDCG@20 increases from 0.0192 to 0.0263."
+      }
+    },
+    {
+      "setting": "诊断实验：三层 SASRec 在 Office 上的饱和深度探针与受限 Tail-5 oracle。",
+      "result": "76.14% 物品在 1 层饱和，6.72% 需全深度；固定深度分配仅在 4.6% 序列上为 oracle 最优，灵活分配带来 NDCG@20 +7.1%、HR@20 +8.8%。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Probe 2: Item-Level Depth Allocation",
+        "quote": "(a) Ag- gregated over the test set, the flexible oracle improves over the fixed- depth baseline by 7.1% on NDCG@20, 6.5% on MRR@20, and 8.8% on HR@20."
+      }
+    },
+    {
+      "setting": "消融：序列级循环对比、路由预热与两个路由器正则的移除实验（SASRec 配方）。",
+      "result": "LoopRec 在三个数据集上均高于序列级循环；移除预热平均使 MRR@20 降 4.03%、NDCG@20 降 3.11%；同时移除两个正则平均使 MRR@20 降 5.36%、NDCG@20 降 4.25%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4.1 Ablation Studies",
+        "quote": "Remov- ing both regularizers reduces MRR@20 by 5.36% and NDCG@20 by 4.25% on average across datasets."
+      }
+    },
+    {
+      "setting": "启发式路由对比（位置规则、频率规则）与运行时测量（单张 A6000 GPU，Office）。",
+      "result": "LoopRec 在四项指标上均高于两种启发式；计算量降至 0.407–0.755 倍，编码器延迟为 0.869–0.995 倍。",
+      "evidence": {
+        "page": 13,
+        "section": "A.7 Runtime and Latency Measurements",
+        "quote": "Compute savings thus only partly trans- late into wall-clock gains, depending on how dynamic execution maps onto the GPU runtime."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "计算节省仅部分转化为实际延迟收益，取决于动态执行在 GPU 运行时上的映射。",
+      "evidence": {
+        "page": 13,
+        "section": "A.7 Runtime and Latency Measurements",
+        "quote": "Compute savings thus only partly trans- late into wall-clock gains, depending on how dynamic execution maps onto the GPU runtime."
+      }
+    },
+    {
+      "point": "最大递归预算在训练前按配置固定，尚未学习得到；未来工作包括稀疏感知内核与学习最大递归预算。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion",
+        "quote": "Future work includes developing sparsity-aware kernels and learning the maximum recursion budget, which is currently fixed per configuration before model training begins."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖三个 Amazon 类别与四种骨干，且最大序列长度设为 50，结论在其他领域或更长序列上的泛化性未在原文中验证。",
+    "Wiki 推断：诊断实验（饱和深度与 oracle）仅在 Office 上的三层 SASRec 进行，其数值结论不能直接外推到其他数据集或骨干。",
+    "Wiki 推断：延迟测量仅报告编码器耗时且仅在单张 A6000 上进行，未包含完整打分阶段与不同硬件条件。"
+  ],
+  "concepts": [
+    "LoopRec",
+    "item-level adaptive recursion",
+    "weight-shared block",
+    "depth-routing gate",
+    "saturation depth",
+    "sequential recommendation"
+  ],
+  "research_questions": [
+    "同一序列内不同历史物品的计算需求是否均匀，固定深度分配是否次优？",
+    "如何在不使用辅助深度标签的情况下为每个物品学习自适应递归深度？",
+    "物品级自适应递归能否跨多种序列推荐骨干和数据集一致提升排序质量？"
+  ],
+  "study_questions": [
+    "饱和深度 ℓ*_i 的定义是什么，它如何被用来诊断固定深度模型的不足？",
+    "LoopRec 的路由器如何决定停止或继续，读出权重 ω_i 为何能保持路由器可微？",
+    "负载均衡正则、z-loss 与路由预热分别解决训练中的什么问题，消融结果如何支持这些设计？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（五位作者均标注 Gaoling School of Artificial Intelligence, Renmin University of China），未作改动。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 的页码、章节与引文均可在原文中定位，故仅返回原卡片。"
+  ],
+  "audit_issues": []
+}

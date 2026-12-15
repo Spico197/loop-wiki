@@ -1,7 +1,8 @@
 # Awesome Loop Models · LLM Wiki
 
-这是一个面向 Obsidian 的 Loop Models 论文知识库。论文页面由可复现流水线从 Awesome-Loop-Models 清单和原始 PDF 生成；问答默认只使用本知识库，并要求给出论文页面和原文页码。
+这是一个面向 Obsidian 的 Loop Models 论文知识库，内容源自 [Awesome-Loop-Models](https://github.com/huskydoge/Awesome-Loop-Models)。论文页面由可复现流水线从该清单和原始 PDF 生成；问答默认只使用本知识库，并要求给出论文页面和原文页码。
 
+- 论文清单来源：<https://github.com/huskydoge/Awesome-Loop-Models>
 - 在线站点：<https://spico197.github.io/loop-wiki/>
 - GitHub：<https://github.com/Spico197/loop-wiki>
 - 全景综述：[[Reviews/Awesome Loop Models 综述]]

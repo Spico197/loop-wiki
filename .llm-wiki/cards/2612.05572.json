@@ -1,0 +1,261 @@
+{
+  "institutions": [
+    "Tsinghua University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhe Dong",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Guanyu Cai",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiliang Wang",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LOON 是一个免训练的移动 NPU 推理系统，通过按步打包投影、按轮分组注意力与利用输出头空闲行提前校验草稿，在 27 种手机-模型-任务组合上取得相对最快基线 1.31–3.94 倍的解码吞吐。",
+  "research_problem": {
+    "text": "循环语言模型复用权重以在固定权重内存下增加有效深度，适合手机，但每个 token 仍需多轮串行计算，拖慢自回归解码；跨轮自推测解码虽暴露并行性，现有方法在移动 NPU 上难以充分利用：小批量投影在下一权重块就绪前已完成、注意力在 token 跨多轮时需读取更多不同历史、输出头空闲矩阵行未被用于提前校验草稿。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Sharing weights saves parameters, but gen- erating each token still requires multiple sequential rounds of computation, slowing autoregressive decoding."
+    }
+  },
+  "related_work": [
+    {
+      "work": "WaveFront / LoopSpec",
+      "approach": "将浅层草稿与深层验证交错，维护处于不同深度的位置并在一次共享栈调用中推进其就绪状态。",
+      "limitation": "本文指出其跨轮调度暴露的并行性在移动 NPU 上未被充分利用：小批量投影在下一权重块就绪前完成，注意力需为每个活跃轮读取独立 KV 历史且基线每次读取都重新打包。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.23033",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Attention must read a separate KV history for each active round, and the baseline repacks each history tile as it reads it."
+      }
+    },
+    {
+      "work": "CopyLoop",
+      "approach": "从可用上下文中匹配后缀并复制后续 token 形成草稿块，浅层筛选后让存活前缀继续推进。",
+      "limitation": "本文指出当后续轮推翻通过浅层筛选的候选时，已花在其后继上的工作被丢弃；示例中扩展错误草稿 dog 所花的轮次被浪费。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.38822",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Speculative Decoding for Looped Models",
+        "quote": "Copying speeds up the restart, but the rounds spent extending dog are lost."
+      }
+    },
+    {
+      "work": "Draft & Verify / LayerSkip",
+      "approach": "自推测解码：草稿阶段跳过中间层或使用早退，验证阶段复用中间激活继续到完整深度。",
+      "limitation": "本文将其作为背景，未明确给出针对其的不足评价；原文仅说明循环模型中 d<R 轮的读出可提供提案。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Speculative Decoding for Looped Models",
+        "quote": "Self-speculative decoding obtains proposals from a cheaper execution of the target itself."
+      }
+    },
+    {
+      "work": "llama.cpp–Hexagon / llama.cpp-npu / MNN–Hexagon",
+      "approach": "在移动 NPU 上执行 LLM 的现有后端，其中 llama.cpp-npu 通过 tile 感知量化与优化向量操作利用 Hexagon 矩阵并行。",
+      "limitation": "本文实验显示这些后端在相同 CopyLoop 策略下吞吐低于 LOON；原文未逐项说明其内部不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 End-to-End Decoding Performance",
+        "quote": "NPU INT8 Device Year SoC Memory TOPS OnePlus 15 2025 SM8850 16 GB LPDDR5X 89.4 Xiaomi 14 2023 SM8650 16 GB LPDDR5X 45 Xiaomi 17 2025 SM8850 16 GB LPDDR5X 89.4 5.2 End-to-End Decoding Performance Across the 27 configurations in Figure 6, the gain over the fastest competing backend ranges from 1.31× on Xiaomi 17 with Ouro-2.6B and MBPP to 3.94× on OnePlus 15 with Ouro- 1.4B and BBH-4."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "StepPack：把一步中所有就绪 token 状态（可来自不同轮）拼成一个矩阵，使各投影共享同一权重块；对符合条件的小 Q4_0 投影启用异步 HMX 路径，在矩阵引擎乘当前块时由 DMA 取下一块、HVX 准备权重。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 StepPack: Step-Oriented Projection Execution",
+        "quote": "StepPack uses the right side for each Q, K, V, output, and FFN projection."
+      }
+    },
+    {
+      "point": "RoundKV：按轮分组查询，用逻辑地址 (r-1)S+i 将 K/V 直接写入 HMX 原生 tile 布局，使同轮后续查询共享已加载历史 tile 而无需重打包；回滚只改变有效前缀，缓存分配与布局保持不变。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 RoundKV: Round-Oriented Attention and Persistent State",
+        "quote": "The respective write kernels map each logical address to the FP16 layout required by HMX."
+      }
+    },
+    {
+      "point": "TileCheck：利用词汇投影最后一个 tile 的空闲行，对已有依赖 token 在途的最早合格 R2 草稿做中间校验；不匹配时替换草稿并丢弃依赖后缀，且保持 HMX 粒度下的行 tile 数不变。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4 TileCheck: Early Correction Within a Readout Tile",
+        "quote": "TileCheck schedules these checks where a readout tile has spare rows and where a correction can retire several dependent tokens."
+      }
+    },
+    {
+      "point": "实现：扩展基于 llama.cpp 的运行时及其 Hexagon 后端，主机维护按位置排序的活跃候选，每步选择读出行为、按轮分组就绪状态并传入可复用执行图。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Implementation on Hexagon",
+        "quote": "4 Implementation on Hexagon LOON extends a llama.cpp-based runtime and its Hexagon backend [11]."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同推测策略下，27 种手机-模型-任务组合的解码吞吐为最快竞争后端的 1.31–3.94 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Under the same speculative strategy, LOON delivers 1.31–3.94× the decode throughput of the fastest baseline in each configuration, with no statistically significant accuracy loss and lower estimated energy per request."
+      }
+    },
+    {
+      "point": "任务准确率无统计显著下降，且估计的整机每请求能耗相对 LOON-Base 降低 5.8%（Xiaomi 14）与 4.4%（OnePlus 15）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "In our energy measurements, LOON reduces estimated whole-phone energy per request relative to LOON- Base by 5.8% on Xiaomi 14 and 4.4% on OnePlus 15."
+      }
+    },
+    {
+      "point": "免训练设计，可直接叠加在现有自推测解码调度上；在串行、WaveFront、CopyLoop 三种调度下均提升吞吐 1.17–1.32 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.7 Generality Across Speculative Decoding Algorithms",
+        "quote": "Decode throughput improves by 1.17–1.32×, and request speed by 1.15–1.28×."
+      }
+    },
+    {
+      "point": "TileCheck 在 716 次修订中 83.1% 与最终轮预测一致，BBH 上每 token 节省 15.0% 解码步。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.6 TileCheck Corrections",
+        "quote": "Despite similar hit rates, TileCheck saves 15.0% of decode steps per token on BBH and 3.6% on MBPP (Table 4)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "三款商用手机（Xiaomi 14、OnePlus 15、Xiaomi 17）× 三个循环模型（Ouro-1.4B、Ouro-2.6B、OrbitLM-1.8B）× 三个基准（GSM8K、BBH-4、MBPP），固定 CopyLoop，对比 llama.cpp CPU/OpenCL、llama.cpp-npu、MNN–Hexagon、llama.cpp–Hexagon。",
+      "result": "相对最快竞争后端加速 1.31–3.94 倍；Ouro-1.4B GSM8K 在 Xiaomi 14 上 15.85 tok/s（最快基线 7.91 tok/s，2.00 倍），OnePlus 15 上 29.83 tok/s、每请求 4.82 秒。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 End-to-End Decoding Performance",
+        "quote": "NPU INT8 Device Year SoC Memory TOPS OnePlus 15 2025 SM8850 16 GB LPDDR5X 89.4 Xiaomi 14 2023 SM8650 16 GB LPDDR5X 45 Xiaomi 17 2025 SM8850 16 GB LPDDR5X 89.4 5.2 End-to-End Decoding Performance Across the 27 configurations in Figure 6, the gain over the fastest competing backend ranges from 1.31× on Xiaomi 17 with Ouro-2.6B and MBPP to 3.94× on OnePlus 15 with Ouro- 1.4B and BBH-4."
+      }
+    },
+    {
+      "setting": "OnePlus 15、Ouro-1.4B、Q4_0、四轮贪心 CopyLoop 的累积消融。",
+      "result": "联合注意力使吞吐从 10.93 升至 19.50 tok/s；RoundKV 与 StepPack 合计再增 31.0%，TileCheck 再增 16.8%，完整 LOON 相对 LOON-Base 提升 53.0%，相对 llama.cpp–Hexagon 为 2.73 倍。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Module Ablations",
+        "quote": "RoundKV and StepPack together add 31.0% over LOON-Base, and TileCheck adds a further 16.8%."
+      }
+    },
+    {
+      "setting": "Xiaomi 17 上三个模型、三个任务的准确率对比（每基准 256 题）。",
+      "result": "完整 LOON 与 llama.cpp–Hexagon 的准确率差为 −0.78 至 +1.56 个百分点，九个 95% 置信区间均包含零。",
+      "evidence": {
+        "page": 9,
+        "section": "5.5 Task Accuracy",
+        "quote": "All nine 95% confidence intervals include zero, so we find no statistically significant decrease in task accuracy with LOON in any of these comparisons."
+      }
+    },
+    {
+      "setting": "Xiaomi 14 上 Ouro-1.4B 不同输入长度（446–4,064 token）的自然贪心解码。",
+      "result": "加速比随上下文变长而增大：1.09×、1.21×、1.53×、1.98×；4,064 token 时吞吐从 3.47 升至 6.89 tok/s，且 LOON-Base 与 LOON 输出一致。",
+      "evidence": {
+        "page": 11,
+        "section": "5.10 Context-Length Sensitivity",
+        "quote": "6.2 Mobile NPU Execution and Speculative Acceleration 5.10 Context-Length Sensitivity On Xiaomi 14, natural greedy decoding gains 1.09×, 1.21×, 1.53×, and 1.98× at input lengths of 446, 992, 2,016, and 4,064 tokens, respectively."
+      }
+    },
+    {
+      "setting": "OnePlus 15 上贪心与温度 0.8 全词表采样两种 token 选择策略。",
+      "result": "StepPack+RoundKV 在贪心下吞吐提升 1.25 倍、采样下 1.23 倍，平均请求延迟均下降约 15%。",
+      "evidence": {
+        "page": 11,
+        "section": "5.8 Greedy Decoding and Sampling",
+        "quote": "Table 5 shows that both policies benefit from the two mod- ules: decode throughput rises by 24.5% with greedy selection and 22.5% with sampling."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "NPU 批量形状在贪心解码中当两个 token 分数接近时可能影响结果；作者通过逐行重放验证了该案例的最终轮 logits 逐位一致。",
+      "evidence": {
+        "page": 9,
+        "section": "5.5 Task Accuracy",
+        "quote": "NPU batch shape can affect greedy decoding when two token scores are nearly tied."
+      }
+    },
+    {
+      "point": "TileCheck 的中间修订并非总是正确：716 次修订中仅 491 次与最终轮预测一致，部分修订会被最终轮恢复。",
+      "evidence": {
+        "page": 10,
+        "section": "5.6 TileCheck Corrections",
+        "quote": "Of 716 revisions, 591 receive a final-round prediction from the same parent and 491 match it (83.1%)."
+      }
+    },
+    {
+      "point": "TileCheck 需要调度器能在中间读出后修订推测后缀；StepPack 与 RoundKV 需要调度器暴露每个就绪 token 的位置、轮次与可见历史。",
+      "evidence": {
+        "page": 10,
+        "section": "5.7 Generality Across Speculative Decoding Algorithms",
+        "quote": "TileCheck additionally requires a schedule that can revise a speculative suffix after an intermediate readout."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖三款 Qualcomm Hexagon 手机与三个循环模型，未验证其他 NPU 厂商或更大规模模型。",
+    "Wiki 推断：TileCheck 的中间校验针对四轮 CopyLoop 的 R2 设计，其他轮数或调度下的收益未在原文中系统给出。",
+    "Wiki 推断：能耗结论基于估计的整机每请求能耗与短时/长时运行，非完整功耗测量。"
+  ],
+  "concepts": [
+    "looped language models",
+    "self-speculative decoding",
+    "mobile NPU",
+    "StepPack",
+    "RoundKV",
+    "TileCheck"
+  ],
+  "research_questions": [
+    "如何在移动 NPU 上充分利用循环语言模型跨轮自推测解码暴露的并行性？",
+    "按步打包投影、按轮分组 KV 与利用输出头空闲行提前校验草稿分别带来多少收益？",
+    "这些优化在多种手机、模型与任务上是否保持准确率并降低能耗？"
+  ],
+  "study_questions": [
+    "为什么循环语言模型在移动设备上权重内存友好但解码慢？",
+    "StepPack 的行拼接为何能与投影交换，而注意力为何不能按同样方式分组？",
+    "TileCheck 如何在不增加输出头 tile 数的前提下插入中间校验，其收益与风险分别是什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（三位作者均标注 Tsinghua University），未作改动。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限）均可在原文对应页码与章节找到支持，未发现需要删除或改写的无依据陈述。",
+    "wiki_limitations 已明确标注为 Wiki 推断，保留。"
+  ],
+  "audit_issues": []
+}

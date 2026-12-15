@@ -1,10 +1,10 @@
 ---
 type: concept
-concept: "KV Cache Compression"
+concept: "KV cache compression"
 ---
 
-# KV Cache Compression
+# KV cache compression
 
-- [[Papers/2605.07721|Memory-Efficient Looped Transformer: Decoupling Compute from Memory in Looped Language Models]]
-- [[Papers/2609.29812|FlashLoop: Fast and Memory-Efficient Looped Transformers via Lazy Updates]]
-- [[Papers/2610.07940|Hybrid Latent Attention for Looped Language Models]]
+- [[Papers/2611.39694|Breaking the KV Cache Bottleneck in Looped Transformers with Shared Token Latents]]
+- [[Papers/2612.02990|DLA: Decomposed Latent Attention for Looped Language Models]]
+- [[Papers/2612.10105|GALA: Global Amortized Latent Attention for KV Cache Compression]]

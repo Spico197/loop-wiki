@@ -1,0 +1,308 @@
+{
+  "institutions": [
+    "School of Artificial Intelligence, Beijing Normal University, Beijing 100875, China",
+    "Institute of Artificial Intelligence and Future Networks, Beijing Normal University, Zhuhai 519087, China",
+    "School of Computer Science and Technology, Beijing Jiaotong University, Beijing 100044, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Kun Zhou",
+      "institutions": [
+        "School of Artificial Intelligence, Beijing Normal University, Beijing 100875, China",
+        "Institute of Artificial Intelligence and Future Networks, Beijing Normal University, Zhuhai 519087, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenmian Yang",
+      "institutions": [
+        "School of Computer Science and Technology, Beijing Jiaotong University, Beijing 100044, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhensheng Wang",
+      "institutions": [
+        "School of Artificial Intelligence, Beijing Normal University, Beijing 100875, China",
+        "Institute of Artificial Intelligence and Future Networks, Beijing Normal University, Zhuhai 519087, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yanzeng Li",
+      "institutions": [
+        "Institute of Artificial Intelligence and Future Networks, Beijing Normal University, Zhuhai 519087, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Weijia Jia",
+      "institutions": [
+        "Institute of Artificial Intelligence and Future Networks, Beijing Normal University, Zhuhai 519087, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "FoldCache 在保持精确 prefill 的前提下，让同一权重共享模块内一组循环调用的视觉 KV 共享该组最后一次调用的副本，从而在 LoopVL 上以约一半前缀 KV 内存维持全缓存精度，并支持更大批处理。",
+  "research_problem": {
+    "text": "循环视觉语言模型通过重复调用权重共享模块加深视觉推理，但每次循环调用都会产生独立的 KV 状态，使解码缓存随循环深度增长，在固定显存预算下限制图像分辨率与批大小。论文追问：在生成答案时，对图像做更深计算是否必须保留更多视觉状态。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "How- ever, their decoding memory grows with recurrent depth and limits the image size and batch size that fit in a fixed mem- ory budget."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Ouro 的 last-step KV sharing",
+      "approach": "在解码阶段用最后一步的 KV 服务所有调用。",
+      "limitation": "在 LoopVL 上跨模块且共享 question token，ChartQA 平均损失 24.6 点；作者指出其未完全说明共享哪些 token。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 2,
+        "section": "Figure 1",
+        "quote": "Last-step sharing from Ouro [75] serves every invocation from the final one, across modules and for question tokens, and loses 24.6 points, whereas FoldCache stores 52% of the FullKV prefix cache at the same accuracy."
+      }
+    },
+    {
+      "work": "Huginn 的 zero-shot KV sharing",
+      "approach": "在迭代间共享固定预算的缓存槽，零样本迁移到 LoopVL。",
+      "limitation": "k=2 时跨模块边界损失 1.1 点，k=4 时虽不跨模块但共享 question KV 损失 3.6 点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. Ablation Studies",
+        "quote": "At the same memory as FoldCache-Lite, the Hug- inn k=2 mapping crosses module boundaries and loses 1.1 points, and last-step sharing, which serves every invocation from r7, loses 23.1."
+      }
+    },
+    {
+      "work": "MiniCache 的相邻层 KV 合并",
+      "approach": "沿深度方向合并相邻层的 KV，被迁移到模块内相邻调用。",
+      "limitation": "在相近内存下 DocVQA 最多损失 6.3 点、五基准平均损失 2.2 点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Main Results",
+        "quote": "At similar memory, merging adjacent invocations within a module with MiniCache loses up to 6.3 points on DocVQA and 2.2 points on average."
+      }
+    },
+    {
+      "work": "LLA 的跨循环 KV 压缩",
+      "approach": "认为循环轴低秩但不可直接折叠，采用训练的门控缓存等压缩方式。",
+      "limitation": "作者指出其结论与 Ouro 关于 last-step 复用的报告相冲突，且这些研究多针对单一循环栈与文本模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.15456",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "LLA instead finds that last-loop reuse collapses generation and argues that the recurrent axis is low-rank but not directly collapsible [44]."
+      }
+    },
+    {
+      "work": "视觉 token 剪枝/合并与 KV 驱逐、量化",
+      "approach": "沿 token 轴压缩视觉 token，或沿序列位置驱逐、沿位宽量化 KV。",
+      "limitation": "这些方法压缩 token 轴或位宽轴，未处理循环轴上的重复视觉副本；FoldCache 与之正交可叠加。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "These methods compress the token axis. FoldCache compresses the recurrent axis and can be combined with them."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "保持 prefill 精确：prefill 阶段各循环调用照常计算并原地覆盖共享缓冲区，使每组最终保留最后一次调用的视觉 KV。",
+      "evidence": {
+        "page": 5,
+        "section": "Algorithm 1",
+        "quote": "The shared buffer of each group is overwritten in place during prefill, so it never holds more than one copy and ends with the last invocation."
+      }
+    },
+    {
+      "point": "按模块边界分组：将每个模块的循环调用划分为组，组不跨模块，每组只保留最后一次调用的视觉 KV 供组内成员读取。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. FoldCache",
+        "quote": "We partition the invocations into groups G that never cross a module boundary, and let last(g) be the last invocation of group g."
+      }
+    },
+    {
+      "point": "只折叠视觉 KV：question 与 answer token 的 KV 对每次调用保持精确，不参与共享。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. FoldCache",
+        "quote": "Question-token KV and answer-token KV are kept exact for every invocation."
+      }
+    },
+    {
+      "point": "两种粒度：默认 cycle-wise 在每个模块每个循环周期内分组（LoopVL 保留 4 份），FoldCache-Lite 按模块分组（保留 2 份）。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. FoldCache",
+        "quote": "Cycle-wise folding (FoldCache, our default) groups the invocations of each module within each A first-order view."
+      }
+    },
+    {
+      "point": "分段注意力与 log-sum-exp 合并：解码时每次调用分别对共享视觉段和自身 question/answer 段做注意力，再按 log-sum-exp 精确合并。",
+      "evidence": {
+        "page": 5,
+        "section": "Algorithm 1",
+        "quote": "Each invocation attends to this base and to its own question and answer KV separately, and the two partial results are merged by their log-sum-exp (supplementary material)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "约一半前缀 KV 内存下匹配 FullKV 精度，五基准平均差 −0.02 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "FullKV 1.00 74.72 38.26 78.44 60.28 52.81 60.90 Visual KV eviction 0.03 29.80 (−44.92) 36.51 (−1.75) 26.22 (−52.22) 38.35 (−21.93) 22.12 (−30.68) 30.60 (−30.30) Token-wise KV eviction H2O [74] 0.27 74.52 (−0.20) 38.26 (0.00) 77.78 (−0.66) 60.00 (−0.28) 52.77 (−0.04) 60.67 (−0.23) SnapKV [34] 0.27 74.68 (−0.04) 38.19 (−0.07) 78.02 (−0.42) 59.92 (−0.36) 52.02 (−0.79) 60.57 (−0.33) Cross-invocation KV cache sharing Last-step KV sharing (Ouro) [75] 0.13 48.40 (−26.32) 31.18 (−7.07) 32.92 (−45.52) 41.30 (−18.98) 27.73 (−25.08) 36.31 (−24.59) Zero-shot KV sharing, k=2 (Huginn) [22] 0.25 70.24 (−4.48"
+      }
+    },
+    {
+      "point": "相同显存下可容纳 1.4–1.7 倍批大小，FoldCache-Lite 达 1.9–2.6 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.5. Efficiency",
+        "quote": "In the same memory as FullKV, FoldCache fits 1.4– 1.7× larger batches and reaches 1.05–1.25× its throughput, and FoldCache-Lite fits 1.9–2.6× larger batches at 1.13– 1.37× the throughput (Fig."
+      }
+    },
+    {
+      "point": "无需训练、不改模型，可与 token 驱逐和 KV 量化叠加。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. FoldCache",
+        "quote": "FoldCache needs no training and no change to the model, and it can be combined with token pruning and KV quantization."
+      }
+    },
+    {
+      "point": "FoldCache + INT4 在 0.17× 内存下平均 60.77，与 INT2 量化相当或更优。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "Table 1",
+        "quote": "FoldCache + INT4 (0.17×, 60.77) and FoldCache- Lite + INT4 (0.10×, 60.49) stay within 0.5 points of FullKV, and token-wise eviction can be added on top (Tab."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "LoopVL-1B（H2L3 调度，R=8），五个开放式基准 ChartQA、MathVision、DocVQA、InfoVQA、TextVQA，A800 BF16 贪心解码。",
+      "result": "FoldCache 存 0.52× 前缀 KV，平均 60.88 对 FullKV 60.90；FoldCache-Lite 0.27× 平均 60.59。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "FullKV 1.00 74.72 38.26 78.44 60.28 52.81 60.90 Visual KV eviction 0.03 29.80 (−44.92) 36.51 (−1.75) 26.22 (−52.22) 38.35 (−21.93) 22.12 (−30.68) 30.60 (−30.30) Token-wise KV eviction H2O [74] 0.27 74.52 (−0.20) 38.26 (0.00) 77.78 (−0.66) 60.00 (−0.28) 52.77 (−0.04) 60.67 (−0.23) SnapKV [34] 0.27 74.68 (−0.04) 38.19 (−0.07) 78.02 (−0.42) 59.92 (−0.36) 52.02 (−0.79) 60.57 (−0.33) Cross-invocation KV cache sharing Last-step KV sharing (Ouro) [75] 0.13 48.40 (−26.32) 31.18 (−7.07) 32.92 (−45.52) 41.30 (−18.98) 27.73 (−25.08) 36.31 (−24.59) Zero-shot KV sharing, k=2 (Huginn) [22] 0.25 70.24 (−4.48"
+      }
+    },
+    {
+      "setting": "调用级 KV 消融（ChartQA，n=300）：屏蔽或替换各调用的视觉 KV。",
+      "result": "屏蔽 r6、r7 分别损失 10.7、34.0 点；屏蔽早期调用至多 0.7 点，替换为同模块最后一次调用无损失。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. Invocation-Level Analysis",
+        "quote": "Masking the last invocations r6 and r7 costs 10.7 and 34.0 points, whereas masking any earlier one costs at most 0.7, and sub- stituting it costs nothing."
+      }
+    },
+    {
+      "setting": "共享位置与来源消融（ChartQA 全测试集、DocVQA 2000 子集）。",
+      "result": "prefill 阶段共享视觉 KV 损失 65.5 点；解码阶段驱逐损失 44.9 点；读取首次调用损失 27.3 点；按周期读取最后一次仅 +0.04 点。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 3",
+        "quote": "Policy Stage ChartQA DocVQA Share visual KV prefill −65.5 −72.0 Evict visual KV decoding −44.9 −52.2 Read the first invocation decoding −27.3 −46.5 zation."
+      }
+    },
+    {
+      "setting": "Ouro-1.4B（R=4）文本 KV 共享研究，GSM8K 测试集 n=1319。",
+      "result": "用最后一步 prompt KV 替换所有步使准确率从 78.8 降至 6.6；仅替换第一步损失 72 点。",
+      "evidence": {
+        "page": 8,
+        "section": "4.6. Text Tokens in a Looped Language Model",
+        "quote": "GSM8K accuracy drops from 78.8 to 6.6, and replacing the prompt KV of the first step alone costs 72 points, whereas replacing that of the second or third step costs 2.6 or 1.4 points (supplementary material)."
+      }
+    },
+    {
+      "setting": "长链式思维生成（ChartQA 官方推理触发，最多 512 token）。",
+      "result": "FoldCache 相对 FullKV-Seg 差 +2.52 点，通过非劣性检验；FoldCache-Lite 差 +0.12 点但未通过。",
+      "evidence": {
+        "page": 12,
+        "section": "I. Long-Form Generation",
+        "quote": "FoldCache passes the non-inferiority test against FullKV- Seg, with an accuracy difference of +2.52 points."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "在其他分层循环 VLM 上验证该规则需待其权重公开，留作未来工作。",
+      "evidence": {
+        "page": 14,
+        "section": "L. Limitations and Future Work",
+        "quote": "Evaluation Details Validating the rule on other hierarchical looped VLMs, once their weights are public, is left for future work."
+      }
+    },
+    {
+      "point": "更激进的 FoldCache-Lite 粒度在文本密集图像上更敏感。",
+      "evidence": {
+        "page": 14,
+        "section": "L. Limitations and Future Work",
+        "quote": "The ag- gressive granularity is more sensitive on text-dense images (Sec."
+      }
+    },
+    {
+      "point": "量化 KV 的加速需要专用 kernel，本文未实现。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. FoldCache",
+        "quote": "Realizing a speed-up from quantized KV would require dedicated kernels, which we do not implement."
+      }
+    },
+    {
+      "point": "批大小为 1 时每 token 延迟从约 85 ms 增至约 103 ms，分段注意力带来固定开销。",
+      "evidence": {
+        "page": 13,
+        "section": "J. Concatenation versus Segmented Attention",
+        "quote": "At batch size 1 (A800, 512 output tokens), the time per output token is about 85 ms for FullKV and about 103 ms for both FoldCache and FoldCache-Lite."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要实验仅在 LoopVL-1B 一个公开权重的循环 VLM 上进行，结论对其他循环 VLM 架构的泛化性尚未验证。",
+    "Wiki 推断：FoldCache-Lite 在文本密集的 TextVQA 上损失 0.90 点，在长链式思维的人类撰写问题上损失 1.60 点，激进压缩不适用于文本密集场景。",
+    "Wiki 推断：单请求延迟存在约 18 ms 的固定开销，收益主要体现在大批量或高分辨率场景。"
+  ],
+  "concepts": [
+    "FoldCache",
+    "Looped Vision-Language Models",
+    "KV Cache Compression",
+    "Recurrent Axis",
+    "Weight-Tied Modules",
+    "Log-Sum-Exp Attention Merge"
+  ],
+  "research_questions": [
+    "循环视觉语言模型在解码时是否必须为每次循环调用保留独立的视觉 KV？",
+    "视觉 KV 共享应发生在 prefill 还是解码阶段，是否可跨模块、是否可包含 question token？",
+    "沿循环轴折叠视觉 KV 能在多大程度上减少内存并支持更大批处理而不损失精度？"
+  ],
+  "study_questions": [
+    "为什么 prefill 阶段必须保持精确，而解码阶段可以折叠视觉 KV？",
+    "FoldCache 的 cycle-wise 与 module-wise 两种粒度在内存和精度上如何权衡？",
+    "分段注意力与 log-sum-exp 合并如何保证折叠后注意力计算与全缓存等价？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致，无需修正。",
+    "所有事实性陈述均可在原文中找到对应 evidence，未发现无法支持的断言。",
+    "wiki_limitations 中的推断均基于原文数据（如 TextVQA 损失 0.90、长链式思维损失 1.60、延迟 85→103 ms），保留。",
+    "related_work 中 LLA 的 related_paper_id 2607.15456 与原文引用 [44] 一致，保留。"
+  ],
+  "audit_issues": []
+}

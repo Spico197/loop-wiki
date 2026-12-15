@@ -1,0 +1,303 @@
+{
+  "institutions": [
+    "The Chinese University of Hong Kong, Shenzhen"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jiarun Shen",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiao Li",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在等训练时间预算下，四步反向传播窗口（K4+）凭借更多更新在小预算时优于八步窗口（K8），但随着训练预算扩大四倍，其优势在所有种子中收缩，且大预算下更优窗口随配置而变。",
+  "research_problem": {
+    "text": "循环语言模型重复共享层会增加前向与反向计算成本，训练时需选择反向传播窗口（保留多少末尾循环迭代的梯度）。更长窗口提升每 token 学习效率但增加每次更新成本，更短窗口降低单次更新成本从而在固定训练时间内获得更多更新。已有工作比较了固定 token 数或固定计算预算下的窗口，但训练预算增大时同一窗口是否仍最优尚不清楚。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "When training budgets in- crease, it remains unclear whether the same window continues to perform best."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Parcae (Prairie et al., 2026)",
+      "approach": "在固定 token 数（8.5B）和平均前向循环 20 下，将反向窗口从 4 变到 12，记录更深反向传播带来的每 token 效率增益。",
+      "limitation": "只建立固定 token 数下的每 token 效率增益，未检验更短窗口把节省时间用于更多更新时该增益是否值得其成本，也未检验该权衡随训练预算如何变化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Parcae establishes per-token efficiency gains from deeper backpropagation at fixed token counts."
+      }
+    },
+    {
+      "work": "Schwethelm et al. (2026)",
+      "approach": "跨多个计算预算和宽度研究截断反向传播，把节省的计算分配给额外 token，并包含多预算截断实验与固定模型比较。",
+      "limitation": "本文补充同种子下两窗口相对损失的预算变化、对学习率选择与模型配置的敏感性，以及等 token 端点以判断窗口差距本身是否增长；且这些比较不提供预测性缩放律。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21106",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "The comparisons do not provide a predic- tive scaling law."
+      }
+    },
+    {
+      "work": "Huginn (Geiping et al., 2025)",
+      "approach": "将反向传播截断到最后八个循环步以控制训练计算与内存。",
+      "limitation": "原文未明确说明本文对其不足的评价，仅作为截断反向传播的既有做法引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Huginn truncates backpropagation to the last eight recurrent steps to control training compute and memory (Geiping et al., 2025)."
+      }
+    },
+    {
+      "work": "Universal Transformers (Dehghani et al., 2019)",
+      "approach": "引入对共享变换的循环。",
+      "limitation": "原文未明确说明本文对其不足的评价，仅作为循环深度模型的开端引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Universal Trans- formers introduced recurrence over shared transfor- mations (Dehghani et al., 2019)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义反向窗口 k 为保留梯度的末尾循环迭代数；前向仍执行全部采样深度 Ti=max(1,Poisson(16))，在窗口边界对循环状态做 stop-gradient，但保留的注入 e 维持到 Prelude 的梯度路径。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Models and backward windows",
+        "quote": "A backward window k retains gradients through the final min(k, Ti) ac- tive iterations."
+      }
+    },
+    {
+      "point": "在 Parcae 架构上比较 K4 与 K8：144M 配置（宽 768，2 个 Prelude、2 个共享 Core、2 个 Coda 块）与 388M 配置（宽 1024，各 4 块），架构、前向深度分布与推理迭代数在配对比较中固定。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Models and backward windows",
+        "quote": "(1) The primary Parcae configuration has 144,323,136 parameters and width 768."
+      }
+    },
+    {
+      "point": "用受控计时测量每次更新成本 ck，按 Nk = roundhalf-up(Nref·cref/ck) 确定等时间预算下短窗口可获得的更新数，形成 K4+（如 4,986 对 4,096 更新）。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Models and backward windows",
+        "quote": "Controlled update costs ck measure timing across changing resident batches, two oppo- site method orders, and 100 updates per timing run, excluding the first 20."
+      }
+    },
+    {
+      "point": "两类比较：等 token 比较（同数据、同更新数）隔离每 token 效率；等时间比较（约等训练时间）衡量每 token 效率与延长训练收益的合并效果，后者使用为更大更新数调整的完整调度。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Equal-token comparisons train models with both backward windows on identical training data and measure per-token efficiency dif- ferences."
+      }
+    },
+    {
+      "point": "分解 C = G − R，其中 G = L4 − L8 为 K8 的每 token 效率优势，R = L4 − L4+ 为延长 K4 训练的收益，负 C 偏向 K4+；预算变化 ΔC = ΔG − ΔR。",
+      "evidence": {
+        "page": 5,
+        "section": "5.3 Per-token efficiency and extended training",
+        "quote": "G measures the per-token efficiency advantage of K8 over K4, R measures the gain from extending K4, and negative C favors K4+."
+      }
+    },
+    {
+      "point": "训练数据为去重打包的 FineWeb-Edu 子集，序列长 1,024，每次更新 131,072 个目标；使用原生 Muon/AdamW、BF16 autocast、FP32 参数与梯度范数裁剪 1。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Models and backward windows",
+        "quote": "Training uses a document-deduplicated packed FineWeb-Edu subset (Penedo et al., 2024), the Par- cae tokenizer, and sequence length 1,024."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在等时间预算下，短窗口把节省的反向计算用于更多更新，在小预算时测试 NLL 优于长窗口（K4+ 3.2523 对 K8 3.2700）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4 Small-Budget Results",
+        "quote": "3.2523, compared with 3.2700 for K8 at 4,096."
+      }
+    },
+    {
+      "point": "通过等 token 与等时间两类配对比较，把窗口差异分解为每 token 效率与延长训练收益，并显示后者在大预算时下降更多。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.3 Per-token efficiency and extended training",
+        "quote": "The larger reduction in R accounts for positive ∆C in every seed."
+      }
+    },
+    {
+      "point": "短窗口优势随预算收缩的方向在多个训练种子、学习率网格、按 dev 选择学习率后的确认种子以及第二个 388M 配置中均出现。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Learning-rate and configuration checks",
+        "quote": "Hence ∆Cs = ∆Gs −∆Rs (5) The complete 144M grid shows positive budget changes in all six seed/rate comparisons, from 0.0185 to 0.0271 test nats/token."
+      }
+    },
+    {
+      "point": "在目标预算下重新选择窗口优于直接沿用小预算窗口：沿用使测试 NLL 分别升高 0.003377 与 0.002236。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.4 Window selection at target budget",
+        "quote": "Transferring the small-budget choice in- stead of reselecting at the large budget raises test NLL by 0.003377 and 0.002236, with con- ditional 95% intervals [0.002831, 0.003917] and [0.001770, 0.002704] (Table 15)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "144M 配置，小预算（1×）等 token 与等时间比较，种子 1102/1103/1104，学习率 0.008，T16 评估。",
+      "result": "等 token 时 K8 测试 NLL 更低（均值差 0.0237）；等时间时 K4+ 以 4,986 更新优于 K8 的 4,096 更新，且该结果在种子 1105/1106 重复。",
+      "evidence": {
+        "page": 4,
+        "section": "4 Small-Budget Results",
+        "quote": "At 4,096 updates, K8 has lower test NLL than K4 in each exploratory seed, with a mean gap of 0.0237 nats/token (Table 1)."
+      }
+    },
+    {
+      "setting": "144M 配置，1× 与 4× 预算的同种子配对比较，四个种子。",
+      "result": "K4+ 优势在所有四个种子中收缩；大预算下 K4+ 减 K8 测试 NLL 为 −0.0010、+0.0038、+0.0062、+0.0031，仅种子 1102 仍偏向 K4+。",
+      "evidence": {
+        "page": 5,
+        "section": "5.1 Same-seed budget changes",
+        "quote": "The K4+ 5.3 Per-token efficiency and extended training Let LE advantage diminishes in all four seeds evaluated at small and large budgets."
+      }
+    },
+    {
+      "setting": "144M 学习率网格（0.004/0.008/0.016，两个探索种子）与按 dev 选择的确认种子 1201/1202。",
+      "result": "网格中六个种子/学习率对比的预算变化均为正（0.0185–0.0271）；确认种子在 4× 时均偏向 K8，ΔC 分别为 +0.023617 与 +0.017990。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "Positive ∆C denotes contraction, not necessarily reversal."
+      }
+    },
+    {
+      "setting": "388M 配置，共同学习率 0.004，种子 1204/1205。",
+      "result": "ΔC 为正（+0.023837、+0.026918），但大预算下 C 仍为负，即 K4+ 仍占优，说明收缩方向一致但大预算赢家不统一。",
+      "evidence": {
+        "page": 5,
+        "section": "5.1 Same-seed budget changes",
+        "quote": "A com- mon direction of contraction therefore does not imply a common large-budget winner."
+      }
+    },
+    {
+      "setting": "144M 等 token 控制（种子 1104/1105/1106，学习率 0.008）分解 G 与 R。",
+      "result": "测试集上 G 下降 0.00284–0.00642，R 下降 0.02016–0.02487 nats/token，R 降幅更大导致 ΔC 为正。",
+      "evidence": {
+        "page": 6,
+        "section": "5.3 Per-token efficiency and extended training",
+        "quote": "The completed test controls for seeds 1104/1105/1106 show that G declines by 0.00284–0.00642 nats/token, while R declines by 0.02016–0.02487 (Figure 3)."
+      }
+    },
+    {
+      "setting": "小预算等时间三窗口比较 K4+/K6/K8（种子 1102/1103/1104）。",
+      "result": "K6 在三个种子中测试 NLL 均低于 K8，但与 K4+ 相比仅种子 1103 略低（约 0.000224），且任务分数更低；未确定一致的多指标赢家。",
+      "evidence": {
+        "page": 8,
+        "section": "6.1 An intermediate backward window",
+        "quote": "7 Conclusion K6 has lower test NLL than K8 in all three seeds."
+      }
+    },
+    {
+      "setting": "下游评估：CORE（22 任务机会校正准确率）与独立 LAMBADA（5,153 例）。",
+      "result": "小预算 LAMBADA 探索均值偏向 K8 0.375 个百分点，但两个复现种子偏向 K4+（均值 −0.669）；大预算四个点估计均偏向 K8，但三个源区间跨零。",
+      "evidence": {
+        "page": 8,
+        "section": "6.2 Downstream scope",
+        "quote": "At the large budget all four accu- racy point estimates favor K8, but three individ- ual source intervals cross zero."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验仅研究两个 Parcae 配置、以英文网络文本为主的数据及所报告的预算，比较的是完整训练配方（延长运行使用额外 token 与完整调度），未隔离纯数据效应或优化机制。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Christopher Clark, Kenton Lee, Ming-Wei Chang, Our experiments study two Parcae configurations trained on predominantly English web text across the reported training budgets."
+      }
+    },
+    {
+      "point": "两个主预算与一个单种子中间点不足以确定交叉点位置或学习曲线形状。",
+      "evidence": {
+        "page": 6,
+        "section": "5.3 Per-token efficiency and extended training",
+        "quote": "Two main budgets and one single-seed inter- mediate point do not determine a crossover location or the shape of either learning curve."
+      }
+    },
+    {
+      "point": "计时与评估结果仅描述所测 A800 设置与选定基准；未测量功耗与能耗，不估计碳排放。",
+      "evidence": {
+        "page": 9,
+        "section": "Ethical Considerations",
+        "quote": "Appendix A.3 reports the recorded hardware-time budget and its omissions; power and energy were not measured, so we do not estimate carbon emissions."
+      }
+    },
+    {
+      "point": "K4/K8 比较不意味着二者是更广候选窗口中的最优；K6 网格只覆盖小预算，未确定大预算下 K6 或 K8 更优。",
+      "evidence": {
+        "page": 8,
+        "section": "6.1 An intermediate backward window",
+        "quote": "The grid covers the small budget and does not deter- mine whether K6 or K8 is preferable at the larger budget."
+      }
+    },
+    {
+      "point": "K8 训练峰值分配内存比 K4 高约 3.60 GiB（相对 34%），等时间 NLL 偏好不构成损失、内存与任务性能的联合最优。",
+      "evidence": {
+        "page": 7,
+        "section": "6 Analysis",
+        "quote": "K8 uses about 3.60 GiB more, or 34% relative to K4."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：证据仅覆盖 144M 与 388M 两个 Parcae 配置及 1×/2×/4× 预算，不能外推到更大模型或更长训练预算下的窗口排序。",
+    "Wiki 推断：计时匹配基于 A800 单卡实测时间，未做 FLOP 或能耗匹配，结论对硬件与实现效率的依赖未被检验。",
+    "Wiki 推断：下游任务结果方向不一致且部分区间跨零，无法据此断言短窗口或长窗口在任务性能上普遍更优。"
+  ],
+  "concepts": [
+    "looped language model",
+    "backward window truncation",
+    "Parcae",
+    "matched-time comparison",
+    "per-token efficiency",
+    "extended training gain"
+  ],
+  "research_questions": [
+    "在小预算下等时间比较中更优的反向传播窗口，在训练预算扩大后是否仍然更优？",
+    "短窗口等时间优势随预算收缩，是由每 token 效率差距变化还是延长训练收益下降驱动？",
+    "在目标预算下重新选择窗口相比沿用小预算窗口能带来多少损失改善？"
+  ],
+  "study_questions": [
+    "反向窗口 k 与采样前向深度 Ti 的关系是什么？窗口截断时梯度如何保留到 Prelude？",
+    "等 token 比较与等时间比较分别隔离了哪一部分效应？为什么需要两者结合才能解释 C = G − R？",
+    "为什么 R 的下降幅度大于 G 的下降幅度会导致 ΔC 为正？这对窗口选择实践意味着什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Jiarun Shen 与 Xiao Li 均明确标注 The Chinese University of Hong Kong, Shenzhen），未作改动。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、局限、概念与问题）均可在原文中找到对应证据，未发现需要删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

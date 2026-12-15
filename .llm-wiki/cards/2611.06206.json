@@ -1,0 +1,349 @@
+{
+  "institutions": [
+    "Aoyama Gakuin University",
+    "The University of Tokyo"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Daichi Hotta",
+      "institutions": [
+        "Aoyama Gakuin University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yohei Kobashi",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Takeshi Kojima",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yusuke Iwasawa",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yutaka Matsuo",
+      "institutions": [
+        "The University of Tokyo"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在100M词预算下，12层堆叠循环4次的Transformer在匹配推理计算时比48层标准模型高5.4个BLiMP百分点，但循环并不能可靠缩小多模态训练带来的约3.8点BLiMP下降。",
+  "research_problem": {
+    "text": "BabyLM多模态赛道中视觉输入未能稳定提升语言表现，甚至降低语法基准分数。作者追问：整合视觉与语言信息是否需要额外的顺序计算，循环深度能否缩小纯文本与多模态训练之间的语言表现差距，以及在固定词预算下额外计算应花在独立权重的层上还是重复使用同一层上。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We there- fore test whether recurrence reduces the language- performance gap between text-only and multi- modal training."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformers（Dehghani et al., 2019）",
+      "approach": "反复应用共享的 Transformer 层以增加深度方向的计算。",
+      "limitation": "原文未明确说明其不足；本文将其作为循环 Transformer 的起点，并在数据受限预训练设定下检验其效果。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Universal Transformers repeatedly apply a shared transformer across depth (Dehghani et al., 2019)."
+      }
+    },
+    {
+      "work": "Geiping et al. (2025) 的循环深度方法",
+      "approach": "改变共享块的重复次数以在推理时增加计算。",
+      "limitation": "原文未明确说明其不足；本文关注的是固定词预算下循环与加层之间的计算分配。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "(2025) vary the number of repeti- tions of a shared block to increase computation at inference."
+      }
+    },
+    {
+      "work": "Saunshi et al. (2025)",
+      "approach": "发现循环语言模型在推理任务上可接近或超过更深的非循环模型，尽管在匹配计算下困惑度更差。",
+      "limitation": "原文未明确说明其不足；本文把问题转向数据受限预训练下的语法泛化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Saunshi et al. (2025) find that looped language models can approach or exceed deeper non-looped models on reasoning tasks despite worse perplexity at matched compute."
+      }
+    },
+    {
+      "work": "Schwethelm et al. (2026)",
+      "approach": "在匹配训练计算下比较独立层与共享循环。",
+      "limitation": "发现用共享循环替换独立层会增加验证损失。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21106",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Schwethelm et al. (2026) find that replacing independent layers with shared recurrences increases validation loss at matched training compute."
+      }
+    },
+    {
+      "work": "RecursiveVLM（Xu et al., 2026）与 HIVE（Zhang et al., 2026）",
+      "approach": "在预训练多模态模型上加入循环处理，或把多层编码器视觉特征跨迭代注入预训练循环语言模型。",
+      "limitation": "原文未明确说明其不足；本文改为在100M词预算下从零训练语言模型，聚焦语法泛化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.09080",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "We study recurrent computation when the language model is trained from scratch under a 100M-word budget, focusing on grammatical generalization."
+      }
+    },
+    {
+      "work": "BabyLM 多模态赛道提交（Klerings et al., 2024; Takmaz et al., 2025）",
+      "approach": "引入视觉输入或通过模型合并、token 级门控来维持纯语言性能。",
+      "limitation": "多模态模型常低于纯文本基线，视觉输入未可靠改善语言表现。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Yet visual input has not reliably improved language performance, and multimodal training can reduce scores on grammatical bench- marks (Klerings et al., 2024; Takmaz et al., 2025)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "单一实现覆盖六种条件：12层解码器骨干，标准模型应用一次，循环模型共享权重应用四次（K=4），循环模型每次应用共享核心后重新注入原始文本嵌入。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 One implementation, six conditions",
+        "quote": "The standard model applies this stack once, whereas the looped model applies it four times, sharing weights across iterations."
+      }
+    },
+    {
+      "point": "视觉输入为冻结 DINOv2 ViT-B/14 提取的单个768维全局特征向量，经可训练两层 MLP 连接器映射后作为单个视觉前缀 token 前置到字幕嵌入；循环模型可选在前两次迭代前刷新该前缀（Ninj=2，先验固定未调参）。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Visual grounding by offline, frozen features",
+        "quote": "The forward computation applies the shared core stack K times: h(0) = [ P(v); E(x) ], \u0010 h(k) = Core h(k−1) (1) \u0011 + 1[k ≤Ninj] [ P(v); 0 ] + a [ 0; E(x) ], Each image is represented by a single 768- dimensional feature vector from a frozen DINOv2 ViT-B/14 encoder (Oquab et al., 2024)."
+      }
+    },
+    {
+      "point": "数据与预算：纯文本用 BabyLM 2026 Strict 的100M词；多模态用50M文本词加50M字幕词，总语言预算仍为100M词；训练至累计曝光1B词，学习率按已见词数调度。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Data and word budget",
+        "quote": "The multimodal conditions use 50M words from the same corpus and 50M caption words, keeping the total language budget at 100M words.2 Each model is trained until cumulative exposure reaches 1B words, counting repeated presentations of the training data."
+      }
+    },
+    {
+      "point": "分析框架：用双重差分比较标准与循环模型从纯文本到多模态的 BLiMP 变化，主对比使用 loop_mm_prefix 使两种多模态模型都只接收初始视觉前缀。",
+      "evidence": {
+        "page": 5,
+        "section": "4.5 Analysis: the interaction as a difference-in-differences",
+        "quote": "Our primary com- parison uses loop_mm_prefix, so that both multi- modal models receive visual input only as an initial prefix."
+      }
+    },
+    {
+      "point": "对照设计：加入24层与48层标准模型做等推理计算比较；加入无图像对照（批匹配与打包两种）分离语言数据与批处理变化；加入恒等连接器与视觉刷新变体。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 RQ1: iteration beats added parameter depth",
+        "quote": "The 48-layer model matches the looped model’s inference compute."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在匹配推理计算下，循环模型在纯文本训练中比48层标准模型高5.36个 BLiMP 百分点，在多模态训练中高3.67点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 RQ1: iteration beats added parameter depth",
+        "quote": "At matched inference compute, the looped model outperforms the 48-layer standard model by 5.36 BLiMP points in text-only training and 3.67 points in multimodal training."
+      }
+    },
+    {
+      "point": "标准模型随深度增加 BLiMP 单调下降（75.21→73.84→70.80），而循环模型以约97M参数达到76.16，说明在固定词预算下计算分配方式重要。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 RQ1: iteration beats added parameter depth",
+        "quote": "Across the standard text-only models, BLiMP falls monotonically as depth is added (75.21 →73.84 →70.80; Table 1), while the looped model reaches 76.16 by iterating 97M parameters."
+      }
+    },
+    {
+      "point": "循环模型在留出字幕上的 NLL 为5.83，低于24层与48层标准模型的6.35与7.24，作者认为权重共享可能通过不增加参数而限制过拟合。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6 Discussion",
+        "quote": "the looped text-only model has an NLL of 5.83 nats per token. The 24- and 48-layer text-only standard models have NLLs of 6.35 and 7.24, respectively."
+      }
+    },
+    {
+      "point": "相对参数匹配的12层标准模型，循环模型的增益较小（约1点）且在三个种子下不确定，作者未声称其显著优于参数匹配基线。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Its gains over the parameter-matched 12-layer model are much smaller, at about one point, and remain uncertain with three seeds (Section 5.1)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "六种主条件（标准/循环 × 纯文本/多模态，加 loop_mm_prefix 与 std_mm_id），各三个种子，100M词预算，训练至1B累计词，BLiMP 全量评测。",
+      "result": "std_text 75.21±0.68，loop_text 76.16±0.45，std_mm 71.37±0.29，loop_mm 72.38±0.83，loop_mm_prefix 72.31±0.63，std_mm_id 72.48±0.69。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "text multimodal 4.4 Checkpoints and evaluation standard (K=1) 75.21±0.68 71.37±0.29 looped (K=4, re-inj.) 76.16±0.45 72.38±0.83 We save checkpoints at 28 cumulative-word mile- looped, prefix-once — 72.31±0.63 identity connector (K=1) — 72.48±0.69 identity connector (K=4) — 72.14±0.15 std2x (24 layers) 73.84±0.25 70.96±0.88 std4x (48 layers) 70.80±0.60 68.64±0.29 stones between 1M and 1B words."
+      }
+    },
+    {
+      "setting": "等推理计算比较：循环模型对比24层与48层标准模型，各三个种子，预注册统计决策规则。",
+      "result": "纯文本下循环模型比48层高5.36点、比24层高2.32点；多模态下比48层高3.67点、比24层高1.42点；预注册的等计算交互为−1.69点（90% CI [−3.22, −0.16]），即多模态下循环优势更小。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 RQ1: iteration beats added parameter depth",
+        "quote": "is −1.69 BLiMP points, with a 90% confidence interval of [−3.22, −0.16].10 This meets the pre- registered Reversed criterion: the looped model’s advantage is smaller under multimodal training."
+      }
+    },
+    {
+      "setting": "RQ2 主对比：双重差分，比较标准与循环模型从纯文本到多模态的 BLiMP 下降。",
+      "result": "std_mm 下降3.84点，loop_mm_prefix 下降3.86点，主 DiD 为−0.01点（95% CI [−1.44, 1.41]）；视觉刷新变体为+0.06点；以 std_mm_id 为基线时为−1.05与−1.12点。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 RQ2: recurrence does not clearly reduce the multimodal drop",
+        "quote": "The primary difference- in-differences estimate was −0.01 points, with a 95% confidence interval of [−1.44, 1.41]."
+      }
+    },
+    {
+      "setting": "RQ3 无图像对照：循环模型在相同语言数据与批处理下移除视觉前缀（批匹配），以及打包式无图像对照。",
+      "result": "批匹配无图像对照为70.46±0.81，比原纯文本低5.71点（95% CI [2.73, 8.68]）；加视觉前缀平均恢复1.85点（95% CI [−1.67, 5.37]）；打包对照中标准70.56、循环71.31，均低于各自原纯文本。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 RQ3: what the penalty is made of",
+        "quote": "Its mean BLiMP accuracy is 70.46 across three seeds.13 Adding the visual prefix raises BLiMP by 1.85 points on average, with positive differences in all three seeds (2.23, 0.28, and 3.04) and a 95% confidence interval of [−1.67, 5.37]."
+      }
+    },
+    {
+      "setting": "视觉使用诊断：在50,000条训练字幕上比较正确、打乱与置零图像特征的字幕 NLL，以及 VQA 准确率。",
+      "result": "打乱特征使 NLL 增加1.45（std_mm）、1.52（loop_mm）、1.49（loop_mm_prefix）nats/token，至少98.6%字幕损失上升；VQA 中正确特征比打乱高2.4–5.6点（McNemar p<10⁻²⁵），但无循环条件超过 std_mm 的47.4%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 RQ3: what the penalty is made of",
+        "quote": "Shuffling the image features increases caption prediction loss (negative log-likelihood, NLL) by 1.45 nats per token for std_mm."
+      }
+    },
+    {
+      "setting": "其他任务与探索：BLiMP Supplement、EWoK、COMPS、Entity tracking；K 扫描（K=2,8 单种子）；模态顺序课程（v2l/l2v）；更丰富视觉特征（patch、HIVE 式分层注入）。",
+      "result": "BLiMP Supplement 与 EWoK 的交互为负；Entity tracking 所有条件低于20%随机水平；K=8 单种子76.35，无明确优于K=4的证据；v2l 72.70、l2v 66.62；更丰富视觉输入单种子下无明确 BLiMP 收益。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 3",
+        "quote": "On BLiMP Supplement and EWoK, the mean interactions are negative with both matched visual input and visual refresh (Table 3)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "每个主条件仅三个随机种子，统计功效有限；主交互接近零不能证明循环对多模态下降没有影响，合并95% CI 为[−1.44, 1.41]，配对分析更宽为[−1.83, 1.80]。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "This limits our ability to detect small differences between archi- tectures."
+      }
+    },
+    {
+      "point": "批匹配无图像分解仅限循环模型，无法在两种架构间比较视觉前缀与数据/批处理变化的贡献；且循环模型同时包含重复层应用与文本输入注入，二者贡献未分离。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "This matched comparison is limited to the looped model, so we cannot determine whether either com- ponent differs between architectures."
+      }
+    },
+    {
+      "point": "BLiMP 分数下降可能反映语法泛化较弱，也可能反映训练语言与基准句子的不匹配，实验未完全区分。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Lower scores may reflect weaker gram- matical generalization, a mismatch between the lan- guage encountered during training and the bench- mark sentences, or both."
+      }
+    },
+    {
+      "point": "主实验每张图仅用单个全局特征向量，可能丢失空间细节；更丰富视觉输入的探索实验每种条件仅一个种子，无法定论。",
+      "evidence": {
+        "page": 10,
+        "section": "Limitations",
+        "quote": "Our main experiments represent each image with a single global feature vector."
+      }
+    },
+    {
+      "point": "多模态数据使用2026 Strict 文本但图像-字幕与视觉特征来自2024多模态发布，属于代理数据；不同字幕语料可能改变结果。",
+      "evidence": {
+        "page": 10,
+        "section": "Limitations",
+        "quote": "We use text from the 2026 BabyLM Strict corpus, but image–caption data and visual features from the official 2024 multimodal release."
+      }
+    },
+    {
+      "point": "仅使用单一解码器模型族、分词器与训练目标，主循环模型为四次迭代，K=2/8 仅单种子；学习率按12层标准模型选择，未对各架构充分调参，且所有模型未使用 dropout。",
+      "evidence": {
+        "page": 10,
+        "section": "Limitations",
+        "quote": "We use a single decoder-only model family, tokenizer, and training objective."
+      }
+    },
+    {
+      "point": "训练时置零视觉特征的对照因三个种子均出现 NaN 损失而失败；打乱特征对照因无法验证训练时是否应用而不再报告。",
+      "evidence": {
+        "page": 10,
+        "section": "Limitations",
+        "quote": "All three seeds produced NaN losses early in training, leav- ing no usable comparison."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主实验仅覆盖100M词预算、12层骨干与K=4循环，结论不能外推到更大数据预算、其他层数或其他循环次数。",
+    "Wiki 推断：视觉输入仅为单张图的单个全局向量，未测试 patch 级或时序对齐的视觉表示，因此“循环不能缩小多模态差距”的结论受限于该接口。",
+    "Wiki 推断：多模态训练同时替换了一半文本语料并改变批处理方式，主双重差分无法把视觉输入效应与语料组成效应完全分离。",
+    "Wiki 推断：BLiMP 是唯一主评测指标，语法泛化结论未在对话、字幕等其他语言分布上验证。"
+  ],
+  "concepts": [
+    "looped Transformer",
+    "recurrent depth",
+    "weight tying",
+    "BabyLM",
+    "BLiMP",
+    "multimodal pretraining"
+  ],
+  "research_questions": [
+    "在固定100M词预算与匹配推理计算下，重复使用同一层是否优于增加独立权重的层数？",
+    "循环深度能否缩小纯文本与多模态训练之间的语言表现差距？",
+    "多模态训练导致的 BLiMP 下降主要来自视觉输入还是语言数据与呈现方式的变化？"
+  ],
+  "study_questions": [
+    "循环 Transformer 与标准深层 Transformer 在参数计数和推理计算上分别如何匹配？",
+    "为什么双重差分设计能部分抵消语料变化的影响，又为什么不能完全分离视觉输入效应？",
+    "在数据受限预训练中，权重共享为何可能比增加独立层更有利于语法泛化？"
+  ],
+  "audit_notes": [
+    "经核对原文首页作者与单位标注，Daichi Hotta 对应 Aoyama Gakuin University，其余四位作者对应 The University of Tokyo，原卡片 author_affiliations 映射与原文一致，无需修正。",
+    "其余字段（institutions、one_sentence、research_problem、related_work、method、advantages、experiments、author_limitations、wiki_limitations、concepts、research_questions、study_questions）均可在原文中找到对应证据或为明确标注的 Wiki 推断，未发现需删除或改写的事实性错误。"
+  ],
+  "audit_issues": []
+}

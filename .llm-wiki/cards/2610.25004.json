@@ -1,0 +1,379 @@
+{
+  "institutions": [
+    "Inclusion AI, Ant Group",
+    "Shanghai Jiao Tong University",
+    "Tsinghua University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Tieyuan Chen",
+      "institutions": [
+        "Inclusion AI, Ant Group",
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huabin Liu",
+      "institutions": [
+        "Inclusion AI, Ant Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yingtao Zhang",
+      "institutions": [
+        "Inclusion AI, Ant Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shijie Li",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tengyu Pan",
+      "institutions": [
+        "Inclusion AI, Ant Group",
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Weiyao Lin",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jianguo Li",
+      "institutions": [
+        "Inclusion AI, Ant Group"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "UpLoop 通过逐层局部循环与注意力/MLP 残差分支的隐藏维门控，在仅做 SFT 的后训练阶段把预训练非循环 LLM 升级为循环深度模型，并在 R=3 时突破此前常见的 R=2 饱和。",
+  "research_problem": {
+    "text": "循环大语言模型通常从零预训练，代价高昂；本文研究能否仅通过继续预训练或 SFT，把已预训练的非循环 LLM 升级为有用的循环深度模型，并解决后训练升级中深度特征层级不匹配与循环深度在 R=2 处饱和的问题。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "most are trained from scratch. In practice, pretraining with looped depth is expensive, making post-training upcycling of a pretrained non-looped LLM an attractive alternative."
+    }
+  },
+  "related_work": [
+    {
+      "work": "从零训练的模型级/块级循环 LLM",
+      "approach": "在共享的整个模型或中间层堆栈上组织循环，从零预训练循环深度模型。",
+      "limitation": "把深层表示回灌到浅层接口，造成特征空间不匹配，不适合后训练升级。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Most prior work focuses on from-scratch looped pretraining, where recurrence is typically organized over a shared whole model or middle stack, i.e., model-wise or block-wise looping (Saunshi et al., 2025; Zhu et al., 2025; Prairie et al., 2026; Gao et al., 2026; Wang et al., 2026)."
+      }
+    },
+    {
+      "work": "LoopUS",
+      "approach": "通过继续训练把预训练模型转为编码器–推理–解码器结构，使用共享中间推理块与选择性门控。",
+      "limitation": "在块级别操作，循环模块的选择依赖模型特定调参，门控粒度较粗。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.11011",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, LoopUS operates at the block level; its design can be less general across backbones: the choice of which intermediate block should serve as the loop module typically depends on model-specific tuning, and its gating acts at a relatively coarse granularity compared with finer layer-wise modulation."
+      }
+    },
+    {
+      "work": "McLeish et al. (2025) 的 prelude–recurrent-block–coda 改造",
+      "approach": "剪枝中间层并插入线性适配器，把预训练模型改造为循环块结构。",
+      "limitation": "需要昂贵的 CPT 阶段（如 50B tokens）来恢复基础能力。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.07384",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Similarly, (McLeish et al., 2025) retrofit pretrained models into a prelude–recurrent-block–coda architecture by pruning intermediate layers and inserting linear adapters; however, it necessitates a costly CPT phase (e.g., 50B tokens) to recover base capabilities."
+      }
+    },
+    {
+      "work": "Think-at-Hard (TaH) 与 TaH2",
+      "approach": "后训练预训练 LLM 使其在整个层堆栈上循环，配合学习的状态更新 MLP 与 token 级迭代决策器。",
+      "limitation": "模型级循环把晚期表示回灌到最浅层，存在严重特征空间不匹配，需要辅助输入注入模块、双因果注意力掩码与动态 token 停止。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.08577",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, because model-wise looping feeds late-stage representations back into the shallowest layer, it inherently suffers from severe feature-space mismatch, necessitating auxiliary input- injection modules, duo-causal attention masks, and dynamic token halting."
+      }
+    },
+    {
+      "work": "Training-Free Looped Transformers",
+      "approach": "在冻结检查点上加纯推理时循环包装，反复应用连续中间块，不做额外训练。",
+      "limitation": "本文将其与自身设置区分：不把循环当作免训练推理补丁。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.23872",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Training-Free Looped Transformers (Chen et al., 2026b), in contrast, introduces a purely inference-time loop wrapper over a frozen checkpoint, repeatedly applying a contiguous mid-stack block without any additional training."
+      }
+    },
+    {
+      "work": "既有循环深度研究（Wang et al. 2026; Yang et al. 2026 等）",
+      "approach": "探索架构修改与训练目标以改善循环信息流、稳定性与可控性。",
+      "limitation": "有用增益常在两个循环步附近见顶，增加训练时循环步数往往收益甚微。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, current studies suggest that loop depth does not scale easily in practice: useful gains often peak around two recurrent steps, and increasing the number of training-time loop steps frequently yields little or no further improvement (Wang et al., 2026; Yang et al., 2026)."
+      }
+    },
+    {
+      "work": "Loop the Loopies",
+      "approach": "提出逐层循环，使循环更新保持在更有限的特征空间邻域内。",
+      "limitation": "本文沿用其逐层循环思路，但指出仅保留深度层级不足以让循环计算有用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.16051",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "In contrast, Loop the Loopies (Gao et al., 2026) proposes layer-wise looping, which keeps recurrent updates within a more limited feature-space neighborhood and is better suited to upcycling pretrained models."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "逐层局部循环：每个被选中的层在把隐藏状态传给下一层前，先本地执行 R 次循环，参数在同一物理层的 R 次循环间共享，从而保留预训练深度层级。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Layer-Wise Loop",
+        "quote": "Similar to (Gao et al., 2026), UpLoop avoids this mismatch by making looping local to each layer; each selected layer executes several local loops to refine its own representation before passing the hidden state forward."
+      }
+    },
+    {
+      "point": "门控残差写入：对每个循环层、每个后续循环 r≥2 以及注意力/MLP 两个残差分支，引入隐藏维门控向量 g=σ(sθ)∈(0,1)^d，第一轮循环保持原始预训练计算不变。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Gated Residual Writes for Scaling Looped Depth",
+        "quote": ", R}, we introduce branch-specific hidden-wise gate vectors \u0000 gb \u0001 ∈(0, 1)d, b ∈{attn, mlp}, (2) s θb i,r i,r = σ where θb i,r ∈Rd is a learned raw gate vector, σ(·) is the sigmoid function, d is the hidden dimension, and s is a fixed logit scale."
+      }
+    },
+    {
+      "point": "门控把循环重写为带门控的残差累积：h_{i,r}=h_{i,r-1}+D_{i,r}F_i(h_{i,r-1})，D_{i,1}=Id，D_{i,r}=Diag(g_{i,r})，使后续循环成为受控的小步精化而非全强度覆盖。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Gated Residual Writes for Scaling Looped Depth",
+        "quote": "Then each local loop can be written as hi,r = Φi,r(hi,r−1) := hi,r−1 + Di,r Fi(hi,r−1), r = 1, ."
+      }
+    },
+    {
+      "point": "深度感知监督：除最终深度交叉熵外，加入中间监督 L_int（平均各中间循环的 CE）与改进损失 L_imp（要求每轮损失至少比上一轮低一个 margin m），总目标 L=ℓ_R+λ_int L_int+λ_imp L_imp。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Depth-Aware Supervision",
+        "quote": "Similar to (Zhu et al., 2025), we therefore supervise all loop depths, not just the final one."
+      }
+    },
+    {
+      "point": "训练配置：保留首尾各三层不循环；门控 logit 尺度 s=8.0，初始有效门值 0.3；λ_int=0.3、λ_imp=5.0、m=0.05；BF16、全局批 128、Muon 优化器、约 3000 步；采用分阶段循环深度课程（单遍→R=2→R=3→R=4）。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Setup",
+        "quote": "We preserve the first and last three decoder layers non-looped."
+      }
+    },
+    {
+      "point": "推理加速：利用中间监督使 r=1 可直接解码，采用 r=1 起草、R=3 验证的自推测解码；并支持跨循环 KV 共享（r=3 复用 r=2 的 KV）与 MoE 骨干上的路由/循环状态共享。",
+      "evidence": {
+        "page": 12,
+        "section": "6.1 Scheduling-Level Optimization: Self-Speculative Decoding",
+        "quote": "Concretely, for our main R = 3 UpLoop model, we employ an r = 1 drafting and full R = 3 verification pipeline without loading any external draft model: 1."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "仅通过 SFT 即可把非循环预训练 LLM 升级为循环深度模型，无需从零循环预训练或昂贵 CPT。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Overall, our contributions are threefold: • We introduce post-training loop-depth upcycling, showing that a non-looped pretrained LLM can be converted into a useful recurrent-depth model through only SFT."
+      }
+    },
+    {
+      "point": "逐层局部循环保留预训练深度层级，避免模型级/块级循环的特征空间不匹配。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Instead of looping a whole model or a middle block, UpLoop loops each selected layer locally, preserving the pretrained depth hierarchy and avoiding feature-space mismatch."
+      }
+    },
+    {
+      "point": "隐藏维门控使循环深度突破 R=2 饱和：Qwen3-4B 上 20 基准平均从 51.90 提升到 R=3 的 58.07（+6.17）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Comparison under R = 3 Loop count under UpLoop Category Dataset Non-looped Loop w/o gate UpLoop ∆(UpLoop - Non-loop) R = 2 R = 4 Math Math500 81.40 82.20 85.60 +4.20 84.00 84.00 GSM-Plus 81.28 83.61 84.97 +3.69 83.63 85.03 OlympiadBench 53.19 56.46 60.81 +7.62 58.22 59.00 AIME 2025 26.67 31.72 36.61 +9.94 33.18 39.53 AIME 2026 26.67 26.98 36.09 +9.42 32.45 39.27 Code HumanEval+ 64.85 62.20 68.29 +3.44 70.12 73.78 MBPP+ 49.74 58.85 60.32 +10.58 63.76 64.29 LiveCodeBench v6 23.45 24.17 25.77 +2.32 25.28 26.43 BigCodeBench 29.72 30.88 33.28 +3.56 29.47 30.88 CruxEval 63.44 65.12 65.75 +2.31 66.32"
+      }
+    },
+    {
+      "point": "门控使后续循环成为受控精化：r=1→r=2 隐藏状态 Δ-RMS 从 1.19 降至 0.47，同时 r=2→r=3 更新余弦从 0.34 升至 0.43。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "Table 3",
+        "quote": "Gating turns repeated loop execution into smaller but more coherent refinement updates, reducing early hidden-state overwrite while preserving meaningful late-round changes in attention and output distributions."
+      }
+    },
+    {
+      "point": "可泛化到 MoE 骨干 Ling-3.0 Tiny，17 基准平均从 50.97 提升到 55.51（+4.54）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "4.8 Generalization to MoE Backbones",
+        "quote": "As shown in Table 5, UpLoop transfers well to this MoE backbone: the average score improves from 50.97 to 55.51, yielding a gain of +4.54 points."
+      }
+    },
+    {
+      "point": "推理时可结合自推测解码与跨循环共享，Qwen3-4B 达 2.05×、Ling-3.0 Tiny 达 2.30× 加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "Table 9",
+        "quote": "Enabling KV-share(3 ←2) on top of self-speculation further boosts average throughput from 2474.53 to 2696.18 TPS, achieving an overall 2.05× wall-clock speedup."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Qwen3-4B Base，SFT 约 13B tokens，20 个基准（数学、代码、推理、通用），比较非循环、无门控循环与 UpLoop。",
+      "result": "R=3 时平均 58.07，非循环 51.90，无门控循环 54.60；R=2 为 55.56，原生 R=4 为 58.70。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Comparison under R = 3 Loop count under UpLoop Category Dataset Non-looped Loop w/o gate UpLoop ∆(UpLoop - Non-loop) R = 2 R = 4 Math Math500 81.40 82.20 85.60 +4.20 84.00 84.00 GSM-Plus 81.28 83.61 84.97 +3.69 83.63 85.03 OlympiadBench 53.19 56.46 60.81 +7.62 58.22 59.00 AIME 2025 26.67 31.72 36.61 +9.94 33.18 39.53 AIME 2026 26.67 26.98 36.09 +9.42 32.45 39.27 Code HumanEval+ 64.85 62.20 68.29 +3.44 70.12 73.78 MBPP+ 49.74 58.85 60.32 +10.58 63.76 64.29 LiveCodeBench v6 23.45 24.17 25.77 +2.32 25.28 26.43 BigCodeBench 29.72 30.88 33.28 +3.56 29.47 30.88 CruxEval 63.44 65.12 65.75 +2.31 66.32"
+      }
+    },
+    {
+      "setting": "推理时循环外推：R=3 训练模型在测试时执行 R=4（r=4 复用 r=3 门控）。",
+      "result": "平均从 58.07 升至 58.55，接近原生 R=4 的 58.70；代码任务提升明显，数学基准一致下降。",
+      "evidence": {
+        "page": 10,
+        "section": "4.7 Inference-Time Loop Extrapolation Beyond Training Depth",
+        "quote": "Extrapolating a model trained at R = 3 to test-time R = 4 improves the average from 58.07 to 58.55."
+      }
+    },
+    {
+      "setting": "MoE 骨干 Ling-3.0 Tiny（约 7B 总参数、1B 激活），17 个基准。",
+      "result": "平均从 50.97 提升到 55.51，17 个基准全部提升。",
+      "evidence": {
+        "page": 11,
+        "section": "Table 5",
+        "quote": "UpLoop consistently improves over the non-looped baseline, showing that the proposed recurrent-depth upcycling recipe also generalizes to routed MoE architectures."
+      }
+    },
+    {
+      "setting": "自推测解码（r=1 起草、R=3 验证）在 HuggingFace 与 SGLang(TP=8) 后端、14 个基准上测吞吐。",
+      "result": "HuggingFace 平均 1.83×，SGLang 平均 1.90×，无损贪心解码。",
+      "evidence": {
+        "page": 12,
+        "section": "Table 6",
+        "quote": "HuggingFace Backend SGLang Backend (TP = 8) Category Dataset Standard TPS Self-Spec TPS Speedup Standard TPS Self-Spec TPS Speedup Math Math500 88.60 139.06 1.57× 1386.63 2816.76 2.03× GSM-Plus 89.99 184.32 2.05× 617.11 1215.95 1.97× AIME 2025 62.56 117.24 1.87× 2429.75 3695.65 1.52× Code MBPP+ 48.82 80.96 1.66× 346.44 678.22 1.96× LiveCodeBench v6 54.88 130.28 2.37× 2090.50 4244.76 1.61× BigCodeBench 84.50 163.36 1.93× 614.56 1473.30 2.40× CruxEval 66.75 132.88 1.99× 1213.82 2371.83 1.95× Reasoning MuSR 78.18 117.79 1.51× 941.50 1903.04 2.02× BBH 13.83 25.88 1.87× 1485.85 1995.17 1.99× GPQA-D"
+      }
+    },
+    {
+      "setting": "跨循环 KV 复用：KV-share(3←2) 与 KV-share(2,3←1)，20 基准。",
+      "result": "KV-share(3←2) 平均 58.04（几乎无损）；KV-share(2,3←1) 降至 55.50。",
+      "evidence": {
+        "page": 13,
+        "section": "Table 7",
+        "quote": "Reusing the r = 2 KV cache at r = 3 leaves overall accuracy essentially unchanged: the 20-benchmark mean moves from 58.07 to 58.04, indicating that r = 3 can safely share the r = 2 KV cache without performance degradation."
+      }
+    },
+    {
+      "setting": "Ling-3.0 Tiny 上自推测解码加 Routing-Share(3←2) 与 Recurrent-Share(3←2)，12 基准。",
+      "result": "自推测 1.70×；加 Recurrent-Share 后平均 3444.09 TPS，达 2.30×，准确率 55.01。",
+      "evidence": {
+        "page": 16,
+        "section": "Table 11",
+        "quote": "At the same time, this strategy substantially improves system efficiency, raising average throughput to 3444.09 tokens/s ( 2.30× over non-speculative decoding)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "R=4 的额外增益相对较小，R=3 是准确率–成本的最佳折中点。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Although performance continues to improve at R = 4, the gain is relatively small, making R = 3 the best accuracy–cost trade-off."
+      }
+    },
+    {
+      "point": "推理时外推到 R=4 的收益高度依赖领域：数学基准一致下降，额外循环并非普遍有益。",
+      "evidence": {
+        "page": 10,
+        "section": "4.7 Inference-Time Loop Extrapolation Beyond Training Depth",
+        "quote": "mathematical benchmarks degrade consistently under R = 4. This suggests that an additional loop is not uniformly beneficial."
+      }
+    },
+    {
+      "point": "门控不增加新的参数化知识，也不使循环层等价于任意非共享的更深网络。",
+      "evidence": {
+        "page": 22,
+        "section": "A.6 Discussion",
+        "quote": "It does not add new parametric knowledge, nor does it make a recurrent layer equivalent to an arbitrary untied deeper network."
+      }
+    },
+    {
+      "point": "从 R=3 到 R=4 的边际收益急剧下降，且迭代时间与显存显著上升。",
+      "evidence": {
+        "page": 11,
+        "section": "5 Training Cost Comparison",
+        "quote": "However, the marginal gain diminishes sharply beyond R = 3: increasing from R = 3 to R = 4 yields only +0.63 average points, making R = 3 the most favorable accuracy–cost operating point."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要实验基于 Qwen3-4B Base 与 Ling-3.0 Tiny 两个骨干，未在更大规模或更多架构上验证泛化性。",
+    "Wiki 推断：KV 共享与路由/循环状态共享均为免训练近似，KV-share(2,3←1) 已显示明显精度下降，说明共享策略需按骨干谨慎选择。",
+    "Wiki 推断：门控与深度感知监督的收益主要来自 SFT 阶段，论文未报告在无 SFT 或不同数据规模下的表现。"
+  ],
+  "concepts": [
+    "UpLoop",
+    "layer-wise looping",
+    "gated residual writes",
+    "post-training upcycling",
+    "self-speculative decoding",
+    "cross-loop KV reuse"
+  ],
+  "research_questions": [
+    "能否仅通过 SFT 把预训练非循环 LLM 升级为有用的循环深度模型？",
+    "隐藏维门控能否突破循环深度在 R=2 处的饱和？",
+    "循环深度模型能否通过自推测解码与跨循环共享获得实际推理加速？"
+  ],
+  "study_questions": [
+    "为什么模型级或块级循环不适合后训练升级，而逐层局部循环可以保留预训练深度层级？",
+    "隐藏维门控如何从数学上把循环置于小步精化区间，并解释其稳定性与深度类展开？",
+    "中间监督与改进损失分别解决循环中的什么问题，它们与自推测解码的可行性有何联系？"
+  ],
+  "audit_notes": [
+    "advantages[2].evidence 的 quote 在 page 6 原文中不存在，已改为 Table 1 中可核验的 Average 行原文。",
+    "其余字段经核对与原文一致，未作改动。"
+  ],
+  "audit_issues": []
+}

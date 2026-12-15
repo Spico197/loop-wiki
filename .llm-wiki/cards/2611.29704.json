@@ -1,0 +1,269 @@
+{
+  "institutions": [],
+  "author_affiliations": [
+    {
+      "author": "Konstantin Kolokolov",
+      "institutions": [],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "在 46M–110M 参数的循环 Transformer 中，训练时循环次数 R 的采样下界（是否包含 R=1）决定门控循环是充当完整层还是小幅修正，R∼{2,3,4} 取得最佳验证损失 2.909 nats。",
+  "research_problem": {
+    "text": "循环 Transformer 用共享权重重复应用同一块层，以参数换计算。已有工作普遍在训练时采样循环次数 R，但作者指出文献未回答：采样中的哪一性质产生了收敛区间、模型为此付出什么代价、二者能否分离。",
+    "evidence": {
+      "page": 2,
+      "section": "1. Introduction",
+      "quote": "loop-count schedule produces the convergent regime, what the model gives up to obtain it, and whether the two can be separated."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Prairie et al. (BeNice!, 2610.31633)",
+      "approach": "在 140M–1.3B 参数上以随机采样深度训练循环模型，用残差流的相对步长说明随机深度使表示跨 pass 收敛，并据此在训练后把末次 pass 的 KV 缓存反向共享给早期 pass。",
+      "limitation": "作者指出其随机深度从含小深度的泊松分布采样，且该性质对无损缓存共享是必要但不充分；本文认为下界为 1 导致的门控塌缩是这种不充分的候选解释。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.31633",
+      "evidence": {
+        "page": 11,
+        "section": "6. Discussion",
+        "quote": "The gate collapse we see under a lower bound of 1 is a candidate explanation for the insufficiency: a loop whose passes are near-skips has little to share."
+      }
+    },
+    {
+      "work": "Huang et al. (Looped Transformers as Optimizers, 2609.37379)",
+      "approach": "把循环转移视为优化器步，学习随循环单调递减的步长，并观察到困惑度低估了循环模型的生成收益。",
+      "limitation": "作者称本文的常数逐块门控是该族中最简形式，其在 R∼{1,…,6} 下的塌缩正是模型自行选择了 Huang 等人所调度的步长。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.37379",
+      "evidence": {
+        "page": 11,
+        "section": "6. Discussion",
+        "quote": "our constant per-block gates are the simplest member of that family, and their collapse under R ∼{1, . . . , 6} is the model choosing the step size that Huang et al. would schedule."
+      }
+    },
+    {
+      "work": "Jeddi et al. (LoopFormer, 2602.11451)",
+      "approach": "在变长轨迹上训练，用 shortcut-consistency 目标显式要求短运行可用、长运行精化。",
+      "limitation": "作者指出 {2,3,4} 调度是该思想的极简版本（一个开关而非新目标），二者差异尚待测量。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11451",
+      "evidence": {
+        "page": 11,
+        "section": "6. Discussion",
+        "quote": "(10) train on trajectories of varying length with a shortcut- consistency loss that explicitly asks short runs to be usable and long runs to refine; the {2, 3, 4} schedule is the minimal version of that idea, one flag rather than a new objective, and it would be natural to measure where the two differ."
+      }
+    },
+    {
+      "work": "Bae et al. (Mixture-of-Recursions, 2507.10524)",
+      "approach": "加入 token 级递归深度路由与多种 KV 缓存共享策略，并测量复用首次递归缓存的质量代价。",
+      "limitation": "作者指出其缓存共享方向与本文的 forward static KV 相同，但本文进一步给出该代价在三种调度下恒定、且使迭代一致收缩的动力学结果。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 3,
+        "section": "2. Model and schedule settings",
+        "quote": "Bae et al. (6) share the first recursion’s cache in the same direction"
+      }
+    },
+    {
+      "work": "Dong et al. (Attention is not all you need, 2021)",
+      "approach": "证明纯自注意力堆叠的秩双指数衰减，FFN 阻止塌缩。",
+      "limitation": "作者据此指出块的两半在迭代时方向相反，并解释为何早期/中部块注意力门控高于 FFN 门控。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "(20) showed that a stack of pure self-attention layers loses rank dou- bly exponentially and that the feed-forward sublayer is what prevents the collapse, so the two halves of a block pull in opposite directions when iterated."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "模型为 decoder-only pre-norm Transformer（RMSNorm、RoPE、QK-norm、SwiGLU、绑定嵌入），循环版对每块应用 R 次共享权重；第 1 次 pass 无门控，第 2..R 次在注意力和 FFN 路径上各加一个学习标量门控 α=σ(θ)，初始化为 0.5，不参与权重衰减。",
+      "evidence": {
+        "page": 2,
+        "section": "2. Model and schedule settings",
+        "quote": "Each gate is parameterized as α = σ(θ), with σ the logistic sigmoid and θ a trainable parameter, so it lies in (0, 1); both are initialized at 0.5 (θ = 0), excluded from weight decay, and logged every step."
+      }
+    },
+    {
+      "point": "比较三种循环次数调度：固定 R=2；R 从 {1,…,6} 均匀采样（均值 3.5）；R 从 {2,3,4} 均匀采样（均值 3）。采样按 micro-batch 独立抽取，损失为最终 pass 的下一 token 交叉熵，梯度流经所有 pass。",
+      "evidence": {
+        "page": 3,
+        "section": "2. Model and schedule settings",
+        "quote": "In the sampled schedules R is drawn independently for each micro-batch rather than once per optimizer step; with gradient accumulation an optimizer step therefore averages gradients taken at several different depths, so the update the weights receive is already an average over the schedule rather than a single draw (the micro-batch size and accumulation factor are set per configuration to fit memory, with the tokens per optimizer step held fixed)."
+      }
+    },
+    {
+      "point": "forward static KV 变体：只在第 1 次 pass 投影 K、V，后续 pass 复用，仅重算 query；推理缓存与同块数普通模型相同。",
+      "evidence": {
+        "page": 3,
+        "section": "2. Model and schedule settings",
+        "quote": "Under static KV, keys and values are projected on the first pass and reused on later passes; only the query is recomputed from the updated state."
+      }
+    },
+    {
+      "point": "收敛度量：逐 token、逐块记录相对步长 rel_i=‖s_i−s_{i−1}‖/‖s_{i−1}‖、方向变化 δ_i=1−cos φ_i，以及相邻 pass 输出分布的 KL；以批内 token 中位数聚合，并报告相邻中位数之比作为收缩率。",
+      "evidence": {
+        "page": 4,
+        "section": "3. Experimental setup",
+        "quote": "δi measures only the change in direction: φi is the angle between si and si−1, so δi is the cosine distance between consecutive states, 0 when the pass leaves the direction unchanged and 1 when the two are orthogonal."
+      }
+    },
+    {
+      "point": "数据与训练：2.0B token 混合语料（FineWeb-Edu、codeparrot-clean Python、FineMath-4+，比例 80/10/10），32k BPE，1024 token 序列；AdamW、峰值学习率 6×10⁻⁴、61k 步、每步 32,768 token；模型宽度 768、12 头、SwiGLU 内维 2048，3/6/12 块对应 46.4M/67.6M/110.1M 总参数。",
+      "evidence": {
+        "page": 4,
+        "section": "3. Experimental setup",
+        "quote": "The training corpus is a 2.0B-token mixture of three public sources: FineWeb-Edu (the sample- 10BT subset) for general text, the Python portion of codeparrot-clean for code, and FineMath-4+ for math- ematical text."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "仅把采样下界从 1 改为 2 即可在“阻尼迭代”与“完整层”两种机制间切换，门控值直接作为可观测量，且 {2,3,4} 调度在训练范围内损失平坦、在 R=8 仅退化 0.038 nats。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5. Results",
+        "quote": "The {2, 3, 4} run is the test: the schedule is the only difference from R ∼{1, . . . , 6}, and the gates recover."
+      }
+    },
+    {
+      "point": "在固定 R 下，残差流方向几何收敛而范数增长、损失发散，修正了“静态深度训练不收敛”的近期发现，并说明基于范数的停止规则不安全。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.3. Direction settles, norm grows",
+        "quote": "Under fixed R=2 the median direction change δi falls by 0.6–0.8× per pass in every block out to pass 6 (block 5: 0.047, 0.017, 0.010, 0.006, 0.004 at passes 2–6), while the residual norm grows by about 9% per pass (Table A3) and the relative step floors at 0.12–0.20; at pass 6 the two account for the floor together, since rel2 ≈(r−1)2+2δ with r the norm 7"
+      }
+    },
+    {
+      "point": "forward static KV 在所有调度下仅损失 0.01–0.03 nats，使逐 token 迭代一致收缩，并把推理缓存减半。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.4. Forward static KV",
+        "quote": "Forward static KV Reusing the first pass’s keys and values on later passes costs 0.012–0.026 nats at the best inference R in ev- ery regime (Table 4), less at 6 blocks than at 3, con- stant through training and uniform across domains (Table A4)."
+      }
+    },
+    {
+      "point": "在等参数下循环恢复约三分之一的真实深度收益（3 块 35%、6 块 24%），但等 FLOPs 下普通模型胜出约 0.10 nats。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.5. Context: the depth ladder",
+        "quote": "Looping a 3-block model twice im- proves on the plain 3-layer model by 0.057 nats, 35% of the 0.161 gap to the plain 6-layer model, at the same Two uses of one loop, and a schedule that keeps both."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "6 块循环模型（fresh KV）在三种调度下的门控值与验证损失，种子 42/43 平均；基线为参数匹配的 plain_6（2.951）与 plain_12（2.818）。",
+      "result": "固定 R=2 门控在深层块接近 1（块 4：α_attn=1.00、α_ff=0.96），R∼{1,…,6} 门控塌缩到 0.1–0.5，R∼{2,3,4} 恢复到 0.6–0.9；{2,3,4} 在 R=3 取得最佳 2.909 nats，R=8 为 2.947。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1. The lower bound of the schedule sets the gates",
+        "quote": "Under R ∼{1, . . . , 6} every gate drops to 0.1–0.5. Under R ∼{2, 3, 4} the profile returns to within 0.15 of the fixed-R profile with the same shape"
+      }
+    },
+    {
+      "setting": "推理时改变循环次数 R∈{1,…,6,8} 而不重训，评估三种调度的损失曲线。",
+      "result": "固定 R=2 仅在 R=2 可用（R=1 为 4.956，R=6 为 3.749）；R∼{1,…,6} 在 R=2–6 平坦（跨度 0.016）但总增益仅 0.085 nats；R∼{2,3,4} 在训练范围内平坦（2.927/2.909/2.911），R=8 退化 0.038。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Loss vs inference R",
+        "quote": "The R ∼{2, 3, 4} model is the best looped model (2.909 at R=3), flat over its trained range (2.927 / 2.909 / 2.911), degrades by 0.038 at R=8, and is not run the second pass at full strength (block 4: αattn = 1.00, αff = 0.96)."
+      }
+    },
+    {
+      "setting": "逐 pass 收敛轨迹（δ、rel、KL），6 块 fresh-KV 模型，FineWeb-Edu 验证批，step 60k。",
+      "result": "固定 R=2 下 δ 每 pass 降 0.6–0.8×（块 5：0.047→0.004），范数每 pass 增长约 9%，rel 停在 0.12–0.20，而损失从 2.92 升至 4.06；采样调度下 δ 与 KL 近似几何收缩，R∼{2,3,4} 的 δ 收缩率约 0.64。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. Direction settles, norm grows",
+        "quote": "δ and KL fall along near-straight lines, i.e. by a roughly constant factor per pass (δ: 0.64 for R ∼{2, 3, 4}, 0.83 for R ∼{1, . . . , 6}; KL: 0.70 and 0.79)"
+      }
+    },
+    {
+      "setting": "fresh KV 与 forward static KV 对比，3 块与 6 块、三种调度，种子 42 单次运行。",
+      "result": "static KV 代价 0.012–0.026 nats，训练吞吐提升 2%–8%；固定 R=2 下 R=6 的过迭代损失从 +1.15 减半为 +0.60，R∼{1,…,6} 下迭代一致收缩（δ₂<10⁻³ 的 (token,块) 对从 11% 升至 44%）。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4. Forward static KV",
+        "quote": "under fixed R=2 this halves the damage of over-iteration (+0.60 at R=6 vs +1.15), and under R ∼{1, . . . , 6} the per-token iteration is uniformly contractive"
+      }
+    },
+    {
+      "setting": "深度阶梯：plain_3/6/12 与循环 3/6 块模型，等参数与等 FLOPs 比较。",
+      "result": "循环 3 块恢复 35% 的深度差距（0.057/0.161），循环 6 块恢复 24%（0.032/0.133）；等 FLOPs 下普通模型胜约 0.10 nats，且恢复比例随深度下降。",
+      "evidence": {
+        "page": 10,
+        "section": "5.5. Context: the depth ladder",
+        "quote": "Looping the 6-block model recovers 24% of the gap to the plain 12-block model (0.032 of 0.133). At equal compute the plain model wins by about 0.10 nats in both pairs"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "所有模型仅 21–85M 非嵌入参数、在单张消费级 GPU 上训练 2B token，效应量 0.01–0.1 nats，作者明确不对更大规模作任何声明。",
+      "evidence": {
+        "page": 12,
+        "section": "7. Limitations",
+        "quote": "All models have 21–85M non-embedding parameters and were trained on 2B tokens on one consumer GPU; the effects are 0.01–0.1 nats and we make no claim about scale."
+      }
+    },
+    {
+      "point": "仅评估语言建模损失，无法判断浅层测试时扩展反映的是度量还是模型本身。",
+      "evidence": {
+        "page": 12,
+        "section": "7. Limitations",
+        "quote": "We evaluate language-modeling loss only, so we cannot say whether the shallow test-time scaling reflects the metric or the models."
+      }
+    },
+    {
+      "point": "块结构无输入注入、无步嵌入、无截断反向传播，且所有块使用同一 R，尽管门控暗示第一块不应循环；收敛分析在隐状态空间，输出空间 KL 仅报告一个种子。",
+      "evidence": {
+        "page": 12,
+        "section": "7. Limitations",
+        "quote": "Every looped language model we know of, including ours, iterates the full block; where adapters appear they ride on the looped block (5), install the loop in a pretrained one (32), or select has no input injection, step embedding or truncated backpropagation, which keeps the comparison minimal but differs from the recipes of (7–9); all blocks loop with the same R although the gates suggest the first block should not."
+      }
+    },
+    {
+      "point": "未测试需要 token 读取彼此精化状态的任务，而这正是 forward static KV 代价最大的场景。",
+      "evidence": {
+        "page": 12,
+        "section": "7. Limitations",
+        "quote": "We did not test tasks that require tokens to read each other’s refined states, which is where forward static KV should cost most."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：结论仅基于 2B token、46M–110M 参数与语言建模损失，未涉及下游推理任务，因此“下界决定门控机制”在更大规模或推理基准上的可迁移性未被验证。",
+    "Wiki 推断：除四个头条 6 块运行外其余均为单种子，且输出空间 KL 仅记录于部分运行，相关动力学结论的统计稳健性有限。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Loop-Count Schedule",
+    "Learned Residual Gates",
+    "Forward Static KV",
+    "Residual Stream Direction Convergence",
+    "Depth Ladder"
+  ],
+  "research_questions": [
+    "循环次数采样中的哪一性质（采样本身还是下界）决定了循环块学习为完整层还是阻尼迭代？",
+    "固定 R 训练下残差流是否收敛，为何损失仍发散？",
+    "复用首次 pass 的 KV 缓存代价多大，对迭代动力学有何影响？"
+  ],
+  "study_questions": [
+    "为什么门控 α 的取值（0.1–0.5 与 0.6–0.9）能直接反映循环 pass 是“小幅修正”还是“完整层”？",
+    "在 pre-norm 结构中，为什么方向度量 δ 比相对步长 rel 更适合判断循环是否收敛？",
+    "forward static KV 与 backward cache sharing 在训练时机和动力学效果上有何区别？"
+  ],
+  "audit_notes": [
+    "未发现需要删除或改写的事实性内容；作者单位映射保持 not_stated（原文仅给出 ORCID，未给出单位）。",
+    "所有 evidence 的页码、章节与引文均与原文一致；优势的 basis 与相关工作的 claim_origin 标注符合原文。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,297 @@
+{
+  "institutions": [
+    "Department of Electrical and Computer Engineering, Duke University, Durham, NC, USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhixu Du",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, Duke University, Durham, NC, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuhan Cheng",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, Duke University, Durham, NC, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hai \"Helen\" Li",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, Duke University, Durham, NC, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yiran Chen",
+      "institutions": [
+        "Department of Electrical and Computer Engineering, Duke University, Durham, NC, USA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopDuet 是一种免训练的 vLLM 服务方案，为循环 Transformer 的预填充与解码阶段分别分配循环深度，并通过紧凑批处理与队列年龄控制，在保持解码深度的同时提升吞吐与负载下的质量。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复使用共享核心来扩展推理计算，但服务时若预填充与解码使用统一的循环预算，会耦合两者的成本：降低预填充深度也会降低解码深度。对于长提示、短答案的工作负载，保留深解码会在整个提示上重复计算。本文研究如何在不训练的前提下，按服务阶段分配循环深度，并把这种分配转化为可执行的吞吐收益。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Serving prefilling and decoding with a uniform loop budget couples their costs."
+    }
+  },
+  "related_work": [
+    {
+      "work": "SwiftKV",
+      "approach": "在预填充时直接从较早层的输出计算后续层的 KV 缓存，跳过部分后续层计算，而解码运行完整模型。",
+      "limitation": "改变了后续层 KV 投影的输入，因此需要从原模型蒸馏其 Q、K、V 投影。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "SwiftKV [52] computes prompts’ later-layer KV cache directly from an earlier layer’s output, skipping some later-layer computation during prefilling while decoding runs the full model; because this changes the input to the later layers’ KV projections, it distills their Q,K, and V projections from the ∗Correspondence E-mail: zhixu.du@duke.edu"
+      }
+    },
+    {
+      "work": "POP",
+      "approach": "在预填充阶段应用免训练的早退，跳过较少的层。",
+      "limitation": "更激进的剪枝会降低质量，因此只能跳过较少的层。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "POP [31] applies a similar early exit during prefilling without training, but skips fewer layers since more aggressive pruning degrades quality."
+      }
+    },
+    {
+      "work": "SPEED",
+      "approach": "让预填充 token 只经过前 K 层并省略其深层 KV 状态，从而减少预填充计算和解码时的 KV 读取。",
+      "limitation": "需要微调。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "SPEED [50] processes prefilling tokens through only the first K layers and omits their deep-layer KV states, reducing both prefilling computation and decode-time KV reads, but requires fine-tuning."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions",
+      "approach": "通过共享块学习 token 级的循环深度。",
+      "limitation": "本文选择在共同循环边界上移除批处理工作的阶段级预算，而非 token 级循环。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 13,
+        "section": "5. Related Work",
+        "quote": "Mixture-of-Recursions learns token-level recurrence through shared blocks [22, 54, 4]. We select phase-level budgets that remove batched work at a common loop boundary."
+      }
+    },
+    {
+      "work": "Apparate",
+      "approach": "使用准确率反馈自适应调整早退。",
+      "limitation": "本文的控制器在离线刻画的质量–容量范围内使用队列年龄调整预填充工作，运行时没有正确性反馈。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 13,
+        "section": "5. Related Work",
+        "quote": "Apparate adapts exits with accuracy feedback [18]. LoopDuet’s controller adjusts prefilling work using queue age within an offline-characterized quality–capacity range."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "联合选择预填充深度 P 与解码深度 S（P≤S）：普通提示位置执行 P 次循环，最终提示位置与所有解码位置保留 S 次循环，以保护首 token 计算。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Separate Prefilling and Decoding Depths",
+        "quote": "Separate Prefilling and Decoding Depths We write (𝑆, 𝑃) for decoding and prefilling core iterations, respectively, with 𝑃≤𝑆."
+      }
+    },
+    {
+      "point": "紧凑循环执行：在 P 次循环后，将每个请求仍需继续循环的最终查询位置 gather 成 B×d 的紧凑张量，执行剩余 S−P 次循环后再 scatter 回原批次；提示上下文保留在共享 KV 缓存中，继续位置可用现有注意力核访问。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Compact Execution with Shared Context",
+        "quote": "Gathering these rows produces a 𝐵× 𝑑tensor for the remaining 𝑆−𝑃loops."
+      }
+    },
+    {
+      "point": "分块预填充时，每个已调度的提示块端点（包括中间端点）都继续到深度 S，使每个引擎步遵循相同的最终查询元数据规则。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Compact Execution with Shared Context",
+        "quote": "With chunked prefilling, every scheduled prompt-chunk endpoint continues to depth 𝑆, including intermediate 4"
+      }
+    },
+    {
+      "point": "队列年龄控制器：根据最老等待首 token 请求的年龄 q，在 [Pmin, Pmax] 内线性调整 P，同时保持解码深度 S 不变。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Adapt Prefilling Depth to Queue Age",
+        "quote": "Rising queue age lowers 𝑃toward 𝑃min; receding backlog restores it toward 𝑃max. Decoding depth remains fixed."
+      }
+    },
+    {
+      "point": "用循环状态距离筛选候选预填充深度：对普通提示 token 计算第 P 次与第 S 次循环隐藏状态的归一化距离，取 90 分位数与阈值约 0.24 比较，再在任务准确率上验证。",
+      "evidence": {
+        "page": 12,
+        "section": "4.6. Recurrent States Prefilling Depths",
+        "quote": "We propose candidate depths satisfying 𝑞.9(𝑃; 𝑆) ≤𝜏, 𝜏≈0.24."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 Huginn 全量 HotpotQA 上，(32,16) 比满足同一准确率标准的最快测试统一设置 (20,20) 吞吐高 19%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "On the full HotpotQA dataset with one A100-SXM4-80GB, Huginn (𝑆, 𝑃) = (32, 16) delivers 19% more throughput than the fastest tested uniform setting meeting the same accuracy criterion."
+      }
+    },
+    {
+      "point": "在更高吞吐工作点，(14,8) 相比统一深度八在保留 97% 吞吐的同时提升 6.04 EM 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "At a higher-throughput point, (14, 8) gains 6.04 exact-match (EM) points over uniform depth eight while retaining 97% of its throughput."
+      }
+    },
+    {
+      "point": "在负载下，队列控制器在达到 100% 一秒 TTFT 目标的同时，比最准确的测试固定预填充深度多保留 0.92–1.35 EM 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "On the evaluated 60 requests/s and 10/60 requests/s traces, it retains 0.92 and 1.35 more EM points than the most accurate tested fixed prefilling depth with the same 100% attainment of a one-second time-to-first-token (TTFT) target."
+      }
+    },
+    {
+      "point": "免训练，直接使用现有权重与注意力核，将深度分配转化为可执行节省。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Our vLLM implementation gathers tokens requiring further recurrence into compact batches, turning the selected allocation into executable savings with existing weights and attention kernels."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Huginn-0125 与循环 OLMo-2（16/32 循环）在完整 HotpotQA、GSM8K、ARC-Challenge 上；vLLM 0.14.1，单张 A100-SXM4-80GB，bf16，无前缀缓存；闭环保留 C=64。",
+      "result": "Huginn (32,16) 相对 (20,20) 吞吐 1.19×、EM 差 +0.18；(14,8) 相对 (8,8) 吞吐 0.973、ΔEM +6.04。OLMo HotpotQA 中统一 (4,4) 吞吐最高（56.46 req/s，EM 37.95），(11,4) 为 51.85 req/s、EM 38.27。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Joint Depth Selection Improves the Trade-off",
+        "quote": "At (14, 8), Huginn reaches 30.33 EM at 3.49 requests/s, compared with 24.29 EM at 3.59 requests/s for uniform (8, 8)."
+      }
+    },
+    {
+      "setting": "固定解码深度 S 的预填充消融，比较 (S,P) 与 (S,S)。",
+      "result": "OLMo (11,4) 相对 (11,11) 吞吐 2.13×、EM −0.16；OLMo (32,8) 相对 (32,32) 2.98×、EM −0.07；Huginn (32,16) 相对 (32,32) 1.87×、EM −0.09。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Prefilling-Loop and Batched Speedups",
+        "quote": "The throughput ratios are 2.98×, 2.13×, and 1.87×; the corresponding EM changes are −0.07, −0.16, and −0.09 points."
+      }
+    },
+    {
+      "setting": "OLMo r32 在 S=4、P∈{2,3,4} 下，开环到达轨迹（Poisson 40/60 req/s、10/60 与 20/80 突发），C=128，比较固定 P 与队列控制器。",
+      "result": "Poisson 60 时控制器 100% 达成、EM 37.27，比固定 P=3 高 0.92；10/60 突发时 100% 达成、EM 37.77，高 1.35；20/80 突发时 87.5% 达成、EM 35.12，固定 P=2 为 100%、EM 31.91。",
+      "evidence": {
+        "page": 9,
+        "section": "4.4. Queue Control Retains Quality under Load",
+        "quote": "The controller reaches EM 37.77 at 100% attainment, a 1.35-point gain over fixed 𝑃= 3 at EM 36.42."
+      }
+    },
+    {
+      "setting": "token 角色消融：仅降低最终提示位置深度，以及比较统一降深与保留解码深度。",
+      "result": "Huginn HotpotQA 中最终提示位置从 32 降到 16 使 EM 相对 (32,16) 降 1.74；GSM8K 上保留深解码与首 token 计算使三个检查点准确率提升 3.18–11.68 点。",
+      "evidence": {
+        "page": 10,
+        "section": "4.5. Token Role Explains Depth Sensitivity",
+        "quote": "For Huginn on HotpotQA with 𝑆= 32 and ordinary prompt positions at 𝑃= 16, running the final position at 16 instead of 32 loops lowers EM by 1.74 points relative to (32, 16) and by 1.97 points relative to (32, 32)."
+      }
+    },
+    {
+      "setting": "循环状态距离诊断：在 44 个预填充深度配置与 28 个统一深度配置上拟合阈值并做留一检查点验证。",
+      "result": "90 分位距离阈值约 0.24，留一检查点拟合为 0.237–0.241；池化一致率 37/44，留出 37/44。",
+      "evidence": {
+        "page": 12,
+        "section": "4.6. Recurrent States Prefilling Depths",
+        "quote": "Fitting on two checkpoints and evaluating the third gives thresholds between 0.237 and 0.241, close to the pooled value of 0.24."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "运行时控制器没有正确性反馈，质量–容量范围依赖离线测量。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Adapt Prefilling Depth to Queue Age",
+        "quote": "Offline quality measurements establish this operating range; the runtime has no correctness feedback."
+      }
+    },
+    {
+      "point": "层通过模型省略了适配器、词表头、内存流量与调度成本，算术节省与墙钟节省不同。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. Prefilling-Loop and Batched Speedups",
+        "quote": "The model omits adapter, vocabulary-head, memory-traffic, and scheduling costs."
+      }
+    },
+    {
+      "point": "收益依赖工作负载组成：HotpotQA 长提示短答案带来吞吐增益，而 GSM8K 较长回答使收益受限。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Prefilling-Loop and Batched Speedups",
+        "quote": "HotpotQA’s long prompts and short answers yield the measured throughput gains, whereas GSM8K’s longer responses give 8"
+      }
+    },
+    {
+      "point": "在 80 与 120 req/s 时，提供的负载超过所有测试策略在其最浅深度下的实测容量。",
+      "evidence": {
+        "page": 27,
+        "section": "F. Quality Retention under Changing Load",
+        "quote": "At 80 and 120 requests/s, offered load exceeds every tested policy’s measured capacity at its shallowest depth."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在单张 A100-SXM4-80GB、vLLM 0.14.1、bf16、无前缀缓存下进行，未报告多卡、其他硬件或其他推理引擎的结果。",
+    "Wiki 推断：评估模型仅限 Huginn-0125 与循环 OLMo-2（16/32 循环），未覆盖其他循环 Transformer 架构。",
+    "Wiki 推断：状态距离阈值在默认提示构造上校准，上下文长度变化会改变准确率代价。",
+    "Wiki 推断：运行时控制器依赖离线质量测量确定深度范围，且没有正确性反馈，因此深度选择需按任务与提示构造重新验证。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Phase-Dependent Depth",
+    "Prefilling-Decoding Asymmetry",
+    "Compact Recurrent Execution",
+    "Queue-Age Control",
+    "Recurrent-State Distance"
+  ],
+  "research_questions": [
+    "在循环 Transformer 服务中，为预填充与解码分别分配循环深度能否改善质量–吞吐权衡？",
+    "如何在混合批处理中把阶段级深度分配转化为实际的硬件节省？",
+    "在到达率变化时，如何调整预填充深度以在满足首 token 延迟目标的同时保留质量？"
+  ],
+  "study_questions": [
+    "为什么统一循环预算会耦合预填充与解码的成本？",
+    "LoopDuet 的 gather/scatter 紧凑执行如何在不改变权重和注意力核的情况下跳过已完成位置的循环？",
+    "队列年龄控制器如何根据等待时间在 Pmin 与 Pmax 之间调整预填充深度，其质量–延迟权衡是什么？"
+  ],
+  "audit_notes": [
+    "作者姓名按原文修正为 Hai (Helen) Li（原卡片写作 Hai \"Helen\" Li）。",
+    "删除 Mixture-of-Recursions 条目中原文未给出的 related_paper_id \"2507.10524\"（原文仅给出引用编号 [4]，未提供该 arXiv 编号）。",
+    "其余事实性内容、证据引用与作者单位映射均与原文一致，未作改动。"
+  ],
+  "audit_issues": []
+}

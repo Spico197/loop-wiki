@@ -54,6 +54,11 @@ def public_pdf_url(source_url: str) -> str:
         return source_url.removesuffix(".html") + ".pdf"
     if source_url == "https://www.alphaxiv.org/pdf/2610.looped-models-fixed-points":
         return "https://arxiv.org/pdf/2610.06833"
+    if (
+        source_url
+        == "https://seed.bytedance.com/en/public_papers/recycler-cost-free-latent-reasoning-via-hidden-state-recycling"
+    ):
+        return "https://lf3-static.bytednsdoc.com/obj/eden-cn/hyvsmeh7uhobf/recycler_arxiv%20(2).pdf"
     return source_url
 
 

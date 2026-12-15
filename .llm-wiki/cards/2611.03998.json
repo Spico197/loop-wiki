@@ -1,0 +1,332 @@
+{
+  "institutions": [
+    "NVIDIA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Maxim Fishman",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Simeng Sun",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shantanu Acharya",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Faisal Ladhak",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Brian Chmiel",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Santiago Akle Serano",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ron Banner",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Boris Ginsburg",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Krishna C. Puvvada",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Dory1.0-4B 是一个 4B 参数的循环（latent-recurrent）nGPT 语言模型，通过共享 40 层循环块与可变循环次数，在 12 项基准等权平均分上从 1 次循环的 35.17 提升到 4 次循环的 40.60，并支持末次循环 KV 缓存与量化部署。",
+  "research_problem": {
+    "text": "测试时计算扩展主要消耗在 token 空间，生成长推理链会推高延迟、KV 缓存与推理成本；论文探索以循环（latent-recurrent）方式在隐空间增加每 token 计算而不增加参数，并构建一个完整后训练的推理/智能体模型。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "Scaling arXiv:2611.03998v1 [cs.CL] 2 Nov 2026 test-time compute has become a major driver of LLM capability, but this compute is mostly spent in token space: models generate longer reasoning traces, and latency, KV-cache footprint, and serving cost grow with every generated token."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped (latent-recurrent) language models（Dehghani et al., 2019; Saunshi et al., 2025; Geiping et al., 2025; Zhu et al., 2025）",
+      "approach": "重复应用共享层块，在隐空间为每 token 增加计算而不增加参数。",
+      "limitation": "原文未明确说明这些工作的具体不足；本文将其定位为互补的计算扩展轴。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "By repeatedly applying a shared block of layers, a looped model spends more computation per token in latent space without adding parameters."
+      }
+    },
+    {
+      "work": "nGPT（Loshchilov et al., 2025）",
+      "approach": "归一化 Transformer 骨干，保留其残差更新规则。",
+      "limitation": "原文未明确说明其不足；本文在其基础上增加 L2 归一化、门控与 GQA。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2. Architecture",
+        "quote": "Architecture Dory1.0-4B is based on the normalized Transformer (Loshchilov et al., 2025), retaining its residual- update rule."
+      }
+    },
+    {
+      "work": "One Model to Loop Them All（Ladhak et al., 2026）",
+      "approach": "弹性隐式循环与末次循环 KV 缓存、rank 级循环覆盖。",
+      "limitation": "原文未明确说明其不足；本文沿用其混合循环次数训练与末次循环缓存思路。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.12582",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "We train Dory1.0-4B with a mixture of loop counts (Ladhak et al., 2026), so that a single checkpoint can be served at any loop count 𝑘 and trade inference compute for accuracy per request, with no retraining and no model swap."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构：72 层分为 16 层输入块、40 层共享循环块、16 层输出块；输入输出块各运行一次，循环块运行 k 次，每次循环前重新注入输入块输出。",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Its 72 layers are partitioned into a 16-layer input block, a 40-layer shared recurrent block, and a 16-layer output block."
+      }
+    },
+    {
+      "point": "循环边界变换：s0=x，ut=N(st-1+x)，st=N(Fθ(ut))，无额外学习适配参数。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2. Training with Loops",
+        "quote": "These transforms introduce no learned adapter parameters or outer residual addition; the final state 𝑠𝑘is passed to the output block and language-model head."
+      }
+    },
+    {
+      "point": "预训练：先在 NVFP4 下以 k=1 训练约 4.5T token，再在 BF16 续训约 1.5T token 并采样 k∈{1,2,3,4}，使用深度为 1 的截断反传（TBPTL）。",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "We then introduced looping during a BF16 continuation over ∼1.5T tokens, sampling the loop count from {1, 2, 3, 4} and training with truncated backpropagation through loops."
+      }
+    },
+    {
+      "point": "长上下文扩展：序列长度从 32,768 增至 262,144，额外约 300B token，全注意力 RoPE base 从 500,000 增至 10,000,000。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Long-Context Extension",
+        "quote": "Long-Context Extension Starting from the 6T recurrent checkpoint, we perform a long-context extension in BF16, increasing the sequence length from 32,768 to 262,144 tokens."
+      }
+    },
+    {
+      "point": "后训练：9 轮 SFT（256K 打包序列，随机循环采样）后接 200 步异步 GRPO 的 RLVR，覆盖 23 个环境。",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "RLVR then ran 200 steps of asynchronous GRPO (Shao et al., 2024) across 23 environments spanning agentic tasks, coding, reasoning, long-context question answering, instruction following, and safety."
+      }
+    },
+    {
+      "point": "难度感知循环课程：用 profiled pass rate 的分位 qi 与均匀随机 ui 插值 si=αqi+(1−α)ui，α=0.3，低分提示优先分配到更深循环。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2. RLVR",
+        "quote": "(1) Prompts with lower routing scores fill deeper-loop slots first."
+      }
+    },
+    {
+      "point": "末次循环 KV 缓存：每个循环注意力层只保留一份缓存并在每次循环覆盖，使 KV 内存与循环次数无关。",
+      "evidence": {
+        "page": 14,
+        "section": "6.1. Last-Loop KV Caching",
+        "quote": "This keeps attention KV memory at its one-loop footprint for every 𝑘, without retraining, but exposes earlier-loop queries to final-loop keys and values rather than the same-loop entries used during training."
+      }
+    },
+    {
+      "point": "量化：MXFP8 用 PTQ，NVFP4 与 Q5_K_M 用 QAD（冻结 BF16 教师、全词表前向 KL 蒸馏）。",
+      "evidence": {
+        "page": 13,
+        "section": "5.3. Quantization-Aware Distillation (QAD)",
+        "quote": "The frozen teacher is the original BF16 checkpoint corresponding to the student."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "单一 checkpoint 可在任意循环次数下服务，无需重训或换模型即可在推理计算与准确率间权衡。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "We train Dory1.0-4B with a mixture of loop counts (Ladhak et al., 2026), so that a single checkpoint can be served at any loop count 𝑘 and trade inference compute for accuracy per request, with no retraining and no model swap."
+      }
+    },
+    {
+      "point": "12 项基准等权平均从 1 次循环 35.17 提升到 2 次 39.67、4 次 40.60，2 次及以上循环平均优于 Qwen3.5-9B、Gemma 4 12B、Gemma 4 26B-A4B。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "Table 2",
+        "quote": "Dory1.0-4B : A Looped Normalized-GPT Task Dory1.0-4B Qwen3.5 4B Qwen3.5 9B Gemma 4 12B Gemma 4 26B-A4B Qwen3.6 35B-A3B 1 loop 2 loops 4 loops Coding & Agentic SciCode 27.3 34.94 35.11 25.82 28.21 37.89 40.32 37.24 SWE-Bench Verified 50.3 59.5 61.8 54.7 61.0 47.3 57.40 73.4† Terminal-Bench v2.1 12.5 18.1 22.2 15 24 27.0 35 43 𝜏3-Banking 11.6 12.89 14.69 5.03 7.22 8.63 13.66 9.54 GDPval-AA v2 (Elo) 815 946 967 424 546 657.4 751.6 987 Reasoning GPQA Diamond (no tools) 69.19 72.41 72.16 77.71 80.93 73.36 80.43 85.35 HLE (text-only, no tools) 8.25 10.89 10.43 11.31 15.43 13.67 17.79 19.18 Instructi"
+      }
+    },
+    {
+      "point": "在智能体基准上更省 token：4 次循环相比 1 次循环每次尝试输出 token 减少 1.3–2.5 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "4.4. Token Efficiency",
+        "quote": "Going from one to four loops, output tokens per attempt fall by 1.3–2.5×, and both factors contribute, in proportions that depend on the task."
+      }
+    },
+    {
+      "point": "末次循环 KV 缓存使 KV 内存与循环次数无关，同时保留大部分准确率增益（4 次循环相对逐循环缓存变化 −2.12 至 +0.42 分）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "6.1. Last-Loop KV Caching",
+        "quote": "Last-loop caching retains gains from additional loops, with score changes of −2.12 to +0.42 points relative to per-loop caching at 𝑘= 4."
+      }
+    },
+    {
+      "point": "量化推理相对 BF16 最高加速 2.44 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "5.4. Results",
+        "quote": "Quantization accelerates inference by up to 2.44× over the BF16 baseline."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Base 模型在 10 项基准上以固定循环次数 k∈{1,2,4,6,8} 评估，同一权重。",
+      "result": "性能在 4 次循环后趋于饱和，因此后训练结果限制在最多 4 次循环。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "As performance tends to saturate after four loops, we restrict post-training results to at most four loops."
+      }
+    },
+    {
+      "setting": "后训练模型在 12 项基准上与 Qwen3.5-4B/9B、Gemma 4 12B/26B-A4B、Qwen3.6-35B-A3B 比较，k∈{1,2,4}。",
+      "result": "4 次循环时 GDPval-AA v2 从 815 升至 967 Elo，SWE-Bench Verified 从 50.3% 升至 61.8%，Terminal-Bench v2.1 从 12.5% 升至 22.2%；但 AA-Omniscience 准确率在各循环次数下基本不变。",
+      "evidence": {
+        "page": 11,
+        "section": "Main results",
+        "quote": "However, gains from deeper execution are task-dependent: AA-Omniscience accuracy remains essentially unchanged across loop counts."
+      }
+    },
+    {
+      "setting": "难度感知循环课程消融（早期 SFT checkpoint，α=0.3 对比无课程）。",
+      "result": "六项基准在 1 次与 4 次循环下均提升，4 次循环时 GDPval-AA v2 +98 Elo、τ3-Banking +4.9 分、Terminal-Bench v2.1 +7.4 分。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2. RLVR",
+        "quote": "The loop curriculum improves all six benchmarks at both one and four loops, with the largest gains on agentic tasks at four loops: GDPval-AA v2 improves by 98 Elo, 𝜏3-Banking by 4.9 points, and Terminal-Bench v2.1 by 7.4 points."
+      }
+    },
+    {
+      "setting": "量化对比：BF16、MXFP8-PTQ、NVFP4-QAD、Q5_K_M-QAD，k∈{1,2,4}。",
+      "result": "MXFP8-PTQ 与 BF16 大致相当；QAD 变体保留大部分能力，存在任务相关差距。",
+      "evidence": {
+        "page": 14,
+        "section": "5.4. Results",
+        "quote": "MXFP8-PTQ remains broadly comparable to BF16 without additional distillation."
+      }
+    },
+    {
+      "setting": "自推测解码：k=1 起草、k=4 验证、γ=4 草稿 token，共享 KV 与激活。",
+      "result": "稳态解码吞吐为自回归 k=4 的 1.37–1.71 倍；六项基准 prefill+decode 请求时长加速 1.11–1.53 倍。",
+      "evidence": {
+        "page": 15,
+        "section": "6.2. Self-Speculative Decoding",
+        "quote": "With KV and activation reuse, self-speculation achieves 1.37–1.71× the throughput of autoregressive decoding at 𝑘= 4 across all measured configurations."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "末次循环缓存使早期循环的查询看到末次循环的键值，而非训练时使用的同循环条目。",
+      "evidence": {
+        "page": 14,
+        "section": "6.1. Last-Loop KV Caching",
+        "quote": "This keeps attention KV memory at its one-loop footprint for every 𝑘, without retraining, but exposes earlier-loop queries to final-loop keys and values rather than the same-loop entries used during training."
+      }
+    },
+    {
+      "point": "更深循环的收益依赖任务：AA-Omniscience 准确率在各循环次数下基本不变。",
+      "evidence": {
+        "page": 11,
+        "section": "Main results",
+        "quote": "However, gains from deeper execution are task-dependent: AA-Omniscience accuracy remains essentially unchanged across loop counts."
+      }
+    },
+    {
+      "point": "量化变体在部分任务上存在准确率差距。",
+      "evidence": {
+        "page": 14,
+        "section": "5.4. Results",
+        "quote": "The QAD variants also retain competitive performance across the benchmark suite, largely preserving the BF16 model’s capabilities at lower weight precision, with some task-dependent accuracy gaps."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：论文仅在最多 4 次循环下报告后训练结果，6/8 次循环仅用于 Base 模型外推评估，后训练模型更深循环的表现未给出。",
+    "Wiki 推断：自推测解码的加速在更大 batch 下减弱，且仅在较短提示下持续到 batch 256。",
+    "Wiki 推断：基准分数由 NVIDIA 使用自有评测协议测得，可能与外部公布结果不可直接比较。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "nGPT",
+    "Elastic Depth",
+    "Truncated Backpropagation Through Loops",
+    "Last-Loop KV Caching",
+    "RLVR Loop Curriculum"
+  ],
+  "research_questions": [
+    "在共享循环块上增加循环次数能否在不增加参数的情况下提升语言模型准确率？",
+    "如何用难度感知的循环课程在 RLVR 中把更难提示路由到更深循环？",
+    "末次循环 KV 缓存能否在保持 KV 内存不变的同时保留循环带来的准确率增益？"
+  ],
+  "study_questions": [
+    "Dory1.0-4B 的输入块、循环块与输出块分别如何组织，循环边界变换做了什么？",
+    "为什么训练时采样多种循环次数并使用深度为 1 的截断反传？",
+    "末次循环 KV 缓存与逐循环缓存相比，内存与准确率各有什么取舍？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（页 1 作者列表与 NVIDIA 版权声明），未作改动。",
+    "其余事实性内容（架构、训练、后训练、量化、推理优化、实验数字与局限）均可在原文对应页/节找到支持，未发现需删除或改写的事实。",
+    "wiki_limitations 三条均标注为 Wiki 推断，且分别有原文依据（页 6 限制后训练至 4 次循环、页 15 自推测解码 batch 行为、页 10 评测协议说明），保留。"
+  ],
+  "audit_issues": []
+}

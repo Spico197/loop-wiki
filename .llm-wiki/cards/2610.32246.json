@@ -1,0 +1,262 @@
+{
+  "institutions": [
+    "Apple"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Tsung-Han Wu",
+      "institutions": [
+        "Apple"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Minsuk Heo",
+      "institutions": [
+        "Apple"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kenny Tan",
+      "institutions": [
+        "Apple"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在循环语言模型中，混合损失训练的停止头几乎不省算力，逐步损失需强先验才提前停止，而批处理按最慢 token 计费会抹掉大部分优势；作者提出训练前用深度曲线界定停止头收益的测试。",
+  "research_problem": {
+    "text": "循环语言模型通过重复运行同一层块获得深度，停止头被用来让简单 token 提前退出以节省算力。但停止头预测的平均迭代数是否等于实际节省的算力、不同训练损失能否修复提前退出、以及批处理生成时优势还剩多少，此前未被系统测量。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "What has not been measured is how often trained heads behave like the token of Figure 1b and why, whether a different training loss fixes it, and, if it does, how much of the head’s advantage survives batching."
+    }
+  },
+  "related_work": [
+    {
+      "work": "ACT / PonderNet 及近期循环语言模型的停止头变体",
+      "approach": "用额外层在每次迭代输出停止概率，并以每 token 平均迭代数报告节省。",
+      "limitation": "平均迭代数不等于退出规则实际运行的迭代数，也不等于批处理实际支付的迭代数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Their savings are commonly reported as an aver- age number of iterations per token."
+      }
+    },
+    {
+      "work": "Ouro（Zhu et al., 2025）",
+      "approach": "训练带停止头的循环语言模型，并在其实际运行步数上比较。",
+      "limitation": "实际运行步数低估了批处理一次通过的成本；批处理会抹掉其大部分节省。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 4,
+        "section": "3 Related Work",
+        "quote": "It is the strongest positive result for a halting head we know of, but it is compared at its realized steps, which understate the cost of a batched pass (Section 7.1)."
+      }
+    },
+    {
+      "work": "早期退出模型（如 Schuster et al., 2022；Elhoushi et al., 2024）",
+      "approach": "训练每个退出层，使每个层都是有效退出点。",
+      "limitation": "每层在损失中的份额由外部设定而非停止头自身概率；本文指出逐步损失按头自身概率加权，需要强先验才有效。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Early- exit models already train every exit layer (Schuster et al., 2022; Elhoushi et al., 2024), but each layer’s share of the loss is set without the head; the per- step loss makes each iteration’s share the head’s own stopping probability, and we trace the need for the prior to this weighting (Section 6.2)."
+      }
+    },
+    {
+      "work": "Geiping et al. (2025) 的无头停止方法",
+      "approach": "不用训练停止头，当相邻迭代预测不再变化时停止 token，并报告实际运行步数。",
+      "limitation": "批处理等待最慢 token 的成本同样适用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 4,
+        "section": "3 Related Work",
+        "quote": "The batching cost of Section 7.1 applies to all of these."
+      }
+    },
+    {
+      "work": "Mixture-of-Depths / Mixture-of-Recursions 等路由方法",
+      "approach": "将 token 路由到不同深度或跳过整块，训练时固定预算。",
+      "limitation": "本文未直接否定其方法，但指出在解码时收集仍在运行的 token 的实现并未带来帮助。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 8,
+        "section": "7.1 A batched pass pays for its deepest token",
+        "quote": "The first is to gather the still-running tokens into a smaller batch before each iteration, as Mixture-of-Depths routers do (Ra- poso et al., 2024); in our implementation it does not help when decoding (Appendix E.6)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "从零预训练 140M 到 1.3B 的循环语言模型，比较混合损失、逐步损失、ACT 与无停止头的采样深度基线。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Corpora, scales and measurement",
+        "quote": "4.1 Corpora, scales and measurement We pretrain from scratch on two corpora."
+      }
+    },
+    {
+      "point": "区分三个数：停止头预测的期望步数 E[N]、退出规则实际运行的步数 N̄、批处理一次通过支付的迭代数 R·N̄。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Two properties that drive the results",
+        "quote": "The head predicts E[N]. The exit rule spends ¯N, the realized steps"
+      }
+    },
+    {
+      "point": "混合损失只对混合状态打分，逐步损失对每次迭代按停止概率加权打分，两者都加向几何先验的 KL 项。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Looped models and halting heads",
+        "quote": "The mixture loss forms one mixture, ¯hi = P Our contributions are as follows: 1."
+      }
+    },
+    {
+      "point": "提出训练停止头之前的测试：用深度曲线在目标步数与上限之间的落差，加上上限处模型相对基线的领先，界定停止头最多能获得的收益。",
+      "evidence": {
+        "page": 8,
+        "section": "8 A Test Before Training a Head",
+        "quote": "Before any head is trained, the depth curve bounds what a head can win."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "揭示混合损失停止头预测少于四步却实际运行 7.6–7.9 步，说明平均迭代数不能代表节省。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.2 Under their exit rule, tokens run almost to the cap",
+        "quote": "At ε = 0.1, the mixture-loss heads predict fewer than four of eight iterations, yet their tokens run 7.6 to 7.9 (Table 1)."
+      }
+    },
+    {
+      "point": "证明逐步损失在强先验下可提前停止并领先采样深度基线，但批处理按最慢 token 计费后大部分领先消失。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "Table 1",
+        "quote": "Mixture, ε = 0.1 140M 3.81 7.86 – −0.0093 – – – 370M 3.74 7.76 8.0 −0.0063 – – – 770M 3.63† 7.67 – −0.0065 – – – 1.3B 3.61† 7.61 – −0.0048 – – – Per-step, β=0.1, ε = 0.7 140M 4.33 3.11 4.71 −0.0205 −0.0004 +0.043 −0.019 370M 4.07 2.83 4.40 −0.0219 −0.0010 +0.035 −0.020 770M 4.00 2.75 4.37 −0.0246 −0.0030 +0.028 −0.022 Table 1: What the head predicts is not what a batched pass pays."
+      }
+    },
+    {
+      "point": "提出训练前测试，可在训练停止头之前排除无收益的停止头，节省实验成本。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "The test of Section 8 reduces this cost: run before training a head, it can rule out a halting head and save the runs that would otherwise establish the same thing."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "140M–1.3B 循环模型，FineWeb-Edu 与 Common Corpus，混合损失与逐步损失停止头，ε=0.1/0.7。",
+      "result": "混合损失头预测 3.6–3.8 步但实际运行 7.6–7.9 步；逐步损失头实际运行约 2.8–3.1 步，批处理 32 序列时支付 4.4–4.7 步。",
+      "evidence": {
+        "page": 4,
+        "section": "Table 1",
+        "quote": "Mixture, ε = 0.1 140M 3.81 7.86 – −0.0093 – – – 370M 3.74 7.76 8.0 −0.0063 – – – 770M 3.63† 7.67 – −0.0065 – – – 1.3B 3.61† 7.61 – −0.0048 – – – Per-step, β=0.1, ε = 0.7 140M 4.33 3.11 4.71 −0.0205 −0.0004 +0.043 −0.019 370M 4.07 2.83 4.40 −0.0219 −0.0010 +0.035 −0.020 770M 4.00 2.75 4.37 −0.0246 −0.0030 +0.028 −0.022 Table 1: What the head predicts is not what a batched pass pays."
+      }
+    },
+    {
+      "setting": "370M 模型，比较退出规则与固定深度等于实际步数的运行速度。",
+      "result": "批处理 32 序列时退出规则约 1.6 倍加速，而固定深度约 2.3 倍，差距来自等待最慢 token。",
+      "evidence": {
+        "page": 8,
+        "section": "7.1 A batched pass pays for its deepest token",
+        "quote": "the per-step model runs about 1.6 times as fast as eight iterations. Run at a fixed depth equal to its realized steps, the same weights would run about 2.3 times as fast"
+      }
+    },
+    {
+      "setting": "Ouro 2.6B 模型，在其 BPB 保持的阈值下测量批处理跳过比例。",
+      "result": "token 平均跳过约十分之一迭代，但 32 token 批处理只跳过约百分之一。",
+      "evidence": {
+        "page": 8,
+        "section": "7.1 A batched pass pays for its deepest token",
+        "quote": "Ouro’s 2.6B model (Zhu et al., 2025) has a trained halting head; at the threshold where its BPB holds, its tokens skip about a tenth of its iterations, but a pass over 32 tokens skips about one percent (Appendix E.3)."
+      }
+    },
+    {
+      "setting": "训练前测试在 370M 模型上的数值。",
+      "result": "单序列解码时停止头收益上界约 0.03 BPB，32 序列批处理时降至约 0.01 BPB。",
+      "evidence": {
+        "page": 8,
+        "section": "8 A Test Before Training a Head",
+        "quote": "For a head aiming at three iterations, the bound against the sampled-depth baseline is about 0.03 BPB when one sequence is decoded at a time."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "测试结论针对平坦深度曲线；深度曲线形状变化时三个数仍成立，但测试判定依赖曲线。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Limitations Ethical considerations • The test’s verdict is for a flat depth curve."
+      }
+    },
+    {
+      "point": "评估仅用验证集 BPB，下游聚合指标无法区分模型。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "• Evaluation is BPB on the validation split, since the downstream aggregate cannot separate the models (Appendix D.1)."
+      }
+    },
+    {
+      "point": "规模有限：最大 1.3B、104B token，逐步损失只训到 770M；部分表格为单种子。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Our largest model has 1.3B parameters and is trained on 104B tokens, and the per-step model is trained only up to 770M."
+      }
+    },
+    {
+      "point": "单 token 解码时复用停止 token 的键值为何有效尚未确立；深度分批未测试。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Why reuse works on our models is not established: the keys and values a stopped token would compute at deeper iterations differ from its reused ones by 13 to 9"
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 140M–1.3B 规模与两个文本语料，结论向更大模型或下游任务的外推需谨慎。",
+    "Wiki 推断：批处理成本分析基于 32 序列解码与特定实现，未测试深度分批等替代调度。",
+    "Wiki 推断：训练前测试依赖采样深度基线的深度曲线，若基线训练方式不同，上界数值会变化。"
+  ],
+  "concepts": [
+    "looped language model",
+    "halting head",
+    "mixture loss",
+    "per-step loss",
+    "batched decoding",
+    "depth curve"
+  ],
+  "research_questions": [
+    "混合损失训练的停止头在退出规则下实际节省多少算力？",
+    "逐步损失加先验能否修复提前退出，批处理后优势还剩多少？",
+    "能否在训练停止头之前界定其最大收益？"
+  ],
+  "study_questions": [
+    "为什么停止头预测的平均迭代数不等于实际运行的迭代数？",
+    "混合损失与逐步损失在训练目标上的关键区别是什么？",
+    "批处理解码如何改变停止头节省算力的计算方式？"
+  ],
+  "audit_notes": [
+    "经核对原文第1页，三位作者 Tsung-Han Wu、Minsuk Heo、Kenny Tan 均明确署名 Apple，作者单位映射正确，无需修改。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限、概念与问题）均可在原文中找到对应证据，未发现需要删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

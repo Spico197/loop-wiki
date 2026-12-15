@@ -1,9 +1,8 @@
 ---
 type: concept
-concept: "Shared-weight recurrence"
+concept: "shared-weight recurrence"
 ---
 
-# Shared-weight recurrence
+# shared-weight recurrence
 
-- [[Papers/2604.14442|Hierarchical vs. Flat Iteration in Shared-Weight Transformers]]
-- [[Papers/2606.01495|CART: Context-Anchored Recurrent Transformer -- A Parameter-Efficient Architecture with Learned Stability]]
+- [[Papers/2611.34199|Loop4D: Embodied World Modeling with 4D VAEs and Looped Diffusion Transformers]]

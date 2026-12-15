@@ -1,0 +1,274 @@
+{
+  "institutions": [
+    "LLM-Core Xiaomi",
+    "LUMIA Lab, Shanghai Jiao Tong University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Boyi Zeng",
+      "institutions": [
+        "LLM-Core Xiaomi",
+        "LUMIA Lab, Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jianyu Wei",
+      "institutions": [
+        "LLM-Core Xiaomi"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bo Yang",
+      "institutions": [
+        "LLM-Core Xiaomi"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zekang Li",
+      "institutions": [
+        "LLM-Core Xiaomi"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shijie Cao",
+      "institutions": [
+        "LLM-Core Xiaomi"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhouhan Lin",
+      "institutions": [
+        "LUMIA Lab, Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fuli Luo",
+      "institutions": [
+        "LLM-Core Xiaomi"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在约700B参数的HySparse2 MoE模型上，对22层自解码器块做第二遍循环且仅共享专家（MiMiMo），以0.74%的额外参数在三个agentic基准上追平增加38%参数的深度upcycling，并表现出自正则化与token效率。",
+  "research_problem": {
+    "text": "循环语言模型此前受控比较最多到数十亿参数且多从零训练；本文要回答在约700B MoE模型上应构建哪种循环、以及循环在agentic任务上是否仍然有效。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "Two questions remain open: which loop one should build in a model an order of magnitude larger, and whether it still pays off there, on the agentic tasks that such models are trained for."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Takase and Kiyono (2023) 层共享顺序比较",
+      "approach": "比较Sequence顺序(1,1,2,2,3,3)与Cycle顺序(1,2,3,1,2,3)的共享层排列",
+      "limitation": "原文称其发现两者没有一致更优者，而本文在三个运行中均发现Cycle顺序更好",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "6 Related Work",
+        "quote": "Takase and Kiyono (2023) compare a Sequence order of shared layers (1, 1, 2, 2, 3, 3), our layer loop, with a Cycle order (1, 2, 3, 1, 2, 3), our model loop, and find neither consistently better; we find the Cycle order better in all three of our runs, from scratch included."
+      }
+    },
+    {
+      "work": "Bae et al. (2025) Relaxed Recursive Transformers",
+      "approach": "为每次重复添加低秩模块以放松两遍之间的权重绑定",
+      "limitation": "原文仅将其列为放松绑定的做法，未给出具体不足评价",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "6 Related Work",
+        "quote": "Bae et al. (2025) add low-rank modules for each repetition, which loosen the tie between the passes."
+      }
+    },
+    {
+      "work": "从零训练的共享层/循环MoE模型（Csordás et al. 2024; Gao et al. 2026; Wang et al. 2026b）",
+      "approach": "从随机初始化训练共享层或循环的MoE模型",
+      "limitation": "原文指出这些模型从零训练，且受控比较规模有限",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "6 Related Work",
+        "quote": "Shared-layer and looped MoE models have been trained from scratch (Csordás et al., 2024; Gao et al., 2026; Wang et al., 2026b), and closest to MiMiMo is a looped YOCO self-decoder (Sun et al., 2026)."
+      }
+    },
+    {
+      "work": "深度upcycling / depthwise stacking（Komatsuzaki et al. 2023; Du et al. 2024; Kim et al. 2024）",
+      "approach": "复制预训练层块并分别训练两份拷贝以增加深度",
+      "limitation": "本文实验显示其在重复数据上更贴合训练集但未见数据无增益，且在更重训练下过拟合",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "3 What to Repeat and What to Share",
+        "quote": "The second copy of the experts buys upcycling a closer fit to the training data, by 0.017 in training loss, but no gain on unseen data."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "基座为约700B参数（约24B激活）的47层HySparse2 MoE模型，自解码器为层0–23，跨解码器通过KV bridging与KV reuse读取。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Setup",
+        "quote": "We study an MoE language model with about 700B parameters (about 24B active per token) and 47 layers, numbered 0–46, built on the HySparse2 architecture (Wei et al., 2026)."
+      }
+    },
+    {
+      "point": "三种循环均从预训练模型出发，将层2–23执行两遍（每token 69层而非47层），区别在执行顺序与两遍共享内容。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Setup",
+        "quote": "Each loop starts from the pretrained model and executes layers 2–23 twice, 69 layers per token instead of 47."
+      }
+    },
+    {
+      "point": "expert-tied loop按model loop顺序执行整块，但两遍仅共享路由专家；注意力、路由器、归一化等各有一份拷贝，额外参数5.26B（0.74%）。",
+      "evidence": {
+        "page": 13,
+        "section": "A Model, Loops, and Training",
+        "quote": "The two passes share the routed experts of each layer. Each pass has its own copy of everything else in the layer"
+      }
+    },
+    {
+      "point": "所有模型在相同agentic轨迹上做SFT，训练87B tokens，数据配方对每个来源训练1至8遍。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Setup",
+        "quote": "All models are trained by supervised fine-tuning (SFT) on long-horizon agentic trajectories (about 84K tokens on average) from 158 sources in software engineering, design, general assistance, computer use, and research."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "参数高效：仅增加0.74%参数，最终验证与held-out损失最低，并在三个基准上追平增加38%参数的upcycling。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "3 What to Repeat and What to Share",
+        "quote": "No benchmark separates the loop from upcycling: 44.0% against 45.1% on DeepSWE, 44.3% against 44.8% on AutomationBench, and 49.7% against 47.2% on the internal benchmark."
+      }
+    },
+    {
+      "point": "自正则化：在重复数据上训练损失高于vanilla但验证损失低0.072（11%），且增益随重复次数增长。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 In Fine-Tuning on Repeated Data, the Loop Fits Less but Generalizes Better",
+        "quote": "After 87B tokens the loop’s training loss is 0.014 higher than the vanilla model’s, yet its validation loss is 0.072 (11%) lower and its held-out loss 0.057 (3.2%) lower (Figures 1b and 6c)."
+      }
+    },
+    {
+      "point": "token高效：三个基准通过率更高，同时每次rollout生成token少11%–36%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5 Looping Is Token-Efficient",
+        "quote": "It does so in shorter rollouts: it generates 83K tokens per rollout against 122K on DeepSWE, 7.8K against 8.8K on AutomationBench, and 49K against 77K on the internal benchmark, 32%, 11%, and 36% fewer (Figure 9a)."
+      }
+    },
+    {
+      "point": "整块循环比逐层原地重复泛化更好。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "3 What to Repeat and What to Share",
+        "quote": "At its last checkpoint, at 67B tokens, the layer loop is 0.027 below the vanilla model in validation loss, half of the model loop’s gain of 0.053, and behind it on all three benchmarks, with 22.7% against 38.9% on DeepSWE (Figure 3, Table E.1)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "700B MoE SFT，87B tokens，DeepSWE/AutomationBench/内部基准，对比vanilla、upcycling、三种循环",
+      "result": "expert-tied loop验证损失0.571、held-out 1.699为最低；DeepSWE 44.0% vs upcycling 45.1%、vanilla 23.0%；AutomationBench 44.3% vs 44.8%；内部49.7% vs 47.2%。",
+      "evidence": {
+        "page": 6,
+        "section": "3 What to Repeat and What to Share",
+        "quote": "After 87B tokens its validation loss is 0.571, against 0.573 for upcycling, 0.582 for the model loop, and 0.643 for the vanilla model; its held-out loss is 1.699, against 1.702, 1.710, and 1.756."
+      }
+    },
+    {
+      "setting": "12层24B模型继续预训练162B tokens，85%来自约读7遍的高质量子集",
+      "result": "upcycling训练损失更低但验证损失最终高于vanilla 0.020，循环低于vanilla 0.060；upcycling两份专家拷贝距离达79%。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Under Heavier Training, the Loop Overtakes Depth Upcycling",
+        "quote": "Its validation loss on the sources of the repeated data tracks the loop’s for the first three readings, then climbs and ends 0.020 above the vanilla model’s, while the loop’s ends 0.060 below (Figure 7b)."
+      }
+    },
+    {
+      "setting": "12层模型从零训练，对比18层独立权重模型",
+      "result": "18层模型训练损失最低0.729但验证损失高于vanilla 0.106，三个循环低于vanilla 0.020–0.053。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Under Heavier Training, the Loop Overtakes Depth Upcycling",
+        "quote": "But its validation loss on the sources of the repeated data ends 0.106 above the vanilla model’s, while the three loops end 0.020–0.053 below (Figure 8b)."
+      }
+    },
+    {
+      "setting": "无重复SFT（每样本仅一次，100B tokens）",
+      "result": "model loop训练损失全程低于vanilla，67B后DeepSWE 18.6% vs 5.1%，held-out低0.041。",
+      "evidence": {
+        "page": 16,
+        "section": "D SFT without Repetition",
+        "quote": "After 67B tokens it solves 18.6% of DeepSWE rollouts against 5.1% (five rollouts per task), and its held-out loss is 0.041 lower."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "layer loop提前停止，最后检查点在67B tokens，未完成87B训练。",
+      "evidence": {
+        "page": 4,
+        "section": "2 Setup",
+        "quote": "The layer loop was stopped early; its last checkpoint is at 67B tokens."
+      }
+    },
+    {
+      "point": "关于权重绑定起正则作用的解释是假设而非已证实结论。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Under Heavier Training, the Loop Overtakes Depth Upcycling",
+        "quote": "We hypothesize that a second pass regularizes through the tie between its weights and those of the first pass, which the loop keeps by construction."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要结论来自单一700B基座与单一SFT数据配方，跨模型家族与跨任务的普适性未在原文中验证。",
+    "Wiki 推断：从零训练时expert-tied loop不如model loop（验证损失高0.016），其优势依赖预训练权重初始化。",
+    "Wiki 推断：训练步耗时约为vanilla的1.7倍，循环的计算开销未被消除。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Mixture-of-Experts",
+    "Expert-Tied Loop",
+    "Depth Upcycling",
+    "Self-Regularization",
+    "HySparse2"
+  ],
+  "research_questions": [
+    "在约700B MoE模型上，哪种循环结构（逐层重复、整块全共享、仅共享专家）效果最好？",
+    "循环在agentic任务上是否仍带来参数效率、正则化与token效率收益？",
+    "循环的正则化来自增加的深度还是两遍之间的权重共享？"
+  ],
+  "study_questions": [
+    "expert-tied loop与model loop、layer loop在共享内容和执行顺序上有何区别？",
+    "为什么说循环的自正则化来自权重共享而非深度？原文用哪些实验分离这两个因素？",
+    "在从零训练场景下expert-tied loop为何不再优于model loop？"
+  ],
+  "audit_notes": [
+    "删除 related_work 中无法由原文支持的 related_paper_id（2104.06022、2410.20672、2405.16039），原文未给出这些编号。",
+    "作者单位映射经核对与原文一致，未作改动。",
+    "其余事实性内容均有原文 evidence 支持，未作改动。"
+  ],
+  "audit_issues": []
+}

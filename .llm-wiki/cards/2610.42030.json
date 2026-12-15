@@ -1,0 +1,273 @@
+{
+  "institutions": [
+    "Microsoft Applied Sciences Group"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Rhea Sanjay Sukthanker",
+      "institutions": [
+        "Microsoft Applied Sciences Group"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pashmina Cameron",
+      "institutions": [
+        "Microsoft Applied Sciences Group"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在已训练模型上事后加循环只在 0.8B 小模型上同时通过等参数与等 FLOPs 两项检验，4B/9B 模型加循环不优于同训练的无循环孪生模型，且解码变慢 1.2–1.3 倍。",
+  "research_problem": {
+    "text": "循环复用已训练模型的若干层不增加参数与显存，但每个生成 token 都要付出 (N+m)/N 的推理代价。此前工作多在预训练或大规模转换中学习循环，本文追问：事后（无训练或短后训练）加入的循环，是否能在等参数与等 FLOPs 两个基线下真正划算，以及这一结论是否随模型规模变化。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Loops that a model learns during large-scale pretraining justify this price, but whether loops added after pretraining justify this cost remains unclear."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Huginn / Ouro 等预训练循环模型",
+      "approach": "在数百 B 至 7.7T token 的大规模预训练中学习循环，测试时额外迭代带来精度提升。",
+      "limitation": "需要极大预训练预算，普通实践者难以负担；本文关注的是事后加循环的廉价路线。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "However, few practitioners can afford to pretrain at that scale."
+      }
+    },
+    {
+      "work": "Retrofitted recurrence / Closing the Loop 等模型转换",
+      "approach": "把已有模型转换为循环模型，用课程学习与数十 B token 的继续训练学习循环。",
+      "limitation": "每次成功转换都花费数十 B token，且转换后模型仍落后于更大的基座模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2511.07384",
+      "evidence": {
+        "page": 3,
+        "section": "Converting a pretrained model",
+        "quote": "Converting an existing model into a looped one also works, but every successful conversion so far spends tens of billions of tokens on learning the loop (Table 1)."
+      }
+    },
+    {
+      "work": "Training-free Looped Transformers (Chen et al.)",
+      "approach": "对冻结检查点不加训练地循环，发现最佳窗口位于 0.45–0.60 深度处。",
+      "limitation": "只与起始模型比较，未检验增益能否在等参数孪生模型与等 FLOPs 基线面前存活。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.23872",
+      "evidence": {
+        "page": 3,
+        "section": "Loops added cheaply",
+        "quote": "However, they do not test whether the gain survives two simple baselines, namely the same model trained identically without the loop and other potential uses of the inference compute introduced by the loop."
+      }
+    },
+    {
+      "work": "TaH2 自适应循环后训练",
+      "approach": "在 Qwen3 基座模型上做固定深度循环后训练，发现等测试时计算下不如无循环，自适应迭代有帮助。",
+      "limitation": "未使用同训练孪生模型、未给双方预算强制、未覆盖多规模。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.35748",
+      "evidence": {
+        "page": 4,
+        "section": "Matched comparisons",
+        "quote": "We extend this comparison in three ways."
+      }
+    },
+    {
+      "work": "预算强制（budget forcing）等免费解码规则",
+      "approach": "在 token 预算前强制结束推理并写出答案，每 token 不增加计算。",
+      "limitation": "此前循环研究未把该免费规则同时给双方，导致循环的“修好未完成答案”增益被高估。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "Cheaper uses of test-time compute",
+        "quote": "A decoding rule that costs nothing per token may therefore fix the same problem that a loop fixes, for example an answer that never finishes."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义循环代价 c=(N+m)/N：重跑 m 层使每 token 层通过数变为 N+m，本文循环 c=1.25–1.29。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Two ways to test a loop",
+        "quote": "Each token therefore takes N+m layer passes, and its inference cost grows by a factor c = N + m N ."
+      }
+    },
+    {
+      "point": "两项顺序检验：Δparam 比较循环模型与同数据同步数训练的无循环孪生模型；ΔFLOP 比较循环模型与等推理 FLOPs 下最好的无循环评估（含 0.5–2× token 预算及更大模型）。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Two ways to test a loop",
+        "quote": "A loop pays only if both differences are positive."
+      }
+    },
+    {
+      "point": "用校准困惑度 PPLT（在候选自身最优温度下的困惑度）搜索循环窗口，避免普通困惑度被过度自信的模型误导。",
+      "evidence": {
+        "page": 5,
+        "section": "Placing the loop",
+        "quote": "The score is perplexity after temperature scaling [28], which divides each candidate’s logits by the one temperature that minimises its loss on a validation split."
+      }
+    },
+    {
+      "point": "对双方同时施加预算强制（在预算前 512 token 处结束推理），作为零额外计算的公平解码基线。",
+      "evidence": {
+        "page": 5,
+        "section": "A simple free baseline",
+        "quote": "Whenever we use budget forcing, we give it to both models for fair comparison."
+      }
+    },
+    {
+      "point": "覆盖四类循环：Qwen3-8B 无训练循环与 LoRA 转换、Qwen3.5 后训练循环（短/长微调、LoRA+RL）、锚定循环深度 ARD、以及 0.8B/4B 继续预训练与 113M 从零训练。",
+      "evidence": {
+        "page": 5,
+        "section": "Models and recipes",
+        "quote": "We test four kinds of loop, detailed in Appendix A."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "提出等参数+等 FLOPs 的两项检验协议，并给双方预算强制，消除“额外训练”和“额外推理计算”两个混杂因素。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "The key contributions of our work are: • We propose a two-test protocol for loops added to trained models, which gives budget forcing to both models as a baseline that costs no extra compute (§3)."
+      }
+    },
+    {
+      "point": "实验证明只有 0.8B 循环同时通过两项检验：等参数 48.3% vs 44.2%（p<0.001），等 FLOPs 57.3% vs 54.8%（双方加预算强制）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "Table 2",
+        "quote": "Model Loop learned by Layer passes (cost) Seeds Benchmarks Twin →looped Qwen3-8B‡ none (training-free) 36 →45 (1.25×) – GSM8K 89.4 →91.4 (p = 0.06) MATH 76.0 →76.6 (p = 0.74) Qwen3.5-0.8B short full FT 24 →30 (1.25×) 4 (4/4) GSM8K, MATH 44.2 →48.3 (p < 0.001) Qwen3.5-0.8B 5.2B CPT, then short FT 24 →30 (1.25×) 2 (2/2) GSM8K, MATH 31.6 →37.6 (p < 0.001)△ Qwen3.5-4B short full FT 32 →40 (1.25×) 2 (1/2) GSM8K, MATH 82.7 →82.3 (p = 0.55) Qwen3.5-9B short full FT 32 →40 (1.25×) 2 (0/2) GSM8K, MATH 86.5 →85.9 (p = 0.21) Qwen3.5-4B LoRA SFT + RL 32 →41 (1.29×) 2 (1/2) GSM8K, MATH, AIME24 65.1 →66.3 ("
+      }
+    },
+    {
+      "point": "证明 4B/9B 的零结果不是基准饱和：9B 在 AIME/GPQA 上比 4B 高 6–13 分，而 4B 循环变化不足 1 分。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Larger models do not fail because of a ceiling",
+        "quote": "The unlooped 4B model solves fewer than half of their problems, and the 9B model scores 6–13 points higher (Table 5)."
+      }
+    },
+    {
+      "point": "实测服务代价：单 H100 上每 token 解码慢 1.2–1.3 倍，吞吐降约两成，KV cache 增大 1.25–1.33 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 When is a loop worth its cost?",
+        "quote": "On one H100, the loop slows each generated token by 1.2–1.3× and cuts throughput by about a fifth (Appendix B.3)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Qwen3.5-0.8B/4B/9B 短微调（100M token）与长微调（400–464M token），基准 GSM8K、MATH-500、AIME24/25、GPQA-Diamond，与同训练孪生模型比较。",
+      "result": "仅 0.8B 显著领先（48.3% vs 44.2%）；4B 长微调 59.7% vs 59.7%（p=0.98），9B 66.3% vs 67.6%（p=0.16），均无显著差异。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 2",
+        "quote": "Model Loop learned by Layer passes (cost) Seeds Benchmarks Twin →looped Qwen3-8B‡ none (training-free) 36 →45 (1.25×) – GSM8K 89.4 →91.4 (p = 0.06) MATH 76.0 →76.6 (p = 0.74) Qwen3.5-0.8B short full FT 24 →30 (1.25×) 4 (4/4) GSM8K, MATH 44.2 →48.3 (p < 0.001) Qwen3.5-0.8B 5.2B CPT, then short FT 24 →30 (1.25×) 2 (2/2) GSM8K, MATH 31.6 →37.6 (p < 0.001)△ Qwen3.5-4B short full FT 32 →40 (1.25×) 2 (1/2) GSM8K, MATH 82.7 →82.3 (p = 0.55) Qwen3.5-9B short full FT 32 →40 (1.25×) 2 (0/2) GSM8K, MATH 86.5 →85.9 (p = 0.21) Qwen3.5-4B LoRA SFT + RL 32 →41 (1.29×) 2 (1/2) GSM8K, MATH, AIME24 65.1 →66.3 ("
+      }
+    },
+    {
+      "setting": "等 FLOPs 比较：无循环孪生模型在 0.5–2× token 预算下的最佳评估，以及更大无循环模型。",
+      "result": "0.8B 循环在所有预算下领先（45.1→48.0，双方加预算强制 54.8→57.3）；4B/9B 无显著领先，9B 长微调时 1.25× token 的孪生模型反超 4 分（70.5% vs 66.3%）。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 3",
+        "quote": "Model Loop learned by Unlooped comparator Comparator cost Seeds Benchmarks Unlooped →looped Qwen3.5-0.8B short full FT best cheaper§ ≤loop 4 (4/4) GSM8K, MATH 45.1 →48.0 (p < 0.001) both + BF best cheaper, BF§ ≤loop 4 (4/4) GSM8K, MATH 54.8 →57.3 (p < 0.001) both 3× FT + BF best of 12, BF§ ≤loop 2 (2/2) GSM8K, MATH 60.2 →64.1 (p < 0.001)△ Qwen3.5-0.8B 5.2B CPT, then short FT best cheaper§ ≤loop 2 (2/2) GSM8K, MATH 32.8 →37.2 (p < 0.001)△ both + BF best cheaper, BF§ ≤loop 2 (2/2) GSM8K, MATH 40.4 →46.4 (p < 0.001)△ Qwen3.5-4B short full FT best cheaper§ ≤loop 2 (1/2) GSM8K, MATH 83.4 →82.5 (p ="
+      }
+    },
+    {
+      "setting": "Qwen3-8B 无训练循环与 33M token LoRA 转换，对比 Qwen3-14B 与自一致性采样。",
+      "result": "无训练循环在 GSM8K/MATH 无显著增益；转换后与孪生模型差距在 1 分内；循环 8B 解码慢 1.80×，14B 更快且 MATH-500 更高。",
+      "evidence": {
+        "page": 23,
+        "section": "D.2 Downstream results",
+        "quote": "Training-free looping therefore helps some models on some tasks, but not reliably."
+      }
+    },
+    {
+      "setting": "锚定循环深度 ARD 在 Qwen3.5-4B 后训练前/后各 50M token。",
+      "result": "后训练后 ARD 使精度降 9 分（51.0% vs 60.3%，p<0.001）且随深度下降；训练前接近中性（58.7% vs 59.2%）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Anchoring the loop to the base model does not help",
+        "quote": "After post-training, ARD lowers accuracy by nine points, and accuracy falls further with every extra pass."
+      }
+    },
+    {
+      "setting": "0.8B/4B 继续预训练至 5.2B token，以及 113M 模型从零训练（FineWeb-Edu 1.5B token）。",
+      "result": "0.8B 循环约 0.5B token 后超过孪生模型，但 5.2B 内始终未超过等训练计算的无循环模型；从零训练循环损失 3.289，等 FLOPs 稠密模型 3.250。",
+      "evidence": {
+        "page": 10,
+        "section": "Loops learned from scratch",
+        "quote": "The looped model reaches a held-out loss of 3.289 nats against 3.308 for its twin, but a dense model given the same training FLOPs reaches 3.250, and a 16-layer dense model reaches 3.268."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "只测试了固定深度循环、有限预算和少数训练配方，结论可能不适用于其他形式的循环。",
+      "evidence": {
+        "page": 10,
+        "section": "6 Conclusion",
+        "quote": "We test fixed-depth loops that we add with modest budgets and a few recipes, so our conclusions may not hold for other forms of recurrence."
+      }
+    },
+    {
+      "point": "为何 0.8B 受益而 4B 在难题上仍有空间却不受益，仍是未解问题。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Larger models do not fail because of a ceiling",
+        "quote": "Why small models benefit from added depth therefore remains an interesting open question."
+      }
+    },
+    {
+      "point": "继续预训练使用的网页+数学混合数据降低了所有模型微调后的精度，循环的领先部分来自对这种退化的保护。",
+      "evidence": {
+        "page": 21,
+        "section": "C.3 From loss to accuracy",
+        "quote": "Continued pretraining on our web-and-math mix lowers the fine-tuned accuracy of every model, and the loop loses less, so part of its lead is protection from this degradation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Qwen3/Qwen3.5 系列与一个 113M 从零训练模型，结论对其他架构（如 MoE、视觉模型）的适用性未验证。",
+    "Wiki 推断：9B 长微调仅 1 个训练种子，统计功效有限，零结果可能受种子方差影响。",
+    "Wiki 推断：等 FLOPs 比较中的“最佳无循环评估”在测试项上选取，虽偏向无循环模型，但未考虑更长推理链或多次采样等全部替代用法。"
+  ],
+  "concepts": [
+    "looped transformer",
+    "recurrent depth",
+    "equal-FLOPs comparison",
+    "budget forcing",
+    "calibrated perplexity",
+    "anchored recurrent depth"
+  ],
+  "research_questions": [
+    "事后加入的循环能否同时击败同训练的无循环孪生模型与等 FLOPs 下最好的无循环用法？",
+    "循环的收益是否随模型规模变化，4B/9B 的零结果是否因基准饱和？",
+    "在什么条件下循环的推理代价才值得支付？"
+  ],
+  "study_questions": [
+    "为什么比较循环模型与“起始模型”会高估循环的收益？两项检验分别消除了什么混杂因素？",
+    "预算强制这一零成本解码规则如何影响对循环增益的评估？为什么必须同时给双方？",
+    "如何用 4B 与 9B 之间的精度差论证基准未饱和，并估算循环需要多大增益才划算？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（两位作者均标注 Microsoft Applied Sciences Group），无需修改。",
+    "其余事实性内容（两项检验、0.8B/4B/9B 结果、ARD、继续预训练、服务代价、作者局限）均可在原文找到对应证据，未发现需删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

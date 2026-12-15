@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Logit Lens"
+concept: "logit lens"
 ---
 
-# Logit Lens
+# logit lens
 
-- [[Papers/2507.02199|Latent Chain-of-Thought? Decoding the Depth-Recurrent Transformer]]
+- [[Papers/2610.24135|Inside the Loop: A Mechanistic Study of Weight-Tied Transformers on Depth-Bound Algorithmic Tasks]]

@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Looped Diffusion Transformer"
+concept: "looped diffusion transformer"
 ---
 
-# Looped Diffusion Transformer
+# looped diffusion transformer
 
-- [[Papers/2609.40305|Looped Diffusion Transformer]]
+- [[Papers/2611.31977|Distill to Loop: Turning Pretrained Diffusion Transformers into Looped Models with Adjustable Depth]]

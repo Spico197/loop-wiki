@@ -1,0 +1,272 @@
+{
+  "institutions": [
+    "原文未明确说明"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Chaoyuan Hao",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Wentao Yue",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Yanyan Wu",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Boyuan Gao",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Tianyou Lai",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Maolin Wang",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Yongxin Ni",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Hanwen Du",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Youhua Li",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "论文发现循环深度模型在不同循环次数下解码出的正确答案集合广泛非嵌套，因而将循环测试时扩展重构为跨深度的预算组合分配（DPA），在匹配候选数与名义成本下提升 oracle 覆盖率，并可用 PPO 反馈引导分配。",
+  "research_problem": {
+    "text": "循环潜在推理通过增加循环深度扩展测试时计算，通常被表述为“何时停止”的单深度决策问题。本文质疑该单轨迹视角：更深的循环可能丢失浅层已找到的正确答案，且不同深度的成功集合并非嵌套，因此单一停止深度可能遗漏其他深度可得的解；问题在于有限预算下如何利用这些互补的深度候选源。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We identify a previously overlooked limitation of this single-depth view through systematic preliminary analysis: deeper re- currence can lose correct solutions found at shallower depths, while depth-specific success sets remain broadly non-nested even after con- trolling for marginal accuracy."
+    }
+  },
+  "related_work": [
+    {
+      "work": "自适应计算/早停方法（ACT、Universal Transformers、PonderNet、depth-adaptive Transformer、early-exit）",
+      "approach": "学习何时停止或为每个输入分配多少深度。",
+      "limitation": "这些方法主要为每个输入确定单一计算量，而本文设定允许在共享预算下由多个深度共同贡献候选。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "These methods pri- marily determine a single amount of computation per input; our setting instead allows multiple depths to contribute candidates under one shared budget."
+      }
+    },
+    {
+      "work": "循环/连续潜在推理（pause tokens、continuous thoughts、looped/recurrent Transformers）",
+      "approach": "将计算从显式 token 轨迹移入隐藏状态精化，并探索学习式或弹性循环深度、循环稳定性与高效采样。",
+      "limitation": "本文指出这些工作未回答不同循环深度是否暴露互补、非嵌套的候选集合，以及共享预算应如何在深度间分配。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "We instead ask whether different recurrent depths ex- pose complementary, non-nested candidate sets and how a shared budget should be allocated across them; PPO serves only as a standard optimizer for the sequential policy (Schulman et al., 2017)."
+      }
+    },
+    {
+      "work": "测试时扩展与候选选择（CoT、自一致性、Best-of-N、验证器选择、compute-optimal inference）",
+      "approach": "在显式推理、重复采样、搜索或验证上花费额外推理计算，并研究候选覆盖、问题难度与验证质量对额外计算价值的影响。",
+      "limitation": "本文将其视为互补的分配问题：固定预算应如何在由循环深度诱导的候选源之间分配，而非仅在 token 空间花费计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "DPA studies a complementary allocation problem: how a fixed budget should be distributed across candidate sources induced by recurrent depth."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将每个循环深度视为既有计算成本（名义成本 c_d=d）又能产生候选的“候选源”，在共享预算 C(n)=Σ_d d·n_d ≤ B 下选择各深度的获取次数，以最大化最终选择准确率；同时用 oracle 覆盖率诊断源互补性。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Budgeted Allocation across Depths",
+        "quote": "With nominal per-candidate cost cd = d, the portfolio cost is X C(n) = d nd ≤B, (3) so the undiscounted trajectory return telescopes to final selection correctness."
+      }
+    },
+    {
+      "point": "DPA 将分配问题与优化器分离：组合可预先固定（fixed portfolio），也可按候选反馈顺序选择；顺序实现中策略观察问题、已获取候选、各深度计数、选择器反馈与剩余预算，动作是选择深度或 STOP。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Feedback-Guided Sequential Allocation",
+        "quote": "Takeaway For sequential DPA, the policy observes the ques- tion, candidates acquired so far, per-depth counts, selector feedback, and remaining budget."
+      }
+    },
+    {
+      "point": "用标准 PPO 优化顺序策略，奖励为选择器当前输出正确性的变化 r_t=u_{t+1}-u_t，轨迹回报望远镜式等于最终选择正确性；真值标签仅用于训练奖励，部署时只用候选反馈与预算状态。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Feedback-Guided Sequential Allocation",
+        "quote": "On labeled training questions, the reward is the change in cor- rectness of the selector’s current output, rt = ut+1 −ut, (8) Given a question q and candidate depths D, let xqdr be candidate r at depth d, and let n = (nd)d∈D denote the number of candidates acquired from each depth."
+      }
+    },
+    {
+      "point": "可行性掩码屏蔽超出剩余预算或超过每深度调用上限的深度；STOP 在首次获取后可用；候选槽不复用。最终答案由基于潜在奖励模型（LRM）的五成员 Borda 选择器给出。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Experimental Setup",
+        "quote": "After every acqui- sition, a five-member Borda selector reranks the current subset and returns updated feedback."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在匹配候选数与名义成本下，混合深度组合比固定中间深度和浅层重复采样获得更高 oracle 覆盖率，说明源多样性带来超出候选数量的收益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Does Depth Diversity Expand the Reachable Solution Set? (RQ1)",
+        "quote": "Takeaway Source diversity contributes beyond can- didate quantity."
+      }
+    },
+    {
+      "point": "在相同预算上限下，反馈引导的 DPA/PPO 在四个数据集的大多数预算设置上优于均匀分配，MultiArith 上增益最大。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Does Adaptive Allocation Improve Accuracy under the Same Budget? (RQ2)",
+        "quote": "DPA/PPO performs better than Uniform across most budget settings on all four datasets, with the largest gains appearing on MultiArith."
+      }
+    },
+    {
+      "point": "在高预算设置下策略可提前 STOP，留下未用名义预算而不牺牲准确率，例如 MBPP 在 B=320 时仅使用 74.6% 预算。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 When Does Depth Allocation Save Computation? (RQ3)",
+        "quote": "This effect is most pronounced on MBPP, where PPO uses only 74.6% of the B = 320 budget while slightly improving test ac- curacy over the B = 240 setting."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "冻结 Huginn 骨干，在 GSM8K、SVAMP、MultiArith、MBPP 上比较固定候选数（4 个候选）下的 oracle 覆盖率：4×d8/d16/d24/d32 与混合组合 d8+d12+d20+d24。",
+      "result": "混合组合在 MBPP 达 36.23%（较 4×d16 高 4.51pp），MultiArith 达 93.75%（高 2.50pp），且与 4×d16 同为名义成本 64。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "Fixed candidate count Allocation Nominal cost Candidates MBPP MultiArith 4×d8 32 4 21.04% 82.50% 4×d16 64 4 31.72% 91.25% 4×d24 96 4 31.72% 90.25% 4×d32 128 4 30.88% 82.75% d8 + d12 + d20 + d24 64 4 36.23% (+4.51 pp) 93.75% (+2.50 pp) B."
+      }
+    },
+    {
+      "setting": "匹配名义预算（48/80/144）下比较浅层重复采样、固定中间深度与深度组合的 oracle 覆盖率。",
+      "result": "预算 144 时深度组合在 GSM8K 达 49.55%（+9.25pp）、SVAMP 68.40%（+7.70pp）、MBPP 43.56%（+5.66pp）；MultiArith 与浅层采样持平（+0.00pp），增益随强固定源接近饱和而收窄。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "Portfolio gains narrow when shallow sam- pling approaches coverage saturation."
+      }
+    },
+    {
+      "setting": "顺序 DPA/PPO 与 DPA/Uniform 在预算上限 B∈{48,…,320} 下比较测试选择准确率与名义成本，深度集合 D={16,24,32}，每深度至多 5 个候选。",
+      "result": "B=320 时 DPA/PPO 在 GSM8K、SVAMP、MBPP、MultiArith 分别达 47.62%、58.03%、31.30%、92.12%；多数设置优于 Uniform，仅偶有轻微回退（如 MultiArith B=320 为 -0.15pp）。",
+      "evidence": {
+        "page": 14,
+        "section": "Table 12",
+        "quote": "48 42.03 48.0 41.63 40.0 +0.41 80 43.92 80.0 43.96 72.0 -0.04 120 45.95 114.7 45.57 112.0 +0.38 160 47.01 159.3 46.53 160.0 +0.48 200 47.06 200.0 46.70 184.0 +0.35 240 47.47 232.7 47.07 232.0 +0.39 320 47.62 297.5 47.49 304.0 +0.12 SVAMP E Does Depth Diversity Expand the Reachable Solution Set?"
+      }
+    },
+    {
+      "setting": "初步诊断：在 D={8,10,…,32} 的 13 个深度、每深度 5 次重复上检验成功集合的非嵌套性与深度关联，并用 5,000 次固定边际随机化检验。",
+      "result": "MultiArith 77/78、MBPP 78/78 深度对互不嵌套；控制边际准确率后，深度间隔每 8 步的 Jaccard 距离增量分别为 +3.36pp 与 +5.63pp，显著高于固定边际零假设。",
+      "evidence": {
+        "page": 4,
+        "section": "Table 1",
+        "quote": "Dataset Non-nested pairs ∆J per 8 steps (95% CI) MultiArith 77/78 +3.36 pp [0.87, 5.83] MBPP 78/78 +5.63 pp [3.48, 8.53] (2) Here, ai and aj are the marginal accuracies at the two depths."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "研究限于冻结 Huginn 骨干与四个推理/代码生成基准的受控设定，推广到其他循环架构、模型规模与任务域尚待检验。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Extending the analysis to additional recurrent architectures, model scales, and task domains would further test the generality of the depth-allocation view."
+      }
+    },
+    {
+      "point": "顺序实验使用有界候选池并以名义循环深度作为主要计算度量，未计入解码、选择器与策略推理开销。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Our sequential experiments use a bounded candidate pool and nominal recurrent depth as the primary computation measure, which provides a clean basis for comparing allocation strategies."
+      }
+    },
+    {
+      "point": "预算比较仅报告点估计，未建立统计显著性；共享预算上限不等于实际支出相等。",
+      "evidence": {
+        "page": 15,
+        "section": "F Does Adaptive Allocation Improve Accuracy under the Same Budget?",
+        "quote": "These point estimates do not establish statistical significance."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在冻结 Huginn 单一骨干与四个基准上进行，跨架构与跨模型规模的泛化性未被验证。",
+    "Wiki 推断：名义成本排除解码长度、选择器与策略推理开销，实际端到端延迟收益未被测量。",
+    "Wiki 推断：顺序实验的候选来自冻结候选池的缓存模拟，而非在线重新生成，在线执行下的分配效果未被直接验证。"
+  ],
+  "concepts": [
+    "Depth Portfolio Allocation",
+    "recurrent-depth LLM",
+    "test-time scaling",
+    "oracle coverage",
+    "PPO",
+    "non-nested success sets"
+  ],
+  "research_questions": [
+    "单一停止深度是否会遗漏其他深度可得的正确答案？",
+    "有限预算下如何利用不同循环深度提供的互补候选源？",
+    "自适应深度分配何时能减少名义计算而非耗尽预算？"
+  ],
+  "study_questions": [
+    "为什么“更深循环”不必然保留浅层已找到的正确答案？论文用什么证据说明成功集合非嵌套？",
+    "DPA 如何把循环深度同时建模为计算成本与候选源？固定组合与 PPO 顺序分配的区别是什么？",
+    "在匹配候选数、匹配名义成本与共享预算上限三种控制下，DPA 的收益分别体现在哪里，又在什么条件下收窄？"
+  ],
+  "audit_notes": [
+    "原文未给出作者单位信息，institutions 与各 author_affiliations 保持“原文未明确说明”/not_stated，未做改动。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、局限）均可在原文对应页码与章节找到证据，未发现需删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

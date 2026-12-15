@@ -1,0 +1,319 @@
+{
+  "institutions": [
+    "Microsoft",
+    "University of Wisconsin–Madison",
+    "University of Washington"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zeyi Huang",
+      "institutions": [
+        "Microsoft",
+        "University of Wisconsin–Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xuehai He",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "LiLiang Ren",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yiping Wang",
+      "institutions": [
+        "University of Washington"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Baolin Peng",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Cheng",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shuohang Wang",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pengcheng He",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jianfeng Gao",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yong Jae Lee",
+      "institutions": [
+        "University of Wisconsin–Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yelong Shen",
+      "institutions": [
+        "Microsoft"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LRT 将上一 token 的高层源层隐状态作为跨 token 循环记忆注入下一 token 的 KV 与残差路径，并配合交错并行训练，在保持每 token 一次前向解码的同时，在匹配有效算力下改善 BPB 与 CORE，20 层模型达到 0.749 BPB，与三循环 Transformer 持平。",
+  "research_problem": {
+    "text": "自回归 Transformer 每个生成 token 仍由固定深度的前馈计算产生；已有增加计算的方法（深度循环或插入思考 token）会带来额外块应用或额外解码步，推高推理成本。本文追问：能否复用上一 token 已计算出的高层表示作为循环记忆，而不增加解码步数。",
+    "evidence": {
+      "page": 1,
+      "section": "Introduction",
+      "quote": "This motivates a simple question: can we reuse an already-computed high-level rep- resentation from the previous tokens as recurrent memory, without adding extra decoding steps?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "深度循环/循环 Transformer（Universal Transformers、looped transformers、Huginn）",
+      "approach": "对同一 token 反复应用层或块以增加计算。",
+      "limitation": "通过额外块应用增加推理成本。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 9,
+        "section": "Related Work",
+        "quote": "Depth-recurrent methods, including Universal Transformers (Dehghani et al., 2018), looped trans- formers (Giannou et al., 2023), and Huginn (Geip- ing et al., 2026), repeatedly apply layers or blocks to the same token."
+      }
+    },
+    {
+      "work": "PonderLM-2",
+      "approach": "在普通 token 之间生成潜在思考并反馈回模型。",
+      "limitation": "在推理时对当前 token 或辅助潜在位置做额外计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "Related Work",
+        "quote": "These methods perform additional com- putation on the current token or auxiliary latent positions at inference."
+      }
+    },
+    {
+      "work": "分块/分段循环模型（Transformer-XL、Block-Recurrent Transformers、RetNet 等）",
+      "approach": "按连续块顺序处理，块内并行，仅在块边界传递循环记忆。",
+      "limitation": "对 token 级循环是粗近似，块内 token 得不到来自紧邻前驱的循环记忆。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2106.04279",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Comparison to Chunked Training",
+        "quote": "However, it gives a coarse approximation to token-level recurrence: memory is propagated only across chunk bound- aries, so tokens inside the same chunk do not re- ceive recurrent memory from their immediate pre- decessors."
+      }
+    },
+    {
+      "work": "循环序列模型（Linear Transformers、S4、Mamba、RWKV、xLSTM、Jamba 等）",
+      "approach": "用线性循环、状态空间或门控循环替代/混合注意力。",
+      "limitation": "本文定位为互补而非替代：LRT 保留标准 Transformer 主干与 KV cache，仅加小循环通道。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "Related Work",
+        "quote": "LRT is complementary: it keeps the standard transformer backbone and KV cache, but adds a small recurrent channel that passes high- level latent features from one token to the next."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "循环记忆定义：选取源层 ℓsrc，令 m_t = h^{ℓsrc}_t，在位置 t 将 m_{t−1} 注入当前 token 的 Transformer 层，首个位置初始化为零。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Latent Recurrent Transformer Architecture",
+        "quote": "At the first position, mt−1 is initialized to zero."
+      }
+    },
+    {
+      "point": "KV Projection：将循环记忆投影到各层的 key/value 空间，用输入相关的逐头门控与局部 KV 做加性组合，保持 KV cache 形状不变。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 KV Projection",
+        "quote": "2.1 KV Projection KV Projection injects recurrent memory through the attention key-value pathway, giving the pre- vious token’s source-layer representation a direct route into attention."
+      }
+    },
+    {
+      "point": "Residual Injection：以可学习缩放 γ_ℓ（初始 0.1）把记忆混入残差流，使每个块直接访问循环记忆；默认同时使用两种注入。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Residual Injection",
+        "quote": "We combine both mechanisms in the default LRT, which performs best in our architecture ablations."
+      }
+    },
+    {
+      "point": "交错并行训练：先做一次全序列初始化前向构建共享 KV 与循环状态缓冲，再按 S 个不相交子集顺序细化并写回，每个位置获得一次循环记忆感知的细化，理想 token 计算约 2×。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Interleaved Parallel Training",
+        "quote": "Thus, in ideal token- compute terms, training costs approximately 2× a standard Transformer update: one initialization pass plus one effective refinement pass."
+      }
+    },
+    {
+      "point": "全序列细化（S=1，K 次细化前向）作为额外训练算力轴，不改变循环解码方式。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Interleaved Parallel Training",
+        "quote": "The same formulation can be used with S = 1, where the sole subset contains the entire sequence, I1 = {1, ."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在匹配有效算力下，LRT 在 1.3B 与 2.1B 主干上同时改善 BPB 与 CORE 的缩放曲线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Scaling Results",
+        "quote": "Across both model depths, LRT shifts the scaling curve in the favorable direction: lower BPB and higher CORE at comparable baseline-equivalent compute."
+      }
+    },
+    {
+      "point": "保持每 token 一次前向解码，BPB 优于两次前向的 PonderLM-2 与两循环 Transformer，并与三循环 Transformer 持平。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Comparison with Depth Recurrent and Looped Baselines",
+        "quote": "LRT trained with full-sequence refinement at K = 3 further reaches 0.749 BPB, matching the three-forward Loop Transformer while still using one inference forward per token."
+      }
+    },
+    {
+      "point": "解码延迟开销仅约 9%，峰值内存无实测增加。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Parallel Prefill and Recurrent Decoding",
+        "quote": "In our measurements, LRT achieves 0.92× decoding throughput and 1.09× la- tency relative to the Transformer baseline, with no measured increase in peak memory."
+      }
+    },
+    {
+      "point": "默认 LRT-shared 仅增加 0.3% 参数即可获得大部分收益。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Scaling Results",
+        "quote": "LRT-shared is our default because it captures most of the benefit while adding only 0.3% pa- rameters."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "nanochat 风格 20L（约 1.3B）与 24L（约 2.1B）主干，FineWeb-Edu 100BT，按 tokens-per-parameter 比例 R 训练，比较 BPB 与 CORE。",
+      "result": "24L 上 LRT-shared 在等效算力 80 达 0.695 BPB，优于基线 0.699，layerwise 进一步到 0.693；20L 等效算力 80 的 CORE 为 0.274/0.277，基线 0.271。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Scaling Results",
+        "quote": "For example, on the 24L backbone, LRT-shared at baseline-equivalent compute 80 reaches 0.695 BPB, improving over the 24L baseline at the same compute, which obtains 0.699."
+      }
+    },
+    {
+      "setting": "20 层预训练设置下与 Loop Transformer（2/3 循环）和 PonderLM-2 比较。",
+      "result": "交错 LRT 0.752 BPB（1 次前向/token），全序列细化 K=3 达 0.749 BPB，与三循环 Transformer 持平。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 1",
+        "quote": "LRT, full-seq. (K = 3) 1 0.749"
+      }
+    },
+    {
+      "setting": "架构消融（20L，R=10）：源层、时间记忆源、注入方式。",
+      "result": "上层中部源层（第 12 层）最佳；紧邻前驱 m_{t−1} 最强；KV Projection 与 Residual Injection 组合最佳（0.754）。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5 Ablation Studies",
+        "quote": "Combining KV Projection and Residual Injection performs best."
+      }
+    },
+    {
+      "setting": "非交换状态跟踪任务 A5 前缀群乘法（深度 4，d=256，长度 64 训练）。",
+      "result": "LRT 的 pos@90 为 24，Transformer 为 5，可靠状态跟踪跨度延长 4.8×。",
+      "evidence": {
+        "page": 18,
+        "section": "E Non-Commutative State Tracking",
+        "quote": "LRT extends the reliable state-tracking horizon from 5 to 24 positions, and the result is unchanged across evaluation lengths."
+      }
+    },
+    {
+      "setting": "GSM8K 上 GRPO 强化学习，缓存 rollout 循环状态初始化策略重算缓冲。",
+      "result": "LRT 从 12%/41% 提升到 14%/50% pass@1/pass@16，基线为 7%/38%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.6 SFT and Reinforcement Learning",
+        "quote": "On GSM8K with GRPO, this initialization improves LRT from 12%/41% to 14%/50% pass@1/pass@16, compared with 7%/38% for the Transformer baseline."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验主要限于 nanochat 风格预训练下的语言建模与上下文学习指标，未覆盖更大生产规模模型及代码生成、数学推理等更广下游任务。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "The experi- ments do not yet cover larger production-scale models, broader downstream tasks such as code generation or mathematical reasoning."
+      }
+    },
+    {
+      "point": "交错并行训练相对标准 Transformer 更新引入额外训练算力，硬件效率可能依赖实现细节。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Interleaved parallel training also introduces additional training compute relative to a standard transformer update, and its hardware efficiency may depend on imple- mentation details."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有缩放实验均在 1.3B 与 2.1B 两个 nanochat 主干、FineWeb-Edu 100BT 上进行，结论向更大规模或不同数据分布的迁移性未在原文中验证。",
+    "Wiki 推断：交错并行训练的理想算力约 2×，但实测训练开销高于该估计，因初始化与子集细化前向顺序执行且小子集前向硬件利用率较低。",
+    "Wiki 推断：强化学习场景存在 rollout 自回归产生循环状态与策略重算使用并行细化前向之间的不匹配，需额外缓存机制缓解。"
+  ],
+  "concepts": [
+    "Latent Recurrent Transformer",
+    "cross-token latent recurrence",
+    "KV Projection",
+    "Residual Injection",
+    "interleaved parallel training",
+    "full-sequence refinement"
+  ],
+  "research_questions": [
+    "能否在不增加每 token 解码前向次数的情况下，通过复用上一 token 的高层隐状态引入跨 token 循环计算？",
+    "如何在不逐 token 串行展开的前提下，为每个位置提供循环记忆感知的预训练监督？",
+    "LRT 在匹配有效训练算力下能否改善语言建模与上下文学习的缩放行为？"
+  ],
+  "study_questions": [
+    "LRT 的循环记忆 m_{t−1} 来自哪一层、如何注入当前 token 的 Transformer 层？",
+    "交错并行训练与分块训练在循环信号传播方式上有何本质区别？",
+    "为什么源层消融中上层中部层优于最终层，这与标准因果注意力的跨层限制有何关系？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第 1 页一致，无需修改；仅将作者名 LiLiang Ren 规范为原文拼写 Liliang Ren。",
+    "未发现无法由原文支持的事实性内容，故未删除或改写其他字段。"
+  ],
+  "audit_issues": []
+}

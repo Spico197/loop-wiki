@@ -1,0 +1,314 @@
+{
+  "institutions": [
+    "Laboratory of Digitizing Software for Frontier Equipment, National University of Defense Technology",
+    "National Key Laboratory of Parallel and Distributed Computing, National University of Defense Technology",
+    "College of Computer Science and Technology, National University of Defense Technology, Changsha 410073, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ziang Liu",
+      "institutions": [
+        "Laboratory of Digitizing Software for Frontier Equipment, National University of Defense Technology",
+        "National Key Laboratory of Parallel and Distributed Computing, National University of Defense Technology",
+        "College of Computer Science and Technology, National University of Defense Technology, Changsha 410073, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jie Liu",
+      "institutions": [
+        "Laboratory of Digitizing Software for Frontier Equipment, National University of Defense Technology",
+        "National Key Laboratory of Parallel and Distributed Computing, National University of Defense Technology",
+        "College of Computer Science and Technology, National University of Defense Technology, Changsha 410073, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shuai Li",
+      "institutions": [
+        "Laboratory of Digitizing Software for Frontier Equipment, National University of Defense Technology",
+        "National Key Laboratory of Parallel and Distributed Computing, National University of Defense Technology",
+        "College of Computer Science and Technology, National University of Defense Technology, Changsha 410073, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yigui Feng",
+      "institutions": [
+        "Laboratory of Digitizing Software for Frontier Equipment, National University of Defense Technology",
+        "National Key Laboratory of Parallel and Distributed Computing, National University of Defense Technology",
+        "College of Computer Science and Technology, National University of Defense Technology, Changsha 410073, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qinglin Wang",
+      "institutions": [
+        "Laboratory of Digitizing Software for Frontier Equipment, National University of Defense Technology",
+        "National Key Laboratory of Parallel and Distributed Computing, National University of Defense Technology",
+        "College of Computer Science and Technology, National University of Defense Technology, Changsha 410073, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "HistoLoop 用共享模块的循环 Transformer 按由粗到细的分辨率调度逐步构建空间上下文，在 HEST-1k 六个训练癌种上取得 0.480 的宏平均 HVG50 PCC，优于最强基线 MoLF 的 0.435。",
+  "research_problem": {
+    "text": "从常规 H&E 切片推断空间基因表达需要把局部形态放在跨多个空间尺度的组织组织中解读；现有方法在每一尺度只计算一次区域摘要再跨尺度融合，而不是从已吸收粗尺度上下文的表示中形成更细尺度摘要。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Existing multi- scale methods, however, compute regional summaries at each scale only once and then combine them across scales, rather than forming finer-scale summaries from representations that have already absorbed coarser-scale context."
+    }
+  },
+  "related_work": [
+    {
+      "work": "TRIPLEX",
+      "approach": "整合目标、邻域与全局组织信息，跨多个分辨率计算表示。",
+      "limitation": "目标、邻域与全局表示分别从 patch 特征计算后一次性融合，区域摘要在与粗尺度上下文结合之前就已形成。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "In TRIPLEX (Chung et al. 2024), target, neighborhood, and global representations are computed separately from the patch features and fused once."
+      }
+    },
+    {
+      "work": "HiST",
+      "approach": "稀疏编码器–解码器层级，把 spot 特征聚合为逐级更粗的 token 并把上下文回传到更细层级。",
+      "limitation": "粗 token 在细到粗路径上用学习到的、与内容无关的核聚合，且更细层级通过上采样与在上下文可用之前缓存的编码器特征拼接来接收粗上下文，粗 token 从未从精化后的表示重新聚合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "2026) does propagate context from coarse to fine in its decoder, but its coarse tokens are aggregated on the fine-to-coarse path with learned, content-independent ker- nels, and each finer level receives coarser context by upsam- pling and concatenation with encoder features cached before that context was available."
+      }
+    },
+    {
+      "work": "Hist2ST",
+      "approach": "通过 Transformer 与图模块建模全局和邻域空间依赖。",
+      "limitation": "原文未明确说明其具体不足；本文仅将其列为空间上下文建模的相关工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Hist2ST (Zeng et al. 2022) models both global and neighboring spatial dependencies through Transformer- and graph-based modules"
+      }
+    },
+    {
+      "work": "STFlow",
+      "approach": "在基因表达空间用局部空间注意力迭代精化预测。",
+      "limitation": "原文未明确说明其具体不足；本文将其列为空间上下文建模的相关工作。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "2025a) iteratively refines predictions in gene-expression space us- ing local spatial attention."
+      }
+    },
+    {
+      "work": "MeSH",
+      "approach": "为递归 Transformer 配备基于记忆的状态通路。",
+      "limitation": "原文未明确说明其不足；本文采用其记忆介导的状态转移。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3 Recurrent and Coarse-to-Fine Architectures",
+        "quote": "MeSH (Yu et al. 2026) equips such recursion with memory-based state pathways, whose state transition we adopt."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "输入编码阶段融合组织学特征与归一化坐标，经全分辨率 pre-spatial Transformer 后初始化每个 spot 的持久状态与 S 槽记忆缓冲。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Spot Encoding and State Initialization",
+        "quote": "3.2 Spot Encoding and State Initialization HistoLoop first converts the pretrained features and spot co- ordinates into full-resolution spot representations and initial- izes the recurrent states: E = fimg(X) + fpos(˜P), \u0000 \u0001 3 Method E; ˜P (2) Hpre = Fpre , \u0000 \u0000 \u0001 H(0), M(0)\u0001 , = IMeSH E, Hpre 3.1 Overview Given pretrained histological features X ∈RN×D of N spots and their spatial coordinates P ∈RN×2, His- toLoop predicts the spatial gene expression matrix ˆY ∈ RN×G."
+      }
+    },
+    {
+      "point": "循环阶段按由粗到细的分辨率调度 ρ=(1/16,1/8,1/4,1/2) 执行 T=4 步，每步把当前 spot 状态聚合为约 ⌈ρtN⌉ 个上下文 token。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3 Coarse-to-Fine Resolution Schedule",
+        "quote": "HistoLoop assigns each refinement step a spatial resolution through a coarse-to-fine schedule ρ = (ρ0, ."
+      }
+    },
+    {
+      "point": "上下文构建使用依赖当前状态的权重 α，因此上下文 token 的内容与位置都由 H(t) 决定。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 State-Dependent Refinement Step",
+        "quote": "Because the weights α(t) ir depend on the cur- rent states, both the content c(t) r and the location p(t) A shared Transformer across resolutions."
+      }
+    },
+    {
+      "point": "上下文构建、空间 Transformer 与检索模块在所有精化步间共享参数，仅分辨率嵌入与 MeSH 读写路由器按步区分。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Overview",
+        "quote": "The context construction module Aψ, the spatial Trans- former Tθ, and the retrieval module Rϕ share their parame- ters across all refinement steps, whereas the resolution em- beddings and the MeSH write–read routers are step-specific."
+      }
+    },
+    {
+      "point": "状态转移采用 MeSH 的逐 spot 记忆读写：更新写入记忆槽，下一状态由读分布对记忆加权求和得到。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4 State-Dependent Refinement Step",
+        "quote": "Following MeSH (Yu et al. 2026), the update is integrated into the per-spot memory rather than added directly to the state."
+      }
+    },
+    {
+      "point": "循环结束后由全分辨率 post-spatial Transformer 与预测头输出表达谱，训练目标为仅在已测量 spot–基因对上计算的均方误差。",
+      "evidence": {
+        "page": 5,
+        "section": "3.5 Prediction and Training Objective",
+        "quote": "We train HistoLoop with the mean squared error over these pairs, X \u0000 \u00012, (8) ˆyig −yig LMSE = 1 |Ω| (i,g)∈Ω Implementation details."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在六个训练癌种上宏平均 HVG50 PCC 达 0.480，高于最强基线 MoLF 的 0.435 与无上下文 UNI+MLP 的 0.312。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "HistoLoop achieves the highest macro-averaged PCC of 0.480, exceeding the strongest baseline, MoLF, by 0.045 and the context-free UNI + MLP reference by 0.168."
+      }
+    },
+    {
+      "point": "是唯一在全部六个癌种上均排名前二的方法。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "It ob- tains the best mean PCC on four of the six cancer types and ranks second on the remaining two, making it the only method that ranks in the top two on every cancer type."
+      }
+    },
+    {
+      "point": "多分辨率循环的收益不能由同等规模的全分辨率额外计算替代：去掉循环后加深模型仅得 0.386。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Ablation Study",
+        "quote": "Removing the loop reduces the macro-averaged PCC from 0.480 to 0.381, and the deeper variant reaches only 0.386, which is below the strongest baseline, MoLF (0.435)."
+      }
+    },
+    {
+      "point": "预测表达谱导出的聚类与实测聚类的一致性在 ARI、AMI、NMI、同质性四项指标上均为最高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 Tissue Domain Consistency",
+        "quote": "Table 3 shows that HistoLoop obtains the highest score on all four metrics."
+      }
+    },
+    {
+      "point": "在留出癌种上取得最高平均 PCC，但作者同时指出所有方法向未见癌种的迁移仍然困难。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5 Conclusion",
+        "quote": "On the held-out cancer types, HistoLoop obtains the highest average PCC, but all methods perform substan- tially worse than on the training cancer types, and no method is consistently best."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "HEST-1k 上六个训练癌种（COAD、IDC、LUNG、PAAD、READ、SKCM）联合训练，基线为 UNI+MLP、HiST、HistoPrism、MoLF、STFlow，均使用相同 UNI 特征与数据划分。",
+      "result": "HistoLoop 宏平均 HVG50 PCC 0.480±0.004，MoLF 0.435±0.009，STFlow 0.405，HiST 0.346，UNI+MLP 0.312；在 PAAD 与 IDC 上相对最强竞争方法的增益最大。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Macro Avg. 0.312 0.346 0.310 0.435 0.405 0.480"
+      }
+    },
+    {
+      "setting": "消融：去掉循环、去掉循环并加深、固定单一分辨率、反转分辨率顺序、使用初始状态输入、并行融合。",
+      "result": "完整模型 0.480；无循环 0.381，无循环加深 0.386，单一分辨率 0.457，反转顺序 0.463，初始状态输入 0.470，并行融合 0.461。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "Full HistoLoop ... 0.480 0.004"
+      }
+    },
+    {
+      "setting": "组织域一致性：对实测与预测表达分别做标准化、PCA、kNN 图与 Leiden 聚类，用 ARI、AMI、NMI、同质性衡量一致性。",
+      "result": "HistoLoop 四项指标均最高（ARI 0.329、AMI 0.526、NMI 0.530、同质性 0.611），最强基线 HiST 为 0.319/0.479/0.482/0.522。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 3",
+        "quote": "HistoLoop 0.329 0.029 0.526 0.002 0.530 0.004 0.611 0.011"
+      }
+    },
+    {
+      "setting": "未见癌种泛化：把六个训练癌种上训练的模型直接应用于 CCRCC、HCC、PRAD 与 LYMPH_IDC，不做微调。",
+      "result": "HistoLoop 在 CCRCC/HCC/PRAD 上平均 0.108 为最高，HCC 上 0.131 最佳；但所有方法均远低于训练癌种表现，且无方法始终最佳（HistoPrism 在 CCRCC、STFlow 在 PRAD 最佳）。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 4",
+        "quote": "HistoLoop 0.076 0.008 0.131 0.006 0.118 0.014 0.108 0.134 0.007"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "评估仅限 HEST-1k 与 HVG50 协议。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Conclusion",
+        "quote": "Our evaluation is limited to HEST-1k under the HVG50 protocol."
+      }
+    },
+    {
+      "point": "在留出癌种上所有方法表现都显著差于训练癌种，且没有方法始终最佳。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Conclusion",
+        "quote": "On the held-out cancer types, HistoLoop obtains the highest average PCC, but all methods perform substan- tially worse than on the training cancer types, and no method is consistently best."
+      }
+    },
+    {
+      "point": "向训练中未出现的癌种泛化以及扩展到更多数据集与测序平台仍是未来工作。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Conclusion",
+        "quote": "Improving generalization to cancer types absent from training, and extending the evaluation to addi- tional datasets and sequencing platforms, remain important directions for future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有方法共用固定的 UNI 特征，因此本文结论只反映空间上下文建模方式的差异，不涉及组织学特征编码器本身的改进。",
+    "Wiki 推断：训练癌种的测试切片数量很少（两个划分合计 16 张），癌种级 PCC 的估计可能受切片数量限制。",
+    "Wiki 推断：消融中 PAAD 上反转顺序与两种状态依赖变体略高于完整模型，且 PAAD 是运行间波动最大的癌种之一，部分消融结论在该癌种上并不一致。"
+  ],
+  "concepts": [
+    "HistoLoop",
+    "looped Transformer",
+    "coarse-to-fine resolution schedule",
+    "state-dependent context construction",
+    "MeSH memory state transition",
+    "HEST-Bench HVG50"
+  ],
+  "research_questions": [
+    "在组织学空间基因表达预测中，由粗到细、依赖当前状态的渐进式上下文构建是否优于仅提供多尺度信息？",
+    "多分辨率循环、分辨率顺序与每步对更新后状态的依赖各自贡献多少性能？",
+    "在训练癌种上训练的模型能否迁移到未见癌种？"
+  ],
+  "study_questions": [
+    "HistoLoop 的每一步循环具体包含哪四个操作，哪些模块在步间共享、哪些按步区分？",
+    "为什么作者认为“先形成区域摘要再跨尺度融合”会继承它本想解决的歧义？",
+    "消融中“初始状态输入”和“并行融合”都访问了相同的四个分辨率，它们与完整模型的差别在哪里，结果说明了什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（五位作者均标注 1,2,3），未作改动。",
+    "其余事实性内容（方法、实验数值、局限、相关工作评价）均可在原文找到对应证据，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

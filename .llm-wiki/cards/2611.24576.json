@@ -1,0 +1,270 @@
+{
+  "institutions": [
+    "Nanyang Technological University",
+    "Singapore University of Technology and Design",
+    "The Chinese University of Hong Kong"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ziqi Jin",
+      "institutions": [
+        "Nanyang Technological University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiaxi Li",
+      "institutions": [
+        "Singapore University of Technology and Design"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Weiwen Xu",
+      "institutions": [
+        "The Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Aixin Sun",
+      "institutions": [
+        "Nanyang Technological University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在循环语言模型中，让新 token 跳过前若干轮、直接进入最后 K 轮并读取已完成 T 轮的深层 KV 缓存（late entry），配合流水线缓存补全与 Wake 验证，可在保持贪心精确性的同时显著加速解码。",
+  "research_problem": {
+    "text": "循环语言模型通过让每个 token 反复经过共享层栈 T 次来扩展测试时计算，但自回归解码时 T 轮串行执行直接转化为延迟。当每个新 token 只能执行 K<T 轮时，应把有限的轮次花在最初的 K 轮（early exit）还是最后的 K 轮（late entry）？现有 early exit 不补全缓存，使过去 token 的 KV 缓存停留在浅层，未来 token 只能关注不成熟的上下文状态。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "When each new token is restricted to 𝐾< 𝑇 serial passes, which passes should it execute?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Early exit without cache completion (Schuster et al., 2022)",
+      "approach": "每个新 token 只运行最初的 K 轮后停止，不补全深层 KV 缓存。",
+      "limitation": "使过去 token 的 KV 缓存被截断在浅层 K，所有未来 token 都只能关注不成熟的上下文状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "As shown in Figure 1, conventional early exit without cache completion (Schuster et al., 2022) runs the first 𝐾passes and halts (Figure 1b), leaving past key-value (KV) caches truncated at shallow depth 𝐾so all future tokens attend to immature context states."
+      }
+    },
+    {
+      "work": "Looped speculative decoders (WaveFront, LoopSpec, DAS, LoopAhead)",
+      "approach": "通过浅层初始轮次加速草稿生成，但对每个被接受的 token 仍执行完整的 T 轮验证。",
+      "limitation": "只加速提案生成，验证路径仍走浅到深的全部轮次，因此随循环深度增加，完整 T 轮验证会限制其加速上限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.23033",
+      "evidence": {
+        "page": 21,
+        "section": "5 Related Work",
+        "quote": "Crucially, because those methods only speed up proposal generation while still routing every accepted token through shallow-to-deep passes on the verification path, full 𝑇-pass verification bounds their speedup as recurrence deepens."
+      }
+    },
+    {
+      "work": "SkipDecode (Del Corro et al., 2023)",
+      "approach": "在非循环 Transformer 中按单调递减的每步层预算跳过底层、使用上层，使 KV 缓存无需重算。",
+      "limitation": "本文指出其针对非循环 Transformer；循环模型各轮共享权重，本文处理的是不同的轮次分配机制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 20,
+        "section": "5 Related Work",
+        "quote": "In standard non-recurrent Transformers, SkipDecode (Del Corro et al., 2023) skips bottom layers in favor of upper layers under a monotonically decreasing per-step layer budget so KV caches never require recomputation, while in shared-weight recursive models Relaxed Recursive Transformers (Bae et al., 2025a) introduce cross-request depth-wise batching and Mixture-of-Recursions (Bae et al., 2025b) learns token-level routing across initial passes."
+      }
+    },
+    {
+      "work": "Relaxed Recursive Transformers / Mixture-of-Recursions (Bae et al., 2025a;b)",
+      "approach": "前者引入跨请求的深度维批处理，后者学习 token 级路由以在初始轮次间分配计算。",
+      "limitation": "本文指出其分析的是不同机制：循环模型各轮共享权重，因此每个 token 可统一从最后 K 轮进入而不衰减位置信息。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 20,
+        "section": "5 Related Work",
+        "quote": "Our analysis addresses a distinct regime: because a looped model shares weights across all passes, every token can enter uniformly at the final 𝐾passes without decaying position 20"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "Late entry：新 token 跳过前 T−K 轮，直接把原始 embedding 送入最后 K 轮，并关注已完成 T 轮的深层上下文 KV 缓存。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "We explore the opposite choice, late entry, which skips initial passes and feeds each new token’s embedding directly into the final 𝐾passes over a deep context KV cache (Figure 1c)."
+      }
+    },
+    {
+      "point": "两阶段轻量微调解决入口处的隐藏状态范数不匹配：Stage 1 做全深度指令 SFT，Stage 2 让一半训练片段直接从原始 embedding 进入第 T−K+1 轮。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Making Late Entry Feasible",
+        "quote": "To align late passes with raw embeddings directly, we fine-tune Ouro on Dolci-Instruct-SFT (Team Olmo, 2025) in two one-epoch stages (Appendix A): Stage 1 runs standard full- depth instruction SFT, and Stage 2 exposes half of the training segments directly to raw token embeddings at pass 𝑇−𝐾+ 1 (𝐾∼Uniform{1, 2, 3}) over a full-depth prefix cache (jointly formatted for parallel 3"
+      }
+    },
+    {
+      "point": "跨步流水线缓存补全：候选块在关键路径上只跑最后 K 轮，已暂定接受的 token 作为并行 batch 行在后续步骤中补跑真实 1→T 轮，不增加额外串行调用。",
+      "evidence": {
+        "page": 9,
+        "section": "3.3 Pipelined Cache Completion and Cost Profile",
+        "quote": "Each tentative group advances through true passes 1 →𝑇at 𝐾passes per step, finishing within 𝐿= ⌈𝑇/𝐾⌉steps (2 steps at 𝑇= 4, 𝐾= 2, scaling to 4 steps at 𝑇= 32, 𝐾= 8 in Section 4.4; when 𝐾= 𝑇, zero catch-up rows are scheduled)."
+      }
+    },
+    {
+      "point": "Wake 验证：把补全后的 T 轮隐藏状态在同一个输出 GEMM 中投影，按 logit 间隔容差 τ 决定是否回滚，统一贪心精确（τ=0）、边际门控（τ>0）与有损（τ=∞）三种模式。",
+      "evidence": {
+        "page": 10,
+        "section": "3.4 Wake Verification",
+        "quote": "Parameterized by logit-margin tolerance 𝜏≥0, Wake verification triggers a rollback at the earliest index 𝑖∗∈[𝑢, 𝑣) satisfying 𝑦∗ \u0001 −𝑧(𝑖∗) 𝑖∗≠ˆ𝑦𝑖∗ and 𝑧(𝑖∗) 𝑖∗ 1:𝑇 \u0000𝑦∗ 1:𝑇( ˆ𝑦𝑖∗) > 𝜏."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同权重与相同微调条件下，把轮次花在最后 K 轮始终优于花在最前 K 轮，深层缓存上下文可替代 token 本地的早期轮次。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "2.3 Late Entry vs. Early Exit Across Scales and Matched Fine-Tuning",
+        "quote": "Across all 12 cells, spending passes at the end beats spending them at the beginning on identical weights, with margins of +6.4 to +14.1 points at 𝐾= 1."
+      }
+    },
+    {
+      "point": "τ=0 的 Wake 验证在保持 T 轮贪心等价的同时，吞吐超过 K=T 的块解码基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 17,
+        "section": "4.5 Unifying Lossless and Lossy Decoding via Wake Verification",
+        "quote": "First, at 𝜏= 0, Wake verification accelerates decoding beyond the 𝐾= 𝑇 block baseline while preserving greedy-exact 𝑇-pass fidelity: on Ouro-2.6B, 𝐾= 2 Exact Wake matches 𝐾= 4 block accuracy to four decimal places across tasks (with committed-token audit discrepancies of 0.007% to 0.09%, below the 0.25% to 0.33% sequential bf16 floor) while adding +22% to +28% incremental throughput over 𝐾= 4 (5.20× on GSM8K, outpacing even non-rollback lossy 𝐾= 3 at 5.18×, and 5.23× on MATH500)."
+      }
+    },
+    {
+      "point": "随循环深度增大，回滚率大幅下降，贪心精确加速比从 1.96×（T=8）提升到 8.42×（T=64）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 19,
+        "section": "4.6 Intra-Model Recurrence Depth Scaling",
+        "quote": "𝑇: while full-depth 𝐾= 𝑇block speedup plateaus near 3.3×, 𝜏= 0 greedy-exact Wake scales from 1.96× (𝑇= 8) to 8.42× (𝑇= 64, +153% over 𝐾= 64 block) and 𝜏= ∞late entry reaches 10.57×."
+      }
+    },
+    {
+      "point": "Wake 验证与草稿器解耦，换用无参数的 n-gram 后缀草稿器后，K<T 带来的乘性加速仍然成立或增强。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 18,
+        "section": "4.5 Unifying Lossless and Lossy Decoding via Wake Verification",
+        "quote": "2.66×), the multiplicative speedup gain from 𝐾< 𝑇Wake verification holds or strengthens across both drafters (1.37× at 𝜏= 0 and 1.48× at 𝜏= 0.25 vs."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-2.6B（T=4）在六个基准（GSM8K、IFEval、MATH500、MBPP、BBH、MMLU-Pro，共 21,403 题）上，单张 H100，块大小 B=8，比较 K=4/3/2 的有损 late entry。",
+      "result": "K=3 相对 K=4 块解码再提速 23%–31%，四个任务精度变化不超过 0.4 点；K=2 再提速 59%–87%，精度下降 1.4–4.0 点；K=1 精度急剧下降。",
+      "evidence": {
+        "page": 13,
+        "section": "4.1 Accuracy and Throughput Across Six Benchmarks",
+        "quote": "Skipping half the passes at 𝐾= 2 raises block throughput by 59% to 87% over 𝐾= 4 (3.78 to 6.73× total speedup; 426.7 tokens/s on GSM8K) with bounded accuracy drops of 1.4 to 4.0 points."
+      }
+    },
+    {
+      "setting": "Ouro-2.6B 上匹配 Stage-2 微调的 trained early exit 与 trained late entry，同一 B=8 块引擎，全测试集。",
+      "result": "在约 430 tokens/s 的匹配速度下，late entry 在 GSM8K 上领先 16.9 个精度点（.839 vs .669）；IFEval 上约 180 tokens/s 时领先 4.3 点。",
+      "evidence": {
+        "page": 13,
+        "section": "4.2 Controlled Comparison Against Early Exit",
+        "quote": "Across all eight cells, trained late entry dominates the overlapping speed range, leading by +16.9 accuracy points at matched speed around 430 tokens/s on GSM8K (.839 vs."
+      }
+    },
+    {
+      "setting": "Huginn-3.5B（T=32，middle-recurrent）在 GSM8K、IFEval、BBH、MBPP（8,871 题）上，统一 CUDA-graphed paged FlashAttention-3 引擎，B=8。",
+      "result": "K=16 相对 K=32 块解码再提速 74%–79% 且无显著精度下降；K=8 再提速 171%–206%，IFEval 与 MBPP 无显著下降，GSM8K 因四阶段流水线滞后下降 3.9 点。",
+      "evidence": {
+        "page": 16,
+        "section": "4.4 Scaling to Deep Middle-Recurrence",
+        "quote": "Second, whereas at 𝑇= 4 parallel block verification supplies the larger share of total speedup, scaling to 𝑇= 32 (21.6 to 22.6 tokens/s sequential) inverts this balance so late entry drives the majority of wall-clock gain (Table 6): halving Core depth to 𝐾= 16 adds +74% to +79% over 𝐾= 32 block decoding (5.24 to 7.76× total) with zero statistically significant accuracy drop on any task (𝐾= 12 reaches 6.44 to 9.75× within 0.6 points; Appendix H), and cutting to 𝐾= 8 adds +171% to +206% (8.96 to 12.41× total, up to 278.3 tokens/s on MBPP) with no significant drop on IFEval or MBPP."
+      }
+    },
+    {
+      "setting": "同一 Huginn-3.5B 检查点在 T∈{8,16,32,64}（36→260 有效层）上做深度缩放，GSM8K 全测试集。",
+      "result": "K=T 块解码加速比饱和在 2.86×–3.35×，而 τ=0 Wake 从 1.96× 升至 8.42×；τ=0 回滚率随深度下降 21.5×。",
+      "evidence": {
+        "page": 19,
+        "section": "4.6 Intra-Model Recurrence Depth Scaling",
+        "quote": "(b) Wake rollback collapse: 𝜏= 0 rollbacks per 100 emitted tokens fall 21.5× across 𝑇= 8 →64 at both 𝐾= 𝑇/4 (12.5 →0.58) and 𝐾= 𝑇/2 (5.6 →0.26)."
+      }
+    },
+    {
+      "setting": "Ouro-2.6B 多请求连续批处理，并发 C∈[1,32]，GSM8K，单张 H100。",
+      "result": "固定 B=8 时加速比随并发压缩主要来自块扩张；随负载把 B 从 8 降到 4、2，C=32 时 K=2 仍保持 2.31× 解码加速（1.67× 端到端）。",
+      "evidence": {
+        "page": 32,
+        "section": "I Scaling Across Request Concurrency",
+        "quote": "Second, selecting smaller discrete block profiles 𝐵∈{8, 4, 2} as concurrency rises shifts the crossover substantially (shaded profile envelope in Figure 14a; as in standard multi-bucket serving engines, pre-capturing one CUDA graph per discrete (𝐵,𝐶) bucket shares the same model weights and paged KV pool, allowing 𝑂(1) per-step profile selection from active batch size 𝐶without graph recompilation): 𝐵= 8 is fastest at 𝐶= 1, 𝐵= 4 (35 rows/request) takes over across 𝐶= 2 to 8 (6.01× to 4.33× at 𝐾= 2; 4.22× to 3.12× at 𝐾= 3), and 𝐵= 2 (15 rows/request) leads at 𝐶= 16 to 32, reaching 3,466 tokens/s"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "单请求加速依赖 H100 上 HBM 权重流式读取的余量；多请求连续批处理下加速压缩主要来自块扩张而非 late entry 本身。",
+      "evidence": {
+        "page": 21,
+        "section": "6 Limitations and Conclusion",
+        "quote": "First, as formalized by our Roofline law in Section 4.7, single- request speedups exploit HBM weight-streaming headroom on an H100 GPU (𝑀𝑗≤99 ≪𝑀ridge(1) ≈348 rows/pass)."
+      }
+    },
+    {
+      "point": "Proposition 1 只针对贪心解码，把 Wake 回滚扩展到温度采样留作未来工作；τ=0 的加速依赖乐观一致，浅层循环（T=8, K=2）时频繁回滚会使速度低于 K=T 块解码。",
+      "evidence": {
+        "page": 21,
+        "section": "6 Limitations and Conclusion",
+        "quote": "Second, while Wake verification unifies greedy-exact (𝜏= 0), margin-gated (𝜏> 0), and lossy (𝜏= ∞) decoding inside one engine, Proposition 1 targets greedy decoding (extending Wake rollback to temperature sampling via speculative rejection sampling (Leviathan et al., 2023; Chen et al., 2023) is left to future work), and 𝜏= 0 speedups depend on optimistic agreement: at shallow recurrence (𝑇= 8, 𝐾= 2), frequent rollbacks (12.5 per 100 tokens) preserve full accuracy (+23.2 points over 𝜏= ∞) at the cost of falling below 𝐾= 𝑇block speed (1.96× vs."
+      }
+    },
+    {
+      "point": "在未以跳轮方式预训练的检查点上启用 late entry 需要一次性的 Stage-2 SFT（7,395 步，约 1.9B token，单节点 8×H100）。",
+      "evidence": {
+        "page": 21,
+        "section": "6 Limitations and Conclusion",
+        "quote": "Third, unlocking late entry on checkpoints not pretrained with pass-skipping requires a one-time Stage-2 SFT pass (7,395 steps, ≈1.9B tokens on one 8×H100 node, comparable to training lightweight speculative heads such as Medusa or LoopAhead while 21"
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 Ouro-1.4B/2.6B（T=4）与 Huginn-3.5B（T=8–64）两个模型家族、单张 H100 上完成，未验证其他循环架构或硬件。",
+    "Wiki 推断：Huginn-3.5B 上 MMLU-Pro 与 MATH500 因基座模型能力接近随机而被省略，因此该模型上的结论不覆盖这两类任务。",
+    "Wiki 推断：τ=0 的贪心精确性在 bf16 下与 K=T 块解码存在 0.007%–0.09% 的 token 差异（低于 bf16 归约顺序下限），并非逐位一致。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Late Entry",
+    "Wake Verification",
+    "Pipelined KV Cache Completion",
+    "Greedy-Exact Speculative Decoding",
+    "Roofline Scaling"
+  ],
+  "research_questions": [
+    "当每个新 token 只能执行 K<T 轮时，把轮次花在最初的 K 轮还是最后的 K 轮更优？",
+    "如何在不阻塞生成的前提下为 late entry 构建深层上下文 KV 缓存？",
+    "能否在保持 T 轮贪心等价的同时，把关键路径验证压缩到 K<T 轮？"
+  ],
+  "study_questions": [
+    "为什么直接把原始 embedding 送入最后一轮会失败？Stage-2 微调如何解决这一问题？",
+    "流水线缓存补全为什么能在不增加串行前向调用的情况下完成 1→T 轮？",
+    "τ 从 0 到 ∞ 变化时，Wake 验证在精确性、回滚率与吞吐之间如何权衡？"
+  ],
+  "audit_notes": [
+    "experiments[1].evidence 的 quote 未能在第 14 页原文中逐字验证；已改为第 14 页原文中可核对的短句（“leading by +16.9 accuracy points at matched speed around 430 tokens/s on GSM8K”），并保留原 setting/result 中可由第 14 页 Table 4 与正文支持的内容。",
+    "作者单位映射经核对与第 1 页脚注一致（Ziqi Jin/Aixin Sun→NTU，Jiaxi Li→SUTD，Weiwen Xu→CUHK），无需修改。",
+    "其余事实性内容均可在所给原文中找到对应证据，未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

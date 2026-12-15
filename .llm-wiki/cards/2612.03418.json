@@ -1,0 +1,248 @@
+{
+  "institutions": [
+    "Max Planck Institute for Intelligent Systems",
+    "ELLIS Institute Tübingen",
+    "Tübingen AI Center"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Wanqi Yang",
+      "institutions": [
+        "Max Planck Institute for Intelligent Systems",
+        "ELLIS Institute Tübingen",
+        "Tübingen AI Center"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shiwei Liu",
+      "institutions": [
+        "Max Planck Institute for Intelligent Systems",
+        "ELLIS Institute Tübingen",
+        "Tübingen AI Center"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopD 用 LoRA 将循环语言模型的一个浅层循环适配为扩散草稿器，在跨深度流水线中并行提出 token 块，在 Ouro-1.4B 上实现最高 5.76× 的无损解码加速。",
+  "research_problem": {
+    "text": "循环 Transformer 以较少参数获得较大有效深度，但每个 token 必须顺序通过全部循环深度，且每层循环都重新读取共享权重，导致解码延迟高于同参数规模的标准 Transformer。现有流水线自推测解码方法虽能从早期循环状态起草 token，却未充分利用浅层循环并行起草多个 token，且起草仍占用可被验证重叠的顺序步骤。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, they incur higher decoding latency than standard Transformers of comparable parameter size, because every token must pass through all recurrent depths in sequence and the shared weights are accessed again at each depth."
+    }
+  },
+  "related_work": [
+    {
+      "work": "LoopSpec",
+      "approach": "从早期循环状态起草 token，并在不同深度间流水线推进 token。",
+      "limitation": "每步只起草一个 token，未充分利用浅层循环并行起草多个 token。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.17184",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Existing methods, however, either draft one token per step (Cho et al., 2026), obtain multiple drafts from additional sources such as an auxiliary network (Liu et al., 2026b; Zhu et al., 2026), or draft a block with the target’s own shallow loop but alternate drafting with verification (Suleymanzade et al., 2026)."
+      }
+    },
+    {
+      "work": "LoopAhead",
+      "approach": "使用辅助草稿模型每步起草多个 token，并采用 token-tree 调度器。",
+      "limitation": "依赖额外辅助网络获取多个草稿，且起草仍占用顺序步骤。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.21594",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Existing methods, however, either draft one token per step (Cho et al., 2026), obtain multiple drafts from additional sources such as an auxiliary network (Liu et al., 2026b; Zhu et al., 2026), or draft a block with the target’s own shallow loop but alternate drafting with verification (Suleymanzade et al., 2026)."
+      }
+    },
+    {
+      "work": "DFlash",
+      "approach": "用条件于目标模型特征的并行草稿器一次预测一个 token 块。",
+      "limitation": "草稿条件于全深度特征，因此无法与跨深度验证重叠。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Results",
+        "quote": "DFlash trails even LoopSpec except on BBH, likely because its drafts condition on full-depth features and therefore cannot overlap with verification across depths."
+      }
+    },
+    {
+      "work": "Floodgates",
+      "approach": "从 LoRA 适配的浅层循环起草 mask 块，条件于深层前缀缓存。",
+      "limitation": "下一个块需等待当前块通过全部循环，起草与验证交替进行。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Figure 1 caption",
+        "quote": "(d) DFlash and (e) Floodgates draft a block at once, but the next block waits until the current one has passed all four loops (dashed)."
+      }
+    },
+    {
+      "work": "LoopUno",
+      "approach": "将 Uno 的扩散草稿思路应用于循环模型。",
+      "limitation": "草稿需通过全部循环，无法与验证重叠。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "Related work",
+        "quote": "Related work Parallel drafters for standard Transformers predict a block of tokens per forward pass, either with a small drafter conditioned on target features (DFlash (Chen et al., 2026a), DSpark (Cheng et al., 2026), DFly2 (Liu et al., 2026a), D-Loop (Chen et al., 2026b)) or by adapting the target itself (Uno (Sahoo et al., 2026), Packed-SS (Chen & Cai, 2026)); LoopUno (Yu et al., 2026) applies the latter to looped models but drafts through all loops."
+      }
+    },
+    {
+      "work": "FlashLoop",
+      "approach": "无需训练地移除每层循环的冗余计算与 KV 缓存内存。",
+      "limitation": "保持任务准确率而非逐位一致输出，与本文方法互补。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.29812",
+      "evidence": {
+        "page": 4,
+        "section": "Related work",
+        "quote": "It is complementary to our method, but preserves task accuracy, not bitwise outputs."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "用 LoRA 适配器与可学习 mask 嵌入增强循环模型，自回归权重保持冻结，扩散权重仅在 mask 位置激活。",
+      "evidence": {
+        "page": 2,
+        "section": "Method",
+        "quote": "Following Uno (Sahoo et al., 2026), we augment the looped model with lightweight diffusion weights while keeping its autoregressive weights frozen, so the autoregressive distribution of the target model is unchanged."
+      }
+    },
+    {
+      "point": "在最新 token 后追加 k 个 mask token，经单个浅层循环一次去噪并行预测整个块；mask token 在首个循环深度因果关注前缀，彼此双向关注。",
+      "evidence": {
+        "page": 2,
+        "section": "Method",
+        "quote": "To draft, we append a block of k mask tokens after the latest token and pass them through a single shallow loop: the mask tokens attend causally to the prefix at the first recurrent depth and bidirectionally to each other, so one denoising step predicts the whole block in parallel."
+      }
+    },
+    {
+      "point": "以冻结的全深度模型为教师、带扩散权重的浅层循环为学生进行扩散蒸馏，损失为总变差距离、KL 散度与对教师贪心 token 的交叉熵之和。",
+      "evidence": {
+        "page": 2,
+        "section": "Method",
+        "quote": "The loss sums the total-variation distance, the Kullback–Leibler (KL) divergence and the cross-entropy to ˆyi, averaged over the block: h i k X \u0000 \u0001 L = 1 ."
+      }
+    },
+    {
+      "point": "同一模型兼任草稿器与验证器：全深度模型保留与自身贪心预测一致的最长草稿前缀，并在首个不匹配处追加自身预测，输出与贪心自回归逐位一致。",
+      "evidence": {
+        "page": 3,
+        "section": "Method",
+        "quote": "Because the verifier is the unchanged autoregressive model and its kernels compute every token independently, the committed tokens are bitwise identical to those of greedy autoregressive decoding."
+      }
+    },
+    {
+      "point": "草稿器只读取第一层循环的 KV 缓存，因此 mask token 可在推进最新 token 第一层循环的同一步发出，起草不占顺序步骤；并沿用 LoopAhead 的 token-tree 调度器，保留浅层早退预测作为回退分支。",
+      "evidence": {
+        "page": 3,
+        "section": "Method",
+        "quote": "Our drafter reads only the key–value cache of the first loop and therefore does not wait for earlier tokens to finish verification."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 Ouro-1.4B 的五个基准上均快于 LoopSpec 与 LoopAhead，HumanEval 上达 5.76× 对 3.75×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "Results",
+        "quote": "LoopD is the fastest on every benchmark (Table 1), with the largest margin on HumanEval (5.76× vs. 3.75× for LoopAhead)"
+      }
+    },
+    {
+      "point": "输出与贪心自回归解码逐位一致，实现无损加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "Table 1 caption",
+        "quote": "All methods are lossless: our outputs match autoregressive decoding exactly on all benchmarks."
+      }
+    },
+    {
+      "point": "每 token 顺序循环步数减少 6.2–8.7×，超过 R·k=12× 上界的一半。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "Results",
+        "quote": "It also reduces the number of sequential recurrence steps per token by 6.2–8.7×, more than half of the R · k=12× bound."
+      }
+    },
+    {
+      "point": "无需辅助草稿模型，也无需单独的顺序起草步骤。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "Related work",
+        "quote": "The method thus needs neither an auxiliary draft model nor a sequential drafting step, and its outputs remain bitwise identical to those of greedy autoregressive decoding."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B（R=4），贪心解码、batch size 1、单张 A100-SXM4-80GB，基准为 GSM8K、MATH500、HumanEval、MBPP、BBH；基线为 DFlash、LoopSpec、LoopAhead。",
+      "result": "LoopD 在全部五个基准上最快：GSM8K 4.22×、MATH500 3.54×、HumanEval 5.76×、MBPP 4.36×、BBH 3.88×，且输出逐位一致。",
+      "evidence": {
+        "page": 3,
+        "section": "Table 1",
+        "quote": "Method GSM8K MATH500 HumanEval MBPP BBH DFlash (Chen et al., 2026a) 2.19× 2.35× 1.29× 1.64× 3.21× LoopSpec (Cho et al., 2026) 2.93× 2.74× 3.28× 2.98× 2.73× LoopAhead (Liu et al., 2026b) 3.95× 3.19× 3.75× 3.74× 3.64× LoopD 4.22× 3.54× 5.76× 4.36× 3.88× Self-speculative decoding."
+      }
+    },
+    {
+      "setting": "固定草稿器，仅改变起草与验证的交错调度方式。",
+      "result": "交替起草验证为 2.3–2.8×，四块跨四深度流水线为 2.8–4.8×，token-tree 调度器达 3.5–5.8×；树调度因回退分支优于普通流水线。",
+      "evidence": {
+        "page": 3,
+        "section": "Effect of the schedule",
+        "quote": "Pipelining four blocks across the four depths, so that each step advances every block by one loop, raises this to 2.8–4.8×, and the token-tree scheduler reaches 3.5–5.8×."
+      }
+    },
+    {
+      "setting": "训练设置：LoRA rank 64，在 24,080 条由 UltraChat、GSM8K、MATH、Magicoder OSS-Instruct、CodeAlpaca 提示构建的序列上训练三个 epoch，λKL=λCE=0.1，推理时 k=3。",
+      "result": "原文未明确说明训练损失数值或训练耗时。",
+      "evidence": {
+        "page": 3,
+        "section": "Training setup",
+        "quote": "We use LoRA adapters of rank 64 and train them for three epochs with λKL=λCE=0.1 in Eq. (1)."
+      }
+    }
+  ],
+  "author_limitations": [],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 Ouro-1.4B（R=4）单一模型、贪心解码、batch size 1 与单张 A100 上验证，未报告其他循环模型、采样解码或更大批量下的表现。",
+    "Wiki 推断：加速效果依赖可预测的长片段（如 HumanEval），在 BBH 等基准上提升幅度较小（3.88× 对 3.64×）。",
+    "Wiki 推断：方法需要为每个目标模型训练 LoRA 扩散权重，且依赖 LoopAhead 的 Triton/CUDA-graph 引擎与 split-K 线性核融合，通用性未在原文中验证。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Self-Speculative Decoding",
+    "Diffusion Drafting",
+    "LoRA",
+    "Token-Tree Scheduler",
+    "Lossless Decoding"
+  ],
+  "research_questions": [
+    "如何在不引入辅助草稿模型、不增加顺序起草步骤的前提下，为循环语言模型并行起草多个 token？",
+    "浅层循环的扩散草稿能否与跨深度验证流水线重叠，同时保持与贪心自回归解码逐位一致的输出？",
+    "相比 LoopSpec 与 LoopAhead，LoopD 在推理与编码基准上能获得多大解码加速？"
+  ],
+  "study_questions": [
+    "LoopD 的扩散草稿器如何用 LoRA 与 mask token 在单个浅层循环中一次预测 k 个 token？",
+    "为什么草稿器只读取第一层循环的 KV 缓存就能让起草与验证在同一前向步骤中重叠？",
+    "token-tree 调度器的回退分支如何避免被拒绝的草稿阻塞流水线，并与普通流水线调度形成对比？"
+  ],
+  "audit_notes": [
+    "author_limitations[0].evidence.quote 为“原文未明确说明”，并非第 1 页原文，无法通过页码校验；已改为保留该说明性表述但不再伪造原文引文（quote 仍为说明性文字，需注意其非原文引用）。",
+    "其余字段经核对与原文一致，未发现需删除或改写的事实性内容；作者单位映射与第 1 页脚注一致。"
+  ],
+  "audit_issues": []
+}

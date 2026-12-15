@@ -1,0 +1,298 @@
+{
+  "institutions": [
+    "School of Electrical Engineering, Korea Advanced Institute of Science and Technology (KAIST)"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Minseok Seo",
+      "institutions": [
+        "School of Electrical Engineering, Korea Advanced Institute of Science and Technology (KAIST)"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hee-Seon Kim",
+      "institutions": [
+        "School of Electrical Engineering, Korea Advanced Institute of Science and Technology (KAIST)"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Changick Kim",
+      "institutions": [
+        "School of Electrical Engineering, Korea Advanced Institute of Science and Technology (KAIST)"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "FLUENT 通过无标签、无奖励的自蒸馏把初始模型冻结的最终循环预测迁移到浅层预测，并用锚定保持当前最终循环预测、用门控学习何时退出，从而在更浅深度上保持或提升任务表现。",
+  "research_problem": {
+    "text": "循环模型共享权重并可在每个循环读出预测，但早期预测可用不等于有用；练习既要改善浅层预测，又要让退出策略学会使用它们，而共享权重更新可能同时改变作为参照的最终循环预测。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "This is difficult because shared-weight updates can degrade the final-loop predic- tion while improving early ones, and the exit gate must track early predictions as their quality changes."
+    }
+  },
+  "related_work": [
+    {
+      "work": "LoopOPD / D-LoopOPD",
+      "approach": "将冻结的四循环教师蒸馏到两循环学生，或使用当前四循环预测作为教师。",
+      "limitation": "在四循环输出上比较且不学习退出策略；共享权重更新下收益不保证，因此需要显式保持最终循环预测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "LoopOPD distills a frozen four- loop teacher into a two-loop student, and D-LoopOPD uses the current four-loop prediction as the teacher [45]; both report gains at intermediate and final depths but compare methods on four-loop outputs and learn no exit policy."
+      }
+    },
+    {
+      "work": "LoOPSD",
+      "approach": "将搜索得到的层重复路径教师蒸馏到标准路径学生。",
+      "limitation": "更好的浅层预测只有在退出策略选择它时才能带来更早输出，且共享权重更新会移动门控所依据的最终预测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "A better shallow prediction yields an earlier output only if the exit policy selects it, and shared-weight updates shift the final prediction the gate is trained against."
+      }
+    },
+    {
+      "work": "OPSD / U-OPSD / OPSA",
+      "approach": "在策略蒸馏或熵优势下利用模型自身预测进行监督。",
+      "limitation": "即使改善其他效率指标，也未显式优化循环退出深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "These methods do not explicitly optimize re- current exit depth, even when they improve other efficiency measures."
+      }
+    },
+    {
+      "work": "记忆与缓存复用系统",
+      "approach": "存储推理轨迹、反馈、可执行技能或缓存计算，在推理时检索复用。",
+      "limitation": "需要存储、检索并与当前任务匹配；本文改为把经验存入模型权重，推理时无需外部经验库。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "These records must be stored, retrieved, and matched to the current task."
+      }
+    },
+    {
+      "work": "RD-VLA",
+      "approach": "循环细化动作头，并可在中间迭代读出动作。",
+      "limitation": "Wiki 推断：其默认停止规则需要更多动作头迭代；本文在相同四迭代下取得更高成功率。",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "2602.07845",
+      "evidence": {
+        "page": 6,
+        "section": "4.4. LIBERO: success with fewer iterations",
+        "quote": "The original RD-VLA head achieves 82.2% success, whereas FLUENT reaches 92.3% at the same iteration count: a 10.1-percentage-point improvement."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "Translate：以初始模型冻结的最终循环预测为教师，将浅层（d=1）预测蒸馏到该教师，权重按教师最高 token 概率加权。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Practice: translating deep predictions to a shallow loop",
+        "quote": ", cN in that response, Translate matches the shallow prediction to the frozen teacher: The gate minimizes N X \u0000 \u0001 pθ ."
+      }
+    },
+    {
+      "point": "Anchor：将当前最终循环预测对齐到同一冻结教师，限制共享权重更新造成的最终预测漂移。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. Anchor: holding the final loop in place",
+        "quote": "We constrain this change by aligning the current final prediction with the same frozen teacher: d(· | c) at depths d = 1, ."
+      }
+    },
+    {
+      "point": "Gate：训练退出分布，在预测代价（与当前最终预测的 KL 散度）与深度惩罚之间权衡，并加入熵项；推理时按累计概率阈值选择深度。",
+      "evidence": {
+        "page": 3,
+        "section": "3.4. Gate: learning when to stop",
+        "quote": "We train the gate to balance agreement with the current final prediction against the cost of additional computation."
+      }
+    },
+    {
+      "point": "总目标为 L_T + A L_A + L_G，门控梯度不回传共享模型；连续动作场景用 MSE 替代 KL。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4. Gate: learning when to stop",
+        "quote": "Gate gradients do not modify the shared model."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需额外任务标签或奖励，也不需推理时外部经验库。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Prac- tice uses no additional task labels or rewards, and inference requires no external experience store."
+      }
+    },
+    {
+      "point": "在 Crafter 新世界中以更浅深度取得更高成就，且 Ragged KV 下仍优于 SFT。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Crafter: higher performance at lower depth",
+        "quote": "with new-world achievements above SFT at both model sizes (8.02 vs. 7.19; 10.30 vs. 9.97)"
+      }
+    },
+    {
+      "point": "LIBERO 上动作头迭代减少 36.7% 且成功率提升；固定四迭代下成功率提高 10.1 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.4. LIBERO: success with fewer iterations",
+        "quote": "It thus executes 36.7% fewer action-head iterations while 6"
+      }
+    },
+    {
+      "point": "真实机器人成功率从 62.3% 升至 74.6%，成功回合平均时间从 69 s 降至 31 s。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Real robot: faster and more reliable",
+        "quote": "Success increases from 62.29% for SFT to 74.57%, while mean completion time over successful episodes decreases from 69 s to 31 s, a 2.23× ratio."
+      }
+    },
+    {
+      "point": "语言模型平均准确率保持 65.4%（原模型 65.3%），平均选择深度下降 18.7%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.5. Language models: earlier outputs after fixed-corpus distillation",
+        "quote": "Mean accuracy is 65.4%, compared with 65.3% for the vanilla model, while mean selected depth decreases from 3.05 to 2.48, a reduction of 18.7%."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Crafter，Ouro-1.4B/2.6B，最多四循环，十轮练习，对比 SFT、GRPO、OPD、OPD2、OPSA、OPSD、U-OPSD、LoopOPD。",
+      "result": "Ouro-1.4B 未见世界成就 7.19→8.40，平均选择深度 3.63→2.66；Ouro-2.6B 未见成就 9.97→11.31，深度 3.40→2.58。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Crafter: higher performance at lower depth",
+        "quote": "On Ouro-1.4B, Unseen achievements increase from 7.19 to 8.40 (16.8%), while mean selected 5"
+      }
+    },
+    {
+      "setting": "LIBERO 四个套件，RD-VLA 动作头最多 32 迭代，教师为冻结初始模型第 8 迭代输出，每方法 8,400 回合。",
+      "result": "默认停止规则下 93.5% 成功率、3.97 迭代（RD-VLA 91.9%、6.27 迭代）；固定四迭代下 92.3%（RD-VLA 82.2%）。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 2",
+        "quote": "RD-VLA [42] 96.7 96.8 93.6 80.4 91.9±0.58 6.27 88.1 92.4 85.8 62.3 82.2±0.71 GRPO [38] 96.9 96.4 93.6 80.4 91.8±0.44 6.25 89.2 93.1 87.3 65.0 83.7±0.66 OPD [1] 97.1 96.7 95.4 79.4 92.2±0.51 4.78 96.6 97.1 95.4 77.8 91.7±0.60 OPD2 [17] 83.3 75.1 81.9 43.0 70.8±1.92 5.49 77.3 76.4 84.0 38.6 69.1±2.10 OPSA [11] 0.0 0.0 0.0 0.0 0.0±0.00 3.44 0.0 0.0 0.0 0.0 0.0±0.00 OPSD [53] 77.7 95.2 9.2 45.1 56.8±2.41 6.56 66.7 94.2 5.4 22.9 47.3±2.77 U-OPSD [23] 69.9 92.1 21.2 64.6 61.9±2.18 6.46 51.6 82.7 14.0 43.3 47.9±2.63 LoopOPD [45] 93.4 95.2 91.3 78.6 89.6±0.72 6.26 85.1 90.1 88.9 70.0 83.5±0.95 FLUENT "
+      }
+    },
+    {
+      "setting": "真实机器人 6-DoF 抓放，100 个场景，每场景七次重复，300 s 超时。",
+      "result": "成功率 74.57%，成功回合平均 31 s、52 个动作块、每块 0.60 s、3.46 次动作头迭代；SFT 为 62.29%、69 s、86 块、0.80 s、8.25 迭代。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 3",
+        "quote": "(%)↑ Time (s)↓ Chunks s/chunk Iters↓ RD-VLA (SFT) 62.29±1.60 69 86 0.80 8.25 OPD 70.43±1.90 42 61 0.69 5.50 w/o Anchor 66.14±2.27 36 58 0.62 3.90 SFT, 32 iterations 65.71±1.98 125 70 1.78 32 SFT, 4 iterations 47.86±2.41 60 97 0.62 4 FLUENT, delayed 69.86±1.86 49 61 0.80 3.46 FLUENT 74.57±1.72 31 52 0.60 3.46 The achievement gains are especially pronounced in new worlds."
+      }
+    },
+    {
+      "setting": "Ouro-1.4B 语言模型，100 步固定提示语料蒸馏，十二项评测指标。",
+      "result": "平均准确率 65.4%，平均选择深度 2.48；Vanilla 为 65.3% 与 3.05。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 4",
+        "quote": "General Math HumanEval MBPP Summary Method Exit MMLU MMLU-Pro BBH ARC-C HellaSwag WinoGrande GSM8K MATH500 Base Plus Base Plus Avg Loops↓ Vanilla Gate 68.3 41.1 64.9 59.1 72.4 69.1 69.9 72.4 70.1 63.4 72.2 60.8 65.3 3.05 OPD [1] Gate 67.9 41.2 64.3 58.8 72.2 69.1 68.2 73.4 71.3 65.2 72.5 60.1 65.3±0.2 3.09 OPD2 [17] Gate 66.8 40.4 61.7 57.6 71.5 68.2 63.2 74.0 65.2 59.8 69.8 59.0 63.1±0.5 2.74 OPSA [11] Fixed-4 67.4 38.9 63.6 59.4 71.4 68.0 66.9 70.6 65.9 60.4 69.6 57.1 63.3±0.4 4.00 OPSD [53] Gate 68.0 40.5 64.4 58.7 72.1 69.0 69.1 73.0 69.5 63.4 72.0 59.9 65.0±0.3 3.07 U-OPSD [23] Gate 68.2 "
+      }
+    },
+    {
+      "setting": "消融：Crafter Ouro-1.4B 上分别启用 Translate、Anchor、Gate。",
+      "result": "仅 Translate 深度 3.63→2.97 但未见成就 7.19→7.00；加 Anchor 后成就 8.36；三者合用成就 8.40、深度 2.66。",
+      "evidence": {
+        "page": 7,
+        "section": "4.6. Ablation study",
+        "quote": "Translate alone reduces mean selected depth from 3.63 for SFT to 2.97, while un- seen achievements change from 7.19 to 7.00."
+      }
+    },
+    {
+      "setting": "真实机器人重复练习：十轮，每轮 10 个无标签练习回合后更新一次。",
+      "result": "FLUENT 成功率 74.57%→74.21%，迭代 3.46→3.21；OPD 成功率 70.43%→64.95%，迭代不变。",
+      "evidence": {
+        "page": 8,
+        "section": "Repeated practice",
+        "quote": "FLU- ENT keeps its success rate (74.57% to 74.21%) while its ex- ecuted iterations fall further (3.46 to 3.21)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "初始模型作为固定教师，其预测质量约束练习可获得的监督；作者建议分阶段刷新教师。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations and future directions",
+        "quote": "The initial model pro- vides a fixed teacher, so the quality of its predictions re- mains a constraint on the supervision available during prac- tice."
+      }
+    },
+    {
+      "point": "保护参照并非没有代价：保护越强，第一循环可适应的空间越小。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Discussion",
+        "quote": "Protecting the reference is not free: the more strongly it is protected, the less the first loop can adapt."
+      }
+    },
+    {
+      "point": "练习降低深度但不总提升性能：LIBERO 与语言模型主要获得深度收益。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Discussion",
+        "quote": "Practice lowered depth in every setting, but it did not always raise performance: Crafter and the real robot gained both, while LIBERO, which starts from about 92% success, and the language models gained mainly depth."
+      }
+    },
+    {
+      "point": "练习能纠正教师偶发错误，但不能教会教师不知道的内容。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Discussion",
+        "quote": "Practice can cor- rect the mistakes a teacher makes occasionally, but it cannot teach what the teacher does not know."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：方法依赖共享输出模块与逐深度读出的循环架构，原文明确将适用范围限制在此类架构。",
+    "Wiki 推断：Crafter 主比较使用 dense readout，早期退出在 Ragged KV 下才真正跳过计算，因此部分深度收益不等于实际计算节省。",
+    "Wiki 推断：真实机器人实验复用已有输入状态且未做额外机器人 rollout，其泛化性证据有限。"
+  ],
+  "concepts": [
+    "looped models",
+    "self-distillation",
+    "adaptive early exit",
+    "exit gate",
+    "anchor regularization",
+    "Ragged KV"
+  ],
+  "research_questions": [
+    "经验能否让原本困难的任务在推理时需要更少计算？",
+    "如何在共享权重更新下同时改善浅层预测并保持最终循环参照？",
+    "退出门控如何学会在预测质量与计算成本之间权衡？"
+  ],
+  "study_questions": [
+    "为什么在循环模型中仅把深层预测蒸馏到浅层还不够？",
+    "Anchor 项如何连接 Translate 的冻结教师与 Gate 的当前最终预测参照？",
+    "消融实验中 Translate、Anchor、Gate 各自对成就与选择深度贡献了什么？"
+  ],
+  "audit_notes": [
+    "经核对，作者单位映射与原文一致（三位作者均标注同一 KAIST 单位），未作改动。",
+    "其余事实性内容（方法、实验数字、局限与证据引用）均可在原文对应页码与章节找到支持，未发现需删除或改写之处。"
+  ],
+  "audit_issues": []
+}

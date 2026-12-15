@@ -1,0 +1,287 @@
+{
+  "institutions": [
+    "Tsinghua University",
+    "Baidu Inc."
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yudong Zhang",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wei Ding",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kaili Zheng",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuchen Ding",
+      "institutions": [
+        "Baidu Inc."
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhenyu Zhang",
+      "institutions": [
+        "Baidu Inc."
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Accordion 通过固定前缀层循环让一套 MoE 权重支持五种推理深度预算，并在预训练、SFT 与 RL 全流程中保留深度收益。",
+  "research_problem": {
+    "text": "大语言模型需要服务不同推理预算的应用，但为每个预算单独训练和维护模型成本高昂；现有循环 Transformer 虽能通过参数复用提供灵活计算，却难以在不同推理预算下同时保持强性能，且联合优化多个深度可能损害浅层路径表现。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Recent Looped Transformers enable flexible inference computation through parameter reuse, but maintaining strong performance across different inference budgets remains an open challenge."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers（如 Huginn、Ouro、Loopie）",
+      "approach": "通过重复应用共享权重层增加有效深度，重复单元可以是整个堆栈、内部块或单个层。",
+      "limitation": "联合优化多个推理深度可能损害浅层路径性能，即 one-loop tax 问题；且实际语言模型还需 SFT 与 RL，弹性推理应在整个训练流程中保持有效。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "However, jointly optimizing multiple inference depths can compromise shallow-path performance, as highlighted by the one-loop tax problem (Ladhak et al., 2026)."
+      }
+    },
+    {
+      "work": "LoopFormer",
+      "approach": "通过 shortcut consistency 对齐不同循环深度的轨迹。",
+      "limitation": "本文指出联合训练循环深度时需在浅层质量与深层收益间权衡，Accordion 以固定前缀路径设计应对该权衡。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11451",
+      "evidence": {
+        "page": 24,
+        "section": "6.2 Elastic Inference",
+        "quote": "LoopFormer aligns trajectories through shortcut consistency (Jeddi et al., 2026)."
+      }
+    },
+    {
+      "work": "Stochastic RINS",
+      "approach": "通过 recurrence dropout 与预算特定适配器改进未循环推理。",
+      "limitation": "本文将其归为需额外预算特定适配器的方案，而 Accordion 的固定前缀路径在各预算间共享门控。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 24,
+        "section": "6.2 Elastic Inference",
+        "quote": "Stochastic RINS improves unlooped inference through recurrence dropout and budget-specific adapters (Alabdulmohsin and Zhai, 2025), while Elastic Latent Recurrence (ELR) addresses the one-loop tax through gated updates and within- update depth mixing, with loop conditioning supporting deeper budgets (Ladhak et al., 2026)."
+      }
+    },
+    {
+      "work": "Elastic Latent Recurrence (ELR)",
+      "approach": "通过门控更新与更新内深度混合应对 one-loop tax，并用循环条件支持更深预算。",
+      "limitation": "本文指出 Accordion 通过路径设计而非循环条件来解决同一权衡。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 24,
+        "section": "6.2 Elastic Inference",
+        "quote": "Stochastic RINS improves unlooped inference through recurrence dropout and budget-specific adapters (Alabdulmohsin and Zhai, 2025), while Elastic Latent Recurrence (ELR) addresses the one-loop tax through gated updates and within- update depth mixing, with loop conditioning supporting deeper budgets (Ladhak et al., 2026)."
+      }
+    },
+    {
+      "work": "输入依赖的计算分配（如 Mixture-of-Recursions）",
+      "approach": "学习路由按 token 分配深度。",
+      "limitation": "Accordion 将深度作为调用方选择的预算，每个请求内所有 token 使用同一固定路径，而非逐 token 学习路由。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 24,
+        "section": "6.2 Elastic Inference",
+        "quote": "Budget selection is a separate choice: learned routing allocates depth per token (Raposo et al., 2024; Bae et al., 2025; Yu et al., 2026; You et al., 2026)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "固定预算路径：在 24 层 MoE 的中间窗口 7–18 中，预算 k 重复该窗口前 k 层，k∈{0,3,6,9,12}，对应 24/27/30/33/36 次层执行；k=0 即未循环模型。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Architecture",
+        "quote": "Budget k repeats the prefix Sk = {w1, . . . , wk}"
+      }
+    },
+    {
+      "point": "门控层循环：被选层连续执行两次，第二次的注意力与 MoE 残差更新由零初始化、tanh 有界的逐通道门控缩放，初始化时第二遍为恒等映射；注意力、专家、归一化与路由器在各遍和各预算间共享。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1 Architecture",
+        "quote": "Its per-channel gates gA ℓ, gM ℓ ∈Rd are initialized to zero and excluded from weight decay."
+      }
+    },
+    {
+      "point": "联合预训练：每个 micro-batch 均匀采样一个预算并只运行该路径，优化下一 token 预测损失，无跨预算一致性目标；两遍使用各自的专家负载平衡偏置。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1 Architecture",
+        "quote": "Accordion: Elastic-Depth Inference via Fixed-Prefix Layer Looping At each training micro-batch B, we sample k ∼Uniform(K) and run only Pk for all sequences in that micro-batch."
+      }
+    },
+    {
+      "point": "SFT 与 RL 延续五预算：SFT 继续联合优化五条路径；RL 先训练指令遵循、数学、代码三个领域专家，再用参数组合并与预算匹配的多教师 on-policy 蒸馏整合为一个学生模型。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Parameter-group merging combines their updates, then multi-teacher on-policy distillation matches each teacher to the student’s task domain and inference budget."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 80B token 的 1.61B 设计实验中，固定前缀层选择在四个循环预算上取得八种策略中最低的验证损失。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "In controlled experiments with 80B training tokens, fixed-prefix layer selection achieves the lowest observed validation loss at all four looped budgets among eight evaluated strategies."
+      }
+    },
+    {
+      "point": "在等训练 token 条件下，共享模型在三个评估预算（含未循环路径）上与独立训练的预算专用专家验证损失相差不超过 0.003 nats。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Compared with independently trained budget-specific specialists, Accordion achieves validation losses within 0.003 nats at all three evaluated budgets under equal training tokens, including the unlooped configuration."
+      }
+    },
+    {
+      "point": "3.6T token 预训练后，推理深度从 k=0 增至 k=12 使 37 任务五类宏平均提升 3.01 个百分点，中间预算 k=6 以一半的额外层执行获得 89% 的增益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "After 3.6T tokens of pretraining, increasing inference depth improves Accordion-6B-A0.5B’s five-category macro-average across 37 tasks by 3.01 percentage points, with the middle budget capturing 89% of this gain using half as many additional layer executions."
+      }
+    },
+    {
+      "point": "最终 Accordion-RL 在其对应任务与预算平均上超过每个领域专家，并在所有预算上保持强指令遵循性能。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The final model surpasses each domain expert on its corresponding task-and-budget average, while achieving strong instruction-following performance across all budgets and retaining depth-dependent gains in mathematical reasoning and code generation."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "1.61B 参数 MoE 设计实验，80B token，比较八种层选择策略、预算数量、路由器共享与预算条件参数。",
+      "result": "固定前缀（7–18）在四个循环预算上验证损失最低；五预算模型在共享端点损失最低；共享路由器与预算无关门控/归一化最优。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2.1 Layer Selection",
+        "quote": "Fixed prefix (7–18) achieves the lowest observed validation loss at all four looped budgets and the lowest five-budget mean (Figure 3)."
+      }
+    },
+    {
+      "setting": "Accordion-Base（6.03B 总参数、0.54B 激活参数）3.6T token 预训练，37 个基准、五个预算，对比 Qwen3-0.6B/1.7B、OLMoE-0125、Ouro-1.4B。",
+      "result": "k=0 到 k=12 使 37 任务聚合从 47.05 升至 50.06（+3.01 个百分点），36/37 任务提升；k=6 保留 89% 增益。",
+      "evidence": {
+        "page": 12,
+        "section": "3.3.2 Effect of the Inference Budget",
+        "quote": "3.3.2 Effect of the Inference Budget With model weights, evaluation tasks and examples fixed, increasing the loop budget from k = 0 to k = 12 raises the 37-task aggregate from 47.05 to 50.06 (+3.01 percentage points) and improves 36 of 37 task scores."
+      }
+    },
+    {
+      "setting": "Accordion-Base-32K 在 RULER 长上下文基准上评估五个预算。",
+      "result": "k=0 到 k=12 在 4K 上下文增加 0.72 分，在 32K 上下文增加 5.47 分。",
+      "evidence": {
+        "page": 13,
+        "section": "3.3.4 Long-Context Performance",
+        "quote": "On the RULER (Hsieh et al., 2024) mean, increasing the budget from k = 0 to k = 12 adds 0.72 points at 4K and 5.47 points at 32K (Figure 11)."
+      }
+    },
+    {
+      "setting": "Accordion-Instruct 在十个对话基准上评估五个预算，对比公开后训练模型。",
+      "result": "k=0 到 k=12 提升十项任务中的九项，竞赛数学与代码生成增益最大；不同任务最优预算不同（AIME 2024 在 k=12，AIME 2025 在 k=9，MBPP+ 在 k=6）。",
+      "evidence": {
+        "page": 15,
+        "section": "4.1 Supervised Fine-Tuning",
+        "quote": "Under the primary sampled evaluation, increasing the budget from k = 0 to k = 12 improves nine of ten task scores, with the largest gains on competition mathematics and code generation."
+      }
+    },
+    {
+      "setting": "Accordion-RL 通过三领域专家训练、参数组合并与预算匹配多教师蒸馏整合，评估 IFEval 等基准。",
+      "result": "在所有预算上超过四个公开参考模型的 IFEval，相对最强参考至少领先 16.64 个百分点；在对应领域平均上超过三个教师。",
+      "evidence": {
+        "page": 19,
+        "section": "4.2.3 Evaluation",
+        "quote": "Accordion-RL exceeds the four evaluated public references on IFEval at every inference budget, with a margin of at least 16.64 percentage points over the strongest reference (Table 9)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "最优预算因任务而异，并非所有任务都在最大深度取得最佳表现。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Additional depth continues to improve mathematical reasoning and code generation, although the optimal budget varies across tasks."
+      }
+    },
+    {
+      "point": "单层移除效应不能视为独立贡献，额外深度的收益必须在完整预算路径上评估。",
+      "evidence": {
+        "page": 23,
+        "section": "5.3 The Effects of Repeated Layers Do Not Simply Add Up",
+        "quote": "For Accordion, this means that the benefit of extra depth must be assessed on the complete budget path; adding single-layer ablation effects would overestimate the endpoint NLL gain."
+      }
+    },
+    {
+      "point": "数据来源审计发现 Diverse-QA 可能存在基准污染，报告分数保留完整测试集。",
+      "evidence": {
+        "page": 11,
+        "section": "3.3 Evaluation",
+        "quote": "A source-level overlap audit identifies potential benchmark contamination in Diverse-QA."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要实验集中在 6B-A0.5B 规模与 37 个基准，更大规模或更多预算菜单下的表现未在原文中给出。",
+    "Wiki 推断：推理成本随预算增加，k=12 时 KV 存储为 k=0 的 1.5 倍，且每层执行需独立 KV 缓存，长上下文高预算场景内存开销显著。",
+    "Wiki 推断：预算在请求级固定，无法按 token 动态分配深度，可能不如逐 token 路由方案灵活。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Elastic-Depth Inference",
+    "Mixture-of-Experts",
+    "Fixed-Prefix Layer Looping",
+    "Multi-Teacher On-Policy Distillation",
+    "Model Merging"
+  ],
+  "research_questions": [
+    "如何用一套共享权重支持多个推理深度预算而不损害浅层路径性能？",
+    "固定前缀层循环相比其他层选择与共享策略是否更优？",
+    "弹性深度收益能否在 SFT 与 RL 后训练流程中保持并整合多个领域专家？"
+  ],
+  "study_questions": [
+    "Accordion 的固定预算路径如何定义？五个预算分别对应多少次层执行？",
+    "为什么第二遍计算使用零初始化的门控，这对训练初期有什么作用？",
+    "参数组合并与预算匹配多教师蒸馏各自解决了专家整合中的什么问题？"
+  ],
+  "audit_notes": [
+    "经核对原文第 1 页作者与单位标注（Yudong Zhang、Wei Ding、Kaili Zheng 为 1 Tsinghua University；Yuchen Ding、Zhenyu Zhang 为 2 Baidu Inc.），原卡片的 institutions 与 author_affiliations 映射均正确，无需修改。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限、概念与问题列表）均可在原文中找到对应证据，未发现需删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

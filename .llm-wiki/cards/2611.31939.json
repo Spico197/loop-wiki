@@ -1,0 +1,288 @@
+{
+  "institutions": [
+    "原文未明确说明"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Linghua Zhang",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "ELGO 在 GRPO 上加入一个指向“由模型自身循环外推得到的教师”的稠密逐 token 蒸馏项，并按 KL 阈值周期性刷新该教师，在 Ouro-1.4B-Thinking 的五个数学基准上把平均 avg@8 从 GRPO 的 62.32 提升到 64.20。",
+  "research_problem": {
+    "text": "循环语言模型（looped LM）对每个 token 多次复用同一 transformer 栈，并用共享 LM head 读出每一轮循环。用可验证奖励做后训练时存在三类困难：结果奖励每个回答只有一位信息，且全对/全错组无梯度；把奖励摊到各循环上会用最后一轮采样的 token 训练中间循环；蒸馏则要么教师不知道奖励，要么需要外部更大的模型。本文要设计一个来自模型自身、指向比最后一轮更优策略、同时给奖励留出超越空间的稠密逐 token 信号。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Post-training them with verifiable rewards is hard: the outcome reward carries one bit per response, spreading it over loops trains intermediate loops on tokens sampled from the last loop, and distillation needs either a teacher that ignores the re- ward or an external, larger model."
+    }
+  },
+  "related_work": [
+    {
+      "work": "GRPO（仅结果奖励的 RLVR）",
+      "approach": "对每个回答的所有 token 赋予同一个组归一化优势，用裁剪 PPO 代理目标训练最后一轮循环。",
+      "limitation": "奖励稀疏：每个回答只有一位信息，全对或全错的组不产生梯度；在 Ouro-1.4B-Thinking 上 100 步仅提升 1.17 分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "First, reward-only training is sparse: GRPO assigns one advantage to every token of a response, and a group whose responses are all correct or all wrong gives no gradient."
+      }
+    },
+    {
+      "work": "RLTT（把奖励摊到各循环）",
+      "approach": "用共享的结果优势对多轮循环的 log 概率加权求和，但 token 仍从最后一轮采样。",
+      "limitation": "用最后一轮采样的 token 训练中间循环，导致各循环熵坍缩（loop-1 熵降至初始的 23%），avg@8 低于基座模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.10520",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Second, RLTT [13] spreads the reward over loops, training intermediate loops on tokens sampled from the last loop."
+      }
+    },
+    {
+      "work": "LoopOPD / D-LoopOPD（跨循环在线蒸馏）",
+      "approach": "去掉奖励，让中间循环在自身样本上最小化到冻结初始模型最后一轮（或其 stop-gradient 版本）的全词表反向 KL。",
+      "limitation": "教师（模型自身最后一轮）不知道正确性，学生被教师封顶；且学生是中间循环而非最后一轮。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.10623",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Third, distillation ignores the reward: LoopOPD’s teacher, the model’s own terminal loop, knows nothing about correctness and bounds the student, and KDRL [14] combines distillation with GRPO but needs an external, larger teacher."
+      }
+    },
+    {
+      "work": "KDRL（蒸馏 + GRPO）",
+      "approach": "在 GRPO 上加入来自固定外部教师的 k2 反向 KL 蒸馏项。",
+      "limitation": "需要外部更大的教师模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Third, distillation ignores the reward: LoopOPD’s teacher, the model’s own terminal loop, knows nothing about correctness and bounds the student, and KDRL [14] combines distillation with GRPO but needs an external, larger teacher."
+      }
+    },
+    {
+      "work": "OPSD（在线自蒸馏）",
+      "approach": "用带特权上下文（参考解答）的初始模型作为固定教师，在学生自身 rollout 上最小化全词表广义 JSD，不使用结果奖励。",
+      "limitation": "不使用结果奖励，且需要特权上下文；实验中平均 61.77，低于 GRPO。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "OPSD [16] avoids a second model by giving the teacher privileged context: the initial model, conditioned on a reference solution, teaches the same model without it through a full-vocabulary divergence on the student’s rollouts, again without the outcome reward."
+      }
+    },
+    {
+      "work": "LoopCD（跨循环对比解码）",
+      "approach": "在单个循环模型内用 (1+w)log P^(T) − w log P^(r) 外推解码分布，无需训练。",
+      "limitation": "只改变解码，每个测试时 token 都需要做对比；本文将其内化为训练目标，解码时只用最后一轮。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.02185",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "These methods change only decoding, so every test-time token needs the contrast; ELGO internalises the extrapolated distribution by training and decodes from the last loop alone."
+      }
+    },
+    {
+      "work": "ExOPD / D2-OPD / EOPD（外推式在线蒸馏）",
+      "approach": "把 OPD 视为稠密 KL 正则化 RL，用奖励尺度 λ>1 外推最优解，或加 KL 约束/高熵位置前向 KL。",
+      "limitation": "都使用独立的教师模型，且后三者丢弃结果奖励。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "All four use a separate teacher model, and the last three drop the outcome reward."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "教师来自锚点副本的跨循环外推：对锚点参数 θ̄ 读出第 r 轮与第 T 轮分布，令 log πT = log softmax((1+w)ℓT − wℓr)，取 w=0.5、r=1；两次读出来自同一次前向，无需第二个模型。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 A teacher from the model’s own loops",
+        "quote": "Our teacher is this training-free rule applied to the anchor parameters: \u0000 \u0001 log πT(· | s) = log softmax (1 + w) ℓT −w ℓr = ℓT + w f −log Zb(s), (4a) where f = ℓT −ℓr is the anchor’s loop direction and Zb(s) normalises."
+      }
+    },
+    {
+      "point": "目标函数为 L = L_GRPO + β L_KD，其中 L_KD 是 KDRL 的 k2 估计器（逐 token 的 1/2 δ²，δ 为教师与学生 log 概率之差），β=0.01，β=0 时精确退化为 GRPO。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Objective",
+        "quote": "3.3 Objective For every sampled token we form the teacher–student log-ratio and the k2 term of KDRL [14]: δi,j = log πT(yi,j | si,j) −log πθ(yi,j | si,j), (5) |yi| X N X LKD(θ) = 1 1 2 δ2 i,j, (6) N 1 |yi| j=1 i=1 L(θ) = LGRPO(θ) + β LKD(θ)."
+      }
+    },
+    {
+      "point": "稠密项以加性方式进入而非乘进优势：逐 token 梯度为 −(Â_i + βδ_ij)∇log πθ，结果优势在回答间分配概率，教师在回答内决定偏好哪些 token，且在 Â_i=0 的组中仍提供梯度。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Objective",
+        "quote": "The method is a policy gradient with per- token advantage ˆAi + βδi,j."
+      }
+    },
+    {
+      "point": "教师按 KL 阈值刷新：锚点初始为 θ0 并在阶段内冻结，每 K=5 步检查平均 L_KD 是否低于 κ=0.02，若低于则把当前参数复制进锚点并重建教师，避免教师追逐自身外推或长期停滞。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 When to refresh the teacher",
+        "quote": "If the average is below a threshold κ, we copy the current parameters into the anchor, ¯θ ←θ, and the teacher is rebuilt from loops r and T of the new copy; otherwise the anchor stays."
+      }
+    },
+    {
+      "point": "理论分析：阶段内目标等价于以教师为参考的 KL 正则化 RL，唯一最优解为 π* ∝ πT exp(R/β)；对二值奖励，最优解在正确/错误集合内保持教师偏好，且期望奖励随 1/β 单调不减。",
+      "evidence": {
+        "page": 6,
+        "section": "3.5 What the objective optimises",
+        "quote": "For a fixed prompt x, bounded reward and length, and β > 0, the unique maximiser of Equation (8) is \u0000 \u0001 R(x, y)/β ."
+      }
+    },
+    {
+      "point": "实现上锚点是 float32 副本、闲置时卸载到 CPU，随检查点保存；每步对 rollout 多做一次锚点的逐循环前向。",
+      "evidence": {
+        "page": 7,
+        "section": "3.6 Implementation",
+        "quote": "3.6 Implementation The anchor is a float32 copy of the model, initialised from θ0 and offloaded to CPU between uses."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在五个数学基准上均为对比方法中最好，平均 avg@8 达 64.20，比 GRPO 高 1.88、比基座高 3.05、比 OPSD 高 2.43。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Main results",
+        "quote": "ELGO raises the average avg@8 to 64.20, +3.05 over the base model and +1.88 over GRPO, more than doubling the gain of reward-only training."
+      }
+    },
+    {
+      "point": "不需要外部教师模型，也不需要特权上下文；教师来自模型自身额外循环计算。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "ELGO needs no privileged context; its teacher comes from the model’s own extra loop computation."
+      }
+    },
+    {
+      "point": "保留结果奖励，稠密项与稀疏项互补：ELGO 同时优于仅奖励（GRPO）与仅稠密教师（OPSD）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Main results",
+        "quote": "The dense term thus adds to the outcome reward: ELGO improves on both the reward alone (GRPO) and a dense teacher alone (OPSD)."
+      }
+    },
+    {
+      "point": "解码方式不变：训练内化外推分布后，推理时只从最后一轮解码，无需测试时对比。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "These methods change only decoding, so every test-time token needs the contrast; ELGO internalises the extrapolated distribution by training and decodes from the last loop alone."
+      }
+    },
+    {
+      "point": "避免 RLTT 式的循环熵坍缩：RLTT 的 loop-1 熵降至初始的 23% 且准确率低于基座，而 ELGO 在全部基准上超过基座。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Training dynamics",
+        "quote": "Loop-1 entropy falls from 1.684 to 0.382 nats, 23% of its start, and is still falling at step 100; all four loops end between 0.36 and 0.41 nats."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B-Thinking（24 层、T=4 循环、全参数训练），14,684 道 DeepMath 过滤题，二值结果奖励，每步 64 prompt × 8 回答，100 步，学习率 1e-6，seed 42；对比 Base、GRPO、RLTT、OPSD。",
+      "result": "五个数学基准（630 题）平均 avg@8：Base 61.15、GRPO 62.32、RLTT 50.16、OPSD 61.77、ELGO 64.20；ELGO 在每个基准上均最优。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Main results",
+        "quote": "ELGO raises the average avg@8 to 64.20, +3.05 over the base model and +1.88 over GRPO, more than doubling the gain of reward-only training."
+      }
+    },
+    {
+      "setting": "训练动态诊断：统计各循环 token 平均熵与训练准确率。",
+      "result": "GRPO 各循环熵几乎不变（loop-1 从 1.680 到 1.696 nats），训练准确率从 0.596 升至 0.683；RLTT 所有循环熵坍缩到 0.36–0.41 nats，训练准确率仅 0.610。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Training dynamics",
+        "quote": "GRPO keeps the per-loop entropies almost unchanged (loop 1 moves from 1.680 to 1.696 nats between the first and the last 5 steps)."
+      }
+    },
+    {
+      "setting": "评估协议：step-100 检查点，4 轮循环，仅从最后一轮解码、不做对比解码，每题 8 采样（温度 0.6、top-p 0.95）。",
+      "result": "报告 avg@8 作为所有样本的平均准确率。",
+      "evidence": {
+        "page": 7,
+        "section": "4.1 Setup",
+        "quote": "Every model runs 4 loops, decodes from its last loop without contrastive decoding, and draws 8 samples per problem (tem- perature 0.6, top-p 0.95, at most 16,384 tokens, seed 42)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验只覆盖一个模型规模、一个领域（数学）和 100 次更新。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Discussion",
+        "quote": "Our experiments cover one model size, one domain (mathematics) and 100 updates."
+      }
+    },
+    {
+      "point": "稠密项折扣为零：每个 token 只按自身与教师的一致性获得奖励，不考虑对后续位置的影响。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Discussion",
+        "quote": "The dense term has discount zero: each token is rewarded for its own agreement with the teacher, not for its effect on later positions."
+      }
+    },
+    {
+      "point": "额外开销：每步需要锚点副本的一次额外前向，以及一份 CPU 上的模型副本。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Discussion",
+        "quote": "ELGO needs one extra forward pass of the anchor copy per step and one CPU copy of the model."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有结论仅基于 Ouro-1.4B-Thinking 与五个数学基准的 100 步训练，未验证其他循环模型架构、其他领域或更长训练下的表现。",
+    "Wiki 推断：w、β、刷新间隔 K 与阈值 κ 均取固定值，未给出敏感性分析或调度方案。",
+    "Wiki 推断：教师依赖锚点副本的额外前向与 CPU 副本，训练成本高于纯 GRPO。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "GRPO",
+    "LoopCD",
+    "On-Policy Distillation",
+    "KL-regularized RL",
+    "Ouro-1.4B-Thinking"
+  ],
+  "research_questions": [
+    "如何为循环语言模型的 RLVR 后训练提供来自模型自身的稠密逐 token 信号，同时保留结果奖励？",
+    "如何避免教师随学生同步外推导致无稳定不动点，或教师长期不动导致学生被封顶？",
+    "稠密蒸馏项与稀疏结果奖励应如何组合（加性 vs 乘性、尺度匹配）？"
+  ],
+  "study_questions": [
+    "ELGO 的教师分布是如何由锚点副本的第 1 轮与第 4 轮分布构造的？",
+    "为什么作者选择把稠密项加进损失而不是乘进优势？",
+    "KL 阈值刷新机制如何同时解决“教师追逐自身外推”和“教师停滞”两个问题？"
+  ],
+  "audit_notes": [
+    "未发现需要删除或改写的事实性内容；作者单位在原文中未明确说明，保留 not_stated 映射。"
+  ],
+  "audit_issues": []
+}

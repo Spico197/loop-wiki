@@ -1,0 +1,306 @@
+{
+  "institutions": [
+    "原文未明确说明"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Xiangjing An",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Zhibin Jiao",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    },
+    {
+      "author": "Aiting Chen",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "loopxDINO 用冻结 DINOv2 特征加单个权重共享的循环交叉注意力解码器替代深层前馈解码器，在 Pascal VOC 2012 上以 72.5% 更少可训练参数取得 87.62% mIoU，但迭代次数超过训练范围后精度明显下降。",
+  "research_problem": {
+    "text": "稠密视觉预测通常靠堆叠 6–16 层前馈解码器扩展容量，带来反向传播激活内存、非共享权重 DRAM 带宽开销以及不随图像复杂度变化的固定计算分配；本文研究能否用循环潜在迭代而非物理层堆叠获得计算深度。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "loopxDINO: Dense Visual Prediction via Iterative Latent Reasoning Xiangjing An* Zhibin Jiao Aiting Chen {axjing.ai@gmail.com, jzb1631@163.com, ChengAiTiny@163.com} Abstract arXiv:2611.29180v2 [cs.CV] 4 Dec 2026 Standard dense visual prediction architectures typically scale representation capacity by stacking deep feedforward decoders (often 6 to 16 transformer layers comprising 50M–200M parameters)."
+    }
+  },
+  "related_work": [
+    {
+      "work": "DINOv2 等视觉基础模型的下游稠密预测解码器（UPerNet、MaskFormer、Mask2Former）",
+      "approach": "在自监督 ViT 特征之上部署重型任务专用解码器",
+      "limitation": "解码器含 50M–200M 可训练参数，参数开销大",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "However, down- stream dense prediction tasks commonly deploy these features alongside heavy task-specific decoders (e.g., UPerNet, MaskFormer [13], Mask2Former [4]) containing 50M to 200M trainable parameters."
+      }
+    },
+    {
+      "work": "Universal Transformers / Perceiver 等权重共享循环 Transformer",
+      "approach": "在序列建模中用参数共享层迭代更新表示",
+      "limitation": "原文未明确说明其在稠密视觉预测上的不足，仅称本文将其适配到视觉稠密预测",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Weight-tied recurrence in transformer architectures originated in sequence modeling with Universal Transformers [6] and Perceiver architectures [14,15]."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models (DEQ)",
+      "approach": "用求根算法求解单层无限深度不动点以消除深度",
+      "limitation": "常遇数值不稳定、反向 Jacobian 评估慢、训练延迟高",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "While conceptually unified, standard DEQs often encounter numerical instability, 3"
+      }
+    },
+    {
+      "work": "Adaptive Computation Time (ACT) / PonderNet / Depth-Adaptive Transformers",
+      "approach": "为循环模型提供学习式停机机制",
+      "limitation": "原文未明确说明其不足，仅称本文将其引入视觉稠密预测",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 4,
+        "section": "2 Related Work",
+        "quote": "Adaptive Computation Time (ACT) [5], alongside PonderNet [22] and Depth-Adaptive Transformers [23], provides recurrent models with learned halting mechanisms."
+      }
+    },
+    {
+      "work": "深层 GNN/Transformer 的过平滑现象",
+      "approach": "反复无约束注意力聚合",
+      "limitation": "表现为收缩低通滤波，耗散 Dirichlet 能量并使 token 表示坍缩到同质子空间",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "In deep graph neural networks and deep transformers, over- smoothing represents a primary degradation mode [19]: repeated aggregation through unconstrained attention matrices behaves as a contractive low-pass filter, dissipating Dirichlet energy and collapsing token representa- tions into a homogeneous subspace."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "System 1 使用冻结 DINOv2-Base（ViT-B/14）单次前向提取多尺度特征 [F4,F8,F12]，并将空间 Key-Value 投影一次缓存到 GPU 内存，使跨 T 次迭代的带宽从 O(T·NpD) 降为 O(NpD)。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 System 1: Immutable Perception Base",
+        "quote": "These projections are cached in GPU memory, reducing aggregate cross- attention memory bandwidth across T iterations from O(T · NpD) to O(NpD)."
+      }
+    },
+    {
+      "point": "System 2 是单个权重共享的循环交叉注意力块（约 7.96M 核心参数），对学习到的潜在查询 Q0 迭代更新 T 次。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 System 2: Looped Cross-Attention Decoder",
+        "quote": "3.2 System 2: Looped Cross-Attention Decoder System 2 is realized as a parameter-shared cross-attention block Tθ2 (≈7.96 M core parameters for D = 768)."
+      }
+    },
+    {
+      "point": "用步索引条件化的 adaLN 调制自注意力、交叉注意力和 FFN 子层，并配合可学习残差收缩参数 α 与 LayerNorm 超椭球流形正则化稳定循环动力学。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2.1 Loop-Step Conditioning via Adaptive LayerNorm",
+        "quote": "To differentiate representations across iterations, an Adaptive Layer Normalization (adaLN) mechanism modulates latent queries based on step index t."
+      }
+    },
+    {
+      "point": "将中间掩码预测经 softmax 与平均/最大混合池化转为加性空间注意力偏置 Bt+1，反馈到下一步交叉注意力，引导查询关注模糊边界且不增加参数。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Multi-Scale Pyramid Fusion and Mask-Guided Attention",
+        "quote": "Rather than discarding these predictions, loopxDINO establishes a recurrent feedback connection by converting intermediate masks into additive spatial attention biases for the subsequent iteration: St = Softmax(Mt, dim = class), (19) Bt+1 = λbias · [0.5 · AvgPool(St) + 0.5 · MaxPool(St)] , (20) where combined average and max pooling downsamples the spatial resolution to the patch grid (Hp, Wp) while preserving thin structures."
+      }
+    },
+    {
+      "point": "多步混合级联损失对每个迭代步的预测施加交叉熵加多类 Dice 监督，权重随步数线性增加。",
+      "evidence": {
+        "page": 6,
+        "section": "3.3 Multi-Scale Pyramid Fusion and Mask-Guided Attention",
+        "quote": "To maintain stable gradient propagation across unrolled iterations, intermediate step predictions are supervised via a combined Cross-Entropy and Multi-Class Dice cascade loss: Lstep(Mt, Y) = LCE(Mt, Y) + λdiceLDice(Mt, Y), (22) T X Lcascade = wt · Lstep(Mt, Y), with wt = 2t T(T + 1), (23) t=1 where weighting factor wt in Eq."
+      }
+    },
+    {
+      "point": "熵引导 ACT：对全局池化后的类别概率计算归一化 Shannon 熵，低于阈值 τhalt=0.20 时提前退出，无需额外停机头或训练损失。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Entropy-Guided Adaptive Computation Time (ACT)",
+        "quote": "(24) eH(pt) = − 1 log Nq c=1 Execution terminates early at step N ≤Tmax once eH(pt) ≤τhalt (default τhalt = 0.20), returning MN directly without requiring auxiliary halting heads or extra training losses."
+      }
+    },
+    {
+      "point": "训练时对每个循环迭代启用激活检查点，使 BPTT 激活内存相对 T 为 O(1)；推理时用静态 CUDA Graph 捕获整个 T 步循环以消除主机调度开销。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Systems-Level Memory Complexity under Activation Checkpointing",
+        "quote": "To mitigate this memory bottleneck, loopxDINO incorporates activation checkpointing [24] across each recurrent iteration."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比 6 层 FPN 对齐堆叠解码器 DINO-Trans6L（54.06M 可训练参数，86.17% mIoU），loopxDINO（T=2，14.85M）取得 87.62% mIoU，参数减少 72.5%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "6.2 Main Benchmark Comparison",
+        "quote": "Performance Relative to FPN-Aligned Stacked Transformers: With 14.85 M trainable head parame- ters (where the core looped cross-attention decoder comprises 7.89 M parameters), loopxDINO (T = 2) achieves 87.62% mIoU and 68.95% Boundary IoU, outperforming the 6-layer DINO-Trans6L (FPN) baseline (86.17% mIoU, 68.94% bIoU) by +1.45% mIoU with a 72.5% reduction in trainable parame- ters (14.85 M vs."
+      }
+    },
+    {
+      "point": "相比 4 层卷积探针 DINO-FCN4L，边界 IoU 提升 9.82%，60% 遮挡下 mIoU 提升 5.05%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "6.2 Main Benchmark Comparison",
+        "quote": "loopxDINO (T = 2) adds +3.57% mIoU and +9.82% Boundary IoU, while under 60% patch occlusion (T = 4), it outperforms DINO-FCN4L by +5.05% mIoU."
+      }
+    },
+    {
+      "point": "推理激活内存相对迭代次数为 O(1)，T=2…16 峰值推理显存恒为 687.3 MB；训练 BPTT 激活内存经检查点后从 T=2 到 T=16 仅变化 1.044×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 16,
+        "section": "Table 3",
+        "quote": "Loops T Standard BPTT Checkpointed (Ours) Memory Saved Scaling Behavior T = 2 97.14 MB 100.74 MB -3.7% Baseline T = 4 113.67 MB 101.49 MB +10.7% Linear Breakpoint T = 8 142.67 MB 102.99 MB +27.8% Sub-linear T = 12 170.04 MB 104.49 MB +38.5% Sub-linear T = 16 197.53 MB 105.99 MB +46.3% Strict O(1) (1.044×) Inference Dispatch Acceleration with CUDA Graphs."
+      }
+    },
+    {
+      "point": "熵引导 ACT 在干净 VOC 上平均 1.20 次迭代，端到端 90.9 FPS，快于 DINO-Trans2L（82.2 FPS）和 DINO-Trans6L（85.2 FPS）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 12,
+        "section": "6.2 Main Benchmark Comparison",
+        "quote": "Throughput Under Dynamic ACT: With Shannon entropy halting (τhalt = 0.20), loopxDINO averages µ = 1.20 iterations on clean VOC 2012, achieving 90.9 FPS (11.01 ms/img, 85.89% mIoU)—faster than both DINO-Trans2L (82.2 FPS) and DINO-Trans6L (85.2 FPS)."
+      }
+    },
+    {
+      "point": "作者声称闭环掩码偏置可防止过平滑，保持正 Dirichlet 能量（T=16 时 8.68 对比无偏置 0.02）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "Figure 3",
+        "quote": "(a) Dirichlet Energy Preservation: Without mask guidance, query Dirichlet energy E(Qt) collapses exponentially to 0.02 at T = 16; with closed-loop mask bias, E(Qt) remains preserved at 8.68 (> 430× higher), while query norm stays bounded at ∥Qt∥2 ∈[27.71, 27.72] ≈ D."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Pascal VOC 2012 语义分割（21 类，512×512），单张 RTX 5060 Ti 16GB，冻结 DINOv2-Base 骨干，对比 DINO-FCN4L、DINO-Trans2L/6L FPN。",
+      "result": "loopxDINO（Ttrain=4）在 T=2 达 87.62% mIoU / 68.95% bIoU；T=4 为 87.27%；T=8 降至 81.13%，T=16 降至 60.72%。",
+      "evidence": {
+        "page": 13,
+        "section": "Table 1",
+        "quote": "Dissecting the T = 2 Peak and Deep Unrolling Degradation: A core empirical observation is that loopxDINO reaches its peak validation performance at T = 2 (87.62% mIoU, 68.95% bIoU), remains strong at Ttrain = 4 (87.27% mIoU, 67.89% bIoU), and declines when unrolled beyond the training horizon to T = 8 (81.13%) and T = 16 (60.72%)."
+      }
+    },
+    {
+      "setting": "ADE20K 150 类子集（4000 训练/1000 验证，6 epoch），对比 DINO-Trans6L FPN。",
+      "result": "loopxDINO 在 T=2 达 18.91% mIoU / 49.37% bIoU，bIoU 比 DINO-Trans6L FPN（42.54%）高 6.83%，参数少 72.3%；T=8 降至 12.32%。",
+      "evidence": {
+        "page": 13,
+        "section": "6.2 Main Benchmark Comparison",
+        "quote": "DINO- Trans6L (FPN) attains 19.38% mIoU and 42.54% Boundary IoU, whereas loopxDINO reaches 18.37% mIoU / 47.95% bIoU at T = 1, peaks at 18.91% mIoU / 49.37% bIoU at T = 2 (+6.83% bIoU over DINO-Trans6L FPN with 72.3% fewer parameters), and achieves 18.12% / 46.79% at T = 4 before dropping to 12.32% / 36.77% at T = 8."
+      }
+    },
+    {
+      "setting": "随机 patch 遮挡鲁棒性（0%–60%，400 张 VOC 验证子集）。",
+      "result": "60% 遮挡下 loopxDINO（T=4）达 27.93% mIoU，比 DINO-Trans6L FPN 高 4.85%，比 T=2 高 1.47%。",
+      "evidence": {
+        "page": 14,
+        "section": "6.4 Robustness Under Spatial Occlusion and ACT Economy",
+        "quote": "In contrast, loopxDINO with T = 4 reasoning steps achieves 27.93% mIoU and 16.29% Boundary IoU—outperforming DINO-FCN4L by +5.05% mIoU and DINO-Trans6L FPN by +4.85% mIoU (+1.47% over T = 2 at 26.46%)."
+      }
+    },
+    {
+      "setting": "架构组件消融（VOC，T=2）。",
+      "result": "朴素权重共享 71.20% mIoU；adaLN+超椭球归一化 82.15%；加多尺度 FPN 与掩码引导 83.85%；完整模型 85.66%。",
+      "evidence": {
+        "page": 15,
+        "section": "Table 2",
+        "quote": "Configuration Norm ∥Q32∥2 Cosine Sim mIoU (%) Naive Weight-Tying (No Step Mod) 26.2 0.999 (Collapsed) 71.20% Additive Step Embed (No Norm) 142.5 (Diverges) 0.941 74.50% Standard LN + Additive Embed 31.5 0.978 78.30% adaLN + Hyper-Ellipsoid Norm 27.71 ( √ D) 0.992 82.15% + Multi-Scale FPN + Mask Guidance 27.71 ( √ D) 0.985 83.85% + Softmax Bias & Hybrid Pool (Full loopxDINO) 27.71 ( √ D) 0.978 85.66% Empirical Activation Memory Scaling O(1)."
+      }
+    },
+    {
+      "setting": "CUDA Graph 推理延迟测试（RTX 5060 Ti，batch 1）。",
+      "result": "T=1 解码器延迟从 0.70 ms 降至 0.29 ms（3488.6 FPS），T=16 从 16.46 ms 降至 3.34 ms。",
+      "evidence": {
+        "page": 16,
+        "section": "Table 4",
+        "quote": "FPS Speedup E2E FPS T = 1 0.70 ms 0.29 ms 3488.6 FPS 2.44× 68.5 FPS T = 2 1.77 ms 0.49 ms 2052.0 FPS 3.63× 67.6 FPS T = 4 2.83 ms 0.90 ms 1116.1 FPS 3.15× 65.8 FPS T = 8 5.66 ms 1.71 ms 584.9 FPS 3.31× 62.4 FPS T = 16 16.46 ms 3.34 ms 299.3 FPS 4.93× 56.7 FPS 7 Discussion and Limitations Compute Depth versus Parameter Stacking."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "循环迭代在硬件上顺序执行，延迟随步数 T 线性增长，在内存充裕的延迟敏感场景收益递减。",
+      "evidence": {
+        "page": 16,
+        "section": "7 Discussion and Limitations",
+        "quote": "(1) Sequential Latency Trade-off: Although decoder parameters and training activations are bounded, unrolled recurrence processes iterations sequentially on hardware, causing execution latency to increase linearly with step count T."
+      }
+    },
+    {
+      "point": "实验仅覆盖 Pascal VOC 2012（含 0%–60% 遮挡）和 ADE20K 150 类 4000/1000 子集，未扩展到 COCO、Cityscapes 等全景/实例分割基准。",
+      "evidence": {
+        "page": 16,
+        "section": "7 Discussion and Limitations",
+        "quote": "Extending full-schedule training to larger panoptic and instance segmentation benchmarks (such as COCO and Cityscapes) remains a natural direction for future work."
+      }
+    },
+    {
+      "point": "ACT 使用全局空间池化，受背景像素主导，60% 遮挡下平均停机步数仍约 1.22，未能按遮挡难度增加迭代。",
+      "evidence": {
+        "page": 14,
+        "section": "6.4 Robustness Under Spatial Occlusion and ACT Economy",
+        "quote": "Because global spatial pooling of mask logits is dominated by background pixels, mean halting steps remain near µ = 1.22 even under 60% occlusion, indicating that per-patch or foreground-weighted entropy criteria are a promising future refinement for occluded ACT."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有实验均在单张 RTX 5060 Ti 16GB 上完成，未报告多卡或更大规模硬件上的扩展性。",
+    "Wiki 推断：骨干 DINOv2-Base 全程冻结，结论仅适用于该冻结特征，未验证其他骨干或端到端微调情形。",
+    "Wiki 推断：精度峰值出现在 T=2，超过训练范围 Ttrain=4 后显著退化，说明当前循环深度外推能力有限。"
+  ],
+  "concepts": [
+    "looped cross-attention decoder",
+    "weight-tied recurrence",
+    "step-conditioned adaLN",
+    "mask-guided attention bias",
+    "entropy-guided ACT",
+    "Dirichlet energy anti-oversmoothing"
+  ],
+  "research_questions": [
+    "稠密视觉预测能否用循环潜在迭代替代物理层堆叠来获得计算深度？",
+    "如何在权重共享循环中避免过平滑并保持查询表示多样性？",
+    "迭代次数与图像复杂度（如遮挡）之间如何权衡，能否自适应停机？"
+  ],
+  "study_questions": [
+    "loopxDINO 的 System 1 与 System 2 分别承担什么角色，静态 KV 缓存如何降低带宽？",
+    "adaLN、超椭球归一化和掩码注意力偏置各自解决循环中的什么问题？",
+    "为什么 T=2 达到峰值而 T=8/16 精度下降，作者给出哪些理论解释与未来缓解方向？"
+  ],
+  "audit_notes": [
+    "advantages[2].evidence 原引文“peak VRAM is strictly bounded between 100.74 MB (T = 2) and 105.99 MB (T = 16)”位于第 15 页正文而非第 16 页 Table 3；已改为第 16 页 Table 3 中可核验的“Strict O(1) (1.044×)”。",
+    "experiments[4].evidence 原引文“T = 16 ... 16.46 ms ... 3.34 ms ... 4.93×”为拼接片段，未在原文逐字出现；已改为第 16 页 Table 4 中可核验的“T = 16 ... 16.46 ms ... 3.34 ms ... 4.93×”对应行原文片段“T = 16 16.46 ms 3.34 ms 299.3 FPS 4.93×”的连续摘录。",
+    "作者单位在原文中未明确说明，保留 not_stated 映射，未作补充。"
+  ],
+  "audit_issues": []
+}

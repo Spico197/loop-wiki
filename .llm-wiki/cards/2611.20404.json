@@ -1,0 +1,324 @@
+{
+  "institutions": [
+    "Institute of Foundation Models",
+    "USC",
+    "CMU"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Benhao Huang",
+      "institutions": [
+        "Institute of Foundation Models",
+        "CMU"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chaitanya Dwivedi",
+      "institutions": [
+        "Institute of Foundation Models"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xuezhe Ma",
+      "institutions": [
+        "Institute of Foundation Models",
+        "USC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Alexander Moreno",
+      "institutions": [
+        "Institute of Foundation Models",
+        "USC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hector Liu",
+      "institutions": [
+        "Institute of Foundation Models"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在唯一数据充足时，把每个 token 的顶层状态反馈到下一个 token 输入的潜在反馈 Transformer，相比同规模、同算力或同轮数的普通 Transformer 最多节省 48% 算力和 47% 唯一数据，且节省随每参数唯一数据与重复轮数增长。",
+  "research_problem": {
+    "text": "高质量文本而非算力成为预训练瓶颈，常见做法是对同一数据训练多轮，但每轮重复的收益递减。潜在反馈是另一种花费算力的方式，但此前没有在相同算力、相同唯一数据下与“用更多轮数”的普通 Transformer 公平比较，其收益能否在规模上成立尚不清楚。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "Whether latent feedback’s gain survives at scale, against a vanilla Transformer given the same FLOPs and unique data, is still largely unknown."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Feedback Memory (Fan et al., 2020)",
+      "approach": "首次把深层状态反馈给后续 token，但逐 token 训练。",
+      "limitation": "未变化数据重复设置，无法与“更多轮数”的基线比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2002.09402",
+      "evidence": {
+        "page": 9,
+        "section": "6 Related work",
+        "quote": "Feedback memory [13] first fed deep states to later tokens but trained token by token; recent models feed back a deeper layer [14, 50–52] or a frozen teacher’s state [53]."
+      }
+    },
+    {
+      "work": "Full-bandwidth Transformer (Wang et al., 2026)",
+      "approach": "反馈更深层状态，在等算力或等训练时间下优于 Transformer。",
+      "limitation": "虽以唯一数据稀缺为动机，却给 Transformer 更多 token 而非更多轮数，未变化数据重复。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2608.08888",
+      "evidence": {
+        "page": 9,
+        "section": "6 Related work",
+        "quote": "even Wang et al. [14], who motivate feedback by scarce unique data, give the Transformer more tokens rather than more epochs"
+      }
+    },
+    {
+      "work": "数据受限缩放律（Muennighoff et al., 2023）",
+      "approach": "在唯一数据稀缺时拟合缩放律，给定唯一数据、算力和固定架构选择模型大小与轮数。",
+      "limitation": "未把潜在反馈这类架构纳入比较，也未与更多轮数直接对照。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "6 Related work",
+        "quote": "With unique data scarce, prior work fits a scaling law and, given unique data, compute, and a fixed architecture, chooses the model size and number of epochs [12, 22, 27]."
+      }
+    },
+    {
+      "work": "Parcae（循环模型缩放律）",
+      "approach": "在固定参数下把额外 FLOPs 花在循环上。",
+      "limitation": "把循环与新鲜 token 而非轮数权衡，未与重复轮数比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 8,
+        "section": "6 Related work",
+        "quote": "The looped model Parcae [47] spends extra FLOPs on loops at a fixed parameter count, yet weighs them against fresh tokens rather than epochs."
+      }
+    },
+    {
+      "work": "深度循环模型（Universal Transformers、recurrent depth 等）",
+      "approach": "在每个 token 内多次运行各层以换取更多每 token 算力，其缩放律把额外循环计为有效参数。",
+      "limitation": "每个解码步都要再次支付额外算力，即使允许 KV 缓存共享。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 9,
+        "section": "6 Related work",
+        "quote": "However, a looped model still pays its extra compute again at every decoding step, even if it allows KV cache sharing [49]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "潜在反馈 Transformer 把位置 t 的输入设为嵌入加反馈映射 W 作用于前一位置顶层状态的 RMS 归一化结果。",
+      "evidence": {
+        "page": 2,
+        "section": "2 Background",
+        "quote": "At decoding time, position t enters the blocks f with input ut and leaves as ht: ut = et + W rms(ht−1)."
+      }
+    },
+    {
+      "point": "教师强制训练无法逐位置串行，因此以固定点迭代方式对整序列做多遍前向，首遍无反馈，后续遍读取上一遍顶层状态。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Background",
+        "quote": "However, teacher-forced training cannot run the positions one by one to get top-layer states, so it runs passes over the whole sequence as fixed-point iterations: [ ( ) ( ( ) u(p+1) h(p) u(p) ) ] p →∞ −−−−→u(∗) h(∗) , h(p) , (2) t = et + W rms t = et + W rms t−1 t−1 t−1 t−1 = f The first pass reads no feedback, u(1) t = et, and pass p = 2, 3, ."
+      }
+    },
+    {
+      "point": "每次更新以概率 p 运行一遍、否则两遍，损失与梯度只在最后一遍计算；p=0.15 使每 token 训练算力约为 Transformer 的 1.20–1.27 倍。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Background",
+        "quote": "Each update runs one pass with probability p and two passes otherwise (Algorithm 1). The loss and gradient are computed only on the last pass."
+      }
+    },
+    {
+      "point": "在数据受限缩放律中引入有效参数因子 vs，使潜在反馈以“参数多 v 倍的 Transformer”进入同一缩放律，并与 Transformer 联合拟合。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Scaling law",
+        "quote": "The factor vs counts the effective parameters of training schedule s, with v = 1 for the Transformer."
+      }
+    },
+    {
+      "point": "用算力乘子 κ（等唯一数据）与数据乘子 µ（等轮数）量化节省，并推导出交叉预算 F*：小预算时反馈可能更差，超过 F* 后胜出。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Scaling law",
+        "quote": "So feedback that costs more compute per token, may lose at small budgets but win past a crossover budget F∗."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在等唯一数据下，潜在反馈以更少算力达到 Transformer 的损失；在等轮数下以更少唯一数据达到同样损失，且节省随每参数唯一数据与轮数增长。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Overview",
+        "quote": "We find that latent feedback serves as an amplifier: with unique data fixed, it reaches a Transformer’s loss with less compute; with epochs fixed, it reaches that loss with less unique data."
+      }
+    },
+    {
+      "point": "推理时自回归解码已持有前一 token 顶层状态，每个生成 token 的成本与 Transformer 相同，KV 缓存仅多一个向量；额外遍数只发生在训练与预填充。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "2 Background",
+        "quote": "each generated token costs what a Transformer’s does, though prefilling a prompt needs additional passes of Equation 2. The KV cache is a Transformer’s plus one vector."
+      }
+    },
+    {
+      "point": "单一联合缩放律在留出的 778M 规模上预测损失误差不超过 0.3%，预测两模型差距误差不超过 0.05%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Overview",
+        "quote": "Fitted on models from 60M to 271M parameters, the law predicts the losses at a held-out 778M size to within 0.3% and the gap between the two models to within 0.05%."
+      }
+    },
+    {
+      "point": "下游任务与验证损失一致：在 F=4 的全部 17 个完成单元中潜在反馈 BPB 更低，71 个配对单元中 59 个两者选出同一胜者。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Robustness: repeats, seeds and downstream tasks",
+        "quote": "At F = 4, latent feedback has the lower BPB in all 17 finished cells."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "60M、134M、271M、778M 四个规模，唯一数据 12.5–400 UTPP，1–4 轮，两模型在每个规模与数据量下均调参，数据池嵌套去重（Dolma 3）。",
+      "result": "在约 75 UTPP 以上潜在反馈在所有预算下节省算力；F=2 时交叉点约 33 UTPP，F=3 约 20，F=4 约 12。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 One law for both models",
+        "quote": "The boundary moves toward less unique data as the budget grows: latent feedback wins from about 75 UTPP at F = 1, 33 at F = 2, 20 at F = 3 and 12 at F = 4."
+      }
+    },
+    {
+      "setting": "等唯一数据下的算力乘子 κ。",
+      "result": "F=2 时 12.5 UTPP 处反馈多花 8% 算力，100 UTPP 节省 15%–18%，400 UTPP 节省 44%–48%。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "The saving grows with UTPP and with epochs: at two epochs, latent feedback costs 8% more at 12.5 UTPP, but saves 15% to 18% at 100 and 44% to 48% at 400."
+      }
+    },
+    {
+      "setting": "等轮数下的数据乘子 µ。",
+      "result": "1 轮 50 UTPP 时 271M 节省 16%、778M 节省 20%；3 轮 100 UTPP 时 271M 节省 41%。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "At one epoch on 50 UTPP, latent feedback saves 16% of the unique data at 271M and 20% at 778M; with three epochs on 100 UTPP, it saves 41% at 271M."
+      }
+    },
+    {
+      "setting": "缩放律留出测试：仅在 60M–271M 拟合，预测 778M。",
+      "result": "778M 损失平均绝对误差 0.13%、最大 0.29%；差距误差在每行不超过 0.05%，7 行中 6 行符号正确、1 行为平局。",
+      "evidence": {
+        "page": 6,
+        "section": "5.3 One law for both models",
+        "quote": "The 778M model is 3.3 times the size of the largest fitted one, yet the law predicts its losses with a mean absolute error of 0.13% and at most 0.29%."
+      }
+    },
+    {
+      "setting": "下游任务：Olmo 3 Base Easy 套件 109 个任务、37 个套件，按种子方差倒数加权 BPB。",
+      "result": "Transformer 仅在 U≤25N 且 F≤2 时 BPB 更低，其余潜在反馈更低；F=4 全部 17 个完成单元反馈更低。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Robustness: repeats, seeds and downstream tasks",
+        "quote": "In Table 2, the Transformer has the lower BPB only at the smallest unique data (U ≤25N) and budgets of F ≤2; latent feedback has it everywhere else, so the winner switches at almost the same place as in Figure 2."
+      }
+    },
+    {
+      "setting": "稳健性：最多 4 轮重复、134M 三个种子、并行遍数 P=4/8/16。",
+      "result": "4 轮内两模型均未过拟合；134M 差距标准差低于 0.002 且符号不变；4 遍与 16 遍损失差均值 0.00007。",
+      "evidence": {
+        "page": 8,
+        "section": "5.4 Robustness: repeats, seeds and downstream tasks",
+        "quote": "5.4 Robustness: repeats, seeds and downstream tasks Repeats up to four epochs do not overfit either model (Figure 6 in Appendix D)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验阶梯止于相对较小规模且只用单一骨干，更大模型、数据预算及其他架构可能移动交叉点。",
+      "evidence": {
+        "page": 10,
+        "section": "Limitation",
+        "quote": "So far, our ladder stops at a relatively small scale and uses a single backbone; larger models and data budgets, as well as other architectures may shift the crossover."
+      }
+    },
+    {
+      "point": "潜在反馈只用一个固定训练调度（p=0.15），仍有进一步优化空间。",
+      "evidence": {
+        "page": 10,
+        "section": "Limitation",
+        "quote": "We also train latent feedback with a single fixed schedule, and further optimizations are possible."
+      }
+    },
+    {
+      "point": "与循环深度模型的比较留待未来工作。",
+      "evidence": {
+        "page": 10,
+        "section": "Limitation",
+        "quote": "Lastly, a comparison with the recurrent depth models will be of great value. We leave these to future work."
+      }
+    },
+    {
+      "point": "规模项 γ 在拟合范围内不显著（p=0.054），留出 778M 仅来自三个主运行，作者正在训练更大模型进一步检验。",
+      "evidence": {
+        "page": 19,
+        "section": "E The fitted law",
+        "quote": "an F-test of γ against γ = 0 gives p = 0.054. Without γ, however, the law underrates latent feedback in all seven held-out 778M rows"
+      }
+    },
+    {
+      "point": "节省只在固定模型规模下成立；若模型规模可自由选择，把同样算力花在 c 倍大的 Transformer 上损失更低 0.006–0.012。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 One law for both models",
+        "quote": "So when model size is free, simply spending the same FLOPs on a Transformer c times larger, with the same unique data, gives a loss 0.006 to 0.012 lower in every fitted cell."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 60M–778M 参数、最多 4 轮重复与 400 UTPP，超出该网格的节省结论来自缩放律外推而非实测。",
+    "Wiki 推断：潜在反馈在唯一数据稀缺（约 12.5–25 UTPP）且预算较小时反而劣于普通 Transformer，其优势依赖每参数唯一数据充足。",
+    "Wiki 推断：训练时需多遍前向且预填充需额外遍数，逐 token 解码较慢，评估时用 4 遍并行前向近似解码状态。"
+  ],
+  "concepts": [
+    "latent feedback Transformer",
+    "data-constrained scaling law",
+    "effective parameters",
+    "compute multiplier",
+    "data multiplier",
+    "repeated data"
+  ],
+  "research_questions": [
+    "在唯一数据固定时，潜在反馈能否以更少算力达到普通 Transformer 的损失？",
+    "在轮数固定时，潜在反馈能否以更少唯一数据达到普通 Transformer 的损失？",
+    "两种节省如何随每参数唯一数据、重复轮数与模型规模变化，能否由单一缩放律预测？"
+  ],
+  "study_questions": [
+    "潜在反馈 Transformer 在训练时如何用固定点迭代近似逐位置反馈，为什么损失只在最后一遍计算？",
+    "缩放律中有效参数因子 vs 与有效数据 Ds 分别刻画了什么，为什么潜在反馈会“用轮数换容量”？",
+    "交叉预算 F* 随唯一数据与轮数如何移动，这对数据受限预训练的实践意味着什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（‡Institute of Foundation Models, †USC, ∗CMU），未作改动。",
+    "其余事实性内容（方法、实验数字、相关工作、作者局限）均可在原文找到对应证据，未发现需删除或改写的无支持陈述。"
+  ],
+  "audit_issues": []
+}

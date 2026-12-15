@@ -1,0 +1,300 @@
+{
+  "institutions": [
+    "Lernex Research"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Giulianno Vollmer",
+      "institutions": [
+        "Lernex Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Metis-1.6 报告了两个由单一研究者从零构建的 Mamba-2/注意力混合 MoE 模型（Praxis 2.94B、Logos 10.23B），它们对每个 token 将整个权重共享栈运行两遍，并配有按 pass 索引的 LoRA 与跨 pass 深度记忆；Logos 在 40 个后训练基准上平均 52.93、AIME 2025 达 67.50%，但作者也系统披露了优化器配置失效、n-gram 记忆被模型自行关闭、长度奖励符号反转等失败经验。",
+  "research_problem": {
+    "text": "论文试图检验一个赌注：更好的数据、训练方法与新架构能否以远低于扩大参数量的成本换取能力；同时回答一个个人问题——能否从零开始把每个模型做得比上一个更好，并如实记录失败。",
+    "evidence": {
+      "page": 3,
+      "section": "1 Introduction",
+      "quote": "Better training data, better training algorithms and genuinely new architectures can buy capability that parameters alone cannot, and at a fraction of the cost."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer 及近期循环深度/循环语言模型工作",
+      "approach": "重复应用共享块，近期工作将循环深度扩展到潜空间推理、大规模预训练循环语言模型、按 token 路由不同递归深度，以及在 MoE 循环迭代间加入门控高速路。",
+      "limitation": "原文未明确说明这些工作的不足；本文仅说明 Metis-1.6 将整个栈固定循环两次。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 5,
+        "section": "2 Related work",
+        "quote": "Applying a shared block repeatedly goes back to the Universal Transformer [14]."
+      }
+    },
+    {
+      "work": "Mamba-2 与混合状态空间模型（Jamba、Nemotron-H）",
+      "approach": "在大量状态空间层中保留少量注意力层，以一小部分推理成本保留大部分注意力质量。",
+      "limitation": "原文未明确说明这些工作的不足；本文说明 Metis-1.6 在 Logos 的 20 层中放 3 层注意力、Praxis 的 12 层中放 2 层，且不使用位置编码。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "2 Related work",
+        "quote": "Hybrids that keep a few attention layers among many state-space layers, such as Jamba [25] and Nemotron-H [29, 30], retain most of the quality of attention at a fraction of the inference cost."
+      }
+    },
+    {
+      "work": "Engram 式哈希 n-gram 条件记忆",
+      "approach": "通过哈希 n-gram 查表增加一条稀疏参数轴，为残差流注入条件记忆。",
+      "limitation": "本文报告 Metis 模型学会了不使用它：两个模型都把注入门关闭，删除 1.77B 参数表对 Logos 留出损失影响小于 10^-3 nats；作者归因于与早期 Mamba-2 卷积的冗余以及哈希碰撞噪声。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "5 A memory the models chose to forget",
+        "quote": "Both drove the gate biases negative and closed the gates (Table 4)."
+      }
+    },
+    {
+      "work": "Muon / AdaMuon / NorMuon / Polar Express 优化器",
+      "approach": "Muon 用 Newton–Schulz 迭代对矩阵参数的动量更新做正交化；AdaMuon 与 NorMuon 增加二阶矩归一化；Polar Express 推导最优多项式迭代。",
+      "limitation": "本文发现其声明的 AdaMuon 从未被实例化，且注意力矩阵因参数路由不匹配全程用 AdamW 训练；10B-token 消融显示修正后的 NorMuon 变体比调优 AdamW 好 0.18190 nats。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "2 Related work",
+        "quote": "Muon [22, 27] orthogonalizes the momentum updates of matrix parameters with Newton–Schulz iterations."
+      }
+    },
+    {
+      "work": "GRPO / GSPO / Dr. GRPO / DAPO 与长度控制方法",
+      "approach": "GRPO 在同 prompt 的样本组内归一化奖励，GSPO 将重要性比率与裁剪移到序列级；长度通过长度惩罚或长度条件训练控制。",
+      "limitation": "本文证明在组均值中心化下，门控长度奖励会在组通过率超过 2/3 时对长而正确的解产生负优势，即惩罚正确推理；作者用一行 clamp 修复。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "2 Related work",
+        "quote": "The sign inversion of Section 7.2 is a direct consequence of mean-centring and is closely related to these analyses."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "整个混合栈每个 token 固定运行两遍，除注意力低秩更新与 pass 嵌入外所有权重共享；跨 pass 深度记忆（4 头、256 维、输出门初始化为 −6）让第二遍读取第一遍写下的信息。",
+      "evidence": {
+        "page": 7,
+        "section": "3 Architecture: one stack, two passes",
+        "quote": "The whole stack runs twice per token, sharing every weight except the attention low-rank updates and the pass embeddings."
+      }
+    },
+    {
+      "point": "混合主干：Logos 为 20 层、宽度 2,560，注意力在第 5、10、15 层，其余为 Mamba-2；Praxis 为 12 层、宽度 2,048，注意力在第 4、8 层；注意力不使用位置编码，每层加按 pass 索引的 rank-8 低秩更新。",
+      "evidence": {
+        "page": 6,
+        "section": "3 Architecture: one stack, two passes",
+        "quote": "Logos has 20 layers of width 2,560: grouped-query attention [3] at layers 5, 10 and 15, and Mamba-2 everywhere else."
+      }
+    },
+    {
+      "point": "每层以潜空间 MoE 结尾：专家在共享 1,024 维空间工作，一个常开共享 SwiGLU 专家加 top-4 路由专家（Logos 192 个、Praxis 128 个），用无辅助损失偏置更新与 router z-loss 做负载均衡。",
+      "evidence": {
+        "page": 6,
+        "section": "3 Architecture: one stack, two passes",
+        "quote": "Every layer ends in a mixture-of-experts block whose experts work in a shared 1,024-dimensional latent space."
+      }
+    },
+    {
+      "point": "四条残差流，由以 64 维 pass 嵌入为条件的控制器在每个子层边界读取、写入并混合；4×4 混合矩阵经 8 次 Sinkhorn–Knopp 迭代投影到双随机矩阵。",
+      "evidence": {
+        "page": 6,
+        "section": "3 Architecture: one stack, two passes",
+        "quote": "The model keeps four residual streams of model width."
+      }
+    },
+    {
+      "point": "训练数据为 804.76B token 预训练（三阶段课程）、18B token 上下文扩展到 131,072 token、200B token 监督微调；每个分片用 13-gram shingle 对评测基准去污染。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 Data",
+        "quote": "Every shard was decontaminated against the evaluation benchmarks by 13-gram shingle matching."
+      }
+    },
+    {
+      "point": "后训练分两阶段：冷启动 SFT 用 120.01B token 长推理轨迹，整体 SFT 用 80.00B token 覆盖指令跟随、工具调用与对话；发布的是 Stage 2 结束的检查点。",
+      "evidence": {
+        "page": 12,
+        "section": "6 Supervised fine-tuning, and five things I would do differently",
+        "quote": "Stage 2: overall fine-tuning used 80.00B tokens across every domain, including instruction following, tool calling and conversation."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 40 个后训练基准上 Logos 平均 52.93，位列 17 个模型第 7，仅落后 Qwen3-4B 0.75 分，但训练数据为 1.02T token，而披露数据的比较模型中位数为 12T。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "1 Introduction",
+        "quote": "Across 40 post-trained benchmarks, Logos averages 52.93: seventh of 17 models in its comparison set and 0.75 points behind Qwen3-4B."
+      }
+    },
+    {
+      "point": "Logos 每 token 激活 2.36B 参数，所有得分高于它的模型每 token 激活 1.5 到 4.6 倍参数，因此在数据与计算两个轴上均位于 Pareto 前沿。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "1 Introduction",
+        "quote": "It is also a mixture-of-experts model running against mostly dense ones: it activates 2.36B parameters per token, while every model that beats it activates between 1.5 and 4.6 times as many."
+      }
+    },
+    {
+      "point": "数学是 Logos 的强项：在 30 个模型中排名第二，AIME 2025 为 67.50%、HMMT February 2026 为 63.64%、IMO-AnswerBench 为 57.00%，且没有披露训练数据的比较模型超过它。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 18,
+        "section": "9.2 Where it shines and where it struggles",
+        "quote": "Mathematics is where Logos earns its keep. Averaged over eleven math benchmarks it scores 65.83, second of 30 models"
+      }
+    },
+    {
+      "point": "10B-token 消融中，MoRE 的循环设计（f2_smart_untie_layer）比 Metis-1.6 的循环设计好 0.0464 nats，并比参数量翻倍的非递归 16 层模型好 0.0245 nats。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 22,
+        "section": "10 Toward Metis-1.7 and MoRE",
+        "quote": "It reaches 2.5529 nats (perplexity 12.845), beating the Metis-1.6 loop (fix1/f2, 2.5993) by −0.0464± 0.0008 nats, and a non-recursive 16-layer model with twice the expert parameters (f1_L16, 2.5774) by −0.0245 ± 0.0008 nats."
+      }
+    },
+    {
+      "point": "作者声称 Metis 的赌注——更好的数据、算法与架构而非更多参数——得到了首个真实证据。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 23,
+        "section": "12 Conclusion: talk, use, and what comes next",
+        "quote": "It is also the first real evidence for the bet Metis is built on: that the cheaper path to a capable model runs through better data, algorithms and architectures, not more parameters."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "后训练模型在 40 个基准上的统一评测，与 17 个同规模开源模型比较（think 模式，竞赛数学 avg@8）。",
+      "result": "Logos 平均 52.93（第 7/17），Praxis 平均 36.62（第 15/18）；Logos 在数学上第 2/30，但在代码与工具第 17/30、指令跟随第 18/30、长上下文第 24/30。",
+      "evidence": {
+        "page": 18,
+        "section": "9.2 Where it shines and where it struggles",
+        "quote": "Logos averages 52.93, seventh of 17 in its set."
+      }
+    },
+    {
+      "setting": "上下文扩展：从 4,096-token 检查点在 18B token 长文档上继续预训练，在 384 篇 131,072-token 留出文档上测检索与 NLL，并测 RULER 13 任务。",
+      "result": "Logos 在 131,072 token 的 needle top-1 从 19.53% 升至 66.93%，全上下文尾部 NLL 从 5.689 降至 1.495；RULER 128K 达 60.14%，七任务短上下文均值基本不变（62.65→62.24）。",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Context extension",
+        "quote": "On Logos, top-1 retrieval of a planted needle at 131,072 tokens rose from 19.53% to 68.75% at the 12B-token gate and 66.93% at 18B, while loss on the tail of full-length documents fell from 5.689 to 1.495 nats."
+      }
+    },
+    {
+      "setting": "n-gram 记忆消融：删除 Logos 的 20 个 ngram_memory.* 张量（1.77B 参数），比较预训练散文 bits per byte 与后训练文本损失。",
+      "result": "bits per byte 从 0.733898 变为 0.733894；后训练文本损失变化 −0.000647 nats（97.65% top-1 一致），发布检查点不含该记忆。",
+      "evidence": {
+        "page": 11,
+        "section": "5 A memory the models chose to forget",
+        "quote": "Deleting the 20 ngram_memory.* tensors moved bits per byte on pretraining prose from 0.733898 to 0.733894 on Logos and from 0.78110 to 0.78123 on Praxis."
+      }
+    },
+    {
+      "setting": "Logos 的六阶段强化学习与蒸馏研究（hybrid_mode_gspo、五个领域专家、on-policy 蒸馏），用八套件门控评测。",
+      "result": "GSPO 第 198 步 think 模式 GPQA Diamond 从 52.02% 降至 43.43%、AIME 从 60.00% 降至 40.00%；推理专家第 78 步因长度奖励符号反转回落；蒸馏仅一步、效果有限。",
+      "evidence": {
+        "page": 14,
+        "section": "7.1 Teaching brevity with the wrong curriculum",
+        "quote": "Meanwhile think-mode GPQA Diamond had fallen from 52.02% to 43.43% (median 2,687 tokens, 5.2 times shorter), and pooled AIME from 60.00% to 40.00% (3,713 tokens, 6.3 times shorter)."
+      }
+    },
+    {
+      "setting": "MoRE 循环设计消融：11 个变体，各训练 10B token（9,535 步），在 256 个配对评测窗口上比较交叉熵。",
+      "result": "f2_smart_untie_layer 达 2.5529 nats（PPL 12.845），比 Metis-1.6 循环设计好 0.0464±0.0008 nats，比 2 倍专家参数的非递归 16 层模型好 0.0245±0.0008 nats。",
+      "evidence": {
+        "page": 22,
+        "section": "10 Toward Metis-1.7 and MoRE",
+        "quote": "It reaches 2.5529 nats (perplexity 12.845), beating the Metis-1.6 loop (fix1/f2, 2.5993) by −0.0464± 0.0008 nats, and a non-recursive 16-layer model with twice the expert parameters (f1_L16, 2.5774) by −0.0245 ± 0.0008 nats."
+      }
+    },
+    {
+      "setting": "优化器消融：固定 f2_smart_untie_layer，比较调优 AdamW 与 Muon/NorMuon/Polar Express 变体，10B token、256 配对窗口。",
+      "result": "opt4_normuon_gram_pe 达 2.37104 nats（PPL 10.708），比 AdamW 好 0.18190±0.00299 nats，并在全部 256 个窗口获胜；硬投影到 Frobenius 球被拒绝。",
+      "evidence": {
+        "page": 22,
+        "section": "10 Toward Metis-1.7 and MoRE",
+        "quote": "It reaches 2.37104 nats (perplexity 10.708), −0.18190 ± 0.00299 nats better than AdamW, and wins all 256 windows."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "去污染清单早于若干近期竞赛（AIME 2025/2026、HMMT 2025/2026、Brumo 2025、IMO-AnswerBench、Apex 2025），尚未对这些基准做重叠检查。",
+      "evidence": {
+        "page": 22,
+        "section": "11 Limitations",
+        "quote": "The decontamination manifest predates several of the contests reported here: AIME 2025 and 2026, HMMT 2025 and 2026, Brumo 2025, IMO-AnswerBench and Apex 2025 are 22"
+      }
+    },
+    {
+      "point": "所有比较使用 Lernex 自建 harness、提示与评分器，比较模型在其开发者推荐设置下可能表现更好。",
+      "evidence": {
+        "page": 23,
+        "section": "11 Limitations",
+        "quote": "Comparators may do better under their developers’ recommended settings."
+      }
+    },
+    {
+      "point": "架构结论被优化器混淆：Metis-1.6 的注意力全程用 AdamW 训练，结果不能隔离架构；10B-token 消融虽用修正优化器，但代理模型更小且每臂仅一次运行，标准误只反映评测噪声。",
+      "evidence": {
+        "page": 23,
+        "section": "11 Limitations",
+        "quote": "Metis-1.6 trained attention with AdamW and everything else with plain Muon (Section 4.2), so its results do not isolate the architecture."
+      }
+    },
+    {
+      "point": "优势截断（advantage clamp）只用于代码、知识与智能体专家等短运行，未用于观察到符号反转的推理专家。",
+      "evidence": {
+        "page": 23,
+        "section": "11 Limitations",
+        "quote": "The advantage clamp was used in the code, knowledge and agentic specialists, which were short runs, and not in the reasoning specialist where the sign inversion was observed."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：Logos 在代码、指令跟随、长上下文与事实召回上落后于训练数据更少的模型，因此其 Pareto 前沿优势主要集中在数学与科学知识领域。",
+    "Wiki 推断：由于比较集在数据量、后训练方式（部分为蒸馏）与规模上不一致，图 1 的效率比较并非受控实验。",
+    "Wiki 推断：10B-token 消融每臂仅一次运行，MoRE 与优化器结论的统计稳健性受限于单次运行方差。"
+  ],
+  "concepts": [
+    "looped mixture-of-experts",
+    "Mamba-2 attention hybrid",
+    "pass-indexed LoRA",
+    "cross-pass depth memory",
+    "latent MoE",
+    "Mixture of Recursive Experts (MoRE)"
+  ],
+  "research_questions": [
+    "在约 1T token 的训练预算下，两遍循环的混合 Mamba-2/注意力 MoE 模型能达到怎样的能力水平？",
+    "循环深度设计（权重共享、跨 pass 高速路、按 pass 解绑）与优化器选择对损失有多大影响？",
+    "哈希 n-gram 条件记忆、长度奖励与蒸馏等组件在实践中为何失效，如何修复？"
+  ],
+  "study_questions": [
+    "Metis-1.6 的“整个栈运行两遍”与普通堆叠更多层在参数存储和每 token 计算上有何区别？",
+    "为什么作者认为 n-gram 记忆被模型“自行关闭”？其两个结构性原因分别是什么？",
+    "在组均值归一化下，门控长度奖励为何会在组通过率超过 2/3 时惩罚长而正确的解？一行 clamp 如何修复？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Giulianno Vollmer, Lernex Research），未作改动。",
+    "其余事实性内容（模型规模、训练 token 数、基准分数、消融数值、限制说明）均可在原文对应页找到支持，未发现需要删除或改写的无依据事实。"
+  ],
+  "audit_issues": []
+}

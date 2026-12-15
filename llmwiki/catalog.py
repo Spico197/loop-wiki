@@ -43,6 +43,9 @@ class PaperRecord:
             # The catalog's alphaXiv slug resolves to a page whose primary
             # source metadata declares arXiv 2610.06833.
             "towards-looped-models-done-right-part-ii": "https://arxiv.org/pdf/2610.06833.pdf",
+            # The catalog links to the ByteDance Seed landing page, which serves
+            # this public PDF asset directly.
+            "recycler-hidden-state-recycling": "https://lf3-static.bytednsdoc.com/obj/eden-cn/hyvsmeh7uhobf/recycler_arxiv%20(2).pdf",
         }
         if self.paper_id in source_overrides:
             return source_overrides[self.paper_id]

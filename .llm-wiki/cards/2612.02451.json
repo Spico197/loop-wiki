@@ -1,0 +1,248 @@
+{
+  "institutions": [
+    "University of Auckland",
+    "Monash University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Shangye Song",
+      "institutions": [
+        "University of Auckland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yun Sing Koh",
+      "institutions": [
+        "University of Auckland"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinyu Zhang",
+      "institutions": [
+        "Monash University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopCache 是一种免训练缓存方法，用循环块的总更新量自适应决定每张图的预热结束时机，并在跳过步复用速度、在刷新步补回遗漏位移，从而在 Looped-DiT 上以约 3.5×/4.8× 加速并保持 99% 以上基准分数。",
+  "research_problem": {
+    "text": "Looped DiT 通过重复运行共享块增加深度而不增加参数，但每个采样步仍要运行完整网络，采样很慢。现有免训练缓存方法通常对所有提示使用固定长度的预热，而作者发现不同图像所需的预热步数差异很大：固定预热对早收敛图像浪费完整步，对晚收敛图像又不够。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "Training-free caching methods typically reuse cached results after a warm-up of full steps fixed for all prompts, but on Looped-DiT, we find that differ- ent images need different numbers of warm-up steps, so a fixed warm-up wastes full steps on some images and is insuffi- cient for others."
+    }
+  },
+  "related_work": [
+    {
+      "work": "EasyCache / MagCache 等自适应缓存",
+      "approach": "在固定长度预热后，根据输出变化或残差幅度比决定何时刷新缓存。",
+      "limitation": "预热长度固定且所有提示共享，无法适配不同图像的收敛步数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Interval-based caches compute the first steps in full to initialize the cache [32, 41], and adaptive caches add a warm- up of fixed length [36, 56]; MixCache [47] instead ends each sample’s warm-up once its output change falls below a pro- filed threshold."
+      }
+    },
+    {
+      "work": "MixCache",
+      "approach": "根据输出变化低于离线阈值来结束每个样本的预热，并混合步级、引导级和块级复用。",
+      "limitation": "在 Looped-DiT 上，以输出变化结束预热相比固定预热几乎没有增益。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "On Looped-DiT, a warm-up ended on the output change brings almost no gain over a fixed one (Sec- tion 4.3), so we end it on the loop update."
+      }
+    },
+    {
+      "work": "FORA / TaylorSeer",
+      "approach": "FORA 在固定间隔复用块输出偏移，TaylorSeer 用泰勒展开预测特征。",
+      "limitation": "默认设置下在 Looped-DiT 上会把大多数图像变成不同画面（LPIPS > 0.3）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 11,
+        "section": "A.3. Compared methods",
+        "quote": "On the full benchmarks, these settings turn 80% (FORA) and 96% (TaylorSeer) of the images into a different picture (LPIPS > 0.3)."
+      }
+    },
+    {
+      "work": "残差复用（residual reuse）",
+      "approach": "把上次完整步缓存的残差（输出减输入）加到跳过步的输入上。",
+      "limitation": "跳过步数越多，越快速偏离完整模型，因为相当于把缓存速度放大了 j%。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Drift-corrected velocity cache",
+        "quote": "Residual reuse instead adds the distance moved since step b, about j steps of dt vb, i.e."
+      }
+    },
+    {
+      "work": "Looped-DiT",
+      "approach": "共享中间块多次运行，配合深度监督逐步细化同一预测。",
+      "limitation": "每个采样步仍运行完整网络（含多次共享块），采样慢。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.40305",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "However, their sampling remains slow, since every step runs the full network, including several passes of the shared blocks."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "循环引导的自适应预热：每个完整步读取条件分支的循环更新 Δt = hN − h0，用其相对早期均值的变化 rt 判断是否已收敛，当 rt < κτ 时结束预热，预热长度限制在 wmin=6 到 wmax=20 之间。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Loop-guided adaptive warm-up",
+        "quote": "The warm-up of an im- age ends after step w, our online estimate of its commitment step, i.e."
+      }
+    },
+    {
+      "point": "漂移校正速度缓存：跳过步直接复用缓存速度 vb 而非残差；在刷新步用新速度 vs 与 vb 估计遗漏位移 δ，并以阻尼系数 γ 加回刷新步的欧拉更新，无需额外前向。",
+      "evidence": {
+        "page": 5,
+        "section": "3.4. Drift-corrected velocity cache",
+        "quote": "We thus add γδ to the Euler update of the refresh step to correct the drift: xs+1 = xs + dt vs + γ δ, (9) On the full model’s trajectories, residual reuse (Eq."
+      }
+    },
+    {
+      "point": "保留 EasyCache 的刷新规则（累积稳定性指标 E ≥ τ 时刷新），两个组件共用同一容差 τ，τ 越大速度越快。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Overview of LoopCache",
+        "quote": "Both components add no forward passes, and the tolerance τ controls both."
+      }
+    },
+    {
+      "point": "在最后 10% 的采样步停止校正（γ=0），因为一直校正到最后会给部分图像加入细粒度噪声。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4. Drift-corrected velocity cache",
+        "quote": "However, we stop correcting in the last 10% of steps, i.e."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在约 3.5× 和 4.8× 加速下，LPIPS、SSIM、PSNR 和 >0.3 比例四项保真指标均优于对比方法，且平均基准分数最高（保留 99.4% 和 99.0%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Main results",
+        "quote": "At both speeds, our LoopCache is the closest to the full model in all four fidelity measures, while running nearly as fast as the fastest method (EasyCache at 3.56× and 4.90×, against our 3.52× and 4.84×)."
+      }
+    },
+    {
+      "point": "循环更新比输出变化更能区分晚收敛与早收敛图像，在可结束预热的步数上 AUC 更高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Loop-guided adaptive warm-up",
+        "quote": "it barely separates late-committing images from early ones, whereas the loop update has a higher AUC at every step."
+      }
+    },
+    {
+      "point": "漂移校正使速度复用的漂移降低 21–38%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "3.4. Drift-corrected velocity cache",
+        "quote": "IR HPS Full model 1.00× 5.53 s – – – – 86.95 86.93 74.53 79.00 77.03 44.00 57.61 51.63 69.71 1.168 0.299 Speed-up ≈3.5× EasyCache [56] 3.56× 1.55 s 0.091 0.912 27.82 0.2% 86.95 86.14 72.94 78.86 75.79 43.28 57.11 50.97 69.01 1.138 0.295 FORA [41] 3.47× 1.59 s 0.070 0.923 27.60 0.2% 86.76 86.76 74.39 78.20 74.61 43.67 56.93 51.39 69.09 1.153 0.299 TaylorSeer [32] 3.46× 1.60 s 0.087 0.908 26.75 1.8% 86.97 86.86 74.44 78.91 73.62 43.35 58.06 51.59 69.23 1.160 0.298 MixCache [47] 3.47× 1.59 s 0.130 0.886 24.45 2.5% 86.30 86.01 73.73 78.71 74.11 42.80 57.00 50.80 68.68 1.116 0.293 Ours 3.52× 1.57 s"
+      }
+    },
+    {
+      "point": "两个组件均不增加前向计算，且增益可叠加：同时使用使 LPIPS 降低 18.9%、PSNR 提高 1.0 dB。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. Ablation study",
+        "quote": "Using both lowers LPIPS by 18.9% and raises PSNR by 1.0 dB."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Looped-DiT B/16，512×512，100 步欧拉采样，CFG 尺度 6；9 个文生图基准共 28,260 张图；对比 EasyCache、FORA、TaylorSeer、MixCache，约 3.5× 与 4.8× 两档速度。",
+      "result": "3.52× 时 LPIPS 0.052、平均分 69.32（完整模型 69.71）；4.84× 时 LPIPS 0.094、平均分 69.02；>0.3 比例仅 0.1% 和 0.5%。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "On the benchmark scores, LoopCache keeps the highest average at both speeds (69.32 and 69.02), which retains 99.4% and 99.0% of the full model’s average (69.71)."
+      }
+    },
+    {
+      "setting": "消融实验：2,079 张图、1,787 个提示，约 3.42–3.46× 同速。",
+      "result": "自适应预热单独降 LPIPS 2.9%，漂移校正速度缓存单独降 16.1%，两者合用降 18.9%；循环更新信号比固定预热低 3.1%，而输出变化和 pre-loop 更新均在 1% 以内。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "the change that the pre-loop blocks make to the embedded input, stays within 1% of the fixed warm-up in LPIPS, whereas the loop update is 3.1% closer to the full model."
+      }
+    },
+    {
+      "setting": "预热信号分析：1,122 张分析图像，测量 commitment step 与各信号 AUC。",
+      "result": "commitment step 中位数 11，范围 6–20；循环更新在每一步的 AUC 都高于输出变化。",
+      "evidence": {
+        "page": 12,
+        "section": "B.1. The commitment step",
+        "quote": "The median commitment step is 11, and half of the images commit between steps 7 and 15; with our cached phase in place of residual reuse, these numbers are the same."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "方法仅在 Looped-DiT 上验证，将循环信号扩展到其他循环模型和采样器、以及在非循环 DiT 中寻找类似信号仍是未来方向。",
+      "evidence": {
+        "page": 9,
+        "section": "5. Conclusion",
+        "quote": "Extending the loop signal to other looped models and samplers, and finding a comparable one in non-looped DiTs, are promising directions."
+      }
+    },
+    {
+      "point": "超参数（τ、κ、wmin、wmax、γ）在 1,122 张分析图像上一次性选定后固定，未针对不同速度分别调优。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1. Experimental settings",
+        "quote": "All parameters are chosen once on the 1,122 analysis images of Sec. 3 and kept fixed."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Looped-DiT B/16 一种模型和 100 步欧拉采样，未报告在其他循环 DiT 或不同采样器上的泛化结果。",
+    "Wiki 推断：保真度指标均以完整模型输出为参照，未直接评估生成图像相对真实分布的绝对质量。",
+    "Wiki 推断：预热上下界 wmin=6、wmax=20 与 commitment step 的观测范围一致，超出该范围的图像行为未在原文中说明。"
+  ],
+  "concepts": [
+    "Looped Diffusion Transformer",
+    "Training-Free Caching",
+    "Adaptive Warm-up",
+    "Loop Update",
+    "Drift-Corrected Velocity Cache",
+    "Commitment Step"
+  ],
+  "research_questions": [
+    "在 Looped-DiT 上，如何免训练地决定每张图像何时结束预热并开始缓存？",
+    "循环块的总更新量相比输出变化，是否是更好的收敛信号？",
+    "如何在跳过步复用缓存时校正累积漂移而不增加前向计算？"
+  ],
+  "study_questions": [
+    "为什么固定长度的预热在 Looped-DiT 上会同时造成浪费和不足？",
+    "循环更新 Δt = hN − h0 与输出变化在区分早/晚收敛图像上的差异来自哪里？",
+    "漂移校正项 δ 是如何仅用刷新步和上次完整步的速度估计出来的，为什么要在最后 10% 步关闭？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Shangye Song、Yun Sing Koh 为 University of Auckland，Xinyu Zhang 为 Monash University），未作改动。",
+    "所有事实性陈述、数字与 evidence 均可在原文对应页/节找到，未发现需要删除或改写的无依据内容。",
+    "wiki_limitations 三条均以“Wiki 推断”标注，属于基于所给证据的跨论文比较，未混入原文事实，予以保留。"
+  ],
+  "audit_issues": []
+}

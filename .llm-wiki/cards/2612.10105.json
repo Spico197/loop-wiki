@@ -1,0 +1,288 @@
+{
+  "institutions": [
+    "University of California, Los Angeles, Los Angeles, CA, USA",
+    "University of California, Berkeley, Berkeley, CA, USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Guang Yang",
+      "institutions": [
+        "University of California, Los Angeles, Los Angeles, CA, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fengchen Liu",
+      "institutions": [
+        "University of California, Berkeley, Berkeley, CA, USA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "GALA 在循环 MoE 语言模型上用一个首次全注意力访问时写入的共享全局潜在基加每次访问的小型 FP8 残差，将全注意力 FP8 KV 负载压缩 8.0 倍至 2.25 KiB/tok，同时冻结全部 176 个量化专家张量并保留 99.1% 的六基准准确率。",
+  "research_problem": {
+    "text": "长上下文推理与多轮智能体工作流使 KV 缓存成为自回归 Transformer 推理的主要内存瓶颈；循环语言模型中共享解码块对每个 token 执行多次遍历，会为每次访问物化独立的 KV 状态，进一步放大缓存开销。本文追问：能否在不对任何专家张量重新量化的前提下，用单一跨访问因子分解在量化 MoE 模型上实现 8.0 倍 FP8 KV 压缩。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "Introduction We ask whether a single cross-visit factorization can achieve 8.0× FP8 KV compression on a quantized mixture-of- experts (MoE) model without re-quantizing any expert ten- sor."
+    }
+  },
+  "related_work": [
+    {
+      "work": "预训练期 KV 压缩设计（GQA、MLA、跨层共享）",
+      "approach": "在预训练阶段通过分组查询注意力、多头潜在注意力或跨层共享来减少 KV 内存。",
+      "limitation": "需要从头训练新的检查点。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Pre- training designs such as grouped-query attention (Ainslie et al., 2023), multi-head latent attention (MLA) (DeepSeek- AI, 2024a), and cross-layer sharing (Brandon et al., 2024; Sun et al., 2024) require training new checkpoints from scratch."
+      }
+    },
+    {
+      "work": "训练后改造方案（MHA2MLA、TransMLA、Palu）",
+      "approach": "将已有模型转换为低秩潜在表示。",
+      "limitation": "逐层独立压缩，忽略跨访问冗余，在紧预算下性能急剧下降。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Post-training retrofitting schemes such as MHA2MLA (Ji et al., 2025), TransMLA (Meng et al., 2025), and Palu (Chang et al., 2024) convert existing models into low-rank latents, but compress each layer independently."
+      }
+    },
+    {
+      "work": "循环模型 KV 压缩方案（LLA、FlashLoop、LoopKV、LoopVQ）",
+      "approach": "利用循环冗余，采用逐层编解码器、混合位宽量化或向量量化。",
+      "limitation": "未在单一可线性吸收的 FP8 因子分解中统一跨层与跨循环摊销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.15456",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Recent looped-model schemes exploit recurrence redun- dancy via per-layer codecs, mixed-bit quantization, or vec- tor quantization (O’Neill & Reid, 2026; Yang & Liu, 2026; Zhou et al., 2026; Cheong & Yoo, 2026), yet do not unify cross-layer and cross-loop amortization inside one linearly absorbable FP8 factorization."
+      }
+    },
+    {
+      "work": "KV 量化、驱逐与滑动窗口（KIVI、KVQuant、H2O、注意力汇窗口）",
+      "approach": "将缓存非对称量化到 2–4 位，或丢弃较旧 token。",
+      "limitation": "丢弃旧 token 可能在长上下文针检索任务上导致精确召回失败。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Token-eviction methods such as H2O (Zhang et al., 2023) and attention-sink windows (Xiao et al., 2024; Jiang et al., 2023) discard older tokens, risking exact recall failures on long-context needle tasks (Hsieh et al., 2024)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "全局基摊销与残差因子分解：在首次全注意力访问 v0 用共享编码器 Wb,↓ 将 KV 状态投影为单一全局潜在基 b，每个访问 v 用访问专属解码器 W(v)b,↑ 解码基预测，再对精确 KV 状态与基预测之差编码为紧凑阶段残差 sv。",
+      "evidence": {
+        "page": 3,
+        "section": "4.1. Global Base Amortization and Residual Factorization",
+        "quote": "GALA parameterizes the en- tire V -visit KV trajectory using 25 lightweight linear pro- jections: one shared global encoder Wb,↓∈Rdb×dkv, V visit-specific base decoders {W (v) b,↑∈Rdkv×db}V −1 v=0 , and V pairs of compact stage residual encoders and decoders {W (v) v=0 ."
+      }
+    },
+    {
+      "point": "量化条件残差编码：全局基经 FP8-E4M3 直通估计器量化，每个残差针对量化后的基预测计算，使残差分支同时耦合语义漂移与低位基量化误差。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Global Base Amortization and Residual Factorization",
+        "quote": "Let W (v) b,K; W (v) b,V ] b,↑= [W (v) and W (v) s,K; W (v) s,↑= [W (v) b,↑bq,t directly from the quantized global base, computes the discrepancy against the exact KV state, and compresses that residual into a compact quantized stage latent: rv,t = zv,t −W (v) b,↑bq,t, (4) \u0010 \u0011 W (v) ∈Rds, (5) sv,q,t = QFP8 s,V ] denote the key and value blocks of the visit-v decoders."
+      }
+    },
+    {
+      "point": "精确线性吸收：在位置无关的键值投影架构下，注意力 logits 与值聚合可直接吸收基与残差解码器，无需物化重建的键值。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Global Base Amortization and Residual Factorization",
+        "quote": "For architectures with position- independent key-value projections (such as learned relative- bias attention or decoupled RoPE), the attention logit be- tween query qv,t and cached token j factorizes exactly with- out materializing ˆkv,j: s,↓rv,t ˆzv,t = W (v) b,↑bq,t + W (v) s,↑sv,q,t."
+      }
+    },
+    {
+      "point": "零重量化冻结 MoE 改造：全部 176 个量化 MoE 专家张量保持逐位冻结，仅训练 25 个 BF16 GALA 投影（15.73M，0.060%）与 48 个未量化 BF16 注意力投影上的 rank-32 LoRA 适配器（8.26M），导出时 LoRA 无损合并。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Zero-Requantization Frozen-MoE Retrofitting",
+        "quote": "All 176 quantized MoE expert tensors remain strictly frozen throughout training."
+      }
+    },
+    {
+      "point": "检查点安全的跨访问反向传播：缓存分离的层 5 KV 输入 zbuf0，在每个下游检查点访问内重算 QFP8(Wb,↓zbuf0)，使 Wb,↓ 获得来自全部 V 次访问的精确聚合梯度。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Zero-Requantization Frozen-MoE Retrofitting",
+        "quote": "As shown in Algorithm 1, GALA caches the detached layer-5 KV input zbuf 0 = sg(z0) and recom- putes QFP8(Wb,↓zbuf Backbone and Baselines."
+      }
+    },
+    {
+      "point": "多阶段蒸馏与 KL 锚定后训练：从 SVD 初始化开始，依次进行 390M token BF16 预蒸馏、650M token 原生 FP8-E4M3 STE 蒸馏（累计 1.04B），再做前向 KL 锚定的多领域后训练。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Zero-Requantization Frozen-MoE Retrofitting",
+        "quote": "Starting from SVD initialization, we train progressively: (i) 390M-token BF16 pre-distillation (150M KV-MSE warmup, 200M 8K and 40M 32K chunked full-vocabulary forward KL, FP8-STE off); (ii) 650M-token native FP8-E4M3 STE distillation at 8K (500M) and 32K (150M) (1.04B total); and (iii) multi-domain post-training combining cross-entropy with a forward KL anchor to the base Training Budgets and Evaluation Protocol."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 8.0 倍压缩（2.25 KiB/tok）下，零步前向 KL（0.01964）与最差访问 RMSE（0.2804）均优于 5.3 倍逐层 MLA（0.02020，0.2949），且 KV 内存少 33%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "• Before training, 8.0× GALA (2.25 KiB/tok) achieves lower zero-step KL (0.01964) and worst-visit RMSE (0.2804) than 5.3× per-layer MLA (0.02020, 0.2949) at 33% less KV memory."
+      }
+    },
+    {
+      "point": "在匹配的 390M token 试点预算下，8.0 倍 GALA 六基准平均 80.21%，比适配的 6.0 倍循环局部变体（79.40%）高 0.81 个百分点，且 KV 少 25%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "• Under a matched 390M-token pilot budget in true FP8 evaluation, single-run 8.0× GALA reaches 80.21% six- benchmark average, outperforming an adapted 6.0× loop-local variant (79.40%) by +0.81 pp overall and by +2.46 pp on GPQA-Main at 25% less KV memory."
+      }
+    },
+    {
+      "point": "扩展蒸馏与 KL 锚定后训练后保留 99.1% 六基准准确率（-0.71 pp），保持 3/3 的 32K 召回，并恢复 84.38% 匹配 BFCL v3。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "• Scaling GALA to 1.04B distillation tokens (650M FP8- QAT) plus forward-KL-anchored post-training retains 99.1% six-benchmark accuracy (-0.71 pp), preserves 3/3 32K recall, and recovers 84.38% matched BFCL v3 (vs."
+      }
+    },
+    {
+      "point": "仅增加 0.060% 瓶颈参数（总训练参数 0.091%），且全部 176 个量化 MoE 专家张量保持逐位精确，无需重新量化。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On a 26.40B looped MoE backbone with all 176 quantized expert tensors frozen, GALA adds 0.060% bottleneck parameters (0.091% to- tal trained) to cut full-attention FP8 KV payload 8.0× to 2.25 KiB/tok with zero re-quantization."
+      }
+    },
+    {
+      "point": "可选地共同适配 0.027% 的未量化 BF16 MoE 门控后，生成任务达到与未压缩模型持平（80.0% GSM8K，98.0% SecQA-Gen）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "1. Introduction",
+        "quote": "In a matched 390M-token pilot, GALA outperforms a 6.0× loop-local variant at 25% less KV; af- ter 1.04B distillation and KL-anchored post-training, it re- tains 99.1% six-benchmark accuracy (-0.71 pp) and 84.38% matched BFCL v3, while co-adapting 0.027% BF16 MoE gates matches uncompressed generation (80.0% GSM8K, 98.0% SecQA-Gen, 18.8% CTI-ATE F1)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "骨干为 Inkling-2-Mini（26.40B 总参数 / 3.4B 激活，24 物理层经 3 遍循环展开为 48 有效层，128 专家 top-8 路由，V=8 次全注意力访问）；基线为未压缩官方发布（1.0×）、逐层 MLA（4.0×，dc=512）、循环局部变体（6.0×，512+128），全部在原生 FP8-E4M3 KV 评估下比较。",
+      "result": "匹配 390M token 试点中，GALA 8.0× 六基准平均 80.21%（-1.47 pp vs Base 81.69%），高于 6.0× 循环局部（79.40%）与 4.0× MLA（80.69%）。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 3",
+        "quote": "Method KV Ratio 6-LP ∆ MMLU GPQA Cyber SecQA SecB SecB SecQA GSM8K NIAH (KiB/t) (FP8) Avg (pp) (LP) Main Metric (LP) EN ZH (Gen) (n=50) 32K Base (Uncompressed) 18.00 1.0× 81.69 +0.00 79.60 44.64 93.00 99.09 81.00 92.80 96.0 78.0 3/3 Matched 390M-Token Pilot Comparison (True FP8 KV Evaluation, Single Run) Per-Layer MLA (dc=512) 4.50 4.0× 80.69 -1.00 78.40 42.63 93.20 99.09 79.00 91.80 96.0 68.0 3/3 Loop-Local (512+128) 3.00 6.0× 79.40 -2.29 77.20 39.73 91.60 99.09 76.80 92.00 94.0 66.0 3/3 GALA Pilot (512+192) 2.25 8.0× 80.21 -1.47 77.40 42.19 92.20 99.09 78.00 92.40 96.0 66.0 3/3 Scaled Distil"
+      }
+    },
+    {
+      "setting": "扩展蒸馏（1.04B token，含 650M FP8-QAT）加 KL 锚定后训练，在 11 个基准上评估（MMLU、GPQA-Main、GSM8K、BFCL v3、NIAH-32K、CyberMetric、CTI-RCM、CTI-ATE、SecQA v2、SecBench-EN/ZH）。",
+      "result": "GALA Final 六基准平均 80.98%（-0.71 pp vs Base），NIAH-32K 3/3，BFCL v3 匹配 n=160 达 84.38%，扩展 n=400 达 83.00%。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 3",
+        "quote": "Method KV Ratio 6-LP ∆ MMLU GPQA Cyber SecQA SecB SecB SecQA GSM8K NIAH (KiB/t) (FP8) Avg (pp) (LP) Main Metric (LP) EN ZH (Gen) (n=50) 32K Base (Uncompressed) 18.00 1.0× 81.69 +0.00 79.60 44.64 93.00 99.09 81.00 92.80 96.0 78.0 3/3 Matched 390M-Token Pilot Comparison (True FP8 KV Evaluation, Single Run) Per-Layer MLA (dc=512) 4.50 4.0× 80.69 -1.00 78.40 42.63 93.20 99.09 79.00 91.80 96.0 68.0 3/3 Loop-Local (512+128) 3.00 6.0× 79.40 -2.29 77.20 39.73 91.60 99.09 76.80 92.00 94.0 66.0 3/3 GALA Pilot (512+192) 2.25 8.0× 80.21 -1.47 77.40 42.19 92.20 99.09 78.00 92.40 96.0 66.0 3/3 Scaled Distil"
+      }
+    },
+    {
+      "setting": "零步 SVD 探针：16 条校准序列（16,384 token）拟合截断 SVD，4 条留出序列（4,096 token）评估前向 KL，无任何训练。",
+      "result": "8.0× GALA 零步 KL 0.01964、最差访问 RMSE 0.2804，优于 5.3× 逐层 MLA（0.02020，0.2949）；单个 v0 全局基解释下游 v1–v7 平均 79.8%（范围 74.9%–83.3%）的 KV 方差。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Cross-Visit Spectral Redundancy",
+        "quote": "First, full-attention KV states exhibit strong cross-visit cou- pling: the single global base b ∈R512 from layer 5 (v0, 97.21% R2) explains an average of 79.8% (range 74.9%– 83.3%) of KV energy across all seven downstream visits v1–v7, including post-loop layer 23 (v7, 80.95%)."
+      }
+    },
+    {
+      "setting": "后训练消融：从同一 1.04B 蒸馏检查点出发，比较冻结 GALA 瓶颈、弱 KL 锚、低学习率、权重空间合并与 KL 锚定后训练。",
+      "result": "冻结 GALA 瓶颈使 GPQA-Main 从 43.30% 降至 40.62%（-2.68 pp）；KL 锚定后训练恢复 GPQA-Main 至 43.30%，六基准平均峰值 81.05%，BFCL v3 提升至 73.75%；权重空间合并使 GSM8K 峰值达 84.0%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3. Design Ablations and Frozen-MoE Integrity",
+        "quote": "Holding the post-training recipe fixed while freezing GALA’s 25 projections (“Frozen GALA BN”) degrades GPQA-Main from 43.30% to 40.62% (−2.68 pp), low- ers 6-LP average to 80.40%, and reaches 70.00% BFCL v3."
+      }
+    },
+    {
+      "setting": "导出完整性检查：冻结全部 176 个 NVFP4/MXFP8 MoE 张量后导出 18.21 GiB 检查点（1269 个张量）。",
+      "result": "所有 MoE 专家张量经校验和验证逐位精确，仅更新 BF16 注意力投影并追加 25 个 BF16 GALA 矩阵（15.73M，0.060%）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. Design Ablations and Frozen-MoE Integrity",
+        "quote": "By freezing all 176 NVFP4/MXFP8 MoE tensors during training, the exported 18.21 GiB checkpoint (1269 total tensors) preserves every MoE expert tensor bit-exact (verified by checksum), updating only BF16 attention projections (48 layers, plus 24 BF16 gates in the router-adapted variant) and appending 25 BF16 GALA matrices (15.73M, 0.060%)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "仅在单一 26.40B 混合循环 MoE 骨干上评估，且为单种子训练；后训练配方选择在匹配评估集上进行；多种子重复、留出验证选择、完整 1,319 题 GSM8K 评估与稠密骨干留作未来工作。",
+      "evidence": {
+        "page": 8,
+        "section": "6. Limitations and Conclusion",
+        "quote": "First, we evaluate a sin- gle 26.40B hybrid looped MoE backbone with single-seed training runs, and post-training recipe selection was per- formed on the matched evaluation suite; multi-seed repeats, held-out validation selection, full 1,319-item GSM8K eval- uation, and dense backbones remain future work."
+      }
+    },
+    {
+      "point": "受控试点将 8.0× GALA 与 4.0× MLA、6.0× 循环局部比较，而非等内存的 8.0× MLA（dc=256）；隔离量化条件作用的组件消融（条件 vs 无条件、STE 开 vs 关、Base+匹配 LoRA 后训练）仍需专门实验。",
+      "evidence": {
+        "page": 8,
+        "section": "6. Limitations and Conclusion",
+        "quote": "Second, our controlled pilot compares 8.0× GALA against 4.0× MLA and 6.0× loop-local compression rather than equal- memory 8.0× MLA (dc=256), and isolating quantization conditioning (conditioned vs."
+      }
+    },
+    {
+      "point": "长上下文检查仅用 3 个 NIAH-32K 探针；128K–1M 多针基准与吸收式 vs 物化式解码的实际延迟剖析仍是重要后续工作。",
+      "evidence": {
+        "page": 8,
+        "section": "6. Limitations and Conclusion",
+        "quote": "Third, our long-context check uses 3 NIAH-32K probes; 128K–1M multi-needle benchmarks and wall-clock latency profiling of absorbed versus materi- alized decoding (Appendix A) remain important next steps."
+      }
+    },
+    {
+      "point": "将精确线性吸收应用于非解耦 RoPE 模型需要解耦旋转通道。",
+      "evidence": {
+        "page": 8,
+        "section": "6. Limitations and Conclusion",
+        "quote": "Finally, applying exact linear absorption (Equation (7)) to non-decoupled RoPE models requires a decoupled rotary channel (DeepSeek-AI, 2024a; Ji et al., 2025)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：全部实验基于单一 26.40B 循环 MoE 骨干与单种子运行，跨模型规模、稠密骨干与多种子稳定性尚未验证。",
+    "Wiki 推断：长上下文召回仅由 3 个 NIAH-32K 探针支撑，128K–1M 多针检索能力未评估。",
+    "Wiki 推断：吸收式解码的每头注意力 FLOPs 从 D=128 增至 db+ds=704（约 5.5 倍），实际墙钟延迟取决于批大小与硬件脊点，原文未提供内核基准。",
+    "Wiki 推断：GSM8K 仅用 50 题探针（±2 pp/题），完整 1,319 题评估未进行。"
+  ],
+  "concepts": [
+    "KV cache compression",
+    "looped language models",
+    "mixture-of-experts",
+    "FP8 quantization-conditioned residuals",
+    "linear attention absorption",
+    "frozen-MoE retrofitting"
+  ],
+  "research_questions": [
+    "能否用单一跨访问因子分解在量化 MoE 模型上实现 8.0 倍 FP8 KV 压缩而不重新量化任何专家张量？",
+    "循环模型中跨访问 KV 冗余有多大，能否由一个首次访问的全局基摊销？",
+    "在冻结量化专家的前提下，压缩后的潜在空间是否保留足够的后训练可塑性？"
+  ],
+  "study_questions": [
+    "GALA 为什么在首次全注意力访问写入一个共享全局基，而不是为每次访问独立存储基？",
+    "量化条件残差编码与针对全精度重建计算残差相比，在误差分解上有何不同？",
+    "在什么条件下 GALA 的摊销负载与组合子空间维度能同时优于逐访问独立 MLA？"
+  ],
+  "audit_notes": [
+    "method[0].evidence 的 quote 在原文第 4 页未逐字出现（原文为“GALA parameterizes the entire V -visit KV trajectory using 25 lightweight linear projections”，其中“V -visit”带空格），已改为与原文一致的引文。",
+    "其余字段经核对与原文一致，未作改动。"
+  ],
+  "audit_issues": []
+}

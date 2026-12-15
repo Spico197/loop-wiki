@@ -1,0 +1,214 @@
+{
+  "institutions": [
+    "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Weizhong Huang",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhicheng Liu",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yan Zhang",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fei Chao",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiawu Zheng",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Liujuan Cao",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopZip 提出一种免训练的视觉 token 压缩方法，通过视觉聚合、跨调用选择与权重共享的值校正，在循环视觉语言模型上以 50% 剪枝保留 97.16% 性能并实现 2.01–2.47 倍端到端加速。",
+  "research_problem": {
+    "text": "循环视觉语言模型通过复用共享层以更少参数逼近更大模型能力，但高分辨率图像的长视觉序列在多次循环调用中反复处理，带来显著计算与 GPU 显存开销；现有视觉 token 压缩方法未显式考虑同一共享层不同调用间 token 重要性与输出偏差的变化。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, repeatedly processing long visual sequences still incurs substantial compute and GPU memory costs."
+    }
+  },
+  "related_work": [
+    {
+      "work": "直接 token 选择方法（FastV、CDPruner、V2Drop、IVC-Prune、QViD）",
+      "approach": "分别利用注意力、指令条件多样性、跨层隐藏状态变化、坐标与语义线索、查询-视觉交互分解直接选择原始 token。",
+      "limitation": "未显式考虑跨调用间视觉 token 重要性的变化，可能丢弃后续调用所需信息。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "However, these methods do not explicitly account for cross-invocation changes in visual-token importance and may discard infor- mation needed by later calls."
+      }
+    },
+    {
+      "work": "选择加聚合方法（VisionZip、VisionTrim、SparseVLM、RESTORE）",
+      "approach": "先选择代表 token，再将剩余 token 合并、回收或校准到中心。",
+      "limitation": "未联合考虑共享层跨调用的输出变化，聚合表示可能无法降低循环 VLM 中的信息损失。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "These methods do not jointly account for changing visual needs and output deviations across calls of the same shared layer."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "视觉聚合：在循环骨干之前，按编码器注意力直接保留部分高注意力 patch，其余 patch 按余弦相似度分组并平均投影为摘要 token，形成 K0 候选池。",
+      "evidence": {
+        "page": 3,
+        "section": "4.2 Visual Aggregation",
+        "quote": "4.2 Visual Aggregation To reduce computation before cross-invocation selection, we follow VisionZip [51] and aggregate the N original patch features into K0 < N candidate visual tokens."
+      }
+    },
+    {
+      "point": "跨调用选择：对同一共享注意力层的前两次调用，平均指令位置与注意力头上的注意力分数，选出 K1 个候选 token。",
+      "evidence": {
+        "page": 4,
+        "section": "4.3 Cross-Invocation Selection",
+        "quote": "We average atten- tion from these calls to select K1 visual tokens from the candidate pool."
+      }
+    },
+    {
+      "point": "权重共享值校正：以两次调用的原始全池输出为目标，联合求解一个共享的视觉 value 校正矩阵，并仅应用于第二次调用的保留视觉 value。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4 Weight-Tied Value Correction",
+        "quote": "The two calls share the same layer parameters, so we jointly solve for one correction matrix: 1 X X⋆= arg min F ."
+      }
+    },
+    {
+      "point": "压缩执行：第二次调用所在块结束后将视觉序列从 K0 缩短为 K1，后续调用沿用原循环调度与原生缓存解码，保留全部文本 token。",
+      "evidence": {
+        "page": 5,
+        "section": "4.5 Execution with Compressed Tokens",
+        "quote": "Once the current block finishes, we shorten the visual sequence from K0 tokens to the selected K1, keeping all text tokens."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 LoopVL-1B 上 50% 剪枝保留 97.16% 性能，87.5% 剪枝时超过最强基线 VisionZip 5.36%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "On LoopVL-1B, LoopZip retains 97.16% of the original model’s performance at 50% pruning ratio and exceeds the strongest baseline by 5.36% at 87.5% pruning ratio."
+      }
+    },
+    {
+      "point": "在 HF、vLLM、SGLang 上峰值显存降低 58.36%–58.98%，端到端加速 2.01–2.47 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across Hugging Face Transformers, vLLM, and SGLang, LoopVL- 1B with LoopZip reduces peak allocated GPU memory by 58.36%–58.98% and achieves 2.01–2.47× end-to-end speedups over the original model."
+      }
+    },
+    {
+      "point": "免训练，保留预训练权重、循环调度与全部文本 token。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "4.1 Insight and Method Overview",
+        "quote": "All text tokens, pretrained weights, and the loop schedule are preserved (Algorithm 1)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "两个开源循环 VLM（LoopVL-1B、SenseNova-Loop-9B-Preview）、11 个基准、50%/75%/87.5% 剪枝比例，对比 Vanilla 与九种压缩基线。",
+      "result": "LoopVL-1B 50% 剪枝 59.02 Avg./97.16% Rel. Avg.；SenseNova 50% 剪枝 67.65 Avg./96.02% Rel. Avg.，均领先压缩方法。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2 Main Results",
+        "quote": "LoopZip leads compression methods with 59.02 Avg. and 97.16% Rel. Avg."
+      }
+    },
+    {
+      "setting": "LoopVL-1B 在 8192 视觉 token、87.5% 剪枝下于 HF/vLLM/SGLang 测量效率。",
+      "result": "端到端加速 2.01×、2.47×、2.02×，峰值显存降至 3.94/4.02/4.02 GiB。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Efficiency Analyses",
+        "quote": "At 8192 visual tokens and 87.5% average pruning (Figure 8), LoopZip’s end-to-end speedups over each frame- work’s Vanilla are 2.01×, 2.47×, and 2.02×, respectively."
+      }
+    },
+    {
+      "setting": "组件消融（87.5% 剪枝，MMStar/MMMU-Pro/POPE 平均）。",
+      "result": "完整方法 56.53%，去掉视觉聚合降至 49.76%，去掉跨调用选择 55.45%，去掉联合拟合 55.17%，去掉值校正 55.28%。",
+      "evidence": {
+        "page": 7,
+        "section": "5.4 Ablation Studies",
+        "quote": "Full LoopZip achieves 56.53% Avg. (3)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "值校正仅在第二次调用应用，第一次调用的输出与缓存保持不变，因为修正第一次调用需要重跑前向计算。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4 Weight-Tied Value Correction",
+        "quote": "By then, the first call’s (t = 0) forward computation has finished; correcting its forward output would require rerunning it, adding compu- tation."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖两个开源循环 VLM 与 11 个基准，未验证其他循环架构或更大规模模型的泛化性。",
+    "Wiki 推断：效率测量在单张 NVIDIA H20、batch size 1、BF16 条件下进行，未覆盖多卡或更大批量场景。",
+    "Wiki 推断：方法依赖共享层前两次调用的注意力与输出，对调用次数少于两次或调度不同的循环模型适用性未明确说明。"
+  ],
+  "concepts": [
+    "Looped Vision-Language Models",
+    "Visual Token Compression",
+    "Cross-Invocation Selection",
+    "Weight-Tied Value Correction",
+    "Training-Free Pruning",
+    "LoopVL-1B"
+  ],
+  "research_questions": [
+    "循环 VLM 中视觉 token 压缩为何需要同时考虑跨调用重要性与输出偏差？",
+    "如何在不训练的情况下联合校正共享层多次调用的视觉 value？",
+    "LoopZip 在不同剪枝比例与推理框架下能保留多少性能并带来多少加速？"
+  ],
+  "study_questions": [
+    "LoopZip 的三个组件（视觉聚合、跨调用选择、值校正）各自解决什么问题？",
+    "为什么选择前两次调用而非更多次调用来做选择与校正？",
+    "在 87.5% 高剪枝比例下，LoopZip 相对 VisionZip 等基线的优势来自哪里？"
+  ],
+  "audit_notes": [
+    "经核对原文，作者单位映射与原文一致（六位作者均标注同一单位 1），无需修正。",
+    "其余事实性内容（研究问题、相关工作不足、方法要点、优势、实验设置与结果、作者局限、Wiki 推断）均可在原文中找到对应证据，未发现无法支持的事实，故未作改动。"
+  ],
+  "audit_issues": []
+}

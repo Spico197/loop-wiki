@@ -1,0 +1,295 @@
+{
+  "institutions": [
+    "University of California, San Diego",
+    "Tsinghua University",
+    "Nanjing University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jiaqi Leng",
+      "institutions": [
+        "University of California, San Diego"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Minshen Zhang",
+      "institutions": [
+        "University of California, San Diego"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhaofeng Sun",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu-Yang Qian",
+      "institutions": [
+        "Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Peng Zhao",
+      "institutions": [
+        "Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Zhang",
+      "institutions": [
+        "University of California, San Diego"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "将循环深度放在因果编码器–解码器（CED）的编码器中，并以泊松采样深度训练使循环核收敛到不动点，从而在只缓存最后一轮 KV 的前提下匹配循环稠密 Transformer 的验证 BPB，同时把全局 KV 降至其 1/6。",
+  "research_problem": {
+    "text": "循环语言模型通过重复应用权重共享层块在不增加参数的情况下加深计算，但跨层、跨轮缓存全上下文 KV 会严重限制服务批大小。本文要回答：在非对称 CED 栈中应把循环放在哪里，以及如何训练与缓存使多轮循环不增加常驻 KV 开销。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "LOOPING DEEPER WITHOUT GROWING THE KV CACHE: RECURRENT DEPTH FOR CAUSAL ENCODER–DECODERS Jiaqi Leng 1 Minshen Zhang 1 Zhaofeng Sun 2 Yu-Yang Qian 3 Peng Zhao 3 Hao Zhang 1 ABSTRACT Looped language models deepen computation without adding parameters, yet caching full-context key–value (KV) states across layers and rounds severely bounds serving batch size."
+    }
+  },
+  "related_work": [
+    {
+      "work": "循环稠密 Transformer（如 Huginn、Parcae）",
+      "approach": "采用 prelude–core–coda 拓扑，在中间核心重复应用权重共享层块以增加循环深度。",
+      "limitation": "每层生成并消费全上下文 KV，跨轮缓存会线性放大常驻 KV；本文指出需把循环扩展到非对称 SWA 与全局 KV 栈。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 9,
+        "section": "7 RELATED WORK",
+        "quote": "We extend it to asymmetric SWA and global-KV stacks."
+      }
+    },
+    {
+      "work": "CED（DeepSeek-V4.1-Flash）",
+      "approach": "每层保留有界滑动窗口注意力，仅少数编码器层生成全局 KV，解码器共享一次投影的全局 KV，预填充可跳过解码器。",
+      "limitation": "本身不含循环；与循环结合时需解决循环位置与跨轮 KV 增长问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "Most notably, the causal encoder–decoder (CED) in DeepSeek-V4.1-Flash (DeepSeek-AI, 2026) equips ev- ery layer with bounded sliding-window attention (SWA) while restricting full-context (global) KV generation to a few encoder layers; all decoder layers share a single global KV projected once from the final encoder output, allowing prompt prefill to bypass the decoder entirely."
+      }
+    },
+    {
+      "work": "YOCO-U 式局部窗口循环",
+      "approach": "在仅含 SWA 的编码器中循环层 2–5，把全局 KV 生成推迟到第 6 层。",
+      "limitation": "短上下文平均 BPB 看似有竞争力，但超出 128 token 窗口后随上下文翻倍持续退化，在训练上下文末端损失 30% 的长程增益。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "5.3 Long-Context Evaluation",
+        "quote": "Beyond the SWA window, however, YOCO-U degrades progressively relative to the dense and CED encoder loops with every doubling of con- text length across every corpus; by the end of the training context (1,024–2,048 tokens), it forfeits 30% of the long- range gain achieved by the CED encoder loop, with the deficit continuing to widen."
+      }
+    },
+    {
+      "work": "AsymLoop（Liang et al., 2026）",
+      "approach": "在 CED 上循环解码器，编码器只运行一次并投影固定的全局 KV，解码器每轮重算全长局部 KV。",
+      "limitation": "每轮重算全长局部 KV，若不共享则缓存随轮数增长；且未与编码器循环比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 15,
+        "section": "A CONCURRENT WORK",
+        "quote": "AsymLoop does not discuss caching for decoding, but its decoder has a full-length KV of its own, recomputed every round, so its cache grows with the number of rounds unless that KV is shared across rounds."
+      }
+    },
+    {
+      "work": "LPT / Kirsch 的跨轮 KV 共享",
+      "approach": "只让第一轮或最后一轮写缓存，其余轮读取，或加一致性损失缩小并行训练与递归解码的差距。",
+      "limitation": "本文指出其共享策略与 CED 的跨层缩减可组合，但未解决编码器循环中全局 KV 源需每轮重算的问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.33360",
+      "evidence": {
+        "page": 15,
+        "section": "A CONCURRENT WORK",
+        "quote": "Both policies cache the looped layers’ KV once instead of once per round (LPT adds a short window per round), and both compose with the reduction across layers that CED provides."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "循环位置：把 4 层权重共享循环核放在 CED 编码器内（层 2–5），使其包含全局 KV 源层，每轮迭代精炼局部 SWA 表示与全局 KV 源。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Where to Loop",
+        "quote": "The recurrent core resides entirely within the encoder and en- compasses at least one global KV source layer."
+      }
+    },
+    {
+      "point": "训练时按泊松分布采样每条序列的循环深度（均值 8，至少 1，仅对最后 4 轮反传），推理时固定执行 8 轮。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 How to Loop",
+        "quote": "Unlike a deterministic fixed- depth unroll—which allows the core to learn round-specific feature transformations that diverge across rounds—we sam- ple a stochastic recurrence depth per training sequence from a Poisson distribution with mean 8 (clipped to at least 1, backpropagating gradients through the final 4 rounds) while executing a deterministic 8 rounds at inference (Table 8)."
+      }
+    },
+    {
+      "point": "推理时只保留每个 token 最后一轮的全局 KV 与 SWA KV（last-round KV），丢弃中间轮，后续 token 的任意轮都读取该缓存。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 How to Loop",
+        "quote": "To avoid this overhead, at inference we apply last-round KV (or terminal KV sharing (Huang et al., 2026b; Prairie et al., 2026b)): once a token completes all T rounds, we retain only its last-round KV states—both the global KV from the core’s source layer and the local SWA KV of every looped layer—and discard all intermedi- ate rounds."
+      }
+    },
+    {
+      "point": "采用 Parcae 的门控输入注入，将 RMSNorm 后的输入混合进每轮状态以稳定循环动态。",
+      "evidence": {
+        "page": 2,
+        "section": "2 PRELIMINARIES",
+        "quote": "To stabilize recurrent dynamics and preserve token-level grounding across rounds, we adopt the gated in- put injection of Parcae (Prairie et al., 2026a), which blends ˜e = RMSNorm(e) into the state at each round: \u0001 , (2) 2."
+      }
+    },
+    {
+      "point": "引入偏移平均的长文档 BPB 评估，直接探测 CED 全局 KV 瓶颈上的长程路由。",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "Furthermore, because standard pretraining corpora and benchmarks are dominated by short sequences, we introduce offset-averaged long-document BPB to directly probe long-range routing through CED’s global KV bottleneck."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在参数、循环位置、训练 token 与循环深度匹配时，循环 CED 在三个规模上的验证 BPB 与循环稠密 Transformer 相差 0.001 以内，而常驻全局 KV 仅为其 1/6。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Quality Parity",
+        "quote": "When matched for parameter count, loop position (layers 2–5), training tokens, and recurrence depth, our looped CED matches the validation BPB of the looped dense Trans- former within 0.001 at all three scales while retaining only one-sixth of the resident global KV (Table 1, Figure 2)."
+      }
+    },
+    {
+      "point": "随机深度训练诱导收缩不动点，使最后一轮 KV 共享在精确逐 token 解码下 BPB 变化小于 0.001，而固定深度训练会灾难性失败。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.4 Lossless Cross-Round KV Sharing",
+        "quote": "Across every model trained with stochastic recurrence depth—whether CED or dense, encoder or decoder loop, 90M to 340M scale, or stan- dard (6.0B) versus extended (29.6B) training—switching from per-round KV to last-round KV alters BPB by less than 0.001."
+      }
+    },
+    {
+      "point": "在 552B DeepSeek-V4.1-Flash 上循环 8 轮，每 token 全局 KV 比逐层逐轮缓存小 36.8×，单节点可容纳 38 个 128K 请求（基线 OOM），8K/1K 吞吐高 3.6×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "Table 4",
+        "quote": "36.8× smaller (5.2× vs. CED per-round)"
+      }
+    },
+    {
+      "point": "跨层与跨轮 KV 共享的收益可乘性叠加：8K/1K 峰值吞吐因子 1.27×2.43=3.08 与 1.82×2.00=3.64 与实测一致。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 17,
+        "section": "Table 5",
+        "quote": "The 8K/1K factors multiply to the headline exactly (1.27 × 2.43 = 3.08, 1.82 × 2.00 = 3.64)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "从零训练 90M/150M/340M 的 12 层模型（6 层编码器、4 层循环核、T=8），在 FineWeb-Edu 上训练 3.4B/6.0B/13.6B token，对比无循环 CED、循环稠密（L2–5 与 L4–7）、解码器循环与 YOCO-U 式循环。",
+      "result": "编码器循环恢复稠密循环增益的 89%/86%/93%，验证 BPB 与稠密循环相差 0.001 以内；解码器循环仅恢复 16%/27%/40%。",
+      "evidence": {
+        "page": 5,
+        "section": "5.1 Where to Loop",
+        "quote": "recovers only 16%, 27%, and 40% of the encoder loop’s gain at 90M, 150M, and 340M"
+      }
+    },
+    {
+      "setting": "长文档位置级 BPB（PG19、FinePDFs、GovReport）与 1024 token 复制召回测试。",
+      "result": "编码器循环与稠密循环的质量差距随上下文长度保持不变；YOCO-U 式循环在窗口外持续退化，解码器循环随上下文增长落后。",
+      "evidence": {
+        "page": 5,
+        "section": "5.3 Long-Context Evaluation",
+        "quote": "Strikingly, the quality gap between the CED encoder loop and the dense loop remains invariant to context length across all three long-document benchmarks (Figure 3c; Table 11), just as unlooped CED maintains a constant lead over unlooped dense (Figure 3b)."
+      }
+    },
+    {
+      "setting": "150M 模型训练 29.6B token，评估 DCLM CORE 与 CORE-Extended。",
+      "result": "编码器循环相对无循环 CED 提升 CORE +2.54 点、CORE-Extended +1.22 点；与循环稠密参考在 CORE 上统计不可区分。",
+      "evidence": {
+        "page": 7,
+        "section": "5.5 Extended Training Horizon",
+        "quote": "Looping the CED encoder substantially boosts downstream performance over the unlooped CED baseline, improving DCLM CORE by +2.54 points (95% paired bootstrap CI [+1.4, +3.6]) and Sections 3–5 showed that looping the CED encoder pre- serves long-context scaling while stochastic-depth train- ing allows inference to cache only the last round’s KV state."
+      }
+    },
+    {
+      "setting": "在 4×GB200 与 8×H200 上用 SGLang 服务 552B DeepSeek-V4.1-Flash，循环 L2–19 共 8 轮，对比逐层逐轮 KV 基线。",
+      "result": "每 token 全局 KV 1.6KB vs 60.0KB；128K 请求 38 个 vs OOM；多轮 agent TTFT 降低最多 29.7×。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 4",
+        "quote": "OOM (16.5× at T=4) Multi-Turn Agent TTFT (c=512) — 345.1 s 11.6 s 29.7× lower latency sharing expands the cache pool so it never fills, cutting me- dian time-to-first-token (TTFT) by up to 29.7× on GB200, where per-round KV stalls for minutes (Figure 7c), while similarly preserving higher prefix-cache hit rates on H200 (Appendix B)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "受控预训练质量消融仅在最多 340M 参数的稠密模型、2048 token 上下文内进行；前沿规模循环 CED MoE 的端到端预训练与更广泛长上下文推理基准仍是后续工作。",
+      "evidence": {
+        "page": 10,
+        "section": "8 LIMITATIONS",
+        "quote": "8 LIMITATIONS While our production serving benchmarks evaluate a fron- tier MoE architecture (DeepSeek-V4.1-Flash, with a 552B- parameter backbone), our controlled pretraining quality ab- lations are conducted on dense models up to 340M parame- ters within a 2048-token context."
+      }
+    },
+    {
+      "point": "DeepSeek-V4.1-Flash 服务实验使用未针对循环训练的权重，该规模下最后一轮 KV 的无损性是从小模型假设的；服务结果只测成本不测质量。",
+      "evidence": {
+        "page": 10,
+        "section": "8 LIMITATIONS",
+        "quote": "DeepSeek-V4.1-Flash runs with dummy or original weights that were not trained to loop, so lossless last-round KV at this scale is assumed from our smaller models (§5.4)."
+      }
+    },
+    {
+      "point": "编码器循环在提示词重的负载上比解码器循环每请求成本更高，且该溢价随解码批大小增大。",
+      "evidence": {
+        "page": 10,
+        "section": "8 LIMITATIONS",
+        "quote": "Finally, because the encoder loop runs every round over the prompt, it costs more per request than a decoder loop on prompt- heavy workloads (Appendix B), and this premium grows with larger decode batches."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：质量对比仅在 90M–340M 稠密模型与 2048 token 上下文内完成，更大规模与更长上下文的建模质量未在本文验证。",
+    "Wiki 推断：生产服务实验的循环权重未经循环训练，且逐轮 KV 通过限制 KV 池模拟而非真实实现，吞吐数字依赖该模拟假设。",
+    "Wiki 推断：编码器循环增加预填充计算（T=8 时预填充成本乘数约 5.1×），在预填充主导场景下可能抵消 KV 节省。"
+  ],
+  "concepts": [
+    "Looped CED",
+    "Causal Encoder-Decoder",
+    "last-round KV caching",
+    "stochastic recurrence depth",
+    "fixed-point equilibrium",
+    "sliding-window attention"
+  ],
+  "research_questions": [
+    "在非对称 CED 栈中，循环应放在编码器还是解码器才能最大化建模能力并保持长上下文扩展？",
+    "如何训练与缓存循环 CED，使多轮循环不增加常驻 KV 开销且不损失质量？",
+    "去除逐轮 KV 后，循环模型在 552B 规模的生产服务中能带来多大吞吐与延迟收益？"
+  ],
+  "study_questions": [
+    "为什么在 CED 中循环编码器比循环解码器更能提升长上下文质量？",
+    "随机深度训练如何使最后一轮 KV 共享变得无损，而固定深度训练为何失败？",
+    "跨层 KV 共享与跨轮 KV 共享各自的收益如何叠加，并如何影响服务吞吐？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第 1 页脚注一致（1=UCSD，2=Tsinghua，3=Nanjing），无需修正。",
+    "未发现无法由原文支持的事实性内容；所有 evidence 引文均可在原文对应页/节找到。",
+    "wiki_limitations 中“T=8 时预填充成本乘数约 5.1×”与原文 Table 13 的 5.12× 一致，保留。"
+  ],
+  "audit_issues": []
+}

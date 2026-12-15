@@ -1,0 +1,292 @@
+{
+  "institutions": [
+    "Technical University of Munich",
+    "Munich Center for Machine Learning (MCML)",
+    "Helmholtz Munich",
+    "LTCI, Télécom Paris, Institut Polytechnique de Paris, France"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Sanghwan Kim",
+      "institutions": [
+        "Technical University of Munich",
+        "Munich Center for Machine Learning (MCML)",
+        "Helmholtz Munich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kristiyan Sakalyan",
+      "institutions": [
+        "Technical University of Munich",
+        "Munich Center for Machine Learning (MCML)",
+        "Helmholtz Munich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Leo Schwinn",
+      "institutions": [
+        "Technical University of Munich",
+        "Helmholtz Munich"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Quentin Bouniot",
+      "institutions": [
+        "LTCI, Télécom Paris, Institut Polytechnique de Paris, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zeynep Akata",
+      "institutions": [
+        "Technical University of Munich",
+        "Munich Center for Machine Learning (MCML)",
+        "Helmholtz Munich"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文通过穷举小型闭式递归路线族，发现后训练会消耗并部分内化预训练模型中的递归预算，使测试时路由失效，而将固定按类别递归路线加入 GSPO 训练可在多数类别上超越标准 GSPO。",
+  "research_problem": {
+    "text": "已有工作表明冻结 LLM 可通过重复执行自身某段层块来纠正预测，但这些评估针对预训练或指令微调 LLM，而实际部署模型经历多模态持续预训练、SFT 与 RL 等更长后训练流程。本文追问：这些方法依赖的递归结构能否在后训练流程中存活，还是已被吸收进默认前向传播。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We investigate whether the recursive structure that these methods rely on survives this pipeline."
+    }
+  },
+  "related_work": [
+    {
+      "work": "POLAR / Dr.LLM（测试时路由）",
+      "approach": "在冻结文本 LLM 上搜索逐实例的跳层与重复层链，并训练路由器在该空间中选择路线。",
+      "limitation": "评估对象是预训练或指令微调 LLM，未覆盖完整后训练流程；本文实测其后训练后增益消失或为负。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "7 RELATED WORK",
+        "quote": "POLAR (Li et al., 2026) and Dr.LLM (Heakl et al., 2026) search per-instance chains of skipped and repeated layers on frozen text LLMs and train routers over that space."
+      }
+    },
+    {
+      "work": "Training-Free Looped Transformers (TFLT) / Inner Loop Inference",
+      "approach": "在推理时重新应用一段连续的中层块，无需训练。",
+      "limitation": "本文实测其在预训练 LLM 上有增益，但在后训练后不再有帮助。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.23872",
+      "evidence": {
+        "page": 9,
+        "section": "7 RELATED WORK",
+        "quote": "Inner Loop Inference (Lys et al., 2026) and Training-Free Looped Transformers (Chen et al., 2026a) re-apply a contiguous mid-stack block at inference."
+      }
+    },
+    {
+      "work": "Universal Transformers / 从零训练的循环模型",
+      "approach": "通过构造绑定权重并从零开始训练循环模型。",
+      "limitation": "本文指出其贡献在于选择哪条路线及原因，而非从零构建循环架构；这些方法未针对已后训练模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 9,
+        "section": "7 RELATED WORK",
+        "quote": "Universal Transformers (Dehghani et al., 2019), looped models (Zhu et al., 2025b; Saunshi et al., 2025; Geiping et al., 2025; McLeish et al., 2025), and Relaxed Recursive Transformers (Bae et al., 2024) tie weights by construction and train from scratch."
+      }
+    },
+    {
+      "work": "RL 能力边界研究（Chen et al., 2026b; Matsutani et al., 2026）",
+      "approach": "基于采样的研究显示 RL 主要锐化模型已能产生的解，SFT 扩展正确轨迹。",
+      "limitation": "本文以深度路线穷举给出独立支持，但指出其测量空间不同；且未覆盖延长 RL 或任务定制 RL 的设置。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "7 RELATED WORK",
+        "quote": "(2026b) show that RL sharpens sam- pling toward solutions the model can already produce, and Matsutani et al."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义递归路线族：每条路线将一段连续层块 [s,e] 重复执行一次，共 |R|=L(L+1)/2+1 条路线，可对每个实例穷举所有路线而无需搜索或采样。",
+      "evidence": {
+        "page": 3,
+        "section": "2 PRELIMINARIES",
+        "quote": "Because |R| = O(L2), we run every route on every evaluation instance exactly, with no search or sampling that prior methods require (Li et al., 2026; Heakl et al., 2026)."
+      }
+    },
+    {
+      "point": "定义递归预算 B：默认前向传播答错但至少一条路线答对的实例比例，并定义递归修复密度 ρfix 衡量剩余预算的可达性。",
+      "evidence": {
+        "page": 3,
+        "section": "2 PRELIMINARIES",
+        "quote": "The recursion budget is the fraction of in-budget instances, {x ∈D : x is in budget} B := |D| ."
+      }
+    },
+    {
+      "point": "沿 Qwen3 与 InternVL3.5 的公开中间检查点追踪实例在 always-correct / in-budget / out-of-reach 三类间的转移，并比较后训练隐藏状态更新与最佳递归路线偏移的对齐。",
+      "evidence": {
+        "page": 6,
+        "section": "5 POST-TRAINING ALIGNS WITH THE BEST RECURSION ROUTE",
+        "quote": "For a post-training transition, the target set holds the instances that move from in budget to always correct, i.e., the instances the transition newly learns."
+      }
+    },
+    {
+      "point": "提出递归感知后训练：在 2k 子集上按类别选出 top-1 路线，将其作为固定循环加入 GSPO 训练前向传播，不增加可训练参数。",
+      "evidence": {
+        "page": 8,
+        "section": "6 RECURSION-AWARE POST-TRAINING",
+        "quote": "We take the recursion route most useful for a given task type and add it to the training forward pass."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "穷举闭式路线族给出跨检查点可比的精确预算测量，无需搜索或采样。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "7 RELATED WORK",
+        "quote": "We enumerate a small, closed route family exhaustively, which yields a budget that is comparable across checkpoints."
+      }
+    },
+    {
+      "point": "递归感知 GSPO 在 InternVL3.5-2B 上于 6 个类别中的 5 个超越标准 GSPO，最大增益在 Captioning & IF（+3.1）与 Spatial & Action（+2.4）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6 RECURSION-AWARE POST-TRAINING",
+        "quote": "Recursion-aware GSPO outperforms standard GSPO on five of the six categories, with the largest gains on Captioning & IF (+3.1 points) and Spatial & Action (+2.4 points)."
+      }
+    },
+    {
+      "point": "增益来自重入约束而非额外深度：同一路线仅在推理时应用（Rec. Baseline）在 6 个类别中 5 个不高于基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "6 RECURSION-AWARE POST-TRAINING",
+        "quote": "Base- line stays at or below the baseline in five of the six categories and never reaches Rec."
+      }
+    },
+    {
+      "point": "可训练参数与标准微调相同，每步耗时约为 1.06–1.23 倍。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "It uses the same trainable parameters as standard fine- tuning at 1.06 to 1.23× the step time."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "21 个检查点、8 个 MLLM 家族（0.5B–27B）在 MMStar 上的实例级与任务级 oracle 对比。",
+      "result": "实例级 oracle 增益 +23.5 至 +60.2 点，而最佳单一固定路线仅 −0.5 至 +2.7 点，说明有用路线高度依赖实例。",
+      "evidence": {
+        "page": 4,
+        "section": "3 THE RECURSION BUDGET IS UNIVERSAL, BUT INACCESSIBLE",
+        "quote": "The instance-level oracle gain, which equals B by construction, ranges from +23.5 to +60.2 points."
+      }
+    },
+    {
+      "setting": "Qwen3-1.7B → InternVL3.5-2B 检查点序列在 ARC-Challenge 上的预算与 ρfix 追踪。",
+      "result": "预算在 LLM 指令微调与多模态适配阶段从 37.5% 降至 17.4%，ρfix 在各规模上持续下降。",
+      "evidence": {
+        "page": 5,
+        "section": "4 POST-TRAINING DRAWS DOWN THE RECURSION BUDGET",
+        "quote": "The largest drops come at LLM instruction tuning (LLM Pretrain→LLM Instruct) and multimodal adap- tation (LLM Instruct→MLLM Pretrain), where the in-budget fraction falls from 37.5% to 17.4%."
+      }
+    },
+    {
+      "setting": "复现 POLAR、Dr.LLM、TFLT 沿 Qwen3-1.7B 至 InternVL3.5-2B 检查点在 ARC-Challenge 上评估。",
+      "result": "TFLT 与 Dr.LLM 在预训练 LLM 上分别 +1.8 与 +2.5，后训练后无方法增益超过 +0.6，最终 MLLM 上三者均低于默认路线。",
+      "evidence": {
+        "page": 7,
+        "section": "6 RECURSION-AWARE POST-TRAINING",
+        "quote": "TFLT and Dr.LLM help on the pretrained LLM (+1.8 and +2.5 points) and stop helping after post-training: after LLM post-training no method gains more than +0.6, and on the final MLLM all three fall below the default route."
+      }
+    },
+    {
+      "setting": "InternVL3.5-2B 在 Vero-600k 六个类别各 100k 实例上分别训练，比较标准 GSPO 与递归感知 GSPO。",
+      "result": "递归感知 GSPO 在 5/6 类别胜出；单一平均路线模型（53.33）落后于标准 GSPO（54.07）。",
+      "evidence": {
+        "page": 9,
+        "section": "6 RECURSION-AWARE POST-TRAINING",
+        "quote": "categories through the average top-1 route r14,15 falls behind standard GSPO (53.33 vs."
+      }
+    },
+    {
+      "setting": "匹配基数对照：递归路线族 vs 温度采样 vs MCTS 路线族（N=|R|）。",
+      "result": "三者在 MMStar 上 oracle 相差不超过 2.0 点，说明预算反映模型余量而非特定路线族。",
+      "evidence": {
+        "page": 19,
+        "section": "B.2 MATCHED-CARDINALITY ORACLE CONTROLS",
+        "quote": "Over the six (model × task) cells, gains differ by at most 2.0 points between our family and temperature sampling, and by at most 2.0 points between our family and the Monte Carlo route family."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "递归族仅重复一个连续块一次；更宽的族（多次重复或跳层）存在，但作者称匹配基数下覆盖相当。",
+      "evidence": {
+        "page": 10,
+        "section": "8 DISCUSSION, LIMITATIONS, AND CONCLUSION",
+        "quote": "Our recursion family repeats one contiguous block once."
+      }
+    },
+    {
+      "point": "跨阶段分析依赖 InternVL3 与 InternVL3.5，因为它们是作者所知唯一同时发布 SFT 与 RL 后中间检查点的 MLLM 家族。",
+      "evidence": {
+        "page": 10,
+        "section": "8 DISCUSSION, LIMITATIONS, AND CONCLUSION",
+        "quote": "Our cross-stage analysis relies on InternVL3 and InternVL3.5 because these are, to our knowledge, the only MLLM families that release intermediate checkpoints after both SFT and RL."
+      }
+    },
+    {
+      "point": "递归感知后训练每个类别训练一个模型，推理时需要知道类别，未见过类别留待未来工作。",
+      "evidence": {
+        "page": 10,
+        "section": "8 DISCUSSION, LIMITATIONS, AND CONCLUSION",
+        "quote": "Recursion- aware post-training trains one model per category, needs the category at inference, and leaves unseen categories to future work."
+      }
+    },
+    {
+      "point": "未研究生成思维链 token 的思考模型，潜深度递归与其交互是自然的下一步。",
+      "evidence": {
+        "page": 10,
+        "section": "8 DISCUSSION, LIMITATIONS, AND CONCLUSION",
+        "quote": "Finally, we do not study thinking models that generate chain-of-thought tokens, and how latent depth recursion interacts with such reasoning is a natural next step."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：递归预算与后训练动态的跨阶段结论主要基于 Qwen3 与 InternVL3/3.5 的公开检查点，其他模型家族仅做单点 oracle 测量，跨阶段结论的普适性有限。",
+    "Wiki 推断：递归感知后训练的增益集中在感知与推理类别，知识类类别持平或略降，且跨类别迁移弱（30 个非对角单元中 14 个为负）。",
+    "Wiki 推断：RL 阶段 out-of-reach→always-correct 为零的结论仅覆盖标准 MPO 与 GSPO 阶段及通用基准，不适用于延长 RL 或任务定制 RL。"
+  ],
+  "concepts": [
+    "recursion budget",
+    "recursion fix density",
+    "block-level recursion",
+    "recursion-aware post-training",
+    "GSPO",
+    "latent depth recursion"
+  ],
+  "research_questions": [
+    "预训练 LLM 中存在的递归结构能否在完整后训练流程（多模态持续预训练、SFT、RL）后存活？",
+    "后训练是否将递归结构部分内化进默认前向传播？",
+    "能否在训练时而非推理时利用剩余递归预算来提升后训练模型？"
+  ],
+  "study_questions": [
+    "什么是递归预算 B 与递归修复密度 ρfix？它们分别衡量什么？",
+    "为什么测试时路由方法在预训练 LLM 上有效，而在后训练后的 MLLM 上失效？",
+    "递归感知后训练为何需要按类别选择路线，而单一平均路线反而落后于标准 GSPO？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Sanghwan Kim、Kristiyan Sakalyan、Zeynep Akata 为 1,2,3；Leo Schwinn 为 1,3；Quentin Bouniot 为 4），无需修改。",
+    "其余事实性内容（方法、实验数字、局限、相关工作评价）均可在原文对应页找到证据，未发现需删除或改写的无支持陈述。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,309 @@
+{
+  "institutions": [
+    "Univ. Bordeaux, CNRS, Inria, Bordeaux INP, IMB, UMR 5251, F-33400 Talence, France"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Antonin Clerc",
+      "institutions": [
+        "Univ. Bordeaux, CNRS, Inria, Bordeaux INP, IMB, UMR 5251, F-33400 Talence, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Baudouin Denis de Senneville",
+      "institutions": [
+        "Univ. Bordeaux, CNRS, Inria, Bordeaux INP, IMB, UMR 5251, F-33400 Talence, France"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Nicolas Papadakis",
+      "institutions": [
+        "Univ. Bordeaux, CNRS, Inria, Bordeaux INP, IMB, UMR 5251, F-33400 Talence, France"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "RAM-i-DEQ 用预训练 RAM 网络为惯性深度平衡模型提供物理启发的热启动，在保持显式变分目标的同时将不动点计算加速约 3–10 倍并提升 MRI 重建质量。",
+  "research_problem": {
+    "text": "加速 MRI 重建需要从欠采样 k 空间恢复图像，DEQ 通过隐式不动点学习问题自适应正则化，但求解平衡的计算代价高，且非凸目标下对初始化敏感。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Deep equilibrium models (DEQs) provide a prin- cipled framework for inverse problems by learning problem-adapted regularization through an implicit fixed-point formulation, but their equilibrium computation remains computa- tionally expensive."
+    }
+  },
+  "related_work": [
+    {
+      "work": "端到端网络（E2E，如 RAM）",
+      "approach": "直接学习从欠采样测量到重建图像的映射，RAM 将采集物理嵌入架构。",
+      "limitation": "输出不能解释为预定义变分目标的极小值。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "However, their outputs cannot be interpreted as minimiz- ers of a predefined variational objective such as Equation (1)."
+      }
+    },
+    {
+      "work": "展开网络（MoDL、VarNet 等）",
+      "approach": "把有限次优化迭代展开为可训练层，结合学习正则与数据一致性更新。",
+      "limitation": "训练需存储中间激活、内存开销大，且更新不必然来自固定显式目标的极小化。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 14,
+        "section": "B.4. Deep Unrolled Networks for MRI Reconstruction",
+        "quote": "Moreover, their learned updates are not necessarily derived from the minimization of a fixed explicit objective."
+      }
+    },
+    {
+      "work": "PnP / RED 类方法（如 RISP）",
+      "approach": "将预训练去噪器嵌入迭代重建算法，RISP 用惯性更新与自适应重启加速 RED。",
+      "limitation": "收敛保证与变分解释通常需要对去噪器附加假设。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 14,
+        "section": "B.2. Plug-and-Play and Accelerated RED Priors",
+        "quote": "The convergence guarantees and variational interpretations of these methods generally require additional assumptions on the denoiser (Combettes and Pesquet, 2020; Pesquet et al., 2021; Romano et al., 2017; Reehorst and Schniter, 2019)."
+      }
+    },
+    {
+      "work": "扩散/流匹配方法（DiffPIR、DDRM）",
+      "approach": "用预训练生成模型结合测量一致性进行逆问题求解。",
+      "limitation": "通常需要多步生成采样，计算成本高。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 14,
+        "section": "B.3. Diffusion and Flow Matching",
+        "quote": "Despite their flexibility, these approaches often require multiple generative sampling steps, resulting in substantial computational costs."
+      }
+    },
+    {
+      "work": "DEQ 模型（ELDER、i-DEQ）",
+      "approach": "以隐式不动点定义无限深度网络，i-DEQ 结合惯性变分框架与显式学习非凸正则。",
+      "limitation": "求解不动点方程代价高，且前向迭代收敛对任意学习算子无保证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.19705",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "However, computing the equilibrium requires solving a costly fixed- point equation (Bai et al., 2021a; Lin et al., 2026; Winston and Kolter, 2020), which can hinder the practical deployment of DEQ models in practical MRI reconstruction pipelines."
+      }
+    },
+    {
+      "work": "学习初始化（warm-start）方法",
+      "approach": "训练神经网络为手工优化算法或固定点算法提供初始化。",
+      "limitation": "此前工作未探索用预训练网络在训练与推理阶段同时初始化 DEQ 模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.1. Solving the Variational Problem with i-DEQ",
+        "quote": "However, to the best of our knowledge, using a pretrained network to initialize a DEQ model during both training and inference has not yet been explored."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "用冻结的预训练 RAM 网络输出作为 i-DEQ 的初始迭代 x0=x−1=xRAM，替代伴随初始化 A⊤y，惯性项初始为零。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2. Warm-Starting i-DEQ with RAM",
+        "quote": "We then initialize the equilibrium iterations as x0 = x−1 = xRAM, so that the initial inertial contribution vanishes."
+      }
+    },
+    {
+      "point": "保留 i-DEQ 的惯性梯度下降算子：惯性外推加数据保真与学习正则的梯度步，并带自适应重启机制。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1. Solving the Variational Problem with i-DEQ",
+        "quote": "It relies on an in- ertial gradient descent scheme (Renaud et al., 2026), which combines gradient step with momentum to accelerate convergence."
+      }
+    },
+    {
+      "point": "学习正则 gθ(x)=½‖x−Nθ(x)‖² 基于 GS-Denoiser/DRUNet，不约束凸性以保留表达力。",
+      "evidence": {
+        "page": 4,
+        "section": "2.1. Solving the Variational Problem with i-DEQ",
+        "quote": "To preserve sufficient expressive power, no constraints are imposed on Nθ to ensure the convexity of gθ."
+      }
+    },
+    {
+      "point": "训练通过不动点隐式微分与 Jacobian-Free Backpropagation 完成，热启动同时用于训练与推理，RAM 参数保持冻结。",
+      "evidence": {
+        "page": 18,
+        "section": "D.1. Training Strategy",
+        "quote": "This warm-start strategy is used during both training and inference."
+      }
+    },
+    {
+      "point": "收敛性沿用惯性优化理论：平均迭代的梯度范数以 O(n−4/7) 收敛，优于普通梯度下降的 O(n−1/2)。",
+      "evidence": {
+        "page": 17,
+        "section": "C.2. Convergence analysis of RAM-i-DEQ",
+        "quote": "This rate improves upon the O(n−1/2) rate of vanilla gradient descent."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "单线圈 ×8 重建 PSNR 达 28.50 dB（100 图）与 28.56 dB（500 图），为对比方法中最佳。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "3.1.1. Comparison with Other Approaches",
+        "quote": "RAM-i-DEQ achieves the best PSNR for both training sizes, reaching 28.50 dB with 100 images and 28.56 dB with 500 images."
+      }
+    },
+    {
+      "point": "达到平衡的推理速度约为 i-DEQ 的 3.2 倍、ELDER 的 10.5 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "3.1.1. Comparison with Other Approaches",
+        "quote": "When trained with 500 images, it is approximately 3.2 times faster than i-DEQ and 10.5 times faster than ELDER to reach equilibrium."
+      }
+    },
+    {
+      "point": "训练效率提升：每 epoch 迭代数从 100 降至 50，总训练时间从 37 小时降至 17 小时。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "Training efficiency and stability",
+        "quote": "In contrast, RAM-i-DEQ requires only 50 iterations per epoch, reducing the average epoch time to 2 minutes and the total training time to 17 hours."
+      }
+    },
+    {
+      "point": "跨加速因子与跨解剖域泛化更好，且保留显式变分目标的可解释性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "3.1.2. Stability Across Sampling Masks",
+        "quote": "RAM- i-DEQ also generalizes well to acceleration factors different from those used during training, exhibiting smaller PSNR drops than the unrolled network and RISP in most cases, while achieving the highest absolute PSNR."
+      }
+    },
+    {
+      "point": "多线圈 ×8 重建 PSNR/SSIM 达 34.37 dB/0.82，为对比方法中最高。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "3.2. Multi-coil MRI reconstruction",
+        "quote": "As reported in Table 2, RAM-i-DEQ achieves the best PSNR and SSIM (34.37 dB and 0.82), outperforming MoDL by 0.39 dB in PSNR."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "fastMRI 单线圈 ×8 重建，对比 TV、Wavelet、RAM、MoDL、VarNet、RISP、DiffPIR、DDRM、ELDER、i-DEQ。",
+      "result": "RAM-i-DEQ 取得最佳 PSNR（28.50/28.56 dB）与 SSIM（0.64），推理 24–26 s，显著优于其他 DEQ 方法。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 1",
+        "quote": "RAM-i-DEQ achieves the best overall performance while being 3–10 times faster than other DEQ methods."
+      }
+    },
+    {
+      "setting": "仅推理时用 RAM 初始化未热启动训练的 i-DEQ（100 图）。",
+      "result": "PSNR 提升 0.09 dB 至 28.37 dB，推理时间从 76 s 降至 23 s。",
+      "evidence": {
+        "page": 8,
+        "section": "Effect of the warm-start",
+        "quote": "This yields a PSNR/SSIM of 28.37 dB/0.63, corresponding to a 0.09 dB improvement over the original i-DEQ."
+      }
+    },
+    {
+      "setting": "在 ×4、×8、×12 加速因子间交叉测试，对比 MoDL、RISP、RAM、DDRM。",
+      "result": "RAM-i-DEQ 在所有测试加速因子下均保持前三 PSNR，跨因子 PSNR 下降小于展开网络与 RISP。",
+      "evidence": {
+        "page": 24,
+        "section": "F.3. Additional Results for section 3.1.2",
+        "quote": "Overall, these results show that RAM-i-DEQ maintains high reconstruction quality across acceleration factors, including when the testing factor differs from the training factor."
+      }
+    },
+    {
+      "setting": "从膝部迁移到脑部 MRI（×8），含直接迁移、微调与从头训练。",
+      "result": "直接迁移 34.30 dB，微调后 35.32 dB，接近从头训练 35.46 dB，均优于脑部训练的展开网络与 RISP。",
+      "evidence": {
+        "page": 9,
+        "section": "3.1.3. Stability Across Anatomical Domains",
+        "quote": "As detailed in Appendix F.4, direct transfer from knee MRI already achieves 34.30 dB PSNR and 0.91 SSIM."
+      }
+    },
+    {
+      "setting": "fastMRI 多线圈（20 线圈）×8 重建，对比 TV、Wavelet、RAM、RISP、DiffPIR、MoDL。",
+      "result": "PSNR 34.37 dB、SSIM 0.82 为最佳，推理 18 s，快于 RISP（36 s）与 DiffPIR（111 s）。",
+      "evidence": {
+        "page": 10,
+        "section": "Table 2",
+        "quote": "RAM-i-DEQ achieves the highest reconstruction quality."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "推理仍慢于端到端方法，需在速度与变分优化保证之间权衡。",
+      "evidence": {
+        "page": 10,
+        "section": "4. Conclusion and Limitations",
+        "quote": "Although its inference remains slower than that of E2E methods, it provides the additional benefit of an explicit varia- tional formulation."
+      }
+    },
+    {
+      "point": "理论收敛仅保证到临界点而非全局极小值，且理论速率与初始化无关。",
+      "evidence": {
+        "page": 17,
+        "section": "C.2. Convergence analysis of RAM-i-DEQ",
+        "quote": "In particular, when the objective is non-convex, multiple stationary points may exist, and the result guarantees convergence toward a stationary point rather than a unique global minimizer."
+      }
+    },
+    {
+      "point": "单线圈实验将图像相位固定为零，是面向幅度目标的建模简化。",
+      "evidence": {
+        "page": 12,
+        "section": "A.2. Single-Coil MRI",
+        "quote": "We therefore use a real-valued representation of the image, effectively fixing its phase to zero."
+      }
+    },
+    {
+      "point": "尚未扩展到大规模 3D MRI，留作未来工作。",
+      "evidence": {
+        "page": 10,
+        "section": "4. Conclusion and Limitations",
+        "quote": "Future work will investigate the extension of RAM-i-DEQ to large-scale 3D MRI, opening the way to its application to volumetric reconstruction."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 2D 单线圈与多线圈 fastMRI 膝/脑数据，未验证 3D 体积重建或其它解剖部位。",
+    "Wiki 推断：多线圈设置下 SSIM 相对 MoDL 的优势未达统计显著（Holm 校正后 p≥0.05）。",
+    "Wiki 推断：方法依赖预训练 RAM 权重，其可用性与质量可能影响热启动效果。"
+  ],
+  "concepts": [
+    "Deep Equilibrium Model",
+    "Inertial Gradient Descent",
+    "Warm-Start Initialization",
+    "Physics-Informed Reconstruction",
+    "Accelerated MRI",
+    "Variational Regularization"
+  ],
+  "research_questions": [
+    "用预训练 RAM 网络热启动 i-DEQ 能否在训练与推理阶段同时加速不动点求解？",
+    "热启动是否能在非凸变分目标下改善重建质量与跨域泛化？",
+    "RAM-i-DEQ 相对端到端、展开、PnP、扩散与其它 DEQ 方法的重建质量与计算效率如何？"
+  ],
+  "study_questions": [
+    "为什么 i-DEQ 的不动点求解计算代价高，热启动如何减少所需迭代次数？",
+    "RAM 的物理启发架构如何为变分优化提供更有利的初始点？",
+    "在非凸目标下，初始化如何影响收敛到的驻点与最终重建质量？"
+  ],
+  "audit_notes": [
+    "未发现需要删除或改写的事实性内容；作者单位映射与原文第 1 页一致，所有 evidence 均可在原文对应页码与章节找到。",
+    "保留 wiki_limitations 中的推断性表述，并已标注为 Wiki 推断。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,296 @@
+{
+  "institutions": [
+    "Global College, Shanghai Jiao Tong University, Shanghai, 200240, China",
+    "State Key Laboratory of High Temperature Gas Dynamics, Institute of Mechanics, Chinese Academy of Sciences, Beijing, 100190, China",
+    "Key Laboratory for Power Machinery and Engineering, Ministry of Education, Shanghai Jiao Tong University, Shanghai, 200240, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Kaiwen Li",
+      "institutions": [
+        "Global College, Shanghai Jiao Tong University, Shanghai, 200240, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dezhi Zhou",
+      "institutions": [
+        "Global College, Shanghai Jiao Tong University, Shanghai, 200240, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kun Wu",
+      "institutions": [
+        "State Key Laboratory of High Temperature Gas Dynamics, Institute of Mechanics, Chinese Academy of Sciences, Beijing, 100190, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xingcai Lu",
+      "institutions": [
+        "Key Laboratory for Power Machinery and Engineering, Ministry of Education, Shanghai Jiao Tong University, Shanghai, 200240, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "PSTO 用仅由无反应对流–扩散数据训练的共享 PDE 结构输运算子，配合有限次松弛不动点迭代近似隐式更新，在三个多尺度 CDR 基准上把 100 步耦合预测的平均相对 L2 误差较最强神经基线降低至少 50%。",
+  "research_problem": {
+    "text": "多尺度对流–扩散–反应（CDR）系统把空间输运与局部刚性反应耦合，数值模拟代价高；常规神经代理需要昂贵的耦合 CDR 训练数据，且参数量随输运变量数增长，难以扩展到高维系统，同时在刚性动力学与陡梯度下自回归滚动易累积误差。",
+    "evidence": {
+      "page": 3,
+      "section": "Abstract",
+      "quote": "Conventional neural surrogates require costly coupled CDR training data, and their parameter counts scale with the number of transported variables, limiting scalability to high-dimensional CDR systems."
+    }
+  },
+  "related_work": [
+    {
+      "work": "FNO 及其变体（F-FNO、IS-FNO、U-FNO、MscaleFNO）",
+      "approach": "以学习到的傅里叶核捕捉非局部空间相互作用，并通过表示改进、可逆性、局部卷积分支或输入重缩放等扩展提升特定任务表现。",
+      "limitation": "缺乏显式物理知识，使长自回归滚动在刚性动力学和陡梯度下易发生误差累积。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "1. Introduction",
+        "quote": "Despite these advances, neural operators applied to multiscale CDR systems still face a major limitation: the lack of explicit physical knowledge makes long autoregressive rollouts prone to error accumulation under stiﬀkinetics and sharp gradients."
+      }
+    },
+    {
+      "work": "物理信息/物理嵌入学习（PINN、PDE-Net、DOSNet、COMPOL、耦合 FNO 变体等）",
+      "approach": "用控制方程指导训练或在架构中嵌入物理原理，并在耦合 PDE 中聚合过程特定潜特征或引入场间傅里叶空间交互。",
+      "limitation": "对具有耦合、多尺度动力学的高维 CDR 系统，准确建模与有效优化仍然困难。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "1. Introduction",
+        "quote": "Nevertheless, accurate modeling and eﬀective optimization remain challenging for high- dimensional CDR systems with coupled, multiscale dynamics."
+      }
+    },
+    {
+      "work": "算子分裂与反应加速（神经反应代理、GPU 刚性 ODE 积分）",
+      "approach": "把耦合问题分解为输运与反应子问题分别求解再组合，此前主要加速计算占主导的局部反应过程。",
+      "limitation": "反应成本下降后输运占比上升，而 GPU 输运求解器对访存模式、负载不均和通信开销敏感；如何低成本训练兼具物理可解释性的输运代理仍基本未被探索。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "1. Introduction",
+        "quote": "This approach has considerable potential for highly eﬃcient surrogate modeling, but strategies for training transport surrogates at low computational cost while retaining high physical interpretability remain largely unexplored."
+      }
+    },
+    {
+      "work": "隐式神经代理（Im-PiNDiff、IFNO）",
+      "approach": "用神经隐式方程推进时空状态，或把共享傅里叶层解释为不动点迭代。",
+      "limitation": "需要迭代求解器与收敛控制，或涉及大量参数与训练数据，每步获得收敛解的计算负担大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "1. Introduction",
+        "quote": "Consequently, these frameworks may incur a substantial computational burden and require large models and extensive training data to obtain converged solutions at each time step."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "把 CDR 方程写成输运算子与局部反应算子之和，用 Lie–Trotter 或 Strang 算子分裂在推理时耦合两个独立训练的模型；输运代理仅用无反应对流–扩散轨迹训练。",
+      "evidence": {
+        "page": 5,
+        "section": "2.1 Governing equations of multiscale CDR systems",
+        "quote": "In this work, PSTO learns transport dynamics from reaction-free CD trajectories, without requiring coupled CDR data to train the transport surrogate, as described in Section 2.2."
+      }
+    },
+    {
+      "point": "所有输运变量共享同一提升映射 P、输运块和投影映射 Q，变量特异性仅由输入状态、变量间耦合、边界条件以及速度、密度、输运系数等条件场决定，因此可训练输运参数量与输运变量数无关。",
+      "evidence": {
+        "page": 6,
+        "section": "2.2 Network architecture",
+        "quote": "(5), PSTO is designed as a uniﬁed transport framework, with all network components shared across variables and variable-speciﬁc behavior determined solely by the input states, coupling between variables and boundary conditions."
+      }
+    },
+    {
+      "point": "输运块由平流分支与扩散分支组成：平流分支用潜特征离散方向梯度乘以速度分量，扩散分支在加权通量散度中引入密度与变量特异性输运系数；分支结合谱卷积与局部卷积。",
+      "evidence": {
+        "page": 6,
+        "section": "2.2 Network architecture",
+        "quote": "In the diﬀusion branch approximating 𝐷(𝑞, 𝑎, 𝜌), density and transport coeﬃcients are incorporated into the weighted ﬂux-divergence operation."
+      }
+    },
+    {
+      "point": "在潜空间对隐式残差 Fθ 做 L 次松弛不动点迭代 z_{l+1}=z_l−ωFθ(z_l)，松弛因子 ω=½sigmoid(η) 为可训练标量，以有限次迭代近似隐式输运更新而不增加可训练参数。",
+      "evidence": {
+        "page": 6,
+        "section": "2.2 Network architecture",
+        "quote": "(8) The relaxation factor is parameterized as 𝜔= 1 2 sigmoid(𝜂), where 𝜂is a trainable scalar."
+      }
+    },
+    {
+      "point": "局部系数模型与反应模型为独立 MLP，用低维、无空间耦合的样本（零维求解器生成）预训练，并在 PSTO 训练与耦合推理期间保持参数固定。",
+      "evidence": {
+        "page": 8,
+        "section": "2.4 Local coefficient and reaction models",
+        "quote": "Once the two local models have been pretrained, their parameters remain ﬁxed during PSTO training and coupled inference."
+      }
+    },
+    {
+      "point": "输运训练目标由相对 L2 数据损失、梯度加权 ROI 损失、两级 Haar 小波损失、物种非负与单位和质量约束，以及自适应加权的 PDE 残差（含连续性残差）组成。",
+      "evidence": {
+        "page": 10,
+        "section": "3.3 Training objective for the transport surrogates",
+        "quote": "Training objective for the transport surrogates The transport objective combines data losses, species constraints, and PDE residuals to balance prediction accuracy and physical consistency."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "仅用无反应对流–扩散数据即可训练输运算子，无需昂贵的耦合 CDR 训练轨迹，并可在推理时与现有数值反应求解器无缝集成。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Highlights",
+        "quote": "Highlights PSTO: A PDE-structured transport operator with shared implicit updates for multiscale convection-diﬀusion-reaction systems Kaiwen Li, Dezhi Zhou, Kun Wu, Xingcai Lu • By learning transport dynamics from reaction-free data alone, PSTO removes the requirement for expensive coupled CDR training trajectories, enabling seamless integration with existing numerical reaction solvers at inference."
+      }
+    },
+    {
+      "point": "共享输运块使可训练输运参数量不随输运变量数增长，便于扩展到高维 CDR 系统。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 7,
+        "section": "2.2 Network architecture",
+        "quote": "• The number of trainable transport parameters is independent of the number of transported variables."
+      }
+    },
+    {
+      "point": "松弛不动点迭代在不增加可训练参数的前提下提升预测精度与稳定性；在 Robertson 验证对上，迭代次数从 1 增至 4 使单步中位相对误差降低 5.8 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 17,
+        "section": "4.4.1 Fixed-point residual decay and prediction accuracy",
+        "quote": "Increasing the iteration count from one to four reduces the median one-step relative error averaged over variables from 0.0141% to 0.00245%, a 5.8-fold reduction, while Li et al.: Preprint submitted to Elsevier Page 15 of 32"
+      }
+    },
+    {
+      "point": "在三个基准上 100 步耦合预测的平均变量相对 L2 误差均比各自最强神经基线低至少 50%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 22,
+        "section": "5. Conclusion",
+        "quote": "Across the canonical CDR, Robertson counterﬂow, and hydrogen planar jet ﬂame cases, PSTO reduces the mean variable-wise relative 𝐿2 error after 100 coupled steps by at least 50% compared with the best-performing neural baseline in each case."
+      }
+    },
+    {
+      "point": "时间步增大十倍时 PSTO 平均端点误差几乎不变（23.3%→23.4%），而基线升至 57.2–74.7%，并可在更大时间步下同时获得更低误差与更短推理时间。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 20,
+        "section": "4.4.4 Time-step sensitivity and prediction stability",
+        "quote": "PSTO’s mean endpoint error remains nearly unchanged, increasing from 23.3% to 23.4%, whereas the baseline errors increase to 57.2–74.7%."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "二维规范 CDR 系统（u、v、φ，双稳态多项式源项，100×100 网格，Δt=2.5×10⁻⁴ s），基线为 FNO、U-Net、U-FNO，均用相同无反应 CD 数据训练。",
+      "result": "100 步后 PSTO 平均相对误差 0.893%，最强基线 U-Net 为 2.03%，降低约 56.1%；但早期步（1–20 步）U-Net 误差更低。",
+      "evidence": {
+        "page": 12,
+        "section": "4.1 Two-dimensional canonical CDR system",
+        "quote": "At step 100, PSTO reaches a mean relative error of 0.893%, compared with 2.03% for the best-performing baseline U-Net, corresponding to a reduction of approximately 56.1%."
+      }
+    },
+    {
+      "setting": "二维 Robertson 逆流（刚性反应动力学，200×100 网格，Δt=10⁻⁴ s，四个物种），所有模型耦合同一自适应 SDIRK2 反应求解器，Strang 分裂。",
+      "result": "PSTO 在每个报告步误差最低，100 步端点误差 1.50%，较最强基线 U-Net（10.6%）降低约 85.8%；训练与评估状态间存在明显分布偏移（跨域 MMD 0.709）。",
+      "evidence": {
+        "page": 15,
+        "section": "4.2 Two-dimensional Robertson counterﬂow",
+        "quote": "PSTO thus reduces the endpoint error by approximately 85.8% relative to U-Net."
+      }
+    },
+    {
+      "setting": "二维氢平面射流火焰（12 个预测场，500×300 网格，Δt=10⁻⁶ s，空间变化输运系数，学习型局部反应模型），Lie–Trotter 分裂。",
+      "result": "100 步后 PSTO 平均误差 23.3%，基线 48.5–51.4%，较最强基线 U-FNO 降低约 51.9%；温度与水质量分数误差分别降低 72.1% 与 72.5%。",
+      "evidence": {
+        "page": 16,
+        "section": "4.3 Two-dimensional non-premixed planar jet ﬂame",
+        "quote": "After 100 steps, its mean error across the twelve variables is 23.3%, compared with 48.5–51.4% for the baselines."
+      }
+    },
+    {
+      "setting": "推理时间与精度权衡：平面射流火焰 100 步（Δt=10⁻⁶ s）在单张 RTX 4090 上计时，并与 128 CPU MPI 进程的 OpenFOAM 对比。",
+      "result": "PSTO 需 6.94 s，神经基线 1.74–2.08 s，OpenFOAM 105.42 s；PSTO 相对 OpenFOAM 约 15 倍加速，但相对 U-FNO 端点误差降低 51.9% 的同时推理墙钟时间约为其 3.3 倍。",
+      "evidence": {
+        "page": 19,
+        "section": "4.4.3 Inference time and prediction accuracy",
+        "quote": "9(a), PSTO requires 6.94 s, compared with 1.74–2.08 s for the neural baselines."
+      }
+    },
+    {
+      "setting": "时间步敏感性：平面射流火焰 Δt 从 10⁻⁶ 增至 10⁻⁵ s，所有模型按更大时间间隔重新训练，10 步对应相同物理时长 10⁻⁴ s。",
+      "result": "PSTO 端点误差 23.4%，基线 57.2–74.7%；PSTO 耦合推理时间从 6.94 s 降至 0.709 s（约 9.8 倍），相对 OpenFOAM 约 149 倍加速。",
+      "evidence": {
+        "page": 20,
+        "section": "4.4.4 Time-step sensitivity and prediction stability",
+        "quote": "10(a) show that increasing the time step reduces PSTO’s coupled inference wall time from 6.94 to 0.709 s."
+      }
+    },
+    {
+      "setting": "误差分解与自回归传播分析：平面射流火焰另一条 100 步轨迹，分解单步误差为输运、反应、分裂三项，并测量局部输运敏感度与递归误差界。",
+      "result": "PSTO 输运贡献 1.28×10⁻³（基线 1.96–2.76×10⁻³），实测单步误差 9.28×10⁻⁴（基线 1.83–2.69×10⁻³）；局部输运敏感度均值 0.9989；最终相对误差 4.26×10⁻²，较基线低约 74–81%。",
+      "evidence": {
+        "page": 19,
+        "section": "4.4.2 Error decomposition, local transport sensitivity, and autoregressive propagation",
+        "quote": "PSTO has the smallest relative transport contribution of 1.28 × 10−3, compared with (1.96–2.76) × 10−3 for the baselines."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "平面射流火焰中五个次要物种与横向速度的相对误差仍然较大，因为其参考量级小、对绝对误差敏感，抬高了 12 个变量的平均相对误差。",
+      "evidence": {
+        "page": 16,
+        "section": "4.3 Two-dimensional non-premixed planar jet ﬂame",
+        "quote": "Nevertheless, the relative errors in the ﬁve minor species and the transverse velocity remain comparatively large, as their small reference magnitudes increase sensitivity to absolute prediction errors."
+      }
+    },
+    {
+      "point": "未来工作需把评估扩展到更长预测时域与更广工况，并研究三维 CDR 系统中的压力耦合。",
+      "evidence": {
+        "page": 22,
+        "section": "5. Conclusion",
+        "quote": "Future work will extend the evaluation to longer prediction horizons and broader operating conditions, and investigate pressure coupling in three-dimensional CDR systems."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有实验均为二维算例（规范 CDR、Robertson 逆流、平面射流火焰），三维与压力耦合场景尚未验证。",
+    "Wiki 推断：PSTO 每步需多次潜空间迭代，在相同时间步下推理墙钟时间约为神经基线的 3.3 倍，其效率优势依赖使用更大时间步。",
+    "Wiki 推断：输运代理仅在无反应 CD 数据上训练，其泛化性依赖反应态与无反应态分布偏移下的表现，论文仅在 Robertson 算例中量化了该偏移。"
+  ],
+  "concepts": [
+    "PDE-Structured Transport Operator",
+    "relaxed fixed-point iteration",
+    "operator splitting",
+    "neural operator",
+    "convection-diffusion-reaction systems",
+    "shared transport block"
+  ],
+  "research_questions": [
+    "能否仅用无反应对流–扩散数据训练输运代理，并在推理时与独立反应求解器耦合以准确预测完整 CDR 系统？",
+    "共享输运块与有限次松弛不动点迭代能否在不增加可训练参数的前提下提升多步自回归预测的精度与稳定性？",
+    "PSTO 的精度优势能否抵消其每步多次迭代的额外计算成本，并在更大时间步下保持稳定？"
+  ],
+  "study_questions": [
+    "PSTO 的输运块如何把速度、密度和变量特异性输运系数作为条件场嵌入平流与扩散分支？",
+    "松弛不动点迭代 z_{l+1}=z_l−ωFθ(z_l) 与显式/隐式欧拉在扩散模态放大因子上有何区别，为什么有限次迭代能带来隐式式稳定性？",
+    "命题 1 与命题 2 分别把哪些误差项（迭代残差、隐式残差、重构误差、单步误差、耦合 Lipschitz 常数）与多步滚动误差联系起来？"
+  ],
+  "audit_notes": [
+    "经核对，作者单位映射与原文第 3 页一致，无需修正。",
+    "经核对，卡片中的事实性内容（方法、实验数值、优势、局限）均可在原文中找到对应证据，未发现无法由原文支持的事实。",
+    "未增加原文外的信息。"
+  ],
+  "audit_issues": []
+}

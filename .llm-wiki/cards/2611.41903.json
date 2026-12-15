@@ -1,0 +1,284 @@
+{
+  "institutions": [
+    "University of Wisconsin–Madison",
+    "Shanghai Jiao Tong University",
+    "Jilin University",
+    "Zhejiang University",
+    "Wuhan University",
+    "AIR, Tsinghua University",
+    "PrimalVerse"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Shu Han",
+      "institutions": [
+        "University of Wisconsin–Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bohan Li",
+      "institutions": [
+        "Shanghai Jiao Tong University",
+        "PrimalVerse"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shuaiwei Wang",
+      "institutions": [
+        "Jilin University",
+        "PrimalVerse"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Gen Li",
+      "institutions": [
+        "Zhejiang University",
+        "PrimalVerse"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hangyu Li",
+      "institutions": [
+        "University of Wisconsin–Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yu Dong",
+      "institutions": [
+        "University of Wisconsin–Madison"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ji Wu",
+      "institutions": [
+        "Wuhan University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Zhao",
+      "institutions": [
+        "AIR, Tsinghua University",
+        "PrimalVerse"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiaopeng Li",
+      "institutions": [
+        "University of Wisconsin–Madison"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopCA 用循环共享核心的双流扩散 Transformer 联合生成 RGB 视频与点图，并以渲染对齐的相机-动作条件实现参数高效、可调推理深度的具身 4D 世界建模。",
+  "research_problem": {
+    "text": "具身 4D 世界模型需同时预测未来外观与 3D 几何，但联合外观-几何生成随深度增加参数与延迟，且相机参数与机器人动作是异构模态、缺乏统一对齐，导致机器人部署成本高、泛化控制困难。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "First, joint appearance-geometry generation increases both parame- ters and latency with depth, making deployment on robots costly."
+    }
+  },
+  "related_work": [
+    {
+      "work": "联合 4D 生成/重建方法（如 One4D、DualCamCtrl 等）",
+      "approach": "在视频扩散 Transformer 上做统一 4D 生成与重建，部分方法用模态专属 LoRA 适配器与轻量链接耦合 RGB-点图。",
+      "limitation": "联合外观-几何预测通常复制骨干或增加独立分支，随骨干增长而膨胀参数与延迟。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1. Introduction",
+        "quote": "Joint appearance-geometry prediction typically duplicates the backbone or adds a separate branch [13, 100], inflating parameters and latency as the underlying backbones keep growing."
+      }
+    },
+    {
+      "work": "Looped Transformers / Looped-DiT",
+      "approach": "通过跨深度共享块提升参数效率，Looped-DiT 结合循环块、中间监督与自调制注意力。",
+      "limitation": "尚未扩展到耦合 RGB-点图视频生成，也未在每次逻辑深度保持相机-动作条件。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Building on these looped generators, LoopCA extends looped computation to coupled RGB-pointmap video generation, with separate modality states, geometry adapters, and camera-action con- ditioning at each logical depth."
+      }
+    },
+    {
+      "work": "相机控制方法（MotionCtrl、CameraCtrl、CamI2V 等）",
+      "approach": "用位姿、Plücker 射线或极线注意力提供显式视角引导。",
+      "limitation": "仅位姿会遗漏内参与镜头相关的观测几何；动作渲染方法多依赖相机投影掩码、运动学场或骨架，未在针孔与鱼眼间统一对齐。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Camera- controlled video generation provides explicit viewpoint guidance, but pose alone leaves intrinsics and lens- dependent observation geometry unspecified."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "双流耦合 4D 生成：RGB 与点图共享冻结 VAE 与 DiT 骨干块，各自保留 16 通道潜状态、patch 嵌入与速度头，几何残差适配器特化共享块。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Dual-Stream Backbone",
+        "quote": "The two modalities form two separate 16-channel latent streams that share the backbone blocks but keep their own patch embeddings and velocity heads; geometry residual adapters specialize the shared blocks for geometry, reusing the pretrained latent in- terface without a separately trained geometry codec."
+      }
+    },
+    {
+      "point": "跨模态耦合：在逻辑层 l 用学习侧向 ϕl 将 RGB 隐状态经 stop-gradient 注入点图隐状态，几何借用视觉上下文而 RGB 不受几何梯度干扰。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Dual-Stream Backbone",
+        "quote": "At logical layer l, a learned lat- eral ϕl transfers visual context from the RGB hidden state Hl,rgb to the pointmap hidden state Hl,pm: ¯dt(u) = ¯Rtdcam t (u), Hl,pm ←Hl,pm + ϕl(sg(Hl,rgb)) , (7) \u0000 \u0001 ."
+      }
+    },
+    {
+      "point": "渲染对齐相机-动作控制：由任意相机参数导出逐像素 Plücker 射线场，并将机器人轨迹经正运动学与相机投影渲染为同像素网格的 RAAF。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Rendering-Aligned Camera-Action Control",
+        "quote": "We therefore render the camera rays and the action fields under the same target cam- era onto the same pixel grid, keeping the two conditions aligned as the camera changes."
+      }
+    },
+    {
+      "point": "循环多出口计算：骨干拆为固定 pre、共享 core 与 post，core 重复 L 次，每次使用逻辑深度专属条件模块，每个出口直接监督。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4. Looped Computation and Conditioning",
+        "quote": "The pretrained backbone is split into a fixed pre stack Fpre, a shared core Fshared, and a post stack Fpost."
+      }
+    },
+    {
+      "point": "联合训练：两模态共享扩散时间做潜空间流匹配，点图损失带有效性掩码，多出口损失对浅层出口加权平均并保持最深出口全权重。",
+      "evidence": {
+        "page": 5,
+        "section": "3.5. Joint Training",
+        "quote": "Averaging the shallow losses while keeping full weight on the deepest exit makes the deep- est exit the primary objective and trains the lower-budget predictions."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相对同算力非循环基线参数减少 35.7%，PSNR 持平（27.91 dB）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Benchmark Comparison",
+        "quote": "Ablation Studies fewer parameters and reaches the same PSNR."
+      }
+    },
+    {
+      "point": "两循环推理相对四循环降低 25.7% 延迟、27.5% TFLOPs，仅损失 0.15 dB PSNR。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Benchmark Comparison",
+        "quote": "Two-loop in- ference cuts TFLOPs by 27.5% and time by 25.7% versus four loops with only a 0.15 dB PSNR drop."
+      }
+    },
+    {
+      "point": "RGB 预测 PSNR 27.91 dB，较 BWM 高 0.71 dB；几何点误差 3.67 cm，较 PPMem 低 46.0%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Benchmark Comparison",
+        "quote": "Table 2 reports geometry results, where LoopCA reaches 3.67 cm point error and 90.1% δp, 46.0% lower and 8.8 percentage points higher than PPMem."
+      }
+    },
+    {
+      "point": "用 LoopCA 生成视角增强下游策略，在 ±10° 头相机偏移下操作成功率提升 61.8 个百分点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.5. Downstream Policy Learning",
+        "quote": "Under ±10◦head- camera shifts, generated-view augmentation raises mean success from 18.8% to 80.6%, a gain of 61.8 percentage points over original-only training."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "相机多样的 RoboTwin 基准（2,418 集、50 任务、针孔与鱼眼相机），与相机控制、动作条件与几何预测基线在同一测试集比较。",
+      "result": "RGB 达 27.91 dB PSNR、0.930 SSIM；动作控制 EEFErr 7.59 px、TrajAcc 0.3745；相机控制旋转误差 2.17°、平移误差 1.45 cm。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Benchmark Comparison",
+        "quote": "As shown in Table 1, LoopCA reaches 27.91 dB PSNR and 0.930 SSIM, 0.71 dB and 1.3% higher than BWM, and reduces LPIPS by 14.7% versus BWM and FVD by 13.1% versus DW05."
+      }
+    },
+    {
+      "setting": "循环次数扫描 L=1…20。",
+      "result": "L=4 最佳（27.91 dB、3.67 cm），L=2 为 27.76 dB、3.79 cm，超过 L=4 后质量下降。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. Ablation Studies",
+        "quote": "Table 6 sweeps the loop count, where four loops give the best result, and reducing inference from 7"
+      }
+    },
+    {
+      "setting": "架构与训练消融：非循环 15 块、去 RAAF、仅最终出口监督、去侧向连接。",
+      "result": "去 RAAF 降 5.79 dB；仅最终出口 L=2 仅 21.52 dB；去侧向连接使几何误差升至 102.45 cm。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4. Ablation Studies",
+        "quote": "Omitting RAAF lowers PSNR by 5.79 dB and raises AbsErr from 3.67 to 5.78 cm, showing the model re- lies on the rendered action fields."
+      }
+    },
+    {
+      "setting": "下游 π0.5 策略 LoRA 微调，四个操作任务，比较原始数据、GT 视角与 LoopCA 生成视角增强。",
+      "result": "±10° 偏移下 LoopCA 增强平均成功率 80.6%，原始仅 18.8%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5. Downstream Policy Learning",
+        "quote": "Under ±10◦head- camera shifts, generated-view augmentation raises mean success from 18.8% to 80.6%, a gain of 61.8 percentage points over original-only training."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "未来工作可将渲染对齐相机-动作控制迁移到其他世界模型骨干，并探索循环计算用于历史帧与额外传感器。",
+      "evidence": {
+        "page": 8,
+        "section": "5. Conclusion",
+        "quote": "Future work could apply the rendering-aligned camera-action control to other world-model backbones and explore the use of looped computation for historical frames and additional sensors."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 RoboTwin 仿真基准（50 任务、240×320 分辨率）上验证，未报告真实机器人或真实相机数据上的泛化。",
+    "Wiki 推断：循环次数超过 4 后质量明显下降，说明可调推理深度存在有效上限，并非任意深度都可用。",
+    "Wiki 推断：点图仅描述可见表面，不假设完整覆盖或持久点身份，因此不适用于需要完整场景几何的任务。"
+  ],
+  "concepts": [
+    "Looped Diffusion Transformer",
+    "Dual-Stream 4D World Modeling",
+    "Plücker Ray Field",
+    "Rendering-Aligned Action Field (RAAF)",
+    "Multi-Exit Supervision",
+    "Stop-Gradient Lateral"
+  ],
+  "research_questions": [
+    "如何在联合 RGB-点图 4D 生成中通过循环共享块降低参数与延迟，同时保持可调推理深度？",
+    "如何将异构的相机参数与机器人动作统一对齐到同一像素网格以实现泛化控制？",
+    "循环多出口监督能否让浅层出口在低延迟下保持接近深层出口的质量？"
+  ],
+  "study_questions": [
+    "LoopCA 的双流骨干如何共享块又保持模态专属状态？",
+    "Plücker 射线场与 RAAF 为什么能在针孔与鱼眼相机间保持几何对齐？",
+    "多出口监督与仅最终出口监督在浅层推理质量上为何差异显著？"
+  ],
+  "audit_notes": [
+    "experiments[1].evidence 的 quote 在 page 8 未逐字出现（原文为“four loops give the best result, and reducing inference from four to two cuts latency by 25.7%...”），已改为原文可核验短句“four loops give the best result”。",
+    "作者单位映射经核对与 page 1 脚注一致（Shu Han/Hangyu Li/Yu Dong/Xiaopeng Li→1；Bohan Li→2,7；Shuaiwei Wang→3,7；Gen Li→4,7；Ji Wu→5；Hao Zhao→6,7），无需改动。",
+    "其余事实性内容（方法、优势、实验数值、局限）均可在原文对应页找到支持，未作增删。"
+  ],
+  "audit_issues": []
+}

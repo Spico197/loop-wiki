@@ -1,0 +1,285 @@
+{
+  "institutions": [
+    "Facebook AI Research",
+    "LORIA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Angela Fan",
+      "institutions": [
+        "Facebook AI Research",
+        "LORIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Thibaut Lavril",
+      "institutions": [
+        "Facebook AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Edouard Grave",
+      "institutions": [
+        "Facebook AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Armand Joulin",
+      "institutions": [
+        "Facebook AI Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sainbayar Sukhbaatar",
+      "institutions": [
+        "Facebook AI Research"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 Feedback Transformer，将每一时间步所有层的隐状态合并为单一记忆供所有层在后续时间步注意，使高层表示反馈回同一堆栈底部，从而在状态跟踪任务上解决 Transformer 的失败并让更小更浅的模型取得更强性能。",
+  "research_problem": {
+    "text": "Transformer 作为自回归模型存在两个主要局限：当前层的表示只能访问更低层的历史表示，无法利用已经计算出的高层抽象表示；且缺乏递归计算，对内部状态的变换次数受模型深度限制，难以维护需要频繁更新的信念状态。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "The representation at a given layer can only access representations from lower layers, rather than the higher level representations already available."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Universal Transformer (Dehghani et al., 2018)",
+      "approach": "在 Transformer 各层之间共享参数，使模型在深度方向形成循环网络。",
+      "limitation": "本文指出这类先前工作没有改变 Transformer 内部的计算路径，因而未缩小训练与推理之间的差异。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 RELATED WORK",
+        "quote": "As opposed to our work, these prior investigations do not change the computational path in a Transformer to reduce the discrepancy between the training and inference time."
+      }
+    },
+    {
+      "work": "Single Headed Attention RNN (Merity, 2019)",
+      "approach": "在 LSTM 单元过去输出之上再加一个自注意力层。",
+      "limitation": "本文指出该方法将循环机制与自注意力机制解耦，而 LSTM 层仍存在与隐藏层维度对应的内在瓶颈。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 RELATED WORK",
+        "quote": "However, this approach keeps the recurrent and the self-attention mechanisms decoupled, as opposed to ours which makes the attention mechanism recurrent."
+      }
+    },
+    {
+      "work": "RNN / LSTM 等循环架构",
+      "approach": "通过内部状态在时间上累积计算，可对状态进行无界时间的更新。",
+      "limitation": "本文指出其内部状态容量受隐藏状态维度限制，变量增多时性能下降。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "On the other hand, while RNNs can maintain an internal state for an unbounded time while accumulating more computations upon it, the size of this internal state is limited by the dimension of the hidden state."
+      }
+    },
+    {
+      "work": "Transformer-XL (Dai et al., 2019)",
+      "approach": "通过隐藏表示缓存与相对位置嵌入处理无界长度序列。",
+      "limitation": "本文将其作为长上下文语言建模基线，指出同等规模的标准 Transformer 性能更差，而 Feedback 可用约一半参数匹配其性能。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "4.3.3 COMPARISON TO OTHER TRANSFORMER ARCHITECTURES",
+        "quote": "We train a small Feedback model, about half the size of Transformer-XL, and ﬁnd that it can match the performance of Transformer-XL, as shown in Table 3."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将每一时间步所有层的表示按可学习标量权重经 softmax 加权求和，合并为单一记忆向量 m_t。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 FEEDBACK TRANSFORMER",
+        "quote": ", mt−1}), where memory vectors mt are computed by summing the representations of all layers at time step t: L X Softmax(wl)xl mt = t, (1) l=0 where wl are learnable scalar parameters."
+      }
+    },
+    {
+      "point": "所有层的注意力上下文由本层历史表示改为过去时间步的记忆向量，使任意层都能访问过去任意层的表示。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 FEEDBACK TRANSFORMER",
+        "quote": "More precisely, we replace the context inputs to attention modules with memory vectors that are computed over the past, i.e., zl t = Attn(xl t, {mt−τ, ."
+      }
+    },
+    {
+      "point": "在所有层之间共享 key 与 value 投影，减少计算与存储，使单 token 记忆需求从 O(L×T) 降为 O(T)。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 FEEDBACK TRANSFORMER",
+        "quote": "To be more precise, the memory requirement for processing a single token is reduced from O(L × T) to O(T), where L is the number of layers and T is the context size."
+      }
+    },
+    {
+      "point": "除可学习标量权重外不引入其他新参数，其余结构与标准 Transformer 相同。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 FEEDBACK TRANSFORMER",
+        "quote": "Note these scalars are the only new parameters introduced by our change, with all else the same as the standard Transformer."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 Copy、Reverse、Counting、Random Walk、Algorithmic 等玩具任务上显著优于标准 Transformer，例如 Random Walk 达 100% 而 Transformer 为 68%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "0.8 Copy Char 59.1 76.2 Seq 6.2 23.6 0.7 Success rate Reverse Char 50.2 74.8 Seq 5.9 29.2 0.6 Transformer Feedback Transformer 0.5 Counting Len 50 99.6 99.7 Len 1K 82.4 95.3 Random Walk 68 100 20 40 60 80 100 Memory size Algorithmic 3 vars 33.7 99.1 5 vars 37.5 92.6 Figure 3: Results on the Corridor task."
+      }
+    },
+    {
+      "point": "在 WMT14 En-De 上，1 层解码器 Feedback 达 28.3 BLEU，而 1 层 Transformer 仅 27.3；12 层编码器加 2 层解码器达 29.0 BLEU。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2.1 STRONG PERFORMANCE WITH SMALL, SHALLOW MODELS",
+        "quote": "While the 1-layer Transformer model can only reach 27.3, the Feedback Transformer has 28.3 BLEU."
+      }
+    },
+    {
+      "point": "在 WikiText-103 上以 126M 参数达到 18.3 困惑度，匹配 257M 参数的 Transformer-XL，而同等规模标准 Transformer 为 19.9。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "Table 3",
+        "quote": "Model Params Test Model Params Test Best Existing (Roy et al., 2020) — 15.8 Trans-XL (Dai et al., 2019) 257M 18.3 Best Existing (Rae et al., 2020) 277M 0.97 Trans-XL (Dai et al., 2019) 277M 0.99 Feedback Transformer 77M 0.96 Our Transformer 140M 19.9 Feedback Transformer 126M 18.3 Table 4: Results on Enwiki8."
+      }
+    },
+    {
+      "point": "在 Enwiki8 上以约 Transformer-XL 三分之一大小的 12 层模型达到 0.96 bit-per-byte 的新 SOTA。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3.3 COMPARISON TO OTHER TRANSFORMER ARCHITECTURES",
+        "quote": "As shown in Table 4, the Feedback Transformer model achieves a new SOTA performance of 0.96 bit-per-byte despite its small size."
+      }
+    },
+    {
+      "point": "共享 key-value 投影使语言建模推理速度提升近 3 倍，整体模型内存占用约小 2 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3.4 TRAINING AND INFERENCE SPEED",
+        "quote": "In language modeling, for example, sharing key-value provides almost 3X inference speed improvement."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "玩具任务：Copy、Reverse（训练长度 40、测试长度 400）、Counting（长度 50 与 1K）、Random Walk、Algorithmic（3 与 5 变量）。",
+      "result": "Feedback Transformer 在各项上均大幅优于标准 Transformer，如 Algorithmic 3 变量 99.1% 对 33.7%。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "0.8 Copy Char 59.1 76.2 Seq 6.2 23.6 0.7 Success rate Reverse Char 50.2 74.8 Seq 5.9 29.2 0.6 Transformer Feedback Transformer 0.5 Counting Len 50 99.6 99.7 Len 1K 82.4 95.3 Random Walk 68 100 20 40 60 80 100 Memory size Algorithmic 3 vars 33.7 99.1 5 vars 37.5 92.6 Figure 3: Results on the Corridor task."
+      }
+    },
+    {
+      "setting": "WMT14 En-De 机器翻译，仅解码器使用 Feedback 结构，与 Transformer、RNN 及混合模型比较。",
+      "result": "Feedback Transformer 达 29.5 BLEU，高于 Transformer 28.4 与 RNMT+ 28.5。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 2",
+        "quote": "(2018) 25.5 RNMT+ (Chen et al., 2018) 28.5 GHY\u0003ESF \u0014\u0011\u0014\u0018 \u0014\u0011\u0014\u0013 Hybrid Architectures BiARN (Hao et al., 2019) 28.9 SRU (Lei et al., 2017) 28.4 EDVHOLQH UHFXUUHQW WRS\u0010RQO\\ DOO Transformer Architectures Transformer (Vaswani et al., 2017)28.4 Transformer (Ott et al., 2018) 29.3 Feedback Transformer 29.5 Figure 5: Comparison of different memory com- position strategies on char-PTB."
+      }
+    },
+    {
+      "setting": "WikiText-103 词级语言建模，与 Transformer-XL 及同规模标准 Transformer 比较。",
+      "result": "126M 参数 Feedback 达 18.3 困惑度，匹配 257M Transformer-XL；同规模 Transformer 为 19.9。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 3",
+        "quote": "Model Params Test Model Params Test Best Existing (Roy et al., 2020) — 15.8 Trans-XL (Dai et al., 2019) 257M 18.3 Best Existing (Rae et al., 2020) 277M 0.97 Trans-XL (Dai et al., 2019) 277M 0.99 Feedback Transformer 77M 0.96 Our Transformer 140M 19.9 Feedback Transformer 126M 18.3 Table 4: Results on Enwiki8."
+      }
+    },
+    {
+      "setting": "Enwiki8 字符级语言建模，12 层模型配合自适应注意力跨度。",
+      "result": "达到 0.96 bit-per-byte，优于 Transformer-XL 的 0.99。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 4",
+        "quote": "Model Params Test Model Params Test Best Existing (Roy et al., 2020) — 15.8 Trans-XL (Dai et al., 2019) 257M 18.3 Best Existing (Rae et al., 2020) 277M 0.97 Trans-XL (Dai et al., 2019) 277M 0.99 Feedback Transformer 77M 0.96 Our Transformer 140M 19.9 Feedback Transformer 126M 18.3 Table 4: Results on Enwiki8."
+      }
+    },
+    {
+      "setting": "强化学习迷宫导航与 Water Maze，使用 A2C 在线训练。",
+      "result": "Feedback Transformer 收敛到更高平均奖励；在必须顺序处理的 RL 任务中训练速度与 Transformer 相同。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2.2 LONG MEMORY TRACKS STATE",
+        "quote": "As shown in Figure 4 (right), the Feedback Transformer converges to reach higher average reward, compared to Transformers."
+      }
+    },
+    {
+      "setting": "char-PTB 记忆组合消融：全部层加权、仅顶层、循环式记忆等。",
+      "result": "全部层加权记忆最佳，仅顶层记忆接近，说明高层表示的重要性。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3.2 MEMORY COMPOSITION",
+        "quote": "The Feedback Transformer has the best performance, closely matched by top-only memory."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "该修改需要顺序计算，训练速度慢于标准 Transformer，例如 WikiText-103 上训练需 3.5 天而 Transformer 需 1.2 天。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3.3 COMPARISON TO OTHER TRANSFORMER ARCHITECTURES",
+        "quote": "Our Feedback architecture takes 3.5 days to train, compared to the Transformer which takes 1.2 days."
+      }
+    },
+    {
+      "point": "序列到序列任务中仅在解码器使用 Feedback 结构，因为编码器输入可同时获得。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2.1 STRONG PERFORMANCE WITH SMALL, SHALLOW MODELS",
+        "quote": "Note that for sequence to sequence, we use Feedback Transformers only in the decoder because the encoder inputs are available simultaneously."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：Feedback 结构在训练阶段必须逐 token 顺序计算，因此其训练吞吐低于并行 Transformer，论文中语言建模训练时间约为 Transformer 的 3 倍。",
+    "Wiki 推断：实验覆盖语言建模、机器翻译、摘要与强化学习，但未报告在超长上下文或大规模预训练场景下的表现，结论适用范围有限。"
+  ],
+  "concepts": [
+    "Feedback Transformer",
+    "Feedback Memory",
+    "recursive computation",
+    "belief state tracking",
+    "key-value projection sharing",
+    "autoregressive language modeling"
+  ],
+  "research_questions": [
+    "如何让 Transformer 在自回归生成中利用过去时间步的高层抽象表示？",
+    "Feedback Memory 能否使更小更浅的模型在状态跟踪与语言建模任务上超越标准 Transformer？",
+    "共享 key-value 投影能否弥补顺序计算带来的训练效率损失？"
+  ],
+  "study_questions": [
+    "Feedback Memory 与标准 Transformer 的自注意力上下文在信息流上有何本质区别？",
+    "为什么共享 key-value 投影在 Feedback Transformer 中有效，而在标准 Transformer 中无效？",
+    "在哪些任务类型上 Feedback Transformer 的优势最明显，为什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射已核对：原文标注 Angela Fan 同时属于 Facebook AI Research 与 LORIA，其余作者仅属于 Facebook AI Research，原卡片映射正确，未作改动。",
+    "未发现需要删除或改写的事实性内容；所有 evidence 引文均可在原文对应页码与章节中找到。"
+  ],
+  "audit_issues": []
+}

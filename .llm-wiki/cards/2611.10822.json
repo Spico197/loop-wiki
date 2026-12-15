@@ -1,0 +1,320 @@
+{
+  "institutions": [
+    "Virginia Polytechnic Institute and State University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Rohit Kumar Salla",
+      "institutions": [
+        "Virginia Polytechnic Institute and State University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Simon Stepputtis",
+      "institutions": [
+        "Virginia Polytechnic Institute and State University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "AIC 将停止深度与动作作为同一策略决策，用 PPO 联合训练并由回报为停止决策分配信用，在最多八步细化下平均执行 3.3 步，并在十二个基准任务中的七个上超过最佳固定深度策略。",
+  "research_problem": {
+    "text": "迭代式神经策略通常对每个决策花费相同计算，但额外细化的收益因状态而异；当计算有成本时，统一深度会在某些状态上花费过多、在另一些状态上花费过少。核心问题是策略如何学习在每个状态判断继续细化是否值得其成本，并让环境回报同时训练停止与动作。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Learning When to Think: Adaptive Internal Computation for Reinforcement Learning Rohit Kumar Salla Simon Stepputtis Virginia Polytechnic Institute and State University {rohits25, stepputtis}@vt.edu Abstract Iterative neural policies usually spend the same computation on every decision, although the benefit of additional processing varies across states."
+    }
+  },
+  "related_work": [
+    {
+      "work": "ACT / PonderNet",
+      "approach": "通过预测目标与计算正则化学习每个输入使用多少次迭代。",
+      "limitation": "本文指出，在迭代策略中从环境回报学习停止决策本身仍是开放问题；停止决定执行哪个动作，因而影响后续状态与回报，需要与动作学习联合分配信用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "[2026] establish benefits of recurrent computation at fixed depth and POGP [Salla et al., 2026] stops diffusion denoising once predicted value gains become small; learning the stopping decision itself from environment return remains open."
+      }
+    },
+    {
+      "work": "POGP",
+      "approach": "沿扩散去噪链自举前缀价值，当连续预测增益变小时停止。",
+      "limitation": "其价值预测直接提供停止规则而没有停止网络；AIC 则通过联合策略比率与深度惩罚训练停止头，逐深度评论家仅作辅助且推理时不读取，因此停止不依赖价值增量或收益递减条件。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "POGP learns prefix values by bootstrapping along a diffusion denoising chain and stops when successive predicted gains are small [Salla et al., 2026], so its value predictions supply the stopping rule without a halting network."
+      }
+    },
+    {
+      "work": "Ghugare et al. [2026]",
+      "approach": "研究循环计算如何改进固定深度策略。",
+      "limitation": "该工作把单一策略内的状态依赖深度识别为开放方向；AIC 直接学习该深度决策，并在相同期望计算下考察分配机会。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.05999",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "[2026] studies how recurrent computation improves fixed-depth policies and identifies state-dependent depth within one policy as an open direction."
+      }
+    },
+    {
+      "work": "规划与搜索方法",
+      "approach": "通过扩展搜索树或展开学习模型为每个决策花费额外计算。",
+      "limitation": "AIC 改为细化潜在表示且不查询任何模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Planning and search methods also spend additional computation on each decision, by expanding a search tree or unrolling a learned model [Tamar et al., 2016, Farquhar et al., 2017, Oh et al., 2017, Guez et al., 2018, Silver et al., 2017, Schrittwieser et al., 2020]; however, AIC instead refines a latent representation and queries no model."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构：编码器产生 z0，一个权重共享的残差 MLP 反复细化 zd = zd−1 + MLP(zd−1)；每个深度有动作头、价值头和条件停止概率头，主配置 dz=256、dmax=8，到达上限强制停止。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Method",
+        "quote": "A residual block then applies zd = zd−1 + MLP(zd−1) for d = 1, . . . , dmax, reusing its parameters at every depth."
+      }
+    },
+    {
+      "point": "联合分布：由各深度停止概率构造归一化深度分布 qθ(d|s)，并与深度特定动作分布相乘得到 pθ(a,d|s)，使停止深度进入策略概率模型。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Joint Policy and Training",
+        "quote": "We therefore define a joint distribution over depth and action, built from the per-depth stopping probabilities."
+      }
+    },
+    {
+      "point": "训练目标：PPO 比率包含停止概率，即 ρt(θ)=pθ(at,τt|st)/pθold(at,τt|st)；损失含 PPO 项、逐深度价值监督项和期望深度惩罚项。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Joint Policy and Training",
+        "quote": "Because a decision is the pair (at, τt), the ratio ρt(θ) = pθ(at, τt | st)/pθold(at, τt | st) includes the stopping probabilities."
+      }
+    },
+    {
+      "point": "共享价值目标：每个中间表示都预测同一个已实现的 GAE 目标，即使其动作头未被选中；价值输出仅作辅助，停止头直接读取 zd。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Joint Policy and Training",
+        "quote": "Each intermediate representation is trained to predict the same realized GAE target [Schulman et al., 2015], even if its action head was not selected."
+      }
+    },
+    {
+      "point": "推理规则：在第一个满足 hd>0.5 的深度 d<dmax 停止，否则在上限停止，并从 πd 采样动作。",
+      "evidence": {
+        "page": 3,
+        "section": "3 Method",
+        "quote": "At evaluation, refinement ends at the first d < dmax with hd > 0.5, or at the cap and an action is drawn from πd."
+      }
+    },
+    {
+      "point": "分配界：定理 1 表明，当只有部分状态受益于进一步细化时，理想的状态依赖分配器在相同期望深度下优于任何状态无关停止调度（含随机调度）。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Allocation Bound",
+        "quote": "(5) The allocator reserves depth K for hard states, while every state-independent schedule at the same expected budget has positive shortfall, including randomized schedules."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同八步上限下，AIC 在十二个任务上平均执行 3.3 步，并在四个控制与机器人任务上相对固定八步策略降低每决策延迟 31–44%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "With at most eight refinement steps per decision, AIC executes 3.3 steps on average across twelve benchmark tasks and lowers per-decision latency by 31–44% rela- tive to a fixed eight-step policy on four control and robotics tasks."
+      }
+    },
+    {
+      "point": "在 B=8 时，AIC 超过同预算固定基线九个任务（七个 p<.05），与 DistShift 持平，落后于 FourRooms 和 Puzzle；相对任意预算内最强固定基线则在七个任务上领先、四个落后。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Comparison to Fixed-Depth Methods",
+        "quote": "At B = 8, AIC exceeds the per-budget fixed baseline on nine tasks, seven of them at p < .05 (two-sided Welch’s t-test over five seeds), ties on DistShift and trails on Four- Rooms and Puzzle (Table 1)."
+      }
+    },
+    {
+      "point": "与 POGP 相比，AIC 在四个 MuJoCo 运动任务上每动作迭代数少 22–28%，平均回报差距在 3–5 以内（小于 0.3 个标准差）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Comparison to Fixed-Depth Methods",
+        "quote": "AIC uses 22–28% fewer iterations per action on all four, while its mean return stays within 3–5 of POGP’s, less than 0.3 standard deviations."
+      }
+    },
+    {
+      "point": "与两个联合训练的停止基线（ACT-ponder、learned non-VoC）相比，AIC 在七个任务中的六个上回报持平或更高，并在全部七个任务上执行更少的细化步。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Baseline Comparisons with Other Halting Methods",
+        "quote": "Overall, training the halting head through the return matches or exceeds the reward of the other learned halting methods on six of seven tasks while executing fewer refinement steps on all seven."
+      }
+    },
+    {
+      "point": "作者声称 AIC 的停止不依赖价值增量或收益递减条件，因为停止头通过联合策略比率与深度惩罚训练。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Stopping therefore does not rely on value increments or on the diminishing-returns condition under which a first-crossing rule is optimal (Section C)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "十二任务基准（连续控制、操作、导航、语言、网格世界、稀有事件），B=8，五种子，对比同预算固定深度基线（Ktrain∈{1,2,4,8}）与特权参考。",
+      "result": "AIC 平均 3.3 步；超过同预算固定基线九个任务（七个显著），持平一个，落后两个；相对任意预算内最强固定基线领先七个、落后四个。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Experiments",
+        "quote": "The twelve-task benchmark covers continuous control, manipulation, nav- igation, language, gridworld and rare events (Section D)."
+      }
+    },
+    {
+      "setting": "POGP 对比：四个 MuJoCo 运动任务，八步上限，五种子，共享 POGP 扩散骨干。",
+      "result": "AIC 每动作迭代少 22–28%，回报差距 3–5 以内。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Comparison to Fixed-Depth Methods",
+        "quote": "Table 2 compares AIC with POGP on four MuJoCo locomotion tasks under an eight-step cap."
+      }
+    },
+    {
+      "setting": "数据来源消融：在 PickCube 与 StackCube 上交换 Fixed-1 与 AIC 的数据收集器/学习器。",
+      "result": "只换收集器或只换学习器增加 0.03–0.04 回报，两者都换增加 0.16–0.17，组合增益超过单独增益之和。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2.2 Data-Source Ablation",
+        "quote": "Changing only the collector or only the learner adds a reward of 0.03–0.04, while changing both adds 0.16–0.17 (Table 4)."
+      }
+    },
+    {
+      "setting": "停止与监督消融：六个任务上四种配置（无/仅监督/仅自适应停止/完整 AIC），独立训练。",
+      "result": "PickCube 与 AntMaze 上停止效应（.051/.054 与 .054/.060）大于监督效应；RareEvent 相反，监督效应 .031 而停止效应 .002。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2.3 Stopping and Supervision Ablation",
+        "quote": "On PickCube the stopping effects are .051 and .054 and the supervision effects .013 and .016; on AntMaze they are .054 and .060 versus .007 and .013."
+      }
+    },
+    {
+      "setting": "截断研究：将高深度决策强制截断到深度一，与数量匹配及等工作量随机截断对照。",
+      "result": "九个正比较任务上目标截断平均降 0.0894，随机降 0.0430；等工作量匹配后差值从 .0463 降至 .0118。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2.1 Truncation Study",
+        "quote": "Across the nine tasks where AIC beats its baseline, targeted truncation lowers reward by 0.0894 on average and random truncation by 0.0430, a difference of 0.0463."
+      }
+    },
+    {
+      "setting": "其他停止方法对比：七个任务，四个未训练规则与两个联合训练方法（ACT-ponder、learned non-VoC）。",
+      "result": "AIC 在七个任务上平均深度最低；在六个任务上回报持平或更高，FourRooms 上 ACT-ponder 更高。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Baseline Comparisons with Other Halting Methods",
+        "quote": "AIC uses the lowest mean depth of the three on all seven tasks (Figure 3); on FourRooms that lower depth comes with lower reward."
+      }
+    },
+    {
+      "setting": "迁移：将 AIC 附加到 DiffusionQL、DPPO、D3P、DSAC-D、IDQL 五个扩散策略族，八个任务，B=8。",
+      "result": "在全部五个族中，AIC 在八个任务中的六个上提高平均回报，在 FourRooms 上全部降低，在 Puzzle 上符号随族变化。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Discussion",
+        "quote": "Attached to DiffusionQL, DPPO, D3P, DSAC-D and IDQL (Table 7), AIC raises mean return on six of eight tasks in all five families, lowers it on FourRooms in all five and changes sign across families on Puzzle."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "对照无法完全分离计算花在哪里与花了多少；自适应停止并非在每个任务上都有效，FourRooms 在尝试的损失权重下始终低于固定深度。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Discussion",
+        "quote": "Adaptive stopping does not help on every task and FourRooms remains below a fixed depth across the loss weights we tried on eleven of twelve tasks."
+      }
+    },
+    {
+      "point": "实验使用仿真中的小型细化模块，扩展到大型骨干网络和真实机器人尚未测试。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Discussion",
+        "quote": "Our ex- periments use small refinement modules in simulation, yet the gains transfer to five diffusion-policy families, which suggests the approach is not tied to one architecture."
+      }
+    },
+    {
+      "point": "计算惩罚依赖回报单位；默认设置只定义一个工作点，对损失权重存在任务特定敏感性。",
+      "evidence": {
+        "page": 36,
+        "section": "O Limitations and Failure Modes",
+        "quote": "The computation penalty depends on reward units."
+      }
+    },
+    {
+      "point": "训练耗时是 Fixed-8 的 1.22 倍；当昂贵编码器主导时端到端加速更小（GPT-2/RTE 细化步少 49% 但延迟仅降 7.8%）。",
+      "evidence": {
+        "page": 36,
+        "section": "O Limitations and Failure Modes",
+        "quote": "Training takes 1.22× the Fixed-8 time."
+      }
+    },
+    {
+      "point": "共享 GAE 目标不能识别强制深度的反事实回报；数量匹配的截断对照会移除不同计算量。",
+      "evidence": {
+        "page": 36,
+        "section": "O Limitations and Failure Modes",
+        "quote": "Shared GAE targets do not identify forced- depth counterfactual returns."
+      }
+    },
+    {
+      "point": "状态依赖停止引入特定失效模式：在训练数据覆盖较差的稀有状态上过早停止。",
+      "evidence": {
+        "page": 36,
+        "section": "O Limitations and Failure Modes",
+        "quote": "Like other RL methods, AIC can be applied to systems in which errors cause physical harm and state- dependent stopping adds a specific failure mode: halting too early in rare states that the training data cover poorly."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：基准结果基于五种子均值，且各任务回报尺度不同，跨任务绝对数值不可直接比较。",
+    "Wiki 推断：AIC 在 B<8 时需以 dmax=B 重新训练，因此不同预算下的结果不是同一检查点的截断。",
+    "Wiki 推断：特权参考是基于任务特定启发式的诊断而非最优策略上界，其差距恢复率不能解读为最优性保证。",
+    "Wiki 推断：停止与监督消融中自适应配置执行 1.8–3.9 步而非自适应配置执行 1 步，因此停止效应混合了状态依赖分配与额外计算。"
+  ],
+  "concepts": [
+    "Adaptive Internal Computation",
+    "learned halting",
+    "PPO joint policy",
+    "weight-shared residual MLP",
+    "expected-depth penalty",
+    "state-dependent compute allocation"
+  ],
+  "research_questions": [
+    "策略如何学习在每个状态判断继续细化潜在表示是否值得其计算成本？",
+    "在相同期望深度下，状态依赖的停止分配是否优于任何状态无关的停止调度？",
+    "AIC 的回报增益来自状态依赖分配、数据收集还是逐深度价值监督？"
+  ],
+  "study_questions": [
+    "AIC 如何构造深度与动作的联合分布，并让 PPO 比率为停止决策分配信用？",
+    "为什么在收益递减不成立时，首次越过阈值的停止规则可能不是最优？",
+    "截断研究中的等工作量对照如何改变对“状态依赖分配”贡献的解读？"
+  ],
+  "audit_notes": [
+    "未发现需要修正的事实性问题：作者单位映射与原文一致，所有 evidence 引文均可在原文对应页找到，优势的 basis 与局限的归属均符合原文。"
+  ],
+  "audit_issues": []
+}

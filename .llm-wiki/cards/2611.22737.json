@@ -1,0 +1,323 @@
+{
+  "institutions": [
+    "International Institute of Information Technology, Hyderabad, India"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Syed Affan Daimi",
+      "institutions": [
+        "International Institute of Information Technology, Hyderabad, India"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文指出循环精炼器在存在多个正确答案时，以单一存储答案做深度监督会产生不可消除的混合损失下界；提出以每个 pass 自身输入最近的正确答案为目标的 proximal target，使每个正确答案成为不动点，并在 1.7M 参数模型上把多答案数独求解率从 2.5% 提升到 98.8%。",
+  "research_problem": {
+    "text": "循环精炼器（如 HRM、TRM）反复应用同一小网络改进草稿，深度监督把每个 pass 都训练向数据集存储的单一答案。当问题有多个正确答案（欠约束数独、图着色、调度、游戏走子）时，该目标与输入无关，最优 pass 会把答案混合成无效输出，且损失下界不随模型容量下降。本文研究如何为每个 pass 选择目标，使循环能收敛到某个正确答案。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Looped refiners such as HRM and TRM apply one small network repeatedly to a draft answer, and deep supervision trains every pass toward one stored answer per puzzle."
+    }
+  },
+  "related_work": [
+    {
+      "work": "HRM / TRM 的标准深度监督",
+      "approach": "反复应用一个共享小网络，每个 pass 都训练向每个谜题存储的单一答案。",
+      "limitation": "当谜题有多个正确答案时，该目标与草稿无关，最优 pass 输出各答案的逐格边缘分布并混合成无效网格，形成不可消除的损失下界。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2506.21734",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Deep supervision then has to pick which answer to train toward, and the standard choice is the one answer the dataset happens to store."
+      }
+    },
+    {
+      "work": "MinLoss (Nandwani et al., 2021)",
+      "approach": "根据模型自身输出选择目标答案。",
+      "limitation": "能求解但会坍缩到少数答案（20 次运行仅找到 14.7% 的答案），且给定正确答案作为草稿时几乎不保持不动（不动点率 0.4%）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Comparison with other approaches",
+        "quote": "Choosing the target from the pass’s output, as MinLoss does, solves but col- lapses onto a few answers (14.7% found)."
+      }
+    },
+    {
+      "work": "GRAM (Baek et al., 2026)",
+      "approach": "在递归推理器中加入随机潜变量，用变分推断在所有列出的答案上训练。",
+      "limitation": "样本多样但常错误：单样本正确率 57.7%，20 个样本中找到 37.4% 的答案，低于本文的 98.8% 与 53.6%；不过在其自身 10 节点着色基准上略优于本文。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.19376",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Comparison with other approaches",
+        "quote": "Its samples are di- verse but often wrong (Figure 4a): one sample is correct for 57.7 ± 5.7% of puzzles and the one its Q head picks for 65.7%, although some sample among 20 is correct for 96.6%."
+      }
+    },
+    {
+      "work": "PTRM 式潜噪声 (Sghaier et al., 2026)",
+      "approach": "在标准目标模型测试时加入潜噪声并用 Q 头选择 rollout。",
+      "limitation": "噪声只在盆地间移动，而标准模型的盆地不是答案：20 次运行中最多 24.4% 的谜题有至少一次有效运行。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.19943",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Comparison with other approaches",
+        "quote": "PTRM-style latent noise on the standard model raises the share of puz- zles with any valid run among 20 from 2.3% to 24.4% at best: noise moves runs between basins, but the standard model’s basins are not answers."
+      }
+    },
+    {
+      "work": "ConsFormer (Xu et al., 2025)",
+      "approach": "用可微规则惩罚训练单步改进，测试时迭代数百至数千次。",
+      "limitation": "8 个 pass 时仅解 0.1%，需要 1,000–2,000 次迭代才达到 92.5%–97.5%，且需要把规则写成公式；与本文的短循环处于不同工作区间。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "5.2 Comparison with other approaches",
+        "quote": "ConsFormer (Xu et al., 2025) trains one improvement step against differentiable rule penalties and is designed to be iterated hundreds to thousands of times: it solves 0.1% at 8 passes, 92.5% at 1,000 and 97.5% at 2,000, and at 1,000 passes it finds more Sudoku answers than our 8-pass loop (64.3% vs."
+      }
+    },
+    {
+      "work": "DAgger / 动态 oracle 类方法 (Ross et al., 2011; Goldberg & Nivre, 2012)",
+      "approach": "在模型自身状态上训练向该状态的最佳延续。",
+      "limitation": "本文将其思想引入多答案循环精炼器，并补充不动点与进展保证；原文未明确说明这些方法本身的不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "6 Related work",
+        "quote": "The proximal target brings this idea to looped refiners with many answers, and adds the fixed-point and progress guarantees that make a short loop converge."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义 proximal target：对草稿 s，选择使 d(s,y)+c(y) 最小的正确答案 y，即最近的（或按质量惩罚后的）正确答案；平局按固定顺序打破。",
+      "evidence": {
+        "page": 2,
+        "section": "3 Proximal targets",
+        "quote": "Deep supervision scores every pass against a target yt: In words: the correct answer closest to the draft, after a penalty c for less preferred answers."
+      }
+    },
+    {
+      "point": "每个 pass 的目标由该 pass 自己的输入草稿计算（Algorithm 1），因此目标随输入变化，损失下界为零。",
+      "evidence": {
+        "page": 2,
+        "section": "3 Proximal targets",
+        "quote": "Pass t is trained toward Tc(st−1), computed on the drafts the model itself produces (Algo- rithm 1)."
+      }
+    },
+    {
+      "point": "三种目标来源：完整答案列表扫描；从草稿出发的深度优先搜索求解器（无需列表，数独上 55–75 个搜索节点）；带质量旋钮 k 的质量带目标。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Three sources of the target",
+        "quote": "It costs one solver call per draft (55–75 search nodes on Sudoku) and needs no list."
+      }
+    },
+    {
+      "point": "理论保证：每个正确答案是不动点（Lemma 2）；修复过程中目标不变（Lemma 3）；pass 的训练损失以比特数上界其错误数，若错误数小于输入到最近答案的距离则循环单调进展（Proposition 1）。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 What the target guarantees",
+        "quote": "So the loop makes progress whenever a pass leaves fewer errors than its input had (e < V (s) when c = 0); the training loss bounds those errors on every draft, not only on average; and if e ≤(1 −γ)V (s) on the drafts the loop visits, V falls as (1 −γ)t."
+      }
+    },
+    {
+      "point": "质量旋钮：网络额外接收 k∈[0,1]，目标为质量排名 r(y) 落在 k±w/2 带内的最近答案，固定点恰为所请求质量的答案。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Three sources of the target",
+        "quote": "The knob decides which answers are stable; temperature or latent noise only changes which basin a run falls into."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "消除混合损失下界：标准目标模型损失停在 42.7–46.1 比特（下界 35.5），本文达到 0.5 比特。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.3 The theory, measured in the trained loops",
+        "quote": "Every standard- target model ends above the floor of Lemma 1 (42.7–46.1 GRAM."
+      }
+    },
+    {
+      "point": "多答案数独求解率 98.8% 对标准目标 2.5%，且不同随机起点到达不同答案（20 次运行找到 53.6% 的答案）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "5.1 The proximal target solves where the standard target fails",
+        "quote": "On Sudoku with 2–64 answers, the proximal target solves 98.8 ± 0.3% of multi- answer puzzles against 2.5 ± 0.2% for the standard target."
+      }
+    },
+    {
+      "point": "无需答案列表：从草稿出发的求解器目标在超过 10,000 个答案的稀疏数独上解 93.8%（标准 0.0%），并在 200 节点 3-着色上从 20–50 节点训练泛化到 90.9%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "5.1 The proximal target solves where the standard target fails",
+        "quote": "Without any answer list, the solver target solves 93.8 ± 0.7% of sparse puzzles (standard: 0.0%)."
+      }
+    },
+    {
+      "point": "每个正确答案成为不动点：给定正确答案作为草稿，一次 pass 原样返回 100.0% 的答案，而输出选目标或固定目标低于 1%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.4 What matters: the target depends on the input",
+        "quote": "A fixed-point test explains the difference (Lemma 2): given a correct answer as its draft, one pass of the nearest-answer model returns it unchanged for 100.0% of answers, against under 1% for targets chosen from the output or fixed per puzzle."
+      }
+    },
+    {
+      "point": "质量旋钮成为校准的强度调节：Scrabble 中请求 k 与所走棋排名 Spearman 0.76（温度 0.51），同等平均强度下失误率 3.0% 对 9.1%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.7 Controlling quality with a knob",
+        "quote": "The knob follows the request (k = 0.3, 0.5, 0.7, 0.9 give ranks 0.35, 0.49, 0.66, 0.89; Spearman 0.76, against 0.63 and 0.51), and at matched av- erage strength it plays 3.0% bottom-decile moves against 9.1% for temperature, while still playing 13–14 different moves in 20 samples."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "多答案数独（2–64 个答案，1,931 个测试谜题），TRM 架构 1.73M 参数，8 个 pass，5 个种子；基线为标准目标、4× 参数、随机起点、每 pass 随机答案、PTRM 噪声、MinLoss、GRAM、ConsFormer。",
+      "result": "本文 98.8±0.3% 求解、找到 53.6% 答案；标准目标 2.5±0.2%、0.8%；4× 参数 2.4%；MinLoss 98.3% 但仅找到 14.7%；GRAM 57.7% 单样本正确、37.4% 找到；ConsFormer 8 pass 0.1%、1,000 pass 92.5%。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "Params Passes Solved (%) Found (%) Standard target (TRM) one stored answer 1.73M 8 2.5 ± 0.2 0.8 ± 0.0 4× parameters one stored answer 6.9M 8 2.4 ± 0.1 0.8 ± 0.0 + test-time noise (PTRM-style) one stored answer 1.73M 8 4.5† 8.8 Solver’s first answer, fixed per puzzle one predictable answer 1.73M 8 51.3 ± 0.7 8.3 ± 0.1 MinLoss (Nandwani et al., 2021) answer nearest the output 1.73M 8 98.3 ± 0.3 14.7 ± 0.2 GRAM (Baek et al., 2026), KL 0.045 all answers, stochastic latent 9.1M 16 57.7 ± 5.7 37.4 ± 1.9 GRAM, KL 0.1 all answers, stochastic latent 9.1M 16 44.6 ± 16.1 12.6 ± 1.7 ConsFormer (Xu et al."
+      }
+    },
+    {
+      "setting": "稀疏数独（17–28 个线索，超过 10,000 个答案），求解器目标，无答案列表。",
+      "result": "本文 93.8±0.7% 求解、20 次运行找到 15.1 个不同答案；标准目标 0.0%；固定求解器首答案 37.3%。",
+      "evidence": {
+        "page": 15,
+        "section": "Table 6",
+        "quote": "(fresh) standard target (5 seeds) 0.0 ± 0.0 0.0 ± 0.0 0.0 ± 0.0 solver’s first answer, fixed per puzzle 37.3 ± 4.7 0.6 ± 0.1 0.0 ± 0.0 solver started from output 99.4 ± 0.2 10.0 ± 0.4 0.0 ± 0.0 solver started from input (ours; 5 seeds) 93.8 ± 0.7 15.1 ± 0.1 15.7 ± 1.7 Table 7."
+      }
+    },
+    {
+      "setting": "植入式 3-着色，训练图 20–50 节点，测试至 200 节点。",
+      "result": "本文在 200 节点上 90.9±1.0%（标准 36.9±5.6%），20 次运行找到 9.2 个不同着色（标准 0.9）；无循环的 10 层 8.5M 模型仅 3.1%。",
+      "evidence": {
+        "page": 15,
+        "section": "Table 7",
+        "quote": "Variant n=30 n=50 n=100 n=200 n=200, 64 Distinct standard (5 seeds) 71.9 ± 1.5 71.9 ± 3.1 57.8 ± 3.9 36.9 ± 5.6 37.7 ± 5.4 0.9 ± 0.3 solver from input (ours; 5 seeds) 99.0 ± 0.4 98.3 ± 0.4 96.5 ± 0.4 90.9 ± 1.0 91.8 ± 1.1 9.2 ± 0.1 ours, separate weights 97.7 ± 0.4 98.4 ± 0.4 95.9 ± 0.6 93.5 ± 0.5 89.6 ± 6.4 8.9 ± 0.5 rule penalty only (no target) 79.1 ± 3.4 75.5 ± 5.1 54.9 ± 8.4 31.6 ± 7.2 35.5 ± 9.9 3.2 ± 1.2 no loop, 10 blocks (8.5M) 48.9 ± 0.9 45.0 ± 1.4 16.8 ± 1.2 3.1 ± 0.2 3.1 ± 0.2 0.3 ± 0.0 Table 8."
+      }
+    },
+    {
+      "setting": "Nandwani et al. (2021) 基准（训练谜题最多列 5 个答案）。",
+      "result": "最近答案目标 89.3±1.1%（标准 6.3±4.0%）；加入规则检查的 verified 目标提升到 99.0±0.1%。",
+      "evidence": {
+        "page": 16,
+        "section": "Table 9",
+        "quote": "Variant Solved (multi) Found Solved (unique) standard target (5 seeds) 6.3 ± 4.0 2.3 ± 1.0 96.7 ± 3.4 nearest to input (5 seeds) 89.3 ± 1.1 49.4 ± 1.4 99.0 ± 0.2 verified target 99.0 ± 0.1 52.2 ± 1.4 98.9 ± 0.1 Seen families New families Variant Solved Found Solved Found ours 99.9 ± 0.1 98.7 ± 0.1 2.7 ± 0.9 7.0 ± 2.9 MinLoss 96.3 ± 5.1 42.7 ± 0.9 11.0 ± 5.1 16.9 ± 2.7 Table 10."
+      }
+    },
+    {
+      "setting": "GRAM 自身 10 节点着色基准（192 个图，20 个样本）。",
+      "result": "GRAM 找到 50.2% 着色、单样本有效 94.1%；本文求解器目标 47.2%、88.9%；标准目标 6.4%、50.3%。",
+      "evidence": {
+        "page": 5,
+        "section": "Figure 4",
+        "quote": "On that benchmark GRAM is slightly ahead of our solver target (Figure 4b): it finds 50.2% of the colourings (up to relabelling of colours) against our 47.2%, and a single sample is valid for 94.1% of graphs against our 88.9%; the standard target, trained on the same graphs, reaches 6.4% and 50.3%."
+      }
+    },
+    {
+      "setting": "Scrabble 11×11 棋盘，2.45M 参数模型，质量旋钮 k 与温度、静态权益排名对比，对 MAGPIE 静态权益 bot 各 2,000 局。",
+      "result": "旋钮 Spearman 0.76（温度 0.51）；k=0.7/0.8/0.9/1.0 胜率 5.8%/14.7%/42.5%/62.9%。",
+      "evidence": {
+        "page": 6,
+        "section": "5.7 Controlling quality with a knob",
+        "quote": "Against MAGPIE’s static-equity bot it wins 5.8%, 14.7%, 42.5% and 62.9% of games at k = 0.7, 0.8, 0.9, 1.0."
+      }
+    },
+    {
+      "setting": "理论验证：1,000 个多答案谜题 × 4 起点 × 3 种子；以及 60 个 4×4 数独的 40.3M 草稿穷举检查。",
+      "result": "Proposition 1 的两个不等式在所有 17 个模型的每次运行中成立；Lemma 2/3 在 40.3M 草稿、250.5M 单格修复上零违例（随机打破平局时 1.8–3.3% 违例）。",
+      "evidence": {
+        "page": 2,
+        "section": "3.1 What the target guarantees",
+        "quote": "Both lemmas hold with zero exceptions on every draft of 60 4×4 puzzles (40.3M drafts, 250.5M single-cell repairs)."
+      }
+    },
+    {
+      "setting": "消融：每 pass 独立权重、去掉 scratchpad、专家轨迹训练、规则惩罚、早期 pass 温度采样。",
+      "result": "独立权重 82.9%（匹配参数 23.0%）；无 scratchpad 90.5%；专家轨迹 74.1%；规则惩罚无变化（98.7%）；pass 1–4 温度 1.5 采样使找到答案从 53.9% 升至 59.6% 且求解率不变。",
+      "evidence": {
+        "page": 6,
+        "section": "5.8 Ablations",
+        "quote": "On Sudoku (3 seeds), separate weights per pass solve 82.9 ± 2.6% at the same width and 23.0 ± 15.1% at matched parameters; removing the scratchpad gives 90.5 ± 0.4%; and training on expert repair trajectories instead of the model’s own drafts gives 74.1 ± 1.7%, as the DAgger view predicts."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "训练需要完整答案集或能到达它的方式（完整列表、可从草稿出发的求解器或排名）；随机抽样答案会重新引入混合，规则检查器只能恢复大部分。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Limitations and conclusion",
+        "quote": "Training needs the full answer set or a way to reach it: a complete list, a solver that can start from a draft, or a ranking; a random sample of answers brings blending back, and a rules checker recovers most but not all of it."
+      }
+    },
+    {
+      "point": "问题规模小（谜题、11×11 游戏、最多 6.9M 参数模型），且在 GRAM 的 10 节点着色基准上 GRAM 找到略多着色。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Limitations and conclusion",
+        "quote": "The problems are small (puzzles, an 11×11 game, models of at most 6.9M parameters), and on GRAM’s 10-node colouring benchmark GRAM finds slightly more colourings."
+      }
+    },
+    {
+      "point": "循环找到 53.6% 的数独答案，低于同一批起点下目标本身可达的 64.3%；Scrabble 旋钮仅在 k≥0.6 有用，数独旋钮在 3 个种子中仅 2 个学到。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Limitations and conclusion",
+        "quote": "The loop finds 53.6% of a Sudoku puzzle’s answers, below its target’s 64.3% from the same starts; the Scrabble knob is useful for k ≥0.6, and the Sudoku knob was learned in 2 of 3 seeds."
+      }
+    },
+    {
+      "point": "目标不能创造训练中从未见过的答案类型：10×10 N-Queens 上对已见解族解 99.9%，对留出解族仅 2.7%。",
+      "evidence": {
+        "page": 8,
+        "section": "7 Limitations and conclusion",
+        "quote": "No target creates answers of a kind never seen in training: on 10×10 N-Queens our model solves 99.9% of puzzles from seen solution families but 2.7% from held-out ones (Section D)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖数独、3-着色、N-Queens 与 Scrabble 等组合谜题，模型规模不超过 6.9M 参数，未验证在更大模型或语言类任务上的表现。",
+    "Wiki 推断：求解器目标依赖问题可被深度优先搜索求解，对无法高效搜索或无法从草稿出发求解的问题，该目标来源不可用。",
+    "Wiki 推断：质量旋钮在数独随机质量排名上仅 2/3 种子学到，说明旋钮机制并非在所有任务上稳定。"
+  ],
+  "concepts": [
+    "proximal target",
+    "looped refiner",
+    "deep supervision",
+    "fixed point",
+    "TRM",
+    "multi-answer Sudoku"
+  ],
+  "research_questions": [
+    "当问题有多个正确答案时，标准深度监督为何导致循环精炼器失败？",
+    "以每个 pass 自身输入最近的正确答案为目标，能否使每个正确答案成为不动点并保证循环进展？",
+    "在无答案列表或答案质量有差异时，如何构造 proximal target？"
+  ],
+  "study_questions": [
+    "Lemma 1 中“混合损失下界”的前提是什么？为什么增加模型容量无法降低该下界？",
+    "Lemma 2 和 Lemma 3 分别保证了 proximal target 的什么性质？它们如何共同支撑 Proposition 1 的进展结论？",
+    "为什么从草稿出发的深度优先搜索求解器目标不需要完整答案列表，却仍满足不动点与修复不变性？"
+  ],
+  "audit_notes": [
+    "未发现需要修正的事实性问题：作者单位映射与原文第 1 页脚注一致（Syed Affan Daimi 对应 International Institute of Information Technology, Hyderabad, India，explicit）。",
+    "所有 evidence 的页码、章节与引文均可在原文中定位；相关工作的 claim_origin、优势的 basis 标注与原文表述一致。",
+    "wiki_limitations 已明确标注为 Wiki 推断，未混入原文事实。"
+  ],
+  "audit_issues": []
+}

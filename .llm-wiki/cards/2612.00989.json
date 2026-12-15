@@ -1,0 +1,265 @@
+{
+  "institutions": [
+    "Alibaba Cloud Computing, Hangzhou, China",
+    "Independent Researcher"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Peihao Yang",
+      "institutions": [
+        "Alibaba Cloud Computing, Hangzhou, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bo Gao",
+      "institutions": [
+        "Alibaba Cloud Computing, Hangzhou, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Teng Ma",
+      "institutions": [
+        "Independent Researcher"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tinghe Zhu",
+      "institutions": [
+        "Alibaba Cloud Computing, Hangzhou, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zheng Liu",
+      "institutions": [
+        "Alibaba Cloud Computing, Hangzhou, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tao Ma",
+      "institutions": [
+        "Alibaba Cloud Computing, Hangzhou, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文对循环 Transformer 的原生自推测解码进行实证分析，表明草稿深度与草稿窗口需联合选择，以每输出 token 成本而非接受率衡量收益，并在三个模型上取得 1.83–1.93× 的 vLLM 平均加速。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复应用共享块增加每 token 计算量，但每次迭代都位于自回归解码关键路径上。已有工作提及可用浅层循环做草稿、全深度做验证，但缺乏对该方法本身的系统实证分析。本文核心问题是：在草稿成本与保留提案数之间权衡下，草稿器应执行多少次循环迭代，以及窗口大小如何与之配合。",
+    "evidence": {
+      "page": 1,
+      "section": "1 Introduction",
+      "quote": "But the thorough empicial analysis on this method itself is still missing."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Huginn / Ouro 的原生提案–验证分解",
+      "approach": "在循环模型中讨论用循环做提案与验证。",
+      "limitation": "本文指出对该方法本身缺乏系统实证分析，且未联合考察深度与窗口。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Huginn and Ouro discuss using the loop for proposals and verification (Geiping et al., 2025; Zhu et al., 2025)."
+      }
+    },
+    {
+      "work": "Parallel Samplers",
+      "approach": "将浅层自推测作为基线评估，并用扩散强制采样器冻结候选 token。",
+      "limitation": "本文采用标准推测验证对固定全深度目标，而非收敛阈值冻结。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.14961",
+      "evidence": {
+        "page": 9,
+        "section": "5 Related work",
+        "quote": "(2026) overlap token generation with latent refinement and also evaluate shallow-depth self-speculation as a baseline (their Table 1)."
+      }
+    },
+    {
+      "work": "EAGLE-1 / EAGLE-3 训练式草稿器",
+      "approach": "使用目标特征训练专用草稿器，EAGLE-3 结合多层特征与训练时 rollout。",
+      "limitation": "需要额外参数与训练；本文在 Huginn 上显示其虽保留前缀较短但吞吐更高。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "5 Related work",
+        "quote": "EAGLE uses target features for drafting (Li et al., 2024a)."
+      }
+    },
+    {
+      "work": "Draft & Verify / LayerSkip / Matryoshka 套件",
+      "approach": "通过跳过层、训练中间出口或联合训练嵌套子模型获得更小草稿器。",
+      "limitation": "这些方法改变执行的层或参数；本文仅改变共享块的应用次数，无需额外训练。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "5 Related work",
+        "quote": "These methods obtain smaller drafters by changing which layers or parameters execute."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "SPECULATIVE LOOP：草稿阶段以深度 t<T 串行生成 k 个提案，验证阶段以固定目标深度 T 对 k+1 个输入做因果批量验证，保留最长匹配前缀并输出目标修正或奖励 token。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Native drafting and full-depth verification",
+        "quote": "A round drafts k tokens at depth t < T and verifies them at the fixed target depth T (Figure 2)."
+      }
+    },
+    {
+      "point": "成本模型：轮次成本 C(t,k)=kD(t)+V(t,k)+H，每输出 token 时间 L=C/τ，加速比约 D(T)/L；由于截距 a>0，相对草稿成本高于深度比 t/T。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Depth and window determine cost per emitted token",
+        "quote": "Since a > 0, the relative draft cost (a + bt)/(a + bT) exceeds the depth ratio t/T."
+      }
+    },
+    {
+      "point": "给出可复用草稿状态的充分条件（Proposition 1）：初始化与前 t 次更新不依赖停止深度，且第 i 次更新只读取更早位置在第 i 次或更早迭代产生的缓存。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Reusing the draft computation",
+        "quote": "Suppose the initialization and first t updates are independent of the chosen stopping depth."
+      }
+    },
+    {
+      "point": "在 vLLM 与 PyTorch 两套推理栈中实现，vLLM 采用全重算验证，PyTorch 中 Huginn 与 Parcae 使用 continuation，Ouro 使用重算。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Evaluation",
+        "quote": "We implement SPECULATIVE LOOP in vLLM 0.25.1 (Kwon et al., 2023) and in a PyTorch harness, each with a same-stack autoregressive baseline."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需额外参数或训练即可获得草稿器，仅改变草稿循环深度，目标模型与验证过程不变。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Draft computation can then be varied by changing depth, without training a new network or modifying the target."
+      }
+    },
+    {
+      "point": "在三个模型、四个基准上均取得超过 1 的加速，vLLM 平均加速 1.83–1.93×，覆盖目标深度 4 到 32。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.1 Acceleration across model families",
+        "quote": "Mean speedups are 1.854× on Huginn, 1.929× on Parcae, and 1.830× on Ouro."
+      }
+    },
+    {
+      "point": "在相同窗口下保留的前缀显著长于训练式草稿器（第 6 个提案存活率 74.3%/57.4% 对 EAGLE-1 的 7.7%/4.7%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Comparison with trained drafters",
+        "quote": "The sixth proposal survives in 74.3%/57.4% of rounds with SPECULATIVE LOOP, 7.7%/4.7% with EAGLE-1, and 3.1%/1.7% with EAGLE-3 (Figure 4a and b)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Huginn-3.5B(T=32)、Parcae-1.3B(T=8)、Ouro-1.4B(T=4)，MT-Bench/HumanEval/GSM8K/Alpaca，单张 L20，bf16，贪心，batch 1，vLLM 全重算验证。",
+      "result": "平均加速分别为 1.854×、1.929×、1.830×；HumanEval 增益最大，Ouro 达 2.267×。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Mean is the equal-weight average of the four benchmark means."
+      }
+    },
+    {
+      "setting": "Huginn 上联合扫描 t∈{4,6,8} 与 k∈{4,6}。",
+      "result": "HumanEval 上 k=6 时 t 从 4 增至 8 使 τ 从 4.89 升至 6.03，但加速从 2.302× 降至 2.057×；MT-Bench 最佳在 t=6,k=4。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Selecting depth and window together",
+        "quote": "At k = 6, moving from t = 4 to t = 8 raises τ from 4.89 to 6.03 but lowers speedup from 2.302× to 2.057×."
+      }
+    },
+    {
+      "setting": "Huginn 上与训练式 EAGLE-1/EAGLE-3 对比，固定 t=8，各方法选最佳窗口。",
+      "result": "EAGLE-1 在 HumanEval/MT-Bench 达 2.485×/2.122×，高于 SPECULATIVE LOOP 的 2.052×/1.884×，尽管后者 τ 更高。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 3",
+        "quote": "drafter HumanEval MT-Bench EAGLE-1 3.04/2.485 (k=7) 2.51/2.122 (k=6) EAGLE-3 2.24/1.917 (k=6) 1.95/1.726 (k=4) SPECULATIVE LOOP (t = 8) 6.73/2.052 (k=7) 5.33/1.884 (k=6) Table 3: Training-free and trained drafting on Huginn."
+      }
+    },
+    {
+      "setting": "Huginn 批大小 B 从 1 到 16 的扩展。",
+      "result": "SPECULATIVE LOOP 加速从 2.050× 降至 1.942×（HumanEval）、从 1.884× 降至 1.625×（MT-Bench），仍高于自回归。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4 Batch-size scaling",
+        "quote": "From B = 1 to 16, SPECULATIVE LOOP speedup decreases from 2.050× to 1.942× on HumanEval and from 1.884× to 1.625× on MT-Bench."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "浅层预测弱的检查点需要更多草稿计算或单独训练的草稿器；评估使用固定深度、窗口与批大小配置。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Discussion and limitations",
+        "quote": "A checkpoint with weak shallow predictions needs more draft computation or a separately trained drafter."
+      }
+    },
+    {
+      "point": "测量仅覆盖三个模型族、一种 GPU、贪心结果与最多 16 请求的批；采样性能、长上下文生成与张量并行服务尚未评估。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Discussion and limitations",
+        "quote": "The measurements cover three model families on one GPU type, with greedy performance results and submitted batches of up to 16 requests."
+      }
+    },
+    {
+      "point": "按 token 自适应草稿深度是未来工作，其收益是否超过决策开销尚未验证。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Discussion and limitations",
+        "quote": "Designing such a policy and evaluating whether its savings outweigh the decision overhead remain future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有加速结果均在单张 L20、bf16、贪心解码、batch≤16 条件下测得，未覆盖采样解码、长上下文与多卡张量并行场景。",
+    "Wiki 推断：跨模型评估对每个模型固定一个窗口，而窗口选择依赖工作负载，因此表 1 的均值不代表各基准的最优配置。",
+    "Wiki 推断：与训练式草稿器的对比仅在 Huginn 上进行，不能直接推广到 Parcae 或 Ouro。"
+  ],
+  "concepts": [
+    "Loop Transformer",
+    "Self-Speculative Decoding",
+    "Draft Depth",
+    "Draft Window",
+    "Prefix Survival",
+    "vLLM"
+  ],
+  "research_questions": [
+    "循环 Transformer 的原生自推测中，草稿深度与窗口大小如何共同决定每输出 token 成本？",
+    "无需训练的浅层草稿与训练式草稿器（EAGLE）在吞吐与接受率上如何权衡？",
+    "在何种缓存依赖条件下可以复用草稿阶段计算的中间状态？"
+  ],
+  "study_questions": [
+    "为什么增加草稿深度会提高接受长度 τ 却可能降低吞吐？请用成本模型 C(t,k)=kD(t)+V(t,k)+H 解释。",
+    "Proposition 1 中关于缓存依赖的两个条件分别排除了哪些实现方式？",
+    "在 HumanEval 与 MT-Bench 上，最佳窗口为何不同？这对配置选择方法有何启示？"
+  ],
+  "audit_notes": [
+    "related_work[2].evidence 的页码与章节不匹配：原引文“EAGLE-1 has 451 M draft parameters and shares the target output head”位于第 6 页 4.3 节，而非第 7 页；已改为第 7 页 5 Related work 中可核验的引文“EAGLE uses target features for drafting”。",
+    "作者单位映射经核对与原文一致（Peihao Yang、Bo Gao、Tinghe Zhu、Zheng Liu、Tao Ma 为 Alibaba Cloud Computing；Teng Ma 为 Independent Researcher），未作改动。",
+    "其余事实性内容均可在原文中找到对应证据，未增加原文外信息。"
+  ],
+  "audit_issues": []
+}

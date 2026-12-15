@@ -1,0 +1,286 @@
+{
+  "institutions": [
+    "University of Central Florida"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Anh Dao",
+      "institutions": [
+        "University of Central Florida"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xinxin Liu",
+      "institutions": [
+        "University of Central Florida"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hang Yu",
+      "institutions": [
+        "University of Central Florida"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jeffrey A Chan Santiago",
+      "institutions": [
+        "University of Central Florida"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuzhang Shang",
+      "institutions": [
+        "University of Central Florida"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopedWAM 通过在每个专家内循环共享的 6 块核心，以 0.58B 参数达到 30 层执行深度，并用弹性自蒸馏让单一检查点在不同动作深度与采样步数间切换，在 LIBERO、RoboTwin 2.0 和 RoboCasa-GR1 上取得与约 10 倍大模型相当的成功率且显著降低显存与延迟。",
+  "research_problem": {
+    "text": "世界动作模型（WAM）通常需要 2B–14B 参数的大型视频与动作 Transformer，并在多个去噪步上重复执行深层动作专家，难以满足闭环控制对显存、延迟和精度-速度可调性的要求；本文要回答紧凑 WAM 需要存储多少容量、执行多少计算才能产生有用动作。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "Most current WAMs carry 2B to 14B parameters and repeatedly execute a deep action expert across multiple denoising steps, whereas closed-loop control calls for a small memory footprint, low latency, and the flexibility to trade accuracy for speed without retraining."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Fast-WAM",
+      "approach": "表明 WAM 的收益来自视频联合训练而非测试时想象未来，视频专家每查询编码一次，动作专家在 N 个采样步上生成动作块。",
+      "limitation": "仍使用约 6B 参数，且默认 10 步采样带来较高延迟与显存。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Fast-WAM [63] showed that a WAM need not generate future video at test time: the benefit of video modeling comes from joint training, allowing the video expert to encode the current observation once while the action expert generates an action chunk over N sampling steps."
+      }
+    },
+    {
+      "work": "Light-WAM / LiLa-WAM / LaWAM / Efficient-WAM / Faster-WAM / AHA-WAM 等紧凑 WAM",
+      "approach": "通过冻结视频骨干、预测紧凑潜变量动力学、降低未来条件成本或让视频与动作以不同速率运行来缩小或移除模型组件。",
+      "limitation": "这些工作缩小或移除组件；LoopedWAM 保留完整接口与与视频专家同深的生成式动作专家，改为跨循环共享深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 World action models",
+        "quote": "These works shrink or remove components of the model."
+      }
+    },
+    {
+      "work": "Universal Transformers / ALBERT / Relaxed Recursive Transformers / Mixture-of-Recursions",
+      "approach": "跨深度共享权重，或把预训练模型转为循环模型，或按 token 路由不同递归深度。",
+      "limitation": "原文指出这些方法都只循环单一网络，弹性版本也只改变其深度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Looped and weight-shared transformers",
+        "quote": "All of these loop a single network, and the elastic ones vary only its depth."
+      }
+    },
+    {
+      "work": "ELT / LoopFormer",
+      "approach": "ELT 从完整循环数蒸馏中间循环用于视觉生成；LoopFormer 以步长条件化循环用于弹性深度语言建模。",
+      "limitation": "只循环单一网络且仅改变深度；LoopedWAM 同时循环视频与动作两个专家并联合改变动作深度与采样步数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11451",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Looped and weight-shared transformers",
+        "quote": "All of these loop a single network, and the elastic ones vary only its depth."
+      }
+    },
+    {
+      "work": "Slimmable / once-for-all 网络与 early-exit / adaptive-computation 模型",
+      "approach": "训练一套权重覆盖多种宽度或深度，或提前停止计算。",
+      "limitation": "原文指出弹性自蒸馏从学生自身状态蒸馏，并同时覆盖递归深度与采样步数，而视频专家保持不变。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Fast sampling and elastic computation",
+        "quote": "Elastic self-distillation conditions the student on its step size, as shortcut models do [19], but distills from the student’s own states and over recurrence depth and sampling steps at once, while the video expert, computed once per query, is left unchanged."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "每个专家存储 12 块（3 块 prelude、6 块共享 core、3 块 coda），循环 core K 次执行 30 层，深度随 K 增长而参数不变。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 Looped experts",
+        "quote": ", K, y = E h(K)\u0001 , (2) h(k−1)\u0001 so it executes L(K) = LP + KLC + LE layers while storing LP + LC + LE blocks: depth grows with K at no cost in parameters."
+      }
+    },
+    {
+      "point": "视频与动作专家使用不同循环数 Kv、Ka；视频专家每查询运行一次并缓存 K/V，动作专家每个采样步运行一次，通过 late alignment 让动作循环 r 关注视频循环 σ(r)=max(1, Kv−Ka+r)。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Decoupled video and action recurrence",
+        "quote": "block b of action loop r ∈{1, . . . , Ka} attends to block b of video loop"
+      }
+    },
+    {
+      "point": "两个专家均从 Wan2.1 视频扩散 Transformer 初始化：prelude 与 coda 复制首尾块，core 复制一段连续的早中期块。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Initialization from a video diffusion transformer",
+        "quote": "The prelude and the coda copy the donor’s first LP and last LE blocks, and the core copies one contiguous group of LC early-middle blocks (Section 4.5 compares other choices)."
+      }
+    },
+    {
+      "point": "弹性自蒸馏训练单一学生 LoopedWAM-E，覆盖 Ka∈{1,2,4} 与 N∈{2,5,10}；局部目标为冻结教师从学生自身状态出发的细步 Euler 映射，另有端点、夹爪与锚定损失。",
+      "evidence": {
+        "page": 6,
+        "section": "3.5 Elastic self-distillation",
+        "quote": "At macro step j the student moves from τj to τj+1 = τj −1/N, and its target is the teacher’s Euler map over the same interval started from the student’s current state zj: hΦT (zj; τj→τj+1) −zj N−1 X 2 , (5) Llocal = 1 N i ˆvj −sg τj+1 −τj j=0 where ˆvj is the student’s velocity at zj, sg stops the gradient, and ΦT applies the teacher’s steps of size 1/NT that lie in the interval (every macro step ends on the teacher’s grid because N divides NT )."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "0.58B 参数达到与约 10 倍大 WAM 相当的成功率，且无需机器人预训练。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "With only 0.58B parameters and no robot pretraining, LoopedWAM is competitive with WAMs about ten times larger (Figure 1b)."
+      }
+    },
+    {
+      "point": "峰值 GPU 显存比 Fast-WAM 少 7.4 倍（2.05 vs 15.25 GB）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Efficiency",
+        "quote": "LoopedWAM needs 7.4× less GPU memory than Fast-WAM∗(2.05 vs."
+      }
+    },
+    {
+      "point": "单一 LoopedWAM-E 检查点覆盖 24.7–86.2 ms 的 3.5 倍延迟范围，LIBERO 成功率保持在 95.2%–96.2%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "4.4 Elastic inference",
+        "quote": "Its nine settings span 24.7–86.2 ms per query (3.5×), while LIBERO success stays between 95.2% and 96.2% (Figure 1c); at full depth it matches its teacher (96.2% vs."
+      }
+    },
+    {
+      "point": "在 (Ka,N)=(2,2) 时比 Fast-WAM 默认 10 步快 3.9 倍且 LIBERO 成功率为 96.0%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4.3 Efficiency",
+        "quote": "LoopedWAM-E answers a query in 27.6 ms at (Ka, N) = (2, 2), 3.9× faster than Fast-WAM∗at its native ten steps, at 96.0% LIBERO success, and in 24.7 ms (4.4×) at (1, 2)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "LIBERO 四个套件共 40 任务，每任务 50 初始状态 × 3 种子（6000 回合），与 Fast-WAM、Faster-WAM、Light-WAM 等基线在同一协议下比较。",
+      "result": "LoopedWAM 平均 96.1%，比 Fast-WAM∗低 0.5 点、比 Faster-WAM∗低 2.6 点，比 Light-WAM∗高 0.3 点；差距集中在 LIBERO-Long。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Main results",
+        "quote": "LoopedWAM reaches 96.1%, 0.5 points below Fast-WAM∗and 2.6 below Faster-WAM∗, which have 10–11× more parameters, and 0.3 points above Light-WAM∗, all under one protocol."
+      }
+    },
+    {
+      "setting": "RoboTwin 2.0 的 50 个双臂任务，每任务 100 回合，分 clean 与 randomized 设置。",
+      "result": "LoopedWAM 平均 91.9%（clean 92.1%、randomized 91.7%），与 Fast-WAM 的 91.8% 相当，超过所有 2B 以下模型。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Main results",
+        "quote": "LoopedWAM reaches 91.9%, with nearly equal success in the clean (92.1%) and randomized (91.7%) settings."
+      }
+    },
+    {
+      "setting": "RoboCasa-GR1 的 24 个桌面任务，每任务 50 次 rollout。",
+      "result": "LoopedWAM 平均 52.2%，高于 GR00T-N1.6（47.6%）、StarVLA-GR00T（47.8%）、Being-H0.7（49.2%）和 DiT4DiT（50.8%），但低于 LDA-1B（55.4%）等；作者称这是最难基准。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Main results",
+        "quote": "LoopedWAM reaches 52.2%, ahead of GR00T-N1.6 (47.6%), StarVLA-GR00T (47.8%), Being-H0.7 (49.2%), and DiT4DiT (50.8%); the latter three use the same 50-rollout protocol."
+      }
+    },
+    {
+      "setting": "消融：Dense-12（同参数）、Dense-30（同深度）与不同 Kv/Ka 分配、初始化与分区。",
+      "result": "循环恢复 Dense-12 到 Dense-30 差距的 87%（90.0%→94.9% vs 95.6%）；视频深度比动作深度更有价值（4/1 比 1/4 高 2.3 点且延迟低 1.8 倍）。",
+      "evidence": {
+        "page": 12,
+        "section": "4.5 Ablations",
+        "quote": "Looping thus recovers 87% of the gap between the two dense controls on LIBERO and gains 4 points over Dense-12 on RoboTwin-10, without adding parameters."
+      }
+    },
+    {
+      "setting": "真实 AgileX PiPER 机械臂，4 个任务各 100 条遥操作演示，每方法 80 次试验。",
+      "result": "LoopedWAM 与 Fast-WAM∗ 均为 71.3%，显存从 12.7 GB 降至 3.7 GB；LoopedWAM-E 在 (4,2) 与 (2,2) 分别为 68.8% 与 67.5%，延迟从 160 ms 降至 58/46 ms。",
+      "evidence": {
+        "page": 15,
+        "section": "4.6 Real-world experiments",
+        "quote": "LoopedWAM matches Fast-WAM∗at 71.3% success while reducing memory from 12.7 to 3.7 GB."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "RoboCasa-GR1 仍是最难基准，LoopedWAM 落后于 LDA-1B、4B 骨干 VLA 与 ACE-Ego-0。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 Main results",
+        "quote": "LDA-1B (55.4%), VLAs on 4B backbones (VP-VLA 53.8%, TwinBrainVLA 54.6%, ABot-M0 58.3%), and ACE-Ego-0 (72.8%, pretrained on 6K hours of robot and human data) score higher, and RoboCasa-GR1 remains our hardest benchmark."
+      }
+    },
+    {
+      "point": "真实机器人 23 次失败中 19 次发生在最终接触阶段（夹爪在物体旁或上方闭合、碰倒、推走、掉落或偏离目标释放）。",
+      "evidence": {
+        "page": 15,
+        "section": "4.6 Real-world experiments",
+        "quote": "Of its 23 failures, 19 occur in the final contact phase (Figure 6): the gripper closes beside or above the object (10), knocks it over or pushes it away (4), or drops it or releases it off target (5)."
+      }
+    },
+    {
+      "point": "重复测量同一计算可相差最多 15%，因此不解释更小的延迟差异；LoopedWAM-E 的峰值显存因逐设置计时继承先前内存而不可与 LoopedWAM 直接比较。",
+      "evidence": {
+        "page": 10,
+        "section": "4.3 Efficiency",
+        "quote": "Repeated measurements of the same computation differ by up to 15% (LoopedWAM: 91.8 ms; the 4/4 ablation model: 99.3 ms; LoopedWAM-E at (4, 10): 86.2 ms), so we do not interpret smaller differences."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：弹性自蒸馏的九个设置仅在 LIBERO、RoboTwin 2.0 与 RoboCasa-GR1 上验证，且动作循环数训练范围为 {1,2,4}，超出该范围的循环数（如 3、5、6）仅在 LIBERO 短训练消融中报告。",
+    "Wiki 推断：真实机器人实验仅 4 个任务、每任务 20 次试验，样本量较小，且 LoopedWAM-E 在真实机器人上成功率低于 LoopedWAM。",
+    "Wiki 推断：所有模型均从 Wan2.1-T2V-1.3B 初始化，未验证其他视频扩散骨干或更大规模下的表现。"
+  ],
+  "concepts": [
+    "Looped World Action Model",
+    "weight-shared recurrence",
+    "elastic self-distillation",
+    "late alignment",
+    "Mixture-of-Transformers",
+    "flow matching"
+  ],
+  "research_questions": [
+    "紧凑 WAM 需要存储多少参数容量、执行多少计算才能产生有用动作？",
+    "如何让单一检查点在动作深度与采样步数之间弹性切换而不损失精度？",
+    "视频专家与动作专家的非对称推理成本应如何分配循环深度？"
+  ],
+  "study_questions": [
+    "LoopedWAM 的 prelude-core-coda 结构与循环次数 K 如何决定存储参数与执行深度的关系？",
+    "为什么减少动作循环数而不做弹性训练会导致成功率崩溃，弹性自蒸馏如何解决这一问题？",
+    "在相同计算预算下，增加动作循环与增加采样步数哪个更有效，为什么？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（五位作者均标注 University of Central Florida），无需修改。",
+    "其余事实性内容（参数、基准结果、消融、真实机器人实验、局限与 wiki 推断）均可在原文中找到对应证据，未发现需删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

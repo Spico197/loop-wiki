@@ -1,0 +1,243 @@
+{
+  "institutions": [
+    "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Weizhong Huang",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Huaijia Kou",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yan Zhang",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fei Chao",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiawu Zheng",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Liujuan Cao",
+      "institutions": [
+        "Key Laboratory of Multimedia Trusted Perception and Efficient Computing, Ministry of Education of China, Xiamen University, 361005, P.R. China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopPrune 针对循环扩散 Transformer 提出循环感知剪枝、免训练共享重建与基于梯度的循环位置恢复，在 30% 结构化剪枝下使 Looped-DiT B/16 保留 93.14% 稠密六基准平均精度，并在三种部署后端上降低显存、加速去噪。",
+  "research_problem": {
+    "text": "循环扩散 Transformer 通过复用共享块以更少参数获得更深计算，但重复的注意力与 MLP 计算仍带来存储与推理开销；现有免训练剪枝难以处理循环贡献，训练式剪枝又缺少对位置相关误差传播的显式约束。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Training-free methods strug- gle to resolve recurrent contributions, while training-based methods lack explicit constraints on position-specific errors affecting later inputs and final outputs."
+    }
+  },
+  "related_work": [
+    {
+      "work": "免训练剪枝（Wanda、SparseGPT、SlimGPT、MosaicDiff、OBS-Diff、Importance-aware OBS）",
+      "approach": "用校准统计量打分或重建权重，如 Wanda 结合权重与激活幅度，SparseGPT/SlimGPT 重建权重，MosaicDiff 利用预训练动态，OBS-Diff 等用二阶重建。",
+      "limitation": "可能忽略循环重要性变化与误差传播，损害选择与补偿。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "These methods may over- look recurrent importance variation and error propagation, impairing selection and compensation."
+      }
+    },
+    {
+      "work": "训练式剪枝（EcoDiff、PPCL、MobileWan、2ndMatch）",
+      "approach": "学习掩码或更新权重以恢复质量；EcoDiff 优化结构掩码，PPCL 结合剪枝与蒸馏，MobileWan 优化头掩码与权重，2ndMatch 用二阶 Jacobian 匹配做稀疏恢复。",
+      "limitation": "目标未显式约束位置相关剪枝效应对后续输入与最终输出的影响，限制了对循环状态偏移的恢复。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "These objectives do not explicitly constrain position-specific pruning effects on later inputs and final outputs, limiting recovery from recurrent state shifts."
+      }
+    },
+    {
+      "work": "循环扩散 Transformer（Looped-DiT、SDXSv3、Surjo-Image-Preview）",
+      "approach": "通过共享块加深计算，以更少参数匹配更大 DiT。",
+      "limitation": "重复的注意力与 MLP 操作仍带来显著内存与推理成本，本文通过剪枝这些块来降低。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.40305",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Re- peated attention and MLP operations still incur substantial memory and inference costs, which we reduce by pruning these blocks."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "循环感知剪枝：对每个单元在所有循环位置计算掩码梯度，用共享移除效应 a_j 与位置变化 v_j 之和 s_j=a_j+v_j 打分，区分梯度抵消与弱效应，选出所有位置共享的掩码。",
+      "evidence": {
+        "page": 3,
+        "section": "4.2 Recurrent-Aware Pruning",
+        "quote": "Thus, vj distinguishes cancellation from weak effects. We prune low-sj units to the target rate"
+      }
+    },
+    {
+      "point": "免训练共享重建：固定共享掩码后，跨所有循环位置池化输入统计量 H=E_ω[xx^T]，用带阻尼的最小二乘（岭回归）求保留权重的修正量，仅更新保留权重以保持稀疏约束。",
+      "evidence": {
+        "page": 4,
+        "section": "4.3 Training-Free Shared Reconstruction",
+        "quote": "The compen- sated retained weights f W K = W K + ∆are therefore f W K = W K + W RHRK(HKK + λI)−1, (6) Shared weights receive different inputs across positions, so we pool their calibration statistics."
+      }
+    },
+    {
+      "point": "基于梯度的循环恢复：将相同学生特征送入学生与教师共享阶段，再经相同教师后续计算比较完整去噪预测，同时匹配条件、无条件与引导预测及中间特征，更新全部学生参数而教师固定。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4 Gradient-Based Recurrent Recovery",
+        "quote": "We match both predictions and the guided prediction constructed from Baselines."
+      }
+    },
+    {
+      "point": "共享掩码细化：恢复过程中每轮用 L_rec 对掩码的梯度重新评估重要性，在相同预算与稀疏约束下交换保留/被剪单元，经独立验证集比较后固定掩码。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4 Gradient-Based Recurrent Recovery",
+        "quote": "A candidate replaces lower-scoring retained units with higher-scoring masked units under the same budget and sparsity constraints: MLP channels for structured prun- ing and weight positions for sparse pruning."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 30% 结构化剪枝下，Looped-DiT B/16 保留 93.14% 稠密六基准平均精度，超过最强基线 9.49%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "At 30% structured parameter pruning, Looped-DiT B/16 re- tains 93.14% of dense six-benchmark average accuracy, exceeding the best baseline by 9.49%."
+      }
+    },
+    {
+      "point": "在 PyTorch、vLLM-Omni、SGLang Diffusion 三种后端上，剪枝后 SDXSv3 峰值显存降低 34.36–44.64%，去噪加速 1.46–1.74×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Across PyTorch, vLLM-Omni, and SGLang Diffusion, pruned SDXSv3 re- duces peak allocated GPU memory by 34.36–44.64% and accelerates denoising 1.46–1.74× over dense models."
+      }
+    },
+    {
+      "point": "作者声称在四个开源模型、六个基准、三种剪枝范式上一致取得整体增益。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "LOOPPRUNE consistently achieves overall gains across models, benchmarks, and pruning paradigms."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Looped-DiT B/16（n_l=4）30% 结构化参数剪枝，对比 Wanda-sp、SlimGPT、MosaicDiff、OBS-Diff、EcoDiff、PPCL、MobileWan 等。",
+      "result": "LoopPrune 六基准平均 67.36，稠密为 72.32，最强基线 EcoDiff 为 57.87。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Method GenEval DPG TIIF PRISM CoRe Spatial Average Looped-DiT B/16 (nℓ= 4) — 30% structured parameter pruning Dense 86.06 86.98 76.14 66.49 53.67 64.61 72.32 Wanda-sp (ICLR’24) 51.67 66.51 58.91 28.74 30.47 50.07 47.73 SlimGPT (NeurIPS’24) 62.57 75.90 62.38 36.93 37.00 60.07 55.81 MosaicDiff (ICCV’25) 29.76 64.68 47.20 31.06 32.55 50.04 42.55 OBS-Diff (ICLR’26) 61.72 74.06 59.93 40.10 35.99 57.85 54.94 Importance-aware OBS (NeurIPS’26) 53.97 70.02 57.28 35.32 34.09 54.73 50.90 EcoDiff (ICLR’26) 61.55 77.68 67.72 36.61 42.42 61.26 57.87 PPCL (CVPR’26) 60.76 75.04 63.29 35.79 37.97 59.73 55.43 M"
+      }
+    },
+    {
+      "setting": "Looped-DiT B/16 2:4 半结构化与 50% 非结构化稀疏，对比 2ndMatch 等。",
+      "result": "2:4 下平均 66.23（2ndMatch 62.96）；50% 非结构化下平均 70.88（2ndMatch 69.20）。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Method GenEval DPG TIIF PRISM CoRe Spatial Average Looped-DiT B/16 (nℓ= 4) — 30% structured parameter pruning Dense 86.06 86.98 76.14 66.49 53.67 64.61 72.32 Wanda-sp (ICLR’24) 51.67 66.51 58.91 28.74 30.47 50.07 47.73 SlimGPT (NeurIPS’24) 62.57 75.90 62.38 36.93 37.00 60.07 55.81 MosaicDiff (ICCV’25) 29.76 64.68 47.20 31.06 32.55 50.04 42.55 OBS-Diff (ICLR’26) 61.72 74.06 59.93 40.10 35.99 57.85 54.94 Importance-aware OBS (NeurIPS’26) 53.97 70.02 57.28 35.32 34.09 54.73 50.90 EcoDiff (ICLR’26) 61.55 77.68 67.72 36.61 42.42 61.26 57.87 PPCL (CVPR’26) 60.76 75.04 63.29 35.79 37.97 59.73 55.43 M"
+      }
+    },
+    {
+      "setting": "SDXSv3（n_l=2）50% 非结构化与 Surjo-Image-Preview（n_l=2）2:4 稀疏。",
+      "result": "SDXSv3 平均 43.80（2ndMatch 43.33）；Surjo 平均 41.39（Importance-aware OBS 38.10）。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Method GenEval DPG TIIF PRISM CoRe Spatial Average Looped-DiT B/16 (nℓ= 4) — 30% structured parameter pruning Dense 86.06 86.98 76.14 66.49 53.67 64.61 72.32 Wanda-sp (ICLR’24) 51.67 66.51 58.91 28.74 30.47 50.07 47.73 SlimGPT (NeurIPS’24) 62.57 75.90 62.38 36.93 37.00 60.07 55.81 MosaicDiff (ICCV’25) 29.76 64.68 47.20 31.06 32.55 50.04 42.55 OBS-Diff (ICLR’26) 61.72 74.06 59.93 40.10 35.99 57.85 54.94 Importance-aware OBS (NeurIPS’26) 53.97 70.02 57.28 35.32 34.09 54.73 50.90 EcoDiff (ICLR’26) 61.55 77.68 67.72 36.61 42.42 61.26 57.87 PPCL (CVPR’26) 60.76 75.04 63.29 35.79 37.97 59.73 55.43 M"
+      }
+    },
+    {
+      "setting": "组件消融：B/16 30% 结构化剪枝，逐一移除位置变化项、共享重建、循环位置损失、状态匹配、梯度恢复。",
+      "result": "完整版 GenEval/DPG/PRISM 平均 72.54；去掉梯度恢复降至 63.43（降幅最大），去掉共享重建降至 66.57。",
+      "evidence": {
+        "page": 7,
+        "section": "5.4 Ablation Studies",
+        "quote": "Skipping gradient re- covery gives 63.43, the largest drop."
+      }
+    },
+    {
+      "setting": "SDXSv3 在单张 H20 上以 PyTorch、vLLM-Omni、SGLang Diffusion 测量峰值显存与去噪延迟。",
+      "result": "30% 结构化、60% 非结构化、2:4 分别降低峰值显存 34.36%、44.64%、40.71%，去噪加速 1.49–1.50×、1.46–1.47×、1.72–1.74×。",
+      "evidence": {
+        "page": 7,
+        "section": "5.3 Efficiency Analyses",
+        "quote": "They reduce peak allocated memory by 34.36%, 44.64%, and 40.71%, with denoising speedups of 1.49–1.50×, 1.46–1.47×, and 1.72–1.74× over each backend’s displayed Dense latency."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "原文未明确说明作者承认的局限；结论部分仅总结方法优势，未列出局限性讨论。",
+      "evidence": {
+        "page": 8,
+        "section": "6 Conclusion",
+        "quote": "Experiments demonstrate overall advantages over existing pruning methods, preserv- ing generation quality while reducing GPU memory use and accelerating denoising."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖四个开源循环扩散模型（Looped-DiT B/16、B/32、SDXSv3、Surjo-Image-Preview）与六个文生图基准，未涉及其他模态或更大规模模型，泛化性需进一步验证。",
+    "Wiki 推断：恢复阶段默认需 208 次更新并使用 256 条 COCO 描述做校准与恢复，属于训练式流程，其优化成本（如 B/16 30% 结构化约 33.16 GPU-minutes）高于部分免训练基线。",
+    "Wiki 推断：效率测量仅在单张 H20 与特定批大小、分辨率、采样步数下进行，其他硬件与配置下的加速比未给出。"
+  ],
+  "concepts": [
+    "Looped Diffusion Transformer",
+    "Recurrent-Aware Pruning",
+    "Shared Mask",
+    "Shared Reconstruction",
+    "Loop-Position Recovery",
+    "Structured/Semi-structured/Unstructured Pruning"
+  ],
+  "research_questions": [
+    "循环扩散 Transformer 中共享块被多次调用时，剪枝应如何跨循环位置选择共享结构？",
+    "如何在免训练重建与梯度恢复中补偿循环位置相关的误差传播与文本引导失真？",
+    "LoopPrune 在不同模型、剪枝范式与部署后端上能否同时保持生成质量并提升效率？"
+  ],
+  "study_questions": [
+    "为什么仅用第一个循环位置的重要性打分不足以选出适合所有循环位置的共享掩码？",
+    "共享重建中的池化输入统计量与岭回归修正分别解决了什么问题？",
+    "为什么恢复阶段要比较完整去噪预测和文本引导，而不是只匹配模块输出？"
+  ],
+  "audit_notes": [
+    "经核对原文，作者单位映射、方法要点、实验数值与证据引用均与原文一致，未发现无法由原文支持的事实，故未作改动。"
+  ],
+  "audit_issues": []
+}

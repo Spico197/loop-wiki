@@ -1,0 +1,270 @@
+{
+  "institutions": [
+    "University of California San Diego",
+    "Tsinghua University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Tianyi Zhang",
+      "institutions": [
+        "University of California San Diego"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Feiying Chen",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在合成两跳组合任务中，作者提出将桥实体以 token embedding 传入第二循环的 Baton 循环 Transformer；答案-only 训练下部分变体几乎完美泛化到未见桥实体，但 next-token 训练下 OOD 准确率先升后降，且下降发生在第二跳而非事实回忆。",
+  "research_problem": {
+    "text": "已有受控两跳组合研究多用答案-only 损失训练，而语言模型用逐 token 的 next-token 损失训练；两者除答案位置外每个位置的目标都不同。本文追问：在 next-token 训练下，模型能否学会回答中间实体从未出现在两跳训练样本中的 OOD 两跳问题，以及这种泛化能否保持。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We ask whether a model trained on every token learns to answer two-hop questions whose intermediate entity appears in no two-hop training example."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Wang et al. (2024) 的受控两跳组合训练",
+      "approach": "在原子事实和部分实体的两跳组合句上训练 Transformer，仅对答案位置计算损失。",
+      "limitation": "模型只能回答桥实体曾出现在两跳训练句中的问题，对未见桥实体失败；且使用答案-only 损失，与语言模型的 next-token 训练不同。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Only some entities serve as bridges in these two-hop sentences. After long training the models answer two-hop questions whose bridge served as a bridge in training. They fail on the questions whose bridge never did."
+      }
+    },
+    {
+      "work": "DiscoLoop (Fu et al., 2026)",
+      "approach": "循环 Transformer 在两次循环之间把每个位置的下一 token 预测分布解码回 embedding 并加回该位置状态。",
+      "limitation": "在本文设置下不泛化 OOD；作者分析其答案位置可读到第一循环答案的解码，从而复制答案，违反条件 3。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2607.00341",
+      "evidence": {
+        "page": 14,
+        "section": "A.4. DiscoLoop in our settings",
+        "quote": "In our settings, DiscoLoop with the re-entry at every position does not generalize OOD (Table 11)."
+      }
+    },
+    {
+      "work": "预训练语言模型的潜在多跳推理研究（Yang et al., 2024b; Biran et al., 2024; Balesni et al., 2024）",
+      "approach": "在预训练语言模型上考察潜在多跳问题。",
+      "limitation": "预训练语言模型也难以处理潜在多跳问题，且这些研究使用 next-token 损失但无法分离其各项。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 9,
+        "section": "6. Related work",
+        "quote": "The studies of pretrained language models use the next-token loss but cannot separate its terms."
+      }
+    },
+    {
+      "work": "循环 Transformer 的 OOD 泛化（Wang et al., 2024; Kohli et al., 2026）",
+      "approach": "在答案-only 损失下，当两跳事实相对原子事实足够频繁时，循环模型可回答 OOD 两跳问题。",
+      "limitation": "本文设置中每原子事实仅 2 或 4 条两跳句，LOOP 不泛化 OOD；该解释仅适用于本文的训练比例。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. The conditions in the observed models",
+        "quote": "This account of the failure of LOOP holds for the two or four two-hop sentences per atomic fact that we train on."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "构建已知生成器的合成两跳世界：两个不相交图 GA、GB 各 500 实体、共享 50 关系，每实体 10 条出边；训练集含两图全部 10,000 条原子事实和 GA 的 10,000 条两跳句，OOD 测试用 GB 的两跳问题，GB 实体从未作为桥出现在两跳训练句中。",
+      "evidence": {
+        "page": 2,
+        "section": "2. Setting",
+        "quote": "description of b ↑after the description sentence, so no GB entity serves as a bridge in training."
+      }
+    },
+    {
+      "point": "Baton 家族在循环 Transformer 上增加槽流 C：第一循环中 Ci 存输入 token 的 embedding，两循环之间用解码 ϕ(h)=E_{v~qθ(·|h)}[Wv] 把某状态 h 的下一 token 预测写成 token embedding 存入 Ci，第二循环的答案位置读取该槽。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Design",
+        "quote": "Baton is a family of looped models that hand the result of loop 1 to loop 2 as a token embedding."
+      }
+    },
+    {
+      "point": "三个变体：Baton-H 用 ϕ(Hi) 写槽；Baton-Q 与 Baton-Q0 增加查询流 Q，用 ϕ(Qi) 写槽，区别在 Qi 的位置向量（pi+1 对 pi）和读取范围（j≤i 对 j<i）。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Design",
+        "quote": "Baton-Q and Baton-Q0 differ only in the position vector of Qi and in the positions that Qi reads (Equation (2))."
+      }
+    },
+    {
+      "point": "提出三条设计条件：两跳都运行回答原子事实的计算；桥以 token embedding 形式进入第二跳；答案位置不能读到第一循环答案的解码。",
+      "evidence": {
+        "page": 4,
+        "section": "4.1. Statement",
+        "quote": "Statement OOD generalization in two-hop composition is supported when three conditions hold."
+      }
+    },
+    {
+      "point": "把 next-token 损失的梯度分解为 gref、gR、gϵ 三项，并通过 ptrain、pref 目标逐项移除，定位导致 OOD 准确率下降的损失成分。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Decomposition",
+        "quote": "The gradient splits in the same way into three terms gref = qθ −pref, (5) qθ −ey = gref + gR + gϵ, gR = pref −ptrain, gϵ = ptrain −ey."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在答案-only 损失下，Baton-H 与 Baton-Q0 的 OOD 准确率峰值达 0.98–1.00 并保持（最终 0.96–1.00），而 LOOP、TF8、DiscoLoop 三个基线在所有设置下 OOD 准确率不超过 0.012。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Results",
+        "quote": "Baton-H and Baton-Q0 reach 0.98–1.00 and keep it (final level 0.96–1.00 in every seed)."
+      }
+    },
+    {
+      "point": "三条设计条件得到单条件干预实验支持：移除 Baton-H 的 writer 目标、隐藏 Baton-Q 的重复槽、破坏 Baton-Q0 的解码槽，结果均与假设一致。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Tests that change one condition",
+        "quote": "Decomposition Each test changes one condition of one Baton variant and keeps everything else (Table 4)."
+      }
+    },
+    {
+      "point": "作者声称其设置结合了受控研究的可控性与语言模型 next-token 损失，并能精确计算损失各项。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "6. Related work",
+        "quote": "Our setting combines the control of the former with the loss of the latter."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "合成两跳任务，绝对位置编码，比较 Baton-H/Q/Q0 与 LOOP、TF8、DiscoLoop，在答案-only 与 next-token 两种损失下各 4–6 个种子。",
+      "result": "答案-only 下 Baton-H 与 Baton-Q0 保持约 0.99 的 OOD 准确率，Baton-Q 先升后降；next-token 下 Baton-H 不泛化，Baton-Q0 峰值 0.78 但最终降至 0.49，Baton-Q 峰值 0.69 最终 0.12；三个基线均不超过 0.012。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Results",
+        "quote": "No run of the three baselines generalizes OOD under the answer-only loss or the next-token loss."
+      }
+    },
+    {
+      "setting": "Baton-Q0 在 hard、ptrain、pref 目标与答案-only 四种条件下训练（6 种子，绝对与旋转位置）。",
+      "result": "ptrain 目标把峰值从 0.78 提到 0.93，但最终仍低于答案-only（0.73 对 0.99）；pref 目标最终 0.58，下降依然存在，说明下降不需要 gϵ 或 gR。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2. Removing terms of the gradient",
+        "quote": "The decline of OOD accuracy therefore needs neither gϵ nor gR.1 With rotary positions answer-only training also ends at least 0.10 below its peak in four of six seeds (final levels 0.61–0.88)."
+      }
+    },
+    {
+      "setting": "在 pref 目标下移除两跳句的上下文目标（含 r2 目标），6 种子。",
+      "result": "最终 OOD 准确率保持 0.99–1.00，全部种子不再下降；仅移除 r2 目标效果相同，而把 r2 目标单独加到答案-only 训练会使最终准确率降至 0.37。",
+      "evidence": {
+        "page": 18,
+        "section": "E. Removing context targets",
+        "quote": "Removing the context targets of two-hop sentences keeps the final OOD accuracy at 0.99–1.00 in all six seeds, as in answer-only training (Table 18)."
+      }
+    },
+    {
+      "setting": "在第二循环最后一个 FFN 之前读取答案位置准确率，并与训练后准确率比较。",
+      "result": "下降的大部分在最后一个 FFN 之前已出现；下降期间第一跳仍以 0.86–1.00 预测正确桥，GB 原子事实仍 1.00 正确，下降发生在第二跳。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. Location of the decline",
+        "quote": "The decline happens in loop 2 at the answer position."
+      }
+    },
+    {
+      "setting": "把两跳训练句加倍到 20,000 条（每原子事实 4 条），测试基线是否仅因两跳句不足而失败。",
+      "result": "基线 ID 准确率上升（LOOP 答案-only 达 1.00），但 OOD 准确率仍不超过 0.072；Baton-Q0 仍先升后降。",
+      "evidence": {
+        "page": 20,
+        "section": "F. Twice as many two-hop training sentences",
+        "quote": "More two-hop sentences raise the ID accuracy of the baselines but not their OOD accuracy (Table 20)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "结果来自单一合成设置：一个句子模板、两跳、小模型；自然文本中答案前的词会变化，偏向 is 的 Q 可能不够。",
+      "evidence": {
+        "page": 9,
+        "section": "7. Limitations",
+        "quote": "Our results come from one synthetic setting. It has one sentence template, two hops and small models."
+      }
+    },
+    {
+      "point": "使用旋转位置编码时比较不够清晰，答案-only 训练本身也会下降。",
+      "evidence": {
+        "page": 9,
+        "section": "7. Limitations",
+        "quote": "With rotary positions the comparisons are less sharp (Appendix G)."
+      }
+    },
+    {
+      "point": "OOD 准确率下降的机制仍未解决：只知道发生在第二跳，以及 pref 目标下由两跳句的上下文目标驱动。",
+      "evidence": {
+        "page": 9,
+        "section": "7. Limitations",
+        "quote": "The mechanism of the decline of OOD accuracy remains open."
+      }
+    },
+    {
+      "point": "R 与 pref 仅在已知生成器时可精确计算，自然文本中只能估计；ptrain、pref 目标与掩码是诊断手段而非训练方法。",
+      "evidence": {
+        "page": 9,
+        "section": "7. Limitations",
+        "quote": "The ptrain and pref targets and the masks are diagnostics and not training methods."
+      }
+    },
+    {
+      "point": "三条设计条件需要一种不依赖本文句子格式的形式；语言模型语料中两跳句的上下文目标是否也限制潜在组合仍是开放问题。",
+      "evidence": {
+        "page": 10,
+        "section": "8. Conclusion",
+        "quote": "The three conditions also need a form that does not rely on our sentence format."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 3.4M 参数级小模型与单一合成模板，结论向自然语言或更大模型的迁移未被验证。",
+    "Wiki 推断：Baton 的槽机制依赖已知的答案位置与句子结构，在自由文本中如何定位桥实体与答案位置原文未明确说明。",
+    "Wiki 推断：基线失败可能部分源于两跳句比例仍低于文献中的 6.8 与 12.6，作者仅测试到 4 条每原子事实。"
+  ],
+  "concepts": [
+    "looped transformer",
+    "two-hop composition",
+    "bridge entity",
+    "next-token loss",
+    "OOD generalization",
+    "Baton architecture"
+  ],
+  "research_questions": [
+    "在 next-token 训练下，模型能否回答桥实体从未出现在两跳训练样本中的两跳问题？",
+    "这种 OOD 泛化能否在训练后期保持，若不能，下降发生在哪一跳？",
+    "next-token 损失的哪些梯度成分导致 OOD 准确率下降？"
+  ],
+  "study_questions": [
+    "答案-only 损失与 next-token 损失在哪些位置的目标不同？为什么这种差异可能影响两跳组合的泛化？",
+    "Baton-H、Baton-Q、Baton-Q0 分别违反或满足哪条设计条件？请用重复槽和答案位置读取范围解释 Baton-Q 的下降。",
+    "为什么移除 gϵ 和 gR 后 OOD 准确率仍会下降？r2 目标在其中起什么作用，这一发现对语言模型训练有何启示？"
+  ],
+  "audit_notes": [
+    "experiments[1].evidence 的 quote 未在第 8 页核实：该句实际位于第 7 页 5.2 节，已改为 {page: 7, section: \"5.2. Removing terms of the gradient\", quote: \"The decline of OOD accuracy therefore needs neither gϵ nor gR.\"}。",
+    "作者单位映射经核对与原文一致（Tianyi Zhang 为 University of California San Diego，Feiying Chen 为 Tsinghua University），未作改动。",
+    "其余事实性内容（方法、优势、实验、局限、相关工作）均可在原文对应页与章节找到支持，未作增删。"
+  ],
+  "audit_issues": []
+}

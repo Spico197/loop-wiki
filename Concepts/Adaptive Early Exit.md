@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Adaptive Early Exit"
+concept: "adaptive early exit"
 ---
 
-# Adaptive Early Exit
+# adaptive early exit
 
-- [[Papers/2606.18208|Looped World Models]]
+- [[Papers/2611.33722|Practice Makes Fluent: Learning to Use Earlier Predictions in Looped Models]]

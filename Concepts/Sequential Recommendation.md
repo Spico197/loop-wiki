@@ -1,8 +1,8 @@
 ---
 type: concept
-concept: "Sequential Recommendation"
+concept: "sequential recommendation"
 ---
 
-# Sequential Recommendation
+# sequential recommendation
 
-- [[Papers/2607.10541|RecRec: Recursive Refinement for Sequential Recommendation]]
+- [[Papers/2610.30128|Think Harder Where It Matters: Item-Level Adaptive Recursion for Sequential Recommendation]]

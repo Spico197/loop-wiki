@@ -1,0 +1,289 @@
+{
+  "institutions": [
+    "Applied AI Institute, Moscow, Russia",
+    "Project Center for Next Generation Wireless and IoT, Moscow, Russia"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Rostislav Gusev",
+      "institutions": [
+        "Applied AI Institute, Moscow, Russia"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dmitry Artemasov",
+      "institutions": [
+        "Project Center for Next Generation Wireless and IoT, Moscow, Russia"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文提出 Neural Syndrome Flow（NSF），用 Tanner 图上的稀疏循环消息传递替代注意力作为 LDPC 神经解码的计算原语，在长码上同时提升解码精度并显著降低 FLOPs、峰值内存与参数量。",
+  "research_problem": {
+    "text": "近期注意力式神经解码器（如 EfficientMPT）已大幅提升效率，但作者追问更根本的问题：注意力是否真的是纠错解码的合适计算原语。纠错本质上是稀疏码图上的重复约束求解，因此作者探索以循环（recurrence）而非 token 交互来组织解码计算。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "RECURRENCE STRIKES BACK: EFFICIENT NEURAL DECODING BEYOND TRANSFORMERS Rostislav Gusev1,†, Dmitry Artemasov2 1 Applied AI Institute, Moscow, Russia 2 Project Center for Next Generation Wireless and IoT, Moscow, Russia ABSTRACT Recent work has made attention-based neural decoders substantially more effi- cient, yet it leaves a more fundamental question open: is attention the right com- putational primitive for error correction at all?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "EfficientMPT",
+      "approach": "将 query 压缩为全局向量，用轻量逐元素交互替代常规注意力图，使注意力操作随块长线性扩展。",
+      "limitation": "作者认为其仍以注意力为中心原语，未回答注意力是否必要；NSF 在长码上以更少 FLOPs 和内存取得更低 BER。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "Rather than constructing conventional attention maps, its EEC attention compresses the query into a global rep- resentation and combines it with code-aware key features through lightweight vector operations."
+      }
+    },
+    {
+      "work": "CrossMPT",
+      "approach": "分离幅度与 syndrome 表示，通过掩码交叉注意力迭代交换信息。",
+      "limitation": "仍属注意力式解码器；NSF 在短码全部 15 个操作点上 BER 更低。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 INTRODUCTION",
+        "quote": "CrossMPT separated magnitude and syndrome representations and iteratively exchanged informa- tion between them through masked cross-attention (Park et al., 2025)."
+      }
+    },
+    {
+      "work": "Cammerer et al. GNN 与 Tian et al. EW-GNN",
+      "approach": "在 Tanner 图上学习消息传递函数，共享节点/边更新函数并跨块长迁移。",
+      "limitation": "作者指出通用神经边更新需在全图评估，逐边神经推理是复杂度瓶颈；其缩放实验主要证明迁移而非同时优化长码性能与效率。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "explicitly identify per-edge neural inference as a remaining complexity bottleneck, while GAT–GRU improves decoding by adding both graph attention and gated recurrent computation."
+      }
+    },
+    {
+      "work": "MMPD",
+      "approach": "结合 Tanner 图局部消息传递与双向 Mamba 状态空间块实现长程信息交换。",
+      "limitation": "作者指出 MMPD 需额外的全局序列模型做全局混合，而 NSF 将整个解码过程保持在稀疏循环求解器内。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "2 RELATED WORK",
+        "quote": "MMPD augments local graph interactions with a separate state-space sequence model for global mixing; NSF keeps the entire decoding process within a sparse recurrent solver."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将解码表述为学习到的循环约束求解：维护误差 logits z(t)、变量节点状态 U_v(t) 与校验节点状态 U_c(t)，所有可学习转移参数在迭代间共享，最多 Tmax=12 步。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 NSF AS A RECURRENT CONSTRAINT SOLVER",
+        "quote": "All learnable parameters of the recurrent transition are shared across iterations up 4"
+      }
+    },
+    {
+      "point": "动态 syndrome 反馈：将误差 logits 映射为软自旋，计算可微的 syndrome 预测与残差 ρ(t)，每步重新计算并反馈进循环。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 NSF AS A RECURRENT CONSTRAINT SOLVER",
+        "quote": "Because ρ(t) is recomputed after every up- date of z(t), parity consistency becomes an evolving feedback signal, while the observed syndrome ˜s0 re- mains fixed."
+      }
+    },
+    {
+      "point": "边门控 Tanner 图消息传递：仅在奇偶校验矩阵定义的边上传播，每条边由轻量门网络预测状态相关的标量门 guv，聚合按门权重归一化。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 NSF AS A RECURRENT CONSTRAINT SOLVER",
+        "quote": "For each existing Tanner edge (u, v) ∈E, a lightweight gate network predicts an edge- specific, state-dependent weight guv ∈(0, 1)."
+      }
+    },
+    {
+      "point": "自适应求解器控制与 logit 修正：轻量 MLP 控制器根据通道可靠性与当前状态输出消息尺度、记忆混合、logit 步长与阻尼四个样本相关控制量。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 NSF AS A RECURRENT CONSTRAINT SOLVER",
+        "quote": "It outputs four sample-dependent controls: message scale λ(t) m , recurrent memory mixing µ(t), logit step size α(t), and damping δ(t)."
+      }
+    },
+    {
+      "point": "基于 syndrome 的精确早停：每步产生完整候选误差模式，一旦满足观测 syndrome 即终止，无需单独学习停止分类器。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 NSF AS A RECURRENT CONSTRAINT SOLVER",
+        "quote": "Thus, NSF does not require a separately learned stopping classifier: the same parity constraints that define the decoding problem provide an exact parity-consistency test for the current solution."
+      }
+    },
+    {
+      "point": "共享初始化变体 NSF-Shared：将变量/校验节点的位置相关初始化嵌入与偏置跨节点绑定，使可训练参数量与块长无关。",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 NSF AS A RECURRENT CONSTRAINT SOLVER",
+        "quote": "This removes the re- maining dependence of the trainable parameter count on the block length while leaving the recurrent solver itself unchanged."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在长 LDPC 码上 BER 优于 EfficientMPT：4 dB 时 (1920,1600) 码降低 2.77×、(2304,1920) 码降低 2.74×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "NSF outperforms EfficientMPT, the previous state-of-the-art attention-based neural decoder for long LDPC codes; at 4 dB, it re- duces BER by 2.77× on the (1920, 1600) code and by 2.74× on the (2304, 1920) code."
+      }
+    },
+    {
+      "point": "即使跑满 12 步预算，长码套件上 FLOPs 比 EfficientMPT 少 2.20–2.98×，峰值推理内存低 3.63–6.84×；4 dB 早停后 FLOPs 降幅达 8.01–11.00×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5 COMPUTATIONAL EFFICIENCY",
+        "quote": "Even with all 12 recurrent steps, NSF uses 2.20–2.98× fewer FLOPs than EfficientMPT across the long-code suite."
+      }
+    },
+    {
+      "point": "NSF-Shared 仅 152k 可训练参数，比长码 EfficientMPT 的 1.821M 少 12.0×，同时保留大部分解码增益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5 COMPUTATIONAL EFFICIENCY",
+        "quote": "NSF-Shared ad- ditionally remains fixed at 0.152M parameters, compared with 1.821M for long-code EfficientMPT."
+      }
+    },
+    {
+      "point": "短码 LDPC 套件全部 15 个操作点上 BER 最低，优于 EfficientMPT、CrossMPT 与 MMPD，且仅约 0.17M 参数。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "4 EXPERIMENTAL RESULTS",
+        "quote": "Codes Parameter Inference memory [MiB] FLOPs [G] # parameters [M] NSF / NSF-S EffMPT / EffMPT / EffMPT / MMPD NSF / NSF-S MMPD @ 4 dB MMPD NSF / NSF-S NSF Tmax 0.162 / – (15% / –) 0.019 / – (11% / –) 0.136 (79%) 1.093 / 1.208 (100% / 110%) 0.78 / – (17% / –) 0.172 / 0.138 (100% / 80%) LDPC (49, 24) 4.49 / 5.85 (100% / 130%) 0.171 / – (16% / –) 0.90 / – (19% / –) 0.329 / 0.240 (100% / 73%) 0.044 / – (13% / –) 0.251 (76%) 1.093 / 1.216 (100% / 111%) MacKay (96, 48) 4.80 / 6.01 (100% / 125%) 0.176 / – (16% / –) 1.07 / – (22% / –) 0.434 / 0.394 (100% / 91%) 0.079 / – (18% / –) 0.345 (80%) 1.093 / "
+      }
+    },
+    {
+      "point": "在长码上 4 dB 时也优于 BP-50，且相对固定迭代 GNN 基线所需循环更新次数更少。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 26,
+        "section": "F COMPARISON WITH GRAPH-BASED NEURAL DECODERS",
+        "quote": "NSF also outperforms BP-50 by 1.42× and 1.24× at the same operating point."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "短码 LDPC 与 MacKay 码（如 (49,24)、(121,60)、(96,48)），基线 EfficientMPT、CrossMPT、MMPD，SNR 4/5/6 dB，指标 −ln(BER)。",
+      "result": "NSF 在全部 15 个操作点取得最低 BER，平均循环迭代次数仅 1.03–2.70。",
+      "evidence": {
+        "page": 9,
+        "section": "4 EXPERIMENTAL RESULTS",
+        "quote": "Codes Parameter Inference memory [MiB] FLOPs [G] # parameters [M] NSF / NSF-S EffMPT / EffMPT / EffMPT / MMPD NSF / NSF-S MMPD @ 4 dB MMPD NSF / NSF-S NSF Tmax 0.162 / – (15% / –) 0.019 / – (11% / –) 0.136 (79%) 1.093 / 1.208 (100% / 110%) 0.78 / – (17% / –) 0.172 / 0.138 (100% / 80%) LDPC (49, 24) 4.49 / 5.85 (100% / 130%) 0.171 / – (16% / –) 0.90 / – (19% / –) 0.329 / 0.240 (100% / 73%) 0.044 / – (13% / –) 0.251 (76%) 1.093 / 1.216 (100% / 111%) MacKay (96, 48) 4.80 / 6.01 (100% / 125%) 0.176 / – (16% / –) 1.07 / – (22% / –) 0.434 / 0.394 (100% / 91%) 0.079 / – (18% / –) 0.345 (80%) 1.093 / "
+      }
+    },
+    {
+      "setting": "长码套件（最长 (2304,1920)），基线 EfficientMPT、BP-50、MMPD，AWGN 信道，Monte Carlo 至少 10^5 码字与 500 帧错误。",
+      "result": "4 dB 时 NSF 在所有长码基准上 BER 低于 EfficientMPT，瀑布区优势更明显。",
+      "evidence": {
+        "page": 9,
+        "section": "4 EXPERIMENTAL RESULTS",
+        "quote": "At 4 dB, NSF achieves lower BER than EfficientMPT on every long-code benchmark shown, including reductions of 2.77× on LDPC (1920, 1600) and 2.74× on LDPC (2304, 1920)."
+      }
+    },
+    {
+      "setting": "计算效率对比：统一 FLOP 计数约定，batch=1 FP32 推理，比较 NSF、NSF-Shared、EfficientMPT、MMPD。",
+      "result": "满预算下 FLOPs 少 2.20–2.98×，4 dB 早停后少 8.01–11.00×，峰值内存低 3.63–6.84×。",
+      "evidence": {
+        "page": 9,
+        "section": "5 COMPUTATIONAL EFFICIENCY",
+        "quote": "With exact-syndrome early stopping at 4 dB, the reduction grows to 8.01–11.00×, while peak inference memory is 3.63–6.84× lower (4.52–7.79× for NSF-Shared)."
+      }
+    },
+    {
+      "setting": "组件消融：在 LDPC (121,60) 与 (1056,880) 上分别移除边门控、动态 syndrome 反馈、自适应控制器。",
+      "result": "三个组件均带来一致提升；长码上移除边门控在 4 dB 使 BER 增加 7.01×、4.5 dB 增加 33.48×。",
+      "evidence": {
+        "page": 12,
+        "section": "B COMPONENT ABLATIONS",
+        "quote": "The contribution of state-dependent edge gating becomes particularly pronounced on the longer code: removing it increases BER by 7.01× at 4 dB and 33.48× at 4.5 dB."
+      }
+    },
+    {
+      "setting": "消息传递规则替换：Extrinsic 与 EEC-style 聚合在短码与长码 (576,432) 上对比。",
+      "result": "Extrinsic 与默认 NSF 接近（差异 ≤0.1），EEC-style 在所有操作点显著退化。",
+      "evidence": {
+        "page": 14,
+        "section": "C ALTERNATIVE MESSAGE-PASSING RULES",
+        "quote": "Table 7 shows that the Extrinsic variant closely tracks the default NSF across the reported SNRs, differing by at most 0.08 in −ln(BER)."
+      }
+    },
+    {
+      "setting": "跨码族评估：BCH 与 Polar 短码，SNR 4/5/6 dB。",
+      "result": "NSF 在部分 BCH 设置上有竞争力但并非一致最强，注意力基线在部分 Polar 码上更强。",
+      "evidence": {
+        "page": 11,
+        "section": "A ADDITIONAL SHORT-CODE RESULTS",
+        "quote": "NSF is competitive on several BCH settings but is not uniformly strongest, while the attention-based baselines remain stronger on some Polar codes."
+      }
+    },
+    {
+      "setting": "与图神经解码器对比：Cammerer GNN 与 Tian EW-GNN（T=8/30）在 LDPC (121,60)、(529,440)、(1056,880) 上。",
+      "result": "NSF 在三个 SNR 上 BER 最低；4 dB 时相对 EW-GNN(T=30) 降低 1.29× 与 1.39×，相对 Cammerer GNN 降低 16.4× 与 104×。",
+      "evidence": {
+        "page": 26,
+        "section": "F COMPARISON WITH GRAPH-BASED NEURAL DECODERS",
+        "quote": "At 4 dB, NSF reduces BER relative to EW-GNN with thirty iterations by 1.29× and 1.39×, respectively; against the Cammerer GNN, the corresponding reductions are 16.4× and 104×."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "NSF 的优势主要针对稀疏 LDPC 族码；在 BCH 与 Polar 码上并非一致最强，跨码族一致优势仍是开放方向。",
+      "evidence": {
+        "page": 11,
+        "section": "A ADDITIONAL SHORT-CODE RESULTS",
+        "quote": "Our main claims therefore concern sparse LDPC-family codes, where NSF’s recurrent Tanner-graph inductive bias is best aligned with the decoding structure; extending the same advantage consistently across other code families remains an open direction."
+      }
+    },
+    {
+      "point": "NSF-Shared 仅使参数量与块长无关，其总推理占用（节点状态、图缓冲、循环激活）仍随 n、m、E 增长。",
+      "evidence": {
+        "page": 24,
+        "section": "D.8 PEAK INFERENCE MEMORY",
+        "quote": "Unlike the parameter count, the total inference footprint of NSF-Shared does not become inde- pendent of block length."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 BPSK–AWGN 信道与二进制线性码上评估，未涉及其他调制或信道模型。",
+    "Wiki 推断：长码实验仅覆盖到块长 2304，更长块长下的表现未在原文中验证。",
+    "Wiki 推断：FLOPs 与内存对比基于作者统一的分析计数约定与 batch=1 FP32 推理，未报告实际硬件时延。"
+  ],
+  "concepts": [
+    "Neural Syndrome Flow",
+    "Tanner graph message passing",
+    "LDPC neural decoding",
+    "recurrent constraint solving",
+    "syndrome feedback",
+    "edge gating"
+  ],
+  "research_questions": [
+    "注意力是否是纠错解码的合适计算原语，还是稀疏码图上的循环约束求解更契合问题结构？",
+    "以 Tanner 图稀疏循环消息传递替代注意力，能否在长 LDPC 码上同时提升 BER 并降低 FLOPs 与内存？",
+    "能否构造参数量与块长无关的紧凑循环解码器而保留大部分解码增益？"
+  ],
+  "study_questions": [
+    "NSF 的循环状态由哪些量组成，为什么持久状态只放在变量节点和校验节点而不放在边上？",
+    "动态 syndrome 反馈 ρ(t) 如何计算，它为什么能作为每步迭代的残差信号指导状态更新？",
+    "为什么基于 syndrome 的早停不需要单独学习停止分类器，而消融实验显示边门控在长码上贡献最大？"
+  ],
+  "audit_notes": [
+    "experiments[0].evidence 的 quote 在第 6 页（Table 1 所在页）未出现，该句实际位于第 9 页第 4 节；已将 evidence 修正为 {page: 9, section: \"4 EXPERIMENTAL RESULTS\", quote: \"NSF achieves the lowest BER at all 15 operating points across five codes\"}。",
+    "其余字段（作者单位映射、方法、优势、相关工作、局限与实验设置）均可在原文中找到对应证据，未作改动。"
+  ],
+  "audit_issues": []
+}

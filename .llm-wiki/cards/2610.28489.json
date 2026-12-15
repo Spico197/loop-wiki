@@ -1,0 +1,298 @@
+{
+  "institutions": [
+    "Shanghai Jiaotong University",
+    "University of Science and Technology of China",
+    "Nanyang Technological University",
+    "Nanjing University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Cheng Liang",
+      "institutions": [
+        "Shanghai Jiaotong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tengfei Zhang",
+      "institutions": [
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenjie DU",
+      "institutions": [
+        "Nanyang Technological University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jianyu Wu",
+      "institutions": [
+        "Shanghai Jiaotong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Changlian Ma",
+      "institutions": [
+        "Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shuchen Pu",
+      "institutions": [
+        "University of Science and Technology of China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ya Zhang",
+      "institutions": [
+        "Shanghai Jiaotong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yanfeng Wang",
+      "institutions": [
+        "Shanghai Jiaotong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhouhan Lin",
+      "institutions": [
+        "Shanghai Jiaotong University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "AsymLoop 将单次因果编码器产生的固定逐层 Global KV 与权重共享循环解码器每轮生成的 Local KV 在单一 softmax 下联合注意力，在 60M–1B 规模、匹配有效深度与训练预算下持续优于 Full Loop。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复应用共享层提升有效深度，但全栈循环把上下文构建与迭代状态精炼放在同一循环计算中，未显式区分二者角色；本文研究如何按角色组织循环，使上下文构建只做一次、状态精炼可分配额外计算。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, full-stack looping places context construction and iterative state re- finement within the same recurrent computation, without explicitly distinguishing their roles."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Full Loop（全栈循环 Transformer）",
+      "approach": "将整个 Transformer 栈的输出反馈回同一栈进行下一轮，权重跨轮共享。",
+      "limitation": "把上下文构建与迭代状态精炼混在同一循环计算中，未显式分离输入处理与迭代精炼。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Repeating the entire stack places these roles together within the recurrent computation, without ex- 1"
+      }
+    },
+    {
+      "work": "Partial looping（部分循环，如 Geiping et al. 2025；Huang et al. 2026）",
+      "approach": "只重复选定子集层，其余层执行一次，使循环与非循环计算显式区分。",
+      "limitation": "仅选择循环范围并不能决定两个组件应如何协同工作，缺少二者之间的信息交换设计。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.05171",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Such designs make the distinction between recurrent and non-recurrent computation explicit, but choosing the scope of recurrence alone does not determine how the two components should work together."
+      }
+    },
+    {
+      "work": "Causal Encoder-Decoder（DeepSeek-V4.1-Flash 的 CED）",
+      "approach": "将 Transformer 分为一次性生成静态 Global KV 缓存的编码器与关注该缓存的解码器。",
+      "limitation": "被设计为非循环（K=1）前馈模型，未用于循环语言模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "While CED demonstrated KV cache savings during inference, it was conceived as a non- recurrent (K = 1) feedforward model."
+      }
+    },
+    {
+      "work": "Universal Transformers / ALBERT",
+      "approach": "跨层参数共享的循环 Transformer，建立参数共享可获得有竞争力语言表示。",
+      "limitation": "原文未明确说明其不足，仅作为循环深度谱系背景引用。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "Weight-tied recurrence in Transformers traces back to Universal Transformers (Dehghani et al., 2019) and ALBERT (Lan et al., 2020), which estab- lished that parameter sharing across layers can achieve competitive linguistic representations."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "非循环因果编码器与权重共享循环解码器：将 L 层拆为 E 个编码层与 D 个解码层（实验中 E=D=L/2），编码器单次前向输出 H_E 作为解码器第一轮输入，解码器各层参数跨 K 轮共享。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Asymmetric Encoder–Decoder Design",
+        "quote": "layers and D decoder layers, with E = D = L/2 in our experiments."
+      }
+    },
+    {
+      "point": "逐解码层的 Global KV：编码器输出经各解码层独立的投影矩阵映射为层特定 Global KV 缓存，在所有 K 轮迭代中保持不变。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Asymmetric Encoder–Decoder Design",
+        "quote": "Separate projection matrices for each decoder layer map this output into layer-specific Global KV caches, which are reused across all K iterations."
+      }
+    },
+    {
+      "point": "Global–Local 联合注意力：每轮由当前解码状态生成 Local KV，查询在单一 softmax 下同时关注固定 Global KV 与动态 Local KV，两源沿 key 位置轴拼接并共享因果掩码；注意力前对查询与两类键施加 QKNorm 与 RoPE。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Global–Local Fusion via Joint Attention",
+        "quote": "The shared softmax allocates attention between encoder context and the current decoder state."
+      }
+    },
+    {
+      "point": "ALRS 训练配置：采用 He et al. (2026) 的重尾引导逐层学习率方法，用 HT-SR 谱指数为编码器与解码器各权重矩阵分配 [1,5] 倍学习率乘子，前 20% 训练周期性更新后固定。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Application of Spectral Layerwise Learning Rates",
+        "quote": "This maps the expo- nents to multipliers in [1, 5]."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 60M–1B 四个规模、匹配有效深度与训练预算下，验证困惑度与七任务平均零样本准确率均优于 Full Loop；1B 零样本平均准确率由 49.58% 提升至 50.85%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Perplexity improves by 0.98 and 0.30 at 135M and 350M, respectively, while the seven-task average accuracy at 1B rises from 49.58% to 50.85%."
+      }
+    },
+    {
+      "point": "Global KV 的收益随循环深度增加而增大（K=1 时 CE 降低 0.022，K=5 时 0.045），支持编码器上下文在更深循环中更有价值。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 16,
+        "section": "C.1 Global KV under Recurrence",
+        "quote": "Model Variant CE ↓(K = 1) CE ↓(K = 3) CE ↓(K = 5) AsymLoop 3.238735 3.207915 3.203515 w/o Global KV 3.260346 3.241257 3.248483 Global KV gain G(K) 0.021611 0.033343 0.044968 Gain beyond K = 1 0.000000 0.011732 0.023357 Global KV reduces validation cross-entropy at every tested depth, with its gain increasing from 0.022 at K = 1 to 0.045 at K = 5 (Table 6)."
+      }
+    },
+    {
+      "point": "在匹配每步训练 FLOPs 的加宽 Full Loop 基线下仍取得更低验证交叉熵，且参数更少，说明增益并非仅来自额外 FLOPs。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 19,
+        "section": "E.2 Results",
+        "quote": "These results suggest that additional training FLOPs alone do not explain AsymLoop’s performance gains."
+      }
+    },
+    {
+      "point": "优势可迁移到 OLMo 风格骨干（困惑度相对降低 14.8%）、稀疏 MoE（135M 困惑度降低 4.5%）以及 GSM8K 监督微调（11.75%，较 Full Loop 高 1.52 个百分点）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 21,
+        "section": "G.2 Validation Results",
+        "quote": "Compared with the depth-matched Full Loop, AsymLoop reduces perplexity by 14.8%."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "LLaMA 风格骨干，60M/135M/350M/1B 四规模，FineWeb-Edu 上按 Chinchilla 预算（1.68B/3B/7B/20B tokens）从头预训练，对比 Dense 与 Full Loop（K=2，与 AsymLoop K=3 有效深度相同）。",
+      "result": "所有规模验证损失低于 Dense 与 Full Loop；下游优势随规模单调增长，从 60M 的 0.13 个百分点到 1B 的 1.27 个百分点。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Pre-training under the Chinchilla Scaling Law",
+        "quote": "Notably, the downstream advantage grows monotonically with model scale, from 0.13 percentage points at 60M to 1.27 points at 1B."
+      }
+    },
+    {
+      "setting": "七个常识推理基准（PIQA、SIQA、HellaSwag、WinoGrande、ARC-c、ARC-e、OBQA）零样本与五样本评估。",
+      "result": "四规模两种设置下平均准确率均优于 Dense 与 Full Loop；350M 五样本平均较 Full Loop 高 2.15 个百分点，1B 五样本 51.45% 对 50.05%。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Downstream Evaluation",
+        "quote": "At 350M, its average accuracy exceeds Full Loop by 2.15 percentage points."
+      }
+    },
+    {
+      "setting": "350M 模型训练预算扩至 35B tokens（5× Chinchilla）。",
+      "result": "零样本与五样本平均准确率仍最高，五样本由 Full Loop 的 46.67% 提升至 47.41%。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3.1 Downstream Performance under a 5× Chinchilla Budget",
+        "quote": "In five-shot evaluation, it matches or sur- passes both baselines on all seven tasks, improving average accuracy over Full Loop from 46.67% to 47.41%."
+      }
+    },
+    {
+      "setting": "循环深度 K=1/3/5 与 Dense、Full Loop K=2/3 在有效深度 L/2L/3L 下配对比较。",
+      "result": "每个深度配对中 AsymLoop 困惑度均更低；350M 上 K 从 1 增至 5 时困惑度由 12.20 降至 11.92。",
+      "evidence": {
+        "page": 8,
+        "section": "4.4 Effect of Recurrent Depth",
+        "quote": "For example, at 350M, perplexity decreases from 12.20 at K = 1 to 11.92 at K = 5."
+      }
+    },
+    {
+      "setting": "60M 组件消融：去除 Global KV、Local KV、QKNorm，参数匹配基线，ALRS 与均匀学习率、静态解码器学习率提升对比。",
+      "result": "去除任一 KV 源或 QKNorm 均使困惑度上升；ALRS 较均匀学习率降低约 1 点困惑度，且优于静态解码器学习率提升。",
+      "evidence": {
+        "page": 9,
+        "section": "4.5.1 Component Ablations",
+        "quote": "At the default base learning rate, ALRS lowers perplexity by ap- proximately one point relative to uniform learning rates at both recurrent depths (Table 4b)."
+      }
+    },
+    {
+      "setting": "1B 预训练模型在 GSM8K 上全参数监督微调 3 个 epoch。",
+      "result": "AsymLoop 达 11.75%，较 Full Loop 高 1.52 个百分点，较 Dense 相对提升 31.43%。",
+      "evidence": {
+        "page": 21,
+        "section": "H.1 Results after Three SFT Epochs",
+        "quote": "Under matched fine-tuning schedules, AsymLoop reaches 11.75% accuracy, improving over Full Loop by 1.52 percentage points."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "AsymLoop 相比原始 Full Loop 需要更多训练 FLOPs（Global KV 投影与全局注意力带来 9.38%–15.23% 前向开销），仅在匹配 FLOPs 的加宽 Full Loop 基线下仍保持优势。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Conclusion",
+        "quote": "Although AsymLoop requires more training FLOPs than the original Full Loop, it achieves lower validation loss than a widened Full Loop baseline under matched training FLOPs."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要预训练实验仅覆盖 60M–1B 规模与 FineWeb-Edu 单一数据源，更大规模与多领域数据上的表现未在本文验证。",
+    "Wiki 推断：GSM8K 微调结果基于单一随机种子与 3 个 epoch，且 60M 的 FLOPs 匹配对比为单次运行，统计稳健性有限。",
+    "Wiki 推断：Global KV 缓存随序列长度与解码层数增长，长上下文场景下的内存开销未在本文评估。"
+  ],
+  "concepts": [
+    "Asymmetric Looped Transformer",
+    "Global KV cache",
+    "Local KV",
+    "Joint Global–Local attention",
+    "Weight-tied recurrent decoder",
+    "Heavy-tail-guided layerwise learning rate (ALRS)"
+  ],
+  "research_questions": [
+    "如何将循环 Transformer 中的上下文构建与迭代状态精炼按角色分离？",
+    "固定 Global KV 与动态 Local KV 的联合注意力能否在匹配有效深度下优于全栈循环？",
+    "该非对称设计在模型规模、循环深度、训练预算与骨干架构变化下是否保持优势？"
+  ],
+  "study_questions": [
+    "AsymLoop 中编码器与解码器分别承担什么角色，Global KV 与 Local KV 在每轮迭代中如何被联合注意力使用？",
+    "为什么在匹配有效深度与训练预算下，AsymLoop 的验证困惑度和下游准确率优于 Full Loop？消融实验如何支持 Global KV 与 Local KV 的互补性？",
+    "ALRS 如何根据权重谱指数为编码器与解码器分配不同学习率，其与均匀学习率或静态解码器学习率提升相比有何差异？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页一致，无需修正。",
+    "其余事实性内容（方法、实验、优势、局限）均可在原文中找到对应证据，未发现需删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

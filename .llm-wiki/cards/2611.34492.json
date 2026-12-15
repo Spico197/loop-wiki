@@ -1,0 +1,316 @@
+{
+  "institutions": [
+    "University of Illinois Urbana-Champaign",
+    "University of Tübingen",
+    "Xi'an Jiaotong University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Runguo Li",
+      "institutions": [
+        "University of Illinois Urbana-Champaign"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dezhen Lu",
+      "institutions": [
+        "University of Tübingen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zixiang Ni",
+      "institutions": [
+        "Xi'an Jiaotong University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "FlyingStart 用闭式岭回归线性映射把上一 token 的退出状态与当前输入映射为当前 token 的迭代初值，在不改变迭代与停止规则的前提下减少循环深度解码的层数并提升吞吐。",
+  "research_problem": {
+    "text": "循环深度语言模型对每个 token 迭代共享层块直至隐状态收敛，现有推理方法只决定何时停止或如何调度，而每个 token 仍从随机噪声出发并付出完整收敛代价；本文追问迭代应当从哪里开始。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Inference methods for these models decide when to stop the iteration, yet every token still starts from random noise and pays the full cost of converging."
+    }
+  },
+  "related_work": [
+    {
+      "work": "状态变化退出 + 单 KV 条目（Geiping et al., 2026）",
+      "approach": "每个 token 在相对状态变化低于阈值 ε 时退出，并只保留最后一次循环的 KV 条目，作为最强无训练基线。",
+      "limitation": "只决定何时停止迭代，不改变迭代起点，因此每个 token 仍从随机噪声出发并付出完整收敛代价。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Preliminaries",
+        "quote": "(2026), each token exits when the relative state change ∥x(t) −x(t−1)∥/∥x(t)∥drops below a threshold ϵ, and keeps only the KV entries of its last loop."
+      }
+    },
+    {
+      "work": "深度异步批处理（Schwethelm et al., 2026）与自推测解码（Ha & Kim, 2026）",
+      "approach": "把逐 token 退出节省的循环转化为吞吐，或通过浅层草稿加全深度验证降低延迟。",
+      "limitation": "这些方法把迭代视为给定，只决定何时停止或如何调度，不减少 token 所需的循环数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2608.09444",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "All of these meth- ods take the iteration as given and decide when to stop it or how to schedule it."
+      }
+    },
+    {
+      "work": "直接复制上一 token 状态的暖启动（Geiping et al., 2025 建议）",
+      "approach": "沿用数值延拓思路，用相邻问题的解作为下一个问题的初值。",
+      "limitation": "在语言模型上直接复制失败：相邻 token 的固定点不同，上一 token 状态并不比噪声更接近当前固定点（Huginn 上 1.09 对 1.17，Llama 上 1.38）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Neighbouring fixed points are linearly related",
+        "quote": "Copying the previous token’s state, the warm start that carries over from continuation methods, is no closer than noise on Huginn (1.09 against 1.17) and farther on the Llama model (1.38)."
+      }
+    },
+    {
+      "work": "深度平衡模型的输入条件初始化器与加速求解器（Bai et al., 2019; 2022b）",
+      "approach": "以当前输入为条件学习初值，或使用加速求解器。",
+      "limitation": "仅以当前输入为条件是最弱的变体（消融中 −1.28 点），且标准加速在所研究模型上失败。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 8,
+        "section": "6. Related work",
+        "quote": "Learned initializers and accelerated solvers are standard for deep equilibrium models (Bai et al., 2019; 2022b); they condition on the current input, which is our weakest variant, and standard acceleration fails on the models we study."
+      }
+    },
+    {
+      "work": "自推测解码（如 WaveFront）",
+      "approach": "用浅层循环起草、全深度验证，以更多循环评估换取 batch-one 延迟下降。",
+      "limitation": "不减少 token 所需循环数，且必须验证每个草稿；FlyingStart 无需验证即可叠加其加速。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.23033",
+      "evidence": {
+        "page": 8,
+        "section": "6. Related work",
+        "quote": "Self- speculative methods (Cho et al., 2026; Ha & Kim, 2026; Zhu et al., 2026; Xiao & Li, 2026; Fu et al., 2026) draft with shallow loops and verify at full depth, cutting batch- one latency at the price of more loop evaluations per token."
+      }
+    },
+    {
+      "work": "KV 压缩与共享（FlashLoop、ResidualQuant、LoopKV、LoopVQ、BeNice!）",
+      "approach": "压缩每循环 KV 缓存或训练模型跨深度共享最终循环缓存。",
+      "limitation": "不减少 token 所需的循环数。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "6. Related work",
+        "quote": "Neither line reduces the number of loops a token needs, and FlyingStart adds to WaveFront’s speedup (Section 4.4)."
+      }
+    },
+    {
+      "work": "改变训练的方法（Attractor Models、Fixed-Point Reasoners、Looped Models Done Right II、LSTM 式循环 Transformer）",
+      "approach": "把求解器式迭代、共享缓存或深度先验写入训练。",
+      "limitation": "需要从头预训练；其中蒸馏学生预测最终状态会损失精度，而 FlyingStart 只预测起点并保持迭代不变。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.18206",
+      "evidence": {
+        "page": 8,
+        "section": "6. Related work",
+        "quote": "Attractor Models (Fein- Ashley & Rashidinejad, 2026), Fixed-Point Reasoners (Movahedi et al., 2026), Looped Models Done Right II (Huang et al., 2026b) and LSTM-style looped transformers (Kirsch, 2026) build solver-style iteration, shared caches or depth priors into training and require pretraining from scratch."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "用上一 token 的退出状态与当前 prelude 输出经线性映射得到初值：x(0)_j = W[e_j; x̂_{j−1}; 1]，随后迭代与停止规则完全不变。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. The warm-start map",
+        "quote": "FlyingStart initializes the iteration of token j with x(0) j = Wzj, zj = [ ej; ˆxj−1; 1 ]."
+      }
+    },
+    {
+      "point": "W 由岭回归闭式解在冻结模型上拟合，校准集为 640 条 512 token 序列（480 条 Wikipedia + 160 条 GSM8K 训练集），一次全深度前向即可累积统计量，无需梯度步。",
+      "evidence": {
+        "page": 3,
+        "section": "Closed-form calibration",
+        "quote": "W is the ridge-regression solu- tion that maps zj to the full-depth state x⋆ j on a calibration set, 3."
+      }
+    },
+    {
+      "point": "成本为每 token 一次矩阵向量乘，低于一次循环的 5%，参数量 2h²（Huginn 上 1.6%），不增加 KV 内存、不改模型权重，可与任意退出规则、批处理与推测解码组合。",
+      "evidence": {
+        "page": 3,
+        "section": "Cost",
+        "quote": "The map is one matrix–vector product per token, under 5% of the cost of one loop."
+      }
+    },
+    {
+      "point": "收缩分析（Proposition 1）给出：起点不改变收敛结果；节省循环数为 log(d_rand/d_init)/log(1/ρ)；退出规则从任意起点都给出同样的固定点距离证书；自适应退出只有在各 token 起点距离不同时才能优于固定深度。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3. What a better start buys",
+        "quote": "The warm-start map FlyingStart initializes the iteration of token j with drand to dinit lowers the number of loops needed to reach any tolerance by log(drand/dinit)/ log(1/ρ), up to rounding."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 Huginn 上以相同精度使用 14–19% 更少的解码层，或在约 35 层时比基线高 3.3 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 4,
+        "section": "4.2. Main results on Huginn",
+        "quote": "Both methods have their operating point at ϵ = 0.085, where FlyingStart needs 40.1 layers per token and the baseline 46.8, a saving of 14% that is the same in each of three seeds."
+      }
+    },
+    {
+      "point": "在两种批处理服务引擎中吞吐提升 16–18%，并在 WaveFront 自推测解码之上再增加 10–14%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.4. Throughput",
+        "quote": "The baseline needs 12 loops and FlyingStart 10, which raises throughput from 997 to 1,155 tokens/s (+16%; Table 9)."
+      }
+    },
+    {
+      "point": "因迭代与退出规则不变，退出准则从任意起点都认证同样的固定点距离，预测不准只多花循环而不损精度，且无需像推测解码那样验证草稿。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 4,
+        "section": "Safety",
+        "quote": "An inaccurate prediction therefore costs loops and never accuracy, and FlyingStart needs no verification pass, in contrast to speculative decoding, which must check every draft."
+      }
+    },
+    {
+      "point": "收缩律在四个模型上预测节省循环数，包括在评估前就记录预测的 TinyLlama，并在 Huginn 上逐 token 成立。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5. Analysis",
+        "quote": "Equation 3 predicts 1.8 loops on Huginn, and at equal ϵ we measure 1.7."
+      }
+    },
+    {
+      "point": "提供信息量的起点还恢复了自适应退出的价值：从随机起点自适应退出与同均值固定深度无差别，从学习起点则在 40 层时高 0.87 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 14,
+        "section": "5. Analysis",
+        "quote": "Over 977 replayed GSM8K tokens the initial rela- tive distance from a random start has 10th–90th percentiles 1.156–1.176, and from the learned start 0.595–0.806; with the learned start adaptive exit beats fixed depth by +0.87 points at 40 layers (z = 2.39) and +0.61 at 43–44 layers (z = 1.87)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Huginn-0125（3.5B），GSM8K/SVAMP/MultiArith/ASDiv 共 5,078 题，与状态变化退出基线在 ε 网格和固定深度上比较。",
+      "result": "操作点 ε=0.085 时 FlyingStart 40.1 层/ token、基线 46.8 层（−14%）；匹配精度下节省 16.6%（ε=0.1）与 18.9%（ε=0.12）；约 35 层时 59.70% 对 56.37%（z=7.61）。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2. Main results on Huginn",
+        "quote": "At about 35 layers per token FlyingStart reaches 59.70%, 3.3 points above the baseline (z = 7.61) and 2.7 points above a fixed depth of 8 loops."
+      }
+    },
+    {
+      "setting": "吞吐：自研引擎 batch 128 与开源 CDB 引擎（1,500 条 ShareGPT 对话回放），以及 batch 1 延迟。",
+      "result": "自研引擎 997→1,155 tokens/s（+16%），CDB 533→628 tokens/s（+18%）；batch 1 延迟 55.8→47.7 ms（−15%）。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4. Throughput",
+        "quote": "The open- source CDB engine (Schwethelm et al., 2026), driven by exit trajectories recorded on 1,500 ShareGPT conversations, gives the same picture: 533 against 628 tokens/s (+18%)."
+      }
+    },
+    {
+      "setting": "与 WaveFront 自推测解码组合，GSM8K 测试集，batch 1，RTX 3090。",
+      "result": "在默认草稿深度 d=4 增加 10%，配合状态变化退出增加 14%，精度不变（|z|≤0.19）；在 H100、Spec-Bench 与采样下增益 4–24%。",
+      "evidence": {
+        "page": 6,
+        "section": "Combined with self-speculative decoding",
+        "quote": "FlyingStart adds 10% at WaveFront’s default d = 4 and 14% with the state-change exit, at un- changed accuracy (|z| ≤0.19), and the gain persists on a second GPU, on Spec-Bench and under sampling (4–24%; Table 12)."
+      }
+    },
+    {
+      "setting": "快速收敛的改造模型 Llama-3.2-1B、OLMo-2-1B 与预测性检验的 TinyLlama-1.1B。",
+      "result": "两循环时分别 +3.2、+2.1、+3.5 点；TinyLlama 的 0.71 循环节省与曲线形状在评估前记录并成立（实测 0.56–0.85 循环）；四循环后与随机起点无显著差异。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3. Generalization",
+        "quote": "It saves 0.56–0.85 loops, gains 3.5 points at two loops (z = 6.60) and is within 0.3 points at five and six (Table 7)."
+      }
+    },
+    {
+      "setting": "数学之外的泛化：Wikipedia 与 MBPP 的 token 翻转率、BBH、IFEval、零样本数学与代码生成。",
+      "result": "Wikipedia 匹配翻转率下少用 9–16%（Huginn）与 5–13%（Llama）层；BBH/IFEval 在 ε=0.085 少用 14%/25% 层且精度不变；零样本数学与代码仅在等阈值下节省，匹配精度下无节省。",
+      "evidence": {
+        "page": 5,
+        "section": "4.3. Generalization",
+        "quote": "On BBH and IFEval, FlyingStart uses 14% and 25% fewer layers than the baseline at the operating threshold with accuracy unchanged (|z| ≤0.29; Table 11)."
+      }
+    },
+    {
+      "setting": "消融与校准数据量：去掉映射输入、复制上一状态、MLP 残差、仅用 160 或 40 条校准序列。",
+      "result": "仅用上一状态映射退出更晚（41.4 对 40.1 层）；仅用 prelude 输出最弱（−1.28 点）；MLP 残差无增益；160 条序列即达完整节省（40.2 层、61.28%）。",
+      "evidence": {
+        "page": 6,
+        "section": "4.5. Ablation",
+        "quote": "A map of the previous state alone matches the accuracy of the full map and exits later, at 41.4 instead of 40.1 layers, so we keep both inputs."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "FlyingStart 加速解码；在并行处理位置的 prefill 中只有输入条件部分适用，且仅在 prefill 较浅时有帮助。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations",
+        "quote": "FlyingStart accelerates decoding; in prefill, where positions are processed in parallel, only its input- conditioned part applies, and it helps only when prefill is shallow."
+      }
+    },
+    {
+      "point": "只适用于迭代收敛到与起点无关固定点的模型；不收敛的循环模型（如 Ouro）没有可预测的固定点。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations",
+        "quote": "(2025); looped models that do not converge, such as Ouro (Zhu et al., 2025), have no such fixed point to predict."
+      }
+    },
+    {
+      "point": "映射需按模型在部分域内数据上校准，在零样本数学与代码生成上节省只在等阈值下成立。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations",
+        "quote": "The map is calibrated per model on some in-domain data, and on zero-shot math and code generation its saving holds at an equal threshold only."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要实验集中在 Huginn-0125 与三个 1B 级改造模型，未在更大规模循环深度模型上验证。",
+    "Wiki 推断：端到端收益受 prefill 占比限制，未缓存少样本提示时端到端节省低于 1%。",
+    "Wiki 推断：在扩散强制采样器上增益很小（中位计算降 2–8%），说明方法依赖逐 token 解码场景。"
+  ],
+  "concepts": [
+    "recurrent-depth language model",
+    "fixed-point decoding",
+    "warm start",
+    "ridge regression",
+    "contraction mapping",
+    "self-speculative decoding"
+  ],
+  "research_questions": [
+    "循环深度语言模型的迭代应当从哪里开始，能否在不改变迭代与停止规则的前提下减少循环数？",
+    "相邻 token 的固定点之间是否存在可学习的简单关系，使上一 token 的退出状态能预测下一 token 的固定点？",
+    "收缩分析能否预测暖启动节省的循环数，并界定它在哪些模型上收益最大？"
+  ],
+  "study_questions": [
+    "为什么直接复制上一 token 的状态作为初值在语言模型上失败，而经过学习的线性映射却有效？",
+    "Proposition 1 如何保证改变起点不会改变收敛结果，也不会破坏退出规则的误差证书？",
+    "为什么自适应退出只有在起点距离因 token 而异时才能优于固定深度，FlyingStart 如何满足这一条件？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第 1 页脚注一致（Runguo Li→UIUC，Dezhen Lu→Tübingen，Zixiang Ni→Xi'an Jiaotong），无需修改。",
+    "其余事实性内容（方法、实验数字、相关工作、局限）均可在原文对应页找到支持，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

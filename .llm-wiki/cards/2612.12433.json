@@ -1,0 +1,284 @@
+{
+  "institutions": [
+    "State Key Laboratory for Novel Software Technology, Nanjing University",
+    "Tsinghua University",
+    "Kuaishou Technology",
+    "National Engineering Laboratory for Big Data Analysis and Applications, Peking University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Qizhuo Xie",
+      "institutions": [
+        "State Key Laboratory for Novel Software Technology, Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Fang Niu",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiaxuan He",
+      "institutions": [
+        "Kuaishou Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hui Qiu",
+      "institutions": [
+        "Kuaishou Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qi Zheng",
+      "institutions": [
+        "Kuaishou Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiangyu Wu",
+      "institutions": [
+        "Kuaishou Technology"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bin Chong",
+      "institutions": [
+        "National Engineering Laboratory for Big Data Analysis and Applications, Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tieke He",
+      "institutions": [
+        "State Key Laboratory for Novel Software Technology, Nanjing University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "标准循环 Transformer（LT）通过每轮并行刷新上下文 KV 可匹配同深度非共享 Transformer，而冻结输入 KV 的 FLT 在有限精度下退化为 T 轮通信协议，在 k 跳指针追踪上至少需要 k 轮而非 LT 的 ⌈log2(k+1)⌉ 轮。",
+  "research_problem": {
+    "text": "循环 Transformer 通过复用共享权重块扩展测试时计算，但每轮刷新全部上下文 KV 带来 O(Tn²) 注意力开销与 T 倍 KV 缓存；缓存一次 KV 可降为线性注意力，却常损害推理精度。论文追问：循环何时真正扩展表达能力，冻结 KV 何时成为瓶颈。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "This trade-off raises a central question: when does looping expand expressivity, and when does a frozen KV cache become a bottleneck?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Saunshi et al. (2025) 的循环 Transformer 深度模拟",
+      "approach": "为每层分配独立注意力头，并借助 dummy token 与有界激活在 L 轮内模拟 L 个不同层。",
+      "limitation": "需要额外头数、dummy token 与激活界；本文改为加宽隐藏状态，保持目标模型头数且无需 dummy token 或共享偏置。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 11,
+        "section": "A.1 Looped Transformers",
+        "quote": "Saunshi et al. (2025) keep the embedding width small by using a separate set of heads per layer together with a dummy token and bounded activations."
+      }
+    },
+    {
+      "work": "共享/复用 KV 缓存的循环设计（Bae et al., 2025; Wu et al., 2025 等）",
+      "approach": "跨循环复用首轮或历史循环的键值，以限制缓存增长。",
+      "limitation": "直接复用首轮键值相对逐轮更新会降低下游精度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "However, directly reusing first- loop keys and values across later loops drops down- stream accuracy relative to per-loop updates (Bae et al., 2025; Wu et al., 2025)."
+      }
+    },
+    {
+      "work": "Zhang (2026) 压缩循环的工作记忆界",
+      "approach": "用空间模拟证明循环状态大小限制只读输入上压缩循环的工作记忆，从而在 P-complete 任务上分离小状态循环与思维链。",
+      "limitation": "其空间界中循环数 T 仅以 O(log T) 位计数器出现，对 O(log n) 空间可解任务（如单链 PCk,m、DISJm）不限制 T；本文改为界定跨划分轮数与总带宽。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.30757",
+      "evidence": {
+        "page": 19,
+        "section": "E.7 Proof of Lemma 1",
+        "quote": "Be- cause the loop count T enters that space bound only through an O(log T)-bit counter, it does not re- strict T on tasks already solvable in O(log n) space, such as single-chain PCk,m and DISJm."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "形式化两类架构：LT 每轮同步更新所有 token 并刷新上下文 KV（O(Tn²)），FLT 仅从初始嵌入缓存一次 KV、只迭代查询状态（O(Tn)）。",
+      "evidence": {
+        "page": 3,
+        "section": "2.2 Looped Architectures",
+        "quote": "Starting from q(0) := α(0) n , a frozen-KV looped Transformer in FLT(T, H, d) fixes the context argument to the We characterize LT’s expressive power relative to TF: (1) LT simulates any multi-layer TF of the 3"
+      }
+    },
+    {
+      "point": "用块对角时钟路由加宽隐藏状态，使 LT 在 T 轮内精确模拟任意同深度非共享 Transformer，且不增加头数。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Simulating Depth",
+        "quote": "For all T, H, d ≥1, every model in TF(T, H, d) is simulated identically on (Rd)n by a zero-bias model in LT(T, H, (T+1)d+T)."
+      }
+    },
+    {
+      "point": "利用上下文位置作为并行工作者，两轮单头循环可折叠任意多并行头；两轮单头 LT 在 O(log i) 位置编码下可计算 PARITY。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Folding Parallel Heads",
+        "quote": "Under general per-token embeddings, TF(1, H) ⊆LT(2, 1) for every H ≥1."
+      }
+    },
+    {
+      "point": "在有限精度分块 softmax 下，将任意 T 轮 FLT 模拟为 Alice 先发言的 T 轮双方通信协议，每轮 O(Hdp) 位，从而得到轮数与带宽两类下界。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 The Frozen-KV Communication Bottleneck",
+        "quote": "i depends only on its owner’s input, every model in FLTp(T, H, d) is simulated iden- tically by an Alice-first T-round two-party com- munication protocol transmitting O(Hdp) bits per round (O(THdp) bits in total)."
+      }
+    },
+    {
+      "point": "提出混合调度：先运行 T1 轮 LT 使缓存上下文化，再冻结并运行 T2 轮 FLT，剩余顺序轮数随 T1 指数减半。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Hybrid LT-then-FLT Schedule",
+        "quote": "At precision p = O(log(km)), for all k, m ≥1, 0 ≤T1 ≤⌈log2(k+1)⌉, and T2 ≥0, the unified constant-width, single-head parameter set of Theorem 5 computes PCk,m under T1 initial LTp loops followed by T2 frozen-KV FLTp loops whenever (T2+1)2T1 −1 ≥k, equivalently T2 ≥ ⌊k/2T1⌋, at O(T1n2 + T2n) total attention cost."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "LT 精确模拟同深度非共享 Transformer 时保持头数不变，无需 dummy token、激活界或共享偏置。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 15,
+        "section": "E.1 Proof of Theorem 1",
+        "quote": "keeps the head count at H without a dummy token, activation bounds, or shared biases, holds on all of (Rd)n, and directly supports the single-head loop acts as the loop-2 clock), and units 9, 10 compute ReLU(u14−u12) and ReLU(u14−u12−u8), with W2 writing readout slot 16 as schedule in Proposition 1."
+      }
+    },
+    {
+      "point": "在 k 跳分层指针追踪上，LT 用 ⌈log2(k+1)⌉ 轮完成，而 FLT 至少需要 k 轮，形成指数级轮数分离。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 20,
+        "section": "4.2 The Frozen-KV Communication Bottleneck",
+        "quote": "For THdp = o(m/k2 −k log m), if PCk,m ∈FLTp(T, H, d), then T ≥k."
+      }
+    },
+    {
+      "point": "混合调度每增加一轮初始 LT 循环即可将剩余 FLT 顺序轮数减半，同时后续循环保持 O(n) 注意力开销。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Hybrid LT-then-FLT Schedule",
+        "quote": "Each initial LTp loop doubles cached edge spans (1 →· · · →2T1) in parallel before freezing, halv- ing the remaining O(n)-cost FLTp loops and inter- polating between pure FLTp (T1=0) and pure LTp 7"
+      }
+    },
+    {
+      "point": "受控训练实验显示 FLT 在 k=T 处出现无因子 2 余量的锐利转变，LT 在 T=3 时覆盖 k≤7 并在 k=2T 处下降，与理论阈值一致。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Results",
+        "quote": "6(a), FLT shows a sharp tran- sition at k=T with no factor-2 slack: each loop budget solves k ≤T before dropping to near chance once k > T, matching the round thresh- old of Lemma 1 and Theorem 4."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "PARITYn（n∈{12,16,20}，T∈{1,2,3,4}）与 ORDERED（训练 n∈[6,16]，测试 n∈{16,20,32,64}），LT/FLT 对比单层与双头 TF 基线，64 个配对种子。",
+      "result": "ORDERED 上单头 LT(2,1) 与 FLT(2,1) 在 n=16、20 超过单层基线并匹配或超过双头 TF 均值，n=32、64 时所有模型退化至接近随机；PARITY 上两轮在 n=12 改善两类模型，n=16、20 时更多循环继续提升 LT 而 FLT 接近随机。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Results",
+        "quote": "1, single-head LT(2, 1) and FLT(2, 1) outperform one-loop base- lines on ORDERED and match or exceed two- head TF means at n=16 and 20 (Propositions 1 and 3), before all models degrade toward chance at n=32, 64 as quadratic positional features extrapo- late beyond training."
+      }
+    },
+    {
+      "setting": "分层指针追踪 PCk,10（k=1..8，m=10，随机概率 10%），FLT(T,1,48)（T=1..6）与 LT(T,1,48)（T=1..3），32 个配对种子。",
+      "result": "FLT 在 k≤T 时可解、k>T 时降至接近随机；LT 在 T=3 时覆盖 k≤7 并在 k=8 下降，与 k≤2T−1 的理论界一致。",
+      "evidence": {
+        "page": 23,
+        "section": "F.2 Full Results",
+        "quote": "Bold marks solvable regimes of Theorems 4 and 5 (k ≤T for FLT, k ≤2T −1 for LT)."
+      }
+    },
+    {
+      "setting": "解析构造的直接代码验证（不依赖梯度训练），包括深度模拟、头折叠、PARITY/ORDERED 构造及有限精度 PCk,m、DISJm 模型。",
+      "result": "深度模拟与头折叠模型以机器精度匹配随机非共享目标；n≤100 时所有二元语言构造达到 100% 准确率；有限精度共享权重在 LTp（k=15 时 4 轮）与 FLTp（15 轮）上均达 100%。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 Analytical Verification",
+        "quote": "Under fixed-point execu- tion, our shared PCk,m weights (Theorem 5) reach 100% accuracy along both LTp (4 loops at k=15) and FLTp (15 loops) curves (Fig."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "§3 与 Proposition 3 在无 LayerNorm 的精确实数算术下成立；部分构造的 Θ(1/n²) 决策间隔需要 Ω(log n) 位数值精度。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Constructions with decaying Θ(1/n2) margins (e.g., Theorem 3 and Proposition 2) re- quire Ω(log n)-bit numerical precision in hardware, whereas Lemma 1, Theorems 4 to 6, and Corol- lary 4 establish matching lower and upper bounds directly at O(log(km))-bit finite precision."
+      }
+    },
+    {
+      "point": "构造与通信层级假设双向注意力，建模的是前缀编码或双向潜变量块而非严格因果解码；因果掩码、常数间隔与 T=2 同时成立仍为开放问题。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Our constructions and communication hierarchy assume bidirectional at- tention, modeling prefix encoding or bidirectional latent blocks rather than strictly causal decoding."
+      }
+    },
+    {
+      "point": "FLTp 的通信下界假设量化 softmax 求和跨上下文划分顺序无关，排除了无限精度编码或非结合舍入方案。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Our communication lower bounds for FLTp assume quantized softmax sums combine order-independently across context partitions (§ 4.2), excluding infinite-precision en- codings or non-associative rounding schemes."
+      }
+    },
+    {
+      "point": "定理刻画的是表示表达能力而非优化动力学；Theorem 4 的渐近区间需要不切实际的大域 m，实验仅在 m=10 上测试；梯度训练仍有方差并依赖 LayerNorm、预热与课程。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Our the- orems characterize representational expressivity rather than optimization dynamics, and Theo- rem 4’s asymptotic regime THdp = o(m/k2 − k log m) requires impractically large domains m for neural training, so our controlled sweeps test the learned hop transitions at tractable size (m=10)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在合成布尔任务（PARITY、ORDERED、PCk,10）与解析构造验证上进行，未报告真实语言建模或下游推理基准上的结果。",
+    "Wiki 推断：训练实验规模较小（d=32/48、m=10、n≤20），且 ORDERED 在 n=32、64 时所有模型退化，外推结论受限。",
+    "Wiki 推断：混合 LT-then-FLT 调度仅通过解析构造与有限精度验证支持，未报告端到端训练实验。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Frozen-KV Looping",
+    "Weight Sharing",
+    "Two-Party Communication Complexity",
+    "Pointer Doubling",
+    "Finite-Precision Softmax"
+  ],
+  "research_questions": [
+    "标准循环 Transformer 相对同深度非共享 Transformer 的表达能力边界是什么？",
+    "冻结输入 KV 缓存在有限精度下对循环 Transformer 施加了哪些轮数与带宽瓶颈？",
+    "先用若干 LT 循环使 KV 上下文化再冻结，能否缓解上述瓶颈？"
+  ],
+  "study_questions": [
+    "LT 与 FLT 在每轮循环中分别更新哪些状态，这如何决定它们的注意力复杂度与 KV 缓存大小？",
+    "为什么冻结 KV 的 FLT 可以被模拟为 T 轮双方通信协议，这一归约如何导出 k 跳指针追踪的 k 轮下界？",
+    "混合 LT-then-FLT 调度中，为什么每增加一轮初始 LT 循环就能把剩余 FLT 轮数减半？"
+  ],
+  "audit_notes": [
+    "advantages[0].evidence 的页码由 14 修正为 15：所引短句 \"keeps the head count at H without a dummy token, activation bounds, or shared biases\" 实际出现在第 15 页 E.1 Proof of Theorem 1 的续页，第 14 页仅有其前半句 \"This\"。",
+    "其余字段（作者单位映射、相关工作、方法、实验、局限与概念）均可在原文中找到对应证据，未作改动。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,337 @@
+{
+  "institutions": [
+    "EPFL",
+    "Lamarr Institute",
+    "Fraunhofer IAIS",
+    "Amazon AGI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Arber Zela",
+      "institutions": [
+        "EPFL"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Artavazd Maranjyan",
+      "institutions": [
+        "EPFL"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Pol Puigdemont",
+      "institutions": [
+        "EPFL"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "David Berghaus",
+      "institutions": [
+        "Lamarr Institute",
+        "Fraunhofer IAIS"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Valentyn Boreiko",
+      "institutions": [
+        "Amazon AGI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Volkan Cevher",
+      "institutions": [
+        "EPFL"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "SFPRM 将 FPRM 的阻尼不动点求解器搬到 nGPT 的单位超球面上，以测地注入、Slerp 阻尼和角残差停机实现结构性有界与更早停机，并在 Sudoku-Extreme、Maze-Hard、Mini-ARC 上取得更高准确率。",
+  "research_problem": {
+    "text": "循环（权重共享）Transformer 通过迭代次数实现自适应计算，但需要回答何时停止以及迭代是否保持良态。FPRM 用阻尼不动点求解器处理该问题，却在无界欧氏残差空间中运行，必须耦合四个残差缩放系数并用相对范数残差停机。本文研究能否把同一求解器放到单位超球面上，使有界性由构造保证并消除系数耦合。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Fixed-Point Reasoners (FPRM) achieve this with a damped fixed-point solver, but operate in an unbounded Euclidean residual space with coupled rescaling and relative-norm halting."
+    }
+  },
+  "related_work": [
+    {
+      "work": "FPRM (Fixed-Point Reasoners)",
+      "approach": "在欧氏残差流上用阻尼迭代、耐心规则衰减步长、相对范数残差停机，并用有界性定理约束四个残差缩放系数。",
+      "limitation": "残差流无界，有界性定理必须耦合四个系数，停机残差需要归一化因子才能尺度不变。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.18206",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Because the residual stream is free to grow, a boundedness theorem must couple four residual- rescaling coefficients, and the halting residual needs a normalization factor to be scale-invariant."
+      }
+    },
+    {
+      "work": "ACT / PonderNet 及 HRM、URM、TRM、PTRM",
+      "approach": "通过辅助损失学习停机分布，停机是学习到的头而非动力学的性质。",
+      "limitation": "停机由学习头决定，而非由不动点求解的残差决定。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1603.08983",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Adaptive Computation Time (Graves, 2016) and PonderNet (Banino et al., 2021) learn a halting distribution through an auxiliary loss, so halting is a learned head rather than a property of the dynamics."
+      }
+    },
+    {
+      "work": "Deep Equilibrium Models",
+      "approach": "用权重共享层的不动点替代展开迭代，并通过不动点隐式微分。",
+      "limitation": "本文指出 FPRM 而非 DEQ 采用截断 BPTT 训练；DEQ 路线未在球面上给出角残差停机。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 4,
+        "section": "3.1 Preliminaries",
+        "quote": "Rather than differen- tiate implicitly through the equilibrium as in Bai et al."
+      }
+    },
+    {
+      "work": "nGPT",
+      "approach": "把所有隐藏状态和权重向量约束在单位超球面，每个子层是朝学习目标的归一化回缩。",
+      "limitation": "原文未明确说明 nGPT 本身的不足；本文只是借用其块结构。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "nGPT (Loshchilov et al., 2025) carries the constraint through an entire transformer, with every hidden state and weight vector on Sd−1 and each sub-layer a normalized retraction toward a learned target."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "状态空间为 T 个单位 token 向量的乘积 S=(S^{d-1})^T，权重共享块 fθ 是 D 层 nGPT 块（QK 归一化注意力 + SwiGLU MLP，经特征学习率回缩保持单位范数）。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 SFPRM",
+        "quote": "The weight- tied network fθ : S →S is a stack of D nGPT layers, each an attention retraction followed by an MLP retraction as in eq."
+      }
+    },
+    {
+      "point": "测地输入注入：每轮先用 Slerp_λ 把状态沿最短大圆弧拉向输入，再送入块，Fθ(z;x)=fθ(Slerp_λ(z,x))，λ 为可学习或固定的弧长比例。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 SFPRM",
+        "quote": "(5): Fθ(z; x) := fθ(Slerpλ(z, x)) , 0 < λ < 1."
+      }
+    },
+    {
+      "point": "无尺度弦残差停机：r_{c,i}=max_t(1−⟨z_{i,t}, z̃_{i,t}⟩)，等价于最差 token 的测地角，阈值 τ_c=1−cos τ_ang，无需归一化分母。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 SFPRM",
+        "quote": "(8), geodesic distance on S is the angle between unit vectors, so SFPRM halts on the worst-token chordal residual, which is smooth where the angle itself is not: rc,i = max1≤t≤T ρi,t, ρi,t := 1 −⟨zi,t, ezi,t⟩= 1 2∥zi,t −ezi,t∥2 2, (9) and halts once rc,i < τc, where τc = 1 −cos τang for an angular tolerance τang, so the test fires exactly when every token’s proposal lies within τang of its iterate."
+      }
+    },
+    {
+      "point": "测地阻尼：z_{i+1}=Slerp_{η_i}(z_i, z̃_i)，η_i 是角步长，按耐心规则在残差停滞时乘以 γ 衰减；阻尼迭代与 Fθ 具有相同不动点。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 SFPRM",
+        "quote": "(3)): zi+1 := Slerpηi(zi,ezi), 0 < ηi ≤1."
+      }
+    },
+    {
+      "point": "理论保证：由连续性加输入注入得不动点存在（Brouwer）；角阻尼在显式步长窗口下局部收敛；强注入下原始迭代全局收敛到唯一不动点。",
+      "evidence": {
+        "page": 2,
+        "section": "3.2.1 Theoretical Guarantees",
+        "quote": "(i) Simplicity: because the state cannot leave the sphere, boundedness is structural, and FPRM’s coupled residual-rescaling coefficients, its boundedness theorem, and its relative-norm resid- ual disappear rather than being re-proved; (ii) guarantees: a fixed point exists from continuity and input injection alone, with no contraction or Lipschitz assumption; angular damping stabilizes any fixed point whose tangent Jacobian has real parts below one, with an explicit step-size window; and sufficiently strong injection makes it a unique global attractor; (iii) performance: on Sudoku-Extreme and M"
+      }
+    },
+    {
+      "point": "训练沿用 FPRM：截断 BPTT（窗口 K=6）、深度监督、段间状态 detach；残差与步长调度在 detach 状态上计算，不进入梯度。",
+      "evidence": {
+        "page": 5,
+        "section": "3.2 SFPRM",
+        "quote": "Training follows FPRM: deep supervision with truncated BPTT, i.e., each optimizer step backpropagating through one segment of K geodesic steps with the state detached between 5"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "有界性由构造保证，FPRM 的耦合残差缩放系数、有界性定理和相对范数残差不再需要。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "(i) Simplicity: because the state cannot leave the sphere, boundedness is structural, and FPRM’s coupled residual-rescaling coefficients, its boundedness theorem, and its relative-norm resid- ual disappear rather than being re-proved; (ii) guarantees: a fixed point exists from continuity and input injection alone, with no contraction or Lipschitz assumption; angular damping stabilizes any fixed point whose tangent Jacobian has real parts below one, with an explicit step-size window; and sufficiently strong injection makes it a unique global attractor; (iii) performance: on Sudoku-Extreme and M"
+      }
+    },
+    {
+      "point": "在 Sudoku-Extreme 与 Maze-Hard 上，SFPRM 以相同或更高准确率比 FPRM 最多早停机 2.7 倍。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "(i) Simplicity: because the state cannot leave the sphere, boundedness is structural, and FPRM’s coupled residual-rescaling coefficients, its boundedness theorem, and its relative-norm resid- ual disappear rather than being re-proved; (ii) guarantees: a fixed point exists from continuity and input injection alone, with no contraction or Lipschitz assumption; angular damping stabilizes any fixed point whose tangent Jacobian has real parts below one, with an explicit step-size window; and sufficiently strong injection makes it a unique global attractor; (iii) performance: on Sudoku-Extreme and M"
+      }
+    },
+    {
+      "point": "收敛几何可解释：token 与输入锚点的夹角编码任务结构，并在 Sudoku 上预测答案正确性。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "(i) Simplicity: because the state cannot leave the sphere, boundedness is structural, and FPRM’s coupled residual-rescaling coefficients, its boundedness theorem, and its relative-norm resid- ual disappear rather than being re-proved; (ii) guarantees: a fixed point exists from continuity and input injection alone, with no contraction or Lipschitz assumption; angular damping stabilizes any fixed point whose tangent Jacobian has real parts below one, with an explicit step-size window; and sufficiently strong injection makes it a unique global attractor; (iii) performance: on Sudoku-Extreme and M"
+      }
+    },
+    {
+      "point": "理论假设更弱：不动点存在只需连续性与输入注入，无需收缩或 Lipschitz 假设。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 6,
+        "section": "3.2.1 Theoretical Guarantees",
+        "quote": "No Lipschitz constant, contraction modulus, or spectral bound on fθ is needed."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sudoku-Extreme，与 FPRM 及其他循环推理基线比较，6.83M 参数骨干。",
+      "result": "SFPRM 达 96.6% 精确准确率，比 FPRM 发表结果高 2.4 个百分点。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 RQ1",
+        "quote": "On Sudoku-Extreme, SFPRM reaches 96.6% exact accuracy, 2.4 points above FPRM published results."
+      }
+    },
+    {
+      "setting": "Maze-Hard 1000 个测试迷宫。",
+      "result": "SFPRM 达 87.9%，高于 TRM 与 FPRM 发表结果，仅低于 27M 参数的 Attractor 模型。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 RQ1",
+        "quote": "On Maze-Hard, SFPRM reaches 87.9% on the 1,000 test mazes, above TRM’s and FPRM’s published results and behind only the 27M-parameter Attractor model (Fein-Ashley & Rashidinejad, 2026)."
+      }
+    },
+    {
+      "setting": "Mini-ARC Pass@1，与同规模组及同协议重训基线比较。",
+      "result": "SFPRM 达 59.1%，高于 EqR 的 55.3% 及重训的 FPRM 55.0%、HRM 51.7%、EqR 40.3%、TRM 36.9%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 RQ1",
+        "quote": "On Mini- ARC, SFPRM reaches 59.1% Pass@1, above both the best published result in its size group (EqR, 55.3% (Huang et al., 2026)) and all baselines retrained under our protocol (FPRM 55.0%, HRM 51.7%, EqR 40.3%, TRM 36.9%)."
+      }
+    },
+    {
+      "setting": "ARC-1 Pass@2。",
+      "result": "SFPRM 47.4%，与 FPRM 47.5% 持平。",
+      "evidence": {
+        "page": 8,
+        "section": "4.1 RQ1",
+        "quote": "matches it on ARC-1 (47.4% vs. 47.5%)"
+      }
+    },
+    {
+      "setting": "Maze-Hard 停机行为，关闭停机运行 N_max 迭代。",
+      "result": "SFPRM 在 992/1000 个迷宫上停机，平均 108 次迭代，比 FPRM 的 950/1000、130 次早 22 次。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 RQ2",
+        "quote": "it halts on 992/1000 mazes against FPRM’s 950, and on average 22 iterations earlier (108 vs. 130)"
+      }
+    },
+    {
+      "setting": "不动点唯一性：在 Sudoku 上覆盖 λ 并运行无阻尼原始映射，8 种初始化。",
+      "result": "λ≥0.8 时 8 个终点在全部谜题上重合；训练所得 λ=0.47 时 91% 谜题到达吸引不动点；λ=0.1 不收敛。",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 RQ2",
+        "quote": "For λ ≥0.8 all eight end states coincide on every puzzle."
+      }
+    },
+    {
+      "setting": "Mini-ARC 消融，每次改动一个组件。",
+      "result": "去掉 QK 归一化降 32.9 点，去掉阻尼降 11.4 点，固定注入比例降 9.4 点，用 ACT 停机替代弦残差降 4.7 点。",
+      "evidence": {
+        "page": 31,
+        "section": "C.6 ARC-AGI-2 Results",
+        "quote": "QK normalization is essential, and removing the step damping (η = 1) or fixing the input-injection fraction costs 11.4 and 9.4 points, respectively."
+      }
+    },
+    {
+      "setting": "ARC-AGI-2 Pass@2，120 个评测任务。",
+      "result": "SFPRM 3.8%，TRM 7.8%；作者称所有模型都远未解决该基准。",
+      "evidence": {
+        "page": 31,
+        "section": "C.6 ARC-AGI-2 Results",
+        "quote": "The best recur- rent reasoner, TRM, reaches 7.8%, and SFPRM reaches 3.8%."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "理论上 Theorem 1 只证明步长窗口存在，未证明耐心规则一定能找到该窗口；Theorem 2 只覆盖强注入情形。",
+      "evidence": {
+        "page": 31,
+        "section": "D Limitations",
+        "quote": "D LIMITATIONS On the theory side, Theorem 1 certifies a step-size window but not that the patience rule finds it, and Theorem 2 covers only strong injection."
+      }
+    },
+    {
+      "point": "实验上每次运行只用单个随机种子，且未超出 FPRM 配方做超参调优。",
+      "evidence": {
+        "page": 31,
+        "section": "D Limitations",
+        "quote": "On the experimental side, every run uses a single seed and neither model was tuned beyond FPRM’s recipe: a broader hyperparameter search, stronger regular- ization, and optimizers that exploit the spherical geometry further would likely improve both."
+      }
+    },
+    {
+      "point": "尚未把 SFPRM 应用于语言建模，也未与无注意力的 MLP-Mixer 块结合。",
+      "evidence": {
+        "page": 31,
+        "section": "D Limitations",
+        "quote": "And we have not applied SFPRM to language modeling, where looped Transformers are gaining ground (Geiping et al., 2025; Prairie et al., 2026) and where halting on a fixed angular tolerance may be most valuable."
+      }
+    },
+    {
+      "point": "替代求解器（Anderson、Broyden）仅在推理时替换，训练时使用这些求解器留作未来工作。",
+      "evidence": {
+        "page": 9,
+        "section": "4.2 RQ2",
+        "quote": "We leave training with these solvers, rather than swapping them in at inference, for future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Sudoku-Extreme、Maze-Hard、Mini-ARC、ARC-1/2 等谜题基准，未在语言建模或更大规模任务上验证。",
+    "Wiki 推断：所有结果基于单种子，统计显著性未报告。",
+    "Wiki 推断：停机迭代数按序列统计，而部署评估器按批次最差序列停机，实际成本可能高于报告值。",
+    "Wiki 推断：在 ARC-AGI-2 上 SFPRM 仅 3.8%，低于 TRM 的 7.8%，泛化到更难抽象任务的能力有限。"
+  ],
+  "concepts": [
+    "Spherical Fixed-Point Reasoners",
+    "nGPT",
+    "Slerp damping",
+    "geodesic input injection",
+    "chordal halting residual",
+    "looped transformer"
+  ],
+  "research_questions": [
+    "把循环不动点求解器约束在单位超球面上，能否在不损失准确率的前提下消除欧氏残差流的系数耦合？",
+    "角残差停机准则相比相对范数残差能否更有效地分配测试时计算？",
+    "球面参数化是否使不动点迭代写入的状态更可解释？"
+  ],
+  "study_questions": [
+    "为什么在单位超球面上有界性可以由构造保证，而欧氏情形需要耦合四个残差缩放系数？",
+    "Theorem 1 的步长窗口条件 Re(ζ)<1 与 η<2(1−Re(ζ))/|ζ−1|² 分别起什么作用？",
+    "弦残差停机与 FPRM 的相对 ℓ∞ 残差在几何上接受区域有何不同，为什么这会影响停机时机？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页脚注一致（α=EPFL，β=Lamarr Institute，γ=Fraunhofer IAIS，δ=Amazon AGI），无需修正。",
+    "其余事实性内容（方法、实验数字、局限、相关工作评价）均可在原文对应页码找到证据，未发现无法支持的陈述，故未作删改。"
+  ],
+  "audit_issues": []
+}

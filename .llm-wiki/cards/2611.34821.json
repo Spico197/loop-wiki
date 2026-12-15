@@ -1,0 +1,306 @@
+{
+  "institutions": [
+    "Shanghai Artificial Intelligence Laboratory",
+    "Singapore Management University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zichen Tian",
+      "institutions": [
+        "Shanghai Artificial Intelligence Laboratory",
+        "Singapore Management University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yudong Lu",
+      "institutions": [
+        "Shanghai Artificial Intelligence Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xuansheng Wu",
+      "institutions": [
+        "Shanghai Artificial Intelligence Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Na Zou",
+      "institutions": [
+        "Shanghai Artificial Intelligence Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xia Hu",
+      "institutions": [
+        "Shanghai Artificial Intelligence Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Guanchu Wang",
+      "institutions": [
+        "Shanghai Artificial Intelligence Laboratory"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Qianru Sun",
+      "institutions": [
+        "Singapore Management University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在参数、FLOPs 与 KV cache 匹配的对照下，循环 MoE 的参数重访本身几乎不带来收益，收益主要来自网络形状、优化器与额外计算，且无重访的更深标准 MoE 可复现额外一次访问收益的 90.2%。",
+  "research_problem": {
+    "text": "近期循环 MoE 研究报告在匹配参数、计算与 KV cache 时相对标准 MoE 有显著收益，但这些收益把参数重访与网络形状、残差缩放等设计选择混在一起；本文追问参数重访本身究竟带来什么。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "However, the reported gains still confound parameter revisit with other design choices, e.g., network shape and residual scale. We ask, what does parameter revisit itself buy?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "SMELT 等循环 MoE 配方",
+      "approach": "在匹配参数、FLOPs 与 KV cache 下报告循环 MoE 相对标准 MoE 的显著收益，并采用 1/2 残差缩放。",
+      "limitation": "收益与网络形状变化、残差缩放等设计选择混杂，无法分离参数重访本身的贡献。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.01343",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "However, these reported gains still confound parameter revisit with accompanying design choices (Fig."
+      }
+    },
+    {
+      "work": "Foil（How to Loop MoE）",
+      "approach": "通过展平专家使访问次数与每层专家数同时翻倍，发现两种方式收益同量级。",
+      "limitation": "作者自述缺少等参数、等计算下的非循环对照，因为该对照会激活每层一半专家，混淆共享与稀疏性。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.35751",
+      "evidence": {
+        "page": 12,
+        "section": "8 Related work",
+        "quote": "non-looped control at equal parameters and compute."
+      }
+    },
+    {
+      "work": "MoEUT、Expert Tying、LoopMoE、Dreamer、LatentLoop 等循环 MoE",
+      "approach": "在匹配参数或匹配参数与 FLOPs 下报告相对非共享 MoE 的收益。",
+      "limitation": "本文认为这些比较未用非重访对照分离重访本身，且多数使用 AdamW，未检验优化器影响。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2405.16039",
+      "evidence": {
+        "page": 12,
+        "section": "8 Related work",
+        "quote": "At matched parameters, MoEUT and Expert Tying find gains over unshared MoEs [10, 22]."
+      }
+    },
+    {
+      "work": "Loop-µP / Depth-µP 残差缩放",
+      "approach": "为共享权重 N 次访问推导 1/N 残差缩放，SMELT 采用该缩放。",
+      "limitation": "本文证明该缩放等价于优化器设置，不需要循环即可生效。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.18524",
+      "evidence": {
+        "page": 12,
+        "section": "8 Related work",
+        "quote": "For N visits to shared weights, Loop-µP derives a 1/N residual scale, which SMELT adopts [39, 40]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在匹配预算下把 SOTA 循环配方拆成五步：更细专家、更深更窄堆叠（形状变化）、专家布局、残差缩放、最后才是参数重访；重访前一步即非重访对照。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 A non-revisit control",
+        "quote": "2.2 A non-revisit control At matched budgets, we apply the recipe to MoE-12 in five steps, with revisit last (Tab."
+      }
+    },
+    {
+      "point": "非重访对照与循环 MoE 在资源、计算层数与残差缩放上一致，但每层独立参数，通过把专家摊到更多层（每层 44 而非 88 个专家）达到同样深度。",
+      "evidence": {
+        "page": 5,
+        "section": "2.2 A non-revisit control",
+        "quote": "Without revisit, the same stored experts span twice as many middle layers, so each holds 44 experts instead of 88."
+      }
+    },
+    {
+      "point": "在固定参数下增加计算时，构造更深对照：18 层独立参数、每层 42 个专家，匹配额外一次访问的 +31% 计算与 +50% KV cache。",
+      "evidence": {
+        "page": 5,
+        "section": "2.3 A deeper control for added compute",
+        "quote": "The deeper control matches this compute and cache without revisit, using 18 layers of width 1280 with independent parameters."
+      }
+    },
+    {
+      "point": "证明残差缩放等价于对缩放层输出投影的优化器设置（初始化、学习率与权重衰减的联合重缩放），因此不需要循环。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Residual scaling as an optimizer setting",
+        "quote": "4 Residual scaling as an optimizer setting We prove residual scaling equivalent to an optimizer setting for the scaled layers’ output projections, so it requires no loop."
+      }
+    },
+    {
+      "point": "所有模型在 AdamW 与 Muon 两种优化器下训练，并用各自优化器的种子标准差判断差异是否超出噪声。",
+      "evidence": {
+        "page": 5,
+        "section": "2.4 Training and how to read a difference",
+        "quote": "We run every matched-budget comparison under both AdamW [34] and Muon [23, 33]."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "首次用匹配预算的非重访对照分离出参数重访本身的贡献，显示其几乎为零。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "3 Revisit at matched budgets",
+        "quote": "The non-revisit control retains all of the recipe’s gain."
+      }
+    },
+    {
+      "point": "证明残差缩放是优化器设置而非架构收益，并解释其在 AdamW 下有效、在 Muon 下消失。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4 Residual scaling as an optimizer setting",
+        "quote": "Under Muon, the gain of residual scaling disappears."
+      }
+    },
+    {
+      "point": "提出 LoopTitan-Base 作为更强标准 MoE 基线，在 Muon 下无需重访或残差缩放即可匹配 SOTA 循环配方。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "6 LoopTitan-Base",
+        "quote": "Under Muon, LoopTitan-Base matches the state-of-the-art looped MoE without revisit or residual scaling."
+      }
+    },
+    {
+      "point": "开源 LoopTitan 基础设施与 17 个预训练模型，统一九种已发表循环配方并可在训练前校验三类预算。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "LoopTitan unifies nine published looped recipes as configurations of a single model and verifies parameter, compute and KV-cache budgets before training (details in Section 7 and Appendix E)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "主设置：1.3B 存储参数、0.2B 激活、5B tokens，AdamW 与 Muon，三种子均值。",
+      "result": "AdamW 下循环 MoE 比 MoE-12 低 6.3 mBPB，非重访对照低 7.0 mBPB，重访步骤 +0.7 mBPB 在噪声内；Muon 下总收益 3.2 mBPB，重访 +0.6 mBPB 在噪声内。",
+      "evidence": {
+        "page": 6,
+        "section": "3 Revisit at matched budgets",
+        "quote": "The non-revisit control’s three-seed mean loss is lower by 0.7 mBPB under AdamW and 0.6 under Muon (Tab."
+      }
+    },
+    {
+      "setting": "更长训练（10B、20B tokens）与更大模型（3.0B 存储参数、12B/24B tokens）。",
+      "result": "形状变化始终是最大贡献（3.0 至 6.9 mBPB），重访步骤在 +1.0 至 −1.3 mBPB 之间，均在两个标准误内。",
+      "evidence": {
+        "page": 7,
+        "section": "3 Revisit at matched budgets",
+        "quote": "In the 10B-token, 20B-token and both 3.0B settings (one seed each), the revisit step lies between +1.0 and −1.3 mBPB, within two standard errors (Tab."
+      }
+    },
+    {
+      "setting": "残差缩放消融：非重访对照与 MoE-12 上加 1/2 缩放，AdamW 与 Muon。",
+      "result": "AdamW 下非重访对照降 3.6 mBPB；Muon 下为 −0.9 mBPB，在噪声内。",
+      "evidence": {
+        "page": 7,
+        "section": "4 Residual scaling as an optimizer setting",
+        "quote": "Residual scaling gains 3.6 mBPB under AdamW and nothing under Muon (Section 4)."
+      }
+    },
+    {
+      "setting": "计算扩展：MoE-12 + 1 次访问、更深对照、MoE-12 + 2× 专家，Muon。",
+      "result": "额外一次访问增益 11.5 mBPB，超过翻倍专家的 9.3 mBPB；更深对照增益 10.4 mBPB，占访问增益的 90.2%。",
+      "evidence": {
+        "page": 9,
+        "section": "5 Trading experts for depth",
+        "quote": "The deeper control gains 10.4 mBPB over MoE-12, 90.2% of the visit’s gain (Fig."
+      }
+    },
+    {
+      "setting": "优化器切换：MoE-12 从 AdamW 换到 Muon。",
+      "result": "增益 23.6 mBPB，是 AdamW 下整个循环配方增益的 3.7 倍。",
+      "evidence": {
+        "page": 10,
+        "section": "6 LoopTitan-Base",
+        "quote": "In the main setting, switching MoE-12 from AdamW to Muon (at calibrated learning rates) gains 23.6 mBPB, 3.7 times the recipe’s gain under AdamW (Fig."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "结论仅适用于固定访问次数的 MoE，且只在一个数据集上从头训练、以测试损失比较。",
+      "evidence": {
+        "page": 12,
+        "section": "9 Discussion",
+        "quote": "Our conclusions hold for MoEs with a fixed visit count. We train from scratch on one dataset and compare models by test loss."
+      }
+    },
+    {
+      "point": "非重访对照只覆盖两个规模，且只为 SOTA 配方构建；计算扩展只测一次额外访问与一次专家翻倍，更深对照仅用 Muon 训练。",
+      "evidence": {
+        "page": 12,
+        "section": "9 Discussion",
+        "quote": "We build the non-revisit control only for the state-of-the-art recipe. In compute scaling, we test one extra visit and one doubling of the experts. The deeper control trains with Muon only."
+      }
+    },
+    {
+      "point": "只有九个模型有多个种子，其余结果均基于 seed 42。",
+      "evidence": {
+        "page": 12,
+        "section": "9 Discussion",
+        "quote": "Only nine models have more than one seed."
+      }
+    },
+    {
+      "point": "参数重访在更大规模下是否有帮助仍开放；匹配预算实验只测一种稀疏度（约 85% 存储参数不激活）。",
+      "evidence": {
+        "page": 13,
+        "section": "9 Discussion",
+        "quote": "Our matched-budget runs test one sparsity level (about 85% of stored parameters inactive per token)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有比较均在单一数据集（DCLM-baseline）与单一分词器（Qwen3）上进行，结论向其他数据分布或下游任务的迁移性未被验证。",
+    "Wiki 推断：匹配预算实验只覆盖约 85% 稀疏度与 top-8 路由，更高稀疏度或不同 top-k 下重访的价值未知。",
+    "Wiki 推断：计算扩展实验仅测试一次额外访问与一次专家翻倍，且更深对照只在 Muon 下训练，AdamW 下的对应结论未给出。"
+  ],
+  "concepts": [
+    "Looped Mixture-of-Experts",
+    "Parameter Revisit",
+    "Non-revisit Control",
+    "Residual Scaling",
+    "Muon Optimizer",
+    "LoopTitan-Base"
+  ],
+  "research_questions": [
+    "在匹配参数、FLOPs 与 KV cache 时，参数重访本身为 MoE 带来多少收益？",
+    "残差缩放为何在 AdamW 下有效而在 Muon 下消失？",
+    "在固定参数下增加计算时，额外一次访问的收益能否由无重访的更深标准 MoE 复现？"
+  ],
+  "study_questions": [
+    "什么是非重访对照？它如何在不使用参数重访的情况下匹配循环 MoE 的深度与预算？",
+    "为什么残差缩放可以被证明等价于优化器设置？这一等价性对 AdamW 与 Muon 分别意味着什么？",
+    "如果参数重访本身几乎不带来收益，那么循环 MoE 论文中报告的收益究竟来自哪些因素？如何设计更公平的基线？"
+  ],
+  "audit_notes": [
+    "author_limitations[3] 的 evidence 引文在 page 13 未逐字出现；已替换为 page 13 原文中可核验的句子（关于匹配预算实验只测一种稀疏度），并保留该条 limitation 的要点。",
+    "其余字段经核对与原文一致，未作改动。"
+  ],
+  "audit_issues": []
+}

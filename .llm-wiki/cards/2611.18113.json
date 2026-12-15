@@ -1,0 +1,288 @@
+{
+  "institutions": [
+    "Peking University",
+    "Georgia Institute of Technology",
+    "Tsinghua University",
+    "Lovart AI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Ziyang Zhang",
+      "institutions": [
+        "Peking University",
+        "Lovart AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yubin Jing",
+      "institutions": [
+        "Georgia Institute of Technology",
+        "Lovart AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuyao Li",
+      "institutions": [
+        "Tsinghua University",
+        "Lovart AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haofan Wang",
+      "institutions": [
+        "Lovart AI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yichen Gong",
+      "institutions": [
+        "Lovart AI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Concertina 将预训练解码器的相邻层折叠为共享块并循环执行，配合 SVD 初始化的逐步 LoRA 与逐 token 门控，在 22B token 蒸馏下以 2.27B 参数保留 Qwen3-4B 约 84% 的平均能力。",
+  "research_problem": {
+    "text": "知识蒸馏通常从随机初始化训练紧凑学生，需要海量数据重新学习教师已编码的能力；已有权重共享方法要么绑定行为不同的层，要么冻结共享权重，且用对所有 token 相同的固定更新适配共享块，导致学生起点远离教师、需大量数据弥补差距。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "However, existing designs either tie layers that behave differently or freeze the shared weights, and they adapt the shared block to each layer with a fixed update that is the same for every token."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Relaxed Recursive Transformers (RRT)",
+      "approach": "将层 i 与层 i+L/2 绑定，整个堆栈循环两次，并为每个循环附加静态深度 LoRA。",
+      "limitation": "绑定行为不同的远距离层，且静态更新对所有 token 相同，共享块难以扮演被替换层的角色。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2410.20672",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "The first ties layer i with layer i + L/2 and adds a static depth-wise LoRA to every loop, while the second removes redundant blocks and ties pairs of the remaining ones through learned scales on a frozen backbone."
+      }
+    },
+    {
+      "work": "FoldGPT",
+      "approach": "先移除冗余块，再通过冻结骨干上的学习缩放绑定剩余相邻块对。",
+      "limitation": "冻结骨干、仅训练少量参数，数据增加时增益有限。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 Related Work",
+        "quote": "The first ties layer i with layer i + L/2 and adds a static depth-wise LoRA to every loop, while the second removes redundant blocks and ties pairs of the remaining ones through learned scales on a frozen backbone."
+      }
+    },
+    {
+      "work": "深度剪枝（ShortGPT、层剪枝、Minitron）",
+      "approach": "移除对输出贡献小的整层，再通过微调或蒸馏恢复。",
+      "limitation": "丢弃了教师依赖的计算，而折叠将每层保留为共享块的一个循环步骤。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "These methods remove computation that the teacher relied on, whereas folding keeps every layer as one loop step of a shared block."
+      }
+    },
+    {
+      "work": "LoRA / PiSSA",
+      "approach": "用低秩更新修改大权重矩阵；PiSSA 从预训练权重的主奇异分量初始化。",
+      "limitation": "本文指出其分解的是权重本身，而非各原始层与共享权重之间的差异，且未按 token 混合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 Related Work",
+        "quote": "Our step corrections are also low-rank and initialized by SVD, but they decompose the difference between each original layer and the shared weight rather than the weight itself, and the gate mixes them per token."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将 L 层划分为 L/N 组相邻层，每组替换为一个共享解码器块并连续执行 N 次，保持教师深度但每组只存一层线性权重。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Folding Adjacent Layers",
+        "quote": "It splits the L layers into groups of N adjacent layers and replaces each group with one shared block that is executed N times."
+      }
+    },
+    {
+      "point": "共享权重初始化为组内第一层 W0=W(1)，RMSNorm 不共享、每步保留独立缩放向量，嵌入、最终 norm 与 LM head 不折叠。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Folding Adjacent Layers",
+        "quote": "We initialize the shared weight with the first layer, W0 = W (1), (1) so the first step starts as an exact copy of that layer."
+      }
+    },
+    {
+      "point": "每个循环步骤对每个折叠线性映射添加低秩修正 BkAk，由原始层与共享权重之差的截断 SVD 初始化（r=64），第一步无修正。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 SVD-Initialized Step-LoRA",
+        "quote": "(2) Instead of starting at zero as a LoRA update does, the correction starts from the actual difference between the original layer and the shared weight."
+      }
+    },
+    {
+      "point": "逐 token 门控 g(x,t)=softmax(Wg[t]^T x + b[t]) 混合各步修正，初始化近似 one-hot(t)，使静态深度 LoRA 成为其特例。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3 Input-Conditioned Step Gate",
+        "quote": "The static depth-wise LoRA of RRT is the special case in which g stays a fixed one-hot vector."
+      }
+    },
+    {
+      "point": "蒸馏损失为前向 KL 加交叉熵（λ=0.25），训练学生全部参数包括共享权重、修正、norm、门控、嵌入与 LM head。",
+      "evidence": {
+        "page": 4,
+        "section": "3.4 Distillation",
+        "quote": "All parameters of the student are trained, including the shared weights, the step corrections, the norms, the gates, the embedding and the language model head."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 57% 参数下保留教师 84% 的八基准平均分，并在八个基准中的六个超过预训练数据多千倍的 Qwen3-1.7B。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "It scores higher than Qwen3-1.7B on six of the eight benchmarks and stays within 0.4 points on MMLU and MMLU-Redux."
+      }
+    },
+    {
+      "point": "同等大小与蒸馏数据下，折叠模型在 MMLU 家族高 8–11 分、GSM8K 高约 41 倍，优于截断稠密模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 Folding versus a Same-Recipe Dense Model",
+        "quote": "The difference is largest on generation, where Concertina scores about 41 times higher on GSM8K and 11 times higher on MATH."
+      }
+    },
+    {
+      "point": "在相同训练配方下，相邻绑定与逐 token 门控分别优于 RRT 的循环绑定与静态 LoRA。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.6 Analysis of Design Choices",
+        "quote": "Adjacent tying is the better topology at every budget we tested."
+      }
+    },
+    {
+      "point": "完整配方在 197M token 上已超过 RRT 与 FoldGPT 用十倍数据训练的结果。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.5 Prior Folding Methods",
+        "quote": "As a complete recipe, Concertina therefore exceeds both published recipes with ten times less training data, and Section 4.6 isolates the part of this gap that comes from the structure."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Qwen3-4B 教师，N=2 折叠为 2.27B 学生，22B token 定向混合数据蒸馏，对比 Qwen3-1.7B 与教师，八个基准。",
+      "result": "保留教师 84% 平均分，base-7 92%、GSM8K 90%、MATH 88%，六项超过 Qwen3-1.7B。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Main Results",
+        "quote": "With 57% of the teacher’s parameters, Concertina keeps 92% of its base-7 score, 90% of its GSM8K score and 88% of its MATH score, and 84% on average over the eight benchmarks."
+      }
+    },
+    {
+      "setting": "与保留 19 层的 2.31B 截断稠密模型在相同 20B token 蒸馏下对比。",
+      "result": "Concertina 在 MMLU 家族高 8–11 分、BBH 高 4 分，GSM8K 约 41 倍、MATH 约 11 倍。",
+      "evidence": {
+        "page": 6,
+        "section": "4.4 Folding versus a Same-Recipe Dense Model",
+        "quote": "Concertina is higher on every multiple- choice benchmark except GPQA, by 8 to 11 points on the MMLU family and 4 points on BBH, and the 1.5-point gap on GPQA is within the noise of its 198 questions."
+      }
+    },
+    {
+      "setting": "与 RRT、FoldGPT 在相同 FineWeb-Edu 数据上从 197M 到 2B token 对比。",
+      "result": "197M token 时 base-7 为 0.498，高于 RRT 0.415 与 FoldGPT 0.410；2B 时 Concertina 0.535 仍领先。",
+      "evidence": {
+        "page": 6,
+        "section": "4.5 Prior Folding Methods",
+        "quote": "At an equal budget of 197M tokens, Concertina reaches 0.498 on base-7, ahead of RRT at 0.415 and FoldGPT at 0.410, and it also has the lowest perplexity of the three, as listed in Table 5 of the appendix."
+      }
+    },
+    {
+      "setting": "数据混合消融：通用/数学/学术、加入多样文本、定向混合三种配方，约 20–22B token。",
+      "result": "平均恢复率从 75.6% 升至 78.6%，定向混合达 83.6%，增益集中在 MMLU-Pro、BBH、GSM8K、MATH。",
+      "evidence": {
+        "page": 8,
+        "section": "4.7 Data Mixture Ablation",
+        "quote": "The targeted mixture adds another five points at the same budget of 22B tokens."
+      }
+    },
+    {
+      "setting": "Qwen3-8B 教师，N=3 折叠为 3.68B 学生，22B token 蒸馏。",
+      "result": "保留教师 75% 平均分，base-7 91%、GSM8K 83%。",
+      "evidence": {
+        "page": 8,
+        "section": "4.8 Folding a Larger Teacher",
+        "quote": "With less than half of the teacher’s parameters, Concertina keeps 91% of its commonsense score, 83% of its GSM8K score and about three quarters of its 8"
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "折叠只减少参数存储，前向 FLOPs 与 KV cache 仍与全深度教师相同，不像宽度或深度剪枝那样降低。",
+      "evidence": {
+        "page": 14,
+        "section": "D Limitations",
+        "quote": "Layer pair (0, 1) (2, 3) (4, 5) (6, 7) (8, 9) (10, 11) (12, 13) (14, 15) (16, 17) NMSE 1.963 0.335 0.387 0.0083 0.0127 0.0103 0.0121 0.0177 0.0088 Layer pair (18, 19) (20, 21) (22, 23) (24, 25) (26, 27) (28, 29) (30, 31) (32, 33) (34, 35) NMSE 0.0092 0.0109 0.0257 0.0328 0.0440 0.0684 0.0930 0.130 0.492 D Limitations Because each shared block executes N loop steps, folding reduces parameter storage, which benefits memory-constrained devices, but it keeps the forward FLOPs and the KV cache of the full-depth teacher rather than reducing them as width or depth pruning does."
+      }
+    },
+    {
+      "point": "实验仅覆盖 Qwen3 家族 4B 与 8B 规模，未测试其他模型家族或不同服务引擎的实际延迟。",
+      "evidence": {
+        "page": 14,
+        "section": "D Limitations",
+        "quote": "In addition, our experiments cover the Qwen3 family at the 4B and 8B scales and do not test other model families or wall-clock latency across serving engines."
+      }
+    },
+    {
+      "point": "MATH 仅评估 1,250 题子集，GPQA-diamond 仅 198 题，最难知识基准有限。",
+      "evidence": {
+        "page": 14,
+        "section": "D Limitations",
+        "quote": "MATH is evaluated on a subset of 1,250 problems, and our hardest knowledge benchmarks are MMLU-Pro and GPQA-diamond, the latter with only 198 questions."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有主实验均以 Qwen3 系列为教师，跨模型家族的可迁移性未获验证。",
+    "Wiki 推断：折叠模型推理时需执行 N 次循环，实际吞吐与显存收益取决于服务实现，论文未给出延迟测量。",
+    "Wiki 推断：定向数据混合依赖 Qwen3-30B-A3B 合成与 Qwen3-235B-A22B 清洗，复现成本与数据质量依赖未量化。"
+  ],
+  "concepts": [
+    "Concertina",
+    "layer folding",
+    "step-LoRA",
+    "SVD initialization",
+    "per-token gate",
+    "knowledge distillation"
+  ],
+  "research_questions": [
+    "如何直接从教师权重构建紧凑学生，而非从随机初始化重新训练？",
+    "相邻层折叠配合逐 token 门控能否在少量蒸馏数据下恢复教师能力？",
+    "蒸馏数据混合与数量相比，对能力恢复的影响如何？"
+  ],
+  "study_questions": [
+    "Concertina 如何将 N 个相邻层折叠为一个共享块并保持教师深度？",
+    "SVD 初始化的逐步 LoRA 与逐 token 门控各自解决什么问题？",
+    "为什么相邻绑定优于 RRT 的循环绑定，门控相对静态 LoRA 的增益体现在哪些任务上？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Ziyang Zhang: Peking University + Lovart AI；Yubin Jing: Georgia Institute of Technology + Lovart AI；Yuyao Li: Tsinghua University + Lovart AI；Haofan Wang、Yichen Gong: Lovart AI），无需修正。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限、概念与问题列表）均可在原文中找到对应证据，未发现无法支持的陈述，故未作改动。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,252 @@
+{
+  "institutions": [
+    "原文未明确说明"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Linghua Zhang",
+      "institutions": [
+        "原文未明确说明"
+      ],
+      "mapping_status": "not_stated"
+    }
+  ],
+  "one_sentence": "ELPSD 让循环语言模型的最后一层循环在自身 rollout 上蒸馏冻结初始模型由第一层到最后一层外推得到的 LoopCD 分布，无需奖励或外部教师，在 Ouro-1.4B-Thinking 五个数学基准上把平均 avg@8 从 61.15 提升到 63.69。",
+  "research_problem": {
+    "text": "循环语言模型对每个 token 多次复用同一 transformer 栈，部署时使用最后一层循环，但现有后训练方法对部署循环服务不足：仅奖励的 RL 需要验证器且信号稀疏，把奖励分摊到各循环会压缩熵，跨循环自蒸馏只能教中间循环，因为最后一层循环无法从自身冻结副本学习（初始损失为零）。本文研究如何在不使用奖励、外部教师或特权上下文的情况下，直接训练部署的最后一层循环。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Post-training them is hard. Reward-only reinforcement learning needs a verifier and learns from one sparse signal per response"
+    }
+  },
+  "related_work": [
+    {
+      "work": "GRPO",
+      "approach": "使用可验证奖励的强化学习，通常为 GRPO，训练最后一层循环。",
+      "limitation": "需要验证器，且每个回答只从一个标量信号学习；一组回答全对或全错时没有梯度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "GRPO needs a verifier and learns from one scalar per response; a group whose responses are all correct or all wrong gives no gradient."
+      }
+    },
+    {
+      "work": "RLTT",
+      "approach": "把奖励按退出分布分摊到各循环，并在最后一层循环采样的 token 上训练每个循环。",
+      "limitation": "在相同设置下 loop-1 token 熵降至初始值的 23%，avg@8 在五个基准上均低于基座模型，平均下降 10.99 分。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.10520",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "Running the authors’ released code in the same setup, loop-1 token entropy falls to 23% of its initial value and is still falling at step 100, and avg@8 ends below the base model on all five benchmarks, by 10.99 points on average (Section 4.2); LoopOPD [16] also reports RLTT below the model before RL in its own setup."
+      }
+    },
+    {
+      "work": "LoopOPD",
+      "approach": "无奖励自蒸馏：以冻结初始模型的最后一层循环为教师，以中间循环 loop 2 为学生，在 loop 2 的 rollout 上最小化全词表反向 KL。",
+      "limitation": "部署的最后一层循环只能通过共享参数间接改进，且训练需要从中间循环采样；若让最后一层循环向自身冻结副本学习，初始损失和梯度为零，训练不会移动。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.10623",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "LoopOPD cannot simply make the last loop its student: a last loop taught by its own frozen copy starts at zero loss and zero gradient, so training never moves."
+      }
+    },
+    {
+      "work": "OPSD",
+      "approach": "利用特权信息的自蒸馏：冻结初始模型在上下文中看到问题及参考解答，作为教师，通过全词表散度教同一模型的无解答版本。",
+      "limitation": "每个训练问题都需要一份参考解答。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "It therefore needs a worked solution for every training problem."
+      }
+    },
+    {
+      "work": "LoopCD",
+      "approach": "在循环模型内部做对比解码，从 (1+w)z_T − w z_1 解码，无需训练即可提升 AIME24 pass@1。",
+      "limitation": "只改变解码，每个生成 token 都需要对比，服务栈必须支持；作者实现需要自定义模型类且无法使用 torch.compile。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.02185",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "These methods change only decoding, so every generated token needs the contrast and the serving stack must support it."
+      }
+    },
+    {
+      "work": "ExOPD / D2-OPD / EOPD / KDRL",
+      "approach": "在策略蒸馏的变体，通过奖励外推或 KL 约束构造外推目标。",
+      "limitation": "都需要一个独立的教师模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "All four need a separate teacher model."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "教师定义：对冻结初始参数 θ0，取 loop-1 与 loop-T 的对数概率，按 LoopCD 规则外推 log π_T = log softmax((1+w)ℓ_T − wℓ_r)，w=0.5、r=1，温度 1 且不截断。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 A teacher beyond the last loop",
+        "quote": "Our teacher is this rule applied to the frozen base parameters, at temperature 1 and without truncation: \u0000 \u0001 log πT(· | s) = log softmax (1 + w) ℓT −w ℓr = ℓT + w f −log Z(s), (3) 4"
+      }
+    },
+    {
+      "point": "学生为部署的最后一层循环 π_θ = P_θ^(T)，在自身最后一层循环 rollout 的每个访问前缀上最小化全词表精确反向 KL，按回答内 token 平均再对回答平均。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Objective",
+        "quote": "The loss is the exact reverse KL from the student to the teacher at every visited prefix, averaged over the tokens of each response and then over responses, the normalisation of LoopOPD: N X |yi| X LELPSD(θ) = 1 KL(πθ(· | si,j) ∥πT(· | si,j)) ."
+      }
+    },
+    {
+      "point": "选择反向 KL 而非前向 KL：反向 KL 是 mode-seeking，不强迫学生覆盖教师支持但学生很少访问的 token。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3 Objective",
+        "quote": "The reverse KL is mode-seeking: it penalises mass where the teacher has little, but does not force the student to cover every token the teacher supports."
+      }
+    },
+    {
+      "point": "教师必须冻结：若从当前模型重新计算外推教师，对比会几何增长且没有稳定不动点；冻结教师使蒸馏的不动点就是教师本身。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Analysis",
+        "quote": "With the frozen teacher, the minimiser of KL(π ∥πT) is πT itself, a fixed point of distillation."
+      }
+    },
+    {
+      "point": "实现上，冻结 float32 教师副本常驻每张 GPU，无梯度运行逐循环前向，把 loop-1 和 loop-4 隐状态及 LM head 传入学生前向，在激活检查点下分块计算 KL。",
+      "evidence": {
+        "page": 6,
+        "section": "3.5 Implementation",
+        "quote": "Its full-vocabulary distri- butions are too large to store with the batch, so for each micro-batch the teacher runs its loop-wise forward without gradients and passes its loop-1 and loop-4 hidden states and LM head into the student’s forward, which computes the KL of Equation (4) in chunks of positions under activation checkpointing."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需奖励、验证器、外部教师或特权上下文，且 rollout 与解码方式不变，训练后的模型可用标准最后一层循环采样部署。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Teacher and student are the same model, so ELPSD needs no reward, no external teacher and no privileged context, and it leaves rollouts and decoding unchanged."
+      }
+    },
+    {
+      "point": "在五个数学基准上平均 avg@8 从 61.15 提升到 63.69，全部基准最优，超过使用验证器的 GRPO（62.32）和需要参考解答的 OPSD（61.77）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Main results",
+        "quote": "ELPSD gives the best avg@8 on all five benchmarks without any reward."
+      }
+    },
+    {
+      "point": "直接训练部署的最后一层循环，而 LoopOPD 只能训练中间循环、部署循环仅间接改进。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "The loop that is deployed, the last loop, therefore improves only indirectly, through the parameters it shares with loop 2, and training requires sampling from an intermediate 1"
+      }
+    },
+    {
+      "point": "教师与学生来自同一模型的一次前向，不需要第二个模型或参考解答。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "It extrapolates between two loops of one frozen model instead of between two models, so both readouts come from a single forward pass, and it needs neither a second model nor reference solutions."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B-Thinking（24 层，T=4），在 14,684 个过滤后的 DeepMath 问题上全参数训练 100 步，每步 64 prompts × 8 responses，学习率 1e-6，无参考 KL 项、无熵奖励；对比 Base、GRPO、RLTT、OPSD。",
+      "result": "ELPSD 平均 avg@8 为 63.69（+2.54），GRPO 62.32（+1.17），OPSD 61.77（+0.62），RLTT 50.16（−10.99），Base 61.15。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Main results",
+        "quote": "ELPSD gives the best avg@8 on all five benchmarks without any reward. It decodes exactly like Base, and raises the average from 61.15 to 63.69 (+2.54)"
+      }
+    },
+    {
+      "setting": "五个数学基准 AIME24、AIME25、AIME26、MATH-500、AMC23，共 630 题；4 循环、最后一层循环解码、每题 8 样本、温度 0.6、top-p 0.95、最多 16,384 token、seed 42，报告 avg@8。",
+      "result": "ELPSD 在每个基准上均超过 GRPO（+0.40 到 +2.50）和 OPSD（+0.85 到 +2.92），相对 Base 提升 +0.42（AIME25）到 +4.59（AIME26）。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Main results",
+        "quote": "It exceeds GRPO by 1.37 points on average and on every benchmark (+0.40 to +2.50), although GRPO calls the verifier on all 512 rollouts of every step and ELPSD never does."
+      }
+    },
+    {
+      "setting": "RLTT 在相同设置下运行作者发布的代码，观察各循环 token 熵。",
+      "result": "loop-1 熵从 1.684 降至 0.382 nats（初始值的 23%），四个循环最终都在 0.36–0.41 nats 之间。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Main results",
+        "quote": "During its training, loop-1 entropy falls from 1.684 to 0.382 nats, 23% of its start, and all four loops end between 0.36 and 0.41 nats, consistent with training intermediate loops on tokens sampled from the last loop."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "作者将扩展到更大的循环模型和数学以外领域列为自然的下一步工作，表明当前仅在 Ouro-1.4B-Thinking 和数学任务上验证。",
+      "evidence": {
+        "page": 8,
+        "section": "5 Conclusion",
+        "quote": "Extending ELPSD to larger looped models and to domains beyond mathematics is a natural next step."
+      }
+    },
+    {
+      "point": "作者指出若教师从当前模型重新计算，外推会无界增长并收敛到退化策略，因此教师必须冻结，这限制了教师随训练更新的可能。",
+      "evidence": {
+        "page": 6,
+        "section": "3.4 Analysis",
+        "quote": "The limit concentrates on tokens where loop T most exceeds loop r, however unlikely they are under loop T, so it is a degenerate policy rather than a sharper teacher."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖单一模型 Ouro-1.4B-Thinking、单一训练集 DeepMath 和五个数学基准，未报告其他模型规模、非数学领域或更长训练步数的结果。",
+    "Wiki 推断：教师需在每张 GPU 上常驻冻结 float32 副本（约 5.6 GB）并额外运行逐循环前向，训练显存与计算开销高于纯学生训练。",
+    "Wiki 推断：w=0.5、r=1 直接沿用 LoopCD 在 Ouro-1.4B-Thinking 数学任务上的设置，未给出超参数敏感性分析。"
+  ],
+  "concepts": [
+    "Looped Language Models",
+    "Self-Distillation",
+    "On-Policy Distillation",
+    "Reverse KL",
+    "Contrastive Decoding",
+    "Extrapolated Teacher"
+  ],
+  "research_questions": [
+    "如何在不使用奖励、验证器或外部教师的情况下，直接后训练循环语言模型部署的最后一层循环？",
+    "循环模型内部是否存在一个比最后一层循环更好的策略，可以作为自蒸馏目标？",
+    "外推教师为什么必须冻结，而不能像 D-LoopOPD 那样从当前模型刷新？"
+  ],
+  "study_questions": [
+    "ELPSD 的教师分布是如何由 loop-1 和 loop-T 的对数概率构造的？为什么 w=0 时训练不会移动？",
+    "命题 1 的对比分解说明了 ELPSD 目标在拉近和推远哪些分布？初始差距何时为零？",
+    "为什么反向 KL 比前向 KL 更适合外推教师？命题 2 如何说明自刷新教师会发散？"
+  ],
+  "audit_notes": [
+    "advantages[2].evidence 的 quote 在 page 2 无法验证；该句实际位于 page 1 Introduction，已修正页码。",
+    "其余字段（作者单位映射、方法、实验、局限等）均与原文一致，未作改动。"
+  ],
+  "audit_issues": []
+}

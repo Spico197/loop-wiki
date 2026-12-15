@@ -1,0 +1,277 @@
+{
+  "institutions": [
+    "The University of Texas at Austin"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Joungbin An",
+      "institutions": [
+        "The University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mi Luo",
+      "institutions": [
+        "The University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kristen Grauman",
+      "institutions": [
+        "The University of Texas at Austin"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "VLoop 将视频只编码一次，反复循环问题 token 与少量潜槽的隐藏状态以加深推理，并用 ALDER 强化学习决定何时停止，在六个视频基准上平均提升 3.9 点且延迟约为 Video-R1 的五分之一。",
+  "research_problem": {
+    "text": "视频推理模型通常通过生成文本推理链或追加潜 token 来“想得更久”，但前者延迟高且可能偏离视觉证据，后者追加的潜状态未必被答案使用；当相关证据已被编码时，真正的挑战是如何在已有证据上多步推理，并判断每个问题需要多少步。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "far near object hidden shuffle shuffle end 451 output tokens (a) Text CoT: think longer “… an occlusion game with three similar objects … It's common for the hidden object to be moved to the middle …” Q LLM ⋯ near 1 step per latent + answer (b) Latent CoT: think longer LLM ⋯ answer Q z1 z2 z3 z4 z5 the answer often ignores them adaptive: 1 loop + answer (c) VLoop: think deeper loop re- attend near 1 loop far LLM Q s1 s2 s3 stop pass 0 video, encoded once Recent video reasoning models reason by thinking longer, either generating textual rationales or appending latent to- kens before they answer"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Textual CoT（如 Video-R1）",
+      "approach": "在回答前逐 token 生成文本推理链。",
+      "limitation": "顺序生成增加推理延迟，且不保证答案更好，推理链可能引入无依据的视觉细节或偏离观察到的证据。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "swer: the resulting rationales can introduce unsupported vi- sual details and drift from the observed evidence [16, 43]."
+      }
+    },
+    {
+      "work": "Latent expansion（如 Mull-Tokens、LVR、VideoLatent、DyLaR）",
+      "approach": "通过追加潜 token 扩展推理序列，常逐个生成或作为固定块联合处理。",
+      "limitation": "扩展推理序列不保证生成的潜状态对答案有贡献，消融显示扰动潜内容对答案准确率或似然影响很小。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Related Work extending the reasoning sequence does not ensure that the generated states contribute to the answer: recent ablations identify settings in which perturbing latent content has little effect on answer accuracy or likelihood [44, 88]."
+      }
+    },
+    {
+      "work": "Looped Transformers / 循环推理",
+      "approach": "重复应用共享层以细化已有状态，部分方法用学习到的停止机制或递归路由自适应分配计算。",
+      "limitation": "较少工作考虑视觉-语言模型中的循环；已有视觉-语言循环方法对每个图像和文本 token 都循环，成本高；语言模型中的潜块循环只细化追加的潜状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Less work considers looping in vision-language models, which recur over every image and text token [51, 76]; latent- block recurrence in language models instead refines only appended latents against a fixed prefix [18]."
+      }
+    },
+    {
+      "work": "PonderNet 等学习停止方法",
+      "approach": "用停止分布加权每一步的任务损失，联合训练预测与停止。",
+      "limitation": "VLoop 改为独立训练每个出口的答案，仅用停止分布优化一个小头以最大化答案正确性减循环成本，从而能奖励需要多轮循环的纠正。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2107.05407",
+      "evidence": {
+        "page": 6,
+        "section": "4.2.2. Learning When to Stop",
+        "quote": "4.2.1) and use the distribution only to optimize a small head for answer correctness minus loop cost."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "视频只编码一次并缓存各层自注意力 key/value，后续循环复用该缓存，不重复视频 token 的投影与前馈计算。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Looped Latent Reasoning for Video",
+        "quote": "A standard decoder forward pass over the video prefix computes the per-layer self-attention keys and values, which we retain as CV throughout refine- ment and answering."
+      }
+    },
+    {
+      "point": "将解码器分为下层 Pθ、循环中层 Fθ 和上层 Gθ；只对问题 token 与 M 个共享种子的潜槽反复应用 Fθ，序列长度固定。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Looped Latent Reasoning for Video",
+        "quote": "Motivated by this or- ganization, we partition the decoder into lower, recurrent middle, and upper blocks Pθ, Fθ, and Gθ (Fig."
+      }
+    },
+    {
+      "point": "先用视频-问题-答案三元组在固定深度做监督微调，损失只作用于最终出口的答案 token，无需推理链标注或规定的中间潜目标。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Looped Latent Reasoning for Video",
+        "quote": "The initial core pass forms H(0), followed by R Only answer tokens at the final exit have targets; their loss propagates through all recurrent passes, supervising the state updates through their effect on the answer with- out prescribed intermediate targets, and the model does not yet learn when to stop."
+      }
+    },
+    {
+      "point": "ALDER 在每个出口采样多个答案并用留一法优势做 GRPO，使每个深度都能独立正确作答，同时加入参考分布与选项置换一致性正则。",
+      "evidence": {
+        "page": 5,
+        "section": "4.2.1. Learning to Answer at Every Depth",
+        "quote": "Each answer is compared with the mean of the other samples at the same depth, a leave-one- out baseline [1] without standard-deviation normalization: X A(r) c(r) i = c(r) j ."
+      }
+    },
+    {
+      "point": "停止头共享于非终止深度，输入答案概率的置信度、相邻轮变化与深度标志，奖励为所选出口正确性减 λr，训练时直接对期望回报求导。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2.2. Learning When to Stop",
+        "quote": "We reward the answer at the se- lected exit and penalize additional loops: Ur = ˆcr −λr, (6) where a small λ > 0 breaks ties toward earlier answers: equal correctness favors stopping, while any correction out- weighs the penalty."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "每增加一轮循环仅增加 1.2% 推理 FLOPs，因为只重算问题与潜槽位置并复用视频缓存。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Because only these few tokens are updated against the cached video, each additional loop increases reason- ing depth while adding only 1.2% to inference FLOPs."
+      }
+    },
+    {
+      "point": "在六个视频基准上平均 64.2%，比直接回答的 Qwen2.5-VL 高 3.9 点，且在每个基准上都更好。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Main Results",
+        "quote": "At 16 frames, VLoop achieves the best accuracy on all six benchmarks and the highest mean, 64.2%, a gain of 3.9 points over direct Qwen2.5-VL that is more than four times the largest gain among reasoning baselines with all six scores (Tab."
+      }
+    },
+    {
+      "point": "平均比 Video-R1 快约 5 倍、比 Mull-Tokens 快约 1.9 倍，同时更准确。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3. Inference Cost",
+        "quote": "On average, it answers about 5.0× faster than Video-R1 (text-CoT) and 1.9× faster than Mull-Tokens (latent-expansion); direct Qwen2.5-VL is faster but at the cost of accuracy."
+      }
+    },
+    {
+      "point": "循环问题与潜槽比只循环潜槽更有效，且比循环全部 token 节省大量 FLOPs。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.2. Ablations",
+        "quote": "Our loop over the question and latent slots raises accuracy with two loops while adding only 2.4% inference FLOPs."
+      }
+    },
+    {
+      "point": "ALDER 学到的停止策略在相同平均深度下比固定深度和随机深度选择更准确。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Ablations",
+        "quote": "Because ALDER also teaches the model when to reason further, continuing only where it expects an improvement, learned stopping is more accurate than fixed depth and random depth selection at the same mean depth."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Qwen2.5-VL-7B 骨干，16 帧，六个视频问答基准（MVBench、TempCompass、TVBench、VideoHolmes、NExT-QA、Video-MME），对比文本 CoT 与潜扩展基线。",
+      "result": "VLoop 平均 64.2%，比直接回答高 3.9 点，在全部六个基准上最佳，时间推理基准上优势最大。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Main Results",
+        "quote": "At 16 frames, VLoop achieves the best accuracy on all six benchmarks and the highest mean, 64.2%, a gain of 3.9 points over direct Qwen2.5-VL that is more than four times the largest gain among reasoning baselines with all six scores (Tab."
+      }
+    },
+    {
+      "setting": "与使用相同 SFT 数据的 Qwen2.5-VL-SFT 对比。",
+      "result": "Qwen2.5-VL-SFT 平均 61.2%，比仅 SFT 的 VLoop 低 2.3 点，且在每个基准上都更低。",
+      "evidence": {
+        "page": 7,
+        "section": "5.1. Main Results",
+        "quote": "It averages 61.2%, 2.3 points below VLoop (SFT only), and is lower on every benchmark."
+      }
+    },
+    {
+      "setting": "循环对象消融：问题+潜槽、全部 token、仅潜槽，分别训练 SFT 模型。",
+      "result": "问题+潜槽两轮循环仅增 2.4% FLOPs；全部 token 达到相近准确率但增 57% FLOPs；仅潜槽准确率持平且低 0.5 点。",
+      "evidence": {
+        "page": 7,
+        "section": "5.2. Ablations",
+        "quote": "Re-running every input to- ken, including the video, reaches similar accuracy but adds 57% FLOPs, whereas re-running only the slots leaves accu- racy flat and ends 0.5 points lower."
+      }
+    },
+    {
+      "setting": "32 帧评估与 Qwen3-VL-8B 骨干复现。",
+      "result": "32 帧下 VLoop 平均 65.3%，比直接回答高 3.3 点；Qwen3-VL 骨干上 16 帧提升 3.6 点、32 帧提升 3.4 点。",
+      "evidence": {
+        "page": 13,
+        "section": "B.1. Results at 32 Frames",
+        "quote": "VLoop is more accurate than every base- line on all six benchmarks and achieves the highest mean, 65.3%, a gain of 3.3 points over direct Qwen2.5-VL, against at most 1.0 for the reasoning baselines with all six scores."
+      }
+    },
+    {
+      "setting": "延迟测量：16 帧、H100、batch size 1。",
+      "result": "VLoop 平均每题 0.65 秒，直接回答 0.45 秒，Video-R1 3.24 秒，Mull-Tokens 1.26 秒。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 2",
+        "quote": "61.2 −0.5 +0.1 +4.4 1.26 VLoop (Ours) Latent Loop 64.2 +0.8 +4.0 +7.2 0.65 For video-language models, rather than lengthening the rea- soning sequence with textual rationales or latent tokens, this paper has argued for deepening the reasoning chain."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "循环细化复用已编码证据，无法恢复第一遍遗漏的细节，进一步更新还可能偏离该细节；这类失败需要更丰富的视觉证据而非更多循环。",
+      "evidence": {
+        "page": 15,
+        "section": "D. Qualitative Examples",
+        "quote": "Refinement reuses the evidence already encoded, so it does not recover a detail the first pass missed, and further updates can drift from it."
+      }
+    },
+    {
+      "point": "训练最多两轮循环，超过训练深度的第三轮循环使平均准确率下降，且更多答案由正确变为错误。",
+      "evidence": {
+        "page": 18,
+        "section": "I. Complete Depth Analysis",
+        "quote": "At r = 3 the mean falls below r = 2 for both checkpoints, and from r = 2 to r = 3 more answers change from correct to incorrect than the reverse."
+      }
+    },
+    {
+      "point": "ALDER 的收益在首轮循环后趋于平缓，作者因此不训练更多循环。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2. Ablations",
+        "quote": "7b), as in other looped models, where added re- currence brings diminishing returns and is harder to opti- mize [23, 91]; we therefore do not train with more loops."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 Qwen2.5-VL-7B 与 Qwen3-VL-8B 两个骨干和六个视频问答基准，其他模型规模或任务上的表现原文未明确说明。",
+    "Wiki 推断：循环层位置依赖对预训练骨干的逐层探测确定，换用其他骨干时需重新定位，原文未明确说明该流程的通用性。",
+    "Wiki 推断：ALDER 的 RL 数据来自多个训练集并经过 SFT 模型筛选，其收益是否依赖该筛选规则原文未明确说明。"
+  ],
+  "concepts": [
+    "VLoop",
+    "ALDER",
+    "looped latent reasoning",
+    "adaptive halting",
+    "video-language model",
+    "GRPO"
+  ],
+  "research_questions": [
+    "在视频证据已编码的前提下，如何通过循环细化已有状态而非延长推理序列来加深推理？",
+    "循环哪些 token 才能在视频任务上以低计算成本获得准确率提升？",
+    "如何用强化学习让模型对每个问题决定是否继续循环？"
+  ],
+  "study_questions": [
+    "VLoop 为什么只循环问题 token 和潜槽，而不是循环视频 token 或只循环潜槽？",
+    "ALDER 的停止奖励如何避免在正确答案上继续循环而将其推翻？",
+    "VLoop 在哪些类型的问题上收益最大，在哪些问题上会失败？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（三位作者均标注 The University of Texas at Austin），无需修改。",
+    "其余事实性内容（方法、实验数字、延迟、消融、作者局限）均可在原文对应页与章节找到证据，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,303 @@
+{
+  "institutions": [
+    "Princeton University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jonathan Williams",
+      "institutions": [
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Wenhao Chai",
+      "institutions": [
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Esin Türeci",
+      "institutions": [
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Karthik R. Narasimhan",
+      "institutions": [
+        "Princeton University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在循环语言模型中，把最后一轮循环从原始隐状态与一个学习到的偏移状态并行运行两次并用门控混合预测，在同等训练 FLOPs 下比多加一轮循环更优，且解码更快。",
+  "research_problem": {
+    "text": "循环语言模型通过重复同一 Transformer 块来扩展计算，但每增加一轮循环的收益随模型变深而递减；作者追问额外计算应继续“循环更深”还是“分支更宽”。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Unfortunately, each extra loop helps less as models get deeper."
+    }
+  },
+  "related_work": [
+    {
+      "work": "循环语言模型（Huginn、Ouro 等整块循环设计）",
+      "approach": "重复整个 Transformer 块多次，以循环次数扩展计算。",
+      "limitation": "所有额外计算都以串行方式花费，且共享循环的边际价值低于新增独立层。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 7,
+        "section": "8. Related Work",
+        "quote": "All of them spend extra compute in series, and Schwethelm et al."
+      }
+    },
+    {
+      "work": "Mixture of Softmaxes（Yang et al., 2018）",
+      "approach": "用同一隐状态的多个投影产生多个 softmax 分布并混合，突破单一 softmax 的秩限制。",
+      "limitation": "本文的读出混合对照只保留了约三分之一的等 FLOPs ID 增益，说明仅混合输出分布不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "5.1. Every component matters",
+        "quote": "Most of the benefit thus comes from rerunning the last loop from a new starting point, not from a second output distribution."
+      }
+    },
+    {
+      "work": "Best-of-K 多假设训练（Guzmán-Rivera et al., 2012）",
+      "approach": "用目标选择最优假设的 oracle 损失训练多个假设。",
+      "limitation": "只训练获胜假设，而本文直接训练推理时实际使用的混合预测。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "8. Related Work",
+        "quote": "These methods train only the winning hypothesis, chosen with the target."
+      }
+    },
+    {
+      "work": "Energy-Based Reasoners（Chen et al., 2026）",
+      "approach": "在循环模型中保留多个隐状态候选，每轮循环是对学习到的能量做梯度步。",
+      "limitation": "评估于 Sudoku-Extreme 等算法推理任务，而本文研究语言建模并直接训练分支混合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2611.08977",
+      "evidence": {
+        "page": 8,
+        "section": "8. Related Work",
+        "quote": "They evaluate on algorithmic reasoning tasks such as Sudoku-Extreme, while we study language modelling and train the mixture of branches directly."
+      }
+    },
+    {
+      "work": "Pause tokens / continuous thoughts 等测试时计算扩展",
+      "approach": "通过增加额外位置或连续思维来增加测试时计算。",
+      "limitation": "本文分支在每个位置并行运行，不需要额外 token、采样或验证器。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "8. Related Work",
+        "quote": "Our branches run in parallel at each position, with no extra tokens, sampling or verifier."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "先运行前 L−1 轮循环，再让最后一轮循环从 K 个起点并行运行：原始状态 h 与 K−1 个学习到的偏移状态 h+δk(h)。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Branching the last loop",
+        "quote": ", L −1 once, as in Equation (1), and then runs the last loop from K starting points, the branches (Figure 1, left)."
+      }
+    },
+    {
+      "point": "偏移由共享输入层的小网络生成：δk(h)=Wout,k SiLU(Win u)，其中 u=RMSNorm(h)。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Branching the last loop",
+        "quote": "Branch k starts from a shifted copy of h, hk = h+δk(h), δk(h) = Wout,k SiLU(Winu), (3) Models and training."
+      }
+    },
+    {
+      "point": "每个分支运行共享的最后一轮循环与共享读出，门控 π(h)=softmax(Wg u+bg) 混合各分支的下一词分布。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Branching the last loop",
+        "quote": "Every branch runs the shared last loop and the shared readout, and a gate π(h) = softmax(Wgu+bg) mixes the results: \u0000 \u0001 , pk = softmax E RMSNorm(fθ(hk + e)) (4) k=0 πk(h) pk(y | x≤t)."
+      }
+    },
+    {
+      "point": "训练时用混合分布的负对数似然替换渐进损失的最后一项，直接优化推理时的预测。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Branching the last loop",
+        "quote": "Training replaces the last term of Equation (2) by the mixture’s log-loss Lmix = −log pmix(xt+1 | x≤t), the usual loss of a gated mixture (Jacobs et al., 1991; Bishop, 1994)."
+      }
+    },
+    {
+      "point": "K=2 时，L 轮混合的训练 FLOPs 与普通 L+1 轮模型相当，因此可直接比较两种花费同等计算的方式。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Cost",
+        "quote": "With K = 2 this is equivalent to the work of a plain (L + 1)-loop model, so branching the last loop and adding a loop are two ways to spend the same training compute."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在相同 10B 训练 token 下，L 轮混合在 6 个分布内设置中胜出 5 个、6 个分布外设置中全部胜出，且领先幅度随深度增长。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "6.1. Branching beats adding a loop",
+        "quote": "Branching also generates faster At the same 10B training tokens, the L-loop mixture beats the plain (L + 1)-loop model in 5 of 6 ID and all 6 OOD comparisons (Table 1), though the smallest OOD win, 0.10% at 150M from two to three loops, is a near-tie."
+      }
+    },
+    {
+      "point": "分支并行运行，batch size 为 1 时每生成 token 比普通 L+1 轮模型少用 14–29% 时间，且 KV 缓存相同。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "6.2. Branching also generates faster",
+        "quote": "The branches run side by side, so the mixture applies the block one fewer time in sequence and needs 14–29% less time per generated token than the plain (L + 1)-loop model at batch size one, with the same key-value cache (Section 6.2)."
+      }
+    },
+    {
+      "point": "在 150M 与 250M 上，混合还击败从同一检查点生长、最终预测权重相同的普通 L+1 轮模型。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "6.1. Branching beats adding a loop",
+        "quote": "The mixture beats this grown model in all eight comparisons, by 0.16% to 0.96% in ID and 1.21% to 2.71% in OOD perplexity (Table 9 in 5"
+      }
+    },
+    {
+      "point": "增益主要来自困难与稀有 token，混合在这些位置更自信而非更分散，并提升语言建模与完形填空准确率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "7.1. Where the gains come from",
+        "quote": "We split 2.1M held-out ID tokens into ten deciles by the av- erage loss of the two models being compared (Figure 4), and at every size the gains sit on the hard tokens."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "150M/250M/500M 参数、L=2/3/4 轮循环，在 FineWeb-Edu 的 10B token 上训练，比较 L 轮混合与普通 L+1 轮模型。",
+      "result": "6 个分布内设置中胜出 5 个、6 个分布外设置中全部胜出；2 轮混合对 3 轮普通模型在 150M 落后 0.73%，在 500M 领先 1.48%。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "At the same 10B tokens, the L-loop K=2 mixture beats the plain model with one more loop in 11 of 12 comparisons, and the plain L-loop model in every cell."
+      }
+    },
+    {
+      "setting": "与同轮数普通模型在相同 token 及等训练 FLOPs 下比较困惑度。",
+      "result": "同 token 下所有 27 个设置均改善 ID 与 OOD；等 FLOPs 下 OOD 全部改善，ID 在 500M 基本持平。",
+      "evidence": {
+        "page": 6,
+        "section": "6.4. Equal training FLOPs",
+        "quote": "What the branches learn Against the plain model continued on more tokens (Sec- tion 4), the mixture still wins out of distribution in all nine cells, by 3.14%, 2.53% and 0.60% on average at the three sizes."
+      }
+    },
+    {
+      "setting": "在 150M 与 250M 上做组件消融：冻结随机偏移、均匀门控、单一偏移、读出混合、不同分支位置。",
+      "result": "完整混合在 48 个等 FLOPs 比较中胜出 47 个；冻结随机偏移在 3、4 轮时输给普通模型；在最后一轮之前分支最佳。",
+      "evidence": {
+        "page": 4,
+        "section": "5.1. Every component matters",
+        "quote": "Every component matters Across both sizes and all three loop counts, the full mixture beats every control in 47 of 48 equal-FLOP comparisons, and in all 24 at 250M."
+      }
+    },
+    {
+      "setting": "在 10 个下游基准上零样本评估（OpenBookQA 为 5-shot）。",
+      "result": "语言建模与完形填空组平均提升 0.48–1.02 点，知识推理 QA 组基本不变（−0.05 至 −0.22 点）。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "The language-modeling and cloze average rises at every size - 0.48 to 1.02 points at equal FLOPs."
+      }
+    },
+    {
+      "setting": "在 11 个分布外语料上评估等 FLOPs 困惑度。",
+      "result": "150M 与 250M 在 11 个语料中改善 10 个，500M 改善 7 个；XQuAD 在三个规模均略变差。",
+      "evidence": {
+        "page": 29,
+        "section": "H. Out-of-Distribution Evaluation",
+        "quote": "At equal FLOPs, it improves 10 of the 11 corpora at 150M and at 250M, and 7 at 500M (Figure 8)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "结果来自单一随机种子（42）和一套未调学习率的训练配方，等 FLOPs 普通模型通过延续训练得到。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations and future work",
+        "quote": "Our results come from a single seed (42) and one training recipe whose learning rate we did not tune (Section A), and we built the equal- FLOP plain models by continuing plain runs at their final learning rate."
+      }
+    },
+    {
+      "point": "规模有限：最大普通模型 511M 参数，所有模型仅训练 10B token，组件对照与生长模型只在 150M 和 250M 上运行。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations and future work",
+        "quote": "Our scale is also limited - the largest plain model has 511M parameters, every model is trained on 10B tokens, and the component controls and the grown model were run only at 150M and 250M."
+      }
+    },
+    {
+      "point": "两个趋势方向相反（同轮数增益随规模缩小、对多一轮的领先随规模扩大），无法判断更大规模下哪个持续。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations and future work",
+        "quote": "We cannot say which trend continues at larger scale."
+      }
+    },
+    {
+      "point": "速度优势随 batch size 增大而缩小，大 batch 下第二读出会带来额外时间；速度测量仅在一种 GPU 上完成。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations and future work",
+        "quote": "The mixture’s speed advantage also shrinks as the batch size grows."
+      }
+    },
+    {
+      "point": "方法仅适用于整块循环设置，层循环模型留待未来工作。",
+      "evidence": {
+        "page": 3,
+        "section": "2. Looped Language Models",
+        "quote": "We therefore leave layer loops to future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有实验均为 150M–500M 参数、10B token 的预训练规模，未验证更大模型或更长训练下的表现。",
+    "Wiki 推断：下游评估仅覆盖语言建模、完形填空与知识推理 QA，未涉及生成质量、长上下文或指令遵循等任务。",
+    "Wiki 推断：K=2 时推理 FLOPs 比普通 L+1 轮模型高 4–23%，速度优势依赖并行执行与 batch size 条件。"
+  ],
+  "concepts": [
+    "Looped Language Model",
+    "Final-Loop Mixture",
+    "Learned Offset",
+    "Gated Mixture of Softmaxes",
+    "Progressive Loop Loss",
+    "Equal-FLOP Comparison"
+  ],
+  "research_questions": [
+    "循环语言模型的额外计算应继续增加循环深度，还是并行分支最后一轮循环？",
+    "在同等训练 FLOPs 下，最后一轮混合能否优于多加一轮循环？",
+    "混合带来的困惑度增益来自哪些 token，是否只是概率分散（hedging）？"
+  ],
+  "study_questions": [
+    "为什么作者选择在最后一轮循环之前分支，而不是在读出处或更早的循环处分支？",
+    "混合损失如何让两个分支分别成为通才与专才，它与 best-of-K 损失有何区别？",
+    "为什么在更深模型中多加一轮循环的收益下降，而混合相对多加一轮的领先反而扩大？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（四位作者均标注 Princeton University），未作改动。",
+    "其余事实性内容（方法、实验数字、局限、相关工作评价）均可在原文对应页与章节找到支持，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

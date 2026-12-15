@@ -10,3 +10,4 @@ concept: "deep supervision"
 - [[Papers/2610.10996|Invariant-Measure Reasoners: Stable Representations for Latent Reasoning]]
 - [[Papers/2610.18649|Tiny Recursive Message Passing]]
 - [[Papers/2610.23353|RTSM: Adapting Recursive Models to Multivariate Time-Series Classification]]
+- [[Papers/2611.22737|Proximal Targets: Training Looped Refiners on Problems with Many Correct Answers]]

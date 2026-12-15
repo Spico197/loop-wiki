@@ -1,0 +1,321 @@
+{
+  "institutions": [
+    "Eli Lilly and Company",
+    "University of Florida",
+    "NVIDIA",
+    "Indiana University",
+    "University of Texas Rio Grande Valley"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Xi Yang",
+      "institutions": [
+        "Eli Lilly and Company"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Guodong Liu",
+      "institutions": [
+        "Eli Lilly and Company"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Cheng Peng",
+      "institutions": [
+        "University of Florida"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kaleb Smith",
+      "institutions": [
+        "NVIDIA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yingying Zhang",
+      "institutions": [
+        "University of Texas Rio Grande Valley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xing He",
+      "institutions": [
+        "Indiana University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yi Guo",
+      "institutions": [
+        "University of Florida"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiang Bian",
+      "institutions": [
+        "Indiana University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haoteng Tang",
+      "institutions": [
+        "University of Texas Rio Grande Valley"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yonghui Wu",
+      "institutions": [
+        "University of Florida"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在 13 个临床 NLP 数据集上联合微调后，Ouro-1.4B-Thinking 在 11 个数据集上优于 Qwen3-1.7B，Ouro-2.6B-Thinking 在多数任务上与 Qwen3-8B 相当，增益集中在推理与问答任务。",
+  "research_problem": {
+    "text": "临床 NLP 任务多样且常需上下文推理，但显式思维链在临床任务上并不稳定有效，且临床推理标注难以获得；循环深度模型通过隐状态迭代实现潜在推理，但其在临床 NLP 上的效果尚不清楚。",
+    "evidence": {
+      "page": 2,
+      "section": "II. METHODS",
+      "quote": "However, existing evaluations of recurrent-depth models have focused on mathematics, code, and general-domain question answering [20], and it remains unclear whether their benefits extend to clinical NLP."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Chain-of-thought prompting",
+      "approach": "在生成最终答案前用自然语言生成中间推理步骤。",
+      "limitation": "在临床 NLP 任务上未一致提升性能，且多数临床数据集缺少经临床医生验证的推理轨迹。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "I. INTRODUCTION",
+        "quote": "Yet, explicit CoT has not consistently improved performance on clinical NLP tasks."
+      }
+    },
+    {
+      "work": "Looped transformers / latent thoughts",
+      "approach": "重复应用共享层迭代精炼隐表示，无需中间推理文本。",
+      "limitation": "现有评估集中在数学、代码和通用问答，是否适用于临床 NLP 未知。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2502.17416",
+      "evidence": {
+        "page": 2,
+        "section": "II. METHODS",
+        "quote": "However, existing evaluations of recurrent-depth models have focused on mathematics, code, and general-domain question answering [20], and it remains unclear whether their benefits extend to clinical NLP."
+      }
+    },
+    {
+      "work": "Ouro",
+      "approach": "循环语言模型，重复应用单个解码器栈，在通用基准上与更大标准 Transformer 竞争。",
+      "limitation": "原文未明确说明其在临床多任务场景下的不足；本文将其作为待评估对象。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2510.25741",
+      "evidence": {
+        "page": 2,
+        "section": "II. METHODS",
+        "quote": "Building on this paradigm, the Ouro family has performed competitively with larger standard transformer models on general-domain benchmarks [18]."
+      }
+    },
+    {
+      "work": "HRM-Text",
+      "approach": "耦合不同更新频率的高层与低层循环模块，以较少训练数据取得有竞争力的通用性能。",
+      "limitation": "原文未明确说明其临床场景不足；本文实验显示其结果混合。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.20613",
+      "evidence": {
+        "page": 2,
+        "section": "II. METHODS",
+        "quote": "HRM-Text introduces coupled recurrent modules with different update frequencies and has also shown competitive general-domain performance with relatively limited training data [19]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将 9 个临床数据集（信息抽取、分类、NLI、QA 四类任务）合并，以文本到文本 JSON 输出形式联合微调单一多任务模型，不使用任务专用输出头或适配器。",
+      "evidence": {
+        "page": 4,
+        "section": "II.C. Text-to-Text Formulation and Joint Fine-Tuning",
+        "quote": "For the multitask setting, we merged the training sets from all included datasets and jointly fine-tuned each model as a single text-to-text model."
+      }
+    },
+    {
+      "point": "比较 Ouro-1.4B-Thinking、Ouro-2.6B-Thinking、HRM-Text-1B 与 Qwen3-1.7B、Qwen3-8B；Ouro 固定 4 步循环且不使用退出门，Qwen3 关闭 thinking 模式。",
+      "evidence": {
+        "page": 3,
+        "section": "II.B. Models",
+        "quote": "We fixed the number of recurrent steps at four during fine-tuning and inference, the depth at which the performance of Ouro peaks [18]."
+      }
+    },
+    {
+      "point": "在 4 个未参与训练的数据集上评估跨机构、跨任务格式、跨知识域和跨标注模式的迁移。",
+      "evidence": {
+        "page": 3,
+        "section": "II.A. Datasets and Tasks",
+        "quote": "We further evaluated transfer on four datasets excluded from training (i.e., out-of-distribution)."
+      }
+    },
+    {
+      "point": "对 Drug-ADE 采用段落窗口训练并按笔记重组预测；对带 standoff 标注的抽取任务将生成文本映射为字符偏移并用最近距离二分匹配评估。",
+      "evidence": {
+        "page": 4,
+        "section": "II.E. Experiments and Evaluation",
+        "quote": "Two-Stage Curriculum Learning For the three information extraction datasets with standoff annotations (Drug-ADE, CMED, and SHAC), generated predictions were mapped to character offsets by locating each predicted mention in the source document."
+      }
+    },
+    {
+      "point": "测试两阶段课程学习：先在 Drug-ADE 与 CMED 的实体、关系、属性子任务上训练，再在合并多任务集上端到端训练。",
+      "evidence": {
+        "page": 4,
+        "section": "II.D. Two-Stage Curriculum Learning",
+        "quote": "In Stage 1, models were trained for three epochs on entity, relation, and attribute subtasks derived from Drug-ADE and CMED annotations; gold entities were provided as input for relation and attribute subtasks."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "Ouro-1.4B-Thinking 在 13 个数据集中的 11 个上优于 Qwen3-1.7B，Ouro-2.6B-Thinking 在多数任务上与 Qwen3-8B 相当，体现参数效率优势。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "IV.A. Recurrent-Depth Models Compared with Standard Transformers",
+        "quote": "Ouro-1.4B Thinking outperformed Qwen3-1.7B on 11 out of 13 dataset-level comparisons (for extraction datasets we use combined or end- to-end F1 as summary metrics)."
+      }
+    },
+    {
+      "point": "Ouro 模型在推理与问答任务上相对标准 Transformer 的增益最大，而在跨度抽取任务上提升有限。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "IV.D. Implications of Recurrent Computation for Clinical NLP",
+        "quote": "Ouro models showed their largest gains over standard transformers on inference and question-answering tasks, while improvements were limited on span-oriented extraction tasks."
+      }
+    },
+    {
+      "point": "单一共享参数模型可支持多类临床任务，减少维护多个任务专用模型的需要。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 1,
+        "section": "I. INTRODUCTION",
+        "quote": "Clinical applications also often require several such tasks together, and a model that supports these tasks with one set of weights could reduce the need to maintain separate task-specific models."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "9 个分布内临床数据集联合微调，5 个模型（Qwen3-1.7B/8B、Ouro-1.4B-T/2.6B-T、HRM-Text-1B）。",
+      "result": "Ouro-1.4B-T 在 8/9 分布内数据集上优于 Qwen3-1.7B，MedQA 增益最大（+0.068）；Ouro-2.6B-T 在 MedQA（+0.039）和 STS（+0.012）上优于 Qwen3-8B，CMED 低 0.017，其余 6 个差异在 0.01 内；HRM-Text-1B 结果混合。",
+      "evidence": {
+        "page": 5,
+        "section": "III.A. In-Distribution Performance of the Unified Models",
+        "quote": "Compared to Qwen3-8B model, Ouro-2.6B Thinking achieved higher performance on MedQA (+0.039) and STS (+0.012) and underperformed on CMED (-0.017)."
+      }
+    },
+    {
+      "setting": "4 个分布外测试集：SHAC-UW、NLI4CT、MMLU-Pro (Health)、2010 i2b2。",
+      "result": "SHAC-UW 上五模型 combined F1 接近（0.8294–0.8383）；NLI4CT 上 HRM-Text-1B 最高（0.6300）；MMLU-Pro 上 Ouro-2.6B-T 最高（0.5456）；2010 i2b2 概念 F1 普遍很低（0.0980–0.2233）。",
+      "evidence": {
+        "page": 5,
+        "section": "III.B. Transfer to Out-of-Distribution Test Sets",
+        "quote": "All five models achieved similar combined F1 on SHAC-UW (0.8294–0.8383), suggesting that transfer between these SHAC institutions was feasible under a shared annotation schema."
+      }
+    },
+    {
+      "setting": "两阶段课程学习对比直接多任务微调。",
+      "result": "CMED combined F1 在所有模型上提升 0.0075–0.0746，但 family history 下降 0.0167–0.0585，SHAC 普遍下降；因额外训练曝光，无法分离课程顺序效应。",
+      "evidence": {
+        "page": 5,
+        "section": "III.C. Curriculum Training",
+        "quote": "CMED combined F1 improved in every model by 0.0075–0.0746, whereas family-history F1 declined by 0.0167–0.0585."
+      }
+    },
+    {
+      "setting": "与已发表任务专用系统比较。",
+      "result": "Ouro-2.6B-T 在 cohort selection（0.9063 vs 0.9100）、MedNLI（0.9128 vs 0.9020）、SHAC-UW（0.8383 vs 0.7740）上接近或超过挑战赛分数，但在 Drug-ADE、SHAC-MIMIC、MedQA、NLI4CT、2010 i2b2 上低于任务专用系统。",
+      "evidence": {
+        "page": 6,
+        "section": "IV.B. Comparison with Task-Specific Systems",
+        "quote": "On the out-of-distribution datasets, task-specific systems achieved higher performance on NLI4CT (0.8560 F1) [27] and 2010 i2b2 concept extraction (0.8996 F1) [34], highlighting remaining challenges in cross- task and cross-schema generalization."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "未控制预训练数据与后训练，模型家族差异不能仅归因于循环计算。",
+      "evidence": {
+        "page": 7,
+        "section": "IV.F. Limitations",
+        "quote": "First, we did not control for pretraining: the model families differ in pretraining data and post-training."
+      }
+    },
+    {
+      "point": "推理方式不同：Qwen3 与 Ouro 使用 schema 约束解码，HRM-Text-1B 仅用 PyTorch 生成并验证 JSON，可能影响信息抽取性能估计。",
+      "evidence": {
+        "page": 7,
+        "section": "IV.F. Limitations",
+        "quote": "Qwen3 and Ouro used schema- constrained decoding, whereas HRM-Text-1B outputs were generated with PyTorch and validated as JSON without equivalent decoding constraints."
+      }
+    },
+    {
+      "point": "未比较统一多任务微调与任务专用微调，也未比较直接回答与显式思维链提示。",
+      "evidence": {
+        "page": 7,
+        "section": "IV.F. Limitations",
+        "quote": "Third, we did not compare unified multitask fine-tuning with task-specific fine- tuning, limiting our ability to quantify task interference, nor did we compare direct-answer generation with explicit chain-of- thought prompting."
+      }
+    },
+    {
+      "point": "未评估推理延迟、内存占用或计算成本。",
+      "evidence": {
+        "page": 7,
+        "section": "IV.F. Limitations",
+        "quote": "In addition, we evaluated predictive performance but not inference latency, memory usage, or computational cost."
+      }
+    },
+    {
+      "point": "STS、NLI4CT 和基于偏移的抽取评分协议与部分先前工作不同，限制直接比较。",
+      "evidence": {
+        "page": 7,
+        "section": "IV.F. Limitations",
+        "quote": "Finally, our scoring protocols for STS, NLI4CT, and offset-based extraction (Section II) differ from some prior work, limiting direct comparison with published results."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：每个配置仅训练一次，作者明确说明差异为描述性，不能确立统计显著性。",
+    "Wiki 推断：文本到偏移转换存在信息损失（如 Drug-ADE 往返实体 F1 为 0.9750），可能限制与直接预测偏移系统的比较。",
+    "Wiki 推断：任务类别划分是事后基于观察到的性能模式，不能解释为推理复杂度的直接度量。"
+  ],
+  "concepts": [
+    "recurrent-depth language models",
+    "looped transformers",
+    "latent reasoning",
+    "Ouro",
+    "HRM-Text",
+    "multitask clinical NLP"
+  ],
+  "research_questions": [
+    "循环深度语言模型能否通过联合微调支持多样化的临床 NLP 任务？",
+    "循环深度模型能否在参数更少的情况下与同规模或更大规模的标准 Transformer 竞争？",
+    "循环深度模型能否迁移到跨机构、跨任务格式、跨知识域和跨标注模式的数据集？"
+  ],
+  "study_questions": [
+    "循环深度模型与标准 Transformer 在架构上的核心区别是什么？",
+    "为什么 Ouro 模型在推理和问答任务上的增益大于信息抽取任务？",
+    "在临床 NLP 中评估循环深度模型时，需要控制哪些混杂因素才能分离循环计算本身的贡献？"
+  ],
+  "audit_notes": [
+    "research_problem.evidence 原标注 page 1 的引文无法在第 1 页核实；该句实际位于第 2 页（II. METHODS 开头），已改为 page 2、section \"II. METHODS\"。",
+    "related_work 中 Looped transformers、Ouro、HRM-Text 三条的 evidence 原标注 page 2 但 section 写作 \"I. INTRODUCTION\"；第 2 页该段位于 \"II. METHODS\" 之下，已修正 section。",
+    "作者姓名 \"Kaleb Smith\" 与原文 \"Kaleb E. Smith\" 不一致，已按原文修正。",
+    "其余作者单位映射经核对与第 1 页署名一致，未作改动。"
+  ],
+  "audit_issues": []
+}

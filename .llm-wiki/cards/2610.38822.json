@@ -1,0 +1,253 @@
+{
+  "institutions": [
+    "DualverseAI"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Wenyu Du",
+      "institutions": [
+        "DualverseAI"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Stephen Chung",
+      "institutions": [
+        "DualverseAI"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "CopyLoop 是一种免训练的循环 Transformer 解码算法，通过从上下文复制多 token 后缀、在浅层循环深度筛选并在全深度验证前持续流水线调度，在 Ouro、Raven 与 Huginn 模型上实现 2.98×–10.70×（Base）与 2.74×–3.52×（Thinking）的解码加速。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复应用共享块提升计算容量，但每个 token 需完成全部循环深度才能开始下一个 token，导致解码延迟随循环深度增长；现有自推测流水线依赖中间循环预测逐步生成草稿，仍受顺序解码开销限制。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "CopyLoop: Fast Looped Transformer Decoding via Context Copying and Shallow Screening Wenyu Du Stephen Chung DualverseAI Looped Transformers increase computational capacity through the repeated application of shared blocks, but their recurrent depth makes conventional full-depth decoding expensive."
+    }
+  },
+  "related_work": [
+    {
+      "work": "LoopSpec",
+      "approach": "在中间深度提出候选并在全深度验证，同时重叠浅层提议与全深度验证。",
+      "limitation": "依赖中间循环预测逐步生成草稿 token，仍受顺序解码开销限制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.17184",
+      "evidence": {
+        "page": 1,
+        "section": "Introduction",
+        "quote": "While existing speculative pipelines accelerate generation by processing consecutive token positions at varying depths, they are typically limited by sequential decoding overheads."
+      }
+    },
+    {
+      "work": "WaveFront",
+      "approach": "通过连续流水线重叠草稿与验证，维持不同循环深度的连续位置集合。",
+      "limitation": "同样基于逐步草稿生成，未绕过顺序解码开销。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.23033",
+      "evidence": {
+        "page": 9,
+        "section": "4 Related work",
+        "quote": "Concurrent LoopSpec overlaps shallow proposals with full-depth verification and adds a gated second successor [6]; WaveFront similarly maintains a continuous set of po- sitions at different recurrent depths [7]."
+      }
+    },
+    {
+      "work": "Prompt Lookup Decoding (PLD)",
+      "approach": "基于上下文匹配的查找式草稿。",
+      "limitation": "作为上下文匹配查找参考，未结合浅层循环筛选与连续调度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 4,
+        "section": "3 Experiments",
+        "quote": "• Baselines: We benchmark against four reference paradigms: (1) AR, standard full-depth autoregressive decoding; (2) Prompt Lookup Decoding (PLD) [8], which serves as a context-matching lookup reference; (3) LoopSpec [6], which proposes candidates at intermediate depths and verifies them at full depth; and (4) WaveFront [7], which overlaps drafting and verification via a continuous pipeline."
+      }
+    },
+    {
+      "work": "LoopAhead",
+      "approach": "训练多 token 草稿器，条件于早期循环状态并利用中间反馈暂停/恢复候选分支。",
+      "limitation": "需要训练草稿器，而 CopyLoop 完全绕过逐步草稿开销且免训练。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.21594",
+      "evidence": {
+        "page": 9,
+        "section": "4 Related work",
+        "quote": "In contrast, CopyLoop bypasses stepwise drafting overheads entirely, introducing a training-free framework that integrates low-cost context-copy proposals with shallow screening and continuous pipeline admission to achieve robust, scalable acceleration."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "块构造：将模型预测的头部 token 与从历史上下文复制的最长匹配后缀（长度 4 到 1 搜索，最多 K 个后续 token）组合成多 token 候选块；无匹配时回退为单 token 块。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Method",
+        "quote": "Specifically, to form a candidate block, CopyLoop pairs a model-predicted head with a context-copied tail."
+      }
+    },
+    {
+      "point": "浅层筛选：候选块整体推进到筛选深度 ds < D，将每个复制 token 与其前驱的浅层贪心预测比对，仅保留最长连续一致前缀，其余后缀及其 KV/隐藏状态立即释放。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Method",
+        "quote": "At depth ds, we screen each copied token against the shallow prediction of its immediate predecessor through the following steps: 1."
+      }
+    },
+    {
+      "point": "连续流水线：存活位置保留深度 ds 状态继续向全深度 D 推进，同时新候选块不断进入流水线，共享 Transformer 块每步推进所有活跃未完成位置。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Method",
+        "quote": "While surviving positions preserve their depth-ds states and continue toward full depth D, new candidate blocks continuously enter the pipeline."
+      }
+    },
+    {
+      "point": "全深度验证：在深度 D 按因果顺序接受匹配 token，首个不匹配处由全深度预测给出正确 token 并丢弃无效后缀及依赖延续。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Method",
+        "quote": "At the first mismatch, the full-depth prediction supplies the correct token, discarding the invalid suffix along with all dependent continuations."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "免训练，仅使用现有模型读出，无需额外训练。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "CopyLoop uses existing model readouts and requires no additional training."
+      }
+    },
+    {
+      "point": "在 Base 模型上相对全深度自回归解码实现 2.98×–10.70× 加速，在 16 个 Base 模型–任务配置中的 14 个优于所有基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Across our evaluations, CopyLoop achieves decoding speedups of 2.98–10.70× over full-depth autoregressive decoding on Base models and 2.74–3.52× on Thinking models, outperforming all baselines in 14 of 16 Base model–task configurations and all eight Thinking configurations, and closely matching them on the remaining configurations."
+      }
+    },
+    {
+      "point": "在 Thinking 模型上实现 2.74×–3.52× 加速，并在全部 8 个推理配置上超过所有基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Across our evaluations, CopyLoop achieves decoding speedups of 2.98–10.70× over full-depth autoregressive decoding on Base models and 2.74–3.52× on Thinking models, outperforming all baselines in 14 of 16 Base model–task configurations and all eight Thinking configurations, and closely matching them on the remaining configurations."
+      }
+    },
+    {
+      "point": "浅层筛选与连续调度存在强协同：连续调度下启用筛选带来 1.87×–4.42× 吞吐提升，而禁用筛选时连续调度收益被抵消。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.2 Ablation Studies",
+        "quote": "Model ds K HumanEval+ MBPP+ GSM8K MATH-500 Overall Base models Ouro-1.4B 1 6 5.96 18.49 8.46 0.00 8.48 Ouro-2.6B 1 6 2.90 12.64 4.56 0.27 5.21 Raven-TinyLlama 4 6 0.00 0.00 0.00 13.38 3.53 Huginn-3.5B 8 6 5.63 2.86 1.84 27.39 10.09 Additional validation based models Raven-Llama-3.2 4 6 0.00 0.71 4.41 3.52 2.18 Raven-OLMo-2 4 6 0.92 10.46 3.72 0.00 3.86 Model ds K AIME 2024 AIME 2025 BeyondAIME MATH-500 Overall Thinking models Ouro-1.4B Thinking 1 2 10.93 0.00 6.46 4.63 5.59 Ouro-2.6B Thinking 1 2 8.87 2.33 0.99 10.18 5.67 unlocks substantial throughput multipliers, boosting performance by 1.87"
+      }
+    },
+    {
+      "point": "仅需轻量模型级校准：筛选深度 ds 主要依赖模型架构，跨任务稳定，20/24 配置匹配最优。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Hyperparameter Sensitivity",
+        "quote": "Across tasks, this calibrated ds is remarkably robust, matching the optimal depth in 20 of 24 model-benchmark configurations."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "六个循环 Transformer 检查点：Ouro-1.4B/2.6B（R=4）、Raven-TinyLlama 与 Huginn-3.5B（R=32）四个 Base 模型，以及 Ouro-1.4B/2.6B-Thinking；任务为 HumanEval+、MBPP+、GSM8K、MATH-500 及 AIME2024/2025、BeyondAIME；基线为 AR、PLD、LoopSpec、WaveFront；RTX 5090，BF16。",
+      "result": "Base 模型加速 2.98×–10.70×，Thinking 模型 2.74×–3.52×；Raven-TinyLlama 达 6.71×–10.70×，Huginn-3.5B 达 3.10×–5.98×；在 14/16 Base 配置与全部 8 个 Thinking 配置上优于所有基线。",
+      "evidence": {
+        "page": 5,
+        "section": "3.1 Decoding Performance",
+        "quote": "CopyLoop delivers consistent speedups ranging from 2.98× to 10.70× over AR, outperform- ing all three baselines in 14 of the 16 evaluated model–task configurations."
+      }
+    },
+    {
+      "setting": "2×2 因子消融：浅层筛选开/关 × 连续/分阶段调度，覆盖 Ouro-1.4B、Raven-TinyLlama、Ouro-1.4B/2.6B-Thinking 的 HumanEval+、GSM8K、MATH-500，每面板 32 题两随机种子。",
+      "result": "分阶段调度下筛选收益可忽略（−2.5% 至 +1.9%）；连续调度下筛选带来 1.87×–4.42× 提升；完整耦合配置在所有 8 个面板吞吐最高。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 Ablation Studies",
+        "quote": "Under staged scheduling, enabling shallow screening yields negligible performance shifts (ranging from −2.5% to +1.9%)."
+      }
+    },
+    {
+      "setting": "超参数网格搜索 K∈{2,4,6,8} 与模型特定 ds，在 20 个校准数据集（各 8 例）上校准，并与主基准最优配置比较；另在 Raven-Llama-3.2 与 Raven-OLMo-2 上验证。",
+      "result": "6 个模型中 5 个校准配置与基准最优一致（唯一例外 Ouro-1.4B Thinking 差 3.9%）；部署默认配置相对逐任务最优的平均吞吐损失 6.20%（中位 4.60%）。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Hyperparameter Sensitivity",
+        "quote": "We find that 5 out of 6 calibrated configurations match the optimal settings of the evaluation benchmarks, with the sole exception of Ouro-1.4B Thinking, which incurs a negligible deficit of just 3.9%."
+      }
+    },
+    {
+      "setting": "可复用跨度与响应长度分析：保存历史回放（HumanEval vs GSM8K）及 MBPP+ 按 LoopSpec 输出长度分组的请求加速比。",
+      "result": "代码任务匹配跨度显著长于数学任务；短响应（≤64 token）因固定开销出现轻微减速，长响应（>128 token）获得显著加速（如 Ouro-2.6B 达 1.43×）。",
+      "evidence": {
+        "page": 8,
+        "section": "3.4 Analysis of Reusable Spans",
+        "quote": "As illustrated in Figure 3b, grouping requests by LoopSpec output length reveals a clear boundary: short bins (≤64 tokens) experience minor slowdowns due to overhead dominance, whereas long bins (> 128 tokens) achieve substantial speedups (e.g., 1.43× for Ouro-2.6B)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "受资源限制，硬件评估仅限单张 RTX 5090 GPU，多 GPU 或替代架构的验证留待未来工作。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Limitations",
+        "quote": "First, due to resource constraints, our hardware evaluation is re- stricted to a single RTX 5090 GPU per worker, leaving validation across broader hardware setups (e.g., multi-GPU or alternative architectures) to future work."
+      }
+    },
+    {
+      "point": "BF16 精度下存在数值敏感性：批形状与执行调度的变化会改变中间 token 预测与后续延续，输出并非严格确定。",
+      "evidence": {
+        "page": 10,
+        "section": "5 Limitations",
+        "quote": "Second, execution under BF16 precision introduces numerical sensitivity: variations in batch shapes and execution schedules can alter intermediate token predic- tions and subsequent continuations, meaning that outputs are not strictly deterministic across all hardware configurations."
+      }
+    },
+    {
+      "point": "短响应任务因流水线固定开销导致加速有限。",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "Lastly, our analysis shows that CopyLoop delivers greater speedups on longer lengths and reusable spans, whereas short-response tasks see limited acceleration due to pipeline overheads.1 Our contributions are: • Copy-paste speculation with shallow screening."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：评估仅覆盖 Ouro、Raven、Huginn 三个模型家族及代码/数学任务，未验证其他循环架构或非推理类任务上的泛化性。",
+    "Wiki 推断：加速效果依赖可复用上下文跨度，在缺乏重复模式的生成任务上收益可能显著下降。",
+    "Wiki 推断：吞吐指标为聚合 token 数/总解码时间，BF16 下不同方法生成 token 总数可能不同，跨方法比较需谨慎解读。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Self-Speculative Decoding",
+    "Context Copying",
+    "Shallow Screening",
+    "Continuous Pipeline Scheduling",
+    "Training-Free Decoding"
+  ],
+  "research_questions": [
+    "如何在不训练额外草稿模型的情况下加速循环 Transformer 的解码？",
+    "浅层循环筛选与连续流水线调度如何协同提升解码吞吐？",
+    "CopyLoop 的加速效果在何种任务与响应长度条件下最显著？"
+  ],
+  "study_questions": [
+    "CopyLoop 的候选块是如何由模型预测头部与上下文复制尾部构造的？",
+    "为什么浅层筛选在分阶段调度下收益可忽略，而在连续调度下收益显著？",
+    "筛选深度 ds 与复制尾部上限 K 分别对模型架构和任务类型有何敏感性，这对部署配置意味着什么？"
+  ],
+  "audit_notes": [
+    "未发现需要修正的事实性问题：作者单位映射（Wenyu Du、Stephen Chung → DualverseAI）与原文第 1 页一致；加速范围、消融数值、校准结果、限制条件等均可在原文对应页码与章节找到支持。",
+    "保留的 wiki_limitations 已明确标注为 Wiki 推断，且与原文第 3.4 节、第 5 节及附录 B.1 关于可复用跨度、BF16 非确定性与聚合吞吐指标的说明一致，无需改写。"
+  ],
+  "audit_issues": []
+}

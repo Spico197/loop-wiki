@@ -1,0 +1,356 @@
+{
+  "institutions": [
+    "Shanghai Jiao Tong University",
+    "Sun Yat-sen University",
+    "Shanghai Innovation Institute"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Feichen Song",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Boyi Zeng",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "He Li",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shixiang Song",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yiqin Hao",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zitong Wang",
+      "institutions": [
+        "Sun Yat-sen University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yizhou Yang",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yifan Liu",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziwei He",
+      "institutions": [
+        "Shanghai Innovation Institute"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhouhan Lin",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "StateLoop 为每个 token 增加一个跨迭代的门控持久状态，在 1.4B 规模上把 Pile 困惑度从 7.79 降到 7.61，且相对 Vanilla Looped 的优势随训练循环深度增大。",
+  "research_problem": {
+    "text": "循环 Transformer 通过反复应用共享骨干提升计算量，但 Vanilla Looped 直接把每次骨干输出作为下一次输入，早期迭代产生的信息若要保留到若干次迭代之后，只能依赖同一个隐藏状态；本文研究如何为跨迭代信息保留提供显式通道。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "These outputs may contain information useful several iterations later, but retaining it across the loop depends entirely on the single hidden state."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Vanilla Looped / Universal Transformer",
+      "approach": "反复应用共享块，并把每次骨干输出直接作为下一次迭代的输入。",
+      "limitation": "跨迭代保留早期信息完全依赖同一个隐藏状态，该状态同时还要提供下一次骨干计算的输入。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1. Introduction",
+        "quote": "Vanilla looped Transformers use each backbone output directly as the input to the next iteration."
+      }
+    },
+    {
+      "work": "Parcae",
+      "approach": "通过约束状态转移矩阵的谱范数来稳定循环隐藏状态。",
+      "limitation": "属于修改或丰富循环流本身的做法，而非保留直接骨干流并另设持久状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.12946",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Parcae stabilizes the recurrent hidden state by constraining the spectral norm of its state-transition matrix (Prairie et al., 2026)."
+      }
+    },
+    {
+      "work": "PonderLM",
+      "approach": "回传由预测 token 概率加权的 token 嵌入加权和作为下一次输入。",
+      "limitation": "同样修改循环流本身；本文将其归为修改或丰富循环流的方法。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "PonderLM feeds back a weighted sum of token embeddings, with weights given by the predicted token probabilities (Zeng et al., 2026)."
+      }
+    },
+    {
+      "work": "Hyperloop",
+      "approach": "跨迭代携带多条残差流，并用循环特定的 hyper-connections 读写骨干输入输出。",
+      "limitation": "修改或丰富循环流本身，而 StateLoop 保留直接骨干流并引入独立持久状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2604.21254",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "Hyperloop carries multiple residual streams across iterations and uses loop-specific hyper-connections to read the backbone input from these streams and write the output back (Zeitoun et al., 2026)."
+      }
+    },
+    {
+      "work": "MeSH",
+      "approach": "把循环状态管理外置到多槽缓冲区，并使用迭代特定的读写路由器。",
+      "limitation": "设计更复杂；StateLoop 探索更简单的设计点：每 token 单一持续更新状态、保留主循环隐藏流、所有状态更新与反馈参数在各迭代共享。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "MeSH externalizes recurrent state management into a multi-slot buffer with iteration-specific read and write routers (Yu et al., 2026)."
+      }
+    },
+    {
+      "work": "Adaptive Loops and Memory / Universal Transformers Need Memory",
+      "approach": "前者用门控访问静态学习记忆库增强重复计算，后者研究动态更新的记忆 token 作为递归推理草稿板。",
+      "limitation": "本文将其与 StateLoop 的单一持续更新状态、共享参数设计区分开。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2603.08391",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "In looped architectures, Adaptive Loops and Memory augments repeated computation with gated access to static learned memory banks (Frey et al., 2026), while Universal Transformers Need Memory studies dynamically updated memory tokens as a computational scratchpad for recursive reasoning (Sapunov, 2026)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "为每个 token 维护额外持久状态 S_k，初始化为 0；骨干输出经 RMSNorm 后与旧状态一起送入状态更新算子，更新结果可选经过 token 轴混合器，再归一化读出。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Backbone Feedback and Persistent State",
+        "quote": "(2) The state update V𝜙combines 𝑆𝑘and 𝑈𝑘independently at each token."
+      }
+    },
+    {
+      "point": "状态更新采用选择性 SSM 形式：由归一化骨干输出决定输入相关步长 Δ_k，保留门 g_k=exp(−λ⊙Δ_k) 加权旧状态，写入门 η_k=1−g_k 加权投影后的新信息。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2.1. Selective SSM Update",
+        "quote": "The retention gate 𝑔𝑘= exp(−𝜆⊙Δ𝑘) weights the previous state, while the write gate 𝜂𝑘= 1 −𝑔𝑘weights the projected output 𝑃𝑘."
+      }
+    },
+    {
+      "point": "下一次骨干输入为骨干输出加上状态读出的投影：Z_{k+1}=H_k+N_{k+1}W_{s→z}^T，即保留直接骨干流并叠加状态读。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Backbone Feedback and Persistent State",
+        "quote": ", 𝐾−2, the backbone output 𝐻𝑘and the projected state read form the input 𝑍𝑘+1 ∈ℝ𝑛×𝑑to the next iteration."
+      }
+    },
+    {
+      "point": "可选 token 轴混合器为恒等、因果注意力或 Mamba-2，均保持 n×d_s 形状，参数在各迭代共享。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2.2. Optional Token-Axis Mixing",
+        "quote": "Adding causal attention or Mamba-2 gives StateLoop + Attn Mixer or StateLoop + Mamba-2 Mixer, respectively, allowing updated states to exchange information across token positions."
+      }
+    },
+    {
+      "point": "最终预测用单独的读出投影 W_{s→out} 把归一化状态与最后一次骨干输出相加，再送入 LM head，端到端以标准自回归损失训练。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Final Prediction and Training",
+        "quote": "A separate readout projection 𝑊𝑠→𝑜𝑢𝑡∈ℝ𝑑×𝑑𝑠 combines the normalized state with 𝐻𝐾−1 to produce 𝑌= 𝐻𝐾−1 + RMSNorm𝑠(𝑆𝐾)𝑊⊤ 𝑠→𝑜𝑢𝑡= 𝐻𝐾−1 + 𝑁𝐾𝑊⊤ 𝑠→𝑜𝑢𝑡."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 1.4B、30B token 设置下，StateLoop 相对 Vanilla Looped 在 Pile、LAMBADA-OpenAI、WikiText-2 三个困惑度指标上均下降，并在零样本与五样本下提升八任务平均准确率。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Main Results",
+        "quote": "Vanilla LAMBADA Model Params (M) Looped Pile OAI WikiText-2 Vanilla Looped 1420.92 0.00% 7.79 6.94 16.50 Vanilla Looped + FFN 1467.22 +3.26% 7.75 7.00 16.34 Hyperloop 1421.32 +0.03% 7.77 6.84 16.66 MeSH 1421.51 +0.04% 7.74 6.77 16.43 PonderLM 1420.92 0.00% 7.85 7.31 16.72 Parcae 1429.32 +0.59% 7.87 7.38 16.83 Pause Token 1420.92 0.00% 8.20 7.74 17.87 StateLoop 1437.71 +1.18% 7.61 6.71 15.96 StateLoop + Attn 1454.49 +2.36% 7.60 6.64 15.93 StateLoop + Mamba-2 1467.23 +3.26% 7.60 6.88 15.95 Relative to Vanilla Looped, StateLoop lowers perplexity on all three datasets and improves average downstre"
+      }
+    },
+    {
+      "point": "在参数控制比较中，把额外参数分配给状态分支优于加宽 FFN：StateLoop 以更少参数在 Pile PPL 和两个下游平均上超过 Vanilla Looped + FFN。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Main Results",
+        "quote": "In this parameter-control comparison, allocating the additional parameters to the state branch yields better performance than widening the FFN."
+      }
+    },
+    {
+      "point": "相对 Vanilla Looped 的困惑度优势随训练循环深度增大，从 K=3 的约 0.14 增至 K=7 的约 0.30。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Loop Depth",
+        "quote": "Its PPL advantage over Vanilla Looped grows from approximately 0.14 at 𝐾= 3 to 0.30 at 𝐾= 7, consistent with persistent state becoming increasingly useful as recurrent depth increases."
+      }
+    },
+    {
+      "point": "状态分支在 K=4 时只增加 1.42%–2.11% 延迟，远低于增加一次 Vanilla Looped 迭代的 25.00%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. Decoding Efficiency",
+        "quote": "The state branch adds only 1.42%–2.11% latency at 𝐾= 4, compared with 25.00% for a fifth Vanilla Looped iteration."
+      }
+    },
+    {
+      "point": "消融显示跨迭代携带状态本身带来额外收益：重置状态为 9.25 PPL，持久状态为 9.04 PPL，均优于 Vanilla Looped 的 9.34。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.2. Persistent-State Design",
+        "quote": "Carrying the state across iterations yields a further improvement to 9.04 under the same parameter count and training setup, isolating an additional benefit from persistence (Table 4)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "1.4B 模型，Pile 上 30B token 从头训练，K=4，对比 Vanilla Looped、Vanilla Looped + FFN、Hyperloop、MeSH、PonderLM、Parcae、Pause Token。",
+      "result": "StateLoop 的 Pile PPL 为 7.61（Vanilla Looped 7.79），加注意力混合器为 7.60，加 Mamba-2 混合器为 7.60；LAMBADA-OpenAI 与 WikiText-2 也均低于 Vanilla Looped。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Main Results",
+        "quote": "Vanilla LAMBADA Model Params (M) Looped Pile OAI WikiText-2 Vanilla Looped 1420.92 0.00% 7.79 6.94 16.50 Vanilla Looped + FFN 1467.22 +3.26% 7.75 7.00 16.34 Hyperloop 1421.32 +0.03% 7.77 6.84 16.66 MeSH 1421.51 +0.04% 7.74 6.77 16.43 PonderLM 1420.92 0.00% 7.85 7.31 16.72 Parcae 1429.32 +0.59% 7.87 7.38 16.83 Pause Token 1420.92 0.00% 8.20 7.74 17.87 StateLoop 1437.71 +1.18% 7.61 6.71 15.96 StateLoop + Attn 1454.49 +2.36% 7.60 6.64 15.93 StateLoop + Mamba-2 1467.23 +3.26% 7.60 6.88 15.95 Relative to Vanilla Looped, StateLoop lowers perplexity on all three datasets and improves average downstre"
+      }
+    },
+    {
+      "setting": "1.4B 零样本与五样本八任务准确率（LAMBADA-OAI、ARC-Easy、ARC-Challenge、WinoGrande、PIQA、HellaSwag、SciQ、RACE-high）。",
+      "result": "零样本 Avg-8：StateLoop 54.28、+Attn 54.74、+Mamba-2 54.75，Vanilla Looped 53.31；五样本 Avg-8：56.60、57.15、57.13，Vanilla Looped 55.12。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 2",
+        "quote": "Avg-8 is the unweighted eight-task mean."
+      }
+    },
+    {
+      "setting": "410M 配对模型，d=d_s=1024，K=3…7，各用 25B token 训练并在训练深度评估。",
+      "result": "两者都随迭代增多而改善，但 StateLoop 增益更大，PPL 优势从 K=3 约 0.14 增至 K=7 约 0.30。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Loop Depth",
+        "quote": "Both models benefit from more iterations, with larger gains for StateLoop (Figure 2)."
+      }
+    },
+    {
+      "setting": "1.4B 自回归解码效率，BF16、batch size 1、1024 token 预填充加 1024 token 续写，单 GPU，五次运行。",
+      "result": "StateLoop 变体延迟增加 1.418%–2.106%，Vanilla Looped K=5 增加 24.997%；StateLoop 比 K=5 基线延迟低 18.86%。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 3",
+        "quote": "Measurements use BF16, batch size 1, and a 1,024-token prefill followed by a 1,024-token continuation on one GPU."
+      }
+    },
+    {
+      "setting": "410M、K=7 的状态宽度消融，d_s∈{128,256,512,1024}，骨干宽度 1024。",
+      "result": "状态宽度减半可保留大部分 PPL 增益并大致减半额外参数；最窄状态仍优于 Vanilla Looped。",
+      "evidence": {
+        "page": 8,
+        "section": "5.1. State Width",
+        "quote": "Even the narrowest state improves over Vanilla Looped, showing that a compact persistent state is sufficient to provide gains."
+      }
+    },
+    {
+      "setting": "410M、K=7 的设计消融：仅状态反馈、重置状态、GRU 更新规则。",
+      "result": "仅状态反馈 9.44、重置状态 9.25、GRU 变体 9.09、StateLoop 9.04、Vanilla Looped 9.34；说明保留直接骨干流、状态持久性与选择性 SSM 参数化各有贡献。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2. Persistent-State Design",
+        "quote": "The GRU variant preserves most of the improvement over Vanilla Looped (Table 4), indicating that the benefit is not specific to the selective-SSM parameterization."
+      }
+    },
+    {
+      "setting": "对训练好的 410M、K=7 模型在完整 Pile 验证集上做状态读出掩码、单次替换与冻结状态干预。",
+      "result": "反馈读出占归因 NLL 增量的 63.70%，终端读出占 36.30%，贡献集中在 R5–R7；用校准后的 S3 单次替换 S4 得 9.08 PPL，而冻结在 S3 升至 18.41。",
+      "evidence": {
+        "page": 10,
+        "section": "5.3. Analysis of the Persistent State",
+        "quote": "Feedback reads account for 63.70% of the attributed NLL increase, and the terminal read accounts for 36.30% (Figure 4a)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "实验规模最高到 1.4B，受控循环深度分析在 410M 上进行，更大模型上的行为尚未刻画。",
+      "evidence": {
+        "page": 11,
+        "section": "6. Conclusion",
+        "quote": "Our experiments cover models up to the 1.4B scale, with the controlled loop-depth analysis conducted at 410M."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有模型均从头在 Pile 上训练，未报告在预训练模型上改造或迁移的结果，因此结论对既有大模型的适用性未知。",
+    "Wiki 推断：循环深度分析仅在 410M 规模、K=3…7 范围内进行，且评估深度等于训练深度，未报告超出训练深度的外推表现。",
+    "Wiki 推断：状态分析仅针对 410M、K=7、恒等混合的单一模型，注意力与 Mamba-2 混合器变体未做同类机制分析。",
+    "Wiki 推断：解码效率测量为单 GPU、batch size 1、固定 1024+1024 token 设置，未覆盖批量服务或长上下文场景。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Persistent State",
+    "Selective SSM",
+    "Gated State Update",
+    "State Mixer",
+    "Recurrent Depth"
+  ],
+  "research_questions": [
+    "为每个 token 增加跨迭代持久状态能否在相同参数预算下改善循环 Transformer 的语言建模与下游表现？",
+    "持久状态的收益是否随训练循环深度增大而增大？",
+    "状态反馈、状态持久性与更新规则各自对性能贡献多少？"
+  ],
+  "study_questions": [
+    "StateLoop 中持久状态 S_k 与骨干输出 H_k 分别承担什么角色，为什么下一次输入要同时包含两者？",
+    "选择性 SSM 更新中的保留门与写入门如何由骨干输出决定，这种输入相关门控相比固定门控有何意义？",
+    "消融实验中“重置状态”仍优于 Vanilla Looped，这一结果如何帮助区分状态分支本身与跨迭代持久性的贡献？"
+  ],
+  "audit_notes": [
+    "experiments[1].evidence 原引文“Both token mixers further improve Avg-8, with similar scores in each setting”位于第 6 页而非第 7 页，已改为第 7 页 Table 2 可核验引文。",
+    "experiments[3].evidence 原引文“StateLoop thus has 18.86% lower latency than the 𝐾= 5 baseline”位于第 7 页而非第 8 页，已改为第 8 页 Table 3 可核验引文。",
+    "作者单位映射经核对与原文第 1 页一致，未作改动。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,277 @@
+{
+  "institutions": [
+    "Adobe Research",
+    "Chinese University of Hong Kong",
+    "University of Wisconsin–Madison"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yiran Xu",
+      "institutions": [
+        "Adobe Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yawen Luo",
+      "institutions": [
+        "Adobe Research",
+        "Chinese University of Hong Kong"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hanwen Jiang",
+      "institutions": [
+        "Adobe Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chongjian Ge",
+      "institutions": [
+        "Adobe Research"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zefan Cai",
+      "institutions": [
+        "Adobe Research",
+        "University of Wisconsin–Madison"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Loo-P 通过归一化的模块级与访问级残差系数及配套超参数迁移规则，使循环 Transformer 在循环次数与唯一深度变化时保持有效学习率，并在匹配计算下于视觉任务获得更优的参数—性能权衡，但语言预训练仍存在差距。",
+  "research_problem": {
+    "text": "循环 Transformer 以重复计算换取独立参数，但在匹配计算预算下如何有效训练、扩展并保持竞争力仍是开放问题；同时，参数共享的价值是否随任务模态而变化尚不清楚。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Loo-P beyond Language: Scaling Looped Transformers with Structured Residuals Yiran Xu1, Yawen Luo1,2,*, Hanwen Jiang1, Chongjian Ge1, Zefan Cai1,3,* 1Adobe Research 2Chinese University of Hong Kong 3University of Wisconsin–Madison Abstract Looped Transformers trade independent parameters for repeated computation, yet effective training, scaling, and performance at matched compute remain open questions."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Loop-µP",
+      "approach": "分析循环效应，采用 R^{-1} 循环缩放、L^{-1/2} 唯一深度缩放与循环无关的块学习率。",
+      "limitation": "本文指出其唯一深度采用 α_L=1/2，而 Loo-P 采用 α_L=1 以获得更一致的深度迁移；实验中 Loop-µP 的最优学习率随形状变化更不一致。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2606.18524",
+      "evidence": {
+        "page": 14,
+        "section": "Hyperparameter transfer",
+        "quote": "Loop-µP [51] analyzes this recurrence effect and, in our notation, combines R−1 loop scaling with L−1 2 unique-depth scaling and recurrence-independent block learning rates."
+      }
+    },
+    {
+      "work": "CompleteP",
+      "approach": "研究深度残差缩放，最终采用 α_L=1 以减少特征学习中的惰性。",
+      "limitation": "本文将其深度缩放原则用于循环模型，但 CompleteP 本身未处理循环访问带来的残差分配问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "2.4 Loo-P: Hyperparameter Transfer",
+        "quote": "Prior works adopt different instantiations along this range: Depth-µP [55] establishes L−1 2 (αL = 1 2) depth scaling to preserve feature learning in deep residual networks; CompleteP [15] examines depth scaling with αL ∈{ 1 2, 1} alongside width factors, but finally uses αL = 1 to reduce the laziness during feature learning; Loop-µP [51] scales loop count linearly (αR = 1) for weight-tied recurrence while retaining αL = 1 2 along unique depth."
+      }
+    },
+    {
+      "work": "Mixture-of-Recursions 与 Loopie",
+      "approach": "分别通过自适应计算与共享专家报告了有希望的结果。",
+      "limitation": "本文认为这些收益依赖于伴随的建模与训练选择。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2507.10524",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "Methods such as Mixture-of-Recursions [3] and Loopie [18] report encouraging results through adaptive computation and shared experts, respectively, but these gains depend on the accompanying modeling and training choices."
+      }
+    },
+    {
+      "work": "Universal Transformers 与 ALBERT",
+      "approach": "分别引入深度方向循环与跨层参数共享。",
+      "limitation": "本文将其作为循环 Transformer 的基础，但未单独指出其不足；本文关注的是在共享 Core 内联合改进残差分配与超参数缩放。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 1,
+        "section": "1 Introduction",
+        "quote": "This idea builds on depth-wise recurrence in Universal Transformers [11] and cross-layer parameter sharing in ALBERT [34]."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "采用 sandwich 拓扑：P 个 Prelude 块、L 个共享 Core 块重复 R 次、C 个 Coda 块，有效深度为 P+RL+C。",
+      "evidence": {
+        "page": 3,
+        "section": "2.1 Sandwich topology",
+        "quote": "The model therefore has P + L + C distinct blocks and an effective depth of P + RL + C, counting each Core block once per visit."
+      }
+    },
+    {
+      "point": "模块级残差系数通过正比值 ρ 在注意力与 FFN 分支间重新分配残差容量，并保持平方系数和为 2。",
+      "evidence": {
+        "page": 4,
+        "section": "2.2 Module-wise Residuals",
+        "quote": "(6) These factors satisfy two properties: wA wF For any scan-selected ρ > 0, the squared coefficients sum to 2 (matching the standard unit-coefficient baseline wA = wF = 1)."
+      }
+    },
+    {
+      "point": "访问级残差系数采用余弦调度 v_r=1+β cos(π(r+1/2)/R)，保持各次访问的平均乘子为 1，且不改变深度或循环缩放指数。",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Visit-wise Residuals",
+        "quote": "(8) 1 R r=0 Choosing β < 0 assigns smaller multipliers to early visits and larger multipliers to later visits, redistributing residual updates along the recurrent trajectory without changing the average multiplier across visits."
+      }
+    },
+    {
+      "point": "全局 Core 残差缩放 g_{R,L}=m_R^{-α_R} m_L^{-α_L}，Loo-P 对循环轴与唯一深度轴均取 α=1，并配套优化器与稳定项缩放。",
+      "evidence": {
+        "page": 5,
+        "section": "2.4 Loo-P: Hyperparameter Transfer",
+        "quote": "Along unique Core depth L, our language recipe uses αL = 1, whereas Loop-µP [51] uses αL = 1 2."
+      }
+    },
+    {
+      "point": "ρ 与 β 通过小型任务代理扫描选定后固定，不引入额外可学习参数或访问专属权重副本。",
+      "evidence": {
+        "page": 4,
+        "section": "2.3 Visit-wise Residuals",
+        "quote": "We select (ρ, β) through task-specific proxy scans and hold them fixed during transfer across model shapes. Both factors introduce no additional learned parameters or visit-specific weight copies."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在循环次数 R、唯一深度 L 及二者联合变化时，Loo-P 保持参考学习率有效，且验证交叉熵低于 Loop-µP 基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Transfer across unique depth L and mixed R, L-axes.",
+        "quote": "The Loo-P curves stay below these references throughout the grid, combining LR reuse with lower loss even against a separately tuned baseline."
+      }
+    },
+    {
+      "point": "在 3D 重建中，匹配编码器计算下以少 34.6% 参数同时提升位姿精度与新视角 PSNR。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.2 Reconstruction with shared parameters",
+        "quote": "At R = 4, our model uses 34.6% fewer parameters at the same encoder compute as the non-looped model, while improving both pose accuracy and PSNR."
+      }
+    },
+    {
+      "point": "在文本到图像生成中，微调后以少 45% 去噪器参数在 GenEval 与 DPG-Bench 上超过非循环基线。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "6.2 Results",
+        "quote": "After SFT, it also exceeds the larger dense model on these benchmarks with 45.0% fewer denoiser parameters, although the dense model has a slightly lower FID [24]."
+      }
+    },
+    {
+      "point": "相比朴素循环，Loo-P 在文本到图像预训练与微调两阶段均提升 GenEval 与 DPG-Bench。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "6.2 Results",
+        "quote": "In Table 4, Loo-P exceeds the naive loop on both GenEval and DPG before SFT, and this ordering persists after finetuning."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "语言预训练：Climb Mix，15.27B tokens，Llama 风格 sandwich 模型，扫描 R、L 及联合变化，对比 Loop-µP。",
+      "result": "Loo-P 在参考学习率下保持较低验证 CE；但匹配计算下仍高于非循环模型，仅缩小而非消除差距。",
+      "evidence": {
+        "page": 13,
+        "section": "7.2 Language retains a gap to independent layers.",
+        "quote": "Although Loo-P improves on naive looping, its final-window training CE remains 1.53% above the non-looped baseline in Figure 8a, and Table 5 shows that while it removes more than half of the naive loop’s validation CE gap, it does not close it despite similar parameter savings to MiniT2I."
+      }
+    },
+    {
+      "setting": "3D 重建：E-RayZer 在 DL3DV 上，R=4 匹配编码器计算，R=8 增加计算。",
+      "result": "R=4 时参数少 34.6%，RPA@5 从 74.60 升至 77.70，PSNR 从 20.407 升至 20.525；R=8 进一步提升但计算为 1.5 倍。",
+      "evidence": {
+        "page": 9,
+        "section": "Table 2",
+        "quote": "At R = 4, looping improves the reported pose and rendering metrics with 34.6% fewer parameters at matched encoder compute; our residual allocation gives a further improvement over the naive loop."
+      }
+    },
+    {
+      "setting": "类到图像生成：PixelDiT-XL 在 ImageNet-256，R=4 匹配名义训练计算，R=8 增加计算。",
+      "result": "R=4 参数少 36.0%，gFID 略差于非循环；R=8 在 1.413 倍计算下 gFID、sFID 与召回优于非循环。",
+      "evidence": {
+        "page": 10,
+        "section": "Table 3",
+        "quote": "The R = 4 loop uses 36.0% fewer parameters at matched nominal training compute, with higher gFID/sFID and similar recall."
+      }
+    },
+    {
+      "setting": "文本到图像生成：MiniT2I-B/32，CC12M 预训练与 SFT，对比朴素循环及 260M/473M 非循环模型。",
+      "result": "Loo-P 在预训练与 SFT 后均超过朴素循环；SFT 后以少 45% 参数在 GenEval 与 DPG 上超过更大稠密模型，但 FID 略差。",
+      "evidence": {
+        "page": 11,
+        "section": "Table 4",
+        "quote": "After SFT, it also exceeds the larger dense model on these benchmarks with 45.0% fewer denoiser parameters, although the dense model has a slightly lower FID [24]."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "受计算限制，实验均在十亿参数规模以下，更大模型上的缩放阶梯尚待验证。",
+      "evidence": {
+        "page": 14,
+        "section": "Future exploration",
+        "quote": "Due to compute constraints, our current experiments are conducted below the billion-parameter scale."
+      }
+    },
+    {
+      "point": "跨任务比较中架构、数据与目标不同，无法隔离参数共享效果差异的原因。",
+      "evidence": {
+        "page": 3,
+        "section": "1 Introduction",
+        "quote": "Our comparisons establish the task-dependent trade-off, but do not isolate its cause, since architectures, data, and objectives also differ across tasks."
+      }
+    },
+    {
+      "point": "语言预训练中 Loo-P 仍高于非循环基线，且多步推理或后训练场景下的优势仅为开放假设。",
+      "evidence": {
+        "page": 13,
+        "section": "7.2 Language retains a gap to independent layers.",
+        "quote": "Looping may become comparatively more advantageous in language when tasks shift toward multi-step reasoning, post-training, or test-time compute scaling where latent state iteration can be leveraged more directly, which remains an open hypothesis beyond our pretraining results."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有实验均低于十亿参数规模，结论向更大模型的外推性尚未验证。",
+    "Wiki 推断：跨任务比较未控制架构、数据与目标差异，因此“共享在视觉更有效”的因果解释仍属假设。",
+    "Wiki 推断：语言预训练中 Loo-P 仍落后于非循环模型，参数共享在语言任务上的收益有限。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Structured Residuals",
+    "Hyperparameter Transfer",
+    "Sandwich Topology",
+    "Module-wise Residuals",
+    "Visit-wise Residuals"
+  ],
+  "research_questions": [
+    "如何有效训练并扩展循环 Transformer，使超参数在循环次数与唯一深度变化时保持可迁移？",
+    "在匹配计算预算下，重复计算能在多大程度上替代独立参数？",
+    "参数共享的有效性是否随任务模态而变化？"
+  ],
+  "study_questions": [
+    "Loo-P 的模块级与访问级残差系数分别解决循环 Transformer 中的什么问题？",
+    "为什么 Loo-P 在唯一深度轴采用 α_L=1 而非 α_L=1/2，这对超参数迁移有何影响？",
+    "如何解释 Loo-P 在视觉任务中取得更优参数—性能权衡，而在语言预训练中仍存在差距？"
+  ],
+  "audit_notes": [
+    "作者单位映射与原文一致，无需修正。",
+    "未发现无法由原文支持的事实性内容，保留原卡片。"
+  ],
+  "audit_issues": []
+}

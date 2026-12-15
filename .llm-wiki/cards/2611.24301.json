@@ -1,0 +1,282 @@
+{
+  "institutions": [
+    "Peking University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zizhuo Fu",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haochen Huang",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Shengxuan Qiu",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Linye Wei",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Ziyu Tang",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Runsheng Wang",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Meng Li",
+      "institutions": [
+        "Peking University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopCache 通过置信度引导的动态草稿更新、循环式循环 KV 缓存调度和选择性浅层 KV 解耦，在保持无损验证的前提下加速长上下文循环 Transformer 的自推测解码。",
+  "research_problem": {
+    "text": "循环 Transformer 通过重复应用共享权重块 R 次获得大有效深度，但每个生成 token 需顺序经过 R 个循环并访问庞大的 KV 缓存，长上下文推理成为瓶颈。现有波前式自推测方法（WFD、LoopSpec）虽将不同循环深度的草稿与目标 token 批处理，却只在固定循环草稿、忽略中间预测变化，且每步访问多达 R 份循环专属 KV 缓存，在长上下文中放大内存流量。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "First, they draft only at fixed loops and ignore intermediate prediction changes, wasting computation on stale trajectories."
+    }
+  },
+  "related_work": [
+    {
+      "work": "WaveFront Decoding (WFD)",
+      "approach": "在预定义深度草稿，将飞行中的 token 组织成对角波前，把不同循环深度的草稿与目标 token 批处理到单个全局步。",
+      "limitation": "只在固定循环草稿，忽略中间循环预测变化；每步访问多个循环专属 KV 缓存，长上下文中 KV 流量放大。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.23033",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "WFD and LoopSpec draft only at fixed loops, yet in a looped trans- former every loop can produce a draft token."
+      }
+    },
+    {
+      "work": "LoopSpec",
+      "approach": "引入深度 d1 的主提议和更深深度 d2 的门控残差提议，实现流水线式自推测解码。",
+      "limitation": "第二个提议产生回退分支，严重膨胀运行时批大小（两个 Raven 模型峰值有效批大小达 176 和 191）；仍受限于固定草稿深度并每步访问多个循环 KV 缓存。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.17184",
+      "evidence": {
+        "page": 3,
+        "section": "Background",
+        "quote": "However, this second proposal creates fallback branches that severely inflate the runtime batch size, reaching peak effective batch sizes of 176 and 191 on its two Raven models [10]."
+      }
+    },
+    {
+      "work": "跨循环 KV 共享（Huginn、Ouro、WFD、MoR）",
+      "approach": "Huginn 使用有界循环缓存覆盖槽位；Ouro 与 WFD 在解码时复用末循环或平均 KV 缓存；MoR 复用首循环 KV 状态。",
+      "limitation": "这些有损方法降低内存占用与 KV 流量，但不可避免地导致精度下降；复用未精炼的首循环 KV 严重损害质量，复用末循环 KV 与标准训练和预填充阶段不兼容。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Background",
+        "quote": "Although these lossy approaches reduce memory footprint and KV traffic, they inevitably cause accuracy degradation."
+      }
+    },
+    {
+      "work": "Draft-then-Verify (DtV)",
+      "approach": "先用浅层循环计算生成多个草稿 token，再用剩余循环步骤批量验证。",
+      "limitation": "草稿与验证仍是分离阶段，限制了执行重叠。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "However, drafting and verification remain separate phases, limiting their execution overlap."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "置信度引导的动态草稿更新：监测所有中间循环的预测，用新旧 logit 差 Δz 衡量更新置信度，仅当 Δz ≥ τ 时用新候选替换当前草稿并剪除依赖旧候选的推测后代，避免有害的反复切换。",
+      "evidence": {
+        "page": 6,
+        "section": "4.1 Confidence-Guided Dynamic Draft Updating",
+        "quote": "Based on this correlation, LoopCache up- dates the draft only when ∆zr ≥τ, where τ ≥0 is a configurable confidence threshold."
+      }
+    },
+    {
+      "point": "循环式循环 KV 缓存调度：按 c(g)=1+((g−1) mod R) 在全局步间轮转访问循环专属 KV 缓存，使每步所有活跃 token 共享同一份长前缀 KV，将每步不同全前缀 KV 访问从最多 R 次降为 1 次。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2 Cyclic Loop KV Cache Scheduling",
+        "quote": "All active token states in each step share the same long-prefix KV cache KV Rc(g), reducing the number of distinct full-prefix KV accesses from up to R to one per step."
+      }
+    },
+    {
+      "point": "双路径结构：Spec Branch 用当前循环 KV 近似推进草稿；KV Branch 从最近匹配的 KV 周期开始按循环 1 到 R 顺序重算，恢复精确隐藏状态与 KV 条目，提供精确目标 logits 用于贪心解码与拒绝采样；两分支深度对齐时合并为单路径。",
+      "evidence": {
+        "page": 7,
+        "section": "4.2 Cyclic Loop KV Cache Scheduling",
+        "quote": "The KV Branch provides exact target logits for greedy decoding and rejection sampling."
+      }
+    },
+    {
+      "point": "选择性浅层 KV 解耦：对少数浅层（S={1,2}）在草稿循环与当前 KV 循环差异 |d−c| ≥ δ 时使用草稿自身循环的 KV 缓存，其余层继续共享循环 KV，以少量额外读取提升草稿接受率。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Selective Shallow-Layer KV Decoupling",
+        "quote": "6(c), selecting the first two physical layers with S = {1, 2} and δ = 1 allows mismatched drafts to access their own loop-specific KV caches in these layers."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相比 WFD 和 LoopSpec，平均加速 10.25× 和 14.56×；相比 AR 和 DtV 平均加速 5.12× 和 2.52×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Main Results",
+        "quote": "On average, LoopCache achieves 10.25× and 14.56× speedup over WFD and LoopSpec, respectively, and 5.12× and 2.52× over AR and DtV."
+      }
+    },
+    {
+      "point": "每全局步只读取一份全前缀循环专属 KV 缓存（外加少量浅层访问），在保持高 TPF 的同时大幅降低内存流量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Main Results",
+        "quote": "In contrast, LoopCache reads only one full-prefix loop-specific KV cache per global step, with limited additional shallow-layer accesses, substantially reducing memory traffic while maintaining high TPF."
+      }
+    },
+    {
+      "point": "在不同序列长度下保持一致的较高接受率，优于现有方法。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Main Results",
+        "quote": "LoopCache maintains consistently high acceptance rates across different sequence lengths."
+      }
+    },
+    {
+      "point": "在批大小增大时仍保持较好性能，而现有波前式方法因 KV 流量主导而加速下降。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 Main Results",
+        "quote": "By limiting KV cache accesses, LoopCache maintains better performance across batch sizes."
+      }
+    },
+    {
+      "point": "通过精确 KV Branch 验证保持无损加速，避免有损 KV 共享带来的精度下降。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 3,
+        "section": "Background",
+        "quote": "In contrast to lossy KV sharing, LoopCache reduces long-context KV traffic while preserving exact loop-specific verification for lossless acceleration."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "六个循环 Transformer（Ouro-1.4B、Ouro-2.6B、Huginn-3.5B、Raven-Llama-3.2、Raven-OLMo-2、Raven-TinyLlama），三个长上下文基准（LongBench v1/v2、RULER、LongReason），上下文长度 4K–128K，基线为 AR、DtV、DFlash、WFD、LoopSpec，八张 NVIDIA A100。",
+      "result": "LoopCache 平均较 WFD 和 LoopSpec 加速 10.25× 和 14.56×，较 AR 和 DtV 加速 5.12× 和 2.52×。",
+      "evidence": {
+        "page": 8,
+        "section": "5.2 Main Results",
+        "quote": "On average, LoopCache achieves 10.25× and 14.56× speedup over WFD and LoopSpec, respectively, and 5.12× and 2.52× over AR and DtV."
+      }
+    },
+    {
+      "setting": "消融实验：以 WFD 为固定提议基线，分别累加 M1（置信度引导草稿更新）、M2（循环 KV 调度）、M3（选择性浅层 KV 解耦）。",
+      "result": "每个组件都带来额外增益，完整设计性能最佳。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 Ablation Study",
+        "quote": "Each component contributes additional gains, with the complete design achieving the best performance."
+      }
+    },
+    {
+      "setting": "置信度阈值 τ 敏感性分析。",
+      "result": "选择 τ = 0.125，在加速与推测状态剪除之间取得最佳权衡。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 Ablation Study",
+        "quote": "We select τ = 0.125, which provides the best overall trade-off between speedup and speculative state pruning."
+      }
+    },
+    {
+      "setting": "浅层 KV 解耦层数分析。",
+      "result": "选择前两个物理层（S={1,2}）并设循环 ID 差阈值 δ=1，在保持高 TPF 的同时限制额外 KV 访问与前向延迟，获得最佳加速。",
+      "evidence": {
+        "page": 9,
+        "section": "5.3 Ablation Study",
+        "quote": "Selecting the first two physical layers as shallow layers preserves high TPF while limiting additional KV accesses and forward latency, achieving the best overall speedup."
+      }
+    },
+    {
+      "setting": "4K 上下文下批大小 1 到 32 的扩展实验。",
+      "result": "现有波前式方法随批大小增大加速下降，LoopCache 保持更好性能。",
+      "evidence": {
+        "page": 9,
+        "section": "5.2 Main Results",
+        "quote": "Existing wave-style methods suffer from reduced speedups as the batch size increases, since KV cache traffic becomes increasingly dominant."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "原文未明确说明作者承认的局限。",
+      "evidence": {
+        "page": 9,
+        "section": "6 Conclusion",
+        "quote": "These results highlight the effectiveness of LoopCache in enabling fast and lossless long-context decoding for Looped Transformers."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖六个循环 Transformer 与三个长上下文基准，未报告在更大规模模型或其他任务上的表现。",
+    "Wiki 推断：置信度阈值 τ=0.125 与浅层集合 S={1,2}、δ=1 为在特定模型上选定的超参数，其跨模型泛化性未在原文中明确说明。",
+    "Wiki 推断：KV Branch 需从最近匹配周期重算以恢复精确状态，其额外计算开销在原文中未给出独立量化。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Self-Speculative Decoding",
+    "KV Cache Scheduling",
+    "Confidence-Guided Draft Updating",
+    "Shallow-Layer KV Decoupling",
+    "Long-Context Inference"
+  ],
+  "research_questions": [
+    "如何在长上下文循环 Transformer 中实现无损的自推测解码加速？",
+    "如何利用中间循环预测动态更新草稿 token 以避免陈旧轨迹上的浪费计算？",
+    "如何在保持精确循环专属验证的同时将每步 KV 缓存流量限制为单循环？"
+  ],
+  "study_questions": [
+    "循环 Transformer 的每个循环为何需要独立的 KV 缓存？",
+    "置信度引导的动态草稿更新如何避免有害的反复切换？",
+    "循环式 KV 调度与精确 KV Branch 如何协同保证无损验证？"
+  ],
+  "audit_notes": [
+    "经核对，作者单位映射与原文一致（全部作者均标注 Peking University），无需修正。",
+    "卡片中所有事实性陈述均可在原文中找到对应 evidence，未发现需要删除或改写的无依据内容。",
+    "related_paper_id 字段（2609.23033、2609.17184）为目录元数据，原文未直接给出，保留原样。"
+  ],
+  "audit_issues": []
+}

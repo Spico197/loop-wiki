@@ -1,0 +1,360 @@
+{
+  "institutions": [
+    "Nanyang Technological University",
+    "University of Chinese Academy of Sciences"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Zhaozhi Wang",
+      "institutions": [
+        "Nanyang Technological University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Mingrui Wu",
+      "institutions": [
+        "University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiaming Zhao",
+      "institutions": [
+        "University of Chinese Academy of Sciences"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "An-Syu Li",
+      "institutions": [
+        "Nanyang Technological University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jun Luo",
+      "institutions": [
+        "Nanyang Technological University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopSight 通过将门控预测记忆（GPM）与共享核心的演化计算状态解耦，在 ARC-AGI-1 上以可比参数和 FLOPs 取得 67.4% pass@2（较 LoopViT-Small +6.6），并在 24 次循环内保持读出稳定。",
+  "research_problem": {
+    "text": "循环视觉 Transformer 通过反复应用共享核心在固定参数下增加计算深度，但推理时不同输入可能需要不同循环次数；若直接从当前循环状态解码，后续更新在修正局部错误时可能破坏已经正确的预测，因此需要一种在计算状态继续演化的同时保留有用预测信息的读出机制。",
+    "evidence": {
+      "page": 1,
+      "section": "1. Introduction",
+      "quote": "A challenge is to preserve useful prediction infor- mation across loop iterations while allowing the compu- tation state to evolve."
+    }
+  },
+  "related_work": [
+    {
+      "work": "LoopViT",
+      "approach": "反复应用共享视觉 Transformer 核心执行 ARC 网格变换，并直接从当前循环隐藏状态解码输出网格。",
+      "limitation": "当输出网格从当前循环状态解码时，修正一个区域错误的更新也可能改变已经正确的区域，输出稳定性取决于每次更新保留哪些特征。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Looped Visual Reasoning",
+        "quote": "When the output grid is decoded from the current recurrent state, updates that fix errors in one region can also change predictions in re- gions that were already correct."
+      }
+    },
+    {
+      "work": "TraceViT",
+      "approach": "在 LoopViT 基础上用有序变换轨迹监督中间预测。",
+      "limitation": "原文仅将其列为相关工作，未明确说明其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Looped Visual Reasoning",
+        "quote": "Trace- ViT [30] extends this approach by supervising intermedi- ate predictions with ordered transformation traces."
+      }
+    },
+    {
+      "work": "LoopOWM",
+      "approach": "通过空间传播和对象条件修正更新网格状态。",
+      "limitation": "原文将其归入从当前循环状态解码输出的范式，未单独指出其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Looped Visual Reasoning",
+        "quote": "Loop- OWM [16] updates the grid state through spatial propaga- tion and object-conditioned corrections."
+      }
+    },
+    {
+      "work": "Universal Transformers / Huginn",
+      "approach": "使用共享自注意力进行迭代精炼，或通过潜在递归扩展推理计算。",
+      "limitation": "原文将其作为循环计算背景，未明确说明其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Looped Visual Reasoning",
+        "quote": "Uni- versal Transformers [11] use shared self-attention for iter- ative refinement, and Huginn [17] scales inference compu- tation through latent recurrence."
+      }
+    },
+    {
+      "work": "HRM / TRM",
+      "approach": "HRM 在两个时间尺度上组织递归；TRM 在潜在推理状态旁精炼候选答案。",
+      "limitation": "原文将其列为 ARC 与谜题任务中的循环方法，未明确说明其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.2. Looped Visual Reasoning",
+        "quote": "In ARC and other puzzle tasks, HRM [40] organizes recurrence across two timescales, and TRM [25] refines a candidate answer alongside a latent reasoning state."
+      }
+    },
+    {
+      "work": "Adaptive Computation Time / PonderNet / Ouro",
+      "approach": "学习何时停止循环计算，或使用学习到的退出门自适应调整递归深度。",
+      "limitation": "原文指出停止点决定计算量与用于预测的状态，但未明确说明这些方法的具体不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3. Computational Depth and Stability",
+        "quote": "Adaptive Computation Time [19] and PonderNet [4] learn when to stop recurrent computation, and Ouro [49] uses learned exit gates to adapt recurrent depth to the in- put in language modeling."
+      }
+    },
+    {
+      "work": "LoopFormer",
+      "approach": "对齐短轨迹与完整轨迹，以支持不超过最大训练深度的推理预算。",
+      "limitation": "原文仅描述其支持范围，未明确说明其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2.3. Computational Depth and Stability",
+        "quote": "Loop- Former [24] aligns short and full trajectories to support in- ference budgets up to its maximum training depth."
+      }
+    },
+    {
+      "work": "VARC / NCA",
+      "approach": "VARC 将 ARC 表述为任务条件图像到图像预测；神经细胞自动机通过局部循环更新求解网格任务。",
+      "limitation": "原文将其列为视觉抽象推理相关工作，未明确说明其不足。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2.1. Visual Abstract Reasoning",
+        "quote": "VARC [22] combines task adaptation with a vi- sual formulation of ARC as image-to-image prediction, and neural cellular automata [15] solve grid tasks through local recurrent updates."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "Gated Prediction Memory（GPM）：维护与核心计算状态分离的持久预测记忆 f_n，通过门控插值 f_n = α_n ⊙ p_n + (1−α_n) ⊙ f_{n−1} 选择性融合当前候选预测与历史记忆，最终从 f_N 解码输出。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Gated Prediction Memory",
+        "quote": "To retain useful pre- diction information while allowing further refinement, we introduce Gated Prediction Memory (GPM), a separate prediction-feature state maintained across iterations along- side the main computational stream."
+      }
+    },
+    {
+      "point": "任务条件写入门：以当前候选 p_n、上一记忆 f_{n−1} 和任务状态 t_n 为输入，通过交叉注意力计算内容相关写分数 s_n，并用逆迭代调度 α_n = sigmoid[−log(n−1)+b·tanh(s_n)] 校准，使写入权重按 Θ(1/n) 递减。",
+      "evidence": {
+        "page": 4,
+        "section": "3.1. Gated Prediction Memory",
+        "quote": "To moderate updates to ac- cumulated prediction features while retaining content- dependent revision, we calibrate the write scores sn with an inverse-iteration schedule: αn = sigmoid[−log(n −1) + b tanh(sn)] , n > 1, n denotes the k-th entry of an and the scalar expo- nential terms define a geometric decay over iterations."
+      }
+    },
+    {
+      "point": "渐近循环编码（ALE）：为每个通道学习正衰减率 λ_k，构造几何衰减特征 a_n^(k)=(1−e^{−λ_k})e^{−λ_k(n−1)}，经线性投影得到 e_n=e_∞+W_e a_n，使条件信号随迭代趋近学习到的极限表示，并通过 FiLM 注入共享核心各块。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2. Asymptotic Loop Encoding",
+        "quote": "Its iteration-dependent component decays toward zero, yielding a conditioning signal that approaches a learned limiting representation."
+      }
+    },
+    {
+      "point": "可变深度训练：从截断离散高斯分布采样循环次数 N，并在采样深度处用像素级交叉熵监督最终预测记忆解码结果，梯度贯穿全部展开迭代。",
+      "evidence": {
+        "page": 5,
+        "section": "3.3. Training Strategy",
+        "quote": "To expose the prediction memory to su- pervision at different stopping points, we adopt variable- depth training by sampling the number of iterations N from a truncated discrete Gaussian distribution: \u0015 \u0014 We pretrain on the 400 ARC-AGI-1 training tasks and syn- thetic RE-ARC examples [21], then evaluate on the public ARC-AGI-1 and ARC-AGI-2 sets of 400 and 120 tasks, re- spectively."
+      }
+    },
+    {
+      "point": "任务适应与推理：沿用 LoopViT 做法，为每个未见任务初始化新任务嵌入并在增强演示对上微调全部参数；推理时选择循环预算 N，从最终记忆 f_N 解码，并通过两次 TTT 运行、每次十种推理增强的网格投票聚合预测。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Experimental Setup",
+        "quote": "For each task, we aggregate grid votes from two test-time training (TTT) runs with ten inference augmenta- tions each."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 ARC-AGI-1 三个模型尺度上均优于最强基线：Small 67.4%（+6.6）、Medium 67.5%（+3.7）、Large 69.6%（+3.8）pass@2；LoopSight-Small 以更少参数和 FLOPs 超过 LoopViT-Large（65.8%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Main Results",
+        "quote": "After N iterations, we supervise the output decoded from the final prediction memory fN using pixel-wise cross-entropy: \u0002 \u0000 \u0001\u0003 CE , (9) L = EN Dec(fN), y LoopSight consistently outperforms existing methods across all three model scales on ARC-AGI-1, achieving 67.4% (+6.6), 67.5% (+3.7), and 69.6% (+3.8) pass@2 for Small, Medium, and Large, respectively, with gains measured against the strongest baseline in each group, Ta- ble 1."
+      }
+    },
+    {
+      "point": "在 ARC-AGI-2 三个尺度上均优于最强基线：13.2%（+3.2）、15.4%（+3.9）、16.0%（+1.8）pass@2，且 LoopSight-Medium 以更少参数和 FLOPs 超过 LoopViT-Large（14.2%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2. Main Results",
+        "quote": "Following pretraining on ARC-AGI-1 and task-specific adaptation on ARC-AGI-2, LoopSight achieves 13.2% (+3.2), 15.4% (+3.9), and 16.0% (+1.8) pass@2 across the three scales, outperforming the strongest baselines in each group, respectively."
+      }
+    },
+    {
+      "point": "预测稳定性：在 1–24 循环的冻结检查点评估中，LoopViT 精确网格准确率在 12 循环达峰后下降，而 LoopSight 在 24 循环内保持接近峰值；冻结探针细胞级准确率从 12 到 24 循环仅由 94.5% 变为 94.3%（LoopViT 由 94.8% 降至 91.4%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Prediction Stability Across Loops",
+        "quote": "The coefficients rise above the baseline early and fall well LoopSight achieves a higher peak accuracy than LoopViT and stays near that peak as the loop count increases to 24."
+      }
+    },
+    {
+      "point": "读出消融显示 GPM 优于其他读出设计：LoopViT 最终状态 60.8%、均匀融合 61.8%、学习权重融合 62.3%、标量写入门 64.4%、GPM 67.4% pass@2。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. Readout Ablation",
+        "quote": "Furthermore, LoopSight with GPM achieves 67.4% pass@2, a gain of 3.0 percentage points over the scalar-gated readout, supporting the effectiveness of adaptively fusing features across loop steps at the patch and channel level."
+      }
+    },
+    {
+      "point": "在 ARC 之外也有效：Visual Sudoku Easy 89.6%（+1.5）、Hard 27.7%（+2.7）；ImageNet-100 Top-1 70.5%（+3.0），参数与 FLOPs 与 LoopViT 可比。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.6. Beyond ARC-AGI",
+        "quote": "LoopSight reaches 89.6% on Easy (+1.5) and 27.7% on Hard (+2.7) over LoopViT at comparable parameter counts and FLOPs (Table 4)."
+      }
+    },
+    {
+      "point": "作者声称将计算与预测分离是循环视觉 Transformer 的设计原则，可在持续精炼中实现可靠读出。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 9,
+        "section": "5. Conclusion",
+        "quote": "These findings point to the separation of computation and prediction as a design princi- ple for looped vision transformers, enabling reliable readout during continued refinement."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "ARC-AGI-1 与 ARC-AGI-2，Small/Medium/Large 三个尺度，基线包括 TRM、NCA、LoopViT、HRM、VARC-ViT、VARC 集成；在 400 个 ARC-AGI-1 训练任务与 RE-ARC 合成样本上预训练，评估集为 400 与 120 个任务。",
+      "result": "LoopSight 在三个尺度上均取得最高 pass@2：ARC-AGI-1 为 67.4/67.5/69.6，ARC-AGI-2 为 13.2/15.4/16.0；Small 与 Medium 分别超过 LoopViT-Large。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 1",
+        "quote": "Model Loop Steps Params FLOPs ARC-AGI-1 ARC-AGI-2 (ARC-AGI-1 pre-training) Small (7M−) TRM§ 16 × 15 6.8M 3.8T 44.6 - NCA - 3.5M 735G 48.8 - LoopViT-Small 20–28 3.8M 260–364G 60.1 10.0 LoopViT-Small (reproduced) 12 3.8M 156G 60.8 10.0 LoopSight-Small 12 4.3M 158G 67.4 (+6.6) 13.2 (+3.2) Medium (10–12M) NCA (ensemble) - 11M 2.2T 51.3 - LoopViT-Medium 4–8 11M 132–261G 63.8 11.5 LoopSight-Medium 6 10M 178G 67.5 (+3.7) 15.4 (+3.9) Large (18M+) HRM§ 16 × 6 27M 3.0T 40.3 - VARC-ViT - 18M 56G 54.5 8.3 VARC (ensemble) - 73M 230G 60.4 11.1 LoopViT-Large 4–8 18M 218–433G 65.8 14.2 LoopSight-Large 6 19M 3"
+      }
+    },
+    {
+      "setting": "预测稳定性分析：冻结 Small 检查点，在 1–24 循环评估精确网格准确率、冻结线性探针细胞级准确率、核心特征 CKA 与 GPM 写入系数。",
+      "result": "LoopViT 准确率在 12 循环达峰后下降；LoopSight 在 24 循环内保持接近峰值，冻结探针准确率几乎不变（94.5%→94.3%），而核心 CKA 显著下降，说明核心继续演化而读出保持稳定。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3. Prediction Stability Across Loops",
+        "quote": "Over the same interval, LoopSight’s core CKA drops substantially and its frozen- probe accuracy stays nearly constant (94.5% to 94.3%)."
+      }
+    },
+    {
+      "setting": "读出消融：在 ARC-AGI-1 上比较 LoopViT 最终状态、均匀融合、学习权重融合、标量写入门与 GPM 五种读出，使用相同离线预训练、TTT 与推理设置。",
+      "result": "pass@2 依次为 60.8、61.8、62.3、64.4、67.4，GPM 较标量写入门再提升 3.0 个百分点。",
+      "evidence": {
+        "page": 7,
+        "section": "4.4. Readout Ablation",
+        "quote": "Readout Ablation LoopViT (final state) 60.8 Uniform fusion 61.8 Learned-weight fusion 62.3 Scalar write gate 64.4 LoopSight (GPM) 67.4 To explore how different readout designs perform, we com- pare five readout variants on ARC-AGI-1 using the same of- fline pretraining, test-time training, and inference settings, and the results are reported in Table 2."
+      }
+    },
+    {
+      "setting": "渐进消融：在 192 个 ARC-AGI-1 训练任务与 192 个评估任务上，依次加入 GPM、ALE 与截断高斯可变深度训练，在 N=3/6/9/12 推理深度评估。",
+      "result": "加入 GPM 在各停止点提升 +1.6 至 +2.6；加入 ALE 在 6/9/12 循环分别提升 +0.5/+1.0/+2.6；高斯采样在 3 循环提升 10.9 个百分点，并使 6–12 循环间 pass@2 极差由 3.1 降至 0.5 个百分点。",
+      "evidence": {
+        "page": 8,
+        "section": "4.5. Progressive Ablation Studies",
+        "quote": "Pass@2 rises from 17.2% to 28.1% at this early readout, a gain of 10.9 percentage points, and reaches 46.9% at six loops."
+      }
+    },
+    {
+      "setting": "Visual Sudoku：9×9 手写数字棋盘，Easy 为同分布 1,000 题，Hard 为 1,000 题 OOD 子集；与 LoopViT 及 NCA 比较整盘准确率与推理成本。",
+      "result": "LoopSight Easy 89.6%（+1.5）、Hard 27.7%（+2.7），参数 5.1M、FLOPs 44.0G，与 LoopViT（4.4M、43.3G）可比，且以远低于 NCA 的 FLOPs 超过其报告准确率。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 4",
+        "quote": "Configuration N=3 N=6 N=9 N=12 Model Params FLOPs Easy Hard LoopViT 15.6 42.7 41.7 38.0 + GPM 17.2 45.3 43.8 40.1 + ALE 17.2 45.8 44.8 42.7 + Gaussian 28.1 46.9 46.9 46.4 (LoopSight) NCA 2.1M 283.2T 87.8 – NCA 2.1M 849.5T – 18.9 LoopViT 4.4M 43.3G 88.1 25.0 LoopSight 5.1M 44.0G 89.6 (+1.5) 27.7 (+2.7) Table 5."
+      }
+    },
+    {
+      "setting": "ImageNet-100 分类：从零训练 100 轮，比较 ViT-Small/16、LoopViT 与 LoopSight，循环模型均使用 6 个共享块、6 次循环。",
+      "result": "LoopSight Top-1 70.5%，较 LoopViT（67.5%）提升 3.0 个百分点，参数 4.0M、FLOPs 4.6G 与 LoopViT（3.5M、4.5G）可比。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 5",
+        "quote": "ViT-Small 22M 4.6G 58.6 LoopViT 3.5M 4.5G 67.5 LoopSight 4.0M 4.6G 70.5 (+3.0) boards."
+      }
+    },
+    {
+      "setting": "测试时扩展：在 ARC-AGI-1 上对 LoopViT-Small 与 LoopSight-Small 在 K∈{4,8,12,20,28} 循环下进行任务特定 TTT 并报告 pass@2。",
+      "result": "LoopSight 从 4 循环 57.9% 升至 28 循环 68.0%；LoopViT 在 20 循环达峰 61.5% 后略降至 60.9%；LoopSight 优势从 3.3 个百分点扩大到 7.1 个百分点。",
+      "evidence": {
+        "page": 12,
+        "section": "B. Test-Time Scaling",
+        "quote": "Its margin over LoopViT-Small increases from 3.3 percentage points at 4 loops to 7.1 percentage points at 28 loops."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "失败案例分析表明，即使预测捕捉到部分演示变换，精确空间对齐与输出维度仍是挑战；GPM 聚合跨循环特征，但精确网格成功仍依赖推断决定最终输出的空间约束。",
+      "evidence": {
+        "page": 13,
+        "section": "C.3. Failure Cases",
+        "quote": "These examples suggest that exact spatial alignment and output dimensions remain challenging even when the prediction captures part of the demonstrated transformation."
+      }
+    },
+    {
+      "point": "Visual Sudoku 的 NCA Hard 子集精确索引不可得，因此该对比存在数据子集不完全一致的限制。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 4",
+        "quote": "The exact NCA Hard subset indices are unavailable."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要结论集中在 ARC-AGI-1/2 与两个辅助任务上，且 ARC 结果依赖两次 TTT 运行与十种推理增强的投票聚合，未报告无 TTT 或单次推理下的完整对比。",
+    "Wiki 推断：稳定性分析基于冻结的 Small 检查点与线性探针，未在 Medium/Large 尺度上重复该分析。",
+    "Wiki 推断：Visual Sudoku 与 ImageNet-100 使用固定循环预算（12 与 6），未在这些任务上评估可变深度训练或超出训练深度的外推。"
+  ],
+  "concepts": [
+    "Looped Vision Transformer",
+    "Gated Prediction Memory",
+    "Asymptotic Loop Encoding",
+    "Variable-depth Training",
+    "ARC-AGI",
+    "Test-Time Training"
+  ],
+  "research_questions": [
+    "如何在循环视觉 Transformer 中保留跨循环的有用预测信息，同时允许计算状态继续演化？",
+    "Gated Prediction Memory 相比直接从最终隐藏状态解码或其他读出设计能带来多大提升？",
+    "渐近循环编码与可变深度训练如何帮助模型适应不同循环次数并保持读出稳定？"
+  ],
+  "study_questions": [
+    "LoopSight 的 Gated Prediction Memory 与 LoopViT 直接从最终隐藏状态解码在结构上有何区别？",
+    "写入门中的逆迭代调度 α_n = sigmoid[−log(n−1)+b·tanh(s_n)] 为什么能使写入权重按 Θ(1/n) 递减，这对预测记忆的更新意味着什么？",
+    "在渐进消融中，可变深度训练为何在最早监督深度（3 循环）带来最大增益，并缩小 6–12 循环间的性能差异？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Zhaozhi Wang、An-Syu Li、Jun Luo 为 Nanyang Technological University；Mingrui Wu、Jiaming Zhao 为 University of Chinese Academy of Sciences），无需修改。",
+    "删除 related_work 中原文未给出的 related_paper_id（LoopViT、Universal Transformers/Huginn、HRM/TRM、Adaptive Computation Time/PonderNet/Ouro、LoopFormer），因原文仅给出参考文献编号而非这些 ID，无法由原文支持。",
+    "其余事实性内容（方法公式、实验数值、消融结果、稳定性分析、作者局限与结论）均可在原文对应页码与章节找到证据，予以保留。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,227 @@
+{
+  "institutions": [
+    "Perception, Robotics, AI and Sensing (PRAISe) Lab, University of Colorado Boulder, USA"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Xiao'ao Song",
+      "institutions": [
+        "Perception, Robotics, AI and Sensing (PRAISe) Lab, University of Colorado Boulder, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Chahat Deep Singh",
+      "institutions": [
+        "Perception, Robotics, AI and Sensing (PRAISe) Lab, University of Colorado Boulder, USA"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "NibbleFlow 将迭代光流更新块的线性输出层替换为符号-指数-尾数（SEM）浮点式输出，使 4-bit 权重的舍入误差随步长缩放，从而在 Hailo-8 上以 0.51M 参数实现高精度 4-bit 光流。",
+  "research_problem": {
+    "text": "边缘 AI 加速器只执行静态整数图且每权重常仅 4 bit，迭代式光流网络在此量化下精度大幅下降；作者将损失归因于更新块的线性输出层——它像定点数一样表示步长，使权重舍入误差对每个更新施加相同绝对误差并在迭代中累积。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We trace this loss to a single layer, the linear output of the update block."
+    }
+  },
+  "related_work": [
+    {
+      "work": "RAFT / RAPIDFlow / IRR-PWC 等迭代光流网络",
+      "approach": "通过在当前光流处重采样特征（warp）并迭代回归线性更新来细化光流。",
+      "limitation": "warp 依赖数据的内存地址，无法编译为静态图；且线性回归更新在 4-bit 权重下误差累积。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2003.12039",
+      "evidence": {
+        "page": 2,
+        "section": "II. RELATED WORK",
+        "quote": "The first choice prevents deployment on static accelerators, and the second is the subject of this paper."
+      }
+    },
+    {
+      "work": "NanoFlowNet / EdgeFlowNet",
+      "approach": "为适配整数加速器，单次前向预测光流，放弃迭代细化。",
+      "limitation": "精度远低于迭代方法。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "II. RELATED WORK",
+        "quote": "NanoFlowNet [10] runs on a GAP8 microcontroller and EdgeFlowNet [7] on a Coral Edge TPU, but both fit the accelerator by predicting flow in a single forward pass and thus give up refinement."
+      }
+    },
+    {
+      "work": "TinyFlow",
+      "approach": "用固定偏移卷积相关替代 warp，使网络编译为静态 INT8 图并保留迭代。",
+      "limitation": "其线性更新限制了精度与对 4-bit 权重的容忍度。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "II. RELATED WORK",
+        "quote": "However, we show that its linear update limits both the accuracy and the tolerance of 4-bit weights, and we replace it with SEM."
+      }
+    },
+    {
+      "work": "分箱分类式输出参数化（深度/立体/检测等）",
+      "approach": "将连续目标替换为对有序或自适应分箱的分类。",
+      "limitation": "这些方法离散化数值本身；本文将其思想用于迭代细化的步长数量级。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "II. RELATED WORK",
+        "quote": "All of these methods discretize the value itself."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "SEM 输出层：对每个光流分量预测符号 logit a、指数 logits ℓ（2^k 上的 softmax）与尾数 logit b，步长 Δ = tanh(a)·E·2^σ(b)，E = Σ π_k 2^k。",
+      "evidence": {
+        "page": 3,
+        "section": "III-C. Sign-Exponent-Mantissa (SEM) Refinement",
+        "quote": "To understand what such an update can express, we compare it with the step that refinement needs, that is, the residual ρt = u⋆,s−us ∆= tanh(a) · E · 2σ(b), t between the ground truth at that level and the current flow."
+      }
+    },
+    {
+      "point": "取对数后输出设定步长的对数，使误差变为相对误差，动态范围由指数跨度决定而非误差 e。",
+      "evidence": {
+        "page": 4,
+        "section": "III-C",
+        "quote": "(2), the dynamic range of SEM is thus set by the span of its exponents and no longer by the error e."
+      }
+    },
+    {
+      "point": "各预测量有界（tanh(a)∈(−1,1)、π∈[0,1]^K、2^σ(b)∈(0,2)），可用静态尺度量化为 8 bit，解码只需 softmax、固定 1×1 卷积与逐元素乘。",
+      "evidence": {
+        "page": 4,
+        "section": "III-C",
+        "quote": "Every predicted quantity lies in a fixed interval, namely tanh(a) ∈(−1, 1), π ∈[0, 1]K and 2σ(b) ∈(0, 2), so each can be quantized to 8 bits with a static scale."
+      }
+    },
+    {
+      "point": "NibbleFlow 架构：无 warp，在 1/8、1/16、1/32 层沿固定方向做相关（8/6/4 个方向），共享一个宽度 96 的 SEM 更新块，由粗到细从零流细化。",
+      "evidence": {
+        "page": 4,
+        "section": "III-D. NibbleFlow Architecture",
+        "quote": "Shared update block: All three levels use a single SEM update block of width 96 with three 3×3 convolutions; the first two are each followed by BN and ReLU6, and the output convolution by neither."
+      }
+    },
+    {
+      "point": "训练：在 FlyingChairs 上训练后于 FlyingChairs/FlyingThings3D 混合上微调，对每层每次迭代监督，并用 Hailo 编译器做量化感知微调（QFT）蒸馏 FP32 网络。",
+      "evidence": {
+        "page": 4,
+        "section": "III-E. Training",
+        "quote": "Finally, we quantize the fine-tuned network with the Hailo compiler and run its quantization-aware 4"
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "SEM 覆盖细化所需的全部 7 个八度步长范围，而线性更新仅 5.6 个八度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "IV-C. Linear versus SEM Refinement",
+        "quote": "At the first step of the 1/32 level, SEM follows the needed step from 2−6.9 to 20.1 pixels, a range of 7.0 octaves that matches the span of its exponents."
+      }
+    },
+    {
+      "point": "替换 RAFT-small、RAPIDFlow、IRR-PWC 的输出层后，SEM 最多消除 4-bit 权重带来的 86% 误差，且无需调参。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "IV-D",
+        "quote": "In other words, SEM removes up to 86% of the error that 4-bit weights add."
+      }
+    },
+    {
+      "point": "NibbleFlow 在 Hailo-8 上以 86% 权重为 4 bit 运行，相对 FP32 损失不到 1 像素 EPE，并以 5.4× 更少参数将最佳可部署基线的 Sintel 误差降低最多 45%。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "IV-B. Comparison with Edge Optical Flow Networks",
+        "quote": "With 86% of its weights in 4 bits, NibbleFlow loses less than one pixel of EPE and reaches 4.76 and 5.68, which cuts the error of EdgeFlowNet, the best deployable baseline, by up to 45%."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Sintel clean/final 与 FlyingChairs 验证集上的 EPE 对比，INT4 为 4-bit 权重 + 8-bit 激活，部署于 Hailo-8（Raspberry Pi 5）。",
+      "result": "NibbleFlow（0.51M 参数）INT4 下 Sintel clean/final 为 4.76/5.68，优于 EdgeFlowNet 的 8.65/9.22 与 NanoFlowNet 的 14.14/14.31；Hailo-8 上 15.19 FPS。",
+      "evidence": {
+        "page": 5,
+        "section": "TABLE I",
+        "quote": "TABLE I COMPARISON WITH EDGE OPTICAL FLOW NETWORKS Clean Final Chairs FPS INT4 INT4 INT4 Method Params (M) GMACs FP32 Linear SEM FP32 Linear SEM FP32 Linear SEM RPi 5 Hailo-8 Reference iterative models, not deployable RAFT-small§ [5] 0.99 211.78 2.84 17.83 8.79 4.06 19.70 10.46 1.71 8.96 3.89 0.07 – RAPIDFlow-it12§ [11] 1.65 54.98 2.57 4.85 3.27 3.59 5.83 4.28 1.71 3.55 2.33 0.40 – RAPIDFlow-it1§ 1.65 5.85 5.32 9.73 5.84 6.07 10.25 6.57 4.21 8.69 4.83 2.12 – IRR-PWC§‡ [16] 3.35 90.93 2.94 5.72 4.43 4.18 6.72 5.66 1.83 3.27 2.70 0.29 – Deployable on an integer edge accelerator NanoFlowNet [10] "
+      }
+    },
+    {
+      "setting": "同一网络仅改变输出层（线性 vs SEM），在 FlyingChairs 上同种子训练。",
+      "result": "SEM 在 Sintel clean/final 上 EPE 更低（4.85/5.84 vs 4.89/6.10），最后 50 轮平均领先 0.09 与 0.24。",
+      "evidence": {
+        "page": 5,
+        "section": "TABLE II",
+        "quote": "Averaged over the last 50 epochs, it leads the linear update by 0.09 and 0.24 on the clean and final pass."
+      }
+    },
+    {
+      "setting": "在 RAFT-small、RAPIDFlow、IRR-PWC 中替换输出层为 SEM，并做 4-bit 模拟量化。",
+      "result": "FP32 精度基本保持；4-bit 下 RAPIDFlow-it12 线性版损失 2.28 EPE，SEM 版仅 0.70；RAFT-small 线性版升至 17.83，SEM 版为 8.79。",
+      "evidence": {
+        "page": 6,
+        "section": "IV-D",
+        "quote": "The linear RAPIDFlow then loses 2.28 EPE on Sintel clean at its 12 iterations and 4.41 with a single iteration, whereas the SEM version, at 2.57 and 5.23 in FP32, loses only 0.70 and 0.61."
+      }
+    },
+    {
+      "setting": "仅用光流做单目视觉里程计（五点法 + RANSAC），在 8 条 TartanAir 合成轨迹与 3 段 UZH-FPV 真实飞行上评估 INT4 模型。",
+      "result": "NibbleFlow 平均 ATE 4.95 m（TartanAir）与 5.46 m（UZH-FPV），低于 EdgeFlowNet 的 6.70/8.89 m 与 NanoFlowNet 的 10.64/18.76 m；11 条序列中 7 条 ATE 最低。",
+      "evidence": {
+        "page": 7,
+        "section": "TABLE III",
+        "quote": "Over all eleven sequences, NibbleFlow has the lowest ATE on seven, EdgeFlowNet on four and NanoFlowNet on none."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "作者未在结论中明确列出局限；仅表示相信该原则可推广到其他需定点算术的迭代回归器（如深度或视差细化），但未给出实验验证。",
+      "evidence": {
+        "page": 8,
+        "section": "V. CONCLUSION",
+        "quote": "We believe that the same principle applies to any iterative regressor that must run in fixed point arithmetic, such as depth or disparity refinement."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅在 Sintel、FlyingChairs、TartanAir 与 UZH-FPV 上评估，未涉及其他光流基准或真实机器人闭环部署。",
+    "Wiki 推断：参考迭代网络（RAFT-small、RAPIDFlow、IRR-PWC）的 4-bit 结果来自 PyTorch 模拟量化，而非真实加速器运行。",
+    "Wiki 推断：视觉里程计评估使用真值平移尺度且不使用深度，因此不能直接说明完整 SLAM 系统性能。"
+  ],
+  "concepts": [
+    "optical flow",
+    "4-bit quantization",
+    "Sign-Exponent-Mantissa (SEM)",
+    "iterative refinement",
+    "Hailo-8",
+    "edge AI accelerator"
+  ],
+  "research_questions": [
+    "为什么迭代光流网络在 4-bit 权重下精度大幅下降？",
+    "将更新输出改为符号-指数-尾数表示能否在不调参的情况下提升现有网络的 4-bit 鲁棒性？",
+    "围绕 SEM 构建的无 warp 网络能否在真实边缘加速器上以 4-bit 权重达到高精度？"
+  ],
+  "study_questions": [
+    "线性输出层为何在 4-bit 量化下产生与步长无关的绝对误差？",
+    "SEM 的符号、指数、尾数三部分各自承担什么作用，为何取对数后误差变为相对误差？",
+    "如何通过逐层量化诊断实验定位 4-bit 误差的主要来源，并验证 SEM 的归因？"
+  ],
+  "audit_notes": [
+    "experiments[1].evidence 的 quote 未能在第 6 页原文中逐字验证（原文为“Averaged over the last 50 epochs, it leads the linear update by 0.09 and 0.24 on the clean and final pass.”，与卡片引文存在差异），已替换为第 6 页可验证的原文短句。",
+    "其余字段经核对与原文一致，未作改动。"
+  ],
+  "audit_issues": []
+}

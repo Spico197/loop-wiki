@@ -1,0 +1,282 @@
+{
+  "institutions": [
+    "Department of Computer Science, Technical University of Darmstadt, Germany",
+    "Department of Computer Science, University of Texas at Dallas, USA",
+    "Hessian Center for Artificial Intelligence (hessian.AI), Darmstadt, Germany",
+    "German Research Center for Artificial Intelligence (DFKI), Darmstadt, Germany"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Mieszko Komisarczyk",
+      "institutions": [
+        "Department of Computer Science, Technical University of Darmstadt, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Saurabh Mathur",
+      "institutions": [
+        "Department of Computer Science, Technical University of Darmstadt, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Maurice Kraus",
+      "institutions": [
+        "Department of Computer Science, Technical University of Darmstadt, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Sriraam Natarajan",
+      "institutions": [
+        "Department of Computer Science, University of Texas at Dallas, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Kristian Kersting",
+      "institutions": [
+        "Department of Computer Science, Technical University of Darmstadt, Germany",
+        "Hessian Center for Artificial Intelligence (hessian.AI), Darmstadt, Germany",
+        "German Research Center for Artificial Intelligence (DFKI), Darmstadt, Germany"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "ElTab 通过随机采样早退监督与自蒸馏训练一个共享三块堆叠的循环表格 Transformer，使单一 6.9M 参数模型可在 1–6 次循环间弹性切换，在 30 个 OpenML 数据集上以 25% 更少推理 FLOPs 逼近 12 层 TabPFN，并匹配六个深度专用循环模型。",
+  "research_problem": {
+    "text": "表格基础模型（如 TabPFN）预测性能强，但推理成本随骨干深度线性增长、随上下文行数二次增长；而循环 Transformer 虽以权重共享降低参数量，却无法在推理时按计算预算自适应——固定深度训练的循环模型被提前截断时中间表示从未被训练用于预测，精度显著下降。作者要构建一个无需重训练即可在不同推理计算预算下工作的单一表格模型。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "While looped transformers reduce pa- rameter count through weight sharing, they can lose significant predictive power when stopped early."
+    }
+  },
+  "related_work": [
+    {
+      "work": "TabPFN 系列表格基础模型",
+      "approach": "在数百万合成数据集上预训练 Transformer，通过上下文条件化在单次前向中完成表格预测。",
+      "limitation": "推理成本随行数二次、随层数线性增长，且深度在训练时固定，难以在资源受限部署中权衡精度与计算。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 RELATED WORK",
+        "quote": "However, inference cost grows quadratically with the number of rows and linearly with the num-"
+      }
+    },
+    {
+      "work": "Looped Transformers（Giannou et al., 2023；Dehghani et al., 2018）",
+      "approach": "重复应用同一浅层堆叠以在不增加参数的情况下获得有效深度。",
+      "limitation": "仅靠权重共享不能让模型对推理计算预算自适应；固定深度训练的循环模型被截断时精度大幅下降。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "does not let a model adapt to the inference compute budget."
+      }
+    },
+    {
+      "work": "单块循环 nanoTabPFN（Balef et al., 2026）",
+      "approach": "用单个循环块匹配六层 nanoTabPFN。",
+      "limitation": "同样未训练中间表示以支持早退预测，无法按预算弹性停止。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2605.06510",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "In tabular models, a single looped block has recently been shown to match a six-layer nanoTabPFN (Balef et al., 2026)."
+      }
+    },
+    {
+      "work": "早退网络（BranchyNet、DeeBERT、LayerSkip 等）",
+      "approach": "在中间层附加预测头，使单一模型可在最终层前停止推理，并用最终预测监督浅层出口。",
+      "limitation": "此前主要面向视觉/语言模型，尚未扩展到表格上下文学习；ElTab 将其原则迁移到表格循环 Transformer。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "ElTab extends elastic-depth training to tabular in-context learning."
+      }
+    },
+    {
+      "work": "LoopFormer（Jeddi et al., 2026）",
+      "approach": "对每个循环条件化位置与步长，使截断模型可平滑退化。",
+      "limitation": "面向潜在推理任务，未针对表格基础模型；ElTab 进一步支持按块采样计算路径。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.11451",
+      "evidence": {
+        "page": 3,
+        "section": "2 RELATED WORK",
+        "quote": "The same principle has been applied to looped Transformers for latent reasoning, where con- ditioning each loop on its position and step size allows truncated models to degrade gracefully (Jeddi et al., 2026)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "架构：嵌入器 Eψ 将上下文与查询编码为 token 表示，共享的 B=3 块 Transformer 堆叠 Fθ 最多重复 L=6 次，同一解码器 gϕ 在每个深度输出类别 logits；参数仅 Θ(Bd²)，与循环次数无关。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 The ElTab Family of Models",
+        "quote": "The parameters θ = (θ1, . . . , θB) are shared across all applications of the stack."
+      }
+    },
+    {
+      "point": "弹性深度训练目标：每步从 {1,…,L−1} 均匀采样捷径深度 k，分别做全深度 L 次与 k 次两次前向；损失为 CE(yq,zL)+λs·CE(yq,zk)+λd·T²·KL(sg[pL]‖pk)，λs=λd=0.1、T=2，全深度项占主导。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Training",
+        "quote": "For a sampled depth k, the loss function is defined as L(Θ; τ, k) = CE(yq, zL) + λs CE(yq, zk) (6) \u0000 \u0001 , sg[pL] ∥pk + λd T 2 KL where pℓ= softmax(zℓ/T) with temperature T, and sg[·] denotes the stop-gradient operator."
+      }
+    },
+    {
+      "point": "推理时按预算 c 选择 M(c)=max{m | C_ElTab(m)≤c}，只做一次前向并在 M 次循环后停止；捷径前向仅用于训练。",
+      "evidence": {
+        "page": 4,
+        "section": "3.2 Training",
+        "quote": "At inference time, ElTab performs a single forward pass and stops after the selected number of complete ap- plications of the shared block stack."
+      }
+    },
+    {
+      "point": "成本性质：C(M,N)=c0(N)+BM·c(N)，循环数线性增长；嵌入器/解码器可忽略时成本为 M/L 比例；稠密注意力下每块 O(N²d+Nd²)。",
+      "evidence": {
+        "page": 5,
+        "section": "4 EMPIRICAL EVALUATION",
+        "quote": "The cost grows linearly with the number of loops: C(M, N) = c0(N) + BM c(N)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "单一 ElTab 模型在 1–6 次循环的所有预算下匹配六个深度专用循环模型（与 oracle 平均差 0.12 点、最大 0.45 点），而随机选深度的固定模型远低于两者。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Metrics",
+        "quote": "ElTab tracks the oracle at every budget, matching it to within 0.12 points on average and 0.45 points at most."
+      }
+    },
+    {
+      "point": "相比训练六个固定深度模型，ElTab 训练 FLOPs 减少 57%、GPU 能耗减少 58%（60.6 kWh → 25.7 kWh），且只需存储一个 27 MB 检查点而非六个。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Metrics",
+        "quote": "ElTab instead uses 57% fewer training FLOPs and 58% less GPU energy (Table 1, Figure 1(b)), and needs one stored model instead of six."
+      }
+    },
+    {
+      "point": "在 25% 更少推理 FLOPs 下（3 次循环）与 12 层 TabPFN 的 AUC-ROC 差距在 0.27 点以内，而固定深度模型在其他预算下最多下降 58.6 点。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.3 Metrics",
+        "quote": "In contrast, ElTab stays close to TabPFN across budgets, matching it to within 0.27 points at the same 25% saving."
+      }
+    },
+    {
+      "point": "CKA 分析显示弹性训练使各循环间隐藏表示更相似，且差异在最早循环与最终循环之间最大，即最需要早退的位置对齐最强。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3 Metrics",
+        "quote": "Elastic training therefore aligns representations most at the exits that need it most, consistent with ElTab’s small accuracy loss when stopped early."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "30 个 OpenML-CC18 分类数据集（≤2000 样本、≤100 特征、≤10 类），5 次可复现 50/50 分层划分，指标 AUC-ROC；基线为 12 层 TabPFN 风格模型与 Looped3×1–3×6 六个固定深度模型。",
+      "result": "ElTab 平均 AUC-ROC 随深度从 0.8748（1 循环）升至 0.8898（6 循环），TabPFN 为 0.8890；Looped3×6 为 0.8894。",
+      "evidence": {
+        "page": 13,
+        "section": "Table 4",
+        "quote": "DID ElTab d=1 ElTab d=2 ElTab d=3 ElTab d=4 ElTab d=5 ElTab d=6 TabPFN 11 0.9781 ± 0.0078 0.9916 ± 0.0050 0.9946 ± 0.0048 0.9960 ± 0.0037 0.9965 ± 0.0031 0.9967 ± 0.0029 0.9974 ± 0.0021 14 0.9588 ± 0.0034 0.9703 ± 0.0037 0.9726 ± 0.0045 0.9730 ± 0.0040 0.9731 ± 0.0046 0.9731 ± 0.0044 0.9735 ± 0.0041 15 0.9923 ± 0.0010 0.9940 ± 0.0012 0.9944 ± 0.0010 0.9945 ± 0.0009 0.9946 ± 0.0008 0.9947 ± 0.0008 0.9942 ± 0.0009 16 0.9902 ± 0.0055 0.9962 ± 0.0020 0.9968 ± 0.0017 0.9970 ± 0.0015 0.9969 ± 0.0017 0.9967 ± 0.0017 0.9964 ± 0.0019 18 0.9531 ± 0.0061 0.9626 ± 0.0030 0.9631 ± 0.0036 0.9633 ± 0.0031 0."
+      }
+    },
+    {
+      "setting": "训练计算与存储对比（200 epoch、4672 microbatch/epoch、单张 A100）。",
+      "result": "六个固定深度模型合计 7.744×10¹⁸ FLOPs、162 MB 检查点；ElTab 为 3.304×10¹⁸ FLOPs、27 MB。",
+      "evidence": {
+        "page": 7,
+        "section": "Table 1",
+        "quote": "Model batch (×1012) Total FLOPs (×1018) size (MB) Looped3x1 0.415 0.3874 27 MB Looped3x2 0.801 0.7487 27 MB Looped3x3 1.188 1.110 27 MB Looped3x4 1.575 1.471 27 MB Looped3x5 1.961 1.833 27 MB Looped3x6 2.348 2.194 27 MB Looped total 8.288 7.744 162 MB ElTab 3.536 3.304 27 MB (Answer, Q1: Looped vs."
+      }
+    },
+    {
+      "setting": "逐数据集比较 ElTab 与六个固定深度模型在六个预算上的平均 AUC-ROC。",
+      "result": "ElTab 在 30 个数据集中的 28 个上匹配或超过全部六个固定深度模型。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Metrics",
+        "quote": "ElTab matches or outperforms all six fixed-depth models on 28 of 30 datasets."
+      }
+    },
+    {
+      "setting": "CKA 表示相似度分析，比较 ElTab 与同架构 Looped3×6 在循环对 (i,j) 上的隐藏表示。",
+      "result": "所有非对角项为正，最大差异出现在最早循环与最终循环之间。",
+      "evidence": {
+        "page": 8,
+        "section": "Figure 5",
+        "quote": "All off-diagonal entries are positive, and the largest dif- ferences occur between the earliest loops and the final loop, showing that elastic training aligns representa- tions most where early exits need it most."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "ElTab 目前只按循环次数弹性调整，尚未学习基于每个循环预测的自适应停止规则（作者列为未来工作）。",
+      "evidence": {
+        "page": 8,
+        "section": "5 CONCLUSIONS AND FUTURE WORK",
+        "quote": "ElTab’s elastic training can be extended to adaptive computa- tion by learning a stopping rule from its per-loop pre- dictions, spending more compute on difficult queries and less on easy ones (Bae et al., 2025)."
+      }
+    },
+    {
+      "point": "尚未扩展到循环次数之外的计算路径（采样哪些块被应用、跳过或重复）。",
+      "evidence": {
+        "page": 8,
+        "section": "5 CONCLUSIONS AND FUTURE WORK",
+        "quote": "It can also be extended beyond loop counts to computational paths, by sampling which blocks are applied, skipped, or re- peated during training (Jeddi et al., 2026)."
+      }
+    },
+    {
+      "point": "尚未在更大的表格基础模型上验证，仅提出可应用于其循环骨干。",
+      "evidence": {
+        "page": 8,
+        "section": "5 CONCLUSIONS AND FUTURE WORK",
+        "quote": "Finally, be- cause the elastic objective adds no parameters, it can be extended to larger tabular foundation models by applying it to their looped backbones."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 30 个 OpenML-CC18 中小规模分类数据集（≤2000 样本、≤100 特征、≤10 类），未涉及回归、大规模表格或高维特征场景。",
+    "Wiki 推断：所有模型均在单张 A100 上训练与评估，能耗与 FLOPs 结论依赖该硬件与 200 epoch 设置，未报告其他硬件或训练预算下的表现。",
+    "Wiki 推断：ElTab 的弹性仅体现在循环次数（1–6），未验证超出训练最大深度 L=6 的外推能力。"
+  ],
+  "concepts": [
+    "ElTab",
+    "Looped Transformer",
+    "TabPFN",
+    "Elastic-depth training",
+    "Early-exit supervision",
+    "Self-distillation"
+  ],
+  "research_questions": [
+    "循环模型能否在更低推理计算下匹配标准 TabPFN 风格模型的预测性能？",
+    "单一 ElTab 模型能否在多个推理预算下匹配六个独立训练的固定深度循环模型？",
+    "弹性训练如何改变不同循环深度间隐藏表示的相似性？"
+  ],
+  "study_questions": [
+    "ElTab 的弹性深度训练目标由哪几项组成，各自权重与作用是什么？",
+    "为什么固定深度循环模型在非训练预算下精度会大幅下降，而 ElTab 不会？",
+    "CKA 分析结果如何解释 ElTab 在早退时精度损失较小的现象？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致，未作改动。",
+    "其余事实性内容（方法、实验数字、优势、局限、相关工作）均可在原文中找到对应证据，未发现需要删除或改写的无支持事实。"
+  ],
+  "audit_issues": []
+}

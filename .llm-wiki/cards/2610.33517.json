@@ -1,0 +1,240 @@
+{
+  "institutions": [
+    "The Chinese University of Hong Kong, Shenzhen",
+    "Shanghai Jiao Tong University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jiarun Shen",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lei Zhao",
+      "institutions": [
+        "Shanghai Jiao Tong University"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiao Li",
+      "institutions": [
+        "The Chinese University of Hong Kong, Shenzhen"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在共享全部权重的预训练语言模型中，联合监督两条路径并配合冻结原始模型的蒸馏，可在预设容差内保持单次前向质量，同时提升循环路径的预测质量。",
+  "research_problem": {
+    "text": "预训练模型可通过复用中间层权重获得额外计算，但单次前向与循环路径共享权重，训练循环路径会损害单次前向质量；论文研究如何在保留单次前向质量的同时使循环路径有用，并以普通继续训练为参照。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "Because both paths share weights, training to improve looped predictions can degrade single-pass quality."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Recurrent conversion（Encode, Think, Decode 等）",
+      "approach": "重复预训练中间层并保留物理堆栈，将已有模型转换为可利用循环计算的模型。",
+      "limitation": "这些工作主要确立转换可行性，未解决本文关注的单次前向与循环路径共享权重时的联合保持问题。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "These works adapt pretrained models to benefit from looped computation, establishing the feasibility of converting existing models without retraining from scratch."
+      }
+    },
+    {
+      "work": "Supervision across depths（RRT、LoopFormer 等）",
+      "approach": "在多个计算深度上施加监督，如中间标签损失、停止梯度一致性或跨循环蒸馏。",
+      "limitation": "本文设置不同：同时保留完整单次前向路径与循环路径，二者共享全部权重，并使用固定文本下一词监督与前向 KL。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Our setting differs in that we retain the complete single-pass path alongside the looped path, with both paths sharing all weights, and use fixed-text next-token supervision with forward KL."
+      }
+    },
+    {
+      "work": "Distillation and retention controls",
+      "approach": "使用已有预测器提供指导，并以软目标正则化或标签平滑进行保留控制。",
+      "limitation": "蒸馏与标签平滑效果未必相同；本文需在共享权重的两条路径上比较单次前向标签强度与教师来源。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Distillation and label smooth- ing need not have identical effects (Sultan, 2023)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "模型为八个 Llama 风格块，单次前向使用全部八块一次，循环路径将中间四块重复一次，共十二块；两条路径共享全部参数且全部可训练。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Two Predictions from Shared Weights",
+        "quote": "The single pass applies all eight blocks once. The looped path applies twelve blocks."
+      }
+    },
+    {
+      "point": "联合交叉熵目标对单次前向与循环输出分别施加标签损失，默认权重为 0.1 与 0.9。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Labels, Distillation, and a Matched Control",
+        "quote": "The Joint CE baseline and Online KD objective are LCE = 0.1Ls + 0.9Lc, (2) LKD = LCE + 0.1 KL(sg[pc]∥ps)."
+      }
+    },
+    {
+      "point": "Frozen-original KD 用冻结的原始单次前向预测指导当前单次前向，同时保留两条路径的标签损失。",
+      "evidence": {
+        "page": 3,
+        "section": "3.3 Our Method: Frozen-original KD",
+        "quote": "(1) 3.3 Our Method: Frozen-original KD Our method, Frozen-original KD, guides the cur- rent single pass using a frozen copy of the original single-pass predictor."
+      }
+    },
+    {
+      "point": "设置系数匹配的标签对照 Matched CE，以检验教师信号带来的增益有多少可由更强的单次前向标签监督复现。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Labels, Distillation, and a Matched Control",
+        "quote": "Our coefficient-matched label control, Matched CE, uses For label-weight selection, we compare LCE,m = mLs + 0.9Lc, Lmatched = 0.2Ls + 0.9Lc."
+      }
+    },
+    {
+      "point": "在验证集上从有限权重网格中选择单次前向标签权重，冻结选择后再在新确认文本上评估。",
+      "evidence": {
+        "page": 4,
+        "section": "4.2 Training Methods and Schedules",
+        "quote": "Each path is evaluated sepa- The label-weight study compares the three strate- gies over the same four-point grid."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "联合监督相比仅训练循环路径大幅降低单次前向退化，同时保留循环路径相对普通继续训练的增益。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Joint supervision substantially reduces single-pass degradation compared to looped-only training, while preserving looped gains over ordinary continued training."
+      }
+    },
+    {
+      "point": "冻结原始模型教师可在保持单次前向质量于预设容差内的同时，提升循环输出。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "Introduction",
+        "quote": "We compare single-pass label strength and teacher • A frozen teacher from the original model can preserve single-pass quality while improving the looped output."
+      }
+    },
+    {
+      "point": "在验证选权后，Frozen-original KD 的循环输出在匹配训练时间下优于选出的纯标签训练。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "5.5 Label-Weight Selection and Joint Retention",
+        "quote": "Relative to selected CE, its looped NLL im- proves by 0.0119, with a conditional data-order interval of [−0.0202, −0.0036]."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "两个固定 133,830,912 参数预训练模型 C、D，在 FineWeb-Edu 文本上比较十种训练方法，预算为 40,960 次前向块应用。",
+      "result": "仅循环训练使单次前向 NLL 恶化 0.171239，但循环 NLL 改善 0.009048；给单次前向标签损失 5% 权重后，单次前向差距降至 0.035882，循环改善 0.006052。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Joint Supervision Retains More Single-Pass Quality",
+        "quote": "Loop-only training im- proves looped NLL over ordinary continued train- ing by 0.009048, but worsens single-pass NLL by 0.171239."
+      }
+    },
+    {
+      "setting": "在验证集上选择标签权重后，于新确认文本上比较 Label-only CE、Online KD 与 Frozen-original KD。",
+      "result": "Frozen-original KD 选得 m=0.4，四项点估计标准全部满足；单次前向相对普通继续训练为 −0.000733，循环为 −0.008327，循环相对选出 CE 为 −0.011899。",
+      "evidence": {
+        "page": 8,
+        "section": "Table 2",
+        "quote": "Recipe Dstart x y d All four Label-only CE, m = 0.8 −6.291 +1.929 +3.571 +1.642 0/4 Online KD, m = 0.8 −5.657 +2.563 +4.641 +2.078 0/4 Frozen-original KD, m = 0.4 −8.953 −0.733 −8.327 −7.595 4/4 Key contrast, Frozen-original KD Mean Adjusted text interval Order 95% Single −ordinary −0.733 [−1.940, +0.446] [−4.150, +2.684] Looped −ordinary −8.327 [−9.513, −7.225] [−13.522, −3.133] Looped −selected CE −11.899 [−13.084, −10.875] [−20.206, −3.592] Table 2: Validation-selected recipes at the complete-update time cap, including teacher computation."
+      }
+    },
+    {
+      "setting": "在 ARC-Easy、PIQA、HellaSwag 上评估两条路径的任务准确率与原始正确样本保留。",
+      "result": "任务方向不一致；Frozen-original KD 的 ARC-Easy 平均准确率高于普通继续训练，但 HellaSwag 平均更低，且相对选出 CE 无一致优势。",
+      "evidence": {
+        "page": 8,
+        "section": "5.7 Task Accuracy and Retained Correct Predictions",
+        "quote": "For the selected recipes, Frozen-original KD im- proves mean ARC-Easy accuracy over ordinary continuation but has no consistent advantage across tasks or over selected CE."
+      }
+    },
+    {
+      "setting": "在 WikiText 次级语料上检验选出的 Frozen-original KD 配方。",
+      "result": "两条路径的 NLL 均高于普通继续训练，主设置中的联合保持结果未扩展到 WikiText。",
+      "evidence": {
+        "page": 8,
+        "section": "5.7 Task Accuracy and Retained Correct Predictions",
+        "quote": "text criteria but both outputs have higher NLL than ordinary continuation on WikiText."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "主实验仅研究两个固定 133.8M 参数预训练模型和英语文本，比较的标签权重与教师配置有限。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "The main experiments study two fixed 133.8M- parameter pretrained models on English text, with additional tests of recurrence depth and a native recurrent architecture."
+      }
+    },
+    {
+      "point": "更大模型规模、其他语言和生成时预算下的实验留待后续研究。",
+      "evidence": {
+        "page": 9,
+        "section": "Limitations",
+        "quote": "Experiments at larger model scales, in other languages, and under generation-time bud- gets are natural directions for further study."
+      }
+    },
+    {
+      "point": "0.005 的 NLL 容差是预先声明的报告尺度，并非部署保证，也不确立下游能力保持。",
+      "evidence": {
+        "page": 5,
+        "section": "4.4 Retention and Uncertainty",
+        "quote": "The margins are predeclared reporting scales, not deployment guarantees."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：结论仅基于两个固定父模型和有限权重网格，不能外推到更大规模或不同预训练初始化。",
+    "Wiki 推断：任务准确率结果混合，且相对选出 CE 无一致优势，不能据此声称广泛任务提升。",
+    "Wiki 推断：主设置结果未在 WikiText 上复现，语料依赖性限制了结论的适用范围。"
+  ],
+  "concepts": [
+    "looped transformer",
+    "weight sharing",
+    "joint supervision",
+    "knowledge distillation",
+    "single-pass retention",
+    "next-token NLL"
+  ],
+  "research_questions": [
+    "如何在共享权重下同时保留单次前向质量并提升循环路径预测？",
+    "教师信号带来的增益有多少可由更强的单次前向标签监督复现？",
+    "冻结原始模型教师与在线循环教师对两条路径的影响有何不同？"
+  ],
+  "study_questions": [
+    "为什么仅训练循环路径会损害单次前向质量？",
+    "系数匹配的标签对照如何帮助区分标签强度与蒸馏信号的作用？",
+    "为什么主设置中的联合保持结果没有扩展到 WikiText 和任务准确率？"
+  ],
+  "audit_notes": [
+    "未发现需要删除或改写的事实性内容；作者单位映射与原文首页一致。",
+    "所有 evidence 的页码、章节与引文均可在原文中定位。",
+    "wiki_limitations 已明确标注为 Wiki 推断，未混入作者结论。"
+  ],
+  "audit_issues": []
+}

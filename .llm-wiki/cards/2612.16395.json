@@ -1,0 +1,272 @@
+{
+  "institutions": [
+    "Harbin Institute of Technology, Shenzhen, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jiaheng Chen",
+      "institutions": [
+        "Harbin Institute of Technology, Shenzhen, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "预训练循环 Transformer 无需额外训练、对齐或文本生成，即可通过共享的循环接口在实例间直接传递隐状态，实现接近全文通信的潜空间通信，并具备跨计算深度鲁棒性。",
+  "research_problem": {
+    "text": "大语言模型在连续高维表示空间中计算，却通常通过离散文本通信，需要将内部表示解码再编码。已有工作试图建立潜空间通信接口，但本文提出：循环 Transformer 的循环计算接口本身可能已经具备实例间通信能力，因此研究预训练循环模型能否原生支持无需训练、对齐或文本生成的潜空间通信。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We investigate native latent communication in pretrained looped Transformers by directly transferring recurrent states between instances with identical frozen weights, without additional training, alignment, or text generation for com- munication."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Activation Communication (Ramesh & Li, 2025)",
+      "approach": "通过经验搜索寻找兼容的发送层与接收层，直接交换激活。",
+      "limitation": "依赖对有效层组合的预先搜索，通信灵活性受限；有效通信区域随模型和任务变化，而非由共同架构接口提供。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 5,
+        "section": "5.2. Native Communication Is Robust across Depths",
+        "quote": "Activation Communication (Ramesh & Li, 2025) relies on prior search for effective sender and receiver layers, limiting communi- cation flexibility."
+      }
+    },
+    {
+      "work": "StateBridge (Peng et al., 2026)",
+      "approach": "训练无对齐的隐状态对齐，将发送方状态映射到接收方嵌入空间。",
+      "limitation": "需要额外对齐；在本文实验中，深度特定对齐虽改善 Qwen 最差深度增益，但 Ouro 原生接口在均值与最差深度增益上均优于对齐方案。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Native Communication Is Robust across Depths",
+        "quote": "depth-specific alignment improves Qwen3-1.7B’s worst-depth gain from −2.34 to 8.20 pp. In contrast, Ouro-1.4B achieves 24.61 pp natively versus 11.72 pp with alignment"
+      }
+    },
+    {
+      "work": "LatentMAS (Zou et al., 2026)",
+      "approach": "使用潜空间推理与共享 KV 记忆进行多智能体协作。",
+      "limitation": "本文实验显示 NLC-Direct 在总体准确率上与之相当，但 GPU 时间少 14.87%，通信载荷低三个数量级以上。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "5.5. Reasoning Performance and Efficiency",
+        "quote": "It also matches LatentMAS in overall accu- racy with 14.87% less GPU time and over three orders of magnitude less communication payload."
+      }
+    },
+    {
+      "work": "C2C (Fu et al., 2026) 与 Interlat (Du et al., 2025)",
+      "approach": "C2C 学习跨模型 KV 缓存融合，Interlat 训练隐状态通信。",
+      "limitation": "需要学习或训练通信接口；本文则直接复用原生循环接口，无需额外训练。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2. Related Work",
+        "quote": "C2C learns cross-model KV cache fusion (Fu et al., 2026), while Interlat trains hidden- state communication (Du et al., 2025)."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "将循环计算视为通信接口：直接循环 Transformer 反复应用共享模块 Fθ，其输出可作为自身下一轮输入，因此也可被同模块的另一实例消费。",
+      "evidence": {
+        "page": 2,
+        "section": "3.1. Recurrent Computation as a Communication Interface",
+        "quote": "(1) In contrast, a directly recurrent Transformer repeatedly ap- plies a shared computational module: Direct recurrence."
+      }
+    },
+    {
+      "point": "原生状态转移：发送方 A 经 s 次迭代后从保留位置 I 提取隐状态，接收方 B 经 r 次独立迭代后在这些位置替换为自己的状态，随后继续原生计算；仅改变状态来源，无需训练、对齐或文本生成。",
+      "evidence": {
+        "page": 2,
+        "section": "3.2. Native State Transfer",
+        "quote": "Communication changes only the state source, re- quiring no additional training, alignment, or text generation."
+      }
+    },
+    {
+      "point": "跨计算深度通信：固定接收方接口，变化发送方深度 s，以检验对发送方深度的鲁棒性。",
+      "evidence": {
+        "page": 2,
+        "section": "3.3. Communication across Computation Depths",
+        "quote": "Fixing r and subsequent computation isolates robustness to sender depth."
+      }
+    },
+    {
+      "point": "归纳三类循环接口设计：直接循环（Ouro、OrbitLM）、加性循环（Dory，归一化动态状态加固定输入锚点）、投影循环（Huginn，拼接动态状态与输入锚点后投影）。",
+      "evidence": {
+        "page": 2,
+        "section": "3.4. Recurrent Interface Designs",
+        "quote": "We examine three interface designs."
+      }
+    },
+    {
+      "point": "评估协议：分离任务相关证据，比较 Full Text、No Message、Native State、Shuffled State 四种条件，并用消息增益与信息恢复率衡量通信效果。",
+      "evidence": {
+        "page": 3,
+        "section": "4.2. Evaluation Protocol",
+        "quote": "Experimental Setup We separate task-relevant evidence between instances and evaluate four conditions: 4.1."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "无需额外训练、对齐或文本生成即可实现实例间潜空间通信。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "This obser- vation motivates Native Latent Communication, which repurposes recurrent computation inter- faces for direct state exchange without additional training, alignment, or text generation."
+      }
+    },
+    {
+      "point": "直接循环模型在多个发送深度上保持有效通信，跨深度鲁棒性显著优于传统 Transformer。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "5.2. Native Communication Is Robust across Depths",
+        "quote": "As shown in Figure 4, both Ouro models maintain effective communi- cation across all four iterations, unlike the depth-sensitive Qwen models."
+      }
+    },
+    {
+      "point": "原生通信可在提升整体推理准确率的同时生成更少 token，且不增加 GPU 时间。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.5. Reasoning Performance and Efficiency",
+        "quote": "Remarkably, NLC-Direct improves overall reasoning accuracy while generating 10.62% fewer tokens than single-model reasoning, without increasing GPU time."
+      }
+    },
+    {
+      "point": "在准确率、token 生成与通信载荷的联合权衡上位于帕累托前沿。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.5. Reasoning Performance and Efficiency",
+        "quote": "As shown in Figure 8, both forms of native communication lie on the Pareto frontier on both benchmarks, jointly considering accuracy, token generation, and communication payload."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "受控两跳映射任务，128 个留出查询，Ouro-1.4B，比较原生状态、打乱状态、RMS 匹配随机状态与无消息。",
+      "result": "单次发送迭代后准确率 88.28%，接近全文 89.84%；原生相对打乱状态的消息增益为 64.06 个百分点（95% CI [53.13, 75.00]）。",
+      "evidence": {
+        "page": 4,
+        "section": "5.1. Native States Enable Effective Communication",
+        "quote": "(13) K s∈S Cross-depth variation is measured by: √︄ ∑︂ (Gs −G)2, (14) σG = 1 K s∈S On 128 held-out queries, Ouro-1.4B achieves 88.28% ac- curacy after a single sender iteration, close to the full-text accuracy of 89.84%."
+      }
+    },
+    {
+      "setting": "RACE 与 MCTest 自然语言证据迁移，每模型-任务 256 题，比较 Ouro-1.4B/2.6B 与 Qwen3-1.7B/4B。",
+      "result": "Ouro-2.6B 平均通信准确率 RACE 89.94%（全文 91.41%）、MCTest 97.56%（全文 97.66%），信息恢复率分别为 95.25% 与 99.82%。",
+      "evidence": {
+        "page": 4,
+        "section": "5.1. Native States Enable Effective Communication",
+        "quote": "Ouro-2.6B achieves mean communication accuracies of 89.94% on RACE and 97.56% on MCTest, approaching full-text accuracies of 91.41% and 97.66%, respectively (Table 2)."
+      }
+    },
+    {
+      "setting": "固定接收接口下的跨深度通信，比较 Ouro 与 Qwen 在 RACE 上的消息增益标准差。",
+      "result": "Ouro-1.4B/2.6B 跨深度标准差为 1.42/1.12 pp，Qwen3-1.7B/4B 为 13.74/14.87 pp。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2. Native Communication Is Robust across Depths",
+        "quote": "On RACE, cross-depth message-gain stan- dard deviations are 1.42 and 1.12 pp for Ouro-1.4B and Ouro-2.6B, versus 13.74 and 14.87 pp for Qwen3-1.7B and Qwen3-4B, respectively."
+      }
+    },
+    {
+      "setting": "接收方计算控制实验（匹配注入后块数、相似平均增益、近似后缀计算量），RACE 确认集。",
+      "result": "近似后缀计算匹配下 Ouro 与 Qwen 平均增益相近（14.06 vs 15.43 pp），但跨深度标准差（1.14 vs 13.26 pp）与最差深度增益（12.50 vs 0.39 pp）差异显著。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2. Native Communication Is Robust across Depths",
+        "quote": "Ouro and Qwen achieve similar mean gains (14.06 vs. 15.43 pp), but markedly different cross-depth standard deviations (1.14 vs. 13.26 pp"
+      }
+    },
+    {
+      "setting": "循环接口设计比较：Dory（加性）与 Huginn（投影）仅状态转移，RACE 与 MCTest。",
+      "result": "Dory 平均增益 26.76 pp、跨深度标准差 0.65 pp；Huginn 平均增益 0.00 pp（RACE）与 −0.78 pp（MCTest）。",
+      "evidence": {
+        "page": 6,
+        "section": "5.2. Native Communication Is Robust across Depths",
+        "quote": "Un- der state-only transfer (Figure 7), Dory’s additive recur- rence supports stable communication, achieving a mean gain of 26.76 pp and a cross-depth standard deviation of 0.65 pp on RACE."
+      }
+    },
+    {
+      "setting": "多发送方通信，256 道 RACE 题，两个发送方经固定接口向共同接收方传递不同段落。",
+      "result": "随机发送深度下 Ouro-2.6B 准确率 91.02%（全文 91.41%），跨深度配置消息增益标准差 0.55 pp，Qwen3-1.7B 为 9.53 pp。",
+      "evidence": {
+        "page": 7,
+        "section": "5.4. Multi-Sender Communication",
+        "quote": "With randomized sender depths, Ouro-2.6B achieves 91.02% accuracy versus 91.41% with full text."
+      }
+    },
+    {
+      "setting": "协作推理基准 ARC-C 与 GSM8K，每配置 64 题，比较 Single、TextMAS、LatentMAS、StateBridge、NLC-Gen.、NLC-Direct。",
+      "result": "Ouro-2.6B-Thinking 上 NLC-Gen. 在 ARC-C 达 95.31%、GSM8K 达 98.44%，为各方法最高；NLC-Direct 生成 token 比单模型少 10.62%。",
+      "evidence": {
+        "page": 8,
+        "section": "5.5. Reasoning Performance and Efficiency",
+        "quote": "With explicit reason- ing, NLC-Generated achieves the highest accuracy on both benchmarks while generating fewer tokens overall than TextMAS and StateBridge."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "匹配注入后块数时 Ouro 平均增益降至 1.56 pp，说明有效通信仍需要足够的接收方计算。",
+      "evidence": {
+        "page": 5,
+        "section": "5.2. Native Communication Is Robust across Depths",
+        "quote": "Matching post-injection block counts at the original total depths reduces Ouro’s mean gain to 1.56 pp, indicating that effective communication still requires sufficient receiver computation."
+      }
+    },
+    {
+      "point": "后缀计算匹配仅近似矩阵乘法成本，而非总发送方–接收方计算量。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 3",
+        "quote": "Suffix- compute matching approximates matrix-multiplication costs, not total sender–receiver computation."
+      }
+    },
+    {
+      "point": "原生循环边界的通信优势部分归因于边界归一化，但归一化不能完全解释该优势。",
+      "evidence": {
+        "page": 13,
+        "section": "C. Additional Architectural Analysis",
+        "quote": "Normalization thus contributes to, but does not fully explain, the communication advantage of native recurrent boundaries."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验主要基于冻结的预训练模型与有限基准（RACE、MCTest、两跳映射、ARC-C、GSM8K 等），未展示在更大规模模型或开放域长文本任务上的泛化。",
+    "Wiki 推断：通信效果依赖循环接口设计，投影循环（Huginn）几乎无效，说明该方法并非对所有循环架构普遍适用。",
+    "Wiki 推断：协作推理实验每配置仅 64 题，统计功效有限，且 NLC-Direct 在 Qwen3-4B 上未报告结果。"
+  ],
+  "concepts": [
+    "Looped Transformers",
+    "Native Latent Communication",
+    "Recurrent Interface",
+    "Cross-Depth Compatibility",
+    "Latent State Transfer",
+    "Multi-Agent Collaboration"
+  ],
+  "research_questions": [
+    "预训练循环 Transformer 能否无需额外训练或对齐，直接通过循环接口在实例间传递隐状态？",
+    "原生潜空间通信在不同发送方计算深度下是否鲁棒，与传统 Transformer 有何差异？",
+    "循环接口设计（直接、加性、投影）如何影响原生通信能力？"
+  ],
+  "study_questions": [
+    "为什么循环 Transformer 的循环计算接口可以同时充当实例间通信接口？",
+    "消息增益与信息恢复率分别衡量通信的什么方面，如何区分有效通信与深度敏感通信？",
+    "直接、加性与投影三种循环接口设计在状态转移通信中表现为何不同？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（Jiaheng Chen 对应 Harbin Institute of Technology, Shenzhen, China），无需修改。",
+    "其余事实性内容（研究问题、相关工作、方法、优势、实验、作者局限、概念与问题）均可在原文中找到对应证据，未发现无法支持的陈述，故未作增删。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,367 @@
+{
+  "institutions": [
+    "University of Tübingen, Tübingen, Germany",
+    "University of Illinois Urbana-Champaign, Urbana, IL, USA",
+    "Xi'an Jiaotong University, Xi'an, China",
+    "Zhejiang Sci-Tech University, China",
+    "Southwest Petroleum University, China",
+    "Fudan University, Shanghai, China",
+    "Nankai University, Tianjin, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Dezhen Lu",
+      "institutions": [
+        "University of Tübingen, Tübingen, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Runguo Li",
+      "institutions": [
+        "University of Illinois Urbana-Champaign, Urbana, IL, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zixiang Ni",
+      "institutions": [
+        "Xi'an Jiaotong University, Xi'an, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuchen Tang",
+      "institutions": [
+        "Zhejiang Sci-Tech University, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xingquan Kong",
+      "institutions": [
+        "Southwest Petroleum University, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiaxing Yang",
+      "institutions": [
+        "Fudan University, Shanghai, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiarui Guo",
+      "institutions": [
+        "Nankai University, Tianjin, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "本文以预注册实验给出负面结果：在循环语言模型中，仅保留最深循环 KV 平面并用最近窗口修复（RIPE）按“新近性”选位置是错误轴，共享代价由后期循环平面的收敛程度（ripeness）与哪些位置共享决定，而非位置新旧。",
+  "research_problem": {
+    "text": "循环语言模型复用同一块层多次，但每个循环都写入自己的 KV 平面，缓存随循环深度增长；仅保留最深平面可把缓存缩小至多 R 倍，但会引入误差。自然的修复是保留最近 W 个位置的全部平面、其余位置共享最深平面（RIPE）。本文检验这一修复是否有效，并解释其成败原因。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "This repair acts on the wrong axis: across three looped models, the cost of sharing is set by how far the late loops’ planes have converged (ripeness) and by which positions share, not by recency."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Huginn 的 compress-sS 与最深平面缓存",
+      "approach": "Huginn 代码提供保留更少平面的缓存；S=ncore 时等价于只保留最深平面。",
+      "limitation": "最深平面缓存会引入误差，且其误差是否可接受取决于模型后期循环平面的收敛程度，而非位置新旧。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "2 BACKGROUND",
+        "quote": "Huginn’s compress-sS keeps S core slots and overwrites them modulo S; with S = ncore the last writer of every slot is loop R, so it is exactly the deepest- plane cache."
+      }
+    },
+    {
+      "work": "Ouro 的 KV 共享报告",
+      "approach": "Ouro 报告仅保留最后一个循环的 KV 对其解码 token 几乎无损，但在 prompt 上共享会损失超过十个 GSM8K 点。",
+      "limitation": "该报告未给出何时最深平面复用成立、何时失败的机制性解释；本文用 ripeness 与位置角色解释。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "6 RELATED WORK",
+        "quote": "Ouro reports that keeping only the last loop’s KV for decoded tokens is nearly lossless on its model, whereas sharing it across the prompt costs more than ten GSM8K points; we measure when deepest-plane reuse holds and why it fails on Huginn."
+      }
+    },
+    {
+      "work": "WaveFront 解码",
+      "approach": "WaveFront 采用对角调度与跨循环 KV 共享，提升自推测解码速度。",
+      "limitation": "本文在固定内存预算下将其作为上下文基线；其共享并非无损，且本文未在匹配内存下与 RIPE 直接比较。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.23033",
+      "evidence": {
+        "page": 10,
+        "section": "6 RELATED WORK",
+        "quote": "Huginn’s zero-shot self- speculation (Geiping et al., 2025), LoopSpec’s pipelined branches (Cho et al., 2026), WaveFront’s diagonal sched- ule with cross-recurrence KV sharing (Ha & Kim, 2026), Mature-Spec’s mature values for shallow drafts (Li et al., 2026) and LoopAhead (Liu et al., 2026)."
+      }
+    },
+    {
+      "work": "FlashLoop",
+      "approach": "FlashLoop 结合稀疏更新与残差量化，并使用默认 KIVI 读取器。",
+      "limitation": "在 Ouro 的 24 题诊断中，FlashLoop 与全缓存均完成 23 题，而 RIPE 最多完成 2 题；但该比较内存预算不匹配，不能作为匹配内存下的质量排名。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.29812",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 Pretrained Ouro: the prompt lies outside the window",
+        "quote": "The full cache and FlashLoop’s default KIVI reader (Yang & Liu, 2026) finish 23 of 24 answers; RIPE finishes none at W = 16 and two at W = 64, one of them a 38-token answer identi- cal to the full cache’s, and 23 and 19 of its capped outputs end in near-verbatim repetition."
+      }
+    },
+    {
+      "work": "HLA、LLA、ResidualQuant 等循环轴 KV 压缩",
+      "approach": "沿循环轴学习潜在编解码、量化循环残差，或保留最近精确窗口并通过训练潜在表示读取旧位置。",
+      "limitation": "这些方法的压缩水平来自不同模型、指标与栈，本文未在匹配内存下比较；最近窗口模式是共享先验，RIPE 是其免训练成员，而本文结果表明仅靠窗口不能修复最深平面。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 10,
+        "section": "6 RELATED WORK",
+        "quote": "The recent-window pattern is thus shared prior art; RIPE is its training-free member, and our result is that the window alone does not repair the deepest plane."
+      }
+    },
+    {
+      "work": "WISE",
+      "approach": "WISE 发现注意力路由在深度上早期稳定，并复用早期循环的注意力支持。",
+      "limitation": "本文发现后期循环对前缀 KV 更敏感并复用最后循环平面，二者利用跨深度收敛的方向相反。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2609.27373",
+      "evidence": {
+        "page": 10,
+        "section": "6 RELATED WORK",
+        "quote": "WISE (Wan & Chen, 2026) finds that atten- tion routing stabilizes early in depth and reuses the early loops’ attention support; we find that later loops are more sensitive to prefix keys and values and reuse the last loop’s planes."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "定义 RIPE 策略：最近 W 个位置读取自身循环平面，更早位置读取最深平面 R；并给出缓存大小公式。",
+      "evidence": {
+        "page": 5,
+        "section": "4 THE POLICY UNDER TEST: RIPE",
+        "quote": "4 THE POLICY UNDER TEST: RIPE RIPE (Recent-window Intact, deepest Plane Elsewhere) reads the deepest plane for old positions and the own plane for the W most recent ones: ( πRIPE(r, t, j) = r, t −j ≤W, R, t −j > W, (9) MRIPE(L) = Mdeep(L)+b ncore (R−1) min(W, L)."
+      }
+    },
+    {
+      "point": "证明在精确算术下，当 W ≥ γ 时，RIPE 的批量验证与顺序解码计算相同 logits 与缓存 KV（调度一致性），但这不涉及与全缓存的接近程度。",
+      "evidence": {
+        "page": 5,
+        "section": "4 THE POLICY UNDER TEST: RIPE",
+        "quote": "If W ≥γ, verification of a fixed block of γ + 1 tokens under πRIPE computes, in exact arithmetic, the same logits and cached keys and values as processing that block sequentially under the same policy."
+      }
+    },
+    {
+      "point": "建立敏感度模型：KL 随前缀 KV 扰动大小呈幂律增长，后期循环远比浅层循环敏感。",
+      "evidence": {
+        "page": 3,
+        "section": "3.1 Sensitivity: deep loops are more sensitive to prefix KV",
+        "quote": "At equal size the deep region is e15.0 [e14.2, e15.8] (Huginn, 40 texts) and e12.8 Mfull(L) = bL (npre + ncoda + R ncore), (3) Mdeep(L) = bL (npre + ncoda + ncore), [e12.0, e13.7] (Raven, 40 texts) times more sensitive."
+      }
+    },
+    {
+      "point": "建立 ripeness 模型：循环平面随 r 近似几何收敛，bf16 下存在舍入地板；据此预测最深平面误差。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Ripening: an approximate geometric trend",
+        "quote": "Huginn ripens at ρ = 0.88 per loop (half-life 5.2 loops) and Raven at ρ = 0.81 (3.3 loops); values behave the same way (ρ = 0.87 and 0.81)."
+      }
+    },
+    {
+      "point": "提出 ripeness 检验假设：若后期循环的 Δr 已处于 bf16 地板，则最深平面存储的代价应与精度变化不可区分。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Ripening: an approximate geometric trend",
+        "quote": "If the deep loops’ ∆r is at the bf16 floor, deepest-plane storage perturbs those The pre-registered test of batches 2 and 9 substitutes the prefix K/V of either loops 2–9 (shallow) or loops 25–32 (deep) by plane p ∈{1, 4, 8, 16, 24, 32}, measures the size ∥δ∥as the root-sum-square of the relative distances over loops, layers, keys and values, and regresses log KL at the first decoded position on region and log ∥δ∥(Figure 2a,b)."
+      }
+    },
+    {
+      "point": "在真实自推测解码器中实现 RIPE（模拟存储），并比较不同草稿策略对接受率的影响。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 RIPE under emulated storage",
+        "quote": "Drafts that follow πRIPE read shallow, unripe planes for the recent window and accept like the full cache (3.42 tokens per verification); drafts that read plane R keep 88% [79%, 97%] of the deepest plane’s gain (4.32 against 4.46, label “keeps the shared gain”)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "RIPE 在精确算术下提供批量验证与顺序解码的调度一致性（W ≥ γ），这是最深平面缓存不具备的。",
+      "basis": "claimed",
+      "evidence": {
+        "page": 2,
+        "section": "Contributions",
+        "quote": "When W ≥γ, batched verification under RIPE com- putes the same values as sequential RIPE decoding in exact arithmetic (Section 4); deepest-plane drafts keep 88% of the deepest plane’s acceptance gain."
+      }
+    },
+    {
+      "point": "在 Huginn 的教师强制回放中，64 位置窗口把 KL>0.1 的尾部位置从 9 个降到 1 个（减少 89%）。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Generation fidelity and the tail",
+        "quote": "The pre-registered count of tail positions falls from 9 to 1 at W = 64 (89% fewer; ratio 0.11 [0.00, 0.20], wide because four prompts carry all tail positions), and the largest KL from 5.05 to 0.13, below the fp32 replay’s 0.23."
+      }
+    },
+    {
+      "point": "使用最深平面草稿时，RIPE 解码器保留最深平面接受率增益的 88%，并达到 2.33× 加速。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 RIPE under emulated storage",
+        "quote": "Drafts that follow πRIPE read shallow, unripe planes for the recent window and accept like the full cache (3.42 tokens per verification); drafts that read plane R keep 88% [79%, 97%] of the deepest plane’s gain (4.32 against 4.46, label “keeps the shared gain”)."
+      }
+    },
+    {
+      "point": "敏感度与 ripeness 模型能解释 Huginn 与 Raven 的差异，并预测最深平面误差在因子 2 以内。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "3.2 Ripening: an approximate geometric trend",
+        "quote": "the deepest-plane cache, which the fit did not use, measures 3.2×10−6 (median). The agreement is to within a factor of two, not better."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Huginn-0125 与 Raven-Llama 的教师强制回放（72 个 prompt），比较最深平面与 fp32 全缓存。",
+      "result": "Raven 的最深平面与精度变化不可区分（最大 KL 0.020，无位置超过 0.1）；Huginn 的最深平面超过精度变化，9 个位置 KL>0.1，集中在 4 个 prompt。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Generation fidelity and the tail",
+        "quote": "On the same 72 prompts, Raven’s deepest plane is “indistin- guishable from a precision change” on both prompt sets (bin ratios 1.04–1.51), its largest KL is 0.020 (fp32: 0.014), no position exceeds 0.1, and it flips the top-1 token at 48 positions against 76 for fp32."
+      }
+    },
+    {
+      "setting": "Huginn 的 48 个 prompt 回放，比较 RIPE 窗口 W=16/64/256、注意力 sink、双平面与最深平面。",
+      "result": "W=64 把尾部位置从 9 降到 1，最大 KL 从 5.05 降到 0.13；注意力 sink 与双平面均未减少尾部位置。",
+      "evidence": {
+        "page": 6,
+        "section": "5.1 Generation fidelity and the tail",
+        "quote": "Keeping four attention-sink positions (Xiao et al., 2023) at full depth does nothing, and neither does a second stored plane at similar memory."
+      }
+    },
+    {
+      "setting": "Huginn 真实贪心自推测解码器（batch R，22 个 GSM8K 问题，d=γ=4），比较全缓存、最深平面与 RIPE(64)。",
+      "result": "RIPE(64) 使用最深平面草稿时 4.32 tokens/verification、2.33× 加速；最深平面为 4.46、2.77×；RIPE 与最深平面相对全缓存的 KL 距离无显著差异（比值 0.80 [0.39, 1.25]）。",
+      "evidence": {
+        "page": 8,
+        "section": "5.3 RIPE under emulated storage",
+        "quote": "Along their own trajectories, the verification targets of RIPE(64) and of the deepest plane are not distinguishably different in their distance from the full cache on these 22 problems (ratio 0.80 [0.39, 1.25], label “no difference”; we had predicted closer), with 1 against 3 positions above KL 0.1 but a larger maximum (0.94 against 0.53)."
+      }
+    },
+    {
+      "setting": "Ouro-1.4B 的 24 个复用 GSM8K 问题，2048 token 预算，比较全缓存、RIPE W=16/64 与 FlashLoop。",
+      "result": "全缓存与 FlashLoop 完成 23/24 题，RIPE W=16 完成 0 题、W=64 完成 2 题；RIPE 的截断输出大量以近逐字重复结尾。",
+      "evidence": {
+        "page": 9,
+        "section": "5.4 Pretrained Ouro: the prompt lies outside the window",
+        "quote": "The full cache and FlashLoop’s default KIVI reader (Yang & Liu, 2026) finish 23 of 24 answers; RIPE finishes none at W = 16 and two at W = 64, one of them a 38-token answer identi- cal to the full cache’s, and 23 and 19 of its capped outputs end in near-verbatim repetition."
+      }
+    },
+    {
+      "setting": "固定 95 GB 内存预算下 WaveFront 调度器的吞吐实验（batch 6 与 batch 8）。",
+      "result": "一个共享槽位比最佳全缓存配置快 2.24×（batch 6）与 2.26×（batch 8）；但 RIPE 未在该调度器下运行。",
+      "evidence": {
+        "page": 9,
+        "section": "5.5 Fixed-memory throughput",
+        "quote": "Batches 6 and 8 placed WaveFront’s scheduler and draft- then-verify under a 95 GB budget at the measured accep- tance rates (Figure 5c): one shared slot is 2.24× (batch 6) and 2.26× (batch 8, another node) faster than the best full- cache configuration, through a larger batch and a cheaper step (Section 3.5)."
+      }
+    },
+    {
+      "setting": "GH200 上的 bf16 可复现性测试。",
+      "result": "cuDNN 缩放点积注意力导致同进程重跑仅 30% 位置逐位一致；禁用该后端后重跑逐位一致且解码不变慢。",
+      "evidence": {
+        "page": 9,
+        "section": "5.7 Reproducibility on GH200",
+        "quote": "With that back- end disabled, reruns are bitwise identical (100% of positions, across processes and nodes) and decoding is not slower; the deepest-plane labels and ratios were unchanged."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "负面结果仅基于三个模型和小样本：Huginn 解码器 22 题、回放 48 个 prompt、Raven 72 个 prompt、Ouro 24 个复用问题。",
+      "evidence": {
+        "page": 10,
+        "section": "7 LIMITATIONS AND CONCLUSION",
+        "quote": "The negative result rests on three models and small samples: 22 GSM8K problems in the Huginn decoder run, 48 prompts in its replay with four prompts carrying the tail, 72 prompts on Raven, and 24 reused questions on Ouro."
+      }
+    },
+    {
+      "point": "仅覆盖 GSM8K 与 AlpacaEval 上的贪心解码；Ouro 任务运行是内存预算不匹配的诊断，不是准确率基准。",
+      "evidence": {
+        "page": 10,
+        "section": "7 LIMITATIONS AND CONCLUSION",
+        "quote": "Only greedy decoding on GSM8K and AlpacaEval is covered, and the Ouro task runs are a diagnostic with unmatched memory budgets, not an accuracy benchmark; an unfinished output is not established wrong."
+      }
+    },
+    {
+      "point": "未测试同时保留 prompt 平面的窗口，也未测试 W 在 64 与 prompt 长度之间的取值，因此结论只约束环形缓冲区成本低廉的窗口大小。",
+      "evidence": {
+        "page": 10,
+        "section": "7 LIMITATIONS AND CONCLUSION",
+        "quote": "We did not test a window that also keeps the prompt’s planes, nor W between 64 and the prompt length, so the result bounds recent-window repair at the sizes a ring buffer makes cheap, not every windowed policy."
+      }
+    },
+    {
+      "point": "ripeness 与敏感度模型是事后拟合，且仅在 Huginn 与 Raven 上拟合；Ouro 的解释依赖 prompt 长度与 Ouro 自身报告。",
+      "evidence": {
+        "page": 10,
+        "section": "7 LIMITATIONS AND CONCLUSION",
+        "quote": "The ripening and sensitivity models are post hoc and fitted on Huginn and Raven only; for Ouro the explanation rests on prompt length and Ouro’s own report."
+      }
+    },
+    {
+      "point": "batch R 模拟存储，内存为计算值、计时为 batch size 1；未测量 RIPE 的服务吞吐。",
+      "evidence": {
+        "page": 10,
+        "section": "7 LIMITATIONS AND CONCLUSION",
+        "quote": "Batch R em- ulates storage, so its memory is calculated and its timing is batch-size one; no serving throughput for RIPE is mea- sured."
+      }
+    },
+    {
+      "point": "与 LLA、HLA、ResidualQuant、FlashLoop、WaveFront 的匹配内存比较仍待完成；早期批次的原始输出未发布。",
+      "evidence": {
+        "page": 10,
+        "section": "7 LIMITATIONS AND CONCLUSION",
+        "quote": "Matched-memory comparisons with LLA, HLA, ResidualQuant, FlashLoop and WaveFront sharing remain open, and raw outputs of the earlier batches are not released (supplementary appendix)."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：本文的负面结论主要针对免训练的最近窗口修复；对学习型循环轴压缩方法（如 HLA、LLA、ResidualQuant）在匹配内存下的表现未作直接比较，不能据此推断这些方法同样无效。",
+    "Wiki 推断：Ouro 上的失败与 prompt 长度（318–415 token）超过窗口 W≤64 有关，因此结论不能直接外推到 W 覆盖整个 prompt 的窗口策略。",
+    "Wiki 推断：实验仅在 GH200、L40S 与 RTX PRO 6000 上进行，且跨设备逐位一致性未建立，结论的硬件可迁移性有限。"
+  ],
+  "concepts": [
+    "looped language models",
+    "KV cache sharing",
+    "deepest-plane cache",
+    "RIPE",
+    "ripeness",
+    "self-speculative decoding"
+  ],
+  "research_questions": [
+    "在循环语言模型中，仅保留最深循环 KV 平面并用最近窗口修复是否有效？",
+    "共享 KV 平面的代价由什么决定——位置新旧、后期循环平面的收敛程度，还是哪些位置共享？",
+    "最近窗口修复在真实自推测解码器中能否带来更接近全缓存的生成质量？"
+  ],
+  "study_questions": [
+    "RIPE 策略如何定义？它保留哪些位置的哪些 KV 平面，缓存大小如何随 W 变化？",
+    "什么是 ripeness？为什么它比位置新旧更能决定最深平面缓存的误差？",
+    "为什么 Huginn 的教师强制回放尾部误差大幅下降，却在真实解码器中没有转化为质量提升？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页脚注一致，未作改动。",
+    "其余事实性内容（方法、实验、局限、相关工作）均可在原文找到对应证据，未发现需删除或改写的无支持陈述。"
+  ],
+  "audit_issues": []
+}

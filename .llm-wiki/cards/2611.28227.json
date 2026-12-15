@@ -1,0 +1,248 @@
+{
+  "institutions": [
+    "Institute of Foundation Models",
+    "USC",
+    "CMU"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Benhao Huang",
+      "institutions": [
+        "Institute of Foundation Models",
+        "CMU"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xuezhe Ma",
+      "institutions": [
+        "Institute of Foundation Models",
+        "USC"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hector Liu",
+      "institutions": [
+        "Institute of Foundation Models"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "Feedback Shortcut 通过状态对齐训练轻量投影作为反馈替身，并在后续验证调用中流水线式修正草稿位置，使潜在反馈 Transformer 在保持接近精确解码质量的同时获得 2.4×–2.8× 解码加速。",
+  "research_problem": {
+    "text": "潜在反馈 Transformer 将每个位置的顶层隐藏状态反馈到下一位置输入，性能优于同内存成本的标准 Transformer，但这种顺序依赖破坏了投机解码：验证草稿位置需要前一位置仍在同一次调用中计算的顶层状态，迫使草稿依赖近似替身，从而带来训练时的天花板下降与解码时的近似误差。",
+    "evidence": {
+      "page": 1,
+      "section": "Overview",
+      "quote": "However, this feedback breaks speculative decoding, since verifying a drafted token requires the top-layer state from its preceding position, which forces the draft to rely on an approximate stand-in."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Feedback Transformers",
+      "approach": "将每个位置的高层状态反馈给后续位置，并报告性能提升。",
+      "limitation": "顺序依赖破坏了投机解码，因为验证器需在一次调用中计算所有草稿位置，而每个位置都需要前一位置的顶层状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2002.09402",
+      "evidence": {
+        "page": 7,
+        "section": "5 Related work",
+        "quote": "However, this sequential dependence breaks speculative decoding, whose verifier computes all drafted positions in a single call while each of them needs the top- layer state of the previous position."
+      }
+    },
+    {
+      "work": "Speculative decoding",
+      "approach": "廉价起草 token 并用目标模型单次前向验证，保持目标输出；草稿可来自小模型、目标自身层、块扩散或目标状态上的头。",
+      "limitation": "在潜在反馈 Transformer 中，验证草稿位置需要尚未计算的反馈状态，无法直接并行验证。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 7,
+        "section": "5 Related work",
+        "quote": "Speculative decoding drafts tokens cheaply and verifies them with a single for- ward pass of the target, which preserves the target’s output [4, 5, 16]."
+      }
+    },
+    {
+      "work": "NextLat",
+      "approach": "将模型下一顶层状态回归作为辅助损失，既塑造模型又作为草稿来源。",
+      "limitation": "本文改为将 MTP 状态拉向第二遍读取的第一遍状态 h(1)_{t+k}，且只训练一个映射，使替身可作为反馈而不改变模型。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "5 Related work",
+        "quote": "We instead pull the MTP state toward h(1) t+k, the first-pass state that the second pass reads, and train only a map, so the stand-in can serve as feedback without changing the model (Section 2)."
+      }
+    },
+    {
+      "work": "Pipelined inference / Looped Transformers",
+      "approach": "当每个输出需要多个顺序步骤使用同一函数模块时，下一输出可在当前输出完成前开始并共享批处理调用；循环 Transformer 跨深度流水线化。",
+      "limitation": "本文的流水线修正借鉴类似思想，但针对潜在反馈 Transformer 的草稿验证场景。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 8,
+        "section": "5 Related work",
+        "quote": "Each call corrects the positions that read stand-ins while verifying the next drafts, making the verification more accurate without extra calls."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "状态对齐（State alignment）：训练一个轻量投影 P（线性跳跃加 MLP，初始为恒等），用平滑 ℓ1 损失将 P(g_{t,k}) 拉向第一遍状态 h(1)_{t+k}，只训练该映射，不改变主干块 f 和 MTP 头。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Feedback stand-ins",
+        "quote": "We read the MTP state through a learned map P and pull P(gt,k) toward h(1) t+k with a smooth ℓ1 loss, RMSNorm where h(1) gs,k t+k is the first-pass state that the second pass reads (Fig- ure 2b)."
+      }
+    },
+    {
+      "point": "流水线修正（Pipelined correction）：在下一次验证调用中，同时修正上一调用中仍待定的位置并验证新草稿；位置需通过草稿 token 匹配且已修正至少 D 次才提交，每轮只需一次调用而非 D+1 次。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Pipelined correction",
+        "quote": "Instead, pipelined correction corrects inside the next verification call. It corrects the positions still pending from the previous call and verifies the new drafts in the same call"
+      }
+    },
+    {
+      "point": "滑动窗口维护至多 (K+1)(D+1) 个待定位置，内存和批大小几乎不变；每次调用重算这些待定位置与新草稿。",
+      "evidence": {
+        "page": 4,
+        "section": "3 Pipelined correction",
+        "quote": "Additionally, pipelined correction only maintains a sliding window of at most (K+1)(D+1) pending 4"
+      }
+    },
+    {
+      "point": "对比四种替身候选：零向量、MTP 状态、状态对齐、原地替换（in-place substitution），在单次调用误差与天花板下降之间权衡。",
+      "evidence": {
+        "page": 3,
+        "section": "2 Feedback stand-ins",
+        "quote": "We compare four candidates for the stand-in. They differ in how we train the state that verification reads, and in whether that training also updates the model itself, its blocks f and MTP heads."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在 135M 和 780M 规模上，Feedback Shortcut 与精确解码天花板在 Paloma 上的差距在 10^-4 BPB 以内，保留了潜在反馈相对标准 Transformer 的全部优势。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Feedback Shortcut against the Transformer",
+        "quote": "It stays close to the ceiling at both sizes (10−4 BPB on Paloma, Table 1), keeping all of feedback’s advantage over the Transformer."
+      }
+    },
+    {
+      "point": "批大小 1 时解码速度分别为精确解码的 2.36×（135M）和 2.75×（780M），接近标准 Transformer 的 2.49× 和 2.93×。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Feedback Shortcut against the Transformer",
+        "quote": "At batch size 1, it decodes 2.36 and 2.75 times faster than exact decoding at 135M and 780M, respectively, close to the Transformer’s 2.49 and 2.93 times."
+      }
+    },
+    {
+      "point": "状态对齐仅增加约 2% 的训练计算量，且不改变主干模型训练。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 5,
+        "section": "4.2 Feedback Shortcut against the Transformer",
+        "quote": "Training costs 1.13 and 1.19 times the Transformer’s FLOPs, mostly from latent feedback’s increased training costs, with state alignment adding only about 2%."
+      }
+    },
+    {
+      "point": "流水线修正无需额外调用即可提高验证精度，一次修正（D=1）几乎消除全部近似误差。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Ablation study",
+        "quote": "Fortunately, one pipelined correction (D = 1) removes almost all of it while keeping most of the speedup (Figure 5)."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "135M 和 780M 潜在反馈 Transformer（K=3 MTP 头），基线为同主干无反馈的标准 Transformer；在 Dolma 3 前缀上训练一个 epoch（135M 用 13.4B token，780M 用 77.8B token），三个种子。",
+      "result": "780M 上 Feedback Shortcut 的 Paloma BPB 为 0.8287±0.0001，精确解码天花板为 0.8288±0.0003，标准 Transformer 为 0.8379±0.0002；135M 上为 0.9951±0.0003，天花板 0.9950±0.0005，Transformer 1.0065±0.0005。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "BPB ↓ Model FLOPs ↓ Paloma Math Code QA Speedup ↑ 135M Transformer 1.00× 1.0065±0.0005 0.8997±0.0023 0.6787±0.0031 1.2733±0.0086 2.49±<0.01× Latent feedback, exact 1.10× 0.9950±0.0005 0.8834±0.0017 0.6666±0.0024 1.2545±0.0106 1.00× Feedback Shortcut (ours) 1.13× 0.9951±0.0003 0.8844±0.0026 0.6660±0.0018 1.2542±0.0049 2.36±0.02× 780M Transformer 1.00× 0.8379±0.0002 0.6678±0.0024 0.4690±0.0029 0.9639±0.0054 2.93±0.01× Latent feedback, exact 1.17× 0.8288±0.0003 0.6551±0.0020 0.4596±0.0005 0.9532±0.0049 1.00× Feedback Shortcut (ours) 1.19× 0.8287±0.0001 0.6551±0.0017 0.4625±0.0014 0.9541±0.0059 2."
+      }
+    },
+    {
+      "setting": "在 Paloma 七个子集上评估质量，在 Spec-Bench 和 SPEED-Bench 提示上以连续批处理引擎测量稳态吞吐，相对同引擎同批大小的精确解码。",
+      "result": "批大小 1 时加速 2.36×–2.75×；批大小 256 时 D=1 仍约快 1.7×，但落后于 Transformer；此时可切换到 D=0，速度与 Transformer 相当但保留 80–85% 的反馈优势。",
+      "evidence": {
+        "page": 7,
+        "section": "Batch size and serving",
+        "quote": "At batch size 256, D = 1 is still about 1.7 times faster than exact decoding, but it lags further behind the Transformer."
+      }
+    },
+    {
+      "setting": "替身消融：比较 MTP 状态、零向量、状态对齐、原地替换及其变体的单次调用误差 ϵ1_a 与精确解码 BPB。",
+      "result": "状态对齐在 135M/780M 上 ϵ1_a 为 1.7×10^-3 BPB，额外训练 FLOPs 为 2.4%/2.0%，精确 BPB 为 0.9951/0.8287；原地替换 ϵ1_a 最低（0.6×10^-3）但天花板下降（0.9975/0.8306）。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 2",
+        "quote": "135M, 13.4B tokens 780M, 77.8B tokens Setting FLOPs ↓ ϵ1a ↓ Exact BPB ↓ FLOPs ↓ ϵ1a ↓ Exact BPB ↓ Transformer — — 1.0065±0.0005 — — 0.8379±0.0002 MTP state 0% 6.9±2.4 0.9950±0.0005 0% 15 to 15121 0.8288±0.0003 zeros 0% 10.0±0.5 0.9950±0.0005 0% 6.8±<0.1 0.8288±0.0003 state alignment 2.4% 1.7±<0.1 0.9951±0.0003 2.0% 1.7±0.1 0.8287±0.0001 in-place 8.0% 0.6±0.1 0.9975±0.0005 6.1% 0.6±<0.1 0.8306±0.0001 in half the sequences 8.0% 1.1±0.1 0.9965±0.0003 6.1% 0.9±0.2 0.8299±0.0002 only during decay 1.6% 0.8±0.1 0.9970±0.0006 1.2% 0.7±<0.1 0.8303±0.0002 4.3 Ablation study Stand-ins."
+      }
+    },
+    {
+      "setting": "修正次数消融：D=0 到 3，在 780M 上测量各评估集 BPB 与相对精确解码的加速。",
+      "result": "D=0 近似误差仍不可忽略；D=1 几乎消除误差并保留大部分加速，是推荐设置；D=1 相比 D=0 每调用提交 token 数减少 2–4%（训练替身）或 8–11%（零向量）。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Ablation study",
+        "quote": "When we check each draft against a state that reads corrected feedback instead of a stand-in, we reject some drafts that one-call verification would accept, which reduces the tokens per call from D = 0 to D = 1 by 2 to 4% for the trained stand-ins and by 8 to 11% for zeros, which simply drop the feedback at drafted positions."
+      }
+    },
+    {
+      "setting": "自由生成 1,024 token（温度 1）与精确解码的 KL 散度比较。",
+      "result": "D=1 时状态对齐的 KL 散度低于 6×10^-4 nats/token，D=2 再降低约二十倍。",
+      "evidence": {
+        "page": 6,
+        "section": "4.3 Ablation study",
+        "quote": "With one correction, the KL divergence of state alignment is below 6 × 10−4 nats per token, and a second correction lowers it about twentyfold more."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "Feedback Shortcut 仍非精确解码，缩小剩余差距需要误差更小且保持天花板的替身，更大规模实验留待未来工作。",
+      "evidence": {
+        "page": 8,
+        "section": "Limitations",
+        "quote": "The Feedback Shortcut is still not exact. Closing the remaining gap needs a stand-in that adds less error while keeping the ceiling. We leave such stand-in and larger-scale experiments to future work."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验仅覆盖 135M 与 780M 两个规模，更大规模下的加速比与质量保持情况未在本文验证。",
+    "Wiki 推断：批大小增大到 256 时 D=1 的加速优势明显缩小，高负载服务需在质量与速度间切换 D=0。",
+    "Wiki 推断：780M 的 MTP 状态替身在不同种子间误差跨度极大（15 到 15121×10^-3 BPB），说明未约束子空间可能影响替身稳定性。"
+  ],
+  "concepts": [
+    "latent feedback Transformer",
+    "speculative decoding",
+    "multi-token prediction",
+    "state alignment",
+    "pipelined correction",
+    "bits per byte"
+  ],
+  "research_questions": [
+    "哪种替身能在保持低训练成本的同时使天花板下降与近似误差都较小？",
+    "如何在不增加额外调用的情况下消除解码中的剩余近似误差？",
+    "Feedback Shortcut 在不同批大小下如何权衡质量与解码速度？"
+  ],
+  "study_questions": [
+    "为什么潜在反馈 Transformer 的顺序依赖会破坏标准投机解码的并行验证？",
+    "状态对齐与原地替换在单次调用误差和天花板下降之间分别如何取舍？",
+    "流水线修正如何在不增加调用次数的情况下同时修正旧位置并验证新草稿？"
+  ],
+  "audit_notes": [
+    "method[2] 的 evidence 页码由 4 改为 5：该引文（sliding window of at most (K+1)(D+1) pending positions）实际出现在第 5 页顶部，第 4 页仅到“Additionally, pipelined correction only maintains a sliding window of at most (K+1)(D+1) pending”处截断。",
+    "其余字段（作者单位映射、方法、优势、实验、局限与概念）均可在原文中找到对应证据，未作改动。"
+  ],
+  "audit_issues": []
+}

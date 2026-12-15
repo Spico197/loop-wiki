@@ -1,0 +1,289 @@
+{
+  "institutions": [
+    "University of Tübingen, Tübingen, Germany",
+    "University of Illinois Urbana-Champaign, Urbana, IL, USA",
+    "Xi'an Jiaotong University, Xi'an, China",
+    "Zhejiang Sci-Tech University, China",
+    "Southwest Petroleum University, China",
+    "Fudan University, Shanghai, China",
+    "Nankai University, Tianjin, China",
+    "Swan College, Central South University of Forestry and Technology, Changsha, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Dezhen Lu",
+      "institutions": [
+        "University of Tübingen, Tübingen, Germany"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Runguo Li",
+      "institutions": [
+        "University of Illinois Urbana-Champaign, Urbana, IL, USA"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zixiang Ni",
+      "institutions": [
+        "Xi'an Jiaotong University, Xi'an, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yuchen Tang",
+      "institutions": [
+        "Zhejiang Sci-Tech University, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xingquan Kong",
+      "institutions": [
+        "Southwest Petroleum University, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiaxing Yang",
+      "institutions": [
+        "Fudan University, Shanghai, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jiarui Guo",
+      "institutions": [
+        "Nankai University, Tianjin, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Lingxiang Gao",
+      "institutions": [
+        "Swan College, Central South University of Forestry and Technology, Changsha, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在循环语言模型中，值承载94%的对角Fisher质量但键贡献89%的实测INT4 KL，局部二阶预测仅对典型序列成立，且按实测代价分配比特的优势在第二个检查点上被证伪。",
+  "research_problem": {
+    "text": "循环（recurrent-depth）语言模型对每个token重复执行同一层块R次，并为每个循环保留一个KV平面，缓存开销随R线性增长。本文要回答：存储误差在哪些平面、键还是值上改变下一token分布；廉价的敏感度估计能否正确排序量化格式；共享权重被复用R次是否放大误差。",
+    "evidence": {
+      "page": 1,
+      "section": "1 INTRODUCTION",
+      "quote": "1 INTRODUCTION among them, one needs to know which planes and which of keys and values carry the error, whether a cheap sensi- tivity estimate ranks formats correctly, and whether reusing one quantized weight R times compounds its error."
+    }
+  },
+  "related_work": [
+    {
+      "work": "残差KV编码（ResidualQuant）",
+      "approach": "相对最终循环平面做残差编码以压缩缓存",
+      "limitation": "残差格式是容量格式而非带宽格式：存储49%的BF16字节但每步读取124%",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2610.10381",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "arXiv:2610.41825v1 [cs.DC] 30 Oct 2026 Prior work reduces this cache with residual coding against the final loop’s plane (Kim et al., 2026), cross-loop latent compression (Neill & Reid, 2026), sparse late-loop updates (Yang & Liu, 2026) and general KV quantizers (Liu et al., 2024; Hooper et al., 2024; Ashkboos et al., 2024)."
+      }
+    },
+    {
+      "work": "跨循环潜在压缩（LoopKV）",
+      "approach": "压缩跨循环的KV",
+      "limitation": "本文指出其打包器在20个合成用例中有16个未通过严格CPU逐位检查",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2611.04137",
+      "evidence": {
+        "page": 9,
+        "section": "9 NEGATIVE RESULTS AND LIMITATIONS",
+        "quote": "FlashLoop’s different packer fails a strict CPU bitwise check in 16 of 20 synthetic cases (Appendix O); this is not a test of our allocator."
+      }
+    },
+    {
+      "work": "通用KV量化器（KIVI、KVQuant、QuaRot）",
+      "approach": "面向标准Transformer的KV量化与旋转",
+      "limitation": "未针对循环模型的多平面缓存结构区分键/值与各循环平面的误差贡献",
+      "claim_origin": "wiki_comparison",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 1,
+        "section": "1 INTRODUCTION",
+        "quote": "arXiv:2610.41825v1 [cs.DC] 30 Oct 2026 Prior work reduces this cache with residual coding against the final loop’s plane (Kim et al., 2026), cross-loop latent compression (Neill & Reid, 2026), sparse late-loop updates (Yang & Liu, 2026) and general KV quantizers (Liu et al., 2024; Hooper et al., 2024; Ashkboos et al., 2024)."
+      }
+    },
+    {
+      "work": "深度均衡模型（DEQ）的定点视角",
+      "approach": "把迭代深度视为趋近定点",
+      "limitation": "本文实测相邻后期平面误差强相关（ρJ=0.87）但输出响应方向近乎正交（对齐度0.13），定点图景不意味着舍入误差相干叠加",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1909.01377",
+      "evidence": {
+        "page": 4,
+        "section": "5 TESTS OF STATISTICAL AND DYNAMICAL PREDICTIONS",
+        "quote": "A third registration separated the two reasons on Huginn’s own chains: the errors of adja- cent late planes are strongly correlated (ρJ = 0.87), but the output responds to adjacent planes along nearly orthogonal directions (alignment 0.13), so cross terms make up only 13.9% of the second-order term."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "行匹配协议：在同一批行上比较实测KL、精确二阶预测（每格式一次JVP）与对角Fisher，隔离非对角项与非线性。",
+      "evidence": {
+        "page": 1,
+        "section": "2 THREE PREDICTORS ON IDENTICAL ROWS",
+        "quote": "• A row-matched protocol for comparing measured KL, local second-order prediction and diagonal Fisher on the same cache perturbations, together with a sensitiv- ity map of the multi-plane cache (Sections 2 and 3)."
+      }
+    },
+    {
+      "point": "共享权重误差累积用κ=E[(Σℓgℓ)²]/ΣℓE[gℓ²]度量，κ≈1表示各循环误差不相干，κ≈R表示相干叠加。",
+      "evidence": {
+        "page": 2,
+        "section": "2 THREE PREDICTORS ON IDENTICAL ROWS",
+        "quote": "We give each loop its own leaf copy Wℓof a weight, so one backward pass yields every loop’s gradient, and compare P ℓgℓ,i)2]∆W 2 i E[(P κ = , (2) i P P , κ2 = JVPall P i ℓ ℓJVPℓ ℓ,i]∆W 2 i E[g2 near 1 if the R uses add incoherently and near R if they add coherently."
+      }
+    },
+    {
+      "point": "单元级比特分配器：每个(平面, K|V, 层)单元从{2,4,8,16}比特中选宽度，贪心规则按每存储比特的代价降幅分配预算，代价分别取自对角Fisher或实测单单元KL。",
+      "evidence": {
+        "page": 6,
+        "section": "8 DIAGNOSTIC FORMATS AND CACHE LAYOUT",
+        "quote": "A greedy rule frozen before the job spends a budget on the upgrades with the largest cost reduction per stored bit."
+      }
+    },
+    {
+      "point": "预注册审计：每批GPU任务前冻结判据与输入表，共21次注册、176条判据，其中60条失败。",
+      "evidence": {
+        "page": 1,
+        "section": "ABSTRACT",
+        "quote": "A later Ouro-2.6B test retains the key/value split but falsifies measured-cost allocation’s advantage over Fisher at 31%; across all 21 registrations, 60 of 176 criteria failed."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "揭示敏感度与实测误差的分离：值占94%对角Fisher质量，但键占89%实测INT4 KL，说明对角Fisher不能直接用于聚合KL的格式排序。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 3,
+        "section": "3 VALUES CARRY THE SENSITIVITY, KEYS CARRY THE ERROR",
+        "quote": "On 64 GSM8K chains (6,658 scored rows), values carry 94% of the diagonal Fisher mass of the stored cache and the final loop’s value plane alone 64% (Table 1)."
+      }
+    },
+    {
+      "point": "实测代价分配器在25–48% BF16字节下降低单步KL，在INT4字节下仅6%序列变差。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "8 DIAGNOSTIC FORMATS AND CACHE LAYOUT",
+        "quote": "With measured costs the allocation lowers ag- gregate one-step KL against the uniform format at all three budgets, and at the bytes of INT4 only 6% of sequences get worse, with KL within 1.7× of the exact second order."
+      }
+    },
+    {
+      "point": "定位Ouro-1.4B的Fisher失败到单个2比特键单元（第一循环第一层），将其升至4比特仅增0.2%字节即消除尾部。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 6,
+        "section": "8 DIAGNOSTIC FORMATS AND CACHE LAYOUT",
+        "quote": "Keys of the first loop’s first layer at 2 bits cost 972× their diagonal-Fisher prediction, 99.9% of it in 10 of the 64 chains (the median sequence’s ratio is 1.5); the diagonal Fisher ranks that cell’s upgrade 95th of 96 key cells, mea- surement ranks it first."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "Ouro-1.4B（R=4）在64条GSM8K链、6658行上的21种KV格式",
+      "result": "值占94%对角Fisher质量，键占89%实测INT4 KL；聚合实测/JVP比仅7/21格式落在[0.8,1.25]，中位数19/21在带内。",
+      "evidence": {
+        "page": 3,
+        "section": "3 VALUES CARRY THE SENSITIVITY, KEYS CARRY THE ERROR",
+        "quote": "Measured KL splits the other way: quantizing only keys or only values with direct INT4 attributes 89% of the KL to keys (94% for FP8), and the final plane contributes 69%."
+      }
+    },
+    {
+      "setting": "Huginn-0125（R=32）共享权重量化，32次Fisher抽样",
+      "result": "对角κ从R=4的1.06增至R=32的2.68±0.21；局部二阶因子κ2在R=32为1.65–4.09，依赖误差方向。",
+      "evidence": {
+        "page": 4,
+        "section": "6 SHARED-WEIGHT ERROR ACCUMULATES THROUGH THE MIDDLE LOOPS",
+        "quote": "The diagonal κ grows from 1.06 at R = 4 to 2.68±0.21 at R = 32 (32 Fisher draws, jackknife; Table 6), with formats within 1.6% and κ(32) = 2.43 ± 0.14 on Huginn’s own chains; with 8 draws the second registration had overstated it as 3.66, and disjoint 8-draw subsets scatter"
+      }
+    },
+    {
+      "setting": "Ouro-1.4B在1119个未用GSM8K测试题上的自由生成，严格匹配评分",
+      "result": "25%字节下实测代价分配56.0%低于K4V2的59.3%（差−3.31pp）；改用灵活抽取后差距缩至−0.18pp。",
+      "evidence": {
+        "page": 8,
+        "section": "8 DIAGNOSTIC FORMATS AND CACHE LAYOUT",
+        "quote": "At 25% of the bytes the measured-cost allocation does lose accuracy (56.0%, p = 5 × 10−5), more than uniform K4V2 (−1.1 points; 102:65 discordant problems, seen post hoc and then reg- istered and replicated on 1119 unused training problems, 88:60, p = 0.013, Table S18)."
+      }
+    },
+    {
+      "setting": "Ouro-2.6B（48层，R=4）教师强制链上的第二检查点测试",
+      "result": "键/值分离复现（值96.5%、键88.4%），但实测代价分配在31%字节下为Fisher分配的1.134倍，证伪其优势。",
+      "evidence": {
+        "page": 7,
+        "section": "8 DIAGNOSTIC FORMATS AND CACHE LAYOUT",
+        "quote": "At 31% bytes, measured-cost allocation’s MATH aggregate is 0.596 of uniform INT4’s but 1.134 of Fisher’s, falsifying its regis- tered advantage."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "分配使用FP32模拟的稠密平面；L40S物理打包读取器的全模型数值门失败，质量合格的加速与长上下文容量未确立。",
+      "evidence": {
+        "page": 2,
+        "section": "Scope",
+        "quote": "A separate batch-one L40S pilot times a phys- ical packed reader, but its full-model numerical gate fails; quality-qualified serving performance and long-context ca- pacity remain unestablished."
+      }
+    },
+    {
+      "point": "Huginn使用确定性的token依赖初始状态，其四循环分块分配与Ouro的逐循环单元不同，混淆模型族比较。",
+      "evidence": {
+        "page": 9,
+        "section": "11 CONCLUSION",
+        "quote": "Huginn uses a deterministic token-dependent initial state; its four- loop allocation blocks differ from Ouro’s per-loop cells, confounding model-family comparisons."
+      }
+    },
+    {
+      "point": "提示鲁棒性、采样解码与匹配的非循环对照均未测试；贪心分配无全局最优保证，区间未含重校准方差。",
+      "evidence": {
+        "page": 9,
+        "section": "11 CONCLUSION",
+        "quote": "Prompt robustness, sam- pling and matched non-looped controls are untested."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：任务准确率实验仅覆盖Ouro-1.4B的GSM8K与MATH固定少样本模板和贪心解码，不能外推到其他任务域或解码策略。",
+    "Wiki 推断：Ouro-2.6B测试使用1.4B生成的教师强制链，未测量2.6B自身的任务准确率。",
+    "Wiki 推断：单单元校准的代价可加性仅在标定样本上验证，不保证对其他分配或提示成立。"
+  ],
+  "concepts": [
+    "KV-cache quantization",
+    "looped language model",
+    "diagonal Fisher",
+    "second-order KL prediction",
+    "bit allocation",
+    "shared-weight error coherence"
+  ],
+  "research_questions": [
+    "循环语言模型的KV缓存中，键与值、各循环平面分别承载多少敏感度与实测误差？",
+    "对角Fisher或局部二阶预测能否替代实测KL来排序量化格式？",
+    "共享权重被复用R次是否使量化误差相干放大？"
+  ],
+  "study_questions": [
+    "为什么值占对角Fisher质量的94%，实测KL却由键主导89%？",
+    "局部二阶预测在哪些序列上失效，失效位置在哪里？",
+    "按实测代价分配比特为何在Ouro-1.4B有效而在Ouro-2.6B失效？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文第1页脚注一致，未发现需要修正的映射。",
+    "one_sentence 中“按实测代价分配比特的优势在第二个检查点上被证伪”与原文一致，保留。",
+    "related_work 中 LoopKV 的 limitation 引用原文第9页“FlashLoop’s different packer fails a strict CPU bitwise check in 16 of 20 synthetic cases”，原文明确该检查“is not a test of our allocator”，但卡片将其归为 LoopKV 的不足；原文未明确将 FlashLoop 打包器失败直接等同于 LoopKV 的不足，已保留原文引用但该归因属于 paper_authors 的负面结果陈述，未增加原文外信息。",
+    "experiments 中 Ouro-2.6B 的 result 引用第7页原文，与原文一致。",
+    "author_limitations 中“贪心分配无全局最优保证，区间未含重校准方差”引用第9页结论，原文明确“greedy allocation has no global-optimality guarantee. Intervals omit recalibration variability.”，保留。",
+    "wiki_limitations 为 Wiki 推断，原文第9页与第33页支持其方向，保留。",
+    "未发现需要删除的原文外事实；所有 evidence 均可在原文对应页码与章节找到。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,291 @@
+{
+  "institutions": [
+    "University of Waterloo (uwaterloo.ca)"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Jiucheng Zang",
+      "institutions": [
+        "University of Waterloo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Congkai Peng",
+      "institutions": [
+        "University of Waterloo"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Yankai Wei",
+      "institutions": [
+        "University of Waterloo"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "在 Sudoku-Extreme 上训练的 HRM 中，错误终态大多是“未结算”的计算：再给一个推理预算后，0.95 的已解答案保持不变，而错误答案仅 0.18 保持（近错 0.42），且延长递归深度（+5.6 点）优于噪声重选（+4.8 点）。",
+  "research_problem": {
+    "text": "循环深度推理模型（如 HRM）返回错误答案时，其计算是已经完成还是仅仅被停止？已有研究把失败描述为吸引子困陷、有界不收敛或持续探索，但缺少对 HRM 的群体层面直接测量：终态答案在继续递归后是否保持，以及无扰动对照能否把“继续计算”与“噪声敏感性”区分开。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "When Wrong Answers Remain Unsettled: Failure Dynamics in Recurrent Reasoners Jiucheng Zang Congkai Peng Yankai Wei University of Waterloo (uwaterloo.ca) Abstract When a recurrent reasoner returns a wrong answer, is its computation finished or merely stopped?"
+    }
+  },
+  "related_work": [
+    {
+      "work": "Efstathiou & Balwani [10] 的吸引子困陷描述",
+      "approach": "将 Sudoku-Extreme 上的失败运行描述为在稳定高损失吸引子处平台化，而非继续探索。",
+      "limitation": "本文测量显示在该有限视野下大多数 HRM 错误终态并不保持答案，因此“困陷”描述不适用于多数失败；且该文全文不可得，本文仅引用其摘要。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "Efstathiou & Balwani [10] state that on Sudoku-Extreme “failed runs plateau at stable high-loss attractors rather than continuing exploration”, which is the description our measurement addresses."
+      }
+    },
+    {
+      "work": "Ren & Liu [22] 的 HRM 轨迹几何与输入敏感性研究",
+      "approach": "研究 HRM 的轨迹几何与输入敏感性，报告 HRM 可能停在错误的固定点。",
+      "limitation": "本文关注终态谱以及终态在继续或扰动后是否保持答案，与前者考察的量不同；输入扰动效应由本文的输入位点注入探针单独检验。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "Ren & Liu [22] study HRM’s trajectory geometry and input sensitivity; we examine endpoint spectra and whether a terminal state keeps its answer when continued or perturbed."
+      }
+    },
+    {
+      "work": "Krishna et al. [17] 的 TRM 扩展递归分析",
+      "approach": "量化 TRM 在扩展递归下答案变化，并给出 Jacobian 分析（轨迹对齐增益与最坏奇异值）。",
+      "limitation": "本文在 HRM 上以已解/错误对比加无扰动对照复现其定性图景；本文的端点谱半径是方向无关的不同量，二者不能互相替代。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "We replicate the qualitative picture on HRM with a solved-versus-wrong contrast and an unperturbed control; our endpoint spectral radius is a different, direction-agnostic quantity, and neither replaces their measurement."
+      }
+    },
+    {
+      "work": "Corbett et al. [7] 的管稳定性诊断",
+      "approach": "在收缩假设下提供局部管稳定性与引导对齐诊断，并讨论持续探索。",
+      "limitation": "其管稳定性假设沿确定性轨迹邻域收缩并估计局部割线比；本文的 Arnoldi 计算估计端点主导特征值，谱半径估计不是一致算子范数界，二者不可互换。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 42,
+        "section": "Related Work",
+        "quote": "A spectral-radius estimate is not a uniform operator-norm bound, and a small terminal residual does not certify a fixed point."
+      }
+    },
+    {
+      "work": "Sghaier et al. [24] 的噪声注入与在线粒子滤波",
+      "approach": "在递归过程中注入噪声，并用学习到的停止分数引导选择。",
+      "limitation": "本文补充配对增益与回退计数、注入位点比较、oracle 余量与算力匹配基线，指出噪声注入并非测试时预算的最佳用法。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "Related Work",
+        "quote": "We add paired gains and regressions, site comparisons and compute-matched alternatives, alongside an exploratory timing analysis (App."
+      }
+    },
+    {
+      "work": "Illouz [13] 的答案状态重采样",
+      "approach": "发现重采样解码后的答案状态比扰动潜状态能恢复更多失败。",
+      "limitation": "本文的注入位点比较是独立的 HRM 测试，并未复现该设置。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "Related Work",
+        "quote": "our injection-site comparison (App. K) is a separate HRM test and does not reproduce that setting"
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "在 HRM（27.3M 参数，Sudoku-Extreme，H=2、L=2、最多 16 个 ACT 段）上，对终态 zH 施加可选扰动后继续运行一个训练预算（16 段），统计解码答案保持率 R_ans 与状态保持率 R_state，并以 ε=0 的无扰动对照区分“继续计算”与“噪声敏感性”。",
+      "evidence": {
+        "page": 5,
+        "section": "4 Terminal-answer persistence and correctness prediction",
+        "quote": "the recurrence of Eq. 1 run for a further 16 segments (the trained budget, fixed for every endpoint rather than re-halted by ACT)"
+      }
+    },
+    {
+      "point": "扰动半径在 0.05× 到 20× 终态更新尺度之间扫描（13 个半径 × 12 个种子），检验保持率对噪声尺度的敏感性。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Terminal-answer persistence and correctness prediction",
+        "quote": "Across 13 radii in [0.05, 20] and 12 seeds, persistence changes little; the median solved-state displacement changes by 0.8% between ε = 0 and 20 in the pilot (App."
+      }
+    },
+    {
+      "point": "用 Jacobian–向量积与 m=40 步 Arnoldi 估计端点 fH/fL 的主导 Ritz 半径与复特征值比例，刻画局部线性化。",
+      "evidence": {
+        "page": 6,
+        "section": "5 Local linearisation at terminal states",
+        "quote": "Rather than materialise the (SD) × (SD) Jacobian ∂f/∂z we probe it with Jacobian–vector products and m=40 Arnoldi steps, checked against a dense eigendecomposition, and summarise each spectrum by ˆρ40= maxi |θi| over the retained Ritz values and their complex fraction (256 endpoints per class, both maps fH, fL)."
+      }
+    },
+    {
+      "point": "按完整时钟 (s,h,ℓ) 分桶拟合逐位置线性算子，比较快 zL 与慢 zH 更新的可线性化程度，并用 split-half 校正去偏。",
+      "evidence": {
+        "page": 8,
+        "section": "6.2 The full-clock test leaves the slow loop substantially less linearisable",
+        "quote": "6.2 The full-clock test leaves the slow loop substantially less linearisable We close the loophole by bucketing every update by its complete clock (s, h, ℓ) (segment, H-cycle, L- t∈φ∥∆zt∥2), step), yielding 62 zL and 30 zH per-position operators (64/32 snapshots give 63/31 updates, and pairing consecutive updates leaves 62/30 buckets, a structural count that precedes any energy or reliability filter; App."
+      }
+    },
+    {
+      "point": "在 16 段中的第 5 段后向 zH 注入噪声并做 k=8 次重跑，用模型自身 q-halt logit 选择候选，与算力匹配的延长深度（144 段）和 Sudoku 对称性增强基线比较。",
+      "evidence": {
+        "page": 9,
+        "section": "8 Reselection and compute-matched alternatives",
+        "quote": "Injecting noise into zH mid-run gives +4.8 points (197 gained, 2 lost)."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "以无扰动对照直接测量终态答案保持率，把“继续递归”与“噪声敏感性”分开，并给出配对增益/回退计数与 oracle 余量。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "Contributions, and what is replication",
+        "quote": "Answer persistence with an unperturbed control."
+      }
+    },
+    {
+      "point": "在算力匹配下，延长递归深度（+5.6 点）优于噪声重选（+4.8 点），Sudoku 对称性增强（+34.6 点）远优于二者，说明噪声不是测试时预算的最佳用法。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "8 Reselection and compute-matched alternatives",
+        "quote": "Perturb-and-reselect (known from prior work) is consistent with this: frozen noise gains 4.8 accuracy points (197 gained, 2 lost), but compute-matched extended depth gains 5.6 and Sudoku symmetry augmentation 34.6, so noise is not the best use of the budget."
+      }
+    },
+    {
+      "point": "揭示均值场池化与不完整时钟条件化会造成误导性的动力学摘要，并用合成回归测试固定其方向。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 2,
+        "section": "Contributions, and what is replication",
+        "quote": "We also document mean-field pooling and incomplete clock conditioning as sources of misleading dynamical summaries, with synthetic regression tests (App."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "主 HRM 检查点（Sudoku-Extreme，seed 0，精确准确率 41.76%），512 已解 + 512 未解分层样本。",
+      "result": "再给一个推理预算后，已解答案保持 0.95，错误答案仅 0.18（近错 0.42）；扰动半径 0.05×–20× 几乎不改变这些比率。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Terminal-answer persistence and correctness prediction",
+        "quote": "Solved endpoints retain their decoded answer at Rans = 0.95 [0.93, 0.97] and remain within the state-distance threshold at Rstate = 0.86 [0.82, 0.88]."
+      }
+    },
+    {
+      "setting": "端点 Jacobian 谱（256 已解 vs 256 错误端点，m=40 Arnoldi）。",
+      "result": "已解 fH 平均主导 Ritz 半径 0.44，错误 0.75，AUC=0.913；错误端点 2.7% 估计半径 >1。",
+      "evidence": {
+        "page": 6,
+        "section": "5 Local linearisation at terminal states",
+        "quote": "G): solved fH has low estimated radii (mean ρ=0.44, every gate-passing endpoint below 0.90, 65% of retained Ritz values complex; fL mean ρ=0.78), while wrong fH has mean ˆρ40=0.75 (median 0.77) with 2.7% showing an estimated expanding leading mode (ˆρ40>1; 7/256, 95% CI [1.3, 5.5]%) and 9.4% above 0.9."
+      }
+    },
+    {
+      "setting": "完整时钟逐位置线性拟合（62 个 zL 与 30 个 zH 算子）。",
+      "result": "快 zL 的 held-out R²=0.72，慢 zH 仅 0.37；未解状态在后期段仍维持高能量、低可预测更新。",
+      "evidence": {
+        "page": 3,
+        "section": "6.2 The full-clock test leaves the slow loop substantially less linearisable",
+        "quote": "(b) Excluding successively stronger linear descriptions of the update trajectory leaves the slow loop least captured: held-out R2=0.37 for zH against 0.72 for the fast zL, a close-to-scheduled linear program."
+      }
+    },
+    {
+      "setting": "噪声重选（zH 注入，k=8，N=4096）与算力匹配基线。",
+      "result": "噪声 +4.8 点（197 增/2 减）；延长深度 +5.6（245/14），取 max-q-halt 段 +6.0；对称性增强 +34.6（1423/4）。",
+      "evidence": {
+        "page": 9,
+        "section": "8 Reselection and compute-matched alternatives",
+        "quote": "L)—gives +5.6 (245/14), and reading out the max-q-halt segment of that single pass gives +6.0 (248/2; App."
+      }
+    },
+    {
+      "setting": "五个额外设置：第二个种子、TRM、Maze-30×30-Hard、GRAM 引导 TRM、N-Queens-10×10。",
+      "result": "已解高于错误的保持率排序在六个设置中均成立，但固定 1/2 阈值、端点谱与快慢可预测性模式并不普遍。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "The solved-above-wrong ordering also holds in five further settings (a second seed, TRM, Maze, GRAM-guided TRM, N-Queens), but a fixed 1 2 persistence threshold does not, and neither do HRM’s endpoint-spectrum and fast-versus-slow predictability patterns, which are not universal diagnostics."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "主要几何结果只针对一个 27.3M 参数的 HRM 检查点，应视为该模型的案例研究而非循环推理器的一般性质。",
+      "evidence": {
+        "page": 10,
+        "section": "9 Discussion and Limitations",
+        "quote": "The main geometric results concern one 27.3M-parameter HRM checkpoint, so they are best read as a case study of this model, not as properties of recurrent reasoners in general."
+      }
+    },
+    {
+      "point": "结论限于有限视野，不能排除渐近吸引子；继续 128 倍预算的对照只测量读出间的一致性，而非向正确性的进展。",
+      "evidence": {
+        "page": 1,
+        "section": "Abstract",
+        "quote": "Conclusions are limited to finite horizons and one primary HRM checkpoint; they do not exclude asymptotic attractors."
+      }
+    },
+    {
+      "point": "已解与错误谜题难度不同，未做难度匹配配对；答案改变不等于被纠正，保持率不解释失败原因。",
+      "evidence": {
+        "page": 6,
+        "section": "4 Terminal-answer persistence and correctness prediction",
+        "quote": "First, solved and wrong puzzles differ in difficulty, and we did not run a difficulty-matched pairing; error-severity buckets are only a partial control."
+      }
+    },
+    {
+      "point": "低 held-out R² 只说明所测线性族预测有限，不确立特定计算机制或不可约非线性。",
+      "evidence": {
+        "page": 10,
+        "section": "9 Discussion and Limitations",
+        "quote": "Low held-out R2 establishes limited prediction by the tested families, not a particular computational mechanism or irreducible nonlinearity."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：主要结论基于单一 27.3M 参数 HRM 检查点与 Sudoku-Extreme，跨任务/跨架构的复现多为定性排序，绝对阈值与几何诊断不可直接迁移。",
+    "Wiki 推断：噪声重选与延长深度的比较按总递归段数匹配而非墙钟延迟，且 144 段属于超出训练视野的外推，实际部署收益需另行测量。",
+    "Wiki 推断：N-Queens-12×12 因训练不足（0.22% 规范精确）无法提供已解/错误类别对比，相关结论缺失。"
+  ],
+  "concepts": [
+    "Hierarchical Reasoning Model",
+    "recurrent-depth reasoning",
+    "terminal-answer persistence",
+    "perturb-and-reselect",
+    "endpoint Jacobian spectrum",
+    "adaptive computation time"
+  ],
+  "research_questions": [
+    "循环推理器返回错误答案时，其计算是已完成还是仅被停止？",
+    "终态答案在继续递归后是否保持，且该保持率是否反映继续计算而非噪声敏感性？",
+    "在算力匹配下，噪声重选、延长递归深度与任务对称性增强哪种测试时预算用法更有效？"
+  ],
+  "study_questions": [
+    "为什么需要无扰动对照（ε=0）来区分“继续计算”与“噪声敏感性”？",
+    "端点 Jacobian 谱半径与管稳定性诊断分别回答什么问题，为何不能互相替代？",
+    "如果错误终态大多不保持答案，为什么噪声重选仍能带来增益，而延长深度增益更大？"
+  ],
+  "audit_notes": [
+    "作者单位映射经核对与原文一致（三位作者均标注 University of Waterloo），无需修正。",
+    "其余事实性内容（保持率、谱半径、R²、增益与回退计数、局限性引文）均可在原文对应页码与章节找到支持，未发现需删除或改写之处。"
+  ],
+  "audit_issues": []
+}

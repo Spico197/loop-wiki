@@ -1,0 +1,261 @@
+{
+  "institutions": [
+    "College of Computer Science and Cyber Security (Pilot Software College), Chengdu University of Technology, Chengdu 610059, China",
+    "Institute of Sedimentary Geology, Chengdu University of Technology, Chengdu 610059, China"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Yixin Wu",
+      "institutions": [
+        "College of Computer Science and Cyber Security (Pilot Software College), Chengdu University of Technology, Chengdu 610059, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Haipeng Li",
+      "institutions": [
+        "Institute of Sedimentary Geology, Chengdu University of Technology, Chengdu 610059, China"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Jin Ning",
+      "institutions": [
+        "College of Computer Science and Cyber Security (Pilot Software College), Chengdu University of Technology, Chengdu 610059, China"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "论文提出动态宽度循环块（DWLB），在共享权重下并行演化 K 个空间隔离的假设槽并通过跨槽注意力协调，在约 1.8M 参数下于非单调约束满足任务上显著优于单轨加深循环，同时给出单调任务上的负边界与零参数熵路由的适用边界。",
+  "research_problem": {
+    "text": "现有测试时计算扩展主要沿两条轴：显式文本思维链与单轨潜空间循环加深。作者指出单轨隐藏状态在非单调分支的约束满足问题中会迫使多个竞争假设在同一残差流中非线性叠加，早期承诺的错误难以隔离，继续加深单轨循环可能放大漂移或过度平滑离散区分。因此研究第三条正交轴——潜空间宽度，即共享权重下并行维护多个隔离假设槽。",
+    "evidence": {
+      "page": 2,
+      "section": "1 Introduction",
+      "quote": "Despite strong progress in recurrent-depth Transformers, a fundamental representational bottleneck persists: single-track hidden states."
+    }
+  },
+  "related_work": [
+    {
+      "work": "Looped Transformers / Universal Transformers 与循环深度语言模型（Huginn、Ouro、Mixture-of-Recursions、HRM）",
+      "approach": "在共享 Transformer 块上沿单一残差轨迹迭代 T 步，或按 token 动态路由递归深度。",
+      "limitation": "所有方法都在每一步沿单条残差轨迹扩展纵向深度；作者实验显示单轨加深在非单调 CSP 上出现深度崩溃。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 16,
+        "section": "7 Related Work",
+        "quote": "All of these meth- ods scale longitudinal depth along a single residual track at each step; DWLB introduces state-parallel width (K interacting slots under shared weights) and demonstrates both why depth alone collapses on irregular CSPs and how 1.8M-parameter models achieve up to 62.91% on Sudoku-Extreme."
+      }
+    },
+    {
+      "work": "Mixture-of-Experts（Shazeer et al., 2017; Fedus et al., 2022）",
+      "approach": "将 token 路由到不同 FFN 专家参数，再在每层求和回单一隐藏状态。",
+      "limitation": "参数并行后立即合并回单一状态，不保留跨分支的持久状态；DWLB 则在相同参数上并行多个持久隐藏状态。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 16,
+        "section": "7 Related Work",
+        "quote": "Sparse MoE architectures (Shazeer et al., 2017; Fedus et al., 2022) expand parameter capacity by routing tokens across distinct FFN experts before recombining them into a single hidden state per layer."
+      }
+    },
+    {
+      "work": "显式 Chain-of-Thought 与树状语言搜索（Wei et al., 2022; Yao et al., 2023）",
+      "approach": "生成自然语言思维链或树结构语言搜索来扩展推理计算。",
+      "limitation": "在处理紧耦合组合约束时受一维 token 序列低带宽限制。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 2,
+        "section": "1 Introduction",
+        "quote": "While versatile, explicit verbalization suffers from the low bandwidth of 1D token sequences when juggling tightly coupled combinatorial constraints (Bachmann and Nagarajan, 2024; Hao et al., 2024)."
+      }
+    },
+    {
+      "work": "NeuroSAT（Selsam et al., 2019）",
+      "approach": "用文字–子句二分图消息传递学习布尔可满足性。",
+      "limitation": "本文将其等变二分表示改造为边偏置双向 Transformer 注意力，并指出在 L=100 时严格稀疏非边掩码是必要的（无硬掩码时 97% softmax 质量泄漏到非边，求解率 0.00%）。",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 17,
+        "section": "7 Related Work",
+        "quote": "On non-monotonic combinatorial domains, NeuroSAT (Selsam et al., 2019) introduced literal–clause bipartite message passing for Boolean satisfiability; we adapt its equivariant bipartite representation into edge-biased bidirectional Transformer attention and demonstrate the critical necessity of strict sparse non-edge masking over soft bias addition at L = 100."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "共享循环核心与决策位正交分裂：每步注入输入投影 xinj；先跑 tprobe=2 步单轨，再对宽路径实例展开为 [Bw,K,L,D] 的 K 个空间隔离槽，槽 0 为无扰动锚点，其余槽加 L2 归一化正交可学习嵌入，且仅作用于未决变量（mdec），SAT 文字对采用极性等变符号。",
+      "evidence": {
+        "page": 6,
+        "section": "3.1 Shared Recurrent Core and Decision-Only Orthogonal Splitting",
+        "quote": "(1) (︁h(t) + xinj h(t+1) = fθ After running tprobe shared single-track iterations (we use tprobe = 2 throughout DWLB, and tprobe = 1 for static K-slot baselines), an instance routed to the wide K-slot regime (K = 4) is expanded into a spatially isolated slot tensor H(tsplit) ∈RBw×K×L×D: H(tsplit) b,ℓ,: + mdec,b,ℓ· pℓ· ˜ek, (2) b,k,ℓ,: = h(tsplit) where slot k = 0 acts as an unperturbed anchor (˜e0 = 0), and slots k ∈{1, ."
+      }
+    },
+    {
+      "point": "CrossSlotWorkspace：在每个 token 位置独立对 K 个槽做轻量跨槽注意力（瓶颈宽度 dws=128、4 头），门控 γws 初始化为 0 使槽从解耦开始平滑学习通信；实现上保持 [B,K,L,D] 布局并用 einsum 替代 SDPA。",
+      "evidence": {
+        "page": 6,
+        "section": "3.2 CrossSlotWorkspace and Layout-Native einsum Acceleration",
+        "quote": ", L} independently: H(t) ←H(t) (︁RMSNorm(H(t) )︁, (4) intra) intra + γws · AttnK where H(t) (︁H(t−1) + xinj intra = fθ )︁applies fθ identically across the flattened batch-slot dimension BwK, AttnK projects to a bottleneck workspace width dws = dmodel/2 = 128 across 4 heads, and the scalar gate γws is initialized to 0 so slots start decoupled and smoothly learn communication bandwidth."
+      }
+    },
+    {
+      "point": "局部 Sparsemax 坍缩与无排斥 WTA 训练：循环结束时在每个决策位置用 Sparsemax 将槽状态投影到概率单纯形并加权坍缩，避免线性平均互斥假设；训练目标简化为交叉熵加软 Winner-Take-All（ε=0.20），去掉显式余弦排斥项。",
+      "evidence": {
+        "page": 7,
+        "section": "3.3 Local Sparsemax Collapse and Repulsion-Free WTA Training",
+        "quote": "However, our P1 ablation (Section 5.2) proves that explicit repulsion harms accuracy: removing it (λrep = 0) boosts EM by +2.20 pp while eliminating two hyperparameters."
+      }
+    },
+    {
+      "point": "零参数早期熵路由与双路径训练：在 tprobe=2 步后计算未决 token 的归一化预测熵 Hprobe，按阈值 τ 将 batch 物理切分为 K=1 快路径与 K=4 宽路径；训练时同时监督 K=4、K=1 与 probe 三条损失。",
+      "evidence": {
+        "page": 7,
+        "section": "3.4 Zero-Parameter Early-Entropy Routing and Dual-Path Optimization",
+        "quote": "This routing signal uses zero extra parameters."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "在等 FLOPs 与等参数预算下，潜空间宽度 K=4 在三个非单调 CSP 上全面超过单轨加深 T=48 与横向加宽 d=512。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 10,
+        "section": "5.1 Iso-FLOPs Comparison and the Longitudinal Depth Collapse Law",
+        "quote": "Expanding latent width (K = 4) completely reverses this collapse, boosting accuracy to 98.55% on GCol-40 (+20.00 pp over T=48) and 93.50% on 3-SAT-16 (+31.35 pp over T=48, +20.58 pp over T=12)."
+      }
+    },
+    {
+      "point": "去掉显式排斥正则后精度反而提升，并自发形成“共享演绎→假设分叉”的两阶段轨迹。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "5.2 Single-Factor Ablations and the Occam's Razor Discovery",
+        "quote": "• Removing explicit repulsion (no_rep: +2.20 pp): Contrary to standard diversity-regularized multi-branch wisdom, setting λrep = 0 improves overall EM to 62.52% (71.30% on Medium, +5.40 pp over Full) while simplifying the objective and removing two hyperparameters (λrep, δ)."
+      }
+    },
+    {
+      "point": "局部 Sparsemax 组装是真正的局部约束拼接而非事后集成：坍缩求解率大幅超过最佳单槽，接近 Oracle Best-of-4。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 11,
+        "section": "5.3 Mechanistic Probes: Spontaneous Phase Transition and Local Assembly",
+        "quote": "Furthermore, Figure 2b and causal intervention probes (Table 5, measuring decision changes when the Sparsemax-winning slot at each undecided token is masked out and inference re-runs) rule out post-hoc puzzle-level ensembling: • On Sudoku-Extreme (no_rep), individual slots solve only 11.75%–22.35% of Extreme boards independently, yet cell-level Sparsemax assembly doubles this to 46.75% (+24.40 pp over the best single slot, nearly matching the Oracle Best-of-4 bound of 47.65% on Extreme and 63.36% overall)."
+      }
+    },
+    {
+      "point": "布局原生 einsum 消除短序列 SDPA 的 tile padding 瓶颈，实现跨槽注意力 8.4× 加速与编译端到端 1.46× 加速，并在线索锚定 CSP 上取得 FLOPs 与 GPU 墙钟时间的双 Pareto 支配。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 13,
+        "section": "5.4 Systems Profiling, GPU Pareto Dominance, and the Zero-Clue Routing Boundary",
+        "quote": "Eliminating length-4 SDPA CUTLASS tile padding via layout-native einsum yields an 8.4× attention speedup and 1.46× compiled full-inference acceleration with 2.38 × 10−7 fp32 equivalence."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "PathStar 单调回溯任务（训练 B∈{2,3,4}, L∈{2,3,4}；OOD-Width B∈{5..8} 共 5,000 实例），对比标准 Transformer、单轨循环、静态多槽与学习门控 DWLB。",
+      "result": "单轨 fixed_looped_v2 以 60.26% OOD-Width EM 最优；多槽表示坍缩为同一向量（cos=1.000），学习门控关闭（Keff=1.00）且延迟更高。",
+      "evidence": {
+        "page": 5,
+        "section": "2 Motivation and Task Boundary",
+        "quote": "This negative result establishes a crisp boundary condition: tasks solvable by monotonic backward lookup do not benefit from parallel latent hypotheses."
+      }
+    },
+    {
+      "setting": "Sudoku-Extreme（200k 训练 / 8k 分层测试），等 FLOPs 对比 Fixed T=12、Fixed d=512、Fixed T=48、Static K=4 与 DWLB。",
+      "result": "DWLB（τ=0.30）达 62.91% EM，高于 T=48 的 52.12% 与 d=512 的 47.01%；T=48 的空白准确率从 79.51% 降至 77.86%。",
+      "evidence": {
+        "page": 10,
+        "section": "Table 3",
+        "quote": "Dec/Blk Sudoku Fixed T=12 (K=1) 1.67M 3.23 7.7 44.04% 87.45 34.55 24.20 29.85 79.51% Fixed d=512 (T=12) 6.62M 12.60 23.4 47.01% 85.35 39.95 29.25 33.35 78.41% Fixed T=48 (K=1) 1.67M 12.89 31.9 52.12% 91.70 53.60 28.85 34.20 77.86% Static K=4 (Full) 1.81M 13.02 95.6† 60.32% 92.30 65.90 38.30 44.80 84.20% Static K=4 (λrep=0) 1.81M 13.02 42.5 62.59% 92.55 71.30 39.60 46.85 85.24% DWLB (τ=0.47, Keff=3.10) 1.81M 9.46 29.8 56.88% 91.10 49.70 40.75 45.95 83.46% DWLB (τ=0.30, Keff=3.86) 1.81M 11.73 39.3 62.91% 94.60 69.80 41.15 46.10 85.03% GCol-40 Fixed T=12 (K=1) 1.66M 1.55 4.6 92.85% 99.60 97.60 92"
+      }
+    },
+    {
+      "setting": "不规则图 4 着色 GCol-40（100k 训练 / 4k 测试，无网格先验）与零线索相变随机 3-SAT-16（m/n=4.25，L=100）。",
+      "result": "T=12→48 分别崩溃 −14.30 pp 与 −10.77 pp；K=4 宽度将求解率提升至 98.55% 与 93.50%。",
+      "evidence": {
+        "page": 10,
+        "section": "5.1 Iso-FLOPs Comparison and the Longitudinal Depth Collapse Law",
+        "quote": "Whereas Sudoku’s regular 2D structure still permits modest board-EM gains from T = 12 to T = 48, stripping away the 2D grid prior reveals a striking inversion: on irregular GCol-40, deepening T = 12 →48 causes solve rate to collapse by −14.30 pp (92.85% →78.55%, with Extreme plummeting from 82.40% to 57.50%); on 0-clue 3-SAT-16, T = 48 collapses by −10.77 pp (72.92% →62.15%)."
+      }
+    },
+    {
+      "setting": "Sudoku 单因素消融（no_ws、softmax、no_wta、no_rep）。",
+      "result": "no_wta 下降 18.74 pp，softmax 下降 4.65 pp，no_ws 下降 1.53 pp，no_rep 提升 2.20 pp。",
+      "evidence": {
+        "page": 11,
+        "section": "Table 4",
+        "quote": "Blank Acc Extreme Per-Slot EM [0..3] Full (λrep=0.05) 1.81M 60.32% — 92.30 65.90 38.30 44.80 84.20% [34.05, 36.60, 31.25, 36.70] no_ws (No CrossSlot) 1.67M 58.79% −1.53 91.80 62.80 37.90 42.65 83.89% [26.15, 24.85, 23.60, 2.65] softmax (Linear Mix) 1.81M 55.67% −4.65 91.10 57.35 34.05 40.20 83.05% [26.60, 25.50, 32.30, 26.20] no_wta (λwta=0) 1.81M 41.58% −18.74 80.65 30.45 25.25 29.95 79.15% [30.00, 0.00, 0.00, 0.00] no_rep (λrep=0) 1.81M 62.52% +2.20 92.45 71.30 39.60 46.75 85.34% [22.35, 21.75, 11.75, 22.25] Sparsemax with dense Softmax drops Medium EM by 8.55 pp and overall EM by 4.65 pp, c"
+      }
+    },
+    {
+      "setting": "零参数步 2 熵路由的 AUROC 与 τ 扫描（RTX PRO 5000，bfloat16，torch.compile）。",
+      "result": "Sudoku AUROC 0.910、GCol 0.919，可做样本级 batch 划分并取得墙钟 Pareto 优势；零线索 3-SAT AUROC 仅 0.427，非零 τ 沿近似线性宽度–精度曲线退化。",
+      "evidence": {
+        "page": 13,
+        "section": "5.4 Systems Profiling, GPU Pareto Dominance, and the Zero-Clue Routing Boundary",
+        "quote": "• Honest Boundary on 0-Clue 3-SAT-16 (AUROC = 0.4272): Because random 3-SAT instances at m/n = 4.25 have zero initial clues to trigger local propagation within tprobe = 2 steps, step-2 entropy is nearly uniform across difficulty buckets (Figure 4b, dashed orange curve)."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "自回归 LLM 中的跨槽 KV cache 管理是核心系统挑战：存储 K 份历史 KV 会使内存带宽乘以 K，作者仅提出三种待验证的缓解思路。",
+      "evidence": {
+        "page": 16,
+        "section": "6.5 Reality Boundary, Limitations, and Open Systems Challenges",
+        "quote": "In an autoregressive LLM, expanding token t into K = 4 parallel hidden slots poses a KV-cache dilemma for tokens t′ > t: storing K distinct historical KV caches multiplies memory bandwidth by K."
+      }
+    },
+    {
+      "point": "零线索 3-SAT 上步 2 熵路由失效（AUROC=0.427），需要结合中循环隐藏状态漂移监测或外部验证反馈。",
+      "evidence": {
+        "page": 16,
+        "section": "6.5 Reality Boundary, Limitations, and Open Systems Challenges",
+        "quote": "Routing without shallow clues (the 3-SAT-16 boundary): Our AUROC = 0.427 result on 0-clue 3-SAT shows that early step-2 entropy fails when instances provide zero anchored deductions before deeper propagation occurs."
+      }
+    },
+    {
+      "point": "所有 CSP 实验仅用单一随机种子（seed=42）且规模约 1.8M 参数，多随机种子复现与大模型集成仍待完成。",
+      "evidence": {
+        "page": 16,
+        "section": "6.5 Reality Boundary, Limitations, and Open Systems Challenges",
+        "quote": "Scale and multi-seed statistical replication: All Sudoku, GCol, and 3-SAT experiments in this study are trained with a single random seed (seed = 42) at the ∼1.8M parameter scale."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：实验均为双向固定序列编码器上的小型 CSP 求解器，未在自回归语言建模或大规模预训练模型上验证，结论向 LLM 的迁移仅为作者展望。",
+    "Wiki 推断：动态宽度路由依赖线索锚定的早期熵信号，在无初始线索的搜索型任务上不适用，且 τ 需按任务调参。",
+    "Wiki 推断：多槽并行带来 K 倍状态内存与计算开销，其收益仅在非单调约束满足类任务上被证实，单调任务上反而劣于单轨。"
+  ],
+  "concepts": [
+    "Dynamic-Width Looped Block",
+    "latent width scaling",
+    "CrossSlotWorkspace",
+    "Sparsemax collapse",
+    "Winner-Take-All loss",
+    "step-2 entropy routing"
+  ],
+  "research_questions": [
+    "在共享权重下并行多个隔离假设槽（潜空间宽度）能否突破单轨循环加深在非单调约束满足任务上的性能上限？",
+    "多槽表示在什么任务边界上有效、在什么任务上会坍缩为单轨？",
+    "能否用零参数的早期预测熵实现样本级动态宽度路由并转化为真实 GPU 加速？"
+  ],
+  "study_questions": [
+    "DWLB 的 K 个槽是如何初始化的，为什么槽 0 被设为无扰动锚点？",
+    "为什么去掉显式排斥正则反而提升精度？两阶段余弦相似度轨迹说明了什么？",
+    "在什么条件下步 2 熵路由有效、在什么条件下失效？这对设计自适应计算系统有何启示？"
+  ],
+  "audit_notes": [
+    "经核对原文第1页脚注，作者单位映射（Yixin Wu、Jin Ning 属 College of Computer Science and Cyber Security；Haipeng Li 属 Institute of Sedimentary Geology）与原文一致，无需修正。",
+    "卡片其余事实性内容（方法、实验数字、局限、相关工作引文）均可在原文对应页码与章节找到支持，未发现需删除或改写的无依据陈述。"
+  ],
+  "audit_issues": []
+}

@@ -1,0 +1,358 @@
+{
+  "institutions": [
+    "The Hong Kong Polytechnic University",
+    "Shanghai Jiao Tong University",
+    "Tongji University",
+    "Communication University of China",
+    "Beijing Institute of Technology",
+    "Afari Intelligent Drive",
+    "Tsinghua University"
+  ],
+  "author_affiliations": [
+    {
+      "author": "Haodi Weng",
+      "institutions": [
+        "The Hong Kong Polytechnic University",
+        "Afari Intelligent Drive"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Bohan Li",
+      "institutions": [
+        "Shanghai Jiao Tong University",
+        "Afari Intelligent Drive"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Tong Zhao",
+      "institutions": [
+        "Tongji University",
+        "Afari Intelligent Drive"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Dongcheng Luo",
+      "institutions": [
+        "Communication University of China",
+        "Afari Intelligent Drive"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Zhenxin Diao",
+      "institutions": [
+        "Beijing Institute of Technology",
+        "Afari Intelligent Drive"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Xiwu Chen",
+      "institutions": [
+        "Afari Intelligent Drive"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Feiyang Tan",
+      "institutions": [
+        "Afari Intelligent Drive"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hangning Zhou",
+      "institutions": [
+        "Afari Intelligent Drive"
+      ],
+      "mapping_status": "explicit"
+    },
+    {
+      "author": "Hao Zhao",
+      "institutions": [
+        "Tsinghua University"
+      ],
+      "mapping_status": "explicit"
+    }
+  ],
+  "one_sentence": "LoopDrive 在 DrivoR 的感知编码器与轨迹解码器中引入共享块循环、保留未共享的评分器，并以蒸馏加 LoRA 的两阶段训练，在 NAVSIM-v1 上以 48% 更少参数和 16.5% 更少 GFLOPs 达到 93.8 PDMS（DrivoR 为 93.7）。",
+  "research_problem": {
+    "text": "端到端自动驾驶的 Transformer 规划器参数与推理开销持续增长，难以满足车载实时预算；论文追问：在感知、轨迹生成、轨迹评分三类模块中，哪些模块适合用循环共享块替代深度堆叠，从而在不牺牲驾驶性能的前提下压缩模型与计算。",
+    "evidence": {
+      "page": 1,
+      "section": "Abstract",
+      "quote": "We investigate whether looped Trans- formers, which reuse a small set of blocks across com- putation steps, can reduce model size and inference cost without sacrificing driving performance."
+    }
+  },
+  "related_work": [
+    {
+      "work": "高效视觉 Transformer（token 剪枝/合并、混合卷积）",
+      "approach": "通过剪枝或合并 token、混合卷积设计降低每层成本",
+      "limitation": "仍为每一层保留独立参数，未直接处理跨网络深度的参数共享",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Efficient vision Transformers reduce the cost of each layer by pruning or merging tokens [10, 96] or by hybrid convolutional de- signs [123], but keep separate parameters for every layer."
+      }
+    },
+    {
+      "work": "Looped Transformers / Universal Transformers / ALBERT",
+      "approach": "重复应用单个共享块替代多层堆叠，或以固定点迭代、连续时间流看待深度",
+      "limitation": "已有循环模型主要在语言推理、视觉识别、多视图重建、图像生成、VLM 等任务上验证，尚未系统研究端到端驾驶规划器各模块的循环适用性",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "1807.03819",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "To our knowledge, we are the first to study looping across the per- ception, generation, and scoring modules of an end-to-end driving planner."
+      }
+    },
+    {
+      "work": "RD-VLA",
+      "approach": "在视觉-语言-动作模型中循环动作头",
+      "limitation": "仅循环动作头，未覆盖感知、生成、评分三类模块",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "2602.07845",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Closest to our setting, RD-VLA [122] loops the action head of a vision-language-action model."
+      }
+    },
+    {
+      "work": "预训练模型循环化（逐循环低秩适配器、改造循环、免训练循环、在预训练编码器上叠加循环块）",
+      "approach": "通过共享块加逐循环 LoRA、retrofit 循环、冻结模型循环等方式把预训练网络转为循环结构",
+      "limitation": "这些模型仅在其原始任务上评估，未用于驾驶规划",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "2. Related Work",
+        "quote": "Pretrained networks have been converted into looped ones by sharing blocks with per-loop low-rank adapters [2, 46], retrofitting recurrence [61, 87], looping a frozen model without training [19, 77, 88], or looping a new block on top of a pretrained encoder [11], but these models have been evalu- ated only on their original tasks."
+      }
+    },
+    {
+      "work": "DrivoR",
+      "approach": "基于 DINOv2 ViT-S 的生成-选择式规划器，感知编码器、轨迹解码器、评分器均为独立参数堆叠",
+      "limitation": "作为本文基线，其参数与计算开销较大，且未利用跨深度参数共享",
+      "claim_origin": "paper_authors",
+      "related_paper_id": "",
+      "evidence": {
+        "page": 3,
+        "section": "3.1. Preliminaries",
+        "quote": "In every stack, the blocks share the same form but have separate parameters."
+      }
+    }
+  ],
+  "method": [
+    {
+      "point": "选择性循环：只循环感知编码器与轨迹解码器，评分器保留 DrivoR 的 4 个未共享块；消融显示循环评分器反而降低 PDMS。",
+      "evidence": {
+        "page": 3,
+        "section": "3.2. Selective Looping across Driving Modules",
+        "quote": "LoopDrive therefore loops the encoder and the decoder and keeps DrivoR’s untied scorer blocks (Fig. 2)."
+      }
+    },
+    {
+      "point": "区间条件循环：循环块以区间 (t_k, t_{k+1}) 的正弦嵌入经小 MLP 生成通道级缩放 α，使同一组权重可覆盖不同循环次数 K。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Looped Architecture and Two-Stage Training",
+        "quote": "Conditioning on the interval (tk, tk+1) instead of the step index tells each step how far the computation has progressed regardless of K, so one set of weights covers a range of K that can be chosen at inference [11, 53]."
+      }
+    },
+    {
+      "point": "可变步数训练：训练时每个循环块的 K 从其范围 [K_min, K_max] 均匀重采样，推理时可在训练范围内任选循环次数作为计算旋钮。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Looped Architecture and Two-Stage Training",
+        "quote": "During training, the count K of every looped block is redrawn from its range [Kmin, Kmax] at each iteration, and the block is applied along the corresponding partition of Eq."
+      }
+    },
+    {
+      "point": "循环感知编码器：用 5 个循环块替代 DrivoR 的 12 个 ViT 块，首尾块各用一次，中间三块循环（默认 K2=2, K3=4, K4=2，共 10 次）。",
+      "evidence": {
+        "page": 4,
+        "section": "3.3. Looped Architecture and Two-Stage Training",
+        "quote": "The per- ception encoder replaces DrivoR’s twelve ViT blocks with five looped blocks (Fig."
+      }
+    },
+    {
+      "point": "两阶段训练：先在 ImageNet 上把冻结 DINOv2 教师蒸馏进循环编码器，再冻结蒸馏权重并用 LoRA（rank 32）适配驾驶任务。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Distilling the looped encoder",
+        "quote": "The encoder blocks are frozen and adapted to driving with LoRA of rank 32 [46]."
+      }
+    },
+    {
+      "point": "循环轨迹解码器：用单个循环块替代 DrivoR 的 4 个解码块，K_traj 训练时从 Beta(2,1) 采样于 [2,8]，默认推理 8 次。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Distilling the looped encoder",
+        "quote": "The tra- jectory decoder loops a single block of width 256 with Ktraj ∈[2, 8], sampled during training from a Beta(2, 1) distribution."
+      }
+    }
+  ],
+  "advantages": [
+    {
+      "point": "相对 DrivoR 参数减少 48%、GFLOPs 减少 16.5%，在 NAVSIM-v1 上 PDMS 93.8 对 93.7，并在 NAVSIM-v2 与 HUGSIM 上持平或略优。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 1,
+        "section": "Figure 1",
+        "quote": "(b) On NAVSIM-v1, NAVSIM-v2, and HUGSIM, it scores higher than DrivoR [60] with 48% fewer parameters and 16.5% fewer GFLOPs, and matches or exceeds every other method shown while being the smallest."
+      }
+    },
+    {
+      "point": "在超过 93 PDMS 的规划器中参数最少（21M），峰值显存从 480 降至 403 MiB，延迟略低。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 7,
+        "section": "4.2. Benchmarks",
+        "quote": "Among the plan- ners above 93 PDMS, LoopDrive has the fewest parameters."
+      }
+    },
+    {
+      "point": "两阶段训练优于直接适配：不蒸馏仅 87.5 PDMS，蒸馏后 LoRA 达 91.5，超过 12 层 ViT-S 的 91.0。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation studies",
+        "quote": "Without distillation, the looped encoder takes its shared blocks directly from ViT layers and reaches only 87.5, so repeating pretrained layers and adapting them with LoRA is not enough."
+      }
+    },
+    {
+      "point": "循环次数可在推理时调整而无需重训，单一训练模型可换取计算与精度。",
+      "basis": "demonstrated",
+      "evidence": {
+        "page": 23,
+        "section": "L. One Training Run, Four Model Sizes",
+        "quote": "We therefore use 10 loops by default, which balances Since LoopDrive is trained with sampled loop counts, a trained model can run with a different number of encoder loops at inference."
+      }
+    }
+  ],
+  "experiments": [
+    {
+      "setting": "NAVSIM-v1 navtest，与 DrivoR 及多种相机-only 方法比较",
+      "result": "LoopDrive（trainval）21M 参数、292 GFLOPs，PDMS 93.8；DrivoR 41M、350 GFLOPs，93.7；在 navtrain 上 93.0 对 93.1，+65k SimScale 94.2 对 94.0，+134k 94.4 对 94.6。",
+      "evidence": {
+        "page": 5,
+        "section": "Table 1",
+        "quote": "(1), and its final state is decoded into the candidates: \u0000 \u0001 f Ktraj , (5) {τi}M θ (z0, S) i=1 = Head UniAD [48] CVPR’23 112M 8193† 97.8 91.9 92.9 100 78.8 83.4 LTF [26] TPAMI’23 56M 27† 97.4 92.8 92.4 100 79.0 83.8 MeanFuser [126] CVPR’26 55M 27† 98.6 97.0 95.0 100 82.8 89.0 ReCogDrive [70] ICLR’26 2.1B 7168† 97.9 97.3 94.9 100 87.3 90.8 Hydra-MDP++ [65] arXiv’25 83M 202† 98.6 98.6 95.1 100 85.7 91.0 iPad [40] RA-L’26 29M 107† 98.6 98.3 94.9 100 88.0 91.7 SimWAM [153] arXiv’26 6.7B 2425† 98.5 99.1 96.1 99.8 86.5 91.9 SparseDriveV2 [115] ECCV’26 50M 66† 98.5 98.4 95.0 99.9 88.6 92.0 DriveSupri"
+      }
+    },
+    {
+      "setting": "NAVSIM-v2 navhard-two-stage（EPDMS）",
+      "result": "无额外数据时 48.6 EPDMS 为对比方法最佳；+65k SimScale 52.8 优于 DrivoR 52.3；+134k 54.0 略低于 DrivoR 54.6。",
+      "evidence": {
+        "page": 6,
+        "section": "4.2. Benchmarks",
+        "quote": "Without extra data, LoopDrive achieves the best EPDMS of 48.6 among the compared methods, outperforming DrivoR and ZTRS, which uses a larger V2-99 backbone."
+      }
+    },
+    {
+      "setting": "HUGSIM 闭环零样本泛化（NAVSIM-v1 trainval 模型）",
+      "result": "平均 RC 51.3、HD-Score 37.3，优于 DrivoR 的 49.8 与 35.7；Easy/Medium/Hard 领先，Extreme 落后。",
+      "evidence": {
+        "page": 6,
+        "section": "Table 2",
+        "quote": "LoopDrive outper- forms DrivoR on Easy, Medium, and Hard scenarios, while trailing behind it on Extreme scenarios."
+      }
+    },
+    {
+      "setting": "消融：循环哪些模块（navval PDMS）",
+      "result": "仅循环编码器或仅循环解码器均为 91.0，两者都循环 91.5；再循环评分器参数降至 18M 但 PDMS 降至 90.9。",
+      "evidence": {
+        "page": 7,
+        "section": "4.3. Ablation studies",
+        "quote": "Our ablation does not support the scoring hypothesis: looping the scorer as well reduces the parameter count from 21M to 18M, but lowers PDMS from 91.5 to 90.9."
+      }
+    },
+    {
+      "setting": "消融：可变步数与区间条件",
+      "result": "去掉区间条件降至 90.3，固定步数训练降至 91.0，两者兼用为 91.5。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation studies",
+        "quote": "Remov- ing interval conditioning lowers PDMS from 91.5 to 90.3, while training with fixed step counts lowers it to 91.0."
+      }
+    },
+    {
+      "setting": "蒸馏编码器评估（ImageNet 分类、ADE20k 分割、navval 特征 R²）",
+      "result": "K_enc=12 时 77.1% 准确率、39.7 mIoU（教师 79.7%/43.1），patch 特征 R² 0.80；默认 K_enc=10 损失不到 1 点。",
+      "evidence": {
+        "page": 5,
+        "section": "4.1. Distilling the looped encoder",
+        "quote": "3 (right), at Kenc = 12, it achieves 77.1% accuracy and 39.7 mIoU, compared with the teacher’s 79.7% and 43.1, while reaching a patch-feature R2 of 0.80 on navval images unseen during distillation."
+      }
+    }
+  ],
+  "author_limitations": [
+    {
+      "point": "循环评分器在未见场景上泛化更差：安全子项略低，零分场景多 96 个（618 对 522），因此保留未共享评分器。",
+      "evidence": {
+        "page": 20,
+        "section": "F. Scorer analysis",
+        "quote": "This happens in 96 more scenes with the looped scorer (618 vs. 522)."
+      }
+    },
+    {
+      "point": "在 NAVSIM-v2 上使用 134k SimScale 数据时略低于 DrivoR（54.0 对 54.6），差距主要来自 Stage-2 权重（−1.7）。",
+      "evidence": {
+        "page": 23,
+        "section": "K. Gap to DrivoR on NAVSIM-v2",
+        "quote": "The gap comes from the Stage-2 weights (−1.7): as explained in Sec."
+      }
+    },
+    {
+      "point": "循环次数超出训练范围会退化：5 次循环特征近乎均匀，20 次循环特征模糊。",
+      "evidence": {
+        "page": 8,
+        "section": "4.3. Ablation studies",
+        "quote": "Outside the range, the features break down: the maps are nearly uni- form at 5 loops and blurred at 20 loops."
+      }
+    },
+    {
+      "point": "未来工作：选择性循环可扩展到其他驾驶架构、时序输入与额外传感器模态；按场景自适应选择循环次数尚待学习。",
+      "evidence": {
+        "page": 24,
+        "section": "M. Future Work",
+        "quote": "5, selective looping could be extended to other driving architectures and to temporal inputs and ad- ditional sensor modalities."
+      }
+    }
+  ],
+  "wiki_limitations": [
+    "Wiki 推断：所有实验均基于 DrivoR 这一生成-选择式规划器与 NAVSIM/HUGSIM 基准，选择性循环结论是否适用于其他驾驶架构或真实车载部署未在本文验证。",
+    "Wiki 推断：默认配置（K_enc=10、K_traj=8）是在精度与计算间的人工折中，论文未给出自动选择循环次数的机制。",
+    "Wiki 推断：NAVSIM-v2 的 EPDMS 随训练轮次波动明显，报告的是后期检查点中的最佳值，结果对检查点选择敏感。"
+  ],
+  "concepts": [
+    "Looped Transformer",
+    "Selective Looping",
+    "Interval-Conditioned Recurrence",
+    "Knowledge Distillation",
+    "LoRA",
+    "End-to-End Autonomous Driving"
+  ],
+  "research_questions": [
+    "端到端驾驶规划器的感知、轨迹生成、轨迹评分三类模块中，哪些适合用循环共享块替代深度堆叠？",
+    "如何把预训练视觉骨干适配为循环编码器而不损失驾驶性能？",
+    "循环次数能否作为推理时的计算-精度调节旋钮？"
+  ],
+  "study_questions": [
+    "为什么循环对感知编码器和轨迹解码器有效，却对轨迹评分器无效？",
+    "区间条件 (t_k, t_{k+1}) 相比步索引 k 提供了什么额外信息，为什么能支持可变循环次数？",
+    "两阶段训练中，为什么冻结蒸馏权重加 LoRA 优于全量微调或完全冻结？"
+  ],
+  "audit_notes": [
+    "advantages[3].evidence 的 quote 在 page 23 原文中不存在（原文为“a trained model can run with a different number of encoder loops at inference”），已替换为可核验的原文短句。",
+    "其余字段（作者单位映射、方法、实验、局限等）均与原文一致，未作改动。"
+  ],
+  "audit_issues": []
+}
